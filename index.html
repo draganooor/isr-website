@@ -170,12 +170,15 @@ footer a{margin-right:18px;text-decoration:none}
 @keyframes flyx{from{transform:translateX(-160px)}to{transform:translateX(calc(100vw + 30px))}}
 @keyframes flyy{0%{transform:translateY(10vh)}30%{transform:translateY(44vh)}60%{transform:translateY(20vh)}100%{transform:translateY(62vh)}}
 .xmas .fy{position:relative}
-.xmas .elf{position:absolute;right:88%;bottom:0;width:88%;opacity:0;transform:translateY(-60px) scale(.4) rotate(-20deg);transition:opacity 1s,transform 1.2s cubic-bezier(.2,1.6,.4,1)}
-.xmas.duo .elf{opacity:1;transform:none}
+.xmas .elf{opacity:0;transform:translateY(-60px) scale(.4) rotate(-20deg);transition:opacity 1s,transform 1.2s cubic-bezier(.2,1.6,.4,1)}
+.duo .xmas .elf{opacity:1;transform:none}
+.xmas.elfbox{width:112px;animation:flyx 41s linear infinite alternate-reverse;animation-delay:-17s}
+.xmas.elfbox .fy{animation:flyy2 11s ease-in-out infinite alternate;animation-delay:-5s}
+@keyframes flyy2{0%{transform:translateY(58vh)}35%{transform:translateY(14vh)}70%{transform:translateY(40vh)}100%{transform:translateY(6vh)}}
 .fx{position:fixed;inset:0;pointer-events:none;z-index:39;overflow:hidden}
 .fx i{position:absolute;left:0;top:0;width:8px;height:8px;background:#ffe9a8;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 2px rgba(120,60,0,.55)) drop-shadow(0 0 6px rgba(255,190,40,.95))}
 .fx svg{position:absolute;left:0;top:0;width:24px;height:24px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
-@media(max-width:600px){.xmas{width:92px}}
+@media(max-width:600px){.xmas{width:92px}.xmas.elfbox{width:80px}}
 @media(prefers-reduced-motion:reduce){.xmas{display:none}}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
@@ -315,7 +318,7 @@ footer a{margin-right:18px;text-decoration:none}
 <audio id="audio" preload="none" crossorigin="anonymous"></audio>
 
 <div class="fx" aria-hidden="true"></div>
-<div class="xmas" aria-hidden="true"><div class="fy"><div class="elf"><svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="stripe" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="5" fill="#e0342b"/><rect y="5" width="12" height="5" fill="#fff"/></pattern></defs><g id="eAll">
+<div class="xmas elfbox" aria-hidden="true"><div class="fy"><div class="elf"><svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="stripe" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="5" fill="#e0342b"/><rect y="5" width="12" height="5" fill="#fff"/></pattern></defs><g id="eAll">
  <g id="eLegL"><rect x="80" y="184" width="13" height="44" rx="5" fill="url(#stripe)"/><path d="M76 226 h20 q8 0 12 -10 q2 8 -6 14 h-26z" fill="#2f8f4e"/><circle cx="108" cy="215" r="3" fill="#fbc94a"/></g>
  <g id="eLegR"><rect x="107" y="184" width="13" height="44" rx="5" fill="url(#stripe)"/><path d="M124 226 h-20 q-8 0 -12 -10 q-2 8 6 14 h26z" fill="#2f8f4e"/><circle cx="92" cy="215" r="3" fill="#fbc94a"/></g>
  <g id="eHip">
@@ -342,7 +345,8 @@ footer a{margin-right:18px;text-decoration:none}
    <rect x="61" y="90" width="5" height="16" rx="2.5" fill="#e8463a"/><rect x="134" y="90" width="5" height="16" rx="2.5" fill="#e8463a"/>
   </g>
  </g>
-</g></svg></div><svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg"><g id="sAll">
+</g></svg></div></div></div>
+<div class="xmas" aria-hidden="true"><div class="fy"><svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg"><g id="sAll">
  <g id="sLegL"><rect x="74" y="188" width="20" height="42" rx="6" fill="#e0342b"/><ellipse cx="82" cy="234" rx="16" ry="9" fill="#2b2b2b"/></g>
  <g id="sLegR"><rect x="106" y="188" width="20" height="42" rx="6" fill="#e0342b"/><ellipse cx="118" cy="234" rx="16" ry="9" fill="#2b2b2b"/></g>
  <g id="sHip">
@@ -552,7 +556,7 @@ getJSON("residents.json").then(d => {
   audio.addEventListener("play", () => { setup(); if (ctx && ctx.state === "suspended") ctx.resume(); });
   const T = (el, ox, oy, r, dx = 0, dy = 0) => el.setAttribute("transform", `translate(${dx} ${dy}) rotate(${r} ${ox} ${oy})`);
   const parts = p => ({ all: $id(p + "All"), hip: $id(p + "Hip"), al: $id(p + "ArmL"), ar: $id(p + "ArmR"), hd: $id(p + "Head"), ll: $id(p + "LegL"), lr: $id(p + "LegR") });
-  const S = parts("s"), E = parts("e"), box = document.querySelector(".xmas");
+  const S = parts("s"), E = parts("e"), box = document.body;
   let playSince = 0;
   function dance(P, ph, playing, elf) {
     if (!P.all) return;
