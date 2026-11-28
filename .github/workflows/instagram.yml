@@ -1,0 +1,42 @@
+name: Update Instagram comments
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/10 * * * *"   # comments for the live chat ticker
+    - cron: "23 3 * * 1"      # weekly: renew the Instagram token
+permissions:
+  contents: write
+concurrency:
+  group: instagram
+  cancel-in-progress: false
+jobs:
+  comments:
+    runs-on: ubuntu-latest
+    env:
+      HAS_PAT: ${{ secrets.GH_PAT != '' && 'yes' || 'no' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python scripts/fetch_instagram.py
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_MEDIA_ID: ${{ vars.IG_MEDIA_ID }}
+          IG_HASHTAG: ${{ vars.IG_HASHTAG }}
+      - run: |
+          git config user.name "isr-bot"
+          git config user.email "isr-bot@users.noreply.github.com"
+          [ -f instagram.json ] || exit 0
+          git add instagram.json
+          git diff --cached --quiet || (git commit -qm "Update Instagram comments" && git pull --rebase -q && git push)
+      - name: Renew the Instagram token (needs the GH_PAT secret)
+        if: github.event.schedule == '23 3 * * 1' && env.HAS_PAT == 'yes'
+        run: |
+          python scripts/fetch_instagram.py refresh
+          gh secret set IG_TOKEN --repo "$GITHUB_REPOSITORY" < "$RUNNER_TEMP/ig_token"
+          rm -f "$RUNNER_TEMP/ig_token"
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}

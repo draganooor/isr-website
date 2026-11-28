@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#222222">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chat.css">
 <style>
 /* VOICE: calm, modern island radio. Few words, lots of air
    IDEA: a magazine cover: one big party photo, the live player laid on top like a cover line
@@ -228,6 +229,7 @@ footer a{margin-right:18px;text-decoration:none}
       </div>
       <ul class="recent" id="recent" aria-label="Upcoming shows"></ul>
     </div>
+    <div id="chat" hidden></div>
     </div>
   </div>
 </section>
@@ -654,5 +656,6 @@ getJSON("residents.json").then(d => {
   requestAnimationFrame(frame);
 })();
 </script>
+<script src="chat.js" defer></script>
 </body>
 </html>
