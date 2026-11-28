@@ -169,6 +169,9 @@ footer a{margin-right:18px;text-decoration:none}
 .xmas svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
 @keyframes flyx{from{transform:translateX(-160px)}to{transform:translateX(calc(100vw + 30px))}}
 @keyframes flyy{0%{transform:translateY(10vh)}30%{transform:translateY(44vh)}60%{transform:translateY(20vh)}100%{transform:translateY(62vh)}}
+.xmas .fy{position:relative}
+.xmas .elf{position:absolute;right:88%;bottom:0;width:88%;opacity:0;transform:translateY(-60px) scale(.4) rotate(-20deg);transition:opacity 1s,transform 1.2s cubic-bezier(.2,1.6,.4,1)}
+.xmas.duo .elf{opacity:1;transform:none}
 @media(max-width:600px){.xmas{width:92px}}
 @media(prefers-reduced-motion:reduce){.xmas{display:none}}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -308,7 +311,34 @@ footer a{margin-right:18px;text-decoration:none}
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="none" crossorigin="anonymous"></audio>
 
-<div class="xmas" aria-hidden="true"><div class="fy"><svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg"><g id="sAll">
+<div class="xmas" aria-hidden="true"><div class="fy"><div class="elf"><svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="stripe" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="5" fill="#e0342b"/><rect y="5" width="12" height="5" fill="#fff"/></pattern></defs><g id="eAll">
+ <g id="eLegL"><rect x="80" y="184" width="13" height="44" rx="5" fill="url(#stripe)"/><path d="M76 226 h20 q8 0 12 -10 q2 8 -6 14 h-26z" fill="#2f8f4e"/><circle cx="108" cy="215" r="3" fill="#fbc94a"/></g>
+ <g id="eLegR"><rect x="107" y="184" width="13" height="44" rx="5" fill="url(#stripe)"/><path d="M124 226 h-20 q-8 0 -12 -10 q-2 8 6 14 h26z" fill="#2f8f4e"/><circle cx="92" cy="215" r="3" fill="#fbc94a"/></g>
+ <g id="eHip">
+  <g id="eArmL"><path d="M66 132 Q50 150 52 172" stroke="#2f8f4e" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="52" cy="176" r="7" fill="#f6c9a8"/></g>
+  <g id="eArmR"><path d="M134 132 Q150 150 148 172" stroke="#2f8f4e" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="148" cy="176" r="7" fill="#f6c9a8"/></g>
+  <path d="M80 124 h40 l18 66 h-76z" fill="#2f8f4e"/>
+  <path d="M62 190 l8 -8 l8 8 l8 -8 l8 8 l8 -8 l8 8 l8 -8 l8 8 l8 -8 l8 8 v6 h-76z" fill="#e0342b"/>
+  <rect x="76" y="148" width="48" height="8" fill="#2b2b2b"/><rect x="94" y="146" width="12" height="12" rx="2" fill="#fbc94a"/>
+  <path d="M84 124 q16 12 32 0 l-4 -6 h-24z" fill="#fff"/>
+  <g id="eHead">
+   <path d="M64 96 q-14 22 -6 40 q10 -10 12 -30z" fill="#b5532a"/><path d="M136 96 q14 22 6 40 q-10 -10 -12 -30z" fill="#b5532a"/>
+   <polygon points="72,90 52,74 76,100" fill="#f6c9a8"/><polygon points="128,90 148,74 124,100" fill="#f6c9a8"/>
+   <circle cx="100" cy="94" r="27" fill="#f6c9a8"/>
+   <path d="M73 88 q6 -22 27 -20 q21 -2 27 20 q-12 -8 -27 -6 q-15 -2 -27 6z" fill="#b5532a"/>
+   <ellipse cx="90" cy="94" rx="3.2" ry="4" fill="#2b2b2b"/><ellipse cx="110" cy="94" rx="3.2" ry="4" fill="#2b2b2b"/>
+   <path d="M85 89 l-3 -3 M115 89 l3 -3" stroke="#2b2b2b" stroke-width="1.6" stroke-linecap="round"/>
+   <circle cx="83" cy="104" r="4.5" fill="#f7a59a" opacity=".8"/><circle cx="117" cy="104" r="4.5" fill="#f7a59a" opacity=".8"/>
+   <path d="M92 106 q8 8 16 0" stroke="#c0574b" stroke-width="2.6" fill="#e86a6a" stroke-linecap="round"/>
+   <path d="M72 74 q4 -10 28 -12 q24 2 28 12 l-8 2 q-20 -6 -40 0z" fill="#e0342b"/>
+   <path d="M76 72 q10 -46 64 -54 q-14 20 -16 52z" fill="#2f8f4e"/>
+   <circle cx="141" cy="18" r="7" fill="#fbc94a"/><circle cx="141" cy="20" r="2" fill="#b58a1e"/>
+   <path d="M68 96 q0 -46 32 -46 q32 0 32 46" stroke="#1d1d1f" stroke-width="7" fill="none" stroke-linecap="round"/>
+   <rect x="58" y="86" width="16" height="24" rx="7" fill="#1d1d1f"/><rect x="126" y="86" width="16" height="24" rx="7" fill="#1d1d1f"/>
+   <rect x="61" y="90" width="5" height="16" rx="2.5" fill="#e8463a"/><rect x="134" y="90" width="5" height="16" rx="2.5" fill="#e8463a"/>
+  </g>
+ </g>
+</g></svg></div><svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg"><g id="sAll">
  <g id="sLegL"><rect x="74" y="188" width="20" height="42" rx="6" fill="#e0342b"/><ellipse cx="82" cy="234" rx="16" ry="9" fill="#2b2b2b"/></g>
  <g id="sLegR"><rect x="106" y="188" width="20" height="42" rx="6" fill="#e0342b"/><ellipse cx="118" cy="234" rx="16" ry="9" fill="#2b2b2b"/></g>
  <g id="sHip">
@@ -500,12 +530,11 @@ getJSON("residents.json").then(d => {
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });
 }
 
-// dancing Santa: fist pumps and hip sway on the beat. With Web Audio we listen to the bass of the stream
+// dancing Santa (and his DJ elf, who joins once the music runs): dancing on the beat. With Web Audio we listen to the bass of the stream
 // (RadioKing allows CORS); on iPhone/iPad, where analysing a live stream can mute it, he dances at a steady house tempo.
 (() => {
   const $id = id => document.getElementById(id);
-  const all = $id("sAll"), hip = $id("sHip"), al = $id("sArmL"), ar = $id("sArmR"), hd = $id("sHead"), ll = $id("sLegL"), lr = $id("sLegR");
-  if (!hip || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!document.getElementById("sHip") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   let ctx = null, an = null, buf = null, avg = 0, lastBeat = 0, ivs = [], beatLen = 60 / 124, phase = 0, prev = performance.now() / 1000;
   const setup = () => {
@@ -518,6 +547,27 @@ getJSON("residents.json").then(d => {
   };
   audio.addEventListener("play", () => { setup(); if (ctx && ctx.state === "suspended") ctx.resume(); });
   const T = (el, ox, oy, r, dx = 0, dy = 0) => el.setAttribute("transform", `translate(${dx} ${dy}) rotate(${r} ${ox} ${oy})`);
+  const parts = p => ({ all: $id(p + "All"), hip: $id(p + "Hip"), al: $id(p + "ArmL"), ar: $id(p + "ArmR"), hd: $id(p + "Head"), ll: $id(p + "LegL"), lr: $id(p + "LegR") });
+  const S = parts("s"), E = parts("e"), box = document.querySelector(".xmas");
+  let playSince = 0;
+  function dance(P, ph, playing, elf) {
+    if (!P.all) return;
+    const m = elf ? -1 : 1, q = elf ? ph + 1 : ph;                    // the elf mirrors Santa, one beat apart
+    const b = q % 2, s = Math.sin(Math.PI * ph), up = Math.abs(s), sway = m * Math.sin(Math.PI * ph / 2);
+    if (playing) {
+      const f = ph % 16, spin = f >= 15 ? Math.cos(2 * Math.PI * (f - 15)) : 1;      // a little turn every 16 beats
+      const k = b < 1 ? Math.sin(Math.PI * b) : 0, k2 = b >= 1 ? Math.sin(Math.PI * (b - 1)) : 0;
+      P.all.setAttribute("transform", `translate(${100 + sway * 10} ${-up * 14 + 240}) rotate(${sway * 9}) scale(${spin} ${1 - (1 - up) * .07}) translate(-100 -240)`);
+      T(P.hip, 100, 200, -sway * 6);
+      if (elf) { T(P.al, 66, 132, 150 + s * 6); T(P.ar, 134, 132, -120 - s * 30); }   // DJ: one hand on the headphones, one waving
+      else { T(P.al, 64, 132, 125 + s * 28); T(P.ar, 136, 132, -125 + s * 28); }     // both hands up, waving with the beat
+      T(P.hd, 100, 118, -sway * 10, 0, -up * 3);
+      T(P.ll, 84, 190, k * 22, 0, -k * 8); T(P.lr, 116, 190, -k2 * 22, 0, -k2 * 8);   // alternating kicks
+    } else {
+      P.all.setAttribute("transform", `translate(0 ${-up * 4})`);
+      T(P.hip, 100, 200, s * 3); T(P.al, 64, 132, 10); T(P.ar, 136, 132, -60 - up * 40); T(P.hd, 100, 118, -s * 3); T(P.ll, 84, 190, 0); T(P.lr, 116, 190, 0);
+    }
+  }
   function frame() {
     const now = performance.now() / 1000, dt = Math.min(.1, now - prev); prev = now;
     const playing = !audio.paused && !audio.ended && audio.currentTime > 0;
@@ -532,19 +582,9 @@ getJSON("residents.json").then(d => {
       }
     }
     if (playing) phase += dt / beatLen; else phase += dt / 1.6;     // idle: slow sway when the radio is off
-    const b = phase % 2, s = Math.sin(Math.PI * phase), up = Math.abs(s), sway = Math.sin(Math.PI * phase / 2);
-    if (playing) {
-      const f = phase % 16, spin = f >= 15 ? Math.cos(2 * Math.PI * (f - 15)) : 1;      // a little turn every 16 beats
-      const k = b < 1 ? Math.sin(Math.PI * b) : 0, k2 = b >= 1 ? Math.sin(Math.PI * (b - 1)) : 0;
-      all.setAttribute("transform", `translate(${100 + sway * 10} ${-up * 14 + 240}) rotate(${sway * 9}) scale(${spin} ${1 - (1 - up) * .07}) translate(-100 -240)`);
-      T(hip, 100, 200, -sway * 6);
-      T(al, 64, 132, 125 + s * 28); T(ar, 136, 132, -125 + s * 28);              // both hands up, waving with the beat
-      T(hd, 100, 118, -sway * 10, 0, -up * 3);
-      T(ll, 84, 190, k * 22, 0, -k * 8); T(lr, 116, 190, -k2 * 22, 0, -k2 * 8);   // alternating kicks
-    } else {
-      all.setAttribute("transform", `translate(0 ${-up * 4})`);
-      T(hip, 100, 200, s * 3); T(al, 64, 132, 10); T(ar, 136, 132, -60 - up * 40); T(hd, 100, 118, -s * 3); T(ll, 84, 190, 0); T(lr, 116, 190, 0);
-    }
+    if (playing) { if (!playSince) playSince = now; } else playSince = 0;
+    box.classList.toggle("duo", !!playSince && now - playSince > 8);   // the elf joins about 8 seconds after the music starts
+    dance(S, phase, playing, false); dance(E, phase, playing, true);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
