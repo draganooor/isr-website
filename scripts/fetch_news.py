@@ -26,7 +26,7 @@ FEEDS = [
     ("Bing", "https://www.bing.com/news/search?q=Ibiza+house+music&qft=sortbydate%3d%221%22&format=rss"),
 ]
 SCENE = re.compile(r"\bdj|club|party|parties|house|techno|music|track|closing|opening|festival|residen|line-?up|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|balearic", re.I)
-NOT_SCENE = re.compile(r"ibiza[- ](classics|anthems|style|night)|vape|tax|property|airport|ferry|police|holiday deal", re.I)
+NOT_SCENE = re.compile(r"(classic|classics|anthems|style) ibiza|ibiza[- ](classics|anthems|style|night)|vape|tax\b|property|airport|ferry|police|holiday deal|tanker|capsiz|crash|dead\b|died|arrest|court|hotel deal|yoga", re.I)
 # Only Ibiza and its house scene: the island, its clubs and venues
 IBIZA = re.compile(r"ibiza|eivissa|balearic|amnesia|pacha|ushua[iï]a|h[iï] ibiza|dc-?10|ibiza rocks|caf[eé] del mar|sant antoni|playa d.en bossa|cova santa|akasha|unvrs|circoloco|ant(?:ology)? ibiza", re.I)
 NS = {"media": "http://search.yahoo.com/mrss/", "content": "http://purl.org/rss/1.0/modules/content/", "atom": "http://www.w3.org/2005/Atom"}
@@ -93,7 +93,7 @@ def main():
                 continue
             if not title or not link.startswith("https://") or link in seen:
                 continue
-            if not IBIZA.search(title + " " + raw):
+            if not IBIZA.search(title):
                 continue
             seen.add(link)
             image = img_of(it, raw)
@@ -104,6 +104,17 @@ def main():
                           "image": image if image and image.startswith("https://") else None, "ts": int(ts)})
             n += 1
         print("ok", source, url, n)
+    items.sort(key=lambda x: -x["ts"])
+    # keep earlier Ibiza stories (up to 60 days old) so the section stays full in quiet weeks
+    try:
+        old = json.load(open(os.path.join(ROOT, "news.json"), encoding="utf-8"))
+    except Exception:
+        old = []
+    titles = {i["title"].lower() for i in items}
+    for o in old:
+        if o.get("url") not in seen and o["title"].lower() not in titles and time.time() - o.get("ts", 0) < 60 * 86400 \
+                and IBIZA.search(o["title"]) and SCENE.search(o["title"] + " " + o.get("teaser", "")) and not NOT_SCENE.search(o["title"]):
+            items.append(o); titles.add(o["title"].lower())
     items.sort(key=lambda x: -x["ts"])
     out = items[:24]
     out.sort(key=lambda x: -x["ts"])
