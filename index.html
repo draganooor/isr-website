@@ -555,7 +555,7 @@ getJSON("residents.json").then(d => {
     const m = elf ? -1 : 1, q = elf ? ph + 1 : ph;                    // the elf mirrors Santa, one beat apart
     const b = q % 2, s = Math.sin(Math.PI * ph), up = Math.abs(s), sway = m * Math.sin(Math.PI * ph / 2);
     if (playing) {
-      const f = ph % 16, spin = f >= 15 ? Math.cos(2 * Math.PI * (f - 15)) : 1;      // a little turn every 16 beats
+      const f = (ph + (elf ? 8 : 0)) % 16, spin = f >= 15 ? Math.cos(2 * Math.PI * (f - 15)) : 1;   // a little turn every 16 beats; the elf turns 8 beats after Santa
       const k = b < 1 ? Math.sin(Math.PI * b) : 0, k2 = b >= 1 ? Math.sin(Math.PI * (b - 1)) : 0;
       P.all.setAttribute("transform", `translate(${100 + sway * 10} ${-up * 14 + 240}) rotate(${sway * 9}) scale(${spin} ${1 - (1 - up) * .07}) translate(-100 -240)`);
       T(P.hip, 100, 200, -sway * 6);
