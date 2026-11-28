@@ -163,12 +163,18 @@ footer a{margin-right:18px;text-decoration:none}
 @media(max-width:900px){.hero .wrap,.ph,.pgrid{grid-template-columns:minmax(0,1fr)}nav a.l{display:none}.news a:first-child{grid-column:auto}}
 @media(max-width:600px){.mini input{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recent li:nth-child(n+5){display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* christmas: Santa pulls a sled with a tree and a gift across the page */
-.xmas{position:fixed;left:0;bottom:84px;width:250px;z-index:40;pointer-events:none;animation:sleigh 16s linear infinite;animation-delay:3s;transform:translateX(-240px)}
-.xmas img{width:100%;display:block;animation:hop .5s ease-in-out infinite alternate}
-@keyframes sleigh{0%{transform:translateX(-240px)}62%{transform:translateX(calc(100vw + 40px))}100%{transform:translateX(calc(100vw + 40px))}}
-@keyframes hop{to{transform:translateY(-5px) rotate(-1.5deg)}}
-@media(max-width:600px){.xmas{width:170px;bottom:78px}}
+/* christmas: Santa flies his sled with a tree and a gift through the sky, back and forth across the page */
+.xmas{position:fixed;left:0;top:0;width:230px;z-index:40;pointer-events:none;animation:flyx 26s linear infinite alternate}
+.xmas .fy{animation:flyy 7s ease-in-out infinite alternate}
+.xmas .fl{animation:flip 52s steps(1) infinite}
+.xmas img{width:100%;display:block;animation:tilt 1.8s ease-in-out infinite alternate;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.xmas .fl::after{content:"";position:absolute;left:-30px;top:58%;width:60px;height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,rgba(255,236,170,.9));filter:blur(1px);box-shadow:0 0 10px rgba(255,220,120,.9)}
+.xmas .fl{position:relative}
+@keyframes flyx{from{transform:translateX(-260px)}to{transform:translateX(calc(100vw + 30px))}}
+@keyframes flyy{0%{transform:translateY(12vh)}30%{transform:translateY(46vh)}60%{transform:translateY(22vh)}100%{transform:translateY(68vh)}}
+@keyframes flip{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@keyframes tilt{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(4deg) translateY(-6px)}}
+@media(max-width:600px){.xmas{width:150px}}
 @media(prefers-reduced-motion:reduce){.xmas{display:none}}
 </style>
 </head>
@@ -306,7 +312,7 @@ footer a{margin-right:18px;text-decoration:none}
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="none"></audio>
 
-<div class="xmas" aria-hidden="true"><img src="img/santa.svg" alt=""></div>
+<div class="xmas" aria-hidden="true"><div class="fy"><div class="fl"><img src="img/santa.svg" alt=""></div></div></div>
 <script>
 {
 const STREAM_URL = "https://play.radioking.io/ibiza-stardust-radio-1";

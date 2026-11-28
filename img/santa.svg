@@ -20,7 +20,6 @@
   <line x1="114" y1="104" x2="150" y2="86" stroke="#7a4a21" stroke-width="2.5"/>
   <!-- Santa -->
   <g id="santa">
-    <ellipse cx="190" cy="124" rx="34" ry="4" fill="rgba(0,0,0,.18)"/>
     <rect x="170" y="104" width="13" height="18" rx="4" fill="#2b2b2b"/>
     <rect x="193" y="104" width="13" height="18" rx="4" fill="#2b2b2b"/>
     <ellipse cx="188" cy="88" rx="30" ry="26" fill="#e0342b"/>
