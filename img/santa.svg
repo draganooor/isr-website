@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 130">
+  <style>.wave{transform-origin:214px 76px;animation:w .6s ease-in-out infinite alternate}@keyframes w{from{transform:rotate(-14deg)}to{transform:rotate(12deg)}}@media(prefers-reduced-motion:reduce){.wave{animation:none}}</style>
+  <!-- sled with tree and gift (drawn on the left, pulled by Santa walking right) -->
+  <g id="sled">
+    <path d="M8 112 h96 q10 0 12 -8" fill="none" stroke="#7a4a21" stroke-width="5" stroke-linecap="round"/>
+    <rect x="14" y="96" width="86" height="10" rx="4" fill="#b5712f"/>
+    <!-- tree -->
+    <rect x="35" y="84" width="8" height="12" fill="#6b3f1d"/>
+    <polygon points="39,22 14,62 64,62" fill="#2f8f4e"/>
+    <polygon points="39,40 10,84 68,84" fill="#277a42"/>
+    <polygon points="39,8 42,16 50,16 44,21 46,29 39,24 32,29 34,21 28,16 36,16" fill="#fbc94a"/>
+    <circle cx="30" cy="56" r="3.2" fill="#e8463a"/><circle cx="47" cy="66" r="3.2" fill="#fbc94a"/>
+    <circle cx="25" cy="76" r="3.2" fill="#4aa3e8"/><circle cx="52" cy="80" r="3.2" fill="#e8463a"/><circle cx="40" cy="48" r="2.6" fill="#fff"/>
+    <!-- gift -->
+    <rect x="66" y="70" width="30" height="26" rx="3" fill="#e0342b"/>
+    <rect x="64" y="64" width="34" height="9" rx="2" fill="#ef4a3f"/>
+    <rect x="78" y="64" width="6" height="32" fill="#ffe08a"/>
+    <path d="M81 64 c-12 -14 -20 -2 -8 0 M81 64 c12 -14 20 -2 8 0" fill="#ffe08a" stroke="#f4b93b" stroke-width="2"/>
+  </g>
+  <line x1="114" y1="104" x2="150" y2="86" stroke="#7a4a21" stroke-width="2.5"/>
+  <!-- Santa -->
+  <g id="santa">
+    <ellipse cx="190" cy="124" rx="34" ry="4" fill="rgba(0,0,0,.18)"/>
+    <rect x="170" y="104" width="13" height="18" rx="4" fill="#2b2b2b"/>
+    <rect x="193" y="104" width="13" height="18" rx="4" fill="#2b2b2b"/>
+    <ellipse cx="188" cy="88" rx="30" ry="26" fill="#e0342b"/>
+    <rect x="158" y="86" width="60" height="8" fill="#2b2b2b"/>
+    <rect x="183" y="84" width="11" height="12" rx="2" fill="#fbc94a"/><rect x="186" y="87" width="5" height="6" fill="#2b2b2b"/>
+    <path d="M150 86 q4 -12 16 -12" stroke="#e0342b" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <circle cx="149" cy="87" r="6" fill="#fff"/>
+    <g class="wave"><path d="M214 74 q14 -6 18 -22" stroke="#e0342b" stroke-width="11" stroke-linecap="round" fill="none"/><circle cx="233" cy="50" r="6.5" fill="#fff"/></g>
+    <circle cx="190" cy="50" r="20" fill="#f6c9a8"/>
+    <path d="M170 52 q20 36 40 0 q-4 22 -20 24 q-16 -2 -20 -24z" fill="#fff"/>
+    <ellipse cx="190" cy="56" rx="9" ry="4" fill="#fff"/>
+    <circle cx="183" cy="46" r="2.4" fill="#2b2b2b"/><circle cx="197" cy="46" r="2.4" fill="#2b2b2b"/>
+    <circle cx="190" cy="52" r="3.6" fill="#f08b7b"/>
+    <circle cx="178" cy="53" r="3" fill="#f7a59a" opacity=".7"/><circle cx="202" cy="53" r="3" fill="#f7a59a" opacity=".7"/>
+    <path d="M168 40 q6 -30 34 -22 q14 6 18 26 l-6 0 q-6 -10 -14 -10 z" fill="#e0342b"/>
+    <rect x="167" y="34" width="46" height="9" rx="4.5" fill="#fff"/>
+    <circle cx="219" cy="44" r="6" fill="#fff"/>
+  </g>
+</svg>

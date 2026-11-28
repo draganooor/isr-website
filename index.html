@@ -163,6 +163,13 @@ footer a{margin-right:18px;text-decoration:none}
 @media(max-width:900px){.hero .wrap,.ph,.pgrid{grid-template-columns:minmax(0,1fr)}nav a.l{display:none}.news a:first-child{grid-column:auto}}
 @media(max-width:600px){.mini input{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recent li:nth-child(n+5){display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* christmas: Santa pulls a sled with a tree and a gift across the page */
+.xmas{position:fixed;left:0;bottom:84px;width:250px;z-index:40;pointer-events:none;animation:sleigh 16s linear infinite;animation-delay:3s;transform:translateX(-240px)}
+.xmas img{width:100%;display:block;animation:hop .5s ease-in-out infinite alternate}
+@keyframes sleigh{0%{transform:translateX(-240px)}62%{transform:translateX(calc(100vw + 40px))}100%{transform:translateX(calc(100vw + 40px))}}
+@keyframes hop{to{transform:translateY(-5px) rotate(-1.5deg)}}
+@media(max-width:600px){.xmas{width:170px;bottom:78px}}
+@media(prefers-reduced-motion:reduce){.xmas{display:none}}
 </style>
 </head>
 <body>
@@ -299,6 +306,7 @@ footer a{margin-right:18px;text-decoration:none}
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="none"></audio>
 
+<div class="xmas" aria-hidden="true"><img src="img/santa.svg" alt=""></div>
 <script>
 {
 const STREAM_URL = "https://play.radioking.io/ibiza-stardust-radio-1";
