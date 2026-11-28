@@ -1,4 +1,4 @@
-"""Build schedule.json for the current week (Monday to Sunday, Ibiza time) from the
+"""Build schedule.json from today up to and including next Monday (Ibiza time) from the
 station's Google Calendar (secret iCal address in the ICS_URL repository secret).
 Only the DJ name, start, end and slot type are published. Descriptions, e-mails and
 other private details from the calendar are never written out."""
@@ -13,10 +13,12 @@ def main():
     urls = os.environ.get("ICS_URL", "").split()
     if not urls:
         print("ICS_URL secret is not set; skipping"); return
+    # from today up to and including next Monday
     today = dt.datetime.now(TZ).date()
-    monday = today - dt.timedelta(days=today.weekday())
-    start = dt.datetime.combine(monday, dt.time(0), TZ)
-    end = start + dt.timedelta(days=7)
+    next_monday = today + dt.timedelta(days=7 - today.weekday())
+    days = [(today + dt.timedelta(days=i)).isoformat() for i in range((next_monday - today).days + 1)]
+    start = dt.datetime.combine(today, dt.time(0), TZ)
+    end = dt.datetime.combine(next_monday + dt.timedelta(days=1), dt.time(0), TZ)
     out, events = [], []
     for url in urls:  # several calendars can be listed, separated by spaces
         cal = icalendar.Calendar.from_ical(requests.get(url, timeout=30).content)
@@ -33,9 +35,9 @@ def main():
         kind = "Resident" if re.search(r"resident", desc, re.I) else ("Guest" if re.search(r"guest", desc, re.I) else "")
         out.append({"name": name[:80], "start": s.isoformat(), "end": e.isoformat(), "type": kind})
     out.sort(key=lambda x: x["start"])
-    json.dump({"week_start": monday.isoformat(), "tz": "Europe/Madrid", "slots": out},
+    json.dump({"days": days, "tz": "Europe/Madrid", "slots": out},
               open(os.path.join(ROOT, "schedule.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print("slots this week:", len(out))
+    print("slots:", len(out), "days:", days[0], "to", days[-1])
 
 if __name__ == "__main__":
     main()
