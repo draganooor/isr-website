@@ -1,0 +1,8 @@
+name: probe next
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for n in 20 50 100; do echo "== $n"; curl -s -m 20 "https://api.radioking.io/widget/radio/ibiza-stardust-radio-1/track/next?limit=$n" | python3 -c "import json,sys;d=json.load(sys.stdin);print(len(d), d[0]['started_at'] if d else '', d[-1]['started_at'] if d else '');[print(t['started_at'],t['artist'][:40].replace(chr(9),' ')) for t in d if 'RESIDENT' in t['artist'].upper() or 'GUEST' in t['artist'].upper()]"; done
