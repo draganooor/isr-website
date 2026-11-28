@@ -17,8 +17,14 @@ FEEDS = [
     ("We Rave You", "https://weraveyou.com/feed/"),
     ("Magnetic Magazine", "https://www.magneticmag.com/.rss/full/"),
     ("Data Transmission", "https://datatransmission.co/feed/"),
+    ("Ibiza Spotlight", "https://www.ibiza-spotlight.com/feeds/news.xml"),
+    ("Ibiza Live Radio", "https://ibizaliveradio.com/feed/"),
+    ("Ibiza Global Radio", "https://www.ibizaglobalradio.com/feed/"),
+    ("Pure Ibiza Radio", "https://www.pureibizaradio.com/feed/"),
+    ("Google News", "https://news.google.com/rss/search?q=Ibiza+house+music+OR+Ibiza+club+OR+Ibiza+DJ&hl=en&gl=GB&ceid=GB:en"),
 ]
-KEYWORDS = re.compile(r"ibiza|house|techno|dj|festival|club|amnesia|pacha|ushua|hï|dc-?10|privilege|balearic|afro|melodic|release|tour", re.I)
+# Only Ibiza and its house scene: the island, its clubs and venues
+IBIZA = re.compile(r"ibiza|eivissa|balearic|amnesia|pacha|ushua[iï]a|h[iï] ibiza|dc-?10|ibiza rocks|caf[eé] del mar|sant antoni|playa d.en bossa|cova santa|akasha|unvrs|circoloco|ant(?:ology)? ibiza", re.I)
 NS = {"media": "http://search.yahoo.com/mrss/", "content": "http://purl.org/rss/1.0/modules/content/", "atom": "http://www.w3.org/2005/Atom"}
 
 def text(s, n=220):
@@ -62,7 +68,7 @@ def main():
             continue
         entries = root.findall(".//item") or root.findall(".//atom:entry", NS)
         n = 0
-        for it in entries[:25]:
+        for it in entries[:60]:
             title = text(it.findtext("title") or it.findtext("atom:title", namespaces=NS), 140)
             link = it.findtext("link") or ""
             if not link:
@@ -76,18 +82,18 @@ def main():
                 ts = time.time()
             if not title or not link.startswith("https://") or link in seen:
                 continue
-            if not KEYWORDS.search(title + " " + raw):
+            if not IBIZA.search(title + " " + raw):
                 continue
             seen.add(link)
             image = img_of(it, raw)
-            items.append({"title": title, "teaser": text(raw), "url": link, "source": source,
+            src = (it.findtext("source") or "Google News") if source == "Google News" else source
+            if source == "Google News": title = re.sub(r"\s+-\s+[^-]+$", "", title)
+            items.append({"title": title, "teaser": text(raw) if source != "Google News" else "", "url": link, "source": src,
                           "image": image if image and image.startswith("https://") else None, "ts": int(ts)})
             n += 1
         print("ok", source, url, n)
     items.sort(key=lambda x: -x["ts"])
-    ibiza = [i for i in items if re.search("ibiza", i["title"] + i["teaser"], re.I)]
-    rest = [i for i in items if i not in ibiza]
-    out = (ibiza[:6] + rest)[:24]
+    out = items[:24]
     out.sort(key=lambda x: -x["ts"])
     for i in out:
         if i["image"]:
