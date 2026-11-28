@@ -395,10 +395,32 @@ const findDJ = name => {
   if (k.length < 3) return null;
   const pre = ALL.filter(a => nkey(a.name).startsWith(k)); return pre.length === 1 ? pre[0] : null;
 };
-// player card: the next shows from the schedule
+// player card: the next shows with the covers the DJs submitted, straight from RadioKing
+const showName = a => clean(a).split(/\t|\s+-\s+(?=resident|guest)/i)[0].trim();
+let RK_NEXT = null;
+async function loadUpcoming() {
+  try {
+    const l = await getJSON(API + "next?limit=8");
+    const shows = l.filter(t => /resident|guest/i.test(t.artist || ""));
+    RK_NEXT = (shows.length ? shows : l).slice(0, 4);
+  } catch (e) { RK_NEXT = null; }
+  drawUpcoming();
+}
+loadUpcoming(); setInterval(loadUpcoming, 5 * 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) loadUpcoming(); });
 function drawUpcoming() {
+  const today = dayKey(new Date());
+  if (RK_NEXT && RK_NEXT.length) {
+    $("#recent").innerHTML = '<li class="cap">Coming up</li>' + RK_NEXT.map(t => {
+      const s = new Date(Math.round(new Date(t.started_at) / 300000) * 300000), c = safeUrl(t.cover_url), who = showName(t.artist), r = findDJ(who);
+      const day = dayKey(s) === today ? "Today" : new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(s);
+      const name = r ? `<a href="#dj-${esc(r.slug)}"><b>${esc(who)}</b></a>` : `<b>${esc(who)}</b>`;
+      return `<li><img src="${esc(c || "img/logo-128.png")}" alt="" loading="lazy"><span>${name}${t.title ? ` · ${esc(t.title)}` : ""}</span><time>${esc(day + " " + fmtT(s))}</time></li>`;
+    }).join("");
+    return;
+  }
   if (!SCHED) return;
-  const now = Date.now(), today = dayKey(new Date());
+  const now = Date.now();
   const next = SCHED.slots.filter(x => new Date(x.end) > now).sort((a, b) => new Date(a.start) - new Date(b.start)).slice(0, 4);
   if (!next.length) { $("#recent").innerHTML = ""; return; }
   $("#recent").innerHTML = '<li class="cap">Coming up</li>' + next.map(x => {
