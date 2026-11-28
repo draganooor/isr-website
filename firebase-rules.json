@@ -1,30 +1,38 @@
 {
   "rules": {
-    ".read": false,
-    ".write": false,
     "chat": {
       ".read": true,
-      ".indexOn": ["t"],
+      ".indexOn": [
+        "t"
+      ],
       "$id": {
-        ".write": "auth != null && !data.exists() && newData.exists() && !root.child('banned').child(auth.uid).exists()",
-        ".validate": "newData.hasChildren(['n', 'm', 'u', 't']) && newData.child('u').val() === auth.uid && newData.child('t').val() === now && newData.child('n').isString() && newData.child('n').val().length >= 2 && newData.child('n').val().length <= 24 && newData.child('m').isString() && newData.child('m').val().length >= 1 && newData.child('m').val().length <= 200 && newData.parent().parent().child('last').child(auth.uid).val() === now && (!root.child('last').child(auth.uid).exists() || now - root.child('last').child(auth.uid).val() > 4000)",
-        "n": { ".validate": true },
-        "m": { ".validate": true },
-        "u": { ".validate": true },
-        "t": { ".validate": true },
-        "s": { ".validate": "newData.isString() && newData.val().length <= 80" },
-        "$other": { ".validate": false }
+        ".write": "auth!=null&&!data.exists()&&newData.parent().parent().child('last/'+auth.uid).val()===now&&(!root.child('last/'+auth.uid).exists()||now-root.child('last/'+auth.uid).val()>4000)&&!root.child('banned/'+auth.uid).exists()",
+        ".validate": "newData.hasChildren(['n','m','u','t'])",
+        "n": {
+          ".validate": "newData.isString()&&newData.val().length>1&&newData.val().length<25"
+        },
+        "m": {
+          ".validate": "newData.isString()&&newData.val().length>0&&newData.val().length<201"
+        },
+        "u": {
+          ".validate": "newData.val()===auth.uid"
+        },
+        "t": {
+          ".validate": "newData.val()===now"
+        },
+        "s": {
+          ".validate": "newData.isString()&&newData.val().length<81"
+        },
+        "$x": {
+          ".validate": false
+        }
       }
     },
     "last": {
       "$uid": {
-        ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.val() === now"
+        ".write": "auth!=null&&auth.uid===$uid",
+        ".validate": "newData.val()===now"
       }
-    },
-    "banned": {
-      ".read": false,
-      ".write": false
     }
   }
 }
