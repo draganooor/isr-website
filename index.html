@@ -163,10 +163,13 @@ footer a{margin-right:18px;text-decoration:none}
 @media(max-width:900px){.hero .side{grid-column:auto}.hero .wrap,.ph,.pgrid{grid-template-columns:minmax(0,1fr)}nav a.l{display:none}.news a:first-child{grid-column:auto}}
 @media(max-width:600px){.mini input{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recent li:nth-child(n+5){display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* christmas: a dancing Santa that moves to the beat of the stream */
-.xmas{position:fixed;left:14px;bottom:78px;width:150px;z-index:40;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
-.xmas svg{width:100%;height:auto;display:block;overflow:visible}
-@media(max-width:600px){.xmas{width:92px;left:auto;right:8px;bottom:170px}}
+/* christmas: Santa glides in arcs across the screen and dances to the beat of the stream */
+.xmas{position:fixed;left:0;top:0;width:130px;z-index:40;pointer-events:none;animation:flyx 30s linear infinite alternate}
+.xmas .fy{animation:flyy 8s ease-in-out infinite alternate}
+.xmas svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
+@keyframes flyx{from{transform:translateX(-160px)}to{transform:translateX(calc(100vw + 30px))}}
+@keyframes flyy{0%{transform:translateY(10vh)}30%{transform:translateY(44vh)}60%{transform:translateY(20vh)}100%{transform:translateY(62vh)}}
+@media(max-width:600px){.xmas{width:92px}}
 @media(prefers-reduced-motion:reduce){.xmas{display:none}}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
@@ -305,7 +308,7 @@ footer a{margin-right:18px;text-decoration:none}
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="none" crossorigin="anonymous"></audio>
 
-<div class="xmas" aria-hidden="true"><svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+<div class="xmas" aria-hidden="true"><div class="fy"><svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg"><g id="sAll">
  <g id="sLegL"><rect x="74" y="188" width="20" height="42" rx="6" fill="#e0342b"/><ellipse cx="82" cy="234" rx="16" ry="9" fill="#2b2b2b"/></g>
  <g id="sLegR"><rect x="106" y="188" width="20" height="42" rx="6" fill="#e0342b"/><ellipse cx="118" cy="234" rx="16" ry="9" fill="#2b2b2b"/></g>
  <g id="sHip">
@@ -327,7 +330,7 @@ footer a{margin-right:18px;text-decoration:none}
    <circle cx="146" cy="78" r="9" fill="#fff"/>
   </g>
  </g>
-</svg></div>
+</g></svg></div></div>
 <script>
 {
 const STREAM_URL = "https://play.radioking.io/ibiza-stardust-radio-1";
@@ -501,7 +504,7 @@ getJSON("residents.json").then(d => {
 // (RadioKing allows CORS); on iPhone/iPad, where analysing a live stream can mute it, he dances at a steady house tempo.
 (() => {
   const $id = id => document.getElementById(id);
-  const hip = $id("sHip"), al = $id("sArmL"), ar = $id("sArmR"), hd = $id("sHead"), ll = $id("sLegL"), lr = $id("sLegR");
+  const all = $id("sAll"), hip = $id("sHip"), al = $id("sArmL"), ar = $id("sArmR"), hd = $id("sHead"), ll = $id("sLegL"), lr = $id("sLegR");
   if (!hip || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   let ctx = null, an = null, buf = null, avg = 0, lastBeat = 0, ivs = [], beatLen = 60 / 124, phase = 0, prev = performance.now() / 1000;
@@ -529,14 +532,17 @@ getJSON("residents.json").then(d => {
       }
     }
     if (playing) phase += dt / beatLen; else phase += dt / 1.6;     // idle: slow sway when the radio is off
-    const b = phase % 2, s = Math.sin(Math.PI * phase), up = Math.abs(s);
+    const b = phase % 2, s = Math.sin(Math.PI * phase), up = Math.abs(s), sway = Math.sin(Math.PI * phase / 2);
     if (playing) {
-      const pumpL = b < 1 ? Math.sin(Math.PI * b) : 0, pumpR = b >= 1 ? Math.sin(Math.PI * (b - 1)) : 0;
-      T(hip, 100, 200, s * 7, s * 5, -up * 5);
-      T(al, 64, 132, 35 + pumpL * 95); T(ar, 136, 132, -35 - pumpR * 95);
-      T(hd, 100, 118, -s * 6, 0, -up * 3);
-      T(ll, 84, 190, s * 6, 0, s > 0 ? -s * 6 : 0); T(lr, 116, 190, s * 6, 0, s < 0 ? s * 6 : 0);
+      const f = phase % 16, spin = f >= 15 ? Math.cos(2 * Math.PI * (f - 15)) : 1;      // a little turn every 16 beats
+      const k = b < 1 ? Math.sin(Math.PI * b) : 0, k2 = b >= 1 ? Math.sin(Math.PI * (b - 1)) : 0;
+      all.setAttribute("transform", `translate(${100 + sway * 10} ${-up * 14 + 240}) rotate(${sway * 9}) scale(${spin} ${1 - (1 - up) * .07}) translate(-100 -240)`);
+      T(hip, 100, 200, -sway * 6);
+      T(al, 64, 132, 125 + s * 28); T(ar, 136, 132, -125 + s * 28);              // both hands up, waving with the beat
+      T(hd, 100, 118, -sway * 10, 0, -up * 3);
+      T(ll, 84, 190, k * 22, 0, -k * 8); T(lr, 116, 190, -k2 * 22, 0, -k2 * 8);   // alternating kicks
     } else {
+      all.setAttribute("transform", `translate(0 ${-up * 4})`);
       T(hip, 100, 200, s * 3); T(al, 64, 132, 10); T(ar, 136, 132, -60 - up * 40); T(hd, 100, 118, -s * 3); T(ll, 84, 190, 0); T(lr, 116, 190, 0);
     }
     requestAnimationFrame(frame);
