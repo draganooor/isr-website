@@ -262,7 +262,7 @@ addEventListener("scroll", solid, { passive: true }); solid();
 
 // hero slideshow
 getJSON("img/hero/hero.json").then(list => {
-  const box = $("#slides"); const imgs = list.map(x => localUrl(x.src)).filter(Boolean);
+  const box = $("#slides"); const imgs = list.filter(x => x.w >= 1600 && x.w > x.h).map(x => localUrl(x.src)).filter(Boolean);
   if (!imgs.length) return;
   box.innerHTML = imgs.map((s, i) => `<img src="${esc(s)}" alt="" ${i ? 'loading="lazy"' : ""}>`).join("");
   const els = [...box.children]; let i = 0; els[0].classList.add("on");
