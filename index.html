@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ibiza Stardust Radio</title>
 <meta name="description" content="Ibiza Stardust Radio: house, deep, afro and melodic sets from resident DJs around the world, live around the clock.">
+<link rel="icon" type="image/png" href="img/favicon-64.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:image" content="img/logo-512.png">
+<meta name="theme-color" content="#222222">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -34,7 +38,8 @@ nav{position:fixed;inset:0 0 auto;z-index:20;transition:background .25s,color .2
 nav.solid{background:rgba(248,246,242,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 nav:not(.solid){color:#fff}
 nav .wrap{display:flex;align-items:center;gap:26px;padding:14px max(5vw,16px);flex-wrap:wrap}
-.logo{text-decoration:none;font-weight:500;font-size:17px;letter-spacing:-.02em;margin-right:auto}
+.logo{text-decoration:none;font-weight:500;font-size:17px;letter-spacing:-.02em;margin-right:auto;display:flex;align-items:center;gap:12px}
+.logo img{width:44px;height:44px;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .logo span{font-weight:200}
 nav a.l{text-decoration:none;opacity:.75;font-weight:400;font-size:15px;padding:10px 0}
 nav a.l:hover{opacity:1}
@@ -54,7 +59,7 @@ nav:not(.solid) .live i{color:var(--ink)}
 .hero p.lead{font-size:19px;max-width:40ch;margin:20px 0 0;color:rgba(255,255,255,.85)}
 .player{background:rgba(255,255,255,.12);backdrop-filter:blur(22px) saturate(1.2);border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:18px}
 .np{display:flex;gap:16px;align-items:center}
-.np .cv{width:clamp(96px,11vw,132px);aspect-ratio:1;border-radius:14px;flex:none;background:rgba(255,255,255,.2) center/cover no-repeat;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.np .cv{width:clamp(96px,11vw,132px);aspect-ratio:1;border-radius:14px;flex:none;background:#222 url(img/logo-512.png) center/cover no-repeat;box-shadow:0 12px 30px rgba(0,0,0,.3)}
 .np small{display:block;font-size:13px;opacity:.75}
 .np b{display:block;font-size:20px;font-weight:500;letter-spacing:-.02em;line-height:1.25;margin:2px 0}
 .np .ar{opacity:.85}
@@ -133,7 +138,7 @@ footer a{margin-right:18px;text-decoration:none}
 /* mini player */
 .mini{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px)}
 .mini .pb{width:46px;height:46px;border-radius:50%;border:0;background:var(--ink);display:grid;place-items:center;flex:none}
-.mini .th{width:42px;height:42px;border-radius:8px;flex:none;background:var(--peach) center/cover no-repeat}
+.mini .th{width:42px;height:42px;border-radius:8px;flex:none;background:#222 url(img/logo-128.png) center/cover no-repeat}
 .mini .info{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px}
 .mini input{width:110px;accent-color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
@@ -145,7 +150,7 @@ footer a{margin-right:18px;text-decoration:none}
 </head>
 <body>
 <nav id="nav"><div class="wrap">
-  <a class="logo" href="#home">Ibiza Stardust <span>Radio</span></a>
+  <a class="logo" href="#home"><img src="img/logo-128.png" alt="Ibiza Stardust Radio logo" width="44" height="44">Ibiza Stardust <span>Radio</span></a>
   <a class="l" href="#schedule">Schedule</a>
   <a class="l" href="#news">News</a>
   <a class="l" href="#party">Resident Party</a>
@@ -324,9 +329,9 @@ async function nowPlaying() {
     const title = t.title || "Ibiza Stardust Radio", artist = clean(t.artist) || "Live", cover = safeUrl(t.cover);
     $("#npTitle").textContent = title; $("#npArtist").textContent = artist;
     $("#miniTitle").textContent = title; $("#miniArtist").textContent = "· " + artist;
-    const bg = cover ? `url("${cover.replace(/["\\]/g, "")}")` : "";
+    const bg = cover ? `url("${cover.replace(/["\\]/g, "")}")` : "url(img/logo-512.png)";
     $("#npCover").style.backgroundImage = bg; $("#miniCover").style.backgroundImage = bg;
-    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album: "Ibiza Stardust Radio", artwork: cover ? [{ src: cover, sizes: "512x512", type: "image/jpeg" }] : [] });
+    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album: "Ibiza Stardust Radio", artwork: [{ src: cover || new URL("img/logo-512.png", location.href).href, sizes: "512x512", type: cover ? "image/jpeg" : "image/png" }] });
     if (t.end_at) wait = Math.min(60000, Math.max(8000, new Date(t.end_at) - Date.now() + 3000));
   } catch (e) {}
   npTimer = setTimeout(nowPlaying, wait);
