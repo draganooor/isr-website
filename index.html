@@ -172,6 +172,9 @@ footer a{margin-right:18px;text-decoration:none}
 .xmas .fy{position:relative}
 .xmas .elf{position:absolute;right:88%;bottom:0;width:88%;opacity:0;transform:translateY(-60px) scale(.4) rotate(-20deg);transition:opacity 1s,transform 1.2s cubic-bezier(.2,1.6,.4,1)}
 .xmas.duo .elf{opacity:1;transform:none}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:39;overflow:hidden}
+.fx i{position:absolute;left:0;top:0;width:8px;height:8px;background:#ffe9a8;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 2px rgba(120,60,0,.55)) drop-shadow(0 0 6px rgba(255,190,40,.95))}
+.fx svg{position:absolute;left:0;top:0;width:40px;height:40px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 @media(max-width:600px){.xmas{width:92px}}
 @media(prefers-reduced-motion:reduce){.xmas{display:none}}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -311,12 +314,13 @@ footer a{margin-right:18px;text-decoration:none}
 <div class="toast" id="toast" role="status"></div>
 <audio id="audio" preload="none" crossorigin="anonymous"></audio>
 
+<div class="fx" aria-hidden="true"></div>
 <div class="xmas" aria-hidden="true"><div class="fy"><div class="elf"><svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="stripe" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="5" fill="#e0342b"/><rect y="5" width="12" height="5" fill="#fff"/></pattern></defs><g id="eAll">
  <g id="eLegL"><rect x="80" y="184" width="13" height="44" rx="5" fill="url(#stripe)"/><path d="M76 226 h20 q8 0 12 -10 q2 8 -6 14 h-26z" fill="#2f8f4e"/><circle cx="108" cy="215" r="3" fill="#fbc94a"/></g>
  <g id="eLegR"><rect x="107" y="184" width="13" height="44" rx="5" fill="url(#stripe)"/><path d="M124 226 h-20 q-8 0 -12 -10 q-2 8 6 14 h26z" fill="#2f8f4e"/><circle cx="92" cy="215" r="3" fill="#fbc94a"/></g>
  <g id="eHip">
   <g id="eArmL"><path d="M66 132 Q50 150 52 172" stroke="#2f8f4e" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="52" cy="176" r="7" fill="#f6c9a8"/></g>
-  <g id="eArmR"><path d="M134 132 Q150 150 148 172" stroke="#2f8f4e" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="148" cy="176" r="7" fill="#f6c9a8"/></g>
+  <g id="eArmR"><path d="M134 132 Q150 150 148 172" stroke="#2f8f4e" stroke-width="13" stroke-linecap="round" fill="none"/><circle id="eHand" cx="148" cy="176" r="7" fill="#f6c9a8"/></g>
   <path d="M80 124 h40 l18 66 h-76z" fill="#2f8f4e"/>
   <path d="M62 190 l8 -8 l8 8 l8 -8 l8 8 l8 -8 l8 8 l8 -8 l8 8 l8 -8 l8 8 v6 h-76z" fill="#e0342b"/>
   <rect x="76" y="148" width="48" height="8" fill="#2b2b2b"/><rect x="94" y="146" width="12" height="12" rx="2" fill="#fbc94a"/>
@@ -343,7 +347,7 @@ footer a{margin-right:18px;text-decoration:none}
  <g id="sLegR"><rect x="106" y="188" width="20" height="42" rx="6" fill="#e0342b"/><ellipse cx="118" cy="234" rx="16" ry="9" fill="#2b2b2b"/></g>
  <g id="sHip">
   <g id="sArmL"><path d="M64 132 Q44 150 46 176" stroke="#e0342b" stroke-width="18" stroke-linecap="round" fill="none"/><circle cx="46" cy="180" r="9" fill="#fff"/><circle cx="46" cy="183" r="7" fill="#2b2b2b"/></g>
-  <g id="sArmR"><path d="M136 132 Q156 150 154 176" stroke="#e0342b" stroke-width="18" stroke-linecap="round" fill="none"/><circle cx="154" cy="180" r="9" fill="#fff"/><circle cx="154" cy="183" r="7" fill="#2b2b2b"/></g>
+  <g id="sArmR"><path d="M136 132 Q156 150 154 176" stroke="#e0342b" stroke-width="18" stroke-linecap="round" fill="none"/><circle cx="154" cy="180" r="9" fill="#fff"/><circle id="sHand" cx="154" cy="183" r="7" fill="#2b2b2b"/></g>
   <ellipse cx="100" cy="156" rx="46" ry="42" fill="#e0342b"/>
   <rect x="98" y="118" width="4" height="70" fill="#fff" opacity=".9"/>
   <rect x="54" y="160" width="92" height="11" fill="#2b2b2b"/><rect x="91" y="157" width="18" height="17" rx="3" fill="#fbc94a"/><rect x="96" y="161" width="8" height="9" fill="#2b2b2b"/>
@@ -568,6 +572,43 @@ getJSON("residents.json").then(d => {
       T(P.hip, 100, 200, s * 3); T(P.al, 64, 132, 10); T(P.ar, 136, 132, -60 - up * 40); T(P.hd, 100, 118, -s * 3); T(P.ll, 84, 190, 0); T(P.lr, 116, 190, 0);
     }
   }
+
+  // elf sprinkles fairy dust on the beat, Santa now and then throws a little present that falls off the screen
+  const fx = document.querySelector(".fx"), eHand = $id("eHand"), sHand = $id("sHand");
+  const GIFT_COLORS = [["#e0342b", "#ffe08a"], ["#2f8f4e", "#fbc94a"], ["#4aa3e8", "#fff"], ["#b05ad6", "#ffe08a"]];
+  const giftSVG = ([box, rib]) => `<svg viewBox="0 0 30 30"><rect x="4" y="11" width="22" height="17" rx="2" fill="${box}"/><rect x="2" y="7" width="26" height="6" rx="1.5" fill="${box}"/><rect x="13" y="7" width="4" height="21" fill="${rib}"/><path d="M15 7 c-7 -8 -12 -1 -4 0 M15 7 c7 -8 12 -1 4 0" fill="none" stroke="${rib}" stroke-width="2"/></svg>`;
+  const at = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  let lastDust = -1, nextGift = 0;
+  function sparkle(now) {
+    if (!fx || !box.classList.contains("duo")) return;
+    const beat = Math.floor(phase);
+    if (beat !== lastDust) {
+      lastDust = beat;
+      const [x, y] = at(eHand);
+      for (let i = 0; i < 10; i++) {
+        const d = document.createElement("i"), sz = 10 + Math.random() * 10, dx = (Math.random() - .5) * 120, dy = 60 + Math.random() * 140;
+        d.style.width = d.style.height = sz + "px"; d.style.background = ["#ffc21a", "#ffd84d", "#ff6fbf", "#b98cff", "#fff4c2"][Math.floor(Math.random() * 5)];
+        fx.appendChild(d);
+        d.animate([{ transform: `translate(${x}px,${y}px) scale(.7) rotate(0)`, opacity: 1 }, { transform: `translate(${x + dx * .6}px,${y + dy * .5}px) scale(1.1) rotate(120deg)`, opacity: 1, offset: .55 }, { transform: `translate(${x + dx}px,${y + dy}px) scale(.8) rotate(${200 + Math.random() * 160}deg)`, opacity: 0 }],
+          { duration: 1400 + Math.random() * 900, easing: "cubic-bezier(.2,.6,.4,1)" }).onfinish = () => d.remove();
+      }
+    }
+  }
+  function gift(now) {
+    if (!fx) return;
+    if (!nextGift) nextGift = now + 6 + Math.random() * 6;
+    if (now < nextGift) return;
+    nextGift = now + 8 + Math.random() * 8;
+    const [x, y] = at(sHand); if (x < 0 || x > innerWidth) return;
+    const g = document.createElement("div"); g.innerHTML = giftSVG(GIFT_COLORS[Math.floor(Math.random() * GIFT_COLORS.length)]);
+    const el = g.firstChild; fx.appendChild(el);
+    const dir = Math.random() < .5 ? -1 : 1, vx = dir * (120 + Math.random() * 260), H = innerHeight - y + 80, steps = 24, kf = [];
+    for (let i = 0; i <= steps; i++) {                                   // a little throw upwards, then gravity takes it below the screen
+      const t = i / steps, px = x - 20 + vx * t * 2.2, py = y - 20 - 160 * t + (160 + H) * t * t * 1.0;
+      kf.push({ transform: `translate(${px}px,${py}px) rotate(${dir * 540 * t}deg) scale(${.8 + .4 * Math.min(1, t * 3)})` });
+    }
+    el.animate(kf, { duration: 2200, easing: "linear" }).onfinish = () => el.remove();
+  }
   function frame() {
     const now = performance.now() / 1000, dt = Math.min(.1, now - prev); prev = now;
     const playing = !audio.paused && !audio.ended && audio.currentTime > 0;
@@ -585,6 +626,7 @@ getJSON("residents.json").then(d => {
     if (playing) { if (!playSince) playSince = now; } else playSince = 0;
     box.classList.toggle("duo", !!playSince && now - playSince > 8);   // the elf joins about 8 seconds after the music starts
     dance(S, phase, playing, false); dance(E, phase, playing, true);
+    if (playing) { sparkle(now); gift(now); } else nextGift = 0;
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
