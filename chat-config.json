@@ -1,0 +1,12 @@
+{
+  "instagram": "ibizastardustradio",
+  "firebase": {
+    "apiKey": "AIzaSyAb4HaObvWdP9xvoBUhBvNNK-Lm8F4CH0Q",
+    "authDomain": "isr-chat.firebaseapp.com",
+    "databaseURL": "https://isr-chat-default-rtdb.europe-west1.firebasedatabase.app",
+    "projectId": "isr-chat",
+    "storageBucket": "isr-chat.firebasestorage.app",
+    "messagingSenderId": "67107382408",
+    "appId": "1:67107382408:web:47afe739c4d012d935ab3d"
+  }
+}

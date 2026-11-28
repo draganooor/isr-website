@@ -1,0 +1,145 @@
+"""Fetch the latest public comments from the Ibiza Stardust Radio Instagram account into instagram.json.
+
+Uses the Instagram API with Instagram Login (business or creator account).
+Needs the repository secret IG_TOKEN (a long-lived Instagram user access token).
+Each set is announced with its own Instagram post that carries the hashtag #isrlive (change it with the
+repository variable IG_HASHTAG). The ticker shows the comments of the newest such post automatically.
+If no post has the hashtag, comments from the newest posts are used. The optional variable IG_MEDIA_ID pins
+one post instead. If a live video is running, its comments come first.
+"""
+import json, os, re, sys, unicodedata
+from datetime import datetime, timezone
+import requests
+
+API = "https://graph.instagram.com"
+TOKEN = os.environ.get("IG_TOKEN", "").strip()
+PIN = os.environ.get("IG_MEDIA_ID", "").strip()
+TAG = (os.environ.get("IG_HASHTAG", "").strip() or "isrlive").lstrip("#").lower()
+SCAN = 25          # newest posts searched for the announcement hashtag
+POSTS = 3          # newest posts to read when no post has the hashtag
+KEEP = 30          # comments written to instagram.json
+
+
+def get(path, **params):
+    params["access_token"] = TOKEN
+    r = requests.get(f"{API}/{path}", params=params, timeout=20)
+    if r.status_code != 200:
+        msg = r.json().get("error", {}).get("message", r.text[:200]) if r.headers.get("content-type", "").startswith("application/json") else r.text[:200]
+        raise RuntimeError(f"{path}: HTTP {r.status_code}: {msg}")
+    return r.json()
+
+
+def norm(s):
+    s = unicodedata.normalize("NFKD", s.lower())
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return s.translate(str.maketrans("0@1!|3457$", "ooiiieasts"))
+
+
+def load_words():
+    try:
+        words = json.load(open("moderation.json", encoding="utf-8")).get("words", [])
+    except Exception:
+        words = []
+    return [w for w in (re.sub(r"[^a-z]", "", norm(x)) for x in words) if len(w) > 2]
+
+
+BAD = load_words()
+LINK = re.compile(r"(https?://|www\.|\b[a-z0-9-]+\.(com|net|org|de|io|ly|me|ru|xyz|top|info|biz|link|click)\b)", re.I)
+
+
+def ok(text, user):
+    for s in (text, user):
+        n = norm(s)
+        flat = re.sub(r"[^a-z]", "", n)
+        for w in BAD:
+            if (len(w) > 4 and w in flat) or re.search(rf"(^|[^a-z]){w}([^a-z]|$)", n):
+                return False
+    if LINK.search(text):
+        return False
+    if not re.search(r"[\w☀-\U0001FAFF]", text):
+        return False
+    return True
+
+
+def iso(ts):
+    """Instagram sends 2026-11-28T18:00:00+0000; Safari only parses the +00:00 form."""
+    return re.sub(r"([+-]\d\d)(\d\d)$", r"\1:\2", ts or "")
+
+
+def comments(media_id):
+    d = get(f"{media_id}/comments", fields="id,text,timestamp,username", limit=50)
+    return d.get("data", [])
+
+
+def main():
+    if not TOKEN:
+        print("IG_TOKEN is not set, skipping Instagram comments.")
+        return
+    me = get("me", fields="user_id,username")
+    username = me.get("username", "ibizastardustradio")
+    found, post = [], ""
+
+    # comments from a running live video come first (not available for every account type)
+    try:
+        live = get(f"{me.get('user_id') or me.get('id')}/live_media", fields="id,permalink").get("data", [])
+        for m in live[:1]:
+            found += comments(m["id"])
+            post = m.get("permalink", post)
+    except Exception as e:
+        print("live_media not available:", e)
+
+    if PIN:
+        m = get(PIN, fields="id,permalink")
+        found += comments(m["id"])
+        post = post or m.get("permalink", "")
+    else:
+        media = get("me/media", fields="id,permalink,timestamp,comments_count,caption", limit=SCAN).get("data", [])
+        tagged = [m for m in media if re.search(rf"#{re.escape(TAG)}\b", m.get("caption") or "", re.I)]
+        picked = tagged[:1] or media[:POSTS]
+        print(f"Using {'#' + TAG + ' post' if tagged else 'newest posts'}:", [m.get("permalink") for m in picked])
+        for m in picked:
+            if m.get("comments_count", 1):
+                found += comments(m["id"])
+        if picked:
+            post = post or picked[0].get("permalink", "")
+
+    seen, items = set(), []
+    for c in sorted(found, key=lambda c: c.get("timestamp", ""), reverse=True):
+        text, user = (c.get("text") or "").strip(), (c.get("username") or "").strip()
+        if not text or not user or c["id"] in seen or user.lower() == username.lower() or not ok(text, user):
+            continue
+        seen.add(c["id"])
+        items.append({"id": c["id"], "user": user, "text": text[:200], "ts": iso(c.get("timestamp", ""))})
+        if len(items) >= KEEP:
+            break
+
+    out = {"profile": f"https://www.instagram.com/{username}", "post": post, "items": items}
+    try:
+        old = json.load(open("instagram.json", encoding="utf-8"))
+        old.pop("updated", None)
+        if old == out:
+            print("No new Instagram comments.")
+            return
+    except Exception:
+        pass
+    out["updated"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    json.dump(out, open("instagram.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"Wrote {len(items)} Instagram comments.")
+
+
+def refresh():
+    """Long-lived tokens last 60 days; refreshing gives a fresh 60 days. Writes the new token to a temp file for the workflow."""
+    r = requests.get(f"{API}/refresh_access_token", params={"grant_type": "ig_refresh_token", "access_token": TOKEN}, timeout=20)
+    r.raise_for_status()
+    tok = r.json()["access_token"]
+    print(f"::add-mask::{tok}")
+    with open(os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "ig_token"), "w") as f:
+        f.write(tok)
+
+
+if __name__ == "__main__":
+    try:
+        refresh() if sys.argv[1:] == ["refresh"] else main()
+    except Exception as e:
+        print("Instagram fetch failed:", e)
+        sys.exit(1)
