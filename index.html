@@ -398,7 +398,16 @@ getJSON("news.json").then(list => {
 
 // residents
 let ALL = [], shown = 48, onlyNew = false;
-const avHTML = r => { const p = localUrl(r.photo); return p ? `<img src="${esc(p)}" alt="" loading="lazy">` : esc(initials(r.name)); };
+const avHTML = r => { const p = localUrl(r.photo), f = typeof r.fy === "number" ? ` data-fx="${+r.fx}" data-fy="${+r.fy}"` : ""; return p ? `<img src="${esc(p)}" alt="" loading="lazy"${f}>` : esc(initials(r.name)); };
+// keep each resident's face in frame: turn the stored face point into an object-position for the box the photo sits in
+const focus = img => {
+  const fx = +img.dataset.fx, fy = +img.dataset.fy, W = img.naturalWidth, H = img.naturalHeight, cw = img.clientWidth, ch = img.clientHeight;
+  if (!W || !H || !cw || !ch) return;
+  const k = Math.max(cw / W, ch / H), vw = cw / k, vh = ch / k;
+  const pos = (c, full, vis, at) => full - vis < 1 ? 50 : Math.min(Math.max(c * full - at * vis, 0), full - vis) / (full - vis) * 100;
+  img.style.objectPosition = `${pos(fx, W, vw, .5).toFixed(1)}% ${pos(fy, H, vh, .42).toFixed(1)}%`;
+};
+document.addEventListener("load", e => { if (e.target.dataset && e.target.dataset.fy) focus(e.target); }, true);
 const list = () => { const q = $("#q").value.trim().toLowerCase(); return ALL.filter(r => (!onlyNew || r.new || r.featured) && (!q || r.name.toLowerCase().includes(q))); };
 function render() {
   const l = list();
