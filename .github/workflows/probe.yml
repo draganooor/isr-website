@@ -1,9 +1,0 @@
-name: probe stream cors
-on: workflow_dispatch
-jobs:
-  probe:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          curl -s -m 8 -D - -o /dev/null -H "Origin: https://draganooor.github.io" https://play.radioking.io/ibiza-stardust-radio-1 | head -30 || true
-          echo ===; curl -s -m 8 -L -D - -o /dev/null -H "Origin: https://draganooor.github.io" https://play.radioking.io/ibiza-stardust-radio-1 | grep -i -E "^HTTP|access-control|location|content-type" || true

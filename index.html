@@ -163,18 +163,10 @@ footer a{margin-right:18px;text-decoration:none}
 @media(max-width:900px){.hero .wrap,.ph,.pgrid{grid-template-columns:minmax(0,1fr)}nav a.l{display:none}.news a:first-child{grid-column:auto}}
 @media(max-width:600px){.mini input{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recent li:nth-child(n+5){display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* christmas: Santa flies his sled with a tree and a gift through the sky, back and forth across the page */
-.xmas{position:fixed;left:0;top:0;width:230px;z-index:40;pointer-events:none;animation:flyx 26s linear infinite alternate}
-.xmas .fy{animation:flyy 7s ease-in-out infinite alternate}
-.xmas .fl{animation:flip 52s steps(1) infinite}
-.xmas img{width:100%;display:block;animation:tilt 1.8s ease-in-out infinite alternate;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
-.xmas .fl::after{content:"";position:absolute;left:-30px;top:58%;width:60px;height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,rgba(255,236,170,.9));filter:blur(1px);box-shadow:0 0 10px rgba(255,220,120,.9)}
-.xmas .fl{position:relative}
-@keyframes flyx{from{transform:translateX(-260px)}to{transform:translateX(calc(100vw + 30px))}}
-@keyframes flyy{0%{transform:translateY(12vh)}30%{transform:translateY(46vh)}60%{transform:translateY(22vh)}100%{transform:translateY(68vh)}}
-@keyframes flip{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
-@keyframes tilt{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(4deg) translateY(-6px)}}
-@media(max-width:600px){.xmas{width:150px}}
+/* christmas: a dancing Santa that moves to the beat of the stream */
+.xmas{position:fixed;left:14px;bottom:78px;width:150px;z-index:40;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
+.xmas svg{width:100%;height:auto;display:block;overflow:visible}
+@media(max-width:600px){.xmas{width:104px;left:6px;bottom:72px}}
 @media(prefers-reduced-motion:reduce){.xmas{display:none}}
 </style>
 </head>
@@ -310,9 +302,31 @@ footer a{margin-right:18px;text-decoration:none}
   <input type="range" id="vol" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
 </div>
 <div class="toast" id="toast" role="status"></div>
-<audio id="audio" preload="none"></audio>
+<audio id="audio" preload="none" crossorigin="anonymous"></audio>
 
-<div class="xmas" aria-hidden="true"><div class="fy"><div class="fl"><img src="img/santa.svg" alt=""></div></div></div>
+<div class="xmas" aria-hidden="true"><svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+ <g id="sLegL"><rect x="74" y="188" width="20" height="42" rx="6" fill="#e0342b"/><ellipse cx="82" cy="234" rx="16" ry="9" fill="#2b2b2b"/></g>
+ <g id="sLegR"><rect x="106" y="188" width="20" height="42" rx="6" fill="#e0342b"/><ellipse cx="118" cy="234" rx="16" ry="9" fill="#2b2b2b"/></g>
+ <g id="sHip">
+  <g id="sArmL"><path d="M64 132 Q44 150 46 176" stroke="#e0342b" stroke-width="18" stroke-linecap="round" fill="none"/><circle cx="46" cy="180" r="9" fill="#fff"/><circle cx="46" cy="183" r="7" fill="#2b2b2b"/></g>
+  <g id="sArmR"><path d="M136 132 Q156 150 154 176" stroke="#e0342b" stroke-width="18" stroke-linecap="round" fill="none"/><circle cx="154" cy="180" r="9" fill="#fff"/><circle cx="154" cy="183" r="7" fill="#2b2b2b"/></g>
+  <ellipse cx="100" cy="156" rx="46" ry="42" fill="#e0342b"/>
+  <rect x="98" y="118" width="4" height="70" fill="#fff" opacity=".9"/>
+  <rect x="54" y="160" width="92" height="11" fill="#2b2b2b"/><rect x="91" y="157" width="18" height="17" rx="3" fill="#fbc94a"/><rect x="96" y="161" width="8" height="9" fill="#2b2b2b"/>
+  <g id="sHead">
+   <circle cx="100" cy="88" r="30" fill="#f6c9a8"/>
+   <path d="M70 90 q30 58 60 0 q-4 34 -30 38 q-26 -4 -30 -38z" fill="#fff"/>
+   <ellipse cx="100" cy="98" rx="13" ry="6" fill="#fff"/>
+   <circle cx="90" cy="82" r="3.4" fill="#2b2b2b"/><circle cx="110" cy="82" r="3.4" fill="#2b2b2b"/>
+   <circle cx="100" cy="91" r="5" fill="#f08b7b"/>
+   <circle cx="82" cy="92" r="4.5" fill="#f7a59a" opacity=".7"/><circle cx="118" cy="92" r="4.5" fill="#f7a59a" opacity=".7"/>
+   <path d="M92 104 q8 6 16 0" stroke="#c0574b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+   <path d="M68 72 q8 -44 52 -32 q20 8 26 38 l-9 0 q-8 -14 -20 -14 z" fill="#e0342b"/>
+   <rect x="66" y="64" width="70" height="13" rx="6.5" fill="#fff"/>
+   <circle cx="146" cy="78" r="9" fill="#fff"/>
+  </g>
+ </g>
+</svg></div>
 <script>
 {
 const STREAM_URL = "https://play.radioking.io/ibiza-stardust-radio-1";
@@ -481,6 +495,53 @@ getJSON("residents.json").then(d => {
   render(); route(); drawSchedule(); drawUpcoming();
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });
 }
+
+// dancing Santa: fist pumps and hip sway on the beat. With Web Audio we listen to the bass of the stream
+// (RadioKing allows CORS); on iPhone/iPad, where analysing a live stream can mute it, he dances at a steady house tempo.
+(() => {
+  const $id = id => document.getElementById(id);
+  const hip = $id("sHip"), al = $id("sArmL"), ar = $id("sArmR"), hd = $id("sHead"), ll = $id("sLegL"), lr = $id("sLegR");
+  if (!hip || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let ctx = null, an = null, buf = null, avg = 0, lastBeat = 0, ivs = [], beatLen = 60 / 124, phase = 0, prev = performance.now() / 1000;
+  const setup = () => {
+    if (ctx || iOS) return;
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ctx.createMediaElementSource(audio); an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = .6;
+      src.connect(an); an.connect(ctx.destination); buf = new Uint8Array(an.frequencyBinCount);
+    } catch (e) { ctx = null; an = null; }
+  };
+  audio.addEventListener("play", () => { setup(); if (ctx && ctx.state === "suspended") ctx.resume(); });
+  const T = (el, ox, oy, r, dx = 0, dy = 0) => el.setAttribute("transform", `translate(${dx} ${dy}) rotate(${r} ${ox} ${oy})`);
+  function frame() {
+    const now = performance.now() / 1000, dt = Math.min(.1, now - prev); prev = now;
+    const playing = !audio.paused && !audio.ended && audio.currentTime > 0;
+    if (playing && an) {
+      an.getByteFrequencyData(buf);
+      let e = 0; for (let i = 1; i < 8; i++) e += buf[i]; e /= 7;   // roughly 40-330 Hz: kick drum
+      avg = avg ? avg * .94 + e * .06 : e;
+      if (e > avg * 1.18 && e > 60 && now - lastBeat > .3) {
+        const iv = now - lastBeat; lastBeat = now;
+        if (iv > .3 && iv < 1) { ivs.push(iv); if (ivs.length > 12) ivs.shift(); const m = [...ivs].sort((a, b) => a - b)[ivs.length >> 1]; beatLen = beatLen * .7 + m * .3; }
+        phase = Math.round(phase);                                   // snap to the kick
+      }
+    }
+    if (playing) phase += dt / beatLen; else phase += dt / 1.6;     // idle: slow sway when the radio is off
+    const b = phase % 2, s = Math.sin(Math.PI * phase), up = Math.abs(s);
+    if (playing) {
+      const pumpL = b < 1 ? Math.sin(Math.PI * b) : 0, pumpR = b >= 1 ? Math.sin(Math.PI * (b - 1)) : 0;
+      T(hip, 100, 200, s * 7, s * 5, -up * 5);
+      T(al, 64, 132, 35 + pumpL * 95); T(ar, 136, 132, -35 - pumpR * 95);
+      T(hd, 100, 118, -s * 6, 0, -up * 3);
+      T(ll, 84, 190, s * 6, 0, s > 0 ? -s * 6 : 0); T(lr, 116, 190, s * 6, 0, s < 0 ? s * 6 : 0);
+    } else {
+      T(hip, 100, 200, s * 3); T(al, 64, 132, 10); T(ar, 136, 132, -60 - up * 40); T(hd, 100, 118, -s * 3); T(ll, 84, 190, 0); T(lr, 116, 190, 0);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
