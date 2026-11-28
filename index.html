@@ -83,6 +83,7 @@ nav:not(.solid) .live i{color:var(--ink)}
 .recent span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .recent b{color:#fff;font-weight:400}
 .recent .nc{width:34px;height:34px;border-radius:7px;flex:none;border:1px solid rgba(255,255,255,.18)}
+.recent[hidden]{display:none}
 .recent .cap{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .recent a{color:inherit;text-decoration:none}
 .recent time{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -396,30 +397,28 @@ const findDJ = name => {
   if (k.length < 3) return null;
   const pre = ALL.filter(a => nkey(a.name).startsWith(k)); return pre.length === 1 ? pre[0] : null;
 };
-// player card: only DJ shows. The calendar says which shows come next; RadioKing adds the cover the DJ submitted when it already knows the show.
+// player card: only DJ shows that RadioKing already has queued, with the cover the DJ submitted. Nothing from RadioKing, nothing shown.
 const showName = a => clean(a).split(/\t|\s+-\s+(?=resident|guest)/i)[0].trim();
 let RK_NEXT = [];
 async function loadUpcoming() {
-  try { RK_NEXT = (await getJSON(API + "next?limit=20")).filter(t => /resident|guest/i.test(t.artist || "")); } catch (e) { RK_NEXT = []; }
+  try { RK_NEXT = (await getJSON(API + "next?limit=20")).filter(t => /resident|guest/i.test(t.artist || "")).slice(0, 4); } catch (e) { RK_NEXT = []; }
   drawUpcoming();
 }
 loadUpcoming(); setInterval(loadUpcoming, 5 * 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) loadUpcoming(); });
 function drawUpcoming() {
   const now = Date.now(), today = dayKey(new Date());
-  let list = SCHED ? SCHED.slots.filter(x => new Date(x.start) > now).sort((a, b) => new Date(a.start) - new Date(b.start)).slice(0, 4)
-    .map(x => { const st = new Date(x.start), rk = RK_NEXT.find(t => nkey(showName(t.artist)) === nkey(x.name) || Math.abs(new Date(t.started_at) - st) < 10 * 60000 && nkey(showName(t.artist)).slice(0, 3) === nkey(x.name).slice(0, 3)); return { name: x.name, start: st, title: rk && rk.title, cover: rk && safeUrl(rk.cover_url) }; }) : [];
-  if (!list.length) list = RK_NEXT.slice(0, 4).map(t => ({ name: showName(t.artist), start: new Date(t.started_at), title: t.title, cover: safeUrl(t.cover_url) }));
-  if (!list.length) { $("#recent").innerHTML = ""; return; }
-  $("#recent").innerHTML = '<li class="cap">Coming up</li>' + list.map(x => {
-    const s = new Date(Math.round(x.start / 300000) * 300000), r = findDJ(x.name);
+  const list = RK_NEXT.filter(t => new Date(t.started_at) > now - 5 * 60000);
+  $("#recent").hidden = !list.length;
+  $("#recent").innerHTML = list.length ? '<li class="cap">Coming up</li>' + list.map(t => {
+    const s = new Date(Math.round(new Date(t.started_at) / 300000) * 300000), who = showName(t.artist), r = findDJ(who), c = safeUrl(t.cover_url);
     const day = dayKey(s) === today ? "Today" : new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(s);
-    const name = r ? `<a href="#dj-${esc(r.slug)}"><b>${esc(x.name)}</b></a>` : `<b>${esc(x.name)}</b>`;
-    return `<li>${x.cover ? `<img src="${esc(x.cover)}" alt="" loading="lazy">` : '<i class="nc"></i>'}<span>${name}${x.title ? ` · ${esc(x.title)}` : ""}</span><time>${esc(day + " " + fmtT(s))}</time></li>`;
-  }).join("");
+    const name = r ? `<a href="#dj-${esc(r.slug)}"><b>${esc(who)}</b></a>` : `<b>${esc(who)}</b>`;
+    return `<li>${c ? `<img src="${esc(c)}" alt="" loading="lazy">` : '<i class="nc"></i>'}<span>${name}${t.title ? ` · ${esc(t.title)}` : ""}</span><time>${esc(day + " " + fmtT(s))}</time></li>`;
+  }).join("") : "";
 }
 $("#days").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { selDay = b.dataset.day; drawSchedule(); } });
-getJSON("schedule.json").then(d => { SCHED = d; drawSchedule(); drawUpcoming(); setInterval(() => { drawSchedule(); drawUpcoming(); }, 60000); }).catch(() => { $("#slots").innerHTML = '<li><span class="mute">The weekly schedule will appear here soon.</span></li>'; });
+getJSON("schedule.json").then(d => { SCHED = d; drawSchedule(); setInterval(() => { drawSchedule(); drawUpcoming(); }, 60000); }).catch(() => { $("#slots").innerHTML = '<li><span class="mute">The weekly schedule will appear here soon.</span></li>'; });
 
 // news
 const ago = ts => { const m = Math.round((Date.now() / 1000 - ts) / 60); if (m < 60) return m + " min ago"; const h = Math.round(m / 60); if (h < 36) return h + " h ago"; return Math.round(h / 24) + " days ago"; };
