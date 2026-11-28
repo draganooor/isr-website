@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ibiza Stardust Radio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm late-night island radio, confident, minimal words
+   IDEA: a sunset over the Mediterranean that is also the player: the sun is the play button, the sea is the waveform
+   PICTURE: layered SVG horizon with a glowing sun disc and animated wave bars on the water
+   COLOUR and TYPE: warm white #f8f6f2, ink #1c1c1e, pastel peach #f2c4b0, sage #cfdcd3, powder blue #d5e2ec / Syne + Manrope
+   LAYOUT: sticky nav, player hero, party band, residents directory with search, app + footer, persistent mini player */
+:root{color-scheme:light;--bg:#f8f6f2;--bg2:#efebe5;--card:#ffffff;--ink:#1c1c1e;--mute:#6e6a66;--sun:#1c1c1e;--sun2:#f2c4b0;--lag:#7d948a;--line:rgba(28,28,30,.1);--on:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Syne,Manrope,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6.4vw,72px);font-weight:700;letter-spacing:-.035em;line-height:.98}
+h2{font-size:clamp(30px,4.4vw,52px);font-weight:700;letter-spacing:-.03em}
+h3{font-size:19px;font-weight:600;letter-spacing:-.01em}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--sun2);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.mute{color:var(--mute)}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(248,246,242,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 18px Syne,sans-serif;margin-right:auto}
+.logo i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 50% 40%,var(--sun2) 0 38%,transparent 40%),linear-gradient(transparent 58%,var(--sun) 58%);display:block}
+nav a.l{text-decoration:none;color:var(--mute);font-weight:500;padding:10px 4px}
+nav a.l:hover,nav a.l.on{color:var(--ink)}
+.live{display:inline-flex;align-items:center;gap:8px;background:var(--sun);color:var(--on);border:0;border-radius:99px;padding:10px 18px;font-weight:600;min-height:44px}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sun2);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+/* hero */
+.hero{position:relative;background:linear-gradient(#f8f6f2,#f6e9e1 60%,#f2ddd2 100%);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center;padding:clamp(40px,6vw,80px) max(5vw,16px) 0}
+.hero p.lead{font-size:18px;max-width:46ch;color:var(--mute);margin:18px 0 26px}
+.np{background:#fff;box-shadow:0 10px 30px rgba(11,37,69,.08);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;gap:14px;align-items:center;max-width:460px}
+.np .cv{width:64px;height:64px;border-radius:10px;flex:none;background:linear-gradient(135deg,var(--sun),var(--sun2))}
+.np small{display:block;color:var(--lag);font-weight:600;font-size:13px}
+.np b{display:block;font:600 17px Syne,sans-serif}
+.scene{position:relative;aspect-ratio:1.25;width:100%;align-self:end}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.sunbtn{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:clamp(110px,16vw,170px);aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 40% 35%,#fbe3d8,#f2c4b0 60%,#e9a98f 100%);box-shadow:0 0 90px 24px rgba(242,196,176,.55);display:grid;place-items:center;transition:transform .2s}
+.sunbtn:hover{transform:translate(-50%,-50%) scale(1.04)}
+.sunbtn svg{position:static;width:34%;height:34%}
+.bars rect{transform-origin:center bottom;transform-box:fill-box}
+.playing .bars rect{animation:eq 1s ease-in-out infinite alternate}
+@keyframes eq{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+/* party */
+.party{background:var(--bg2)}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:end;margin-bottom:28px}
+.date{display:inline-block;background:var(--sun2);color:var(--ink);font-weight:600;border-radius:99px;padding:4px 12px;font-size:14px;margin-bottom:14px}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.gal figure{flex:0 0 min(78vw,360px);scroll-snap-align:start;margin:0;aspect-ratio:4/5;border-radius:16px;position:relative;overflow:hidden;background:linear-gradient(160deg,var(--c1),var(--c2))}
+.gal figure img{width:100%;height:100%;object-fit:cover}
+.gal figcaption{position:absolute;left:14px;bottom:12px;font-size:13px;color:var(--ink)}
+.ctl{display:flex;gap:10px;margin-top:10px}
+.ctl button,.chip{min-height:44px;min-width:44px;border-radius:99px;border:1px solid var(--line);background:transparent;padding:0 16px}
+.lineup{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.lineup span{border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:14px}
+/* residents */
+.rhead{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:24px}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+input[type=search]{font:16px Manrope,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:0 18px;min-height:44px;width:min(320px,80vw)}
+.chip[aria-pressed=true]{background:var(--sun);color:#fff;border-color:var(--sun)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;display:block;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.av{aspect-ratio:1;display:grid;place-items:center;font:800 44px Syne,sans-serif;color:rgba(28,28,30,.55);background:hsl(var(--h) 38% 86%)}
+.av{overflow:hidden}.av img{width:100%;height:100%;object-fit:cover;display:block}
+.card div.t{padding:12px 14px}
+.card h3{font-size:16px;overflow-wrap:anywhere}
+.tag{font-size:12px;color:var(--lag);font-weight:600}
+.more{display:block;margin:28px auto 0}
+/* profile */
+.profile{display:none}
+body.prof .profile{display:block}body.prof main>section:not(.profile){display:none}
+.pgrid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:48px;align-items:start}
+.pgrid .av{border-radius:20px;font-size:96px}
+.bio{white-space:pre-line;font-size:17px;max-width:68ch;margin-top:20px}
+.back{border:0;background:none;color:var(--lag);font-weight:600;padding:10px 0;margin-bottom:12px}
+/* app + footer */
+.app{background:#cfdcd3;color:var(--ink)}
+.app .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns a{background:var(--ink);color:#fff;text-decoration:none;border-radius:12px;padding:12px 18px;font-weight:600}
+footer{padding:36px max(5vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between}
+footer a{margin-right:16px}
+/* mini player */
+.mini{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px max(5vw,16px)}
+.mini .pb{width:48px;height:48px;border-radius:50%;border:0;background:var(--sun2);display:grid;place-items:center;flex:none}
+.mini .info{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mini input{width:110px;accent-color:var(--sun)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+@media(max-width:860px){.hero .wrap,.ph,.pgrid{grid-template-columns:minmax(0,1fr)}.scene{max-width:560px;margin:0 auto}nav a.l{display:none}}
+@media(max-width:600px){.mini input{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#home"><i></i>Ibiza Stardust Radio</a>
+  <a class="l" href="#home">Live</a>
+  <a class="l" href="#party">Resident Party</a>
+  <a class="l" href="#residents">Residents</a>
+  <a class="l" href="#app">App</a>
+  <button class="live" data-play>Listen live</button>
+</div></nav>
+
+<main>
+<section class="hero" id="home">
+  <div class="wrap">
+    <div>
+      <h1>The sound of Ibiza, live around the clock.</h1>
+      <p class="lead">House, deep, afro and melodic sets from our resident DJs all over the world. Press the sun and tune in.</p>
+      <div class="np" aria-live="polite">
+        <div class="cv" id="npCover"></div>
+        <div><small>Now playing</small><b id="npTitle">Ibiza Stardust Radio</b><span class="mute" id="npArtist">Live stream</span></div>
+      </div>
+      <p class="note">Preview: in the live version, “Now playing” and the stream come straight from RadioKing.</p>
+    </div>
+    <div class="scene" id="scene">
+      <svg viewBox="0 0 500 400" aria-hidden="true">
+        <defs>
+          <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eef2"/><stop offset=".4" stop-color="#d5e2ec"/><stop offset="1" stop-color="#bccfdd"/></linearGradient>
+          <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe6df"/><stop offset="1" stop-color="#cfdcd3"/></linearGradient>
+        </defs>
+        <path d="M0 230 Q60 190 120 205 T230 214 L230 240 L0 240Z" fill="url(#hill)"/>
+        <path d="M330 222 Q400 182 500 200 L500 240 L330 240Z" fill="url(#hill)" opacity=".85"/>
+        <rect x="0" y="236" width="500" height="164" fill="url(#sea)"/>
+        <g class="bars" id="bars"></g>
+      </svg>
+      <button class="sunbtn" data-play aria-label="Play live stream"><svg viewBox="0 0 24 24" id="sunIcon"><path d="M7 4l13 8-13 8z" fill="#1c1c1e"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<section class="band party" id="party">
+  <div class="wrap">
+    <div class="ph">
+      <div>
+        <span class="date">1 August 2026 · Ibiza</span>
+        <h2>Resident Party Ibiza 2026</h2>
+      </div>
+      <p class="mute">Once a year our residents leave the studio and meet on the island. This summer more than 25 DJs from all over the world played back to back at the Resident Party in Ibiza.</p>
+    </div>
+    <div class="gal" id="gal" tabindex="0" aria-label="Party photos"></div>
+    <div class="ctl"><button data-g="-1" aria-label="Previous photo">←</button><button data-g="1" aria-label="Next photo">→</button></div>
+    <p class="note">The party photos will go here as soon as they arrive.</p>
+    <h3 style="margin-top:34px">Line-up</h3>
+    <div class="lineup" id="lineup"></div>
+  </div>
+</section>
+
+<section class="band" id="residents">
+  <div class="wrap">
+    <div class="rhead">
+      <div><h2>Our residents</h2><p class="mute" id="rcount" style="margin:8px 0 0"></p></div>
+      <div class="tools">
+        <input type="search" id="q" placeholder="Search a DJ" aria-label="Search residents">
+        <button class="chip" id="fBio" aria-pressed="false">New profiles</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <button class="chip more" id="more">Show more</button>
+  </div>
+</section>
+
+<section class="band profile" id="profile">
+  <div class="wrap">
+    <button class="back" id="back">← All residents</button>
+    <div class="pgrid">
+      <div class="av" id="pAv"></div>
+      <div>
+        <span class="tag">Resident DJ · Ibiza Stardust Radio</span>
+        <h1 id="pName" style="margin-top:8px"></h1>
+        <div class="bio" id="pBio"></div>
+        <div class="btns" style="margin-top:26px"><a href="#home" data-play-link>Listen live</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<section class="band app" id="app">
+  <div class="wrap">
+    <div><h2>Take the island with you</h2><p style="margin:10px 0 0">Ibiza Stardust Radio for iPhone and Android.</p></div>
+    <div class="btns">
+      <a href="https://apps.apple.com/app/ibiza-stardust-radio/id6444895307">App Store</a>
+      <a href="https://play.google.com/store/apps/details?id=com.icreo.ibizastardustradio1">Google Play</a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <div><a href="https://www.instagram.com/ibizastardustradio">Instagram</a><a href="https://www.facebook.com/ibizastardustradio">Facebook</a><a href="https://www.youtube.com/ibizastardustradio">YouTube</a><a href="https://ibizastardustradio.myspreadshop.net/">Shop</a></div>
+  <div>© 2026 Ibiza Stardust Radio</div>
+</div></footer>
+
+<div class="mini">
+  <button class="pb" data-play aria-label="Play or pause"><svg viewBox="0 0 24 24" width="20" height="20" id="miniIcon"><path d="M7 4l13 8-13 8z" fill="#1c1c1e"/></svg></button>
+  <div class="info"><b id="miniTitle">Ibiza Stardust Radio</b> <span class="mute">· Live</span></div>
+  <input type="range" id="vol" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
+</div>
+<div class="toast" id="toast" role="status"></div>
+<audio id="audio" preload="none"></audio>
+
+<script>
+{
+// Paste the RadioKing stream link here, e.g. https://listen.radioking.com/radio/260965/stream/XXXXXX
+const STREAM_URL = "https://play.radioking.io/ibiza-stardust-radio-1";
+const LINEUP = ["Jan Syre","Dj LeniWave","Dennis Feldmann","DJ BK","Sir Phelentine","DJ Big Cola","SMBeats","St:rM","Luca Pigatto","Will J","LENARDJ","Bixo","Nick Sancilio","CATHARINE","Sascha Beek","Fede","Juanjo Muro","Sal Corson","Antonio Fenicelli","GENИA DJ","Teddy.D","ESSE.","Dj EvE Lin","DWORAK","P La Cangri","Kas Money"];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hue = s => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) % 360; return h; };
+const initials = n => { const w = n.replace(/[^\p{L}\p{N} ]/gu, " ").trim().split(/\s+/).filter(x => !/^dj$/i.test(x)); return ((w[0]||n)[0] + (w[1] ? w[1][0] : "")).toUpperCase(); };
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 3200); };
+
+// sea bars
+const bars = $("#bars"); let bh = "";
+for (let i = 0; i < 40; i++) { const x = 8 + i * 12.2, h = 18 + 40 * Math.abs(Math.sin(i * 0.7)) * (1 - Math.abs(i - 20) / 26); bh += `<rect x="${x}" y="${330 - h}" width="6" height="${h}" rx="3" fill="${i % 3 ? "#ffffff" : "#f2c4b0"}" opacity="${0.35 + (h / 80)}" style="animation-delay:${(i % 7) * 0.11}s"/>`; }
+bars.innerHTML = bh;
+
+// player
+const audio = $("#audio"); let playing = false;
+const icon = p => p ? '<rect x="6" y="4" width="4" height="16" fill="#1c1c1e"/><rect x="14" y="4" width="4" height="16" fill="#1c1c1e"/>' : '<path d="M7 4l13 8-13 8z" fill="#1c1c1e"/>';
+const setUI = p => { playing = p; $("#sunIcon").innerHTML = icon(p); $("#miniIcon").innerHTML = icon(p); $("#scene").classList.toggle("playing", p); };
+async function toggle() {
+  if (playing) { audio.pause(); setUI(false); return; }
+  if (!STREAM_URL) { setUI(true); toast("Preview: the stream gets connected once the RadioKing link is in."); return; }
+  if (!audio.src) audio.src = STREAM_URL;
+  try { await audio.play(); setUI(true); } catch (e) { setUI(false); toast("The stream could not start. Please try again."); }
+}
+document.querySelectorAll("[data-play]").forEach(b => b.addEventListener("click", toggle));
+$("#vol").addEventListener("input", e => audio.volume = +e.target.value);
+
+// party
+const pal = [["#f2c4b0","#d5e2ec"],["#cfdcd3","#f2c4b0"],["#d5e2ec","#cfdcd3"],["#efe3d3","#f2c4b0"],["#cfdcd3","#d5e2ec"],["#f2c4b0","#efe3d3"]];
+$("#gal").innerHTML = pal.map((c, i) => `<figure style="--c1:${c[0]};--c2:${c[1]}"><figcaption>Photo ${i + 1} · coming soon</figcaption></figure>`).join("");
+document.querySelectorAll("[data-g]").forEach(b => b.addEventListener("click", () => { const g = $("#gal"); g.scrollBy({ left: +b.dataset.g * (g.firstElementChild.offsetWidth + 14), behavior: "smooth" }); }));
+$("#gal").addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); $("[data-g='" + (e.key === "ArrowRight" ? 1 : -1) + "']").click(); } });
+$("#lineup").innerHTML = LINEUP.map(n => `<span>${esc(n)}</span>`).join("");
+
+// residents
+let ALL = [], shown = 48, onlyNew = false;
+const av = (el, n) => { el.style.setProperty("--h", hue(n)); el.textContent = initials(n); };
+function list() {
+  const q = $("#q").value.trim().toLowerCase();
+  return ALL.filter(r => (!onlyNew || r.bio) && (!q || r.name.toLowerCase().includes(q)));
+}
+function render() {
+  const l = list();
+  $("#rcount").textContent = `${ALL.length} DJs from around the world` + (l.length !== ALL.length ? ` · ${l.length} found` : "");
+  $("#grid").innerHTML = l.slice(0, shown).map(r => `<a class="card" href="#dj-${esc(r.slug)}"><div class="av" style="--h:${hue(r.name)}">${r.photo ? `<img src="${esc(r.photo)}" alt="" loading="lazy">` : esc(initials(r.name))}</div><div class="t"><h3>${esc(r.name)}</h3>${r.bio ? '<span class="tag">' + (r.new ? "New resident" : "Profile updated") + "</span>" : ""}</div></a>`).join("") || '<p class="mute">No DJ found under that name.</p>';
+  $("#more").style.display = l.length > shown ? "block" : "none";
+}
+$("#q").addEventListener("input", () => { shown = 48; render(); });
+$("#fBio").addEventListener("click", e => { onlyNew = !onlyNew; e.currentTarget.setAttribute("aria-pressed", onlyNew); shown = 48; render(); });
+$("#more").addEventListener("click", () => { shown += 48; render(); });
+$("#back").addEventListener("click", () => { location.hash = "residents"; });
+
+function route() {
+  const h = location.hash.slice(1);
+  document.querySelectorAll("nav a.l").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + h));
+  if (h.startsWith("dj-") && ALL.length) {
+    const r = ALL.find(x => "dj-" + x.slug === h);
+    if (r) {
+      document.body.classList.add("prof");
+      $("#pName").textContent = r.name; av($("#pAv"), r.name);
+      if (r.photo) { const im = new Image(); im.src = r.photo; im.alt = r.name; $("#pAv").textContent = ""; $("#pAv").appendChild(im); }
+      $("#pBio").textContent = r.bio || `${r.name} is a resident DJ on Ibiza Stardust Radio. More about this DJ is coming soon.`;
+      document.title = r.name + " · Ibiza Stardust Radio"; scrollTo(0, 0); return;
+    }
+  }
+  document.body.classList.remove("prof"); document.title = "Ibiza Stardust Radio";
+}
+addEventListener("hashchange", route);
+document.querySelector("[data-play-link]").addEventListener("click", () => { if (!playing) toggle(); });
+
+fetch("residents.json").then(r => r.json()).then(d => {
+  ALL = d.sort((a, b) => (b.bio ? 1 : 0) - (a.bio ? 1 : 0));
+  render(); route();
+}).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });
+}
+</script>
+</body>
+</html>

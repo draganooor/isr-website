@@ -1,0 +1,29 @@
+name: Import residents from old site
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Only first N profiles (0 = all)"
+        default: "0"
+permissions:
+  contents: write
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests beautifulsoup4 pillow
+      - run: python scripts/scrape_residents.py
+        env:
+          LIMIT: ${{ github.event.inputs.limit }}
+      - name: Commit results
+        run: |
+          git config user.name "isr-bot"
+          git config user.email "isr-bot@users.noreply.github.com"
+          git add -A photos residents.json residents-site.json debug || true
+          git commit -m "Import residents from old site" || echo "nothing to commit"
+          git push
