@@ -21,8 +21,12 @@ FEEDS = [
     ("Ibiza Live Radio", "https://ibizaliveradio.com/feed/"),
     ("Ibiza Global Radio", "https://www.ibizaglobalradio.com/feed/"),
     ("Pure Ibiza Radio", "https://www.pureibizaradio.com/feed/"),
-    ("Google News", "https://news.google.com/rss/search?q=Ibiza+house+music+OR+Ibiza+club+OR+Ibiza+DJ&hl=en&gl=GB&ceid=GB:en"),
+    ("Bing", "https://www.bing.com/news/search?q=Ibiza+club&qft=sortbydate%3d%221%22&format=rss"),
+    ("Bing", "https://www.bing.com/news/search?q=Ibiza+DJ&qft=sortbydate%3d%221%22&format=rss"),
+    ("Bing", "https://www.bing.com/news/search?q=Ibiza+house+music&qft=sortbydate%3d%221%22&format=rss"),
 ]
+SCENE = re.compile(r"\bdj|club|party|parties|house|techno|music|track|closing|opening|festival|residen|line-?up|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|balearic", re.I)
+NOT_SCENE = re.compile(r"ibiza[- ](classics|anthems|style|night)|vape|tax|property|airport|ferry|police|holiday deal", re.I)
 # Only Ibiza and its house scene: the island, its clubs and venues
 IBIZA = re.compile(r"ibiza|eivissa|balearic|amnesia|pacha|ushua[iï]a|h[iï] ibiza|dc-?10|ibiza rocks|caf[eé] del mar|sant antoni|playa d.en bossa|cova santa|akasha|unvrs|circoloco|ant(?:ology)? ibiza", re.I)
 NS = {"media": "http://search.yahoo.com/mrss/", "content": "http://purl.org/rss/1.0/modules/content/", "atom": "http://www.w3.org/2005/Atom"}
@@ -80,15 +84,23 @@ def main():
                 ts = parsedate_to_datetime(date).timestamp()
             except Exception:
                 ts = time.time()
+            if "bing.com/news/apiclick" in link:
+                from urllib.parse import urlparse, parse_qs
+                link = (parse_qs(urlparse(link).query).get("url") or [""])[0]
+            if time.time() - ts > 60 * 86400:
+                continue
+            if not SCENE.search(title + " " + raw) or NOT_SCENE.search(title):
+                continue
             if not title or not link.startswith("https://") or link in seen:
                 continue
             if not IBIZA.search(title + " " + raw):
                 continue
             seen.add(link)
             image = img_of(it, raw)
-            src = (it.findtext("source") or "Google News") if source == "Google News" else source
-            if source == "Google News": title = re.sub(r"\s+-\s+[^-]+$", "", title)
-            items.append({"title": title, "teaser": text(raw) if source != "Google News" else "", "url": link, "source": src,
+            src = source
+            if source == "Bing":
+                src = next((c.text for c in it if c.tag.endswith("Source") and c.text), "News")
+            items.append({"title": title, "teaser": text(raw), "url": link, "source": src,
                           "image": image if image and image.startswith("https://") else None, "ts": int(ts)})
             n += 1
         print("ok", source, url, n)

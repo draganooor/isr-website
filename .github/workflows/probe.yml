@@ -1,7 +1,0 @@
-name: probe bing
-on: workflow_dispatch
-jobs:
-  probe:
-    runs-on: ubuntu-latest
-    steps:
-      - run: curl -s -m 20 -A "Mozilla/5.0" "https://www.bing.com/news/search?q=Ibiza+club+DJ&format=rss" | head -c 2500
