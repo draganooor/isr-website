@@ -20,7 +20,7 @@
   <path d="M256 72 q6 -18 14 -26" stroke="#a0673a" stroke-width="12" stroke-linecap="round" fill="none"/>
   <ellipse cx="274" cy="42" rx="14" ry="11" fill="#a0673a"/>
   <ellipse cx="286" cy="46" rx="8" ry="6" fill="#b87a4a"/>
-  <circle class="nose" cx="291" cy="45" r="3.6" fill="#ff2a2a"/><circle class="halo" cx="291" cy="45" r="6.5" fill="#ff4040"/>
+  <circle class="nose" cx="292" cy="45" r="2" fill="#ff2a2a"/><circle class="halo" cx="292" cy="45" r="3.4" fill="#ff4040"/>
   <circle cx="276" cy="38" r="2.2" fill="#2b2b2b"/>
   <path d="M266 32 q-6 -14 -16 -14 M262 26 q-2 -6 -8 -8 M272 30 q2 -16 12 -20 M278 18 q4 -6 10 -6" stroke="#6b3f1d" stroke-width="3" fill="none" stroke-linecap="round"/>
   <path d="M262 36 q-8 -2 -10 4 q6 2 10 0z" fill="#8a5a2b"/>

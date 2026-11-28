@@ -622,7 +622,7 @@ getJSON("residents.json").then(d => {
     if (!fx || now < nextSleigh) return;
     nextSleigh = now + 25 + Math.random() * 25;
     const [[x0, y0], [x1, y1]] = ROUTES[ri++ % ROUTES.length], W = innerWidth, H = innerHeight;
-    const el = document.createElement("img"); el.src = "img/sleigh.svg?v=2"; el.alt = ""; el.className = "sleigh"; fx.appendChild(el);
+    const el = document.createElement("img"); el.src = "img/sleigh.svg?v=3"; el.alt = ""; el.className = "sleigh"; fx.appendChild(el);
     const ax = x0 * W, ay = y0 * H, bx = x1 * W, by = y1 * H, left = bx < ax, ang = Math.atan2(by - ay, Math.abs(bx - ax)) * 180 / Math.PI, kf = [];
     for (let i = 0; i <= 20; i++) {
       const t = i / 20, x = ax + (bx - ax) * t, y = ay + (by - ay) * t - Math.sin(Math.PI * t) * H * .08 + Math.sin(t * 18) * 6;
