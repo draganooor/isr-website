@@ -10,16 +10,18 @@ TZ = ZoneInfo("Europe/Madrid")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def main():
-    url = os.environ.get("ICS_URL", "").strip()
-    if not url:
+    urls = os.environ.get("ICS_URL", "").split()
+    if not urls:
         print("ICS_URL secret is not set; skipping"); return
-    cal = icalendar.Calendar.from_ical(requests.get(url, timeout=30).content)
     today = dt.datetime.now(TZ).date()
     monday = today - dt.timedelta(days=today.weekday())
     start = dt.datetime.combine(monday, dt.time(0), TZ)
     end = start + dt.timedelta(days=7)
-    out = []
-    for ev in recurring_ical_events.of(cal).between(start, end):
+    out, events = [], []
+    for url in urls:  # several calendars can be listed, separated by spaces
+        cal = icalendar.Calendar.from_ical(requests.get(url, timeout=30).content)
+        events += recurring_ical_events.of(cal).between(start, end)
+    for ev in events:
         s, e = ev.get("DTSTART").dt, ev.get("DTEND").dt if ev.get("DTEND") else None
         if not isinstance(s, dt.datetime):
             continue  # skip all-day entries
