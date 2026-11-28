@@ -1,0 +1,82 @@
+"""Collect current scene news (headline, short teaser, link, image) from public RSS feeds into news.json.
+Only headlines and short teasers are shown; every item links to the original article."""
+import html, json, os, re, time
+from email.utils import parsedate_to_datetime
+import requests
+import xml.etree.ElementTree as ET
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FEEDS = [
+    ("Mixmag", "https://mixmag.net/rss.xml"),
+    ("DJ Mag", "https://djmag.com/rss.xml"),
+    ("DJ Mag", "https://djmag.com/feeds/news"),
+    ("Ibiza Spotlight", "https://www.ibiza-spotlight.com/rss.xml"),
+    ("Resident Advisor", "https://ra.co/xml/news.xml"),
+    ("EDM.com", "https://edm.com/.rss/full/"),
+    ("Dancing Astronaut", "https://dancingastronaut.com/feed/"),
+    ("We Rave You", "https://weraveyou.com/feed/"),
+    ("Magnetic Magazine", "https://www.magneticmag.com/.rss/full/"),
+    ("Data Transmission", "https://datatransmission.co/feed/"),
+]
+KEYWORDS = re.compile(r"ibiza|house|techno|dj|festival|club|amnesia|pacha|ushua|hï|dc-?10|privilege|balearic|afro|melodic|release|tour", re.I)
+NS = {"media": "http://search.yahoo.com/mrss/", "content": "http://purl.org/rss/1.0/modules/content/", "atom": "http://www.w3.org/2005/Atom"}
+
+def text(s, n=220):
+    s = html.unescape(re.sub(r"<[^>]+>", " ", s or ""))
+    s = " ".join(s.split())
+    return (s[: n - 1].rsplit(" ", 1)[0] + "…") if len(s) > n else s
+
+def img_of(it, raw):
+    for tag in ("media:content", "media:thumbnail"):
+        e = it.find(tag, NS)
+        if e is not None and e.get("url"):
+            return e.get("url")
+    e = it.find("enclosure")
+    if e is not None and (e.get("type") or "").startswith("image"):
+        return e.get("url")
+    m = re.search(r'<img[^>]+src="(https://[^"]+)"', raw or "")
+    return m.group(1) if m else None
+
+def main():
+    items, seen = [], set()
+    for source, url in FEEDS:
+        try:
+            r = requests.get(url, timeout=20, headers={"User-Agent": "Mozilla/5.0 (ISR news)"})
+            root = ET.fromstring(r.content)
+        except Exception as e:
+            print("skip", source, url, type(e).__name__)
+            continue
+        entries = root.findall(".//item") or root.findall(".//atom:entry", NS)
+        n = 0
+        for it in entries[:25]:
+            title = text(it.findtext("title") or it.findtext("atom:title", namespaces=NS), 140)
+            link = it.findtext("link") or ""
+            if not link:
+                le = it.find("atom:link", NS)
+                link = le.get("href") if le is not None else ""
+            raw = it.findtext("description") or it.findtext("content:encoded", namespaces=NS) or it.findtext("atom:summary", namespaces=NS) or ""
+            date = it.findtext("pubDate") or it.findtext("atom:updated", namespaces=NS) or ""
+            try:
+                ts = parsedate_to_datetime(date).timestamp()
+            except Exception:
+                ts = time.time()
+            if not title or not link.startswith("https://") or link in seen:
+                continue
+            if not KEYWORDS.search(title + " " + raw):
+                continue
+            seen.add(link)
+            image = img_of(it, raw)
+            items.append({"title": title, "teaser": text(raw), "url": link, "source": source,
+                          "image": image if image and image.startswith("https://") else None, "ts": int(ts)})
+            n += 1
+        print("ok", source, url, n)
+    items.sort(key=lambda x: -x["ts"])
+    ibiza = [i for i in items if re.search("ibiza", i["title"] + i["teaser"], re.I)]
+    rest = [i for i in items if i not in ibiza]
+    out = (ibiza[:6] + rest)[:24]
+    out.sort(key=lambda x: -x["ts"])
+    json.dump(out, open(os.path.join(ROOT, "news.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("news items:", len(out))
+
+if __name__ == "__main__":
+    main()

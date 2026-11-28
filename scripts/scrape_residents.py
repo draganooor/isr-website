@@ -108,21 +108,51 @@ def profile(url, slug):
     return {"name": name, "slug": slug, "bio": bio, "photo_url": img, "source": url}, r.text
 
 def save_photo(url, slug):
-    r = get(url)
+    r = get(url.replace("/normal/", "/original/")) or get(url)
+    if not r or not r.headers.get("content-type", "").startswith("image"):
+        r = get(url)
     if not r:
         return None
     try:
         im = Image.open(io.BytesIO(r.content)).convert("RGB")
-        im.thumbnail((640, 640))
+        im.thumbnail((1200, 1200), Image.LANCZOS)
         path = os.path.join(PHOTOS, f"{slug}.jpg")
-        im.save(path, "JPEG", quality=80, optimize=True, progressive=True)
+        im.save(path, "JPEG", quality=84, optimize=True, progressive=True)
         return f"photos/{slug}.jpg"
     except Exception as e:
         print("photo fail", slug, e)
         return None
 
+def hero_images():
+    """Homepage slideshow pictures (party photos) in original size."""
+    r = get(BASE + "/")
+    if not r:
+        return
+    srcs = []
+    for m in re.findall(r'/upload/slide/normal/[A-Za-z0-9._-]+\.(?:jpe?g|png)', r.text):
+        if m not in srcs:
+            srcs.append(m)
+    out = os.path.join(ROOT, "img", "hero")
+    os.makedirs(out, exist_ok=True)
+    names = []
+    for i, src in enumerate(srcs[:24]):
+        rr = get(BASE + src.replace("/normal/", "/original/")) or get(BASE + src)
+        if not rr:
+            continue
+        try:
+            im = Image.open(io.BytesIO(rr.content)).convert("RGB")
+            im.thumbnail((2000, 2000), Image.LANCZOS)
+            name = f"slide-{i + 1:02d}.jpg"
+            im.save(os.path.join(out, name), "JPEG", quality=82, optimize=True, progressive=True)
+            names.append({"src": f"img/hero/{name}", "w": im.width, "h": im.height})
+        except Exception as e:
+            print("hero fail", src, e)
+    json.dump(names, open(os.path.join(out, "hero.json"), "w"), indent=1)
+    print("hero images:", len(names))
+
 def main():
     os.makedirs(PHOTOS, exist_ok=True)
+    hero_images()
     links = listing()
     print("profiles found:", len(links))
     if LIMIT:
