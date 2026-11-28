@@ -380,11 +380,21 @@ function drawSchedule() {
   const rows = SCHED.slots.filter(x => dayKey(new Date(x.start)) === selDay);
   $("#slots").innerHTML = rows.map(x => {
     const s = new Date(x.start), e = new Date(x.end), live = now >= s && now < e;
-    const r = ALL.find(a => a.name.toLowerCase() === x.name.toLowerCase());
+    const r = findDJ(x.name);
     const who = r ? `<a class="who" href="#dj-${esc(r.slug)}">${esc(x.name)}</a>` : `<span class="who">${esc(x.name)}</span>`;
     return `<li class="${live ? "now" : ""}"><time>${fmtT(s)}–${fmtT(e)}</time><div>${who}${live ? '<span class="onair">On air</span>' : ""}</div><span class="k">${esc(x.type ? x.type + " slot" : "")}</span></li>`;
   }).join("") || '<li><span class="mute">No shows planned for this day yet. Our non-stop mix plays all day.</span></li>';
 }
+// match a calendar name to a resident: ignore case, accents, dots, spaces and a leading "DJ"
+const nkey = x => { const k = String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); return k.replace(/^dj/, "") || k; };
+const ALIAS = { gio: "dj-g-i-o-giovanni" }; // calendar name -> resident slug, for spellings that differ
+const findDJ = name => {
+  const k = nkey(name); if (!k) return null;
+  if (ALIAS[k]) return ALL.find(a => a.slug === ALIAS[k]) || null;
+  const hit = ALL.find(a => nkey(a.name) === k || nkey(a.slug) === k); if (hit) return hit;
+  if (k.length < 3) return null;
+  const pre = ALL.filter(a => nkey(a.name).startsWith(k)); return pre.length === 1 ? pre[0] : null;
+};
 // player card: the next shows from the schedule
 function drawUpcoming() {
   if (!SCHED) return;
@@ -392,7 +402,7 @@ function drawUpcoming() {
   const next = SCHED.slots.filter(x => new Date(x.end) > now).sort((a, b) => new Date(a.start) - new Date(b.start)).slice(0, 4);
   if (!next.length) { $("#recent").innerHTML = ""; return; }
   $("#recent").innerHTML = '<li class="cap">Coming up</li>' + next.map(x => {
-    const s = new Date(x.start), live = now >= s, r = ALL.find(a => a.name.toLowerCase() === x.name.toLowerCase());
+    const s = new Date(x.start), live = now >= s, r = findDJ(x.name);
     const ph = r && localUrl(r.photo), day = dayKey(s) === today ? "Today" : new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(s);
     const name = r ? `<a href="#dj-${esc(r.slug)}"><b>${esc(x.name)}</b></a>` : `<b>${esc(x.name)}</b>`;
     return `<li><img src="${esc(ph || "img/logo-128.png")}" alt="" loading="lazy"${r && typeof r.fy === "number" ? ` data-fx="${+r.fx}" data-fy="${+r.fy}"` : ""}><span>${name}</span><time>${live ? '<span class="onair">On air</span>' : esc(day + " " + fmtT(s))}</time></li>`;
