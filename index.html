@@ -126,7 +126,6 @@ footer a{margin-right:16px}
         <div class="cv" id="npCover"></div>
         <div><small>Now playing</small><b id="npTitle">Ibiza Stardust Radio</b><span class="mute" id="npArtist">Live stream</span></div>
       </div>
-      <p class="note">Preview: in the live version, “Now playing” and the stream come straight from RadioKing.</p>
     </div>
     <div class="scene" id="scene">
       <svg viewBox="0 0 500 400" aria-hidden="true">
@@ -236,7 +235,7 @@ const icon = p => p ? '<rect x="6" y="4" width="4" height="16" fill="#1c1c1e"/><
 const setUI = p => { playing = p; $("#sunIcon").innerHTML = icon(p); $("#miniIcon").innerHTML = icon(p); $("#scene").classList.toggle("playing", p); };
 async function toggle() {
   if (playing) { audio.pause(); setUI(false); return; }
-  if (!STREAM_URL) { setUI(true); toast("Preview: the stream gets connected once the RadioKing link is in."); return; }
+  if (!STREAM_URL) { setUI(true); toast("Stream not available."); return; }
   if (!audio.src) audio.src = STREAM_URL;
   try { await audio.play(); setUI(true); } catch (e) { setUI(false); toast("The stream could not start. Please try again."); }
 }
