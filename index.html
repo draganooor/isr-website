@@ -39,7 +39,9 @@ nav.solid{background:rgba(248,246,242,.9);backdrop-filter:blur(14px);border-bott
 nav:not(.solid){color:#fff}
 nav .wrap{display:flex;align-items:center;gap:26px;padding:14px max(5vw,16px);flex-wrap:wrap}
 .logo{text-decoration:none;font-weight:500;font-size:17px;letter-spacing:-.02em;margin-right:auto;display:flex;align-items:center;gap:12px}
-.logo img{width:44px;height:44px;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.logo img{width:60px;height:60px;border-radius:50%;box-shadow:0 2px 14px rgba(0,0,0,.3);transition:width .25s,height .25s}
+nav.solid .logo img{width:46px;height:46px}
+.hero-logo{width:clamp(130px,16vw,200px);height:auto;border-radius:50%;margin-bottom:26px;box-shadow:0 0 0 1px rgba(251,188,72,.35),0 0 60px rgba(251,188,72,.35),0 18px 40px rgba(0,0,0,.45);display:block}
 .logo span{font-weight:200}
 nav a.l{text-decoration:none;opacity:.75;font-weight:400;font-size:15px;padding:10px 0}
 nav a.l:hover{opacity:1}
@@ -150,7 +152,7 @@ footer a{margin-right:18px;text-decoration:none}
 </head>
 <body>
 <nav id="nav"><div class="wrap">
-  <a class="logo" href="#home"><img src="img/logo-128.png" alt="Ibiza Stardust Radio logo" width="44" height="44">Ibiza Stardust <span>Radio</span></a>
+  <a class="logo" href="#home"><img src="img/logo-128.png" alt="Ibiza Stardust Radio logo" width="60" height="60">Ibiza Stardust <span>Radio</span></a>
   <a class="l" href="#schedule">Schedule</a>
   <a class="l" href="#news">News</a>
   <a class="l" href="#party">Resident Party</a>
@@ -164,6 +166,7 @@ footer a{margin-right:18px;text-decoration:none}
   <div class="slides" id="slides" aria-hidden="true"></div>
   <div class="wrap">
     <div>
+      <img class="hero-logo" src="img/logo-512.png" alt="Stardust Radio Ibiza" width="200" height="200">
       <h1>The sound of Ibiza, live around the clock.</h1>
       <p class="lead">House, deep, afro and melodic sets from our resident DJs all over the world.</p>
     </div>
