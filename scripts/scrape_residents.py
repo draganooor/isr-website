@@ -2,7 +2,7 @@
 and merge them into residents.json. Runs in GitHub Actions (see .github/workflows)."""
 import io, json, os, re, sys, time, unicodedata
 import requests
-from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4 import BeautifulSoup, NavigableString, Tag, Comment
 from PIL import Image
 
 BASE = "https://www.ibizastardustradio.com"
@@ -64,7 +64,7 @@ def bio_after(h1):
                 break
             if el.name in BLOCK and cur:
                 parts.append(" ".join(cur)); cur = []
-        elif isinstance(el, NavigableString):
+        elif isinstance(el, NavigableString) and not isinstance(el, Comment):
             if el.parent and el.parent.name in ("script", "style", "button", "label", "a"):
                 continue
             t = " ".join(str(el).split())
@@ -87,7 +87,24 @@ def profile(url, slug):
         if "/upload/equipes/" in src:
             img = src if src.startswith("http") else BASE + src
             break
-    bio = bio_after(h1) if h1 else ""
+    box = soup.select_one(".afficher-content .wrap") or soup.select_one(".afficher-content")
+    if box:
+        for junk in box.select("div.col-xs-4, img, .infos-article, script, style"):
+            junk.decompose()
+        for br in box.find_all("br"):
+            br.replace_with("\n")
+        paras = []
+        blocks = box.find_all(["p", "li", "h2", "h3", "h4"]) or [box]
+        for b in blocks:
+            for line in b.get_text("").split("\n"):
+                t = " ".join(line.split())
+                if t:
+                    paras.append(t)
+        if not box.find_all(["p", "li"]):
+            paras = [" ".join(l.split()) for l in box.get_text("\n").split("\n") if l.strip()]
+        bio = "\n\n".join(paras)
+    else:
+        bio = bio_after(h1) if h1 else ""
     return {"name": name, "slug": slug, "bio": bio, "photo_url": img, "source": url}, r.text
 
 def save_photo(url, slug):
@@ -119,7 +136,7 @@ def main():
         p, html = profile(url, slug)
         if not p:
             fails.append(url); continue
-        if n == 0:
+        if n == 0 and os.environ.get("DEBUG"):
             os.makedirs(os.path.join(ROOT, "debug"), exist_ok=True)
             open(os.path.join(ROOT, "debug", "sample-profile.html"), "w", encoding="utf-8").write(html)
         p["photo"] = save_photo(p.pop("photo_url"), slug) if p.get("photo_url") else None
