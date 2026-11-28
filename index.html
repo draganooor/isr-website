@@ -51,7 +51,7 @@ nav .wrap{display:flex;align-items:center;gap:26px;padding:14px max(5vw,16px);fl
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes flicker{50%{opacity:.55}}
 @keyframes spark{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
-.hero .side{display:flex;flex-direction:column}
+.hero .side{display:flex;flex-direction:column;grid-column:2}
 .logo>span:not(.glow){font-weight:200}
 nav a.l{text-decoration:none;opacity:.75;font-weight:400;font-size:15px;padding:10px 0}
 nav a.l:hover{opacity:1}
@@ -160,14 +160,15 @@ footer a{margin-right:18px;text-decoration:none}
 .mini input{width:110px;accent-color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
-@media(max-width:900px){.hero .wrap,.ph,.pgrid{grid-template-columns:minmax(0,1fr)}nav a.l{display:none}.news a:first-child{grid-column:auto}}
+@media(max-width:900px){.hero .side{grid-column:auto}.hero .wrap,.ph,.pgrid{grid-template-columns:minmax(0,1fr)}nav a.l{display:none}.news a:first-child{grid-column:auto}}
 @media(max-width:600px){.mini input{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recent li:nth-child(n+5){display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* christmas: a dancing Santa that moves to the beat of the stream */
 .xmas{position:fixed;left:14px;bottom:78px;width:150px;z-index:40;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
 .xmas svg{width:100%;height:auto;display:block;overflow:visible}
-@media(max-width:600px){.xmas{width:104px;left:6px;bottom:72px}}
+@media(max-width:600px){.xmas{width:92px;left:auto;right:8px;bottom:170px}}
 @media(prefers-reduced-motion:reduce){.xmas{display:none}}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -197,7 +198,7 @@ footer a{margin-right:18px;text-decoration:none}
 <section class="hero" id="home">
   <div class="slides" id="slides" aria-hidden="true"></div>
   <div class="wrap">
-    <div>
+    <div class="sr-only">
       <h1>The sound of Ibiza, live around the clock.</h1>
       <p class="lead">House, deep, afro and melodic sets from our resident DJs all over the world.</p>
     </div>
