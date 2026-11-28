@@ -463,7 +463,7 @@ function route() {
 }
 addEventListener("hashchange", route);
 getJSON("residents.json").then(d => {
-  ALL = d.sort((a, b) => ((b.featured ? 2 : 0) + (b.photo ? 1 : 0)) - ((a.featured ? 2 : 0) + (a.photo ? 1 : 0)));
+  ALL = d.filter(r => r.active !== false).sort((a, b) => ((b.featured ? 2 : 0) + (b.photo ? 1 : 0)) - ((a.featured ? 2 : 0) + (a.photo ? 1 : 0)));
   render(); route(); drawSchedule(); drawUpcoming();
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });
 }

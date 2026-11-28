@@ -1,0 +1,29 @@
+name: patreon sync
+on:
+  schedule: [{cron: "40 4 * * *"}]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests
+      - run: python scripts/sync_patreon.py
+        env:
+          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
+      - name: encrypt match report
+        run: |
+          if [ -f /tmp/report.json ]; then
+            openssl rand -out /tmp/k.bin 32
+            openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/report.json -out report.enc -pass file:/tmp/k.bin
+            openssl pkeyutl -encrypt -pubin -inkey scripts/report-pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k.bin -out report.key.enc
+            rm -f /tmp/report.json /tmp/k.bin
+          fi
+      - uses: actions/upload-artifact@v4
+        with: {name: patreon-report, path: "report.*enc", retention-days: 3, if-no-files-found: ignore}
+      - run: |
+          git config user.name "isr-bot"; git config user.email "actions@users.noreply.github.com"
+          git add residents.json
+          git diff --cached --quiet || (git commit -qm "Patreon sync" && git pull --rebase -q && git push)
