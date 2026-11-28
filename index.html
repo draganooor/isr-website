@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ibiza Stardust Radio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: warm late-night island radio, confident, minimal words
    IDEA: a sunset over the Mediterranean that is also the player: the sun is the play button, the sea is the waveform
    PICTURE: layered SVG horizon with a glowing sun disc and animated wave bars on the water
-   COLOUR and TYPE: warm white #f8f6f2, ink #1c1c1e, pastel peach #f2c4b0, sage #cfdcd3, powder blue #d5e2ec / Syne + Manrope
+   COLOUR and TYPE: warm white #f8f6f2, ink #1c1c1e, pastel peach #f2c4b0, sage #cfdcd3, powder blue #d5e2ec / Geist (one clean family)
    LAYOUT: sticky nav, player hero, party band, residents directory with search, app + footer, persistent mini player */
 :root{color-scheme:light;--bg:#f8f6f2;--bg2:#efebe5;--card:#ffffff;--ink:#1c1c1e;--mute:#6e6a66;--sun:#1c1c1e;--sun2:#f2c4b0;--lag:#7d948a;--line:rgba(28,28,30,.1);--on:#ffffff}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
-h1,h2,h3{font-family:Syne,Manrope,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
-h1{font-size:clamp(38px,6.4vw,72px);font-weight:700;letter-spacing:-.035em;line-height:.98}
-h2{font-size:clamp(30px,4.4vw,52px);font-weight:700;letter-spacing:-.03em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Geist,system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,66px);font-weight:600;letter-spacing:-.045em;line-height:1}
+h2{font-size:clamp(28px,4vw,46px);font-weight:600;letter-spacing:-.04em}
 h3{font-size:19px;font-weight:600;letter-spacing:-.01em}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -29,7 +29,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* nav */
 nav{position:sticky;top:0;z-index:20;background:rgba(248,246,242,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 18px Syne,sans-serif;margin-right:auto}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 18px Geist,sans-serif;margin-right:auto}
 .logo i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 50% 40%,var(--sun2) 0 38%,transparent 40%),linear-gradient(transparent 58%,var(--sun) 58%);display:block}
 nav a.l{text-decoration:none;color:var(--mute);font-weight:500;padding:10px 4px}
 nav a.l:hover,nav a.l.on{color:var(--ink)}
@@ -41,9 +41,15 @@ nav a.l:hover,nav a.l.on{color:var(--ink)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center;padding:clamp(40px,6vw,80px) max(5vw,16px) 0}
 .hero p.lead{font-size:18px;max-width:46ch;color:var(--mute);margin:18px 0 26px}
 .np{background:#fff;box-shadow:0 10px 30px rgba(11,37,69,.08);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;gap:14px;align-items:center;max-width:460px}
-.np .cv{width:64px;height:64px;border-radius:10px;flex:none;background:linear-gradient(135deg,var(--sun),var(--sun2))}
+.np .cv{width:72px;height:72px;border-radius:12px;flex:none;background:var(--sun2) center/cover no-repeat}
+.recent{list-style:none;padding:0;margin:14px 0 0;max-width:460px;display:grid;gap:8px}
+.recent li{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+.recent img{width:36px;height:36px;border-radius:8px;object-fit:cover;flex:none;background:var(--bg2)}
+.recent b{color:var(--ink);font-weight:500}
+.recent time{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini .th{width:40px;height:40px;border-radius:8px;flex:none;background:var(--sun2) center/cover no-repeat}
 .np small{display:block;color:var(--lag);font-weight:600;font-size:13px}
-.np b{display:block;font:600 17px Syne,sans-serif}
+.np b{display:block;font:600 17px Geist,sans-serif}
 .scene{position:relative;aspect-ratio:1.25;width:100%;align-self:end}
 .scene svg{position:absolute;inset:0;width:100%;height:100%}
 .sunbtn{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:clamp(110px,16vw,170px);aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 40% 35%,#fbe3d8,#f2c4b0 60%,#e9a98f 100%);box-shadow:0 0 90px 24px rgba(242,196,176,.55);display:grid;place-items:center;transition:transform .2s}
@@ -67,12 +73,12 @@ nav a.l:hover,nav a.l.on{color:var(--ink)}
 /* residents */
 .rhead{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:24px}
 .tools{display:flex;gap:10px;flex-wrap:wrap}
-input[type=search]{font:16px Manrope,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:0 18px;min-height:44px;width:min(320px,80vw)}
+input[type=search]{font:16px Geist,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:0 18px;min-height:44px;width:min(320px,80vw)}
 .chip[aria-pressed=true]{background:var(--sun);color:#fff;border-color:var(--sun)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;display:block;transition:transform .15s}
 .card:hover{transform:translateY(-3px)}
-.av{aspect-ratio:1;display:grid;place-items:center;font:800 44px Syne,sans-serif;color:rgba(28,28,30,.55);background:hsl(var(--h) 38% 86%)}
+.av{aspect-ratio:1;display:grid;place-items:center;font:800 44px Geist,sans-serif;color:rgba(28,28,30,.55);background:hsl(var(--h) 38% 86%)}
 .av{overflow:hidden}.av img{width:100%;height:100%;object-fit:cover;display:block}
 .card div.t{padding:12px 14px}
 .card h3{font-size:16px;overflow-wrap:anywhere}
@@ -126,6 +132,7 @@ footer a{margin-right:16px}
         <div class="cv" id="npCover"></div>
         <div><small>Now playing</small><b id="npTitle">Ibiza Stardust Radio</b><span class="mute" id="npArtist">Live stream</span></div>
       </div>
+      <ul class="recent" id="recent" aria-label="Recently played"></ul>
     </div>
     <div class="scene" id="scene">
       <svg viewBox="0 0 500 400" aria-hidden="true">
@@ -207,7 +214,8 @@ footer a{margin-right:16px}
 
 <div class="mini">
   <button class="pb" data-play aria-label="Play or pause"><svg viewBox="0 0 24 24" width="20" height="20" id="miniIcon"><path d="M7 4l13 8-13 8z" fill="#1c1c1e"/></svg></button>
-  <div class="info"><b id="miniTitle">Ibiza Stardust Radio</b> <span class="mute">· Live</span></div>
+  <div class="th" id="miniCover"></div>
+  <div class="info"><b id="miniTitle">Ibiza Stardust Radio</b> <span class="mute" id="miniArtist">· Live</span></div>
   <input type="range" id="vol" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -241,6 +249,40 @@ async function toggle() {
 }
 document.querySelectorAll("[data-play]").forEach(b => b.addEventListener("click", toggle));
 $("#vol").addEventListener("input", e => audio.volume = +e.target.value);
+
+// now playing (RadioKing public widget API, CORS enabled)
+const API = "https://api.radioking.io/widget/radio/ibiza-stardust-radio-1/track/";
+const clean = a => String(a || "").split("\u0000").filter(Boolean).join(", ");
+const safeImg = u => typeof u === "string" && u.startsWith("https://") ? u : "";
+let npTimer;
+async function nowPlaying() {
+  clearTimeout(npTimer);
+  let wait = 20000;
+  try {
+    const t = await (await fetch(API + "current", { cache: "no-store" })).json();
+    const title = t.title || "Ibiza Stardust Radio", artist = clean(t.artist) || "Live";
+    const cover = safeImg(t.cover);
+    $("#npTitle").textContent = title; $("#npArtist").textContent = artist;
+    $("#miniTitle").textContent = title; $("#miniArtist").textContent = "· " + artist;
+    const bg = cover ? `url("${cover.replace(/"/g, "")}")` : "";
+    $("#npCover").style.backgroundImage = bg; $("#miniCover").style.backgroundImage = bg;
+    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album: "Ibiza Stardust Radio", artwork: cover ? [{ src: cover, sizes: "512x512", type: "image/jpeg" }] : [] });
+    if (t.end_at) wait = Math.min(60000, Math.max(8000, new Date(t.end_at) - Date.now() + 3000));
+  } catch (e) { /* keep last values */ }
+  npTimer = setTimeout(nowPlaying, wait);
+  recent();
+}
+async function recent() {
+  try {
+    const l = await (await fetch(API + "ckoi?limit=4", { cache: "no-store" })).json();
+    $("#recent").innerHTML = l.map(t => {
+      const c = safeImg(t.cover_url), tm = new Date(t.started_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      return `<li>${c ? `<img src="${esc(c)}" alt="" loading="lazy">` : "<img alt=''>"}<span><b>${esc(t.title)}</b> · ${esc(clean(t.artist))}</span><time>${esc(tm)}</time></li>`;
+    }).join("");
+  } catch (e) { $("#recent").innerHTML = ""; }
+}
+nowPlaying();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) nowPlaying(); });
 
 // party
 const pal = [["#f2c4b0","#d5e2ec"],["#cfdcd3","#f2c4b0"],["#d5e2ec","#cfdcd3"],["#efe3d3","#f2c4b0"],["#cfdcd3","#d5e2ec"],["#f2c4b0","#efe3d3"]];
