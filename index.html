@@ -164,22 +164,22 @@ footer a{margin-right:18px;text-decoration:none}
 @media(max-width:600px){.mini input{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recent li:nth-child(n+5){display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* christmas: Santa glides in arcs across the screen and dances to the beat of the stream */
-.xmas{position:fixed;left:0;top:0;width:130px;z-index:40;pointer-events:none;animation:flyx 30s linear infinite alternate}
+.xmas{--w:130px;position:fixed;left:0;top:0;width:var(--w);z-index:40;pointer-events:none;animation:flyx 30s linear infinite alternate}
 .xmas .fy{animation:flyy 8s ease-in-out infinite alternate}
 .xmas svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
-@keyframes flyx{from{transform:translateX(-160px)}to{transform:translateX(calc(100vw + 30px))}}
-@keyframes flyy{0%{transform:translateY(10vh)}30%{transform:translateY(44vh)}60%{transform:translateY(20vh)}100%{transform:translateY(62vh)}}
+@keyframes flyx{from{transform:translateX(4px)}to{transform:translateX(calc(100vw - var(--w) - 4px))}}
+@keyframes flyy{0%{transform:translateY(10vh)}30%{transform:translateY(44vh)}60%{transform:translateY(20vh)}100%{transform:translateY(min(62vh,calc(100vh - 290px)))}}
 .xmas .fy{position:relative}
 .xmas .elf{opacity:0;transform:translateY(-60px) scale(.4) rotate(-20deg);transition:opacity 1s,transform 1.2s cubic-bezier(.2,1.6,.4,1)}
 .duo .xmas .elf{opacity:1;transform:none}
-.xmas.elfbox{width:112px;animation:flyx 41s linear infinite alternate-reverse;animation-delay:-17s}
+.xmas.elfbox{--w:112px;animation:flyx 41s linear infinite alternate-reverse;animation-delay:-17s}
 .xmas.elfbox .fy{animation:flyy2 11s ease-in-out infinite alternate;animation-delay:-5s}
-@keyframes flyy2{0%{transform:translateY(58vh)}35%{transform:translateY(14vh)}70%{transform:translateY(40vh)}100%{transform:translateY(6vh)}}
+@keyframes flyy2{0%{transform:translateY(min(58vh,calc(100vh - 270px)))}35%{transform:translateY(14vh)}70%{transform:translateY(40vh)}100%{transform:translateY(6vh)}}
 .fx{position:fixed;inset:0;pointer-events:none;z-index:39;overflow:hidden}
 .fx i{position:absolute;left:0;top:0;width:8px;height:8px;background:#ffe9a8;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 2px rgba(120,60,0,.55)) drop-shadow(0 0 6px rgba(255,190,40,.95))}
 .fx .sleigh{position:absolute;left:0;top:0;width:clamp(150px,18vw,240px);filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
 .fx svg{position:absolute;left:0;top:0;width:24px;height:24px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
-@media(max-width:600px){.xmas{width:92px}.xmas.elfbox{width:80px}}
+@media(max-width:600px){.xmas{--w:92px}.xmas.elfbox{--w:80px}}
 @media(prefers-reduced-motion:reduce){.xmas{display:none}}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
