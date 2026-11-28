@@ -82,6 +82,7 @@ nav:not(.solid) .live i{color:var(--ink)}
 .recent img{width:34px;height:34px;border-radius:7px;object-fit:cover;flex:none;background:rgba(255,255,255,.15)}
 .recent span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .recent b{color:#fff;font-weight:400}
+.recent .nc{width:34px;height:34px;border-radius:7px;flex:none;border:1px solid rgba(255,255,255,.18)}
 .recent .cap{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .recent a{color:inherit;text-decoration:none}
 .recent time{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -395,39 +396,26 @@ const findDJ = name => {
   if (k.length < 3) return null;
   const pre = ALL.filter(a => nkey(a.name).startsWith(k)); return pre.length === 1 ? pre[0] : null;
 };
-// player card: the next shows with the covers the DJs submitted, straight from RadioKing
+// player card: only DJ shows. The calendar says which shows come next; RadioKing adds the cover the DJ submitted when it already knows the show.
 const showName = a => clean(a).split(/\t|\s+-\s+(?=resident|guest)/i)[0].trim();
-let RK_NEXT = null;
+let RK_NEXT = [];
 async function loadUpcoming() {
-  try {
-    const l = await getJSON(API + "next?limit=8");
-    const shows = l.filter(t => /resident|guest/i.test(t.artist || ""));
-    RK_NEXT = (shows.length ? shows : l).slice(0, 4);
-  } catch (e) { RK_NEXT = null; }
+  try { RK_NEXT = (await getJSON(API + "next?limit=20")).filter(t => /resident|guest/i.test(t.artist || "")); } catch (e) { RK_NEXT = []; }
   drawUpcoming();
 }
 loadUpcoming(); setInterval(loadUpcoming, 5 * 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) loadUpcoming(); });
 function drawUpcoming() {
-  const today = dayKey(new Date());
-  if (RK_NEXT && RK_NEXT.length) {
-    $("#recent").innerHTML = '<li class="cap">Coming up</li>' + RK_NEXT.map(t => {
-      const s = new Date(Math.round(new Date(t.started_at) / 300000) * 300000), c = safeUrl(t.cover_url), who = showName(t.artist), r = findDJ(who);
-      const day = dayKey(s) === today ? "Today" : new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(s);
-      const name = r ? `<a href="#dj-${esc(r.slug)}"><b>${esc(who)}</b></a>` : `<b>${esc(who)}</b>`;
-      return `<li><img src="${esc(c || "img/logo-128.png")}" alt="" loading="lazy"><span>${name}${t.title ? ` · ${esc(t.title)}` : ""}</span><time>${esc(day + " " + fmtT(s))}</time></li>`;
-    }).join("");
-    return;
-  }
-  if (!SCHED) return;
-  const now = Date.now();
-  const next = SCHED.slots.filter(x => new Date(x.end) > now).sort((a, b) => new Date(a.start) - new Date(b.start)).slice(0, 4);
-  if (!next.length) { $("#recent").innerHTML = ""; return; }
-  $("#recent").innerHTML = '<li class="cap">Coming up</li>' + next.map(x => {
-    const s = new Date(x.start), live = now >= s, r = findDJ(x.name);
-    const ph = r && localUrl(r.photo), day = dayKey(s) === today ? "Today" : new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(s);
+  const now = Date.now(), today = dayKey(new Date());
+  let list = SCHED ? SCHED.slots.filter(x => new Date(x.start) > now).sort((a, b) => new Date(a.start) - new Date(b.start)).slice(0, 4)
+    .map(x => { const st = new Date(x.start), rk = RK_NEXT.find(t => nkey(showName(t.artist)) === nkey(x.name) || Math.abs(new Date(t.started_at) - st) < 10 * 60000 && nkey(showName(t.artist)).slice(0, 3) === nkey(x.name).slice(0, 3)); return { name: x.name, start: st, title: rk && rk.title, cover: rk && safeUrl(rk.cover_url) }; }) : [];
+  if (!list.length) list = RK_NEXT.slice(0, 4).map(t => ({ name: showName(t.artist), start: new Date(t.started_at), title: t.title, cover: safeUrl(t.cover_url) }));
+  if (!list.length) { $("#recent").innerHTML = ""; return; }
+  $("#recent").innerHTML = '<li class="cap">Coming up</li>' + list.map(x => {
+    const s = new Date(Math.round(x.start / 300000) * 300000), r = findDJ(x.name);
+    const day = dayKey(s) === today ? "Today" : new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(s);
     const name = r ? `<a href="#dj-${esc(r.slug)}"><b>${esc(x.name)}</b></a>` : `<b>${esc(x.name)}</b>`;
-    return `<li><img src="${esc(ph || "img/logo-128.png")}" alt="" loading="lazy"${r && typeof r.fy === "number" ? ` data-fx="${+r.fx}" data-fy="${+r.fy}"` : ""}><span>${name}</span><time>${live ? '<span class="onair">On air</span>' : esc(day + " " + fmtT(s))}</time></li>`;
+    return `<li>${x.cover ? `<img src="${esc(x.cover)}" alt="" loading="lazy">` : '<i class="nc"></i>'}<span>${name}${x.title ? ` · ${esc(x.title)}` : ""}</span><time>${esc(day + " " + fmtT(s))}</time></li>`;
   }).join("");
 }
 $("#days").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { selDay = b.dataset.day; drawSchedule(); } });
