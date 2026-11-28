@@ -41,7 +41,7 @@ nav .wrap{display:flex;align-items:center;gap:26px;padding:14px max(5vw,16px);fl
 .logo{text-decoration:none;font-weight:500;font-size:17px;letter-spacing:-.02em;margin-right:auto;display:flex;align-items:center;gap:12px}
 .logo img{width:48px;height:48px;border-radius:50%;box-shadow:0 2px 14px rgba(0,0,0,.3);transition:width .25s,height .25s}
 nav.solid .logo img{width:46px;height:46px}
-.glow{position:relative;width:clamp(220px,26vw,360px);aspect-ratio:1;margin:0 auto 26px;filter:drop-shadow(0 6px 20px rgba(0,0,0,.45))}
+.glow{position:relative;width:clamp(170px,18vw,260px);aspect-ratio:1;margin:0 0 22px auto;filter:drop-shadow(0 6px 20px rgba(0,0,0,.45))}
 .glow::before{content:"";position:absolute;inset:-18%;background:radial-gradient(closest-side,rgba(10,6,20,.55),rgba(10,6,20,.25) 60%,transparent);pointer-events:none}
 .glow img{position:absolute;inset:0;width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){.glow *{animation:none!important}.glow i{opacity:.8}}
@@ -158,7 +158,7 @@ footer a{margin-right:18px;text-decoration:none}
 .mini input{width:110px;accent-color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
-@media(max-width:900px){.hero .side{order:-1}.glow{width:min(62vw,260px);margin-bottom:8px}.hero .wrap,.ph,.pgrid{grid-template-columns:minmax(0,1fr)}nav a.l{display:none}.news a:first-child{grid-column:auto}}
+@media(max-width:900px){.hero .side{order:-1}.glow{width:min(44vw,190px);margin:0 0 8px auto}.hero .wrap,.ph,.pgrid{grid-template-columns:minmax(0,1fr)}nav a.l{display:none}.news a:first-child{grid-column:auto}}
 @media(max-width:600px){.mini input{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recent li:nth-child(n+3){display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -236,13 +236,11 @@ footer a{margin-right:18px;text-decoration:none}
 <section class="band party" id="party">
   <div class="wrap">
     <div class="ph">
-      <div><span class="eyebrow">1 August 2026 · Ibiza</span><h2>Resident Party Ibiza 2026</h2></div>
-      <p class="mute" style="margin:0">Once a year our residents leave the studio and meet on the island. This summer more than 25 DJs from all over the world played back to back at the Resident Party in Ibiza.</p>
+      <div><span class="eyebrow">2023 · Ibiza</span><h2>Resident Party Ibiza 2023</h2></div>
+      <p class="mute" style="margin:0">Once a year our residents leave the studio and meet on the island. Our residents from all over the world played back to back at the Resident Party in Ibiza. A few impressions from 2023.</p>
     </div>
     <div class="gal" id="gal" tabindex="0" aria-label="Party photos"></div>
     <div class="ctl"><button data-g="-1" aria-label="Previous photo">←</button><button data-g="1" aria-label="Next photo">→</button></div>
-    <h3 style="margin-top:36px">Line-up</h3>
-    <div class="lineup" id="lineup"></div>
   </div>
 </section>
 
@@ -304,7 +302,6 @@ footer a{margin-right:18px;text-decoration:none}
 {
 const STREAM_URL = "https://play.radioking.io/ibiza-stardust-radio-1";
 const API = "https://api.radioking.io/widget/radio/ibiza-stardust-radio-1/track/";
-const LINEUP = ["Jan Syre","Dj LeniWave","Dennis Feldmann","DJ BK","Sir Phelentine","DJ Big Cola","SMBeats","St:rM","Luca Pigatto","Will J","LENARDJ","Bixo","Nick Sancilio","CATHARINE","Sascha Beek","Fede","Juanjo Muro","Sal Corson","Antonio Fenicelli","GENИA DJ","Teddy.D","ESSE.","Dj EvE Lin","DWORAK","P La Cangri","Kas Money"];
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl = u => typeof u === "string" && /^https:\/\//.test(u) ? u : "";
@@ -327,14 +324,13 @@ getJSON("img/hero/hero.json").then(list => {
   box.innerHTML = imgs.map((s, i) => `<img src="${esc(s)}" alt="" ${i ? 'loading="lazy"' : ""}>`).join("");
   const els = [...box.children]; let i = 0; els[0].classList.add("on");
   if (els.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { els[i].classList.remove("on"); i = (i + 1) % els.length; els[i].classList.add("on"); }, 7000);
-  // party gallery uses the same photos until the 2026 photos arrive
+  // party gallery: photos from the 2023 Resident Party
   $("#gal").innerHTML = imgs.slice(0, 12).map(s => `<figure><img src="${esc(s)}" alt="Resident Party Ibiza" loading="lazy"></figure>`).join("");
 }).catch(() => {});
 const pal = [["#f2c4b0","#d5e2ec"],["#cfdcd3","#f2c4b0"],["#d5e2ec","#cfdcd3"],["#efe3d3","#f2c4b0"]];
 $("#gal").innerHTML = pal.map(c => `<figure style="--c1:${c[0]};--c2:${c[1]}"></figure>`).join("");
 document.querySelectorAll("[data-g]").forEach(b => b.addEventListener("click", () => { const g = $("#gal"); g.scrollBy({ left: +b.dataset.g * (g.firstElementChild.offsetWidth + 14), behavior: "smooth" }); }));
 $("#gal").addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); $("[data-g='" + (e.key === "ArrowRight" ? 1 : -1) + "']").click(); } });
-$("#lineup").innerHTML = LINEUP.map(n => `<span>${esc(n)}</span>`).join("");
 
 // player
 const audio = $("#audio"); let playing = false;
