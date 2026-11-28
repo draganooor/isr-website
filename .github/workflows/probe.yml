@@ -1,0 +1,12 @@
+name: probe radioking
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B=https://api.radioking.io/widget/radio/ibiza-stardust-radio-1
+          for p in track/current "track/ckoi?limit=2" track/next "track/next?limit=3" track/upcoming planning "planning?limit=5" schedule program programs "planning/week" queue; do
+            echo "=== $p"; curl -s -m 20 -w "\nHTTP %{http_code}\n" "$B/$p" | head -c 1500; echo
+          done
+          for u in "https://api.radioking.io/radio/ibiza-stardust-radio-1/planning" "https://www.radioking.com/widgets/api/v1/radio/ibiza-stardust-radio-1/planning" "https://api.radioking.io/widget/radio/ibiza-stardust-radio-1/planning/schedule"; do echo "=== $u"; curl -s -m 20 -w "\nHTTP %{http_code}\n" "$u" | head -c 1500; echo; done
