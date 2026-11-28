@@ -37,6 +37,20 @@ def img_of(it, raw):
     m = re.search(r'<img[^>]+src="(https://[^"]+)"', raw or "")
     return m.group(1) if m else None
 
+OG = re.compile(r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)(?::src)?["\'][^>]*>', re.I)
+
+def og_image(url):
+    """Fallback: read the article page's og:image when the feed has no picture."""
+    try:
+        r = requests.get(url, timeout=15, headers={"User-Agent": "Mozilla/5.0 (ISR news)"})
+        for tag in OG.findall(r.text[:300000]):
+            m = re.search(r'content=["\']([^"\']+)', tag)
+            if m and m.group(1).startswith("https://"):
+                return html.unescape(m.group(1))
+    except Exception:
+        pass
+    return None
+
 def main():
     items, seen = [], set()
     for source, url in FEEDS:
@@ -75,6 +89,12 @@ def main():
     rest = [i for i in items if i not in ibiza]
     out = (ibiza[:6] + rest)[:24]
     out.sort(key=lambda x: -x["ts"])
+    for i in out:
+        if i["image"]:
+            i["image"] = html.unescape(i["image"])
+        else:
+            i["image"] = og_image(i["url"])
+    print("with image:", sum(1 for i in out if i["image"]), "of", len(out))
     json.dump(out, open(os.path.join(ROOT, "news.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("news items:", len(out))
 
