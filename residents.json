@@ -30,7 +30,7 @@
 "photo": "photos/dj-alex-lees.jpg",
 "fx": 0.559,
 "fy": 0.272,
-"active": false
+"active": true
 },
 {
 "name": "Amy Alexander",
@@ -40,7 +40,7 @@
 "photo": "photos/amy-alexander.jpg",
 "fx": 0.449,
 "fy": 0.251,
-"active": false
+"active": true
 },
 {
 "name": "Tuxo",
@@ -60,7 +60,7 @@
 "photo": "photos/gregooz.jpg",
 "fx": 0.5,
 "fy": 0.2,
-"active": false
+"active": true
 },
 {
 "name": "DeeAfro",
@@ -88,7 +88,7 @@
 "bio": "I have been playing vinyl for years in the nightlife of Rome during the 90s, mainly in underground and ambient scenes. Now I live in London, and after a long period of break I start DJing again. The backbone of my set nowdays are afro sounds, but I am exploring also Deep and Melodic House & Techno.",
 "featured": true,
 "photo": "photos/luminati.jpg",
-"active": false
+"active": true
 },
 {
 "name": "St:rM",
@@ -108,7 +108,7 @@
 "photo": "photos/b-a-r-t-w.jpg",
 "fx": 0.759,
 "fy": 0.758,
-"active": false
+"active": true
 },
 {
 "name": "Deep K",
@@ -153,7 +153,7 @@
 "bio": "Resonance with DJ Du Jour — sixty minutes of the best house and tech house in rotation right now. Tracks from the sets, original productions, and the sound that moves rooms. New episode monthly.",
 "fx": 0.459,
 "fy": 0.224,
-"active": false
+"active": true
 },
 {
 "name": "il_parlongo",
@@ -189,7 +189,7 @@
 "bio": "Oliver Cianelli is a Tech House DJ from Zurich, known for his distinctive sound, driving grooves, and a housey touch that creates special moments on the dance floor. His musical roots go back to 2000s house sounds, which still influence his style today. He was recognized early on for his ear for music and was jokingly called “Human Shazam.” Over his DJ career, Oliver Cianelli has performed at numerous events around Zurich and beyond. Notable highlights include shows around Street Parade Zurich with Mixmag in the Alps, and Klangzelt in spring 2026 playing alongside Arado, Marvin Aloys, Rauschhaus and others. Another milestone in his musical journey is taking part in Amsterdam Dance Event in autumn 2026, one of the most important gatherings in the international electronic music scene. As a resident DJ at Ibiza Stardust Radio, he connects his passion for electronic music with continuous development of his sound. His sets move between groovy house, melodic elements, and energetic tech house. Whether in club nights, daytime dance events, radio sets, or special shows, he feeds off the audience’s energy and lets it flow into his music.\n\nFor him, DJing is more than just playing tracks. It is about transporting emotions, connecting people, and creating unforgettable moments. With passion, musical sensitivity, and a presence in Zurich’s club scene, he continues to refine his sound and expand his reach beyond Switzerland. Beyond the big dates, he plays numerous gigs in and around Zurich, feeding the city’s nightlife with deep, groovy, and energetic house sets. Each show adds to a growing journey that blends local energy with an international outlook.",
 "fx": 0.497,
 "fy": 0.377,
-"active": false
+"active": true
 },
 {
 "name": "eL-Ay-Kay",
@@ -225,7 +225,7 @@
 "bio": "DJCJ has been crafting unforgettable House music experiences since 1992, blending over three decades of experience with a modern, sophisticated sound. Specializing in Deep, Afro, Progressive, Tech, Tribal, Funky, and Club House, his sets are thoughtfully curated to create atmosphere, build energy, and take audiences on a memorable musical journey.",
 "fx": 0.518,
 "fy": 0.283,
-"active": false
+"active": true
 },
 {
 "name": "Amaro",
@@ -234,7 +234,7 @@
 "bio": "AMARO construye sus sesiones a partir de una cuidada mezcla de Funky Deep Tech, explorando diferentes géneros y matices sin perder la coherencia ni la identidad de su sonido.\n\nSu forma de mezclar destaca por la fluidez y naturalidad entre estilos, creando sesiones dinámicas que evolucionan en función de la energía de la pista.\n\nUno de sus principales valores es su capacidad de improvisación y lectura del público. AMARO no plantea sus sets como un recorrido cerrado: observa, conecta y adapta la sesión en tiempo real, buscando generar una conexión constante entre cabina y pista.\n\nGroove, ritmo y versatilidad son los pilares de un sonido pensado para mantener al público conectado y hacer que cada sesión tenga una evolución propia.\n\nAMARO — Funky Deep Tech · Groove · Improvisación · Conexión con la pista",
 "fx": 0.532,
 "fy": 0.269,
-"active": false
+"active": true
 },
 {
 "name": "David Serrano",
@@ -270,7 +270,7 @@
 "bio": "Scottie Hart is an LA-based melodic tech house, and afro beats DJ",
 "fx": 0.498,
 "fy": 0.245,
-"active": false
+"active": true
 },
 {
 "name": "PM2AM",
@@ -315,7 +315,7 @@
 "bio": "DJ Ka$h Register experiences the world through sensory immersion, intuition, rhythm and detail.\n\nWith house at the centre of her sound, Ka$h moves through deep house, tech house, Balearic, disco house and melodic territory, responding instinctively to the world around her. Her sets are less about staying inside one genre and more about feeling the pulse of the moment and following it.",
 "fx": 0.54,
 "fy": 0.137,
-"active": false
+"active": true
 },
 {
 "name": "DJ CUCCINO",
@@ -396,7 +396,7 @@
 "bio": "DJ G.I.O. GIOVANNI is an electronic DJ from Germany with a focus on Techno, Afro House, Melodic House\n\nHis sound combines driving electronic energy with melodic atmospheres, deep grooves and modern club vibes. Inspired by international underground and festival sounds, he creates sets between emotional build-up and peak-time energy.\n\nIn addition to electronic music, DJ G.I.O. GIOVANNI has a broad musical understanding and, depending on the event, also integrates house, lounge and urban elements into his performances.\n\nWith a flair for crowd energy, flow and modern sounds, he pursues the goal of creating unique musical experiences for clubs, rooftops, open-air events and festivals.",
 "fx": 0.588,
 "fy": 0.091,
-"active": false
+"active": true
 },
 {
 "name": "Chucks RSA",
@@ -476,7 +476,7 @@
 "bio": "Known as “Mosca,” Simone Mosca is a DJ and music producer who has made his mark on the clubbing scene in L’Aquila and the Abruzzo region. Born in 1996, he began his journey into electronic music in 2013, driven by an overwhelming passion for rhythm and sound that continues to define his style and fuel his artistic evolution.\n\nMosca’s DJ career gained momentum in 2016 after attending a professional course at the prestigious Goody Music Academy in Rome. Shortly after, he became the resident DJ for “Return” at Bliss, one of L’Aquila’s most renowned clubs, where he opened for artists such as Boro Boro, Ludovica Pagani, and Jessie Diamond.\n\nIn 2023, Mosca held residencies at the Fossa Summer Festival and the club “A La Gare,” solidifying his position as a prominent figure in the local music scene. With engaging mashups and dynamic sets, he continues to leave his mark on the Abruzzo clubbing landscape and beyond.",
 "fx": 0.831,
 "fy": 0.282,
-"active": false
+"active": true
 },
 {
 "name": "Mr TAFFU dj",
@@ -503,7 +503,7 @@
 "bio": "BJORN MIGDALSKI\n\nBelgian-born with proud Polish roots, Bjorn Migdalski has been a driving force in the European House music scene for over 27 years. Recognized for his flawless track selection, infectious groove and ability to read any crowd, he has earned a reputation as one of Belgium’s finest House and Tech House DJs.\n\nThroughout his career, Bjorn has performed at virtually every major club in Belgium, including legendary venues such as La Rocca, Illusion, Versuz, Real Club and many more. His passion for electronic music has also taken him to some of Europe’s most respected festivals and events, including Amsterdam Dance Event (ADE), Extrema Outdoor, Complex Festival, Replay Festival, Summerfestival, Groove Garden and numerous international showcases.\n\nAs the founder and resident DJ of GroovyTunes, one of Belgium’s best-known House music brands, Bjorn has helped shape a unique clubbing experience that has grown beyond borders. His performances have brought him to audiences across Belgium, The Netherlands, Spain, Greece, Malta and Turkey, consistently delivering energetic sets filled with groove, soul and timeless House music.\n\nHis signature sound is a refined blend of House and Tech House, combining deep rhythms, uplifting melodies and irresistible grooves. Whether performing in an intimate club, a beach venue or on a festival stage, Bjorn creates an atmosphere that keeps dancefloors moving from beginning to end.\n\nOver the years, he has shared the stage with internationally acclaimed artists including Armand Van Helden, Franky Rizardo, Ferreck Dawn, Tocadisco, Loofy and Lexy & K-Paul, further cementing his place within the international electronic music community.\n\nWith nearly three decades behind the decks, Bjorn Migdalski continues to evolve while remaining true to the sound that defines him: authentic, groove-driven House music with passion, experience and unmistakable energy.",
 "fx": 0.546,
 "fy": 0.471,
-"active": false
+"active": true
 },
 {
 "name": "JAMESBARONA.WAV",
@@ -591,7 +591,7 @@
 "bio": "HELLÄHILL is a Finnish DJ and selector known for crafting warm, hypnotic journeys through deep tech, minimal, and underground house music. With a style built on rolling basslines, long blends, and carefully curated track selection, her sets favor atmosphere and storytelling over quick transitions and obvious crowd-pleasers.\n\nSince beginning her DJ journey in 2022, HELLÄHILL has become known for uncovering hidden gems and weaving them together into immersive musical experiences. Her identifiable sound moves comfortably between deep grooves, subtle melodies, tribal influences, and darker underground textures, always guided by a strong sense of flow and intention.\n\nAlongside performing across Finland and contributing to the electronic music community through event production, she continues to develop a distinct musical identity rooted in curiosity, connection, and discovery.\n\nAs a resident of Ibiza Stardust Radio, HELLÄHILL invites listeners into her world each month through carefully crafted selections from across the underground spectrum. Expect deep grooves, rolling rhythms, unexpected finds, and the kind of tracks that linger in your mind.",
 "fx": 0.536,
 "fy": 0.369,
-"active": false
+"active": true
 },
 {
 "name": "DWORAK",
@@ -688,7 +688,7 @@
 "bio": "Husbeat is a Mexican DJ based in Norway, whose relationship with music is defined by a lifelong curiosity for how rhythm connects people. His journey is one of constant evolution, beginning with the vibrant, soul-stirring sounds of his heritage and maturing within the atmospheric electronic landscape of the North.\n\nRather than sticking to a single lane, Husbeat has developed a versatile and \"horizontal\" musical identity. He moves through different energies, tailoring his sound to the moment from an organic feel of Latin and Afro House, the nostalgic lift of Disco House, to the more driving, immersive textures of Progressive House and Trance. This adaptability allows him to craft sets that aren't just about the genre, but about the specific mood of the dancefloor.\n\nOne specific project of his creative world is \"The Playground\", a project born from a desire to explore music without boundaries and share that process with a wider community. Through his series, Husbeat has focused on selection, using his platform to bridge the gap between underground deepness and peak-time energy.\n\nHe is now focusing on expanding his reach from his home base in Norway to the global digital stage. With a foundation built on rhythmic storytelling and a genuine passion for the culture of the booth, he remains an artist dedicated to the simple, humble goal of creating a memorable shared experience, one beat at a time.",
 "fx": 0.592,
 "fy": 0.413,
-"active": false
+"active": true
 },
 {
 "name": "Dimitri Frost",
@@ -922,7 +922,7 @@
 "bio": "Prels is an eclectic producer and DJ shaped by the deep roots of hip hop and the raw energy of underground house and deep house. His sound bridges groove and grit—blending soulful rhythms, bass-driven textures, and an instinct for movement on the dancefloor.\n\nWhen he’s not between the pipes stopping pucks, Prels is behind the decks crafting new mixes and original singles, constantly refining a sound that’s both nostalgic and forward-leaning. Whether in the club or the studio, his sets are built to connect—driven by feel, flow, and a deep respect for the culture that inspires them.",
 "fx": 0.522,
 "fy": 0.354,
-"active": false
+"active": true
 },
 {
 "name": "AKOLA",
@@ -956,7 +956,7 @@
 "bio": "I was born in Bulgaria, and from a very young age, music became my safe place, my inspiration, and my way of understanding the world. Electronic music, in particular, spoke to me in a way nothing else could,it wasn’t just sound, it was emotion, movement, and freedom. As I grew, that connection only became stronger, turning into a passion I knew I couldn’t let go of.\n\nI’ve always been a very organized and ambitious person, and deep inside I felt that music was more than just a hobby for me. I wanted to create moments, feelings, and journeys through sound. I’m inspired by many genres within electronic music, but my heart belongs especially to progressive house and melodic techno styles that allow emotions to build slowly and tell a story from beginning to end. To take my passion seriously, I decided to invest in myself and took a DJ course, where I learned not only how to mix tracks, but how to read energy, shape atmospheres, and connect with listeners through my sets.\n\nIn 2025, my journey reached a milestone I will never forget. I was honored to be selected as one of the winners of the MIX UP III competition by Ibiza Sonica Radio, reaching the Top 5. That moment was overwhelming in the most beautiful way. It filled me with happiness, pride, and deep gratitude toward everyone who listened, supported, and believed in my sound. It was the moment I truly felt that my dreams were becoming real.\n\nAlong this journey, I’ve also had the privilege to host radio shows on two very popular stations: HouseRadio.net and Ibiza Stardust Radio. Through these platforms, my listeners from around the world can enjoy my music and experience my sets as I intend them full of emotion, depth, and passion.\n\nMy DJ career is only at the beginning, but my heart is full, my vision is clear, and my motivation is stronger than ever. I know there is still so much more to create, to learn, and to share. The best is yet to come because when passion leads the way, dreams really do come true.",
 "fx": 0.367,
 "fy": 0.4,
-"active": false
+"active": true
 },
 {
 "name": "Anhel",
@@ -1001,7 +1001,7 @@
 "bio": "Based in Leiden, DJ REMX is more than an emerging artist — he’s a storyteller behind the decks, blending rhythm, emotion, and groove into immersive sonic journeys. His love for electronic music began early 90’s, inspired by legendary DJs such as Carl Cox and Paul van Dyk and timeless tracks that sparked a lifelong fascination with sound.\n\nDriven by a deep passion for Deep & Funky House, Tech House, Techno, and Mainstage grooves, his sets flow between warm melodies and powerful rhythms, creating experiences that move both body and soul. Each performance reflects his belief that music is a universal language — one that connects people beyond borders and cultures. His Soundcloud club mixes are listened globally.\n\nWhat began as a personal passion has evolved into a purpose: using music to connect, communicate, and celebrate shared energy. With uplifting spirit and an ever-evolving sound, DJ REMX has brought his signature vibe to local festivals, open-air city events, private parties, and company gatherings across The Hague, Rotterdam, Amsterdam and Stavanger in Norway.",
 "fx": 0.473,
 "fy": 0.31,
-"active": false
+"active": true
 },
 {
 "name": "Bern V",
@@ -1019,7 +1019,7 @@
 "bio": "Will J is an Australian DJ and live performer with a deep passion for music that spans across genres and continents. Specialising in all styles of house music, as well as soul, funk, disco, nu-disco, indie dance, and chilled lounge grooves, her sets are known for their smooth flow, uplifting energy, and emotional depth. For Will, music isn’t just entertainment—it’s the source of the soul, and she brings that belief to every performance.\n\nOver the past three years, Will J has built an international presence, playing back-to-back summers in Ibiza, a season in Bali, and a memorable summer in Poland. Her ability to adapt her sound to any setting—from beach clubs to nightclubs, chilled lounges to vibrant dancefloors—has made her a sought-after name in the global scene.\n\nWill J is also expanding her artistry by incorporating live vocals into her DJ sets, creating a unique fusion of performance and connection. Outside of the booth, she curates and hosts two international radio shows—Ibiza Stardust Radio in Spain and one in the UK—where she continues to share her evolving sound with a worldwide audience.\n\nWhether she’s playing for a crowd on a beach in Europe or broadcasting to thousands from across the globe, Will J creates moments that move people—body, mind, and soul.",
 "fx": 0.616,
 "fy": 0.38,
-"active": false
+"active": true
 },
 {
 "name": "Jay Livin",
@@ -1028,7 +1028,7 @@
 "bio": "Just Learning Life - Jay Livin ( Jason Living )\n\nI've been a DJ since 1988 - Wow, that almost seems another lifetime ago now -\n\nI'm a UK based DJ that connects with emotionally driven music, I have a passion for the Progressive /Melodic/Organic/tribal /deep house melting pot of sounds, Also Love the electronic Ambient Music scene...Clubs and Festivals that I've had the privilege to play at are - The Ministry of Sound - Limelight club - The Arches (Scotland) - The Venue , The Cross ( the old cross, opposite Bagleys night club ) and for Sony at the Tribal Gatherings to name a few..\n\nI run the club night \"YOROKOBI\" which is managed by Steel Yard Promotions.\n\nI love being around positive people who enjoy Learning Life and love trying to give something back to the music scene, Hopefully my music promotes a positive mental health x..",
 "fx": 0.675,
 "fy": 0.199,
-"active": false
+"active": true
 },
 {
 "name": "Drumtech",
@@ -1091,7 +1091,7 @@
 "bio": "Jon.Viz (Jonathan Vizcuna) is known for creating unforgettable, high-energy performances with his unique musical taste and elegant mixing technique. A Venezuelan DJ with European influences, he expertly navigates various house music styles, currently focusing on Jazz, Latin & Afro House.",
 "fx": 0.5,
 "fy": 0.28,
-"active": false
+"active": true
 },
 {
 "name": "Kevyn Knight",
@@ -1118,7 +1118,7 @@
 "bio": "Born in '83, he grew up immersed in '90s dance and progressive music, quickly falling in love with the art of DJing. He performed in small venues and parties intermittently until 2024, when he decided to embrace the digital realm, kickstarting a journey full of new ideas and renewed energy.\n\nThe year 2025 marked the birth of his house project, \"Melodic.\" It made its debut on Ibiza Stardust Radio and was followed by a stunning live performance at the 'Notte Bianca dei DJ,' an amazing festival in Tuscany. In the same year, he joined the MyTh Events family and became a resident DJ for Ibiza Stardust Radio, delivering music at live events where innovation and sonic quality merge into a single, unforgettable experience.",
 "fx": 0.509,
 "fy": 0.732,
-"active": false
+"active": true
 },
 {
 "name": "Ben Graham",
@@ -1136,7 +1136,7 @@
 "bio": "Stefan Schmidt, professionally known as STES8410, is a Germany-based music producer and DJ specializing in electronic music. His signature style blends hypnotic rhythms with experimental soundscapes, combining elements of Deep House and classic House Music to create a relaxed, organic vibe with a compelling flow.\n\nWith a steadily growing catalog of releases, STES8410 has built a loyal following across major streaming platforms. His latest tracks have been released through established labels, drawing attention from key players in the industry.\n\nNotably, Enormous Tunes and other respected labels have recognized STES8410’s unique sound and artistic direction.\n\nIn addition to his studio work, STES8410 is a resident DJ for Ibiza Stardust Radio, Beachgrooves Radio in Marbella, and Organic Deep House Radio in Dubai. Through these platforms, he regularly delivers captivating live sets to an international audience, further expanding his reach and reputation.\n\nSTES8410 stands out for his innovative and distinctive approach to electronic music. He continues to enrich the global scene with his creative vision, and the journey ahead promises exciting musical highlights and artistic growth.",
 "fx": 0.481,
 "fy": 0.309,
-"active": false
+"active": true
 },
 {
 "name": "DJ TONY D",
@@ -1181,7 +1181,7 @@
 "bio": "STAS is a Toronto-based DJ creating unique, emotional blends of tech house, afro house, and minimal house. Fusing deep after-hours energy with uplifting pool party vibes, STAS delivers invigorating sets that pull you into the present moment.",
 "fx": 0.605,
 "fy": 0.195,
-"active": false
+"active": true
 },
 {
 "name": "Soulmates",
@@ -1199,7 +1199,7 @@
 "bio": "With strong roots in Manchester’s vibrant underground scene, Georgie B delivers a sound steeped in the foundations of UK Club culture. His sets flow through House, Deep House and Soulful House, layered with Jackin’ and Funky grooves that bring energy, rhythm, and soul to every performance.\n\nShaped by years immersed in one of the UK’s most influential musical cities, Georgie B has built a reputation for sets that honour House heritage, while keeping the sound fresh and forward-thinking. His mixes connect timeless grooves with modern energy, creating journeys that resonate with dancers and listeners alike.\n\nThrough his residency on Ibiza Stardust Radio, Georgie B shares that passion with a global audience. Each show is a reflection of his UK heritage and love for House Music, celebrating the culture while pushing it into new territory.",
 "fx": 0.48,
 "fy": 0.231,
-"active": false
+"active": true
 },
 {
 "name": "Sour Sample",
@@ -1316,7 +1316,7 @@
 "bio": "Heidi B\n\nHailing from Finland, Artist/Awards Winning Vocalist/Songwriter/Composer/Music Producer/ DJ and a Podcast host, Heidi B has an amazing ear for catchy lyrics and soothing melodies. Heidi discovered her music prowess at an early age, having attended and graduated from the prestigious Madetoja Music High School in Oulu, Finland. She is prolific in the education of music having studied vocals in Helsinki Pop & Jazz Conservatory and Musicology in the University of Helsinki, Finland. Heidi B has been featured in DMCworld magazine and several other industry related magazines and radio shows. Heidi is the station title voice for SJCafe, Atlanta and a former title voice for The Jazz Cafe at JazzBeats Radio/iHeart Radio. She has written, performed and released several critically acclaimed and House charts topping songs under various labels like King Streets Sounds, Nite Grooves, S&S Records, DotDotDot Records, Bonanza Records, Broken Records, Pasqua Records, DBeatzion Records, Open Bar Music, Embarcadero Records, Bobbin Head Music, Moiss Music Black, Kult Records, May Rush Music, Tactical Trax, Productionblock Records, Spoilt Brat Entertainment, Solid Fabric Records and Intellecto Recordings. Heidi B launched Hive Vibe label in 2021 and Hive Vibe Music in 2025. Heidi B has radio show residency at BPM Radio Brasil, at JDK Radio UK, at House Fusion Radio (UK), at Maluti Deep House Radio (USA), at Soulmix Radio (UK) and at CapitalDisko (Hong Kong & Italy), at Bounce Squad DJ's Bounce99 WBSD 99.9 (USA), Sonique Radio Romania, at ClubSoundz webradio/ France, and a monthly mix show for OnlyforPromo by Terry Williams (FR) as their resident DJ. She has had her guest mixes airing in many other stations around the globel. Heidi B has lauched and hosts a podcast in YouTube and Spotify titled Heidi’s House that embraces the global House music community with featured guest interviews from around the world! She also curates Happy House Party- playlist at Spotify. This Is Heidi B. Vibe with Me!Social media: linktr.ee/heidibofficial\n\nAwards and recognitions:\n\nWinner of The OGV Music Awards (UK) in a category of The Best Emerging Singer 2021 - Second Runner Up at The OGV Music Awards (UK) in a category of The Best Emerging Singer 2022 - First Runner Up at The OGV Music Awards (UK) in a category of The Best Emerging Singer 2023. Official Runner Up at Sam Supplier DJ Set Competition for Future X Citizens, Ministry of Sound, UK, August 2025.\n\nGuest Mix Shows include Elise Radio (FR), Global FM (USA), SunyFun Radio (FR), Radio Spettacolo (IT), Estacion Ibiza Radio (COL), Trip Hop Radio Brasil (BR), Radio Sans Frontieres (FR), Club 88'7 WLUW.ORG (USA), WAAH Radio ( USA) and more.\n\nFeatured In:\n\nDMC World Magazine, November 2022. www.dmcworld.net snschisorts/IG by S&S Chicago Inc. November 2023, USA Soulful House Nation radio show and podcast, February 2024. USA, www.soulfulhousenation.com Global FM International Women's Day Take Over, March 2024, www.global-fm.com House Music Connection Podcast, May 2024, USA The Noisy Chair Podcast, November 2024, Canada Mental Margarita TV Show, CW Las Vegas Network, Channel 33. August 2023, USA Access Granted Radio Show & podstream, September 2023, Baltimore, USA The Audio Infusion Radio Show. WEAA 88.9 FM, January 2020 and June 2020 S&S Chicago magazine, August 2020, USA. www.snschicago.com Electrofans magazine, December 2020. USA. www.electrofans.com",
 "fx": 0.423,
 "fy": 0.4,
-"active": false
+"active": true
 },
 {
 "name": "Sácha",
@@ -1559,7 +1559,7 @@
 "bio": "1990’s raver and DJ, 2020’s brand new producer. Sheffield, UK",
 "fx": 0.612,
 "fy": 0.528,
-"active": false
+"active": true
 },
 {
 "name": "deejayfly",
@@ -1568,7 +1568,7 @@
 "bio": "I was born in 1976 and took my first steps into the world of nightlife working as a cloakroom attendant. It didn’t take long before I was completely captivated by the art of DJing. I quickly learned the techniques of vinyl mixing and began my career by supporting some of Italy’s top DJs, who in the 1990s packed the legendary clubs along the Romagna Riviera.\n\nMy official debut behind the decks came during the 1992 season, playing in some of the best venues across the Romagna Riviera, Tuscany, Lombardy, and the Marche region, always bringing my passion for HOUSE music.\n\nToday, my sets feature the best of modern HOUSE, enriched with Classic House influences that have always been a trademark of my sound.\n\nI’ve also released original productions and remixes under the alias Flytech, on labels like Italo Business, Relogical Records, and Habitat Records.",
 "fx": 0.532,
 "fy": 0.226,
-"active": false
+"active": true
 },
 {
 "name": "Dj Fede",
@@ -1802,7 +1802,7 @@
 "bio": "Jasper began to DJ in 1992 spinning soulful, funky & classic house on vinyl",
 "fx": 0.146,
 "fy": 0.463,
-"active": false
+"active": true
 },
 {
 "name": "USIF",
@@ -1820,7 +1820,7 @@
 "bio": "Spanish DJ living in Málaga from Talavera de la Reina (Spain), his passion for music in general since childhood led him to make the decision to dedicate himself to it professionally.\n\nFor this at the beginning of 2024 he studied at the prestigious academy called Musiluz Audio Master Academy in Málaga (Spain) where once he finished his Master´s degree to officially become a professional DJ.\n\nOnce finished his studios he took him to work occasionally on the nights in the center of the city of Málaga and to be a resident DJ in a Beach Club located in Torremolinos near the vicinity of Málaga.\n\nNow in process to become a producer and start creating his own music and productions which he wants to be unique and a lot of Beats and Groove.",
 "fx": 0.437,
 "fy": 0.507,
-"active": false
+"active": true
 },
 {
 "name": "Mr. Bold",
@@ -1908,7 +1908,7 @@
 "bio": "Trance revolution from Germany\n\nWith pure passion and boundless love for music, DJ MAX FLY takes you on a journey. His unique style, which he affectionately calls FLYTRANCE, contains many different trance elements that are lovingly combined.\n\nFLYTRANCE stands for bouncy, groovy, melodic beats, combined with technoid elements and an incomparable energy. The music of MAX FLY is not just a sound, it is a feeling. It conveys happiness, euphoria, joie de vivre and the incessant striving to connect people through the power of music.\n\nWith his unmistakable signature, MAX FLY combines skills and music into a whole. It is important to him to be down-to-earth. Always driven by the vision of taking his audience on an unforgettable journey.\n\nHis sets are more than just music. They are a combination of many emotions that he represents with love and passion.\n\nReady to take off? DJ MAX FLY invites you to become part of his world. A world in which trance is not only heard, but felt with every fiber.",
 "fx": 0.539,
 "fy": 0.198,
-"active": false
+"active": true
 },
 {
 "name": "Mr good cat",
@@ -2266,7 +2266,7 @@
 "bio": "Desde 1992 vinculado a la noche sevillana, apasionado del house en todos sus generos.",
 "fx": 0.075,
 "fy": 0.378,
-"active": false
+"active": true
 },
 {
 "name": "DIALECT",
@@ -2516,7 +2516,7 @@
 "bio": "Disco Very",
 "fx": 0.519,
 "fy": 0.443,
-"active": false
+"active": true
 },
 {
 "name": "Scotty Bounce",
@@ -2649,7 +2649,7 @@
 "bio": "I’ve been a dj since 2006 but an electronic music lover since childhood. My dj name from 2006 to 2015 was Carlos Aybar, my real name. In 2015 i thought of the dj name Phonomoon. I come from the Dominican Republic but since 2015 i live in Germany. Back in DR I played in various clubs, bars and restaurants. When i visit i still do. In Germany i have had gigs too. I used to live in Stuttgart. That’s where i got the gigs in Germany. In 2020 i moved further south.",
 "fx": 0.432,
 "fy": 0.212,
-"active": false
+"active": true
 },
 {
 "name": "Santonio Echols",
@@ -2667,7 +2667,7 @@
 "bio": "Tune in for DJ BK's \"The Champion Sound\" mix show on every first AND third Thursday of the month! You will hear the latest and greatest house music tracks, and of course the oldies but goodies, exclusively here on Ibiza Stardust Radio. Grab your speakers, headphones, and turn the music up! Let's go!",
 "fx": 0.509,
 "fy": 0.139,
-"active": false
+"active": true
 },
 {
 "name": "Mia Kostic",
@@ -2771,7 +2771,7 @@
 "bio": "alessandromanzothedj: Alessandro Manzo in Arte Alex Manzo The DJ born in Cagliari 1973 historic DJ and resident DJ of the most important CLub on the island.. Today I collaborate with a radio station Radio Studio One FM Cagliari www. radiostudioone.it where on weekends I create an electronic music program that ranges from house, teck house, afro house and techno.\n\n] alessandromanzothedj: Since July I have been listed as a resident DJ in Ibiza with a special guest once a month on Ibiza Stardust Radio.\n\n] alessandromanzothedj: In addition to the collaboration with ibiza I created a mix for Cafe de Anatolia, one of the most important ethnic house music labels in the world.\n\n[2alessandromanzothedj: Record productions: Notte trend 1997 mix by Alex Manzo, Libarium Nostrum compilation 2004, Latin Lover Alex Manzo è Stefano Secci distributed by Self Record throughout Europe 2006, FL Parrucchieri Compilation 2014, La Butta Compilation 2016",
 "fx": 0.54,
 "fy": 0.457,
-"active": false
+"active": true
 },
 {
 "name": "Francesco Effe DeeJay",
@@ -2857,7 +2857,7 @@
 "slug": "raff",
 "photo": "photos/raff.jpg",
 "bio": "Bright light put me in a trance, but house music makes me wanna dance. I wanted to capture the excitement of house music, almost like a four-four beat, and the best way to do that was to use a language that was rhythmic and performative.",
-"active": false
+"active": true
 },
 {
 "name": "Toni Mesas DJ",
@@ -2866,7 +2866,7 @@
 "bio": "Toni is an international dj born in Barcelona.\n\nFrom a very young age playing with mixing tables.\n\nHe is a electronic music lover, especially techno house.\n\nSpecilly travelling around Spain, Europe and part of Asia.",
 "fx": 0.798,
 "fy": 0.479,
-"active": false
+"active": true
 },
 {
 "name": "El Phunkez",
@@ -2891,7 +2891,7 @@
 "bio": "My dj journey started back in the early 80s when hip hop and electro came to the u.k , i was amazed how using 2 record decks you could mix and scratch the music to create endless mixes , with that my father an electronics wizard he made me my first 4 channel mixer and a pirate radio transmitter , i would create mixes using record decks tape decks and a mic broadcast them on loop from my bedroom and me and my mates would go to school and listen to them on our walkmans .\n\nHouse music then evolved in the uk around 86 chicago house then the uk's own sound acid house around 88 then the hardcore rave scene from 91-93 , spending all my money on records each week and spending hours in my bedroom mixing .\n\nMusic really has been my life and still is ,\n\nhouse , tech house and drum & bass are what im into nowdays and of course i still reminisce and play those old tunes from days gone by .",
 "fx": 0.408,
 "fy": 0.423,
-"active": false
+"active": true
 },
 {
 "name": "MARWOOD",
@@ -2999,7 +2999,7 @@
 "bio": "Gmajor (Greg Allan Wiles) began his journey into the DJ world at only 8 years old when making mixtapes of radio recordings to imitate what he heard on the airwaves. He started classical music education at the age of 11, picking up instruments such as the trumpet, French horn, and bass for jazz groups. His turntable introduction was in 1998 as House music took over his interests and since then he has held residencies in Tempe, AZ; Atlanta, GA; and his hometown of El Paso, TX. The Major is a co-founder of the production trio Fever Audio, with releases on BasicLux, Base Industry, and Keihatsu Digital. These days you can catch him out with the Late Night Social Club, the most forward-thinking collective of DJs in the Southwest. He is also a regular on the streaming network of Radio Kosmos, presented by FM Stroemer out of Germany. Check out Mixcloud and SoundCloud for the latest mixes from the man, including a downtempo series titled \"The Warm Up\" and his crowd favorites, the \"Changing Seasons\" series.",
 "fx": 0.476,
 "fy": 0.406,
-"active": false
+"active": true
 },
 {
 "name": "OneOfYou",
@@ -3035,7 +3035,7 @@
 "bio": "SpaceMonkey began playing out at the height of the Trance & Hard House era in 98/99, playing pubs, clubs and parties all over the North East of Scotland.\n\nCurrently based in Aberdeen he has a love for most forms of electronic music from dnb to house to techno to ambient. They all have their place and time and he loves mixing them all.\n\nRecently, more and more mixes have been getting picked up by various radio stations culminating in a residency at Ibiza Stardust Radio, where his show goes out at 7pm Ibiza time the 3rd Saturday of every month.\n\nSpaceMonkey is also back playing various gigs alongside the likes of Leroy Thornhill (Prodigy) and Radioactive Man...keep an eye on him, he's coming up fast.\n\nFor bookings please contact djspacemonkey2023@gmail.com",
 "fx": 0.509,
 "fy": 0.738,
-"active": false
+"active": true
 },
 {
 "name": "Luka Digala",
@@ -3078,7 +3078,7 @@
 "slug": "nyc-og-dj-bonds",
 "photo": "photos/nyc-og-dj-bonds.jpg",
 "bio": "New York’s block parties beginning in the late ‘70s birthed many of NYC’s club legends, and DJ Bonds came up alongside these greats playing at events and clubs as the crossover between house, disco, electro, and hip hop gradually took different turns for different artists. Early experiences at Adam’s Apple, Baseline, and Copacabana led to bigger events featuring A-list hip hop talent like MC Lyte, KRS-One, Slick Rick, and many more, while hip hop and house music remained mutually relevant. After earning the respect of Grandmaster Flash, Red Alert, Professor X from X Clan, the great Bobby Davis of S.U.R.E. Record Pool, and others, Bonds went on to work with RuPaul and Larry Tee, Ralph McDaniels, David Bowie, Blondie, Public Enemy, Terence Trent D’Arby, and more and earned a residency at the legendary The World club. He became good friends with Larry Levan during these heady days, but the closure of the Paradise Garage in 1987, hip hop’s drift into hardcore away from its disco and funk roots, and the departure of friends like Levan and Robert Owens signalled changing times. Following the 1989 Happy Lands fire and the closure of The World and other clubs he played at the time, Bonds left for Detroit.Motown initially proved underwhelming after New York, then the unquestioned club music capital of the world with unparalleled infrastructure and technology. An early meeting with Al Ester led him to Ken Collier on Robert Owens’ recommendation: seeing Collier at Heaven finally compared to his NYC expectations. Ester introduced him to Norm Talley: the three have been friends ever since, but practical matters took precedence as he earned his audio engineering degree at the Recording Institute of Detroit, raised his family, and recovered from serious health issues that left him nearly blind for a time. In the 30 years he’s known Ester and Talley, they’ve produced their own parties and kept DJ Bonds abreast of new music through his semi-retirement. Since 2020, he has played alongside Norm at Motor City Wine in Detroit, rebuilt his studio and again began producing his own music, while remaining dedicated to the vinyl ethos he learned from his heroes Grandmaster Flash and Larry Levan. Combining four decades of DJing and studio experience from two of the most important cities for dance music, as an original house music influencer DJ Bonds is returning to his first love with veteran experience and undiminished passion looking towards the future.",
-"active": false
+"active": true
 },
 {
 "name": "M/ART",
@@ -3195,7 +3195,7 @@
 "bio": "DJ Purple (the duke of House) has been spinning House music for over 25 years. His brand of music is best described as \"Organic Dance Music\": a \"classy\" combination of commercial hits and \"hot\" underground records compiled in such a way as to maintain a ‘total club experience’. He has played in a variety of locations across the USA, Europe and Asia: his hometown of Chicago IL, Milwaukee WI, Salt Lake City UT, Cocoa Beach FL, London England, Lyon France and Doha Qatar.\n\nNotable appearances include the following:\n\nHouse of Sol (Chicago)\n\nDaley Plaza (Chicago)\n\nRoyal Palm Hotel (Miami – Winter Music Conference)\n\nChicago Cultural Center\n\nChicago Riverwalk\n\nPridefest (Milwaukee, WI)\n\nAmbassade (Lyon, France)\n\nMinistry of Sound (London)\n\nBar Rumba (London)\n\n**Purple discovered House music in December of 1984, on radio station WBMX.**\n\nSocial Media/Website Connections:\n\nFacebook: www.facebook.com/reginald.l.davenport\n\nInstagram: www.instagram.com/thapurpledeejay\n\nMyspace: www.myspace.com/reginald.l.davenport\n\nMixcloud: www.mixcloud.com/reginald-l-davenport\n\nSoundcloud: www.soundcloud.com/reginald-l-davenport\n\nPodOmatic: www.podomatic.com/podcasts/reginald-l-davenport\n\nWeb: www.phantomgreyent.com\n\nEmail: phantomgrey@phantomgreyent.com, dj.purple@usa.com",
 "fx": 0.886,
 "fy": 0.154,
-"active": false
+"active": true
 },
 {
 "name": "J-KIND",
@@ -3267,7 +3267,7 @@
 "bio": "My name is N'Tommy, Tamás Nagyszücs (1975). I am Hungarian, I live in Spain, near Alicante.\n\nWhen I was young, I played in Hungary and in clubs in Budapest.\n\nAfter a long pause, I’m behind the turntables again.\n\nStyles: house, deephouse, progressivehouse, techhouse, techno, acidtechno, classichouse\n\nFacebook\n\nInstagram\n\nSoundcloud\n\nMixcloud",
 "fx": 0.624,
 "fy": 0.637,
-"active": false
+"active": true
 },
 {
 "name": "ALĒ VIGNERI",
@@ -3312,7 +3312,7 @@
 "bio": "Nato l'08 agosto del 1979 in Basilicata regione al sud dell'Italia, all'età di 14 anni ho sentito smuovere in me delle vibrazioni davanti ad una consolle. In tempi e posti in cui non era facile avere una consolle ho iniziato a coltivare un hobby che mi ha dato la possibilità di esprimermi portando i miei dj set in party, eventi e feste in spiaggia fino all'età di 21 anni quando sono uscito di scena per tuffarmi a tempo pieno nel lavoro. Dopo 14 anni l'amore per la musica spinto dall'amore della mia famiglia è ritornato a splendere in me, su consiglio della mia dolce metà, ho rispolverato i vecchi Technics sl 1210 e vinili ed è partita la vibrazione che mi ha sempre trasportato in un mondo diverso.\n\nDa lì ho iniziato ad approcciarmi con nuovi prodotti tecnologici per trasmettere sempre di più a chi ascolta. La voglia di trasmettere mi ha portato a creare un progetto dal nome \"Subconscius\" un percorso in chiave house di suoni e brani degli ultimi trent'anni conosciuti al nostro orecchio e che inconsciamente ci ricollegano a momenti del passato, facendoci rivivere emozioni e ricordi.\n\nResidente in Lombardia da più di 20 anni collaboro, con locali, in eventi, inaugurazioni, feste private cercando di trasportare tutti in \"Subconscius\".\n\nVorrei dirvi di più su di me e la mia musica ma \" il linguaggio della musica è un linguaggio che solo l'anima capisce, ma che l’anima non potrà mai tradurre\"....",
 "fx": 0.517,
 "fy": 0.384,
-"active": false
+"active": true
 },
 {
 "name": "IM20",
@@ -3447,7 +3447,7 @@
 "bio": "Dj / Producer from Italy. His passion for music was born from an early age with intensive listening to various genres thanks also to the collection of vinyls and audio cassettes preserved by the Italian-American great-grandfather. Intrigued by some of the greatest hits of Dance and Hip Hop, he also discovers at the age of 10 the immense panorama of electronic music and from then on he was born the attraction for \"House music\" and the first melodies faithfully reproduced on the first keyboard. His musical tastes widened as he grew and found the maximum expression in the production of his first house songs, on his own, at only 17 years old. The passion for \"Djing\" develops at the age of 16 elaborating the first mixes by himself, stealing the tricks of this passion and letting himself be influenced by the most sought-after artists of the genre. Following various evenings in clubs in the italian area, making himself known with the stage name of \"Cristian Freak\", the italian DJ still finds today his particular predisposition and selection towards the Deep House and Future House, genres very popular in the Ibizan environment. In 2015 and 2016 he participated in two editions in the casting of Top Dj, the broadcast aired on Sky Uno Hd and Italia 1. In the summer of 2017 he presented his innovative dj set at the White Night Party in his city on the stage of the ancient Firmafede Fortress. His meeting in 2014 with the Japanese DJ / producer Satoshi Tomiie, considered for him a great master of house music and therefore a source of inspiration, was significant. In 2018/19 he changed his stage name to \"KRISI5\" by merging part of his surname, making it definitive and recognizable. Animated by the ambition to arrive one day on the most prestigious stages in Europe (inspired by his idols Bob Sinclar and Frankie Knuckles), he manages to naturally convey his personality to the public: because the secret is to have fun and entertain.\n\nIn 2019 he debuted on Spotify with his new album that talks about his own story. In 2020/21 he attended the Axtone Academy trying to learn all the tricks of the trade from master Axwell. He hopes the world will soon hear her journey through her sounds. The virus will never stop the love of music, and that's why it's here! To carry on this religion. ????????????????????",
 "fx": 0.637,
 "fy": 0.295,
-"active": false
+"active": true
 },
 {
 "name": "ANTONIO RODRÍGUEZ",
@@ -3501,7 +3501,7 @@
 "bio": "Jon.Viz (Jonathan Vizcuna) is known for creating unforgettable, high-energy performances with his unique musical taste and elegant mixing technique. A Venezuelan DJ with European influences, he expertly navigates various house music styles, currently focusing on Latin & Afro House.",
 "fx": 0.5,
 "fy": 0.28,
-"active": false
+"active": true
 },
 {
 "name": "HЏΞSТЯΛ",
@@ -3528,6 +3528,6 @@
 "bio": "A DJ and Producer from Northwest Uk. An avid collector of electronic music for well over 20 years enables him perform for any setting whether it's sunset terrace vibes or peak night dancing. Known for his house sets and feel-good energy, with a deep love for infectious grooves, soulful rhythms, and hands-in-the-air moments, Connor is here to set the tone whatever the setting.\n\nExpect non-stop house music – from laid-back deep house to dancefloor-shaking anthems. Connor’s set is all about rhythm, atmosphere, and creating that perfect vibe that keeps you moving from start to finish.",
 "fx": 0.416,
 "fy": 0.339,
-"active": false
+"active": true
 }
 ]
