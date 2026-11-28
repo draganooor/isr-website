@@ -1,0 +1,39 @@
+"""Build schedule.json for the current week (Monday to Sunday, Ibiza time) from the
+station's Google Calendar (secret iCal address in the ICS_URL repository secret).
+Only the DJ name, start, end and slot type are published. Descriptions, e-mails and
+other private details from the calendar are never written out."""
+import datetime as dt, json, os, re, sys
+from zoneinfo import ZoneInfo
+import requests, icalendar, recurring_ical_events
+
+TZ = ZoneInfo("Europe/Madrid")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+def main():
+    url = os.environ.get("ICS_URL", "").strip()
+    if not url:
+        print("ICS_URL secret is not set; skipping"); return
+    cal = icalendar.Calendar.from_ical(requests.get(url, timeout=30).content)
+    today = dt.datetime.now(TZ).date()
+    monday = today - dt.timedelta(days=today.weekday())
+    start = dt.datetime.combine(monday, dt.time(0), TZ)
+    end = start + dt.timedelta(days=7)
+    out = []
+    for ev in recurring_ical_events.of(cal).between(start, end):
+        s, e = ev.get("DTSTART").dt, ev.get("DTEND").dt if ev.get("DTEND") else None
+        if not isinstance(s, dt.datetime):
+            continue  # skip all-day entries
+        s = s.astimezone(TZ); e = (e.astimezone(TZ) if isinstance(e, dt.datetime) else s + dt.timedelta(hours=1))
+        name = " ".join(str(ev.get("SUMMARY", "")).split())
+        if not name or str(ev.get("STATUS", "")).upper() == "CANCELLED":
+            continue
+        desc = str(ev.get("DESCRIPTION", ""))
+        kind = "Resident" if re.search(r"resident", desc, re.I) else ("Guest" if re.search(r"guest", desc, re.I) else "")
+        out.append({"name": name[:80], "start": s.isoformat(), "end": e.isoformat(), "type": kind})
+    out.sort(key=lambda x: x["start"])
+    json.dump({"week_start": monday.isoformat(), "tz": "Europe/Madrid", "slots": out},
+              open(os.path.join(ROOT, "schedule.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("slots this week:", len(out))
+
+if __name__ == "__main__":
+    main()
