@@ -82,6 +82,8 @@ nav:not(.solid) .live i{color:var(--ink)}
 .recent img{width:34px;height:34px;border-radius:7px;object-fit:cover;flex:none;background:rgba(255,255,255,.15)}
 .recent span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .recent b{color:#fff;font-weight:400}
+.recent .cap{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.recent a{color:inherit;text-decoration:none}
 .recent time{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* schedule */
 .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:22px}
@@ -157,7 +159,7 @@ footer a{margin-right:18px;text-decoration:none}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 @media(max-width:900px){.hero .wrap,.ph,.pgrid{grid-template-columns:minmax(0,1fr)}nav a.l{display:none}.news a:first-child{grid-column:auto}}
-@media(max-width:600px){.mini input{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recent li:nth-child(n+3){display:none}}
+@media(max-width:600px){.mini input{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recent li:nth-child(n+5){display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -203,7 +205,7 @@ footer a{margin-right:18px;text-decoration:none}
         </div>
         <button class="pbtn" data-play aria-label="Play live stream"><svg viewBox="0 0 24 24" width="22" height="22" id="heroIcon"><path d="M7 4l13 8-13 8z" fill="#1c1c1e"/></svg></button>
       </div>
-      <ul class="recent" id="recent" aria-label="Recently played"></ul>
+      <ul class="recent" id="recent" aria-label="Upcoming shows"></ul>
     </div>
     </div>
   </div>
@@ -358,10 +360,6 @@ async function nowPlaying() {
     if (t.end_at) wait = Math.min(60000, Math.max(8000, new Date(t.end_at) - Date.now() + 3000));
   } catch (e) {}
   npTimer = setTimeout(nowPlaying, wait);
-  try {
-    const l = await getJSON(API + "ckoi?limit=4");
-    $("#recent").innerHTML = l.map(t => { const c = safeUrl(t.cover_url), tm = new Date(t.started_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); return `<li><img src="${esc(c)}" alt="" loading="lazy"><span><b>${esc(t.title)}</b> · ${esc(clean(t.artist))}</span><time>${esc(tm)}</time></li>`; }).join("");
-  } catch (e) {}
 }
 nowPlaying();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) nowPlaying(); });
@@ -387,8 +385,21 @@ function drawSchedule() {
     return `<li class="${live ? "now" : ""}"><time>${fmtT(s)}–${fmtT(e)}</time><div>${who}${live ? '<span class="onair">On air</span>' : ""}</div><span class="k">${esc(x.type ? x.type + " slot" : "")}</span></li>`;
   }).join("") || '<li><span class="mute">No shows planned for this day yet. Our non-stop mix plays all day.</span></li>';
 }
+// player card: the next shows from the schedule
+function drawUpcoming() {
+  if (!SCHED) return;
+  const now = Date.now(), today = dayKey(new Date());
+  const next = SCHED.slots.filter(x => new Date(x.end) > now).sort((a, b) => new Date(a.start) - new Date(b.start)).slice(0, 4);
+  if (!next.length) { $("#recent").innerHTML = ""; return; }
+  $("#recent").innerHTML = '<li class="cap">Coming up</li>' + next.map(x => {
+    const s = new Date(x.start), live = now >= s, r = ALL.find(a => a.name.toLowerCase() === x.name.toLowerCase());
+    const ph = r && localUrl(r.photo), day = dayKey(s) === today ? "Today" : new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(s);
+    const name = r ? `<a href="#dj-${esc(r.slug)}"><b>${esc(x.name)}</b></a>` : `<b>${esc(x.name)}</b>`;
+    return `<li><img src="${esc(ph || "img/logo-128.png")}" alt="" loading="lazy"${r && typeof r.fy === "number" ? ` data-fx="${+r.fx}" data-fy="${+r.fy}"` : ""}><span>${name}</span><time>${live ? '<span class="onair">On air</span>' : esc(day + " " + fmtT(s))}</time></li>`;
+  }).join("");
+}
 $("#days").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { selDay = b.dataset.day; drawSchedule(); } });
-getJSON("schedule.json").then(d => { SCHED = d; drawSchedule(); setInterval(drawSchedule, 60000); }).catch(() => { $("#slots").innerHTML = '<li><span class="mute">The weekly schedule will appear here soon.</span></li>'; });
+getJSON("schedule.json").then(d => { SCHED = d; drawSchedule(); drawUpcoming(); setInterval(() => { drawSchedule(); drawUpcoming(); }, 60000); }).catch(() => { $("#slots").innerHTML = '<li><span class="mute">The weekly schedule will appear here soon.</span></li>'; });
 
 // news
 const ago = ts => { const m = Math.round((Date.now() / 1000 - ts) / 60); if (m < 60) return m + " min ago"; const h = Math.round(m / 60); if (h < 36) return h + " h ago"; return Math.round(h / 24) + " days ago"; };
@@ -434,7 +445,7 @@ function route() {
 addEventListener("hashchange", route);
 getJSON("residents.json").then(d => {
   ALL = d.sort((a, b) => ((b.featured ? 2 : 0) + (b.photo ? 1 : 0)) - ((a.featured ? 2 : 0) + (a.photo ? 1 : 0)));
-  render(); route(); drawSchedule();
+  render(); route(); drawSchedule(); drawUpcoming();
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });
 }
 </script>
