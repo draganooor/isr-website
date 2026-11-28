@@ -474,7 +474,7 @@ const findDJ = name => {
 const showName = a => clean(a).split(/\t|\s+-\s+(?=resident|guest)/i)[0].trim();
 let RK_NEXT = [];
 async function loadUpcoming() {
-  try { RK_NEXT = (await getJSON(API + "next?limit=20")).filter(t => /resident|guest/i.test(t.artist || "")).slice(0, 4); } catch (e) { RK_NEXT = []; }
+  try { RK_NEXT = (await getJSON(API + "next?limit=30")).filter(t => /resident|guest/i.test(t.artist || "")).slice(0, 4); } catch (e) { RK_NEXT = []; }
   drawUpcoming();
 }
 loadUpcoming(); setInterval(loadUpcoming, 5 * 60000);
