@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 120">
+  <style>.nose{animation:n 1s ease-in-out infinite alternate}@keyframes n{from{opacity:.55}to{opacity:1}}.legs{transform-origin:236px 88px;animation:g .35s ease-in-out infinite alternate}@keyframes g{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}</style>
+  <!-- sleigh -->
+  <path d="M10 92 q4 14 22 14 h96 q14 0 18 -10" fill="none" stroke="#f4b93b" stroke-width="5" stroke-linecap="round"/>
+  <path d="M18 50 q-4 30 12 40 h86 q14 0 18 -24 l-30 0 q-8 -16 -24 -16 z" fill="#d42a22"/>
+  <path d="M18 50 q-4 30 12 40 h86 q14 0 18 -24" fill="none" stroke="#f4b93b" stroke-width="3"/>
+  <ellipse cx="54" cy="44" rx="22" ry="16" fill="#7a4a21"/><path d="M40 36 q14 -14 28 0" stroke="#5a3a1a" stroke-width="3" fill="none"/>
+  <rect x="62" y="36" width="16" height="14" rx="2" fill="#2f8f4e"/><rect x="68" y="36" width="4" height="14" fill="#ffd84d"/>
+  <rect x="34" y="34" width="14" height="12" rx="2" fill="#4aa3e8"/><rect x="39" y="34" width="4" height="12" fill="#fff"/>
+  <!-- reins -->
+  <path d="M132 68 Q170 60 214 74" stroke="#7a4a21" stroke-width="2.5" fill="none"/>
+  <!-- reindeer -->
+  <g class="legs"><rect x="214" y="86" width="7" height="24" rx="3" fill="#8a5a2b"/><rect x="250" y="86" width="7" height="24" rx="3" fill="#8a5a2b"/></g>
+  <rect x="226" y="86" width="7" height="24" rx="3" fill="#7a4a21"/><rect x="240" y="86" width="7" height="24" rx="3" fill="#7a4a21"/>
+  <ellipse cx="236" cy="80" rx="30" ry="16" fill="#a0673a"/>
+  <path d="M206 76 q-10 -4 -12 4 q6 4 12 2z" fill="#a0673a"/>
+  <path d="M256 72 q6 -18 14 -26" stroke="#a0673a" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <ellipse cx="274" cy="42" rx="14" ry="11" fill="#a0673a"/>
+  <ellipse cx="286" cy="46" rx="8" ry="6" fill="#b87a4a"/>
+  <circle class="nose" cx="292" cy="45" r="6" fill="#ff2a2a"/><circle class="nose" cx="292" cy="45" r="13" fill="#ff4040" opacity=".35"/>
+  <circle cx="276" cy="38" r="2.2" fill="#2b2b2b"/>
+  <path d="M266 32 q-6 -14 -16 -14 M262 26 q-2 -6 -8 -8 M272 30 q2 -16 12 -20 M278 18 q4 -6 10 -6" stroke="#6b3f1d" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M262 36 q-8 -2 -10 4 q6 2 10 0z" fill="#8a5a2b"/>
+  <rect x="246" y="64" width="16" height="6" rx="3" fill="#d42a22"/><circle cx="254" cy="72" r="3" fill="#ffd84d"/>
+</svg>
