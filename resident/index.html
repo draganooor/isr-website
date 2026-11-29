@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resident area · Ibiza Stardust Radio</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../img/favicon-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../portal/portal.css">
+</head>
+<body>
+<header><a class="home" href="../">Ibiza Stardust Radio</a><span class="who" id="who"></span><button class="btn ghost hidden" id="logout">Log out</button></header>
+<main>
+  <p class="mute" id="loading">Loading…</p>
+
+  <!-- login -->
+  <section id="login" class="hidden">
+    <h1>Resident area</h1>
+    <p class="mute">Upload your shows, send us your promo material and keep your resident page up to date.</p>
+    <form class="card" id="loginForm">
+      <label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email" required>
+      <label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" required>
+      <div class="actions"><button class="btn">Log in</button></div>
+      <button type="button" class="linkbtn" id="reset">First time here or forgot your password? Send me a link</button>
+      <p class="msg" id="lMsg"></p>
+    </form>
+    <p class="mute small">Not a resident yet but want to be? Write to us on <a href="https://www.instagram.com/ibizastardustradio">Instagram</a>.</p>
+  </section>
+
+  <!-- logged in but not linked -->
+  <section id="nolink" class="hidden">
+    <h1>Almost there</h1>
+    <p>Your login works, but it isn't linked to a resident page yet. Please message ISR and we'll connect it.</p>
+  </section>
+
+  <!-- portal -->
+  <section id="portal" class="hidden">
+    <h1 id="hello">Hi</h1>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="shows" aria-selected="true">Shows</button>
+      <button role="tab" data-tab="promo" aria-selected="false">Promo</button>
+      <button role="tab" data-tab="page" aria-selected="false">My page</button>
+    </div>
+
+    <div data-panel="shows">
+      <form class="card" id="showForm">
+        <h2>Upload a show</h2>
+        <label for="sFile">Audio file (MP3 320 kbps preferred, WAV is fine, up to 1.5 GB)</label>
+        <input id="sFile" type="file" accept="audio/*,.mp3,.wav,.aif,.aiff,.flac,.m4a" required>
+        <label for="sTitle">Show title</label><input id="sTitle" maxlength="120" required>
+        <div class="row">
+          <div><label for="sDate">Air date</label><input id="sDate" type="date" required></div>
+          <div><label for="sFreq">Your show runs</label>
+            <select id="sFreq"><option value="weekly">Weekly</option><option value="biweekly">Every two weeks</option><option value="monthly">Monthly</option><option value="once">One-off / guest mix</option></select></div>
+        </div>
+        <label for="sTracks">Tracklist (optional)</label><textarea id="sTracks" maxlength="8000" placeholder="Artist - Title"></textarea>
+        <label for="sNotes">Notes for ISR (optional)</label><input id="sNotes" maxlength="500">
+        <progress id="sBar" max="1" hidden></progress>
+        <div class="actions"><button class="btn" id="sBtn">Upload show</button></div>
+        <p class="msg" id="sMsg"></p>
+      </form>
+      <div class="card"><h2>Your uploads</h2><ul class="list" id="showList"><li class="mute">No shows uploaded yet.</li></ul></div>
+    </div>
+
+    <div data-panel="promo" class="hidden">
+      <form class="card" id="promoForm">
+        <h2>Promo for Instagram</h2>
+        <p class="mute small">Send us photos, flyers or short videos plus the text you'd like us to post. We share it on @ibizastardustradio.</p>
+        <label for="pFiles">Photos / videos / flyer (several at once is fine, up to 300 MB each)</label>
+        <input id="pFiles" type="file" accept="image/*,video/*,.pdf,.heic" multiple>
+        <div class="row">
+          <div><label for="pDate">For the show on (optional)</label><input id="pDate" type="date"></div>
+          <div><label for="pIg">Your Instagram handle</label><input id="pIg" maxlength="60" placeholder="@yourname"></div>
+        </div>
+        <label for="pText">Caption / info for the post</label><textarea id="pText" maxlength="2200" required placeholder="What's the show about, guests, highlights, hashtags…"></textarea>
+        <progress id="pBar" max="1" hidden></progress>
+        <div class="actions"><button class="btn" id="pBtn">Send promo</button></div>
+        <p class="msg" id="pMsg"></p>
+      </form>
+      <div class="card"><h2>Sent promo</h2><ul class="list" id="promoList"><li class="mute">Nothing sent yet.</li></ul></div>
+    </div>
+
+    <div data-panel="page" class="hidden">
+      <form class="card" id="pageForm">
+        <h2>Your resident page</h2>
+        <p class="mute small">Changes go live after a quick check by ISR. <a id="pageLink" href="../">See your page</a></p>
+        <p class="msg" id="pendingNote"></p>
+        <img class="photo" id="curPhoto" alt="">
+        <label for="eFile">New photo (optional, portrait works best)</label><input id="eFile" type="file" accept="image/*,.heic">
+        <label for="eBio">Bio</label><textarea id="eBio" maxlength="3000" style="min-height:200px"></textarea>
+        <div class="row">
+          <div><label for="eIg">Instagram</label><input id="eIg" maxlength="200" placeholder="https://instagram.com/…"></div>
+          <div><label for="eSc">SoundCloud</label><input id="eSc" maxlength="200" placeholder="https://soundcloud.com/…"></div>
+          <div><label for="eMc">Mixcloud</label><input id="eMc" maxlength="200" placeholder="https://mixcloud.com/…"></div>
+          <div><label for="eWeb">Website</label><input id="eWeb" maxlength="200" placeholder="https://…"></div>
+        </div>
+        <progress id="eBar" max="1" hidden></progress>
+        <div class="actions"><button class="btn" id="eBtn">Send for approval</button></div>
+        <p class="msg" id="eMsg"></p>
+      </form>
+    </div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

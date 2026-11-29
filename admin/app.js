@@ -1,0 +1,186 @@
+// Admin page for Dragan: new shows, promo material, profile approvals, resident invitations.
+import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
+
+const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
+const FREQ = { weekly: "wöchentlich", biweekly: "alle 2 Wochen", monthly: "monatlich", once: "einmalig" };
+const fmtDate = s => s ? new Date(s + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "";
+const fmtTs = t => t?.toDate ? t.toDate().toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+const url = path => stM.getDownloadURL(stM.ref(st, path));
+let unsub = [], DJS = [];
+
+// login
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault(); setMsg($("#lMsg"), "");
+  try { await authM.signInWithEmailAndPassword(auth, $("#lEmail").value.trim(), $("#lPass").value); }
+  catch (err) { setMsg($("#lMsg"), niceError(err, true), "err"); }
+});
+$("#signup").addEventListener("click", async () => {
+  const email = $("#lEmail").value.trim(), pw = $("#lPass").value;
+  if (!email || pw.length < 6) return setMsg($("#lMsg"), "Oben E-Mail und ein Passwort (mind. 6 Zeichen) eintragen, dann nochmal tippen.", "err");
+  try { const c = await authM.createUserWithEmailAndPassword(auth, email, pw); await authM.sendEmailVerification(c.user); }
+  catch (err) { setMsg($("#lMsg"), niceError(err, true), "err"); }
+});
+$("#reset").addEventListener("click", async () => {
+  const email = $("#lEmail").value.trim();
+  if (!email) return setMsg($("#lMsg"), "Oben die E-Mail eintragen, dann nochmal tippen.", "err");
+  try { await authM.sendPasswordResetEmail(auth, email); setMsg($("#lMsg"), "Link ist unterwegs, bitte Postfach prüfen.", "ok"); }
+  catch (err) { setMsg($("#lMsg"), niceError(err, true), "err"); }
+});
+$("#logout").addEventListener("click", () => authM.signOut(auth));
+
+authM.onAuthStateChanged(auth, async u => {
+  unsub.forEach(f => f()); unsub = [];
+  $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
+  if (!u) return show("login");
+  show("loading");
+  await u.reload().catch(() => {}); await u.getIdToken(true).catch(() => {});
+  if (!u.emailVerified) {
+    $("#noadminText").innerHTML = `<p>Wir haben dir eine E-Mail an <b>${esc(u.email)}</b> geschickt. Bitte den Link darin antippen und danach diese Seite neu laden.</p><div class="actions"><button class="btn" onclick="location.reload()">Neu laden</button><button class="btn ghost" id="again">Mail nochmal senden</button></div>`;
+    $("#again").onclick = () => authM.sendEmailVerification(u).then(() => alert("Gesendet."));
+    return show("noadmin");
+  }
+  const ok = await fsM.getDoc(fsM.doc(db, "admins", u.email.toLowerCase())).then(d => d.exists()).catch(() => false);
+  if (!ok) {
+    $("#noadminText").innerHTML = `<p>Dein Konto ist da, aber noch nicht als Admin eingetragen. Einmalig in der Firebase-Konsole:</p>
+      <ol><li><b>Firestore Database</b> öffnen, <b>Sammlung starten</b></li><li>Sammlungs-ID: <b>admins</b></li><li>Dokument-ID: <b>${esc(u.email.toLowerCase())}</b></li><li>Feld: <b>name</b>, Wert: dein Name, <b>Speichern</b></li></ol>
+      <div class="actions"><button class="btn" onclick="location.reload()">Neu laden</button></div>`;
+    return show("noadmin");
+  }
+  show("portal"); start();
+});
+
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== b.dataset.tab));
+}));
+const badge = (id, n) => { $(id).hidden = !n; $(id).textContent = n; };
+const docs = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
+const recent = c => fsM.query(fsM.collection(db, c), fsM.orderBy("t", "desc"), fsM.limit(150));
+
+function start() {
+  // shows
+  unsub.push(fsM.onSnapshot(recent("shows"), s => {
+    const l = docs(s), nw = l.filter(x => x.status === "new"), done = l.filter(x => x.status !== "new").slice(0, 30);
+    badge("#nShows", nw.length);
+    $("#showsNew").innerHTML = nw.map(x => `<li><h3>${esc(x.name)} · ${esc(x.title)}</h3>
+      <div class="mute small">Sendetermin <b>${esc(fmtDate(x.airDate))}</b> · ${esc(FREQ[x.freq] || "")} · ${esc(x.fileName)} · ${mb(x.size || 0)} · hochgeladen ${esc(fmtTs(x.t))}</div>
+      ${x.notes ? `<p>${esc(x.notes)}</p>` : ""}${x.tracklist ? `<details><summary class="small">Tracklist</summary><div class="pre">${esc(x.tracklist)}</div></details>` : ""}
+      <div class="actions"><button class="btn" data-dl="${esc(x.path)}">Herunterladen</button>${x.tracklist ? `<button class="btn ghost" data-copy="${esc(x.id)}">Tracklist kopieren</button>` : ""}<button class="btn ghost" data-aired="${esc(x.id)}">Eingespielt ✓</button></div></li>`).join("") || '<li class="mute">Keine neuen Shows.</li>';
+    $("#showsDone").innerHTML = done.map(x => `<li><b>${esc(x.name)}</b> · ${esc(x.title)} <span class="mute small">· ${esc(fmtDate(x.airDate))}</span></li>`).join("") || '<li class="mute">Noch nichts.</li>';
+    SHOWS = Object.fromEntries(l.map(x => [x.id, x]));
+  }));
+  // promo
+  unsub.push(fsM.onSnapshot(recent("promo"), async s => {
+    const l = docs(s), nw = l.filter(x => x.status === "new"), done = l.filter(x => x.status !== "new").slice(0, 30);
+    badge("#nPromo", nw.length);
+    PROMO = Object.fromEntries(l.map(x => [x.id, x]));
+    $("#promoNew").innerHTML = nw.map(x => `<li><h3>${esc(x.name)}${x.showDate ? " · Show am " + esc(fmtDate(x.showDate)) : ""}</h3>
+      <div class="mute small">${x.instagram ? esc(x.instagram) + " · " : ""}gesendet ${esc(fmtTs(x.t))}</div>
+      <div class="pre">${esc(x.caption)}</div><div class="thumbs" data-files="${esc(x.id)}"></div>
+      <div class="actions"><button class="btn ghost" data-copytext="${esc(x.id)}">Text kopieren</button><button class="btn ghost" data-posted="${esc(x.id)}">Gepostet ✓</button></div></li>`).join("") || '<li class="mute">Keine neue Promo.</li>';
+    $("#promoDone").innerHTML = done.map(x => `<li><b>${esc(x.name)}</b> <span class="mute small">· ${esc(fmtTs(x.t))} · ${(x.files || []).length} Datei(en)</span> <button class="linkbtn" data-delpromo="${esc(x.id)}">Dateien löschen</button></li>`).join("") || '<li class="mute">Noch nichts.</li>';
+    for (const box of document.querySelectorAll("[data-files]")) {
+      const p = PROMO[box.dataset.files];
+      box.innerHTML = (await Promise.all((p.files || []).map(async f => {
+        const u = await url(f.path).catch(() => "");
+        if (!u) return "";
+        return f.type.startsWith("image/") && !/heic/.test(f.type) ? `<a href="${esc(u)}" target="_blank" rel="noopener" download><img src="${esc(u)}" alt="${esc(f.name)}"></a>` : `<a href="${esc(u)}" target="_blank" rel="noopener" download>${esc(f.name)}</a>`;
+      }))).join("");
+    }
+  }));
+  // profile edits
+  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "edits"), fsM.where("status", "==", "pending")), async s => {
+    const l = docs(s);
+    badge("#nEdits", l.length);
+    EDITS = Object.fromEntries(l.map(x => [x.id, x]));
+    const site = await siteData();
+    $("#editList").innerHTML = l.map(x => {
+      const cur = site[x.slug] || {}, links = Object.entries(x.links || {}).filter(([, v]) => v);
+      const curPh = fbPhoto(cur.photoUrl) || (cur.photo ? "../" + cur.photo : "");
+      return `<li><h3>${esc(x.name)}</h3><div class="mute small">eingereicht ${esc(fmtTs(x.t))}</div>
+      <div class="cmp"><div><b class="small">Jetzt</b>${curPh ? `<img class="photo" src="${esc(curPh)}" alt="">` : ""}<div class="pre">${esc(cur.bio || "(keine Bio)")}</div></div>
+      <div><b class="small">Neu</b>${x.photoUrl ? `<img class="photo" src="${esc(fbPhoto(x.photoUrl))}" alt="">` : ""}<div class="pre">${esc(x.bio || "(keine Bio)")}</div>
+      ${links.length ? `<p class="small">${links.map(([k, v]) => `${esc(k)}: <a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`).join("<br>")}</p>` : ""}</div></div>
+      <div class="actions"><button class="btn" data-approve="${esc(x.id)}">Freigeben</button><button class="btn bad" data-reject="${esc(x.id)}">Ablehnen</button></div></li>`;
+    }).join("") || '<li class="mute">Nichts zu prüfen.</li>';
+  }));
+  // people
+  unsub.push(fsM.onSnapshot(fsM.collection(db, "access"), s => {
+    const l = docs(s).sort((a, b) => a.name.localeCompare(b.name));
+    $("#people").innerHTML = l.map(x => `<li><b>${esc(x.name)}</b> <span class="mute small">${esc(x.email)}</span>${x.disabled ? ' <span class="pill">gesperrt</span>' : ""}
+      <div class="actions"><button class="btn ghost" data-resend="${esc(x.email)}">Passwort-Link senden</button><button class="btn ${x.disabled ? "ghost" : "bad"}" data-toggle="${esc(x.id)}">${x.disabled ? "Wieder freischalten" : "Zugang sperren"}</button></div></li>`).join("") || '<li class="mute">Noch niemand eingeladen.</li>';
+  }));
+  fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(d => {
+    DJS = d.filter(r => r.active !== false).sort((a, b) => a.name.localeCompare(b.name));
+    $("#djs").innerHTML = DJS.map(r => `<option value="${esc(r.name)}">`).join("");
+  });
+}
+let SHOWS = {}, PROMO = {}, EDITS = {};
+
+// the site data (residents.json + approved edits) for comparisons
+async function siteData() {
+  const [list, over] = await Promise.all([fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).catch(() => []), readOverrides()]);
+  const m = Object.fromEntries(list.map(r => [r.slug, r]));
+  for (const [k, v] of Object.entries(over)) m[k] = { ...(m[k] || {}), ...v };
+  return m;
+}
+const OVER = fsM.doc(db, "public", "residents");
+const readOverrides = () => fsM.getDoc(OVER).then(d => d.exists() ? JSON.parse(d.data().data || "{}") : {}).catch(() => ({}));
+
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const d = t.dataset;
+  try {
+    if (d.dl) { t.disabled = true; location.href = await url(d.dl); t.disabled = false; }
+    if (d.copy) { await navigator.clipboard.writeText(SHOWS[d.copy].tracklist); t.textContent = "Kopiert ✓"; }
+    if (d.copytext) { const p = PROMO[d.copytext]; await navigator.clipboard.writeText(p.caption + (p.instagram ? "\n\n" + p.instagram : "")); t.textContent = "Kopiert ✓"; }
+    if (d.aired) {
+      if (!confirm("Show ist bei Radio King? Die Datei wird dann hier gelöscht.")) return;
+      const x = SHOWS[d.aired];
+      if (x.path) await stM.deleteObject(stM.ref(st, x.path)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
+      await fsM.updateDoc(fsM.doc(db, "shows", d.aired), { status: "done", path: "", doneAt: fsM.serverTimestamp() });
+    }
+    if (d.posted) await fsM.updateDoc(fsM.doc(db, "promo", d.posted), { status: "done", doneAt: fsM.serverTimestamp() });
+    if (d.delpromo) {
+      if (!confirm("Die Dateien dieser Promo löschen?")) return;
+      const p = PROMO[d.delpromo];
+      await Promise.all((p.files || []).map(f => stM.deleteObject(stM.ref(st, f.path)).catch(() => {})));
+      await fsM.deleteDoc(fsM.doc(db, "promo", d.delpromo));
+    }
+    if (d.approve) {
+      const x = EDITS[d.approve]; t.disabled = true;
+      await fsM.runTransaction(db, async tr => {
+        const cur = await tr.get(OVER), all = cur.exists() ? JSON.parse(cur.data().data || "{}") : {};
+        const prev = all[x.slug] || {};
+        all[x.slug] = { bio: x.bio, links: x.links || {}, photoUrl: x.photoUrl || prev.photoUrl || "", t: Date.now() };
+        if (!all[x.slug].photoUrl) delete all[x.slug].photoUrl;
+        tr.set(OVER, { data: JSON.stringify(all), t: fsM.serverTimestamp() });
+        tr.update(fsM.doc(db, "edits", d.approve), { status: "approved", doneAt: fsM.serverTimestamp() });
+      });
+    }
+    if (d.reject) { if (confirm("Änderung ablehnen?")) await fsM.updateDoc(fsM.doc(db, "edits", d.reject), { status: "rejected", doneAt: fsM.serverTimestamp() }); }
+    if (d.resend) { await authM.sendPasswordResetEmail(auth, d.resend); t.textContent = "Gesendet ✓"; }
+    if (d.toggle) { const ref = fsM.doc(db, "access", d.toggle), cur = await fsM.getDoc(ref); await fsM.updateDoc(ref, { disabled: !cur.data().disabled }); }
+  } catch (err) { alert(niceError(err, true)); t.disabled = false; }
+});
+
+// invite: create the resident's login with a second Firebase instance (so Dragan stays logged in),
+// link it to the resident page, then send the "set your password" email
+$("#invForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("#iMsg"), btn = $("#iBtn"), email = $("#iEmail").value.trim().toLowerCase(), name = $("#iDj").value.trim();
+  const dj = DJS.find(r => r.name.toLowerCase() === name.toLowerCase());
+  if (!dj) return setMsg(msg, "Bitte einen Namen aus der Liste wählen.", "err");
+  btn.disabled = true; setMsg(msg, "Lädt ein…");
+  const tmp = appM.initializeApp(cfg, "invite-" + Date.now()), tAuth = authM.getAuth(tmp);
+  try {
+    const pw = crypto.getRandomValues(new Uint32Array(4)).join("-") + "Aa!";
+    const c = await authM.createUserWithEmailAndPassword(tAuth, email, pw);
+    await fsM.setDoc(fsM.doc(db, "access", c.user.uid), { slug: dj.slug, name: dj.name, email, disabled: false, t: fsM.serverTimestamp() });
+    await authM.sendPasswordResetEmail(auth, email, { url: new URL("../resident/", location.href).href });
+    setMsg(msg, `${dj.name} ist eingeladen. Die E-Mail mit dem Passwort-Link ist unterwegs.`, "ok");
+    $("#invForm").reset();
+  } catch (err) {
+    setMsg(msg, err.code === "auth/email-already-in-use" ? "Diese E-Mail hat schon ein Konto. Unten bei „Residents mit Zugang“ kannst du den Passwort-Link erneut senden." : niceError(err, true), "err");
+  } finally { await authM.signOut(tAuth).catch(() => {}); await appM.deleteApp(tmp).catch(() => {}); btn.disabled = false; }
+});

@@ -1,0 +1,46 @@
+rules_version = '2';
+// Resident area + admin. Paste into Firebase console → Firestore Database → Rules.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function admin() { return signedIn() && request.auth.token.email_verified == true
+      && exists(/databases/$(db)/documents/admins/$(request.auth.token.email)); }
+    function acc() { return get(/databases/$(db)/documents/access/$(request.auth.uid)).data; }
+    function resident() { return signedIn() && exists(/databases/$(db)/documents/access/$(request.auth.uid))
+      && acc().get('disabled', false) != true; }
+    function ownNew() { return resident() && request.resource.data.uid == request.auth.uid
+      && request.resource.data.slug == acc().slug && request.resource.data.status == 'new'; }
+
+    // admins are added by hand in the console (document id = email, lower case)
+    match /admins/{email} { allow read: if signedIn() && request.auth.token.email == email; }
+    // which login belongs to which resident page (written by the admin page)
+    match /access/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow write: if admin();
+    }
+    match /shows/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if ownNew();
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new');
+      allow update: if admin();
+    }
+    match /promo/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if ownNew() && request.resource.data.files.size() <= 30;
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new');
+      allow update: if admin();
+    }
+    // a resident's pending profile change, one per resident
+    match /edits/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if (resident() && request.auth.uid == uid && request.resource.data.slug == acc().slug
+        && request.resource.data.status == 'pending' && request.resource.data.bio.size() <= 3000) || admin();
+      allow delete: if admin();
+    }
+    // approved profile changes the public site reads
+    match /public/{doc} {
+      allow read: if true;
+      allow write: if admin();
+    }
+  }
+}
