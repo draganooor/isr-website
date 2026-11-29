@@ -23,6 +23,7 @@ $("#reset").addEventListener("click", async () => {
 $("#logout").addEventListener("click", () => authM.signOut(auth));
 
 authM.onAuthStateChanged(auth, async u => {
+  if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
   unsub.forEach(f => f()); unsub = []; me = u; acc = null;
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) return show("login");
