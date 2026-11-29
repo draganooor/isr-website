@@ -174,6 +174,10 @@ footer a{margin-right:18px;text-decoration:none}
 .xmas .fy{position:relative}
 .xmas .elf{opacity:0;transform:translateY(-60px) scale(.4) rotate(-20deg);transition:opacity 1s,transform 1.2s cubic-bezier(.2,1.6,.4,1)}
 .duo .xmas .elf{opacity:1;transform:none}
+.xmas.santa{visibility:hidden;animation:none}
+.santa-on .xmas.santa{visibility:visible;animation:flyx 30s linear infinite alternate}
+.santa-on .xmas.santa svg{animation:santaIn .7s cubic-bezier(.2,1.25,.4,1) both}
+@keyframes santaIn{from{transform:translateX(-170px) rotate(-12deg)}to{transform:none}}
 .xmas.elfbox{--w:112px;animation:flyx 41s linear infinite alternate-reverse;animation-delay:-17s}
 .xmas.elfbox .fy{animation:flyy2 11s ease-in-out infinite alternate;animation-delay:-5s}
 @keyframes flyy2{0%{transform:translateY(min(58vh,calc(100vh - 270px)))}35%{transform:translateY(14vh)}70%{transform:translateY(40vh)}100%{transform:translateY(6vh)}}
@@ -351,7 +355,7 @@ footer a{margin-right:18px;text-decoration:none}
   </g>
  </g>
 </g></svg></div></div></div>
-<div class="xmas" aria-hidden="true"><div class="fy"><svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg"><g id="sAll">
+<div class="xmas santa" aria-hidden="true"><div class="fy"><svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg"><g id="sAll">
  <g id="sLegL"><rect x="74" y="188" width="20" height="42" rx="6" fill="#e0342b"/><ellipse cx="82" cy="234" rx="16" ry="9" fill="#2b2b2b"/></g>
  <g id="sLegR"><rect x="106" y="188" width="20" height="42" rx="6" fill="#e0342b"/><ellipse cx="118" cy="234" rx="16" ry="9" fill="#2b2b2b"/></g>
  <g id="sHip">
@@ -658,6 +662,7 @@ Promise.all([getJSON("residents.json"), residentEdits()]).then(([d, over]) => {
     }
     if (playing) phase += dt / beatLen; else phase += dt / 1.6;     // idle: slow sway when the radio is off
     if (playing) { if (!playSince) playSince = now; } else playSince = 0;
+    if (playing) box.classList.add("santa-on");                          // Santa appears with the music, rushes in from the left, then stays
     box.classList.toggle("duo", !!playSince && now - playSince > 8);   // the elf joins about 8 seconds after the music starts
     dance(S, phase, playing, false); dance(E, phase, playing, true);
     if (playing) { sparkle(now); gift(now); } else nextGift = 0;
