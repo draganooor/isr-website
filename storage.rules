@@ -1,0 +1,30 @@
+rules_version = '2';
+// Resident uploads. Paste into Firebase console → Storage → Rules.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function admin() { return request.auth != null && request.auth.token.email_verified == true
+      && firestore.exists(/databases/(default)/documents/admins/$(request.auth.token.email)); }
+    function resident(uid) { return request.auth != null && request.auth.uid == uid
+      && firestore.exists(/databases/(default)/documents/access/$(uid))
+      && firestore.get(/databases/(default)/documents/access/$(uid)).data.get('disabled', false) != true; }
+
+    // shows: audio up to 1.5 GB, only the resident and the admin can get them
+    match /shows/{uid}/{file} {
+      allow read, delete: if admin() || resident(uid);
+      allow create: if resident(uid) && request.resource.size < 1600 * 1024 * 1024
+        && request.resource.contentType.matches('audio/.*');
+    }
+    // promo material: photos, videos, PDF up to 300 MB each
+    match /promo/{uid}/{file} {
+      allow read, delete: if admin() || resident(uid);
+      allow create: if resident(uid) && request.resource.size < 300 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*|video/.*|application/pdf');
+    }
+    // profile photos are public once approved, so anyone can view them
+    match /photos/{uid}/{file} {
+      allow read: if true;
+      allow create: if resident(uid) && request.resource.size < 15 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+      allow delete: if admin() || resident(uid);
+    }
+  }
+}

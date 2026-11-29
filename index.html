@@ -144,6 +144,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .pgrid .av{border-radius:20px;font-size:96px;aspect-ratio:4/5}
 .pgrid .av img{object-position:center 25%}
 .bio{white-space:pre-line;font-size:17px;max-width:66ch;margin-top:22px}
+.plinks{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-weight:400}
 .back{border:0;background:none;font-weight:400;padding:10px 0;margin-bottom:16px;color:var(--mute)}
 /* app + footer */
 .app{background:var(--sage)}
@@ -290,6 +291,7 @@ footer a{margin-right:18px;text-decoration:none}
         <h1 id="pName"></h1>
         <div class="bio" id="pBio"></div>
         <div class="btns" style="margin-top:28px"><a href="#home" data-play-link>Listen live</a></div>
+        <div class="plinks" id="pLinks"></div>
       </div>
     </div>
   </div>
@@ -308,7 +310,7 @@ footer a{margin-right:18px;text-decoration:none}
 
 <footer><div class="wrap">
   <div><a href="https://www.instagram.com/ibizastardustradio">Instagram</a><a href="https://www.facebook.com/ibizastardustradio">Facebook</a><a href="https://www.youtube.com/ibizastardustradio">YouTube</a><a href="https://ibizastardustradio.myspreadshop.net/">Shop</a></div>
-  <div>© 2026 Ibiza Stardust Radio</div>
+  <div><a href="resident/">Resident login</a>© 2026 Ibiza Stardust Radio</div>
 </div></footer>
 
 <div class="mini">
@@ -501,7 +503,8 @@ getJSON("news.json").then(list => {
 
 // residents
 let ALL = [], shown = 48, onlyNew = false;
-const avHTML = r => { const p = localUrl(r.photo), f = typeof r.fy === "number" ? ` data-fx="${+r.fx}" data-fy="${+r.fy}"` : ""; return p ? `<img src="${esc(p)}" alt="" loading="lazy"${f}>` : esc(initials(r.name)); };
+const fbUrl = u => typeof u === "string" && u.startsWith("https://firebasestorage.googleapis.com/") ? u : "";
+const avHTML = r => { const p = fbUrl(r.photoUrl) || localUrl(r.photo), f = !fbUrl(r.photoUrl) && typeof r.fy === "number" ? ` data-fx="${+r.fx}" data-fy="${+r.fy}"` : ""; return p ? `<img src="${esc(p)}" alt="" loading="lazy"${f}>` : esc(initials(r.name)); };
 // keep each resident's face in frame: turn the stored face point into an object-position for the box the photo sits in
 const focus = img => {
   const fx = +img.dataset.fx, fy = +img.dataset.fy, W = img.naturalWidth, H = img.naturalHeight, cw = img.clientWidth, ch = img.clientHeight;
@@ -530,12 +533,18 @@ function route() {
     $("#pName").textContent = r.name;
     const a = $("#pAv"); a.style.setProperty("--h", hue(r.name)); a.innerHTML = avHTML(r);
     $("#pBio").textContent = r.bio || `${r.name} is a resident DJ on Ibiza Stardust Radio.`;
+    const L = r.links || {}, LN = { instagram: "Instagram", soundcloud: "SoundCloud", mixcloud: "Mixcloud", website: "Website" };
+    $("#pLinks").innerHTML = Object.keys(LN).filter(k => /^https:\/\//.test(L[k] || "")).map(k => `<a href="${esc(L[k])}" target="_blank" rel="noopener">${LN[k]}</a>`).join("");
     document.title = r.name + " · Ibiza Stardust Radio"; scrollTo(0, 0);
   } else { document.body.classList.remove("prof"); document.title = "Ibiza Stardust Radio"; }
   solid();
 }
 addEventListener("hashchange", route);
-getJSON("residents.json").then(d => {
+// profile changes residents made in the resident area and ISR approved (Firestore, see firestore.rules)
+const residentEdits = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/residents?key=${c.firebase.apiKey}`))
+  .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
+Promise.all([getJSON("residents.json"), residentEdits()]).then(([d, over]) => {
+  d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], bio: over[r.slug].bio || r.bio } : r);
   ALL = d.filter(r => r.active !== false).sort((a, b) => ((b.featured ? 2 : 0) + (b.photo ? 1 : 0)) - ((a.featured ? 2 : 0) + (a.photo ? 1 : 0)));
   render(); route(); drawSchedule(); drawUpcoming();
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });
