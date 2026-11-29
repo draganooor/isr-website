@@ -113,10 +113,20 @@ function start() {
   }));
   fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(d => {
     DJS = d.filter(r => r.active !== false).sort((a, b) => a.name.localeCompare(b.name));
-    $("#djs").innerHTML = DJS.map(r => `<option value="${esc(r.name)}">`).join("");
   });
 }
 let SHOWS = {}, PROMO = {}, EDITS = {};
+
+// pick a resident while typing (iPhones don't show datalists well); unknown names become new residents
+const slugify = s => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const findDj = name => DJS.find(r => r.name.toLowerCase() === name.trim().toLowerCase());
+$("#iDj").addEventListener("input", () => {
+  const q = $("#iDj").value.trim().toLowerCase();
+  const hits = q ? DJS.filter(r => r.name.toLowerCase().includes(q)).slice(0, 8) : [];
+  $("#djs").innerHTML = findDj(q) ? "" : hits.map(r => `<button type="button" class="btn ghost" data-pick="${esc(r.name)}">${esc(r.name)}</button>`).join("");
+  $("#djHint").textContent = !q ? "" : findDj(q) ? "✓ Resident gefunden." : hits.length ? "Tippe auf den passenden Namen, oder lade unter diesem Namen einen neuen Resident ein." : "Neuer Resident: bekommt eine eigene Seite, sobald du sein Profil freigibst.";
+});
+$("#djs").addEventListener("click", e => { const n = e.target.dataset.pick; if (n) { $("#iDj").value = n; $("#iDj").dispatchEvent(new Event("input")); } });
 
 // the site data (residents.json + approved edits) for comparisons
 async function siteData() {
@@ -153,7 +163,7 @@ document.addEventListener("click", async e => {
       await fsM.runTransaction(db, async tr => {
         const cur = await tr.get(OVER), all = cur.exists() ? JSON.parse(cur.data().data || "{}") : {};
         const prev = all[x.slug] || {};
-        all[x.slug] = { bio: x.bio, links: x.links || {}, photoUrl: x.photoUrl || prev.photoUrl || "", t: Date.now() };
+        all[x.slug] = { name: x.name, bio: x.bio, links: x.links || {}, photoUrl: x.photoUrl || prev.photoUrl || "", t: Date.now() };
         if (!all[x.slug].photoUrl) delete all[x.slug].photoUrl;
         tr.set(OVER, { data: JSON.stringify(all), t: fsM.serverTimestamp() });
         tr.update(fsM.doc(db, "edits", d.approve), { status: "approved", doneAt: fsM.serverTimestamp() });
@@ -170,14 +180,14 @@ document.addEventListener("click", async e => {
 $("#invForm").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("#iMsg"), btn = $("#iBtn"), email = $("#iEmail").value.trim().toLowerCase(), name = $("#iDj").value.trim();
-  const dj = DJS.find(r => r.name.toLowerCase() === name.toLowerCase());
-  if (!dj) return setMsg(msg, "Bitte einen Namen aus der Liste wählen.", "err");
+  const dj = findDj(name) || { name, slug: slugify(name), isNew: true };
+  if (!dj.slug) return setMsg(msg, "Bitte einen Namen eintippen.", "err");
   btn.disabled = true; setMsg(msg, "Lädt ein…");
   const tmp = appM.initializeApp(cfg, "invite-" + Date.now()), tAuth = authM.getAuth(tmp);
   try {
     const pw = crypto.getRandomValues(new Uint32Array(4)).join("-") + "Aa!";
     const c = await authM.createUserWithEmailAndPassword(tAuth, email, pw);
-    await fsM.setDoc(fsM.doc(db, "access", c.user.uid), { slug: dj.slug, name: dj.name, email, disabled: false, t: fsM.serverTimestamp() });
+    await fsM.setDoc(fsM.doc(db, "access", c.user.uid), { slug: dj.slug, name: dj.name, email, isNew: !!dj.isNew, disabled: false, t: fsM.serverTimestamp() });
     await authM.sendPasswordResetEmail(auth, email, { url: new URL("../resident/", location.href).href });
     setMsg(msg, `${dj.name} ist eingeladen. Die E-Mail mit dem Passwort-Link ist unterwegs.`, "ok");
     $("#invForm").reset();
