@@ -176,8 +176,8 @@ footer a{margin-right:18px;text-decoration:none}
 .duo .xmas .elf{opacity:1;transform:none}
 .xmas.santa{visibility:hidden;animation:none}
 .santa-on .xmas.santa{visibility:visible;animation:flyx 30s linear infinite alternate}
-.santa-on .xmas.santa svg{animation:santaIn .7s cubic-bezier(.2,1.25,.4,1) both}
-@keyframes santaIn{from{transform:translateX(-170px) rotate(-12deg)}to{transform:none}}
+.santa-on .xmas.santa .fy{animation-delay:-2.4s}
+.santa-on .xmas.santa.glide,.santa-on .xmas.santa.glide .fy{animation:none}
 .xmas.elfbox{--w:112px;animation:flyx 41s linear infinite alternate-reverse;animation-delay:-17s}
 .xmas.elfbox .fy{animation:flyy2 11s ease-in-out infinite alternate;animation-delay:-5s}
 @keyframes flyy2{0%{transform:translateY(min(58vh,calc(100vh - 270px)))}35%{transform:translateY(14vh)}70%{transform:translateY(40vh)}100%{transform:translateY(6vh)}}
@@ -647,6 +647,33 @@ Promise.all([getJSON("residents.json"), residentEdits()]).then(([d, over]) => {
     }
     el.animate(kf, { duration: 7500, easing: "linear" }).onfinish = () => el.remove();
   }
+  // first time the music starts: Santa slides in from the left on his heels, side-on, to the middle of the screen,
+  // turns to the audience and only then starts dancing and gliding around as before
+  let gliding = false;
+  function glidePose(P) {
+    if (!P.all) return;
+    P.all.setAttribute("transform", "rotate(-7 100 240)");               // leaning back into the slide
+    T(P.hip, 100, 200, 0); T(P.hd, 100, 118, 6);
+    T(P.al, 64, 132, 38); T(P.ar, 136, 132, -20);                          // arms swung back
+    T(P.ll, 84, 190, -16); T(P.lr, 116, 190, 14);                          // feet apart, sliding
+  }
+  function santaEntrance() {
+    const el = document.querySelector(".xmas.santa"), fy = el && el.querySelector(".fy"), svg = el && el.querySelector("svg");
+    box.classList.add("santa-on");
+    if (!el || !el.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gliding = true; el.classList.add("glide");
+    const w = el.offsetWidth, cx = (innerWidth - w) / 2;
+    fy.style.transform = `translateY(${innerHeight * .44}px)`;            // same height the normal flight continues from
+    el.animate([{ transform: `translateX(${-w - 20}px)` }, { transform: `translateX(${cx}px)` }],
+      { duration: 1700, easing: "cubic-bezier(.12,.75,.3,1)", fill: "forwards" });
+    svg.animate([{ transform: "perspective(700px) rotateY(62deg)" }, { transform: "perspective(700px) rotateY(62deg)", offset: .7 },
+      { transform: "perspective(700px) rotateY(0deg) translateY(-10px)", offset: .88 }, { transform: "none" }],
+      { duration: 2500, easing: "ease-in-out" }).onfinish = () => {
+        gliding = false; fy.style.transform = "";
+        el.getAnimations().forEach(a => a.cancel()); el.classList.remove("glide");   // hand over to the normal flight, which is mid-screen at -15s
+        el.style.animationDelay = "-15s";
+      };
+  }
   function frame() {
     const now = performance.now() / 1000, dt = Math.min(.1, now - prev); prev = now;
     const playing = !audio.paused && !audio.ended && audio.currentTime > 0;
@@ -662,9 +689,9 @@ Promise.all([getJSON("residents.json"), residentEdits()]).then(([d, over]) => {
     }
     if (playing) phase += dt / beatLen; else phase += dt / 1.6;     // idle: slow sway when the radio is off
     if (playing) { if (!playSince) playSince = now; } else playSince = 0;
-    if (playing) box.classList.add("santa-on");                          // Santa appears with the music, rushes in from the left, then stays
+    if (playing && !box.classList.contains("santa-on")) santaEntrance();
     box.classList.toggle("duo", !!playSince && now - playSince > 8);   // the elf joins about 8 seconds after the music starts
-    dance(S, phase, playing, false); dance(E, phase, playing, true);
+    if (gliding) glidePose(S); else dance(S, phase, playing, false); dance(E, phase, playing, true);
     if (playing) { sparkle(now); gift(now); } else nextGift = 0;
     sleigh(now);
     requestAnimationFrame(frame);
