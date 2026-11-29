@@ -59,7 +59,8 @@
       <form class="card" id="invForm">
         <h2>Resident einladen</h2>
         <p class="mute small">Der Resident bekommt eine E-Mail mit einem Link, um sein Passwort zu setzen. Danach meldet er sich unter <a href="../resident/">…/resident</a> an.</p>
-        <label for="iDj">Resident</label><input id="iDj" list="djs" placeholder="Name eintippen…" required autocomplete="off"><datalist id="djs"></datalist>
+        <label for="iDj">Resident</label><input id="iDj" placeholder="Name eintippen…" required autocomplete="off"><div class="thumbs" id="djs" style="gap:8px"></div>
+        <p class="mute small" id="djHint"></p>
         <label for="iEmail">E-Mail des Residents</label><input id="iEmail" type="email" required>
         <div class="actions"><button class="btn" id="iBtn">Einladen</button></div>
         <p class="msg" id="iMsg"></p>

@@ -544,7 +544,9 @@ addEventListener("hashchange", route);
 const residentEdits = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/residents?key=${c.firebase.apiKey}`))
   .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
 Promise.all([getJSON("residents.json"), residentEdits()]).then(([d, over]) => {
-  d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], bio: over[r.slug].bio || r.bio } : r);
+  const known = new Set(d.map(r => r.slug));
+  d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], name: r.name, bio: over[r.slug].bio || r.bio } : r)
+    .concat(Object.entries(over).filter(([k, o]) => !known.has(k) && o.name).map(([slug, o]) => ({ ...o, slug, new: true, featured: true }))); // residents added in the resident area
   ALL = d.filter(r => r.active !== false).sort((a, b) => ((b.featured ? 2 : 0) + (b.photo ? 1 : 0)) - ((a.featured ? 2 : 0) + (a.photo ? 1 : 0)));
   render(); route(); drawSchedule(); drawUpcoming();
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });

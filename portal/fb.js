@@ -45,7 +45,9 @@ export async function shrink(file, max = 1600) {
 export async function residents() {
   const list = await fetch("../residents.json", { cache: "no-store" }).then(r => r.json());
   const over = await overrides();
-  return list.map(r => over[r.slug] ? { ...r, ...over[r.slug] } : r);
+  const known = new Set(list.map(r => r.slug));
+  return list.map(r => over[r.slug] ? { ...r, ...over[r.slug] } : r)
+    .concat(Object.entries(over).filter(([k]) => !known.has(k)).map(([slug, o]) => ({ slug, new: true, ...o })));
 }
 export async function overrides() {
   try {
