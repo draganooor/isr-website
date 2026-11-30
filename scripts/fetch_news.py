@@ -66,6 +66,8 @@ def same_story(a, b):
     import difflib
     if a.get("image") and a.get("image") == b.get("image"):
         return True
+    if a.get("ihash") and b.get("ihash") and sum(x != y for x, y in zip(a["ihash"], b["ihash"])) < 20:
+        return True
     if difflib.SequenceMatcher(None, a["title"].lower(), b["title"].lower()).ratio() > .6:
         return True
     big = lambda t: {" ".join(p) for w in [[x for x in re.findall(r"[a-zà-ÿ0-9\[\]]+", t.lower()) if len(x) > 3 and x not in STOP]] for p in zip(w, w[1:])}
@@ -103,6 +105,7 @@ def og_image(url):
         pass
     return None
 
+IHASH = {}
 BAD_IMG = re.compile(r"logo|placeholder|default|avatar|icon|favicon|blank|spacer", re.I)
 
 def good_image(url):
@@ -118,6 +121,8 @@ def good_image(url):
         im = Image.open(BytesIO(r.content)); w, h = im.size
         if w < 800 or not 1.4 <= w / h <= 2.05:
             return False
+        g = im.convert("L").resize((16, 9)); gp = list(g.getdata()); gm = sum(gp) / len(gp)
+        IHASH[url] = "".join("1" if v > gm else "0" for v in gp)          # tiny fingerprint to spot the same photo twice
         small = im.convert("L").resize((32, 20))
         px = list(small.getdata()); mean = sum(px) / len(px)
         return sum((v - mean) ** 2 for v in px) / len(px) > 150   # not an empty / single-colour graphic
@@ -198,7 +203,7 @@ def main():
     keep = []
     for o in shown:                                                # stories without a nice picture are replaced
         if not o.get("img_ok"):
-            o["image"] = best_image(o); o["img_ok"] = bool(o["image"])
+            o["image"] = best_image(o); o["img_ok"] = bool(o["image"]); o["ihash"] = IHASH.get(o["image"])
         if o["img_ok"]:
             keep.append(o)
     shown = keep
@@ -209,7 +214,9 @@ def main():
             if any(same_story(f, x) for x in shown + got):
                 continue
             img = best_image(f)
-            if img and not any(img == x.get("image") for x in shown + got):
+            if img:
+                f["image"] = img; f["ihash"] = IHASH.get(img)
+            if img and not any(same_story(f, x) for x in shown + got):
                 f.update(image=img, img_ok=True, added=added(f)); got.append(f)
         return got
     if rotate:                                                     # one new story on top every 8 hours
