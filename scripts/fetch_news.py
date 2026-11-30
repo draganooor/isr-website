@@ -40,27 +40,34 @@ FEEDS = [
     ("Bing", f"https://www.bing.com/news/search?q={q}&format=rss") for q in      # by relevance: reaches further back, for filling up
     ("Ibiza+club", "Ibiza+DJ", "Ibiza+house+music", "Ibiza+beach+club", "Ibiza+nightlife", "Ibiza+season+2026", "Ibiza+superclub", "Ibiza+techno",
      "UNVRS+Ibiza", "Circoloco+Ibiza", "Cafe+del+Mar+Ibiza", "Ibiza+residency", "Ibiza+festival", "Ibiza+fiesta",
-     "Ibiza+m%C3%BAsica+electr%C3%B3nica", "Ibiza+chiringuito", "Eivissa+discoteca", "Ibiza+Rocks", "Ibiza+sunset")]
+     "Ibiza+m%C3%BAsica+electr%C3%B3nica", "Ibiza+chiringuito", "Eivissa+discoteca", "Ibiza+Rocks", "Ibiza+sunset",
+     "Ibiza+yacht", "Ibiza+superyacht", "Ibiza+villa+star", "Ibiza+celebrity", "Ibiza+famosos", "Ibiza+Messi", "Ibiza+Rosberg",
+     "Ibiza+footballer", "Ibiza+luxury", "Ibiza+vacaciones+famosos", "Ibiza+yate")]
 FEEDS += [("Yahoo", f"https://news.search.yahoo.com/rss?p={q}") for q in
           ("ibiza+club", "ibiza+dj", "ibiza+nightlife", "ibiza+beach+club", "ibiza+house+music", "ibiza+superclub", "ibiza+closing+party", "ibiza+residency")]
 KEEP = 21                 # stories on the site
 SEEN_FILE = "news-seen.json"   # every story link ever shown, so a dropped story never comes back
-SCENE = re.compile(r"\bdj|club|beach ?bar|chiringuito|nightlife|sunset|terrace|venue|dance|party|parties|house|techno|music|track|closing|opening|festival|residen|line-?up|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|balearic", re.I)
-NOT_SCENE = re.compile(r"(classic|classics|anthems|style) ibiza|ibiza[- ](classics|anthems|style|night)|vape|tax\b|property|airport|ferry|police|holiday deal|tanker|capsiz|crash|dead\b|died|arrest|court|hotel deal|yoga|restaurant|tapas", re.I)
+SCENE = re.compile(r"\bdj|yacht|yate|superyacht|boat|barco|catamaran|villa|mansion|mansión|luxury|lujo|lujoso|celebrit|famos|stars?\b|estrellas?\b|footballer|futbolista|messi|rosberg|ronaldo|beckham|neymar|kardashian|gossip|cotilleo|honeymoon|luna de miel|vacaciones|holidays?\b|paparazz|influencer|supermodel|model\b|modelo|club|beach ?bar|chiringuito|nightlife|sunset|terrace|venue|dance|party|parties|house|techno|music|track|closing|opening|festival|residen|line-?up|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|balearic", re.I)
+NOT_SCENE = re.compile(r"(classic|classics|anthems|style) ibiza|ibiza[- ](classics|anthems|style|night)|vape|tax\b|airport|ferry|police|holiday deal|tanker|capsiz|crash|dead\b|died|arrest|court|hotel deal|yoga|restaurant|tapas", re.I)
 # Only Ibiza and its house scene: the island, its clubs and venues
 IBIZA = re.compile(r"ibiza|eivissa|balearic|amnesia|pacha|ushua[iï]a|h[iï] ibiza|dc-?10|ibiza rocks|caf[eé] del mar|sant antoni|playa d.en bossa|cova santa|akasha|unvrs|circoloco|ant(?:ology)? ibiza", re.I)
 # stories about Ibiza brands abroad, or not in a Latin script (the site is read in English / European languages)
 ABROAD = re.compile(r"dub[aá]i|barcelona|shôko|world.s most exclusive|melbourne|sidney myer|music bowl|australia|sydney|brooklyn|new york|nyc|miami|tokyo|shibuya|dubai|london|k[öo]ln|cologne|berlin|paris|las vegas|mykonos|tulum|returns? to (?!ibiza)|world tour", re.I)
 NON_LATIN = re.compile(r"[^\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F\u20AC\u2122\[\]]")
 BLOCK = set(json.load(open(os.path.join(ROOT, "news-block.json")))) if os.path.exists(os.path.join(ROOT, "news-block.json")) else set()
+# no politics and no dull local news, in Spanish, Catalan and English; checked on headline and teaser
+POLITICS = re.compile(r"pol[ií]tic|psoe|\bpp\b|vox\b|podemos|sumar\b|s[aá]nchez|armengol|prohens|feij[oó]o|govern|gobierno|consell|ayuntamiento|ajuntament|council|mayor\b|alcald|minist|parlament|elecci|election|senad|diputad|congreso|partido|ley\b|law\b|decree|decreto|protest|manifestaci|huelga|strike|vivienda|housing|immigra|inmigra|pateras?|migrant|okupa|tribunal|juzgado|fiscal|sentencia|impuesto|ecotasa|tourist tax", re.I)
+DULL = re.compile(r"exhibition|exposici[oó]n|exposici[oó]|gastronom|squid|calamar|conferenc|jornadas?\b|charla|homenaje|tribute to|obras|roadworks|tr[aá]fico|traffic|weather|tiempo en|lluvia|rain\b|school|colegio|hospital|sanidad|health|bus\b|autob[uú]s|water|agua\b|basura|rubbish|museum|museo|book|libro|anniversary of|aniversario de", re.I)
+def clean_story(title, teaser=""):
+    return not POLITICS.search(title + " " + teaser) and not DULL.search(title)
 def ok_story(title):
-    return IBIZA.search(title) and not NOT_SCENE.search(title) and not ABROAD.search(title) and not NON_LATIN.search(title)
+    return clean_story(title) and IBIZA.search(title) and not NOT_SCENE.search(title) and not ABROAD.search(title) and not NON_LATIN.search(title)
 # stories from Ibiza's own papers, or found by an Ibiza search, often don't say "Ibiza" in the headline:
 # then the teaser must mention the island and the headline itself must be clearly about clubs, DJs or beach bars
-STRICT = re.compile(r"\bdj|club|discoteca|disco\b|party|fiesta|house music|techno|beach ?bar|chiringuito|nightlife|ocio nocturno|closing|opening|cierre|residen|line-?up|festival|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|caf[eé] del mar|sunset", re.I)
+STRICT = re.compile(r"\bdj|yacht|yate|superyacht|boat|barco|catamaran|villa|mansion|mansión|luxury|lujo|lujoso|celebrit|famos|stars?\b|estrellas?\b|footballer|futbolista|messi|rosberg|ronaldo|beckham|neymar|kardashian|gossip|cotilleo|honeymoon|luna de miel|vacaciones|holidays?\b|paparazz|influencer|supermodel|model\b|modelo|club|discoteca|disco\b|party|fiesta|house music|techno|beach ?bar|chiringuito|nightlife|ocio nocturno|closing|opening|cierre|residen|line-?up|festival|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|caf[eé] del mar|sunset", re.I)
 LOCAL = {"Noudiari", "La Voz de Ibiza", "Periódico de Ibiza", "Diario de Ibiza", "Ibiza Spotlight", "The Ibizan", "Pure Ibiza Radio"}
 def ok_local(title, teaser, source):
-    return (source in LOCAL or IBIZA.search(teaser)) and STRICT.search(title) and not NOT_SCENE.search(title) \
+    return clean_story(title, teaser) and (source in LOCAL or IBIZA.search(teaser)) and STRICT.search(title) and not NOT_SCENE.search(title) \
         and not ABROAD.search(title + " " + teaser) and not NON_LATIN.search(title)
 def same_story(a, b):
     import difflib
@@ -196,6 +203,8 @@ def main():
             if not title or not link.startswith("https://") or link in seen:
                 continue
             local_ok = False
+            if not clean_story(title, text(raw, 600)):
+                continue
             if not ok_story(title):
                 if not ok_local(title, text(raw, 600), source if source != "Bing" else next((c.text for c in it if c.tag.endswith("Source") and c.text), "")):
                     continue
@@ -215,6 +224,8 @@ def main():
     load = lambda f, d: json.load(open(os.path.join(ROOT, f), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, f)) else d
     shown = []
     for o in load("news.json", []):                                # re-check what is on the site, drop repeats of the same story
+        if not clean_story(o["title"], o.get("teaser", "")):
+            continue
         if (ok_story(o["title"]) or o.get("local_ok") and not ABROAD.search(o["title"] + " " + o.get("teaser", ""))) and o["url"] not in BLOCK and not any(same_story(o, x) for x in shown):
             shown.append(o)
     seen_urls = set(load(SEEN_FILE, [])) | {o["url"] for o in shown}
