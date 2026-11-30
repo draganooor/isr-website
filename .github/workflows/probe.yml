@@ -1,0 +1,11 @@
+name: probe tr
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s -m 20 -A "Mozilla/5.0" "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=Hola%20mundo" | head -c 300; echo
+          curl -s -m 20 "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=Hola%20mundo" | head -c 300; echo
+          curl -s -m 20 "https://api.mymemory.translated.net/get?q=Esta%20discoteca%20de%20Ibiza%2C%20elegida%20la%20mejor%20del%20mundo&langpair=es|en" | head -c 400; echo
+          curl -s -m 20 "https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=en&q=Hola%20mundo" | head -c 300; echo
