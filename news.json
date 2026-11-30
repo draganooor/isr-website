@@ -6,7 +6,9 @@
   "source": "Periódico de Ibiza y Formentera",
   "image": "https://ibi.gsstatic.es/sfAttachPlugin/social/4865963.jpg",
   "ts": 1795762800,
-  "added": 1796015446
+  "added": 1796015446,
+  "img_ok": true,
+  "ihash": "111011111111110001111111111111101111100111111110111100000001011000010011100100100001001100000010000011110010001000001001001000000000000000000000"
  },
  {
   "title": "The 10 most-played tracks at Hï Ibiza, [UNVRS] and Ushuaïa Ibiza this summer",
@@ -15,7 +17,9 @@
   "source": "Mixmag",
   "image": "https://cdn.craft.cloud/0bfe5635-ac77-4d17-9f4e-811b54bed2f3/assets/images/hi-ibiza-2026.jpg?fit=cover&format=baseline-jpeg&quality=60&height=630&width=1200&s=gG0I-xRoFCxzlpQzqGOLDVOscOCV2WTMie3WSLhe4dw",
   "ts": 1796012698,
-  "added": 1796012698
+  "added": 1796012698,
+  "img_ok": true,
+  "ihash": "000000000000000000000000000000000000111111110000000011111111000000000111111100000000011111110000000111111111000000000011111100000000000000000000"
  },
  {
   "title": "Back to Ibiza at 49: Older, wiser and still dancing",
@@ -24,7 +28,9 @@
   "source": "RTÉ Ireland",
   "image": "https://www.rte.ie/images/00256720-1600.jpg",
   "ts": 1795730400,
-  "added": 1795730400
+  "added": 1795730400,
+  "img_ok": true,
+  "ihash": "000000000000000000111100000000000001110000000000000111100000110000111100000011101111110000000000111011010111111111111101111111111100110111111111"
  },
  {
   "title": "Esta discoteca de Ibiza, elegida la mejor del mundo",
@@ -33,7 +39,9 @@
   "source": "Forbes España",
   "image": "https://forbes.es/wp-content/uploads/2026/11/co-2026-11-18T122129.648.png",
   "ts": 1794973860,
-  "added": 1794973860
+  "added": 1794973860,
+  "img_ok": true,
+  "ihash": "000000111110000000000111110000000001011111100000000000111100110000000011110001000000001111000000001000111100000000010011110011000001001111000000"
  },
  {
   "title": "Los clubes de Ibiza conquistan los Golden Moon Awards con [UNVRS] a la cabeza",
@@ -42,7 +50,9 @@
   "source": "La Voz de Ibiza",
   "image": "https://lavozdeibiza.com/wp-content/uploads/2026/11/20261117-golden-moon-awards-076_websize.jpg",
   "ts": 1794922320,
-  "added": 1794922320
+  "added": 1794922320,
+  "img_ok": true,
+  "ihash": "000000000000000001111111111111000111111111111100001111111111110000010111001110000000000001110000000000000110000000000110111000000000011001100000"
  },
  {
   "title": "Amelie Lens : une résidence à Ibiza en 2027 ?",
@@ -51,7 +61,9 @@
   "source": "Voltage",
   "image": "https://medias.lesindesradios.fr/t:app(web)/t:r(unknown)/filters:format(jpeg)/medias/Vsj0LZpM34/image/Capture_d_e_cran_2026_11_17_a__13_51_411794920299232-format16by9.png",
   "ts": 1794891720,
-  "added": 1794891720
+  "added": 1794891720,
+  "img_ok": true,
+  "ihash": "011101110000010001110011101101100111011111100010011101110100000011110110010000011111111000000001100111110000011000011111000000000010000000000010"
  },
  {
   "title": "Metamorfosi Closes 2026 Amnesia Ibiza Season with Sold-Out B3B",
@@ -60,7 +72,9 @@
   "source": "EDMTunes",
   "image": "https://www.edmtunes.com/wp-content/uploads/2026/10/077_lucaballe98.webp",
   "ts": 1790945580,
-  "added": 1790945580
+  "added": 1790945580,
+  "img_ok": true,
+  "ihash": "111000000000011111100000000001110111100000011110101111000011111100111100011111100011111001111110111110001100111100000010000000010000000000000000"
  },
  {
   "title": "Back To Mine to Close 2026 Ibiza Season With Faithless, Becky Hill",
@@ -69,7 +83,9 @@
   "source": "BroadwayWorld",
   "image": "https://cloudimages2.broadwayworld.com/columnpiccloud/Back-To-Mine-to-Close-2026-Ibiza-Season-With-Faithless-Becky-1787138725.jpg?format=jpeg&quality=80&width=1200",
   "ts": 1787072400,
-  "added": 1787072400
+  "added": 1787072400,
+  "img_ok": true,
+  "ihash": "111111000000000011111111100000001111111100000000111111000000000011111111100000001111111100000000111111110000000011111010000000001111000000000000"
  },
  {
   "title": "I found the best sunset spot in Ibiza and it’s not packed with tourists",
@@ -78,35 +94,9 @@
   "source": "Metro",
   "image": "https://metro.co.uk/wp-content/uploads/2026/05/7IV05360-9b8f_1787900515.jpg?quality=90&strip=all&w=1200&h=630&crop=1",
   "ts": 1788476400,
-  "added": 1787072399
- },
- {
-  "title": "[UNVRS] Ibiza vuelve a ser elegido el mejor club del mundo por segundo año consecutivo",
-  "teaser": "El club ibicenco revalida el primer puesto de The World’s 100 Best Clubs 2026 en los Golden Moon Awards celebrados en Barcelona. Ushuaïa Ibiza y Shôko Barcelona completan el podio, mientras Tomorrowla ...",
-  "url": "https://unika.fm/unvrs-ibiza-vuelve-a-ser-elegido-el-mejor-club-del-mundo-por-segundo-ano-consecutivo/",
-  "source": "UNIKA FM",
-  "image": "https://unika.fm/wp-content/uploads/2026/11/0220485a-ef93-c1a7-e1ec-c1d08e1e5841.jpg",
-  "ts": 1794968280,
-  "added": 1787072398
- },
- {
-  "title": "Manteniendo la esencia de Ibiza más allá del verano",
-  "teaser": "Cuando las multitudes del verano se marchan, permanece la comunidad que dota a Ibiza de su carácter durante todo el año. Este otoño/invierno, Pacha Restaurant y Pachacha siguen reforzando el vínculo h ...",
-  "url": "https://www.periodicodeibiza.es/noticias/escaparate/2026/11/19/2752821/manteniendo-esencia-ibiza-mas-alla-del-verano.html",
-  "source": "Periódico de Ibiza y Formentera",
-  "image": "https://ibi.gsstatic.es/sfAttachPlugin/social/4854259.jpg",
-  "ts": 1795031940,
-  "added": 1787072397
- },
- {
-  "title": "Nassau Beach Club entra en el selecto ranking de los 100 mejores clubs del mundo",
-  "teaser": "El establecimiento ibicenco alcanza el puesto número 95 en The World’s 100 Best Clubs 2026, compartiendo ranking con algunos de los clubs más emblemáticos de Ibiza ...",
-  "url": "https://www.periodicodeibiza.es/noticias/escaparate/2026/11/24/2756449/nassau-beach-club-entra-selecto-ranking-100-mejores-clubs-del-mundo.html",
-  "source": "Periódico de Ibiza y Formentera",
-  "image": "https://ibi.gsstatic.es/sfAttachPlugin/social/4861459.jpg",
-  "ts": 1795489920,
-  "local_ok": true,
-  "added": 1787072396
+  "added": 1787072399,
+  "img_ok": true,
+  "ihash": "111111111111111111111111111111111111111111111111111111111111111111110111111111111111001111111111000000010000000000000000000000000000000000100000"
  },
  {
   "title": "Sebastián Gamboa, DJ: “The essence isn’t the show; it’s the connection with the audience in every moment”",
@@ -116,6 +106,8 @@
   "image": "https://forbes.es/wp-content/uploads/2026/11/dj-sebastian-gamboa.jpg",
   "ts": 1794874740,
   "local_ok": true,
-  "added": 1787072396
+  "added": 1787072396,
+  "img_ok": true,
+  "ihash": "000001110000000000001111000000000000111111000000000011111100110000101111101110011000011110000000000000111000000000000000000000001100000000000000"
  }
 ]
