@@ -1,11 +1,11 @@
-// Live chat for the show that is on air: a ticker under the player mixing website chat (Firebase Realtime
+// Live chat for the show that is on air: a strip under the player mixing website chat (Firebase Realtime
 // Database, one list per set) with comments on the #isrlive Instagram post (instagram.json, GitHub Action).
 // Hidden while no DJ show runs. The DJ reads each set's messages later in the resident area.
 (() => {
   const box = document.getElementById("chat");
   if (!box) return;
   const FB_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
-  const MAX_TICKER = 20, MAX_LOG = 40, COOLDOWN = 5000;
+  const MAX_LOG = 40, COOLDOWN = 5000;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const safeUrl = u => typeof u === "string" && /^https:\/\/(www\.)?instagram\.com\//.test(u) ? u : "";
   const getJSON = u => fetch(u, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -35,7 +35,7 @@
   const GRACE = 15 * 60000; // keep the chat open a little after the show for late listeners
   const slugify = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
   const dayStart = () => { const d = new Date(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
-  let live = null, chat = [], insta = [], igLink = "https://www.instagram.com/ibizastardustradio", igPost = "", send = null, lastSent = 0, pending = false;
+  let live = null, chat = [], insta = [], igLink = "https://www.instagram.com/ibizastardustradio", igPost = "", send = null, lastSent = 0;
   let fb = null, offSet = null;
 
   box.className = "chat"; box.hidden = true;
@@ -51,23 +51,22 @@
   const inSet = t => live && (live.preview || t >= live.start - 5 * 60000 && (!live.end || t <= live.end + GRACE));
   const merged = () => [...chat, ...insta.filter(c => inSet(c.t))].sort((a, b) => a.t - b.t);
   const item = m => `<span class="it">${m.ig ? IG : ""}<b>${esc(m.n)}</b> ${esc(m.m)}</span>`;
+  // the newest message stands still in the strip and fades over when a new one arrives
+  let shown = "";
   function drawTicker() {
-    pending = false;
-    const list = merged().slice(-MAX_TICKER).reverse();
-    if (!list.length) { tr.style.animation = "none"; tr.innerHTML = `<span class="empty">Say hi to ${esc(live ? live.name : "the DJ")}. Every message is saved for them.</span>`; return; }
-    const html = list.map(item).join("");
-    tr.innerHTML = html + `<span class="dup" aria-hidden="true">${html}</span>`;
-    tr.style.animation = "none"; void tr.offsetWidth; tr.style.animation = "";
-    tr.style.setProperty("--dur", Math.max(20, tr.scrollWidth / 2 / 55) + "s");
+    const m = merged().slice(-1)[0];
+    const html = m ? `<span class="it">${m.ig ? IG : ""}<b>${esc(m.n)}</b> <span class="tx">${esc(m.m)}</span></span>`
+      : `<span class="empty">Say hi to ${esc(live ? live.name : "the DJ")}. Every message is saved for them.</span>`;
+    if (html === shown) return;
+    shown = html; tr.innerHTML = html;
+    tr.classList.remove("fade"); void tr.offsetWidth; tr.classList.add("fade");
   }
-  // swap in new messages at the end of a loop so the strip doesn't jump mid-read
-  tr.addEventListener("animationiteration", () => { if (pending) drawTicker(); });
   const refresh = (now) => {
     if (!live) return;
     const list = merged().slice(-MAX_LOG);
     log.innerHTML = list.map(m => `<li>${m.ig ? IG : ""}<b>${esc(m.n)}</b>${esc(m.m)}<time>${fmt(m.t)}</time></li>`).join("") || '<li class="mute">No messages yet. Be the first!</li>';
     if (!pn.hidden) log.scrollTop = log.scrollHeight;
-    if (now || !tr.querySelector(".it") || matchMedia("(prefers-reduced-motion: reduce)").matches) drawTicker(); else pending = true;
+    drawTicker();
   };
   const setNote = () => {
     if (!live) return;
@@ -78,14 +77,14 @@
       : `${over ? "The set just ended, the chat stays open a few more minutes. " : ""}Be nice, no links. Comments on ${ig} count too.`;
   };
   function show(L) {
-    live = L; chat = []; pending = false;
+    live = L; chat = [];
     lbl.textContent = "Live chat · " + L.name;
     to.textContent = `Your messages go to ${L.name}, who reads them after the set.`;
     box.hidden = false; setNote(); refresh(true); watchSet();
   }
   function hide() {
     if (offSet) { offSet(); offSet = null; }
-    live = null; chat = []; box.hidden = true; pn.hidden = true; btn.textContent = "Chat"; btn.setAttribute("aria-expanded", "false");
+    live = null; chat = []; shown = ""; box.hidden = true; pn.hidden = true; btn.textContent = "Chat"; btn.setAttribute("aria-expanded", "false");
   }
   addEventListener("isr:live", e => {
     const d = e.detail, now = Date.now();
