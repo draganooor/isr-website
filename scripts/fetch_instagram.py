@@ -1,7 +1,9 @@
 """Fetch the latest public comments from the Ibiza Stardust Radio Instagram account into instagram.json.
 
-Uses the Instagram API with Instagram Login (business or creator account).
-Needs the repository secret IG_TOKEN (a long-lived Instagram user access token).
+Works with both kinds of Meta token, stored as the repository secret IG_TOKEN:
+- a system user token from the "Unified Login" setup (new apps, never expires) -> graph.facebook.com
+- an Instagram Login user token (older apps, 60 days) -> graph.instagram.com
+The Instagram account is found automatically; set the repository variable IG_USER_ID if that fails.
 Each set is announced with its own Instagram post that carries the hashtag #isrlive (change it with the
 repository variable IG_HASHTAG). The ticker shows the comments of the newest such post automatically.
 If no post has the hashtag, comments from the newest posts are used. The optional variable IG_MEDIA_ID pins
@@ -11,8 +13,11 @@ import json, os, re, sys, unicodedata
 from datetime import datetime, timezone
 import requests
 
-API = "https://graph.instagram.com"
+FB = "https://graph.facebook.com/v21.0"
+IG = "https://graph.instagram.com"
+API = FB
 TOKEN = os.environ.get("IG_TOKEN", "").strip()
+IG_USER = os.environ.get("IG_USER_ID", "").strip()
 PIN = os.environ.get("IG_MEDIA_ID", "").strip()
 TAG = (os.environ.get("IG_HASHTAG", "").strip() or "isrlive").lstrip("#").lower()
 SCAN = 25          # newest posts searched for the announcement hashtag
@@ -67,6 +72,30 @@ def iso(ts):
     return re.sub(r"([+-]\d\d)(\d\d)$", r"\1:\2", ts or "")
 
 
+def account():
+    """Find the Instagram business account the token may read: {"id", "username"}."""
+    global API
+    if IG_USER:
+        d = get(IG_USER, fields="id,username")
+        return {"id": d["id"], "username": d.get("username", "")}
+    try:  # system user / Facebook login token: Instagram account linked to a Facebook page, or assigned directly
+        for p in get("me/accounts", fields="instagram_business_account{id,username}", limit=50).get("data", []):
+            ig = p.get("instagram_business_account")
+            if ig:
+                return {"id": ig["id"], "username": ig.get("username", "")}
+    except Exception as e:
+        print("me/accounts:", e)
+    try:  # business that owns the token's app: its Instagram accounts
+        for b in get("me/businesses", fields="id", limit=10).get("data", []):
+            for ig in get(f"{b['id']}/instagram_business_accounts", fields="id,username").get("data", []) + get(f"{b['id']}/owned_instagram_accounts", fields="id,username").get("data", []):
+                return {"id": ig["id"], "username": ig.get("username", "")}
+    except Exception as e:
+        print("businesses:", e)
+    API = IG  # older Instagram Login token
+    d = get("me", fields="user_id,username")
+    return {"id": d.get("user_id") or d.get("id"), "username": d.get("username", "")}
+
+
 def comments(media_id):
     d = get(f"{media_id}/comments", fields="id,text,timestamp,username", limit=50)
     return d.get("data", [])
@@ -76,13 +105,13 @@ def main():
     if not TOKEN:
         print("IG_TOKEN is not set, skipping Instagram comments.")
         return
-    me = get("me", fields="user_id,username")
-    username = me.get("username", "ibizastardustradio")
+    me = account()
+    username = me.get("username") or "ibizastardustradio"
     found, post = [], ""
 
     # comments from a running live video come first (not available for every account type)
     try:
-        live = get(f"{me.get('user_id') or me.get('id')}/live_media", fields="id,permalink").get("data", [])
+        live = get(f"{me['id']}/live_media", fields="id,permalink").get("data", [])
         for m in live[:1]:
             found += comments(m["id"])
             post = m.get("permalink", post)
@@ -94,7 +123,7 @@ def main():
         found += comments(m["id"])
         post = post or m.get("permalink", "")
     else:
-        media = get("me/media", fields="id,permalink,timestamp,comments_count,caption", limit=SCAN).get("data", [])
+        media = get(f"{me['id']}/media", fields="id,permalink,timestamp,comments_count,caption", limit=SCAN).get("data", [])
         tagged = [m for m in media if re.search(rf"#{re.escape(TAG)}\b", m.get("caption") or "", re.I)]
         picked = tagged[:1] or media[:POSTS]
         print(f"Using {'#' + TAG + ' post' if tagged else 'newest posts'}:", [m.get("permalink") for m in picked])
@@ -152,7 +181,7 @@ def archive(items):
 
 def refresh():
     """Long-lived tokens last 60 days; refreshing gives a fresh 60 days. Writes the new token to a temp file for the workflow."""
-    r = requests.get(f"{API}/refresh_access_token", params={"grant_type": "ig_refresh_token", "access_token": TOKEN}, timeout=20)
+    r = requests.get(f"{IG}/refresh_access_token", params={"grant_type": "ig_refresh_token", "access_token": TOKEN}, timeout=20)
     r.raise_for_status()
     tok = r.json()["access_token"]
     print(f"::add-mask::{tok}")

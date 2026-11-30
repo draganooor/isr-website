@@ -25,6 +25,7 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_MEDIA_ID: ${{ vars.IG_MEDIA_ID }}
           IG_HASHTAG: ${{ vars.IG_HASHTAG }}
+          IG_USER_ID: ${{ vars.IG_USER_ID }}
       - run: |
           git config user.name "isr-bot"
           git config user.email "isr-bot@users.noreply.github.com"
