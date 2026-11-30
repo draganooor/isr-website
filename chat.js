@@ -48,7 +48,7 @@
   btn.addEventListener("click", () => { const o = pn.hidden; pn.hidden = !o; btn.setAttribute("aria-expanded", o); btn.textContent = o ? "Close" : "Chat"; if (o) { log.scrollTop = log.scrollHeight; if (box.getBoundingClientRect().bottom > innerHeight - 90) box.scrollIntoView({ block: "end", behavior: "smooth" }); (canSend() ? (nickIn.value ? msgIn : nickIn) : btn).focus(); } });
 
   const canSend = () => !!(send && live && !live.preview);
-  const inSet = t => live && t >= live.start - 5 * 60000 && (!live.end || t <= live.end + GRACE);
+  const inSet = t => live && (live.preview || t >= live.start - 5 * 60000 && (!live.end || t <= live.end + GRACE));
   const merged = () => [...chat, ...insta.filter(c => inSet(c.t))].sort((a, b) => a.t - b.t);
   const item = m => `<span class="it">${m.ig ? IG : ""}<b>${esc(m.n)}</b> ${esc(m.m)}</span>`;
   function drawTicker() {
