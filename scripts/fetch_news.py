@@ -1,4 +1,6 @@
-"""Collect current scene news (headline, short teaser, link, image) from public RSS feeds into news.json.
+"""Ibiza news rotation for news.json (headline, short teaser, link, image) from public RSS feeds.
+Runs every 8 hours: the freshest story not shown before goes on top, the bottom one drops off, so the site always
+shows 21 stories. If there are fewer than 21 (first run), it fills up with the newest candidates.
 Only headlines and short teasers are shown; every item links to the original article."""
 import html, json, os, re, time
 from email.utils import parsedate_to_datetime
@@ -24,8 +26,13 @@ FEEDS = [
     ("Bing", "https://www.bing.com/news/search?q=Ibiza+club&qft=sortbydate%3d%221%22&format=rss"),
     ("Bing", "https://www.bing.com/news/search?q=Ibiza+DJ&qft=sortbydate%3d%221%22&format=rss"),
     ("Bing", "https://www.bing.com/news/search?q=Ibiza+house+music&qft=sortbydate%3d%221%22&format=rss"),
+    ("Bing", "https://www.bing.com/news/search?q=Ibiza+beach+club&qft=sortbydate%3d%221%22&format=rss"),
+    ("Bing", "https://www.bing.com/news/search?q=Ibiza+beach+bar&qft=sortbydate%3d%221%22&format=rss"),
+    ("Bing", "https://www.bing.com/news/search?q=Ibiza+nightlife&qft=sortbydate%3d%221%22&format=rss"),
 ]
-SCENE = re.compile(r"\bdj|club|party|parties|house|techno|music|track|closing|opening|festival|residen|line-?up|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|balearic", re.I)
+KEEP = 21                 # stories on the site
+SEEN_FILE = "news-seen.json"   # every story link ever shown, so a dropped story never comes back
+SCENE = re.compile(r"\bdj|club|beach ?bar|chiringuito|nightlife|sunset|terrace|venue|dance|party|parties|house|techno|music|track|closing|opening|festival|residen|line-?up|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|balearic", re.I)
 NOT_SCENE = re.compile(r"(classic|classics|anthems|style) ibiza|ibiza[- ](classics|anthems|style|night)|vape|tax\b|property|airport|ferry|police|holiday deal|tanker|capsiz|crash|dead\b|died|arrest|court|hotel deal|yoga", re.I)
 # Only Ibiza and its house scene: the island, its clubs and venues
 IBIZA = re.compile(r"ibiza|eivissa|balearic|amnesia|pacha|ushua[iï]a|h[iï] ibiza|dc-?10|ibiza rocks|caf[eé] del mar|sant antoni|playa d.en bossa|cova santa|akasha|unvrs|circoloco|ant(?:ology)? ibiza", re.I)
@@ -87,7 +94,7 @@ def main():
             if "bing.com/news/apiclick" in link:
                 from urllib.parse import urlparse, parse_qs
                 link = (parse_qs(urlparse(link).query).get("url") or [""])[0]
-            if time.time() - ts > 60 * 86400:
+            if time.time() - ts > 120 * 86400:
                 continue
             if not SCENE.search(title + " " + raw) or NOT_SCENE.search(title):
                 continue
@@ -105,26 +112,30 @@ def main():
             n += 1
         print("ok", source, url, n)
     items.sort(key=lambda x: -x["ts"])
-    # keep earlier Ibiza stories (up to 60 days old) so the section stays full in quiet weeks
-    try:
-        old = json.load(open(os.path.join(ROOT, "news.json"), encoding="utf-8"))
-    except Exception:
-        old = []
-    titles = {i["title"].lower() for i in items}
-    for o in old:
-        if o.get("url") not in seen and o["title"].lower() not in titles and time.time() - o.get("ts", 0) < 60 * 86400 \
-                and IBIZA.search(o["title"]) and SCENE.search(o["title"] + " " + o.get("teaser", "")) and not NOT_SCENE.search(o["title"]):
-            items.append(o); titles.add(o["title"].lower())
-    items.sort(key=lambda x: -x["ts"])
-    out = items[:24]
-    out.sort(key=lambda x: -x["ts"])
+    load = lambda f, d: json.load(open(os.path.join(ROOT, f), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, f)) else d
+    shown = [o for o in load("news.json", []) if IBIZA.search(o["title"]) and not NOT_SCENE.search(o["title"])]
+    seen_urls = set(load(SEEN_FILE, [])) | {o["url"] for o in shown}
+    seen_titles = {o["title"].lower() for o in shown}
+    fresh = [i for i in items if i["url"] not in seen_urls and i["title"].lower() not in seen_titles]
+    fresh.sort(key=lambda x: (time.time() - x["ts"] > 7 * 86400, not x["image"], -x["ts"]))   # this week first, with a picture first
+    now = int(time.time())
+    if fresh:                                                     # one new story on top per run
+        pick = fresh.pop(0); pick["added"] = now; shown.insert(0, pick)
+    if len(shown) < KEEP:                                          # first run / quiet weeks: fill up below
+        fresh.sort(key=lambda x: -x["ts"])
+        shown += [dict(f, added=f["ts"]) for f in fresh[:KEEP - len(shown)]]
+    for o in shown:
+        o.setdefault("added", o["ts"])
+    shown.sort(key=lambda x: -x["added"])
+    out = shown[:KEEP]
     for i in out:
         if i["image"]:
             i["image"] = html.unescape(i["image"])
         else:
             i["image"] = og_image(i["url"])
-    print("with image:", sum(1 for i in out if i["image"]), "of", len(out))
+    print("with image:", sum(1 for i in out if i["image"]), "of", len(out), "| on top:", out[0]["title"] if out else "-")
     json.dump(out, open(os.path.join(ROOT, "news.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(sorted(seen_urls | {i["url"] for i in out})[-2000:], open(os.path.join(ROOT, SEEN_FILE), "w", encoding="utf-8"), indent=0)
     print("news items:", len(out))
 
 if __name__ == "__main__":

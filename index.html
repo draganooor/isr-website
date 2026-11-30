@@ -503,7 +503,7 @@ getJSON("schedule.json").then(d => { SCHED = d; drawSchedule(); setInterval(() =
 // news
 const ago = ts => { const m = Math.round((Date.now() / 1000 - ts) / 60); if (m < 60) return m + " min ago"; const h = Math.round(m / 60); if (h < 36) return h + " h ago"; return Math.round(h / 24) + " days ago"; };
 getJSON("news.json").then(list => {
-  $("#newsGrid").innerHTML = list.slice(0, 9).map(n => { const u = safeUrl(n.url), im = safeUrl(n.image); if (!u) return ""; return `<a href="${esc(u)}" target="_blank" rel="noopener"><div class="im" style="${im ? `background-image:url('${esc(im.replace(/&amp;/g, "&")).replace(/'/g, "")}'),url(img/logo-128.png)` : ""}"></div><small>${esc(n.source)} · ${esc(ago(n.ts))}</small><h3>${esc(n.title)}</h3>${n.teaser ? `<p>${esc(n.teaser)}</p>` : ""}</a>`; }).join("") || '<p class="mute">No news right now.</p>';
+  $("#newsGrid").innerHTML = list.slice(0, 21).map(n => { const u = safeUrl(n.url), im = safeUrl(n.image); if (!u) return ""; return `<a href="${esc(u)}" target="_blank" rel="noopener"><div class="im" style="${im ? `background-image:url('${esc(im.replace(/&amp;/g, "&")).replace(/'/g, "")}'),url(img/logo-128.png)` : ""}"></div><small>${esc(n.source)} · ${esc(ago(n.ts))}</small><h3>${esc(n.title)}</h3>${n.teaser ? `<p>${esc(n.teaser)}</p>` : ""}</a>`; }).join("") || '<p class="mute">No news right now.</p>';
 }).catch(() => { $("#newsGrid").innerHTML = '<p class="mute">News will appear here shortly.</p>'; });
 
 // residents
