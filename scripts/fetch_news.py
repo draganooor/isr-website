@@ -136,17 +136,29 @@ def best_image(item):
     return None
 
 def to_english(t):
-    """Translate a headline or teaser into English (free Google Translate endpoint); returns (text, source language)."""
+    """Translate a headline or teaser into English; returns (text, source language). Google's free endpoint first,
+    MyMemory as a fallback."""
     if not t:
         return t, "en"
+    lang = None
     try:
-        r = requests.get("https://translate.googleapis.com/translate_a/single",
-                         params={"client": "gtx", "sl": "auto", "tl": "en", "dt": "t", "q": t}, timeout=20)
-        d = r.json()
-        return "".join(seg[0] for seg in d[0] if seg and seg[0]).strip(), d[2] or "en"
+        r = requests.get("https://clients5.google.com/translate_a/t",
+                         params={"client": "dict-chrome-ex", "sl": "auto", "tl": "en", "q": t}, timeout=20)
+        d = r.json()[0]
+        if isinstance(d, list):
+            return d[0].strip(), d[1] or "en"
+        return str(d).strip(), None
     except Exception as e:
-        print("translate failed", type(e).__name__)
-        return t, None
+        print("translate (google) failed", type(e).__name__)
+    try:
+        sl = "es" if re.search(r"[ñ¿¡]|\b(el|la|los|las|del|con|para|una)\b", t, re.I) else "fr"
+        r = requests.get("https://api.mymemory.translated.net/get", params={"q": t[:480], "langpair": sl + "|en"}, timeout=20)
+        return r.json()["responseData"]["translatedText"].strip(), sl
+    except Exception as e:
+        print("translate (mymemory) failed", type(e).__name__)
+        return t, lang
+
+JUNK_TEASER = re.compile(r"breaking news to your phone|no password required|sign up|subscribe", re.I)
 
 def main():
     items, seen = [], set()
@@ -246,6 +258,8 @@ def main():
                 i["title"] = title; i["teaser"] = to_english(i.get("teaser", ""))[0]
             if lang:
                 i["lang"] = lang
+        if JUNK_TEASER.search(i.get("teaser", "")):
+            i["teaser"] = ""
     print("with good image:", sum(1 for i in out if i.get("img_ok")), "of", len(out), "| on top:", out[0]["title"] if out else "-")
     json.dump(out, open(os.path.join(ROOT, "news.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump(sorted(seen_urls | {i["url"] for i in out})[-2000:], open(os.path.join(ROOT, SEEN_FILE), "w", encoding="utf-8"), indent=0)
