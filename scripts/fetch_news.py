@@ -53,6 +53,13 @@ NON_LATIN = re.compile(r"[^\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F\u20AC\u2122\[
 BLOCK = set(json.load(open(os.path.join(ROOT, "news-block.json")))) if os.path.exists(os.path.join(ROOT, "news-block.json")) else set()
 def ok_story(title):
     return IBIZA.search(title) and not NOT_SCENE.search(title) and not ABROAD.search(title) and not NON_LATIN.search(title)
+# stories from Ibiza's own papers, or found by an Ibiza search, often don't say "Ibiza" in the headline:
+# then the teaser must mention the island and the headline itself must be clearly about clubs, DJs or beach bars
+STRICT = re.compile(r"\bdj|club|discoteca|disco\b|party|fiesta|house music|techno|beach ?bar|chiringuito|nightlife|ocio nocturno|closing|opening|cierre|residen|line-?up|festival|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|caf[eé] del mar|sunset", re.I)
+LOCAL = {"Noudiari", "La Voz de Ibiza", "Periódico de Ibiza", "Diario de Ibiza", "Ibiza Spotlight", "The Ibizan", "Pure Ibiza Radio"}
+def ok_local(title, teaser, source):
+    return (source in LOCAL or IBIZA.search(teaser)) and STRICT.search(title) and not NOT_SCENE.search(title) \
+        and not ABROAD.search(title + " " + teaser) and not NON_LATIN.search(title)
 def same_story(a, b):
     import difflib
     if a.get("image") and a.get("image") == b.get("image"):
@@ -153,22 +160,25 @@ def main():
                 continue
             if not title or not link.startswith("https://") or link in seen:
                 continue
+            local_ok = False
             if not ok_story(title):
-                continue
+                if not ok_local(title, text(raw, 600), source if source != "Bing" else next((c.text for c in it if c.tag.endswith("Source") and c.text), "")):
+                    continue
+                local_ok = True
             seen.add(link)
             image = img_of(it, raw)
             src = source
             if source == "Bing":
                 src = next((c.text for c in it if c.tag.endswith("Source") and c.text), "News")
             items.append({"title": title, "teaser": text(raw), "url": link, "source": src,
-                          "image": image if image and image.startswith("https://") else None, "ts": int(ts)})
+                          "image": image if image and image.startswith("https://") else None, "ts": int(ts), **({"local_ok": True} if local_ok else {})})
             n += 1
         print("ok", source, url, n)
     items.sort(key=lambda x: -x["ts"])
     load = lambda f, d: json.load(open(os.path.join(ROOT, f), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, f)) else d
     shown = []
     for o in load("news.json", []):                                # re-check what is on the site, drop repeats of the same story
-        if ok_story(o["title"]) and o["url"] not in BLOCK and not any(same_story(o, x) for x in shown):
+        if (ok_story(o["title"]) or o.get("local_ok") and not ABROAD.search(o["title"] + " " + o.get("teaser", ""))) and o["url"] not in BLOCK and not any(same_story(o, x) for x in shown):
             shown.append(o)
     seen_urls = set(load(SEEN_FILE, [])) | {o["url"] for o in shown}
     seen_titles = {o["title"].lower() for o in shown}
