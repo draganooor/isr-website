@@ -17,7 +17,8 @@ PIN = os.environ.get("IG_MEDIA_ID", "").strip()
 TAG = (os.environ.get("IG_HASHTAG", "").strip() or "isrlive").lstrip("#").lower()
 SCAN = 25          # newest posts searched for the announcement hashtag
 POSTS = 3          # newest posts to read when no post has the hashtag
-KEEP = 30          # comments written to instagram.json
+KEEP = 60          # comments written to instagram.json
+ARCHIVE_DAYS = 120 # instagram-archive.json keeps comments this long so DJs can read them per set
 
 
 def get(path, **params):
@@ -113,6 +114,7 @@ def main():
         if len(items) >= KEEP:
             break
 
+    archive(items)
     out = {"profile": f"https://www.instagram.com/{username}", "post": post, "items": items}
     try:
         old = json.load(open("instagram.json", encoding="utf-8"))
@@ -125,6 +127,27 @@ def main():
     out["updated"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     json.dump(out, open("instagram.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"Wrote {len(items)} Instagram comments.")
+
+
+def archive(items):
+    """Keep every comment for a while; the resident area shows a DJ the ones written during their set."""
+    try:
+        old = json.load(open("instagram-archive.json", encoding="utf-8"))
+    except Exception:
+        old = []
+    known = {c["id"] for c in old}
+    new = [c for c in items if c["id"] not in known]
+    if not new:
+        return
+    cutoff = datetime.now(timezone.utc).timestamp() - ARCHIVE_DAYS * 86400
+    def ts(c):
+        try:
+            return datetime.fromisoformat(c["ts"]).timestamp()
+        except Exception:
+            return 0
+    keep = sorted((c for c in old + new if ts(c) > cutoff), key=lambda c: c["ts"], reverse=True)[:5000]
+    json.dump(keep, open("instagram-archive.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"Archived {len(new)} new comments.")
 
 
 def refresh():

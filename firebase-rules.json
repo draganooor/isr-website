@@ -2,26 +2,50 @@
   "rules": {
     "chat": {
       ".read": true,
+      "$set": {
+        ".indexOn": [
+          "t"
+        ],
+        "$id": {
+          ".write": "auth!=null&&!data.exists()&&$set.matches(/^[a-z0-9-]+__[0-9]+$/)&&newData.parent().parent().parent().child('last/'+auth.uid).val()===now&&(!root.child('last/'+auth.uid).exists()||now-root.child('last/'+auth.uid).val()>4000)&&!root.child('banned/'+auth.uid).exists()",
+          ".validate": "newData.hasChildren(['n','m','u','t'])",
+          "n": {
+            ".validate": "newData.isString()&&newData.val().length<25"
+          },
+          "m": {
+            ".validate": "newData.isString()&&newData.val().length<201"
+          },
+          "u": {
+            ".validate": "newData.val()===auth.uid"
+          },
+          "t": {
+            ".validate": "newData.val()===now"
+          },
+          "$x": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "sets": {
+      ".read": true,
       ".indexOn": [
-        "t"
+        "slug"
       ],
-      "$id": {
-        ".write": "auth!=null&&!data.exists()&&newData.parent().parent().child('last/'+auth.uid).val()===now&&(!root.child('last/'+auth.uid).exists()||now-root.child('last/'+auth.uid).val()>4000)&&!root.child('banned/'+auth.uid).exists()",
-        ".validate": "newData.hasChildren(['n','m','u','t'])",
-        "n": {
-          ".validate": "newData.isString()&&newData.val().length>1&&newData.val().length<25"
+      "$set": {
+        ".write": "auth!=null&&!data.exists()&&$set.matches(/^[a-z0-9-]+__[0-9]+$/)",
+        ".validate": "newData.hasChildren(['slug','name','start'])",
+        "slug": {
+          ".validate": "$set.beginsWith(newData.val()+'__')"
         },
-        "m": {
-          ".validate": "newData.isString()&&newData.val().length>0&&newData.val().length<201"
-        },
-        "u": {
-          ".validate": "newData.val()===auth.uid"
-        },
-        "t": {
-          ".validate": "newData.val()===now"
-        },
-        "s": {
+        "name": {
           ".validate": "newData.isString()&&newData.val().length<81"
+        },
+        "start": {
+          ".validate": "newData.isNumber()"
+        },
+        "end": {
+          ".validate": "newData.isNumber()"
         },
         "$x": {
           ".validate": false
@@ -30,7 +54,7 @@
     },
     "last": {
       "$uid": {
-        ".write": "auth!=null&&auth.uid===$uid",
+        ".write": "auth.uid===$uid",
         ".validate": "newData.val()===now"
       }
     }

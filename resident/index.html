@@ -42,6 +42,7 @@
       <button role="tab" data-tab="shows" aria-selected="true">Shows</button>
       <button role="tab" data-tab="promo" aria-selected="false">Promo</button>
       <button role="tab" data-tab="page" aria-selected="false">My page</button>
+      <button role="tab" data-tab="chat" aria-selected="false">Chat</button>
     </div>
 
     <div data-panel="shows">
@@ -80,6 +81,14 @@
         <p class="msg" id="pMsg"></p>
       </form>
       <div class="card"><h2>Sent promo</h2><ul class="list" id="promoList"><li class="mute">Nothing sent yet.</li></ul></div>
+    </div>
+
+    <div data-panel="chat" class="hidden">
+      <div class="card">
+        <h2>What listeners said during your sets</h2>
+        <p class="mute small">While your show is on air, listeners can chat on the website and comment on our #isrlive Instagram post. Everything written during a set is collected here.</p>
+        <ul class="list" id="chatList"><li class="mute">Loading…</li></ul>
+      </div>
     </div>
 
     <div data-panel="page" class="hidden">

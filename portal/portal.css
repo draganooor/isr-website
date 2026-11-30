@@ -50,3 +50,9 @@ progress{width:100%;height:10px;margin-top:14px;accent-color:var(--ink)}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
 @media(max-width:600px){.cmp{grid-template-columns:1fr}}
 .hidden{display:none!important}
+/* chat archive in the resident area */
+.msgs{list-style:none;margin:10px 0 0;padding:10px 12px;background:var(--bg);border-radius:12px;display:grid;gap:6px;font-size:14px;max-height:340px;overflow:auto}
+.msgs b{font-weight:500}
+.msgs time{font-size:12px;color:var(--mute);margin-left:4px}
+.msgs .fresh{background:linear-gradient(90deg,rgba(242,196,176,.45),transparent);border-radius:6px;padding:0 4px}
+.msgs .igi{vertical-align:-2px;margin-right:4px}
