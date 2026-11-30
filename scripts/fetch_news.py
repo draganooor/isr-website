@@ -135,6 +135,19 @@ def best_image(item):
             return html.unescape(u)
     return None
 
+def to_english(t):
+    """Translate a headline or teaser into English (free Google Translate endpoint); returns (text, source language)."""
+    if not t:
+        return t, "en"
+    try:
+        r = requests.get("https://translate.googleapis.com/translate_a/single",
+                         params={"client": "gtx", "sl": "auto", "tl": "en", "dt": "t", "q": t}, timeout=20)
+        d = r.json()
+        return "".join(seg[0] for seg in d[0] if seg and seg[0]).strip(), d[2] or "en"
+    except Exception as e:
+        print("translate failed", type(e).__name__)
+        return t, None
+
 def main():
     items, seen = [], set()
     for source, url in FEEDS:
@@ -226,6 +239,13 @@ def main():
         shown += take(KEEP - len(shown), lambda f: min(f["ts"], min([o["added"] for o in shown] or [now]) - 1))
     shown.sort(key=lambda x: -x["added"])
     out = shown[:KEEP]
+    for i in out:                                                   # the site is in English: translate Spanish, French, ... stories
+        if not i.get("lang"):
+            title, lang = to_english(i["title"])
+            if lang and lang != "en":
+                i["title"] = title; i["teaser"] = to_english(i.get("teaser", ""))[0]
+            if lang:
+                i["lang"] = lang
     print("with good image:", sum(1 for i in out if i.get("img_ok")), "of", len(out), "| on top:", out[0]["title"] if out else "-")
     json.dump(out, open(os.path.join(ROOT, "news.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump(sorted(seen_urls | {i["url"] for i in out})[-2000:], open(os.path.join(ROOT, SEEN_FILE), "w", encoding="utf-8"), indent=0)
