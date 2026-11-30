@@ -41,6 +41,8 @@ FEEDS = [
     ("Ibiza+club", "Ibiza+DJ", "Ibiza+house+music", "Ibiza+beach+club", "Ibiza+nightlife", "Ibiza+season+2026", "Ibiza+superclub", "Ibiza+techno",
      "UNVRS+Ibiza", "Circoloco+Ibiza", "Cafe+del+Mar+Ibiza", "Ibiza+residency", "Ibiza+festival", "Ibiza+fiesta",
      "Ibiza+m%C3%BAsica+electr%C3%B3nica", "Ibiza+chiringuito", "Eivissa+discoteca", "Ibiza+Rocks", "Ibiza+sunset")]
+FEEDS += [("Yahoo", f"https://news.search.yahoo.com/rss?p={q}") for q in
+          ("ibiza+club", "ibiza+dj", "ibiza+nightlife", "ibiza+beach+club", "ibiza+house+music", "ibiza+superclub", "ibiza+closing+party", "ibiza+residency")]
 KEEP = 21                 # stories on the site
 SEEN_FILE = "news-seen.json"   # every story link ever shown, so a dropped story never comes back
 SCENE = re.compile(r"\bdj|club|beach ?bar|chiringuito|nightlife|sunset|terrace|venue|dance|party|parties|house|techno|music|track|closing|opening|festival|residen|line-?up|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|balearic", re.I)
@@ -48,7 +50,7 @@ NOT_SCENE = re.compile(r"(classic|classics|anthems|style) ibiza|ibiza[- ](classi
 # Only Ibiza and its house scene: the island, its clubs and venues
 IBIZA = re.compile(r"ibiza|eivissa|balearic|amnesia|pacha|ushua[iï]a|h[iï] ibiza|dc-?10|ibiza rocks|caf[eé] del mar|sant antoni|playa d.en bossa|cova santa|akasha|unvrs|circoloco|ant(?:ology)? ibiza", re.I)
 # stories about Ibiza brands abroad, or not in a Latin script (the site is read in English / European languages)
-ABROAD = re.compile(r"melbourne|sidney myer|music bowl|australia|sydney|brooklyn|new york|nyc|miami|tokyo|shibuya|dubai|london|k[öo]ln|cologne|berlin|paris|las vegas|mykonos|tulum|returns? to (?!ibiza)|world tour", re.I)
+ABROAD = re.compile(r"dub[aá]i|barcelona|shôko|world.s most exclusive|melbourne|sidney myer|music bowl|australia|sydney|brooklyn|new york|nyc|miami|tokyo|shibuya|dubai|london|k[öo]ln|cologne|berlin|paris|las vegas|mykonos|tulum|returns? to (?!ibiza)|world tour", re.I)
 NON_LATIN = re.compile(r"[^\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F\u20AC\u2122\[\]]")
 BLOCK = set(json.load(open(os.path.join(ROOT, "news-block.json")))) if os.path.exists(os.path.join(ROOT, "news-block.json")) else set()
 def ok_story(title):
@@ -151,6 +153,9 @@ def main():
                 ts = parsedate_to_datetime(date).timestamp()
             except Exception:
                 ts = time.time()
+            if "yahoo.com" in link and "/RU=" in link:
+                from urllib.parse import unquote
+                link = unquote(link.split("/RU=", 1)[1].split("/RK=", 1)[0])
             if "bing.com/news/apiclick" in link:
                 from urllib.parse import urlparse, parse_qs
                 link = (parse_qs(urlparse(link).query).get("url") or [""])[0]
@@ -168,6 +173,8 @@ def main():
             seen.add(link)
             image = img_of(it, raw)
             src = source
+            if source == "Yahoo":
+                src = (it.findtext("source") or "").strip() or re.sub(r"^www\.", "", link.split("/")[2])
             if source == "Bing":
                 src = next((c.text for c in it if c.tag.endswith("Source") and c.text), "News")
             items.append({"title": title, "teaser": text(raw), "url": link, "source": src,
