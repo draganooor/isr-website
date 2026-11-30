@@ -38,9 +38,19 @@ FEEDS = [
 KEEP = 21                 # stories on the site
 SEEN_FILE = "news-seen.json"   # every story link ever shown, so a dropped story never comes back
 SCENE = re.compile(r"\bdj|club|beach ?bar|chiringuito|nightlife|sunset|terrace|venue|dance|party|parties|house|techno|music|track|closing|opening|festival|residen|line-?up|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|balearic", re.I)
-NOT_SCENE = re.compile(r"(classic|classics|anthems|style) ibiza|ibiza[- ](classics|anthems|style|night)|vape|tax\b|property|airport|ferry|police|holiday deal|tanker|capsiz|crash|dead\b|died|arrest|court|hotel deal|yoga", re.I)
+NOT_SCENE = re.compile(r"(classic|classics|anthems|style) ibiza|ibiza[- ](classics|anthems|style|night)|vape|tax\b|property|airport|ferry|police|holiday deal|tanker|capsiz|crash|dead\b|died|arrest|court|hotel deal|yoga|restaurant|tapas", re.I)
 # Only Ibiza and its house scene: the island, its clubs and venues
 IBIZA = re.compile(r"ibiza|eivissa|balearic|amnesia|pacha|ushua[iï]a|h[iï] ibiza|dc-?10|ibiza rocks|caf[eé] del mar|sant antoni|playa d.en bossa|cova santa|akasha|unvrs|circoloco|ant(?:ology)? ibiza", re.I)
+# stories about Ibiza brands abroad, or not in a Latin script (the site is read in English / European languages)
+ABROAD = re.compile(r"melbourne|sidney myer|music bowl|australia|sydney|brooklyn|new york|nyc|miami|tokyo|shibuya|dubai|london|k[öo]ln|cologne|berlin|paris|las vegas|mykonos|tulum|returns? to (?!ibiza)|world tour", re.I)
+NON_LATIN = re.compile(r"[^\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F\u20AC\u2122\[\]]")
+def ok_story(title):
+    return IBIZA.search(title) and not NOT_SCENE.search(title) and not ABROAD.search(title) and not NON_LATIN.search(title)
+def same_story(a, b):
+    import difflib
+    if a.get("image") and a.get("image") == b.get("image"):
+        return True
+    return difflib.SequenceMatcher(None, a["title"].lower(), b["title"].lower()).ratio() > .6
 NS = {"media": "http://search.yahoo.com/mrss/", "content": "http://purl.org/rss/1.0/modules/content/", "atom": "http://www.w3.org/2005/Atom"}
 
 def text(s, n=220):
@@ -132,7 +142,7 @@ def main():
                 continue
             if not title or not link.startswith("https://") or link in seen:
                 continue
-            if not IBIZA.search(title):
+            if not ok_story(title):
                 continue
             seen.add(link)
             image = img_of(it, raw)
@@ -145,7 +155,10 @@ def main():
         print("ok", source, url, n)
     items.sort(key=lambda x: -x["ts"])
     load = lambda f, d: json.load(open(os.path.join(ROOT, f), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, f)) else d
-    shown = [o for o in load("news.json", []) if IBIZA.search(o["title"]) and not NOT_SCENE.search(o["title"])]
+    shown = []
+    for o in load("news.json", []):                                # re-check what is on the site, drop repeats of the same story
+        if ok_story(o["title"]) and not any(same_story(o, x) for x in shown):
+            shown.append(o)
     seen_urls = set(load(SEEN_FILE, [])) | {o["url"] for o in shown}
     seen_titles = {o["title"].lower() for o in shown}
     fresh = [i for i in items if i["url"] not in seen_urls and i["title"].lower() not in seen_titles]
@@ -164,8 +177,11 @@ def main():
     def take(n, added):
         got = []
         while fresh and len(got) < n:
-            f = fresh.pop(0); img = best_image(f)
-            if img:
+            f = fresh.pop(0)
+            if any(same_story(f, x) for x in shown + got):
+                continue
+            img = best_image(f)
+            if img and not any(img == x.get("image") for x in shown + got):
                 f.update(image=img, img_ok=True, added=added(f)); got.append(f)
         return got
     if rotate:                                                     # one new story on top every 8 hours
