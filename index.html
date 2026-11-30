@@ -621,6 +621,7 @@ function liveShow() {
 }
 function drawSpot() {
   const sp = $("#onair"), pill = $("#onPill"), L = liveShow();
+  dispatchEvent(new CustomEvent("isr:live", { detail: L && { name: L.r ? L.r.name : L.name, slug: L.r ? L.r.slug : "", start: L.start, end: L.end, preview: !!PREVIEW } })); // chat.js follows the running show
   document.body.classList.toggle("live-prof", !!(L && L.r && location.hash === "#dj-" + L.r.slug));
   if (!L) { sp.classList.remove("on"); pill.classList.remove("on"); spotKey = ""; return; }
   const r = L.r, now = Date.now(), name = r ? r.name : L.name;

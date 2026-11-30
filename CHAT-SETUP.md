@@ -1,5 +1,8 @@
 # Live-Chat-Ticker: Einrichtung
 
+Der Chat ist nur offen, solange laut Sendeplan oder Radio King eine DJ-Show läuft (plus 15 Minuten danach).
+Jedes Set hat seine eigene Nachrichtenliste. Der DJ liest sie im Resident-Bereich unter **Chat**.
+
 Der Ticker unter dem Player mischt zwei Quellen:
 
 1. **Website-Chat** (Firebase Realtime Database, kostenloser Spark-Tarif)
@@ -23,7 +26,9 @@ Solange nichts eingerichtet ist, bleibt der Ticker unsichtbar. Die Website funkt
 5. Zahnrad → **Projekteinstellungen → Meine Apps → Web (</>)**, App registrieren. Den angezeigten
    `firebaseConfig`-Block in `chat-config.json` unter `"firebase"` eintragen (diese Werte sind öffentlich, das ist so vorgesehen).
 
-Moderation: In der Realtime Database unter `chat` kann jede Nachricht gelöscht werden; sie verschwindet sofort von der Website.
+Moderation: In der Realtime Database liegt unter `chat` pro Set ein Eintrag (z. B. `amy-alexander__1796...`), darin die Nachrichten.
+Eine Nachricht löschen: aufklappen und löschen, sie verschwindet sofort. Ein ganzes Set leeren: den Set-Eintrag löschen.
+Unter `sets` stehen die Sets selbst (DJ, Beginn, Ende); dort ein Set löschen nimmt es aus dem Resident-Bereich.
 Wer stört, lässt sich sperren: die `u`-Kennung aus der Nachricht unter `banned` mit Wert `true` eintragen.
 Weitere verbotene Wörter kommen in `moderation.json`.
 

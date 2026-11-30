@@ -1,6 +1,6 @@
-// Live chat ticker under the player: website chat (Firebase Realtime Database) mixed with
-// recent Instagram comments (instagram.json, refreshed by a GitHub Action).
-// Setup lives in chat-config.json. Without a Firebase config the strip shows Instagram only.
+// Live chat for the show that is on air: a ticker under the player mixing website chat (Firebase Realtime
+// Database, one list per set) with comments on the #isrlive Instagram post (instagram.json, GitHub Action).
+// Hidden while no DJ show runs. The DJ reads each set's messages later in the resident area.
 (() => {
   const box = document.getElementById("chat");
   if (!box) return;
@@ -30,24 +30,31 @@
     return "";
   }
 
-  // state
-  let chat = [], insta = [], igLink = "https://www.instagram.com/ibizastardustradio", igPost = "", send = null, lastSent = 0, pending = false;
+  // the chat only exists while a DJ show is on air (index.html announces it with an "isr:live" event).
+  // Every set gets its own message list, which the DJ reads later in the resident area.
+  const GRACE = 15 * 60000; // keep the chat open a little after the show for late listeners
+  const slugify = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+  const dayStart = () => { const d = new Date(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
+  let live = null, chat = [], insta = [], igLink = "https://www.instagram.com/ibizastardustradio", igPost = "", send = null, lastSent = 0, pending = false;
+  let fb = null, offSet = null;
 
   box.className = "chat"; box.hidden = true;
   box.innerHTML = `<div class="bar"><span class="lbl">Live chat</span><div class="tk" tabindex="0" aria-label="Latest chat messages"><div class="tr"></div></div><button class="open" aria-expanded="false" aria-controls="chatPanel">Chat</button></div>
-  <div class="pn" id="chatPanel" hidden><ul class="log" aria-live="polite"></ul><form hidden><input class="nick" maxlength="24" placeholder="Nickname" aria-label="Nickname" autocomplete="nickname"><input class="msg" maxlength="200" placeholder="Say something about the set" aria-label="Message" enterkeyhint="send"><button>Send</button></form><p class="note"></p></div>`;
-  const tr = box.querySelector(".tr"), tk = box.querySelector(".tk"), log = box.querySelector(".log"), form = box.querySelector("form"), pn = box.querySelector(".pn"), btn = box.querySelector(".open"), note = box.querySelector(".note");
+  <div class="pn" id="chatPanel" hidden><p class="to"></p><ul class="log" aria-live="polite"></ul><form hidden><input class="nick" maxlength="24" placeholder="Nickname" aria-label="Nickname" autocomplete="nickname"><input class="msg" maxlength="200" placeholder="Say something about the set" aria-label="Message" enterkeyhint="send"><button>Send</button></form><p class="note"></p></div>`;
+  const tr = box.querySelector(".tr"), log = box.querySelector(".log"), form = box.querySelector("form"), pn = box.querySelector(".pn"), btn = box.querySelector(".open"), note = box.querySelector(".note"), lbl = box.querySelector(".lbl"), to = box.querySelector(".to");
   const nickIn = form.querySelector(".nick"), msgIn = form.querySelector(".msg");
   nickIn.value = store.get("isr-nick");
 
-  btn.addEventListener("click", () => { const o = pn.hidden; pn.hidden = !o; btn.setAttribute("aria-expanded", o); btn.textContent = o ? "Close" : "Chat"; if (o) { log.scrollTop = log.scrollHeight; if (box.getBoundingClientRect().bottom > innerHeight - 90) box.scrollIntoView({ block: "end", behavior: "smooth" }); (send ? (nickIn.value ? msgIn : nickIn) : btn).focus(); } });
+  btn.addEventListener("click", () => { const o = pn.hidden; pn.hidden = !o; btn.setAttribute("aria-expanded", o); btn.textContent = o ? "Close" : "Chat"; if (o) { log.scrollTop = log.scrollHeight; if (box.getBoundingClientRect().bottom > innerHeight - 90) box.scrollIntoView({ block: "end", behavior: "smooth" }); (canSend() ? (nickIn.value ? msgIn : nickIn) : btn).focus(); } });
 
-  const merged = () => [...chat, ...insta].sort((a, b) => a.t - b.t);
+  const canSend = () => !!(send && live && !live.preview);
+  const inSet = t => live && t >= live.start - 5 * 60000 && (!live.end || t <= live.end + GRACE);
+  const merged = () => [...chat, ...insta.filter(c => inSet(c.t))].sort((a, b) => a.t - b.t);
   const item = m => `<span class="it">${m.ig ? IG : ""}<b>${esc(m.n)}</b> ${esc(m.m)}</span>`;
   function drawTicker() {
     pending = false;
     const list = merged().slice(-MAX_TICKER).reverse();
-    if (!list.length) { tr.style.animation = "none"; tr.innerHTML = `<span class="empty">${send ? "Be the first to say hi to the DJ." : "Comment on our Instagram and you'll show up here."}</span>`; return; }
+    if (!list.length) { tr.style.animation = "none"; tr.innerHTML = `<span class="empty">Say hi to ${esc(live ? live.name : "the DJ")}. Every message is saved for them.</span>`; return; }
     const html = list.map(item).join("");
     tr.innerHTML = html + `<span class="dup" aria-hidden="true">${html}</span>`;
     tr.style.animation = "none"; void tr.offsetWidth; tr.style.animation = "";
@@ -56,26 +63,48 @@
   // swap in new messages at the end of a loop so the strip doesn't jump mid-read
   tr.addEventListener("animationiteration", () => { if (pending) drawTicker(); });
   const refresh = (now) => {
+    if (!live) return;
     const list = merged().slice(-MAX_LOG);
-    log.innerHTML = list.map(m => `<li>${m.ig ? IG : ""}<b>${esc(m.n)}</b>${esc(m.m)}<time>${fmt(m.t)}</time>${m.s ? `<span class="show">during ${esc(m.s)}</span>` : ""}</li>`).join("") || '<li class="mute">No messages yet.</li>';
+    log.innerHTML = list.map(m => `<li>${m.ig ? IG : ""}<b>${esc(m.n)}</b>${esc(m.m)}<time>${fmt(m.t)}</time></li>`).join("") || '<li class="mute">No messages yet. Be the first!</li>';
     if (!pn.hidden) log.scrollTop = log.scrollHeight;
     if (now || !tr.querySelector(".it") || matchMedia("(prefers-reduced-motion: reduce)").matches) drawTicker(); else pending = true;
-    box.hidden = false;
   };
   const setNote = () => {
-    const ig = `<a href="${esc(igPost || igLink)}" target="_blank" rel="noopener">${igPost ? "our latest Instagram post" : "Instagram"}</a>`;
-    note.innerHTML = send ? `Be nice, no links. Comments on ${ig} show up here too.` : `Comment on ${ig} and your message shows up here.`;
+    if (!live) return;
+    const ig = `<a href="${esc(igPost || igLink)}" target="_blank" rel="noopener">${igPost ? "our #isrlive post" : "Instagram"}</a>`;
+    const over = live.end && Date.now() > live.end;
+    form.hidden = !canSend();
+    note.innerHTML = live.preview ? "Preview: sending is switched off." : !send ? `Comment on ${ig} and your message shows up here.`
+      : `${over ? "The set just ended, the chat stays open a few more minutes. " : ""}Be nice, no links. Comments on ${ig} count too.`;
   };
-
+  function show(L) {
+    live = L; chat = []; pending = false;
+    lbl.textContent = "Live chat · " + L.name;
+    to.textContent = `Your messages go to ${L.name}, who reads them after the set.`;
+    box.hidden = false; setNote(); refresh(true); watchSet();
+  }
+  function hide() {
+    if (offSet) { offSet(); offSet = null; }
+    live = null; chat = []; box.hidden = true; pn.hidden = true; btn.textContent = "Chat"; btn.setAttribute("aria-expanded", "false");
+  }
+  addEventListener("isr:live", e => {
+    const d = e.detail, now = Date.now();
+    if (d && d.name) {
+      const start = d.start || dayStart(), id = `${slugify(d.slug || d.name) || "dj"}__${start}`;
+      if (!live || live.id !== id) show({ id, slug: slugify(d.slug || d.name), name: String(d.name).slice(0, 80), start, end: d.end || 0, preview: !!d.preview });
+      else if (d.end && d.end !== live.end) { live.end = d.end; setNote(); }
+    } else if (live && !(live.end && now < live.end + GRACE)) hide();
+    else if (live) setNote();
+  });
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const nick = tidy(nickIn.value), msg = tidy(msgIn.value), err = check(nick, msg);
     if (err) { note.textContent = err; return; }
+    if (!canSend()) return;
     if (Date.now() - lastSent < COOLDOWN) { note.textContent = "Slow down a little, one message every few seconds."; return; }
     const b = form.querySelector("button"); b.disabled = true;
     try {
-      const show = (document.getElementById("npArtist")?.textContent || "").trim();
-      await send(nick, msg, /^live stream$/i.test(show) ? "" : show.slice(0, 80));
+      await send(nick, msg);
       lastSent = Date.now(); store.set("isr-nick", nick); msgIn.value = ""; setNote();
     } catch (e2) { note.textContent = "Couldn't send right now. Please try again in a moment."; }
     b.disabled = false; msgIn.focus();
@@ -87,7 +116,7 @@
       const d = await getJSON("instagram.json");
       if (d.profile && safeUrl(d.profile)) igLink = d.profile;
       igPost = safeUrl(d.post) || "";
-      insta = (d.items || []).filter(c => c && c.user && c.text && !isBad(c.text) && !isBad(c.user)).slice(0, 30)
+      insta = (d.items || []).filter(c => c && c.user && c.text && !isBad(c.text) && !isBad(c.user)).slice(0, 60)
         .map(c => ({ id: "ig" + c.id, n: "@" + String(c.user).slice(0, 30), m: tidy(c.text).slice(0, 200), t: Date.parse(c.ts) || 0, ig: true }));
       setNote(); refresh();
     } catch (e) {}
@@ -97,17 +126,32 @@
   async function startChat(cfg) {
     const [{ initializeApp }, { getAuth, signInAnonymously }, db] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-database.js"].map(f => import(FB_SDK + f)));
     const app = initializeApp(cfg), auth = getAuth(app), base = db.getDatabase(app);
-    const q = db.query(db.ref(base, "chat"), db.orderByChild("t"), db.limitToLast(MAX_LOG));
-    db.onChildAdded(q, s => { const v = s.val() || {}; if (typeof v.m !== "string" || typeof v.n !== "string" || chat.some(c => c.id === s.key)) return; if (isBad(v.m) || isBad(v.n) || hasLink(v.m)) return; chat.push({ id: s.key, n: v.n, m: v.m, s: typeof v.s === "string" ? v.s : "", t: +v.t || Date.now() }); chat.sort((a, b) => a.t - b.t); chat = chat.slice(-MAX_LOG); refresh(); });
-    db.onChildRemoved(q, s => { chat = chat.filter(c => c.id !== s.key); refresh(true); });
-    send = async (n, m, show) => {
-      const u = auth.currentUser || (await signInAnonymously(auth)).user;
-      const key = db.push(db.ref(base, "chat")).key;
-      const msg = { n, m, u: u.uid, t: db.serverTimestamp() }; if (show) msg.s = show;
-      await db.update(db.ref(base), { ["chat/" + key]: msg, ["last/" + u.uid]: db.serverTimestamp() });
+    const user = async () => auth.currentUser || (await signInAnonymously(auth)).user;
+    fb = { db, base, user };
+    send = async (n, m) => {
+      const u = await user(), id = live.id;
+      const key = db.push(db.ref(base, "chat/" + id)).key;
+      await db.update(db.ref(base), { [`chat/${id}/${key}`]: { n, m, u: u.uid, t: db.serverTimestamp() }, ["last/" + u.uid]: db.serverTimestamp() });
       refresh(true);
     };
-    form.hidden = false; setNote(); refresh(true);
+    if (live) { setNote(); watchSet(); }
+  }
+  // follow the messages of the running set, and note the set once so the DJ finds it in the resident area
+  function watchSet() {
+    if (offSet) { offSet(); offSet = null; }
+    if (!fb || !live) return;
+    const { db, base } = fb, id = live.id, q = db.query(db.ref(base, "chat/" + id), db.orderByChild("t"), db.limitToLast(MAX_LOG));
+    const add = db.onChildAdded(q, s => {
+      if (!live || live.id !== id) return;
+      const v = s.val() || {}; if (typeof v.m !== "string" || typeof v.n !== "string" || chat.some(c => c.id === s.key)) return; if (isBad(v.m) || isBad(v.n) || hasLink(v.m)) return;
+      chat.push({ id: s.key, n: v.n, m: v.m, t: +v.t || Date.now() }); chat.sort((a, b) => a.t - b.t); chat = chat.slice(-MAX_LOG); refresh();
+    });
+    const rem = db.onChildRemoved(q, s => { chat = chat.filter(c => c.id !== s.key); refresh(true); });
+    offSet = () => { add(); rem(); };
+    if (!live.preview) {
+      const meta = { slug: live.slug, name: live.name, start: live.start }; if (live.end) meta.end = live.end;
+      fb.user().then(() => db.set(db.ref(base, "sets/" + id), meta)).catch(() => {}); // only the first visitor's write is accepted
+    }
   }
 
   Promise.all([getJSON("chat-config.json").catch(() => ({})), getJSON("moderation.json").catch(() => ({}))]).then(([cfg, mod]) => {

@@ -16,6 +16,7 @@
 .chat .open{flex:none;min-height:36px;border-radius:99px;border:0;background:#fff;color:#1c1c1e;padding:0 14px;font-size:14px;font-weight:500}
 .chat .pn{border-top:1px solid rgba(255,255,255,.15);padding:12px 14px 14px}
 .chat .pn[hidden]{display:none}
+.chat .to{margin:0 0 10px;font-size:13px;color:rgba(255,255,255,.7)}
 .chat .log{list-style:none;margin:0 0 10px;padding:0;max-height:210px;overflow-y:auto;display:grid;gap:6px;font-size:14px;overscroll-behavior:contain}
 .chat .log li{color:rgba(255,255,255,.85);overflow-wrap:anywhere}
 .chat .log b{color:#fff;font-weight:500;margin-right:4px}
