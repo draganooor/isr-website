@@ -29,7 +29,8 @@ FEEDS = [
     ("Bing", "https://www.bing.com/news/search?q=Ibiza+beach+club&qft=sortbydate%3d%221%22&format=rss"),
     ("Bing", "https://www.bing.com/news/search?q=Ibiza+beach+bar&qft=sortbydate%3d%221%22&format=rss"),
     ("Bing", "https://www.bing.com/news/search?q=Ibiza+nightlife&qft=sortbydate%3d%221%22&format=rss"),
-]
+] + [("Bing", f"https://www.bing.com/news/search?q={q}&qft=sortbydate%3d%221%22&format=rss") for q in
+     ("Ushuaia+Ibiza", "Pacha+Ibiza", "Amnesia+Ibiza", "Hi+Ibiza", "DC10+Ibiza", "Ibiza+discoteca", "Ibiza+beach", "Ibiza+closing+party", "Ibiza+opening+party")]
 KEEP = 21                 # stories on the site
 SEEN_FILE = "news-seen.json"   # every story link ever shown, so a dropped story never comes back
 SCENE = re.compile(r"\bdj|club|beach ?bar|chiringuito|nightlife|sunset|terrace|venue|dance|party|parties|house|techno|music|track|closing|opening|festival|residen|line-?up|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|balearic", re.I)
@@ -66,6 +67,33 @@ def og_image(url):
                 return html.unescape(m.group(1))
     except Exception:
         pass
+    return None
+
+BAD_IMG = re.compile(r"logo|placeholder|default|avatar|icon|favicon|blank|spacer", re.I)
+
+def good_image(url):
+    """Only large landscape photos that fill the news card nicely (not cut off, not blurry, not a logo)."""
+    if not url or not url.startswith("https://") or BAD_IMG.search(url.split("?")[0]):
+        return False
+    try:
+        from io import BytesIO
+        from PIL import Image
+        r = requests.get(url, timeout=20, headers={"User-Agent": "Mozilla/5.0 (ISR news)"})
+        if len(r.content) > 12_000_000:
+            return False
+        im = Image.open(BytesIO(r.content)); w, h = im.size
+        if w < 800 or not 1.4 <= w / h <= 2.05:
+            return False
+        small = im.convert("L").resize((32, 20))
+        px = list(small.getdata()); mean = sum(px) / len(px)
+        return sum((v - mean) ** 2 for v in px) / len(px) > 150   # not an empty / single-colour graphic
+    except Exception:
+        return False
+
+def best_image(item):
+    for u in (og_image(item["url"]), item.get("image")):
+        if u and good_image(html.unescape(u)):
+            return html.unescape(u)
     return None
 
 def main():
@@ -117,23 +145,33 @@ def main():
     seen_urls = set(load(SEEN_FILE, [])) | {o["url"] for o in shown}
     seen_titles = {o["title"].lower() for o in shown}
     fresh = [i for i in items if i["url"] not in seen_urls and i["title"].lower() not in seen_titles]
-    fresh.sort(key=lambda x: (time.time() - x["ts"] > 7 * 86400, not x["image"], -x["ts"]))   # this week first, with a picture first
+    fresh.sort(key=lambda x: (time.time() - x["ts"] > 7 * 86400, -x["ts"]))   # this week first, newest first
     now = int(time.time())
-    if fresh:                                                     # one new story on top per run
-        pick = fresh.pop(0); pick["added"] = now; shown.insert(0, pick)
-    if len(shown) < KEEP:                                          # first run / quiet weeks: fill up below
-        fresh.sort(key=lambda x: -x["ts"])
-        shown += [dict(f, added=f["ts"]) for f in fresh[:KEEP - len(shown)]]
+    rotate = os.environ.get("GITHUB_EVENT_NAME") == "schedule"     # manual runs only fill up, scheduled runs rotate
     for o in shown:
         o.setdefault("added", o["ts"])
+    keep = []
+    for o in shown:                                                # stories without a nice picture are replaced
+        if not o.get("img_ok"):
+            o["image"] = best_image(o); o["img_ok"] = bool(o["image"])
+        if o["img_ok"]:
+            keep.append(o)
+    shown = keep
+    def take(n, added):
+        got = []
+        while fresh and len(got) < n:
+            f = fresh.pop(0); img = best_image(f)
+            if img:
+                f.update(image=img, img_ok=True, added=added(f)); got.append(f)
+        return got
+    if rotate:                                                     # one new story on top every 8 hours
+        shown = take(1, lambda f: now) + shown
+    if len(shown) < KEEP:                                          # first run / quiet weeks: fill up below
+        fresh.sort(key=lambda x: -x["ts"])
+        shown += take(KEEP - len(shown), lambda f: min(f["ts"], min([o["added"] for o in shown] or [now]) - 1))
     shown.sort(key=lambda x: -x["added"])
     out = shown[:KEEP]
-    for i in out:
-        if i["image"]:
-            i["image"] = html.unescape(i["image"])
-        else:
-            i["image"] = og_image(i["url"])
-    print("with image:", sum(1 for i in out if i["image"]), "of", len(out), "| on top:", out[0]["title"] if out else "-")
+    print("with good image:", sum(1 for i in out if i.get("img_ok")), "of", len(out), "| on top:", out[0]["title"] if out else "-")
     json.dump(out, open(os.path.join(ROOT, "news.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump(sorted(seen_urls | {i["url"] for i in out})[-2000:], open(os.path.join(ROOT, SEEN_FILE), "w", encoding="utf-8"), indent=0)
     print("news items:", len(out))

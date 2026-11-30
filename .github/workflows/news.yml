@@ -2,7 +2,7 @@ name: Update scene news
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 */8 * * *"
+    - cron: "0 5,13,21 * * *"
 permissions:
   contents: write
 jobs:
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests
+      - run: pip install requests pillow
       - run: python scripts/fetch_news.py
       - run: |
           git config user.name "isr-bot"
