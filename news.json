@@ -6,7 +6,8 @@
   "source": "Periódico de Ibiza y Formentera",
   "image": "https://ibi.gsstatic.es/sfAttachPlugin/social/4865963.jpg",
   "ts": 1795762800,
-  "added": 1796015446
+  "added": 1796015446,
+  "img_ok": true
  },
  {
   "title": "The 10 most-played tracks at Hï Ibiza, [UNVRS] and Ushuaïa Ibiza this summer",
@@ -15,16 +16,8 @@
   "source": "Mixmag",
   "image": "https://cdn.craft.cloud/0bfe5635-ac77-4d17-9f4e-811b54bed2f3/assets/images/hi-ibiza-2026.jpg?fit=cover&format=baseline-jpeg&quality=60&height=630&width=1200&s=gG0I-xRoFCxzlpQzqGOLDVOscOCV2WTMie3WSLhe4dw",
   "ts": 1796012698,
-  "added": 1796012698
- },
- {
-  "title": "Ibiza Rocks Pool Club reveals seven-day programme for summer 2027",
-  "teaser": "Ibiza Rocks Pool Club has become the latest venue to start the trickle of information, by revealing its seven-day programme for next year. From Monday to Sunday, here's what's happening at the ...",
-  "url": "https://www.ibiza-spotlight.com/magazine/2026/11/ibiza-rocks-pool-club-reveals-seven-day-programme-summer-2027",
-  "source": "Ibiza Spotlight",
-  "image": "https://dv7zfk0hwmxgu.cloudfront.net/sites/default/files/styles/embedded_auto_740_width/public/article-images/147637/coupon-1795698370.jpg",
-  "ts": 1795777200,
-  "added": 1795777200
+  "added": 1796012698,
+  "img_ok": true
  },
  {
   "title": "Back to Ibiza at 49: Older, wiser and still dancing",
@@ -33,16 +26,8 @@
   "source": "RTÉ Ireland",
   "image": "https://www.rte.ie/images/00256720-1600.jpg",
   "ts": 1795730400,
-  "added": 1795730400
- },
- {
-  "title": "Open day at theHUB Ibiza",
-  "teaser": "For anyone looking to shake up their remote working routine on the island, theHUB Ibiza is hosting OpenHUB, an all-day open house inviting guests to experience the workspace for free before easing ...",
-  "url": "https://www.ibiza-spotlight.com/event/open-day-thehub-ibiza",
-  "source": "Ibiza Spotlight",
-  "image": "https://dv7zfk0hwmxgu.cloudfront.net/sites/default/files/styles/embedded_auto_740_width/public/event-images/147616/coupon-1795105160.jpg",
-  "ts": 1795651200,
-  "added": 1795651200
+  "added": 1795730400,
+  "img_ok": true
  },
  {
   "title": "Nassau Beach Club suma dos reconocimientos internacionales en 2026: Best Luxury Beach Club in Ibiza y entre los 100 mejores clubs del mundo",
@@ -51,16 +36,8 @@
   "source": "Noudiari.es",
   "image": "https://www.noudiari.es/wp-content/uploads/2026/11/PHOTO-2026-11-18-16-43-37.jpg",
   "ts": 1795572540,
-  "added": 1795572540
- },
- {
-  "title": "Things to do this month on Ibiza | December 2026",
-  "teaser": "As December arrives, Ibiza takes on a different kind of sparkle. The island's festive calendar brings together traditional Christmas markets, village celebrations, live music, cultural events and ...",
-  "url": "https://www.ibiza-spotlight.com/magazine/2026/11/things-do-month-on-ibiza-december-2026",
-  "source": "Ibiza Spotlight",
-  "image": "https://dv7zfk0hwmxgu.cloudfront.net/sites/default/files/styles/embedded_auto_740_width/public/article-images/147626/coupon-1795541811.JPG",
-  "ts": 1795561500,
-  "added": 1795561500
+  "added": 1795572540,
+  "img_ok": true
  },
  {
   "title": "Meet the seven DJs headlining Circoloco’s return to the Sidney Myer Music Bowl",
@@ -69,7 +46,8 @@
   "source": "Beat Magazine",
   "image": "https://beat.com.au/wp-content/uploads/2026/11/Frankie-Web-Article-Image-Design-2026-11-24T160948.546.jpg",
   "ts": 1795449600,
-  "added": 1795449600
+  "added": 1795449600,
+  "img_ok": true
  },
  {
   "title": "Nach Ibiza kommt Köln: Bootshaus in Top 5 der weltbesten Clubs",
@@ -78,7 +56,8 @@
   "source": "Kölner Stadt-Anzeiger",
   "image": "https://static.ksta.de/__images/2025/12/01/02c4fc54-3128-493b-b9ea-91d3bbceb7e7.jpeg?w=1200&h=630&fm=jpg&fit=crop&crop=faces,entropy",
   "ts": 1795435200,
-  "added": 1795435200
+  "added": 1795435200,
+  "img_ok": true
  },
  {
   "title": "Circoloco Announces Return to Melbourne’s Sidney Myer Music Bowl for January 2027",
@@ -87,7 +66,8 @@
   "source": "CULTR",
   "image": "https://www.cultr.com/og/?title=Circoloco+Announces+Return+to+Melbourne%E2%80%99s+Sidney+Myer+Music+Bowl+for+January+2027&category=Event+News&img=https%3A%2F%2Fcdn.cultr.com%2F2026%2F11%2FCIRCOLOCO_MEL_JORDAN_MUNNS__jordankmunns-24.webp&author=Oliver+Tryon&date=2026-11-23T19%3A08%3A57",
   "ts": 1795432140,
-  "added": 1795432140
+  "added": 1795432140,
+  "img_ok": true
  },
  {
   "title": "Brooklyn Pacha Opens Its Doors With Star-Studded Weekend Of Dance Music",
@@ -96,33 +76,77 @@
   "source": "Yahoo",
   "image": "https://s.yimg.com/lo/mysterio/api/31ff0ecff28015d978d6ba567bfc41a568c781904e5c848a63d9b4c38b8b44a3/lightyear_networkapi/resizefill_w1200%3Bquality_80%3Bformat_jpg/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fcomplex_131%2F1533cc2c3afff347b152a05c71b4e888.jpg",
   "ts": 1795424520,
-  "added": 1795424520
+  "added": 1795424520,
+  "img_ok": true
  },
  {
-  "title": "What sets Formentera apart from the other Balearic Islands",
-  "teaser": "When people think of the Balearic Islands, they probably first think of Mallorca or Ibiza. But there’s another island: Formentera. It’s not exactly a hidden gem, but TRAVELBOOK author Emilia Wolf ...",
-  "url": "https://www.msn.com/en-us/travel/general/what-sets-formentera-apart-from-the-other-balearic-islands/ar-AA2hUveH",
-  "source": "TRAVELBOOK magazine on MSN",
-  "image": null,
-  "ts": 1795236300,
-  "added": 1795236300
+  "title": "イビサAmnesia、50周年ワールドツアーで渋谷WOMBへ",
+  "teaser": "イビサのクラブAmnesiaは、開業50周年を記念したワールドツアーの東京公演を、12月18日（金）に渋谷WOMBで開催する。出演するのは、Amnesiaのレジデントを務めるMarco FaraoneとMar-Tの2人。当日は、クラブの歴史を記録したイベントポスターが会場に展示されるほか、Mixmagと共同制作した記念冊子が100部限定で無料配布される。 哲学者が借りた農家から始まった50年 Am ...",
+  "url": "https://clubberia.com/ja/news/11959-Amnesia-50-WOMB/",
+  "source": "クラベリア",
+  "image": "https://clubberia.com/image/news/11959/1/1/11959.jpeg",
+  "ts": 1795708800,
+  "img_ok": true,
+  "added": 1795424519
  },
  {
-  "title": "Ibiza brings back its house music nights with Tania Vulcano and Wally López at Teatro Pereyra",
-  "teaser": "On House arrives at the historic venue in Ibiza Town on 27 November, bringing together electronic music legends and rising local talent VCTR for a special night ...",
-  "url": "https://www.diariodeibiza.es/ibiza-news/2026/11/20/ibiza-brings-back-its-house-bc-136659790.html",
-  "source": "Diario de Ibiza",
-  "image": null,
-  "ts": 1795151520,
-  "added": 1795151520
+  "title": "イビサの伝説的クラブ「AMNESIA」が誕生50周年、記念イベントが「WOMB」で開催",
+  "teaser": "1976 年、スペイン・イビサ島の古い農家を改装して開業した、同島を代表する伝説的なクラブ「 AMNESIA （アムネシア）」。音楽と自由を愛する人々が集う場所として始まり、半世紀にわたって世界のクラブカルチャーに影響を与えてきた。誕生 50 周年を記念したワールドツアーの一環として、 2026 年 12 月 18 日（金）、渋谷の「 WOMB 」でアニバーサリーイベント「 AMNESIA ...",
+  "url": "https://www.timeout.jp/tokyo/ja/news/amnesia-ibiza-50th-anniversary-at-womb-tokyo-112526",
+  "source": "タイムアウト東京",
+  "image": "https://media.timeout.com/images/106470858/image.jpg",
+  "ts": 1795585320,
+  "img_ok": true,
+  "added": 1795424519
  },
  {
-  "title": "15 Summers in Ibiza: Solomun Calls Pacha Home",
-  "teaser": "The Pacha resident on the +1 formula, partying in Carl Cox’s booth and the Knicks in 5 he watched from behind the bench.",
-  "url": "https://hypebeast.com/2026/11/solomun-15-summers-in-ibiza-hypebeast-interview",
-  "source": "Hypebeast",
-  "image": null,
-  "ts": 1794987120,
-  "added": 1794987120
+  "title": "España arrasa en la lista de las 100 mejores discotecas del mundo con las fiestas de Ibiza y Barcelona",
+  "teaser": "[UNVRS] Ibiza repite en el número 1 y lidera un histórico dominio español, con 10 entre las 18 primeros locales de ocio nocturno del planeta ...",
+  "url": "https://www.lasprovincias.es/sociedad/lista-100-mejores-discotecas-mundo-20261118152701-nt.html",
+  "source": "Las Provincias",
+  "image": "https://s1.ppllstatics.com/lasprovincias/www/multimedia/sociedad/2026/11/18/discotecas-ibiza-keDE-U40414290042Jw-1200x840@Las%20Provincias.jpg",
+  "ts": 1795361880,
+  "img_ok": true,
+  "added": 1795361880
+ },
+ {
+  "title": "Ibiza : un collier en or pou un accès VIP à vie !",
+  "teaser": "Pour ses 50 ans, l'Amnesia Ibiza a mis en vente un médaillon en or à 14 000 € qui donne un accès VIP à vie au club. Une offre réservée aux noctambules les plus fortunés, et pourtant elle s'est vendue ...",
+  "url": "https://www.voltage.fr/ibiza-un-collier-en-or-pou-un-acces-vip-a-vie",
+  "source": "Voltage",
+  "image": "https://medias.lesindesradios.fr/t:app(web)/t:r(unknown)/filters:format(jpeg)/medias/Vsj0LZpM34/image/bracelet_1198740_12801795179850816-format16by9.jpg",
+  "ts": 1795151400,
+  "img_ok": true,
+  "added": 1795151400
+ },
+ {
+  "title": "Brooklyn Pacha Opens Its Doors With Lineup Of Dance Music Heavyweights",
+  "teaser": "Brooklyn Pacha officially opened its doors on November 6, bringing the legendary Ibiza club brand's nearly six-decade legacy to New York City with a new indoor venue designed to keep the party going ...",
+  "url": "https://www.complex.com/music/a/joel-dishan/brooklyn-pacha-opening",
+  "source": "Complex",
+  "image": "https://images.complex.com/complex/image/upload/c_crop,h_1066,w_1600,x_0,y_0/g_auto:aoi_640_427_320_213,ar_1.91,c_fill,q_auto,w_1200/sanity-new/yrtd6uialyxgzgvss3si",
+  "ts": 1794992520,
+  "img_ok": true,
+  "added": 1794992520
+ },
+ {
+  "title": "Esta discoteca de Ibiza, elegida la mejor del mundo",
+  "teaser": "La lista The World’s 100 Best Clubs™ 2026 incluye 32 establecimientos españoles, siete de ellos ubicados en Ibiza.",
+  "url": "https://forbes.es/baleares/1066229/esta-discoteca-de-ibiza-elegida-la-mejor-del-mundo/",
+  "source": "Forbes España",
+  "image": "https://forbes.es/wp-content/uploads/2026/11/co-2026-11-18T122129.648.png",
+  "ts": 1794973860,
+  "img_ok": true,
+  "added": 1794973860
+ },
+ {
+  "title": "Los clubes de Ibiza conquistan los Golden Moon Awards con [UNVRS] a la cabeza",
+  "teaser": "La isla reúne tres de las cinco primeras posiciones de la clasificación internacional y suma el reconocimiento a elrow en como mejor evento del mundo.",
+  "url": "https://lavozdeibiza.com/que-hacer-en-ibiza-y-formentera/los-clubes-de-ibiza-conquistan-los-golden-moon-awards-con-unvrs-a-la-cabeza/",
+  "source": "La Voz de Ibiza",
+  "image": "https://lavozdeibiza.com/wp-content/uploads/2026/11/20261117-golden-moon-awards-076_websize.jpg",
+  "ts": 1794922320,
+  "img_ok": true,
+  "added": 1794922320
  }
 ]
