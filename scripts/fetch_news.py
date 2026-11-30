@@ -23,6 +23,12 @@ FEEDS = [
     ("Ibiza Live Radio", "https://ibizaliveradio.com/feed/"),
     ("Ibiza Global Radio", "https://www.ibizaglobalradio.com/feed/"),
     ("Pure Ibiza Radio", "https://www.pureibizaradio.com/feed/"),
+    ("Noudiari", "https://www.noudiari.es/feed/"),
+    ("La Voz de Ibiza", "https://lavozdeibiza.com/feed/"),
+    ("Periódico de Ibiza", "https://www.periodicodeibiza.es/rss/ocio.xml"),
+    ("Diario de Ibiza", "https://www.diariodeibiza.es/rss/section/12001"),
+    ("Ibiza Spotlight", "https://www.ibiza-spotlight.com/night/news/rss.xml"),
+    ("The Ibizan", "https://theibizan.com/feed/"),
     ("Bing", "https://www.bing.com/news/search?q=Ibiza+club&qft=sortbydate%3d%221%22&format=rss"),
     ("Bing", "https://www.bing.com/news/search?q=Ibiza+DJ&qft=sortbydate%3d%221%22&format=rss"),
     ("Bing", "https://www.bing.com/news/search?q=Ibiza+house+music&qft=sortbydate%3d%221%22&format=rss"),
@@ -44,13 +50,18 @@ IBIZA = re.compile(r"ibiza|eivissa|balearic|amnesia|pacha|ushua[iï]a|h[iï] ibi
 # stories about Ibiza brands abroad, or not in a Latin script (the site is read in English / European languages)
 ABROAD = re.compile(r"melbourne|sidney myer|music bowl|australia|sydney|brooklyn|new york|nyc|miami|tokyo|shibuya|dubai|london|k[öo]ln|cologne|berlin|paris|las vegas|mykonos|tulum|returns? to (?!ibiza)|world tour", re.I)
 NON_LATIN = re.compile(r"[^\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F\u20AC\u2122\[\]]")
+BLOCK = set(json.load(open(os.path.join(ROOT, "news-block.json")))) if os.path.exists(os.path.join(ROOT, "news-block.json")) else set()
 def ok_story(title):
     return IBIZA.search(title) and not NOT_SCENE.search(title) and not ABROAD.search(title) and not NON_LATIN.search(title)
 def same_story(a, b):
     import difflib
     if a.get("image") and a.get("image") == b.get("image"):
         return True
-    return difflib.SequenceMatcher(None, a["title"].lower(), b["title"].lower()).ratio() > .6
+    if difflib.SequenceMatcher(None, a["title"].lower(), b["title"].lower()).ratio() > .6:
+        return True
+    big = lambda t: {" ".join(p) for w in [[x for x in re.findall(r"[a-zà-ÿ0-9\[\]]+", t.lower()) if len(x) > 3 and x not in STOP]] for p in zip(w, w[1:])}
+    return bool(big(a["title"]) & big(b["title"]))             # e.g. both mention "golden moon": same topic
+STOP = {"ibiza", "eivissa", "club", "clubs", "beach", "with", "from", "this", "that", "season", "2026", "2027", "para", "como", "los", "las", "best", "world", "mejor", "mejores"}
 NS = {"media": "http://search.yahoo.com/mrss/", "content": "http://purl.org/rss/1.0/modules/content/", "atom": "http://www.w3.org/2005/Atom"}
 
 def text(s, n=220):
@@ -157,11 +168,11 @@ def main():
     load = lambda f, d: json.load(open(os.path.join(ROOT, f), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, f)) else d
     shown = []
     for o in load("news.json", []):                                # re-check what is on the site, drop repeats of the same story
-        if ok_story(o["title"]) and not any(same_story(o, x) for x in shown):
+        if ok_story(o["title"]) and o["url"] not in BLOCK and not any(same_story(o, x) for x in shown):
             shown.append(o)
     seen_urls = set(load(SEEN_FILE, [])) | {o["url"] for o in shown}
     seen_titles = {o["title"].lower() for o in shown}
-    fresh = [i for i in items if i["url"] not in seen_urls and i["title"].lower() not in seen_titles]
+    fresh = [i for i in items if i["url"] not in BLOCK and i["url"] not in seen_urls and i["title"].lower() not in seen_titles]
     fresh.sort(key=lambda x: (time.time() - x["ts"] > 7 * 86400, -x["ts"]))   # this week first, newest first
     now = int(time.time())
     rotate = os.environ.get("GITHUB_EVENT_NAME") == "schedule"     # manual runs only fill up, scheduled runs rotate
