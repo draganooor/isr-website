@@ -1,4 +1,4 @@
-// Live chat for the show that is on air: a strip under the player mixing website chat (Firebase Realtime
+// Live chat for the show that is on air: the last messages under the player mixing website chat (Firebase Realtime
 // Database, one list per set) with comments on the #isrlive Instagram post (instagram.json, GitHub Action).
 // Hidden while no DJ show runs. The DJ reads each set's messages later in the resident area.
 (() => {
@@ -39,7 +39,7 @@
   let fb = null, offSet = null;
 
   box.className = "chat"; box.hidden = true;
-  box.innerHTML = `<div class="bar"><span class="lbl">Live chat</span><div class="tk" tabindex="0" aria-label="Latest chat messages"><div class="tr"></div></div><button class="open" aria-expanded="false" aria-controls="chatPanel">Chat</button></div>
+  box.innerHTML = `<div class="bar"><span class="lbl">Live chat</span><button class="open" aria-expanded="false" aria-controls="chatPanel">Chat</button><div class="tk" aria-label="Latest chat messages"><div class="tr"></div></div></div>
   <div class="pn" id="chatPanel" hidden><p class="to"></p><ul class="log" aria-live="polite"></ul><form hidden><input class="nick" maxlength="24" placeholder="Nickname" aria-label="Nickname" autocomplete="nickname"><input class="msg" maxlength="200" placeholder="Say something about the set" aria-label="Message" enterkeyhint="send"><button>Send</button></form><p class="note"></p></div>`;
   const tr = box.querySelector(".tr"), log = box.querySelector(".log"), form = box.querySelector("form"), pn = box.querySelector(".pn"), btn = box.querySelector(".open"), note = box.querySelector(".note"), lbl = box.querySelector(".lbl"), to = box.querySelector(".to");
   const nickIn = form.querySelector(".nick"), msgIn = form.querySelector(".msg");
@@ -51,16 +51,27 @@
   const inSet = t => live && (live.preview || t >= live.start - 5 * 60000 && (!live.end || t <= live.end + GRACE));
   const merged = () => [...chat, ...insta.filter(c => inSet(c.t))].sort((a, b) => a.t - b.t);
   const item = m => `<span class="it">${m.ig ? IG : ""}<b>${esc(m.n)}</b> ${esc(m.m)}</span>`;
-  // the newest message stands still in the strip and fades over when a new one arrives
-  let shown = "";
+  // what stands under the player: "list" = the last three messages, "still" = only the newest,
+  // "rotate" = the recent messages one after another every few seconds. Try one with ?chat=list|still|rotate.
+  const MODE = ["list", "still", "rotate"].find(x => x === new URLSearchParams(location.search).get("chat")) || "rotate";
+  const line = (m, isNew) => `<p class="it${isNew ? " new" : ""}">${m.ig ? IG : ""}<b>${esc(m.n)}</b> <span class="tx">${esc(m.m)}</span></p>`;
+  let shown = [], pool = [], at = 0, newest = "";
   function drawTicker() {
-    const m = merged().slice(-1)[0];
-    const html = m ? `<span class="it">${m.ig ? IG : ""}<b>${esc(m.n)}</b> <span class="tx">${esc(m.m)}</span></span>`
-      : `<span class="empty">Say hi to ${esc(live ? live.name : "the DJ")}. Every message is saved for them.</span>`;
-    if (html === shown) return;
-    shown = html; tr.innerHTML = html;
-    tr.classList.remove("fade"); void tr.offsetWidth; tr.classList.add("fade");
+    const all = merged();
+    if (!all.length) { shown = []; pool = []; newest = ""; tr.innerHTML = `<p class="empty">Say hi to ${esc(live ? live.name : "the DJ")}. Every message is saved for them.</p>`; return; }
+    if (MODE === "rotate") {
+      pool = all.slice(-10);
+      const last = pool[pool.length - 1].id;
+      if (last !== newest) { newest = last; at = pool.length - 1; showAt(); } // a new message is shown right away
+      return;
+    }
+    const list = all.slice(MODE === "list" ? -3 : -1), ids = list.map(m => m.id);
+    if (ids.join() === shown.join()) return;
+    tr.innerHTML = list.map(m => line(m, !shown.includes(m.id))).join("");
+    shown = ids;
   }
+  function showAt() { if (pool[at]) tr.innerHTML = line(pool[at], true); }
+  if (MODE === "rotate") setInterval(() => { if (live && pool.length > 1 && !document.hidden) { at = (at + 1) % pool.length; showAt(); } }, 5000);
   const refresh = (now) => {
     if (!live) return;
     const list = merged().slice(-MAX_LOG);
@@ -84,7 +95,7 @@
   }
   function hide() {
     if (offSet) { offSet(); offSet = null; }
-    live = null; chat = []; shown = ""; box.hidden = true; pn.hidden = true; btn.textContent = "Chat"; btn.setAttribute("aria-expanded", "false");
+    live = null; chat = []; shown = []; pool = []; newest = ""; box.hidden = true; pn.hidden = true; btn.textContent = "Chat"; btn.setAttribute("aria-expanded", "false");
   }
   addEventListener("isr:live", e => {
     const d = e.detail, now = Date.now();
