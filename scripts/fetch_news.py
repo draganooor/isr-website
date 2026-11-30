@@ -32,7 +32,9 @@ FEEDS = [
 ] + [("Bing", f"https://www.bing.com/news/search?q={q}&qft=sortbydate%3d%221%22&format=rss") for q in
      ("Ushuaia+Ibiza", "Pacha+Ibiza", "Amnesia+Ibiza", "Hi+Ibiza", "DC10+Ibiza", "Ibiza+discoteca", "Ibiza+beach", "Ibiza+closing+party", "Ibiza+opening+party")] + [
     ("Bing", f"https://www.bing.com/news/search?q={q}&format=rss") for q in      # by relevance: reaches further back, for filling up
-    ("Ibiza+club", "Ibiza+DJ", "Ibiza+house+music", "Ibiza+beach+club", "Ibiza+nightlife", "Ibiza+season+2026", "Ibiza+superclub", "Ibiza+techno")]
+    ("Ibiza+club", "Ibiza+DJ", "Ibiza+house+music", "Ibiza+beach+club", "Ibiza+nightlife", "Ibiza+season+2026", "Ibiza+superclub", "Ibiza+techno",
+     "UNVRS+Ibiza", "Circoloco+Ibiza", "Cafe+del+Mar+Ibiza", "Ibiza+residency", "Ibiza+festival", "Ibiza+fiesta",
+     "Ibiza+m%C3%BAsica+electr%C3%B3nica", "Ibiza+chiringuito", "Eivissa+discoteca", "Ibiza+Rocks", "Ibiza+sunset")]
 KEEP = 21                 # stories on the site
 SEEN_FILE = "news-seen.json"   # every story link ever shown, so a dropped story never comes back
 SCENE = re.compile(r"\bdj|club|beach ?bar|chiringuito|nightlife|sunset|terrace|venue|dance|party|parties|house|techno|music|track|closing|opening|festival|residen|line-?up|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|balearic", re.I)
