@@ -115,9 +115,9 @@ function updateCount() {
 $("#sCap").addEventListener("input", updateCount); updateCount();
 // "" = ready MP3 192 kbps, "convert" = will be turned into one, otherwise an error text
 async function checkAudio(f) {
-  if (f.size > 4e9) return "This file is bigger than 4 GB. Please export a shorter or smaller file.";
+  if (f.size > 1.6e9) return "This file is bigger than 1.5 GB. Please upload your show of about 60 minutes.";
   const info = /\.mp3$/i.test(f.name) ? await mp3Info(f).catch(() => null) : null;
-  if (info && !info.vbr && info.kbps === 192) return f.size > 3e8 ? "This file is bigger than 300 MB, which is too long for the radio. Please check the export." : "";
+  if (info && !info.vbr && info.kbps === 192) return f.size > 3e8 ? "This show is too long. Please upload about 60 minutes." : "";
   if (info || /\.(wav|aiff?|flac|m4a|aac|ogg|alac)$/i.test(f.name) || /^audio\//.test(f.type)) return "convert";
   return "Please choose an audio file (MP3, WAV, AIFF, FLAC or M4A).";
 }
@@ -126,8 +126,7 @@ $("#sFile").addEventListener("change", async () => {
   setMsg(msg, "");
   if (!f) return;
   const r = await checkAudio(f);
-  if (r === "") setMsg(msg, `${f.name} · ${mb(f.size)} · MP3 192 kbps ✓`, "ok");
-  else if (r === "convert") setMsg(msg, `${f.name} · ${mb(f.size)} · will be turned into MP3 192 kbps when you upload.`);
+  if (r === "" || r === "convert") setMsg(msg, `${f.name} · ${mb(f.size)} ✓`, "ok");
   else { setMsg(msg, r, "err"); $("#sFile").value = ""; }
 });
 $("#showForm").addEventListener("submit", async e => {
@@ -147,14 +146,14 @@ $("#showForm").addEventListener("submit", async e => {
       try {
         const { toMp3 } = await import("../portal/convert.js");
         f = await toMp3(f, {
-          onStage: s => { setMsg(msg, s === "load" ? "Getting the converter ready (one-time download, about 30 MB)…" : "Turning your mix into MP3 192 kbps… keep this page open."); bar.hidden = false; bar.removeAttribute("value"); },
-          onProgress: p => { bar.value = p; setMsg(msg, `Turning your mix into MP3 192 kbps… ${Math.round(p * 100)}%. Keep this page open.`); }
+          onStage: s => { setMsg(msg, "Preparing your show… keep this page open."); bar.hidden = false; bar.removeAttribute("value"); },
+          onProgress: p => { bar.value = p; setMsg(msg, `Preparing your show… ${Math.round(p * 100)}%. Keep this page open.`); }
         });
       } catch (err) {
         console.error(err); bar.hidden = true; btn.disabled = false;
-        return setMsg(msg, "Sorry, your browser couldn't convert this file. Please export it as MP3 with 192 kbps and upload that, or try Chrome on a computer.", "err");
+        return setMsg(msg, "Sorry, this file couldn't be read. Please try an MP3 or WAV file, or use Chrome on a computer.", "err");
       }
-      if (f.size > 3e8) { bar.hidden = true; btn.disabled = false; return setMsg(msg, "Your mix is longer than the radio can take (over 300 MB as MP3). Please check the file.", "err"); }
+      if (f.size > 3e8) { bar.hidden = true; btn.disabled = false; return setMsg(msg, "This show is too long. Please upload about 60 minutes.", "err"); }
     }
     setMsg(msg, `Uploading ${mb(f.size)}… keep this page open.`);
     const path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(f.name)}`, f, bar, "audio/mpeg");
@@ -201,7 +200,7 @@ function watchLists() {
   unsub.push(fsM.onSnapshot(mine("shows"), s => {
     const l = sorted(s);
     $("#showList").innerHTML = l.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(STATUS[x.status]?.[0] || x.status)}</span></h3>
-      <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.fileName)} · ${mb(x.size || 0)}</div>
+      <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.origName || x.fileName)} · ${mb(x.size || 0)}</div>
       ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">Delete this upload</button>` : ""}</li>`).join("") || '<li class="mute">No shows uploaded yet.</li>';
   }));
   unsub.push(fsM.onSnapshot(mine("promo"), s => {
