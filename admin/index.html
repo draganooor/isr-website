@@ -72,12 +72,15 @@
       </form>
       <form class="card" id="hoursForm">
         <h2>Buchbare Zeiten</h2>
-        <p class="mute small">Jeder Resident sieht die Zeiten seines Patreon-Tiers (kommt jede Nacht automatisch von Patreon). „Standard“ gilt für alle ohne Tier und für Tiers ohne eigene Zeiten. Tippe die Stunden an, die gebucht werden dürfen (dunkel = buchbar).</p>
-        <label for="tierSel">Tier</label><select id="tierSel"></select>
+        <p class="mute small">Jeder Resident bekommt ein Buchungsprofil: entweder das, das du ihm unter „Residents“ zuweist, oder automatisch sein Patreon-Tier. „Standard“ gilt für alle ohne Profil. Tippe die Stunden an, die gebucht werden dürfen (dunkel = buchbar).</p>
+        <div class="actions"><button type="button" class="btn ghost" id="koaBtn">Koalendar-Profile übernehmen</button></div>
+        <label for="tierSel">Profil</label><select id="tierSel"></select>
+        <div class="row"><div><input id="newProfile" placeholder="Neues Profil, z. B. resident-noon"></div><div><button type="button" class="btn ghost" id="addProfile">Anlegen</button></div></div>
         <p class="mute small hint" id="tierWho"></p>
         <div id="hoursGrid"></div>
-        <label for="tierMax">Slots pro Monat für dieses Tier (0 = unbegrenzt)</label><input id="tierMax" type="number" min="0" max="31" value="0">
-        <label for="weeksAhead">So viele Wochen im Voraus buchbar</label><input id="weeksAhead" type="number" min="1" max="26" value="8">
+        <label for="tierMax">Slots pro Monat (0 = unbegrenzt)</label><input id="tierMax" type="number" min="0" max="31" value="0">
+        <label for="tierNotice">Mindestens so viele Tage im Voraus buchen</label><input id="tierNotice" type="number" min="0" max="60" value="0">
+        <label for="weeksAhead">Höchstens so viele Wochen im Voraus buchbar</label><input id="weeksAhead" type="number" min="1" max="26" value="8">
         <div class="actions"><button class="btn">Speichern</button></div>
         <p class="msg" id="hMsg"></p>
       </form>
