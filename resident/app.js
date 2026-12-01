@@ -68,7 +68,7 @@ async function onAuth(u) {
   } catch (e) { acc = null; }
   if (!acc) return show("nolink");
   $("#hello").textContent = "Hi " + acc.name;
-  $("#sDate").value ||= today();
+  $("#sDate").min = ibizaDay(); checkDeadline();
   show("portal"); watchLists(); loadPage();
   import("../portal/chat.js").then(m => m.watchChat(acc.slug)).catch(() => {});
 }
@@ -113,6 +113,23 @@ function updateCount() {
   return c;
 }
 $("#sCap").addEventListener("input", updateCount); updateCount();
+// Deadline: Sunday midnight (Ibiza time) before the week (Mon–Sun) in which the show airs.
+const ibizaDay = () => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Madrid" }); // YYYY-MM-DD
+function deadlineFor(air) {
+  const d = new Date(air + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); // Monday of the air week
+  const monday = d.toISOString().slice(0, 10);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return { monday, sunday: d.toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }) };
+}
+const isLate = air => !!air && ibizaDay() >= deadlineFor(air).monday;
+function checkDeadline() {
+  const air = $("#sDate").value, box = $("#sLate");
+  if (!isLate(air)) return box.classList.add("hidden");
+  box.innerHTML = `<b>The deadline for this show has passed.</b> Shows are due by Sunday midnight (Ibiza time) in the week before they air, so for this date the deadline was ${esc(deadlineFor(air).sunday)}. You can still submit it and we'll try to get it scheduled, but we can't promise. If it doesn't fit in, we'll play your last submission instead.`;
+  box.classList.remove("hidden");
+}
+$("#sDate").addEventListener("change", checkDeadline);
 const ibizaNow = () => { const el = $("#sIbiza"); if (el) el.textContent = "Right now it's " + new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }) + " in Ibiza."; };
 ibizaNow(); setInterval(ibizaNow, 30000);
 // "" = ready MP3 192 kbps, "convert" = will be turned into one, otherwise an error text
@@ -195,12 +212,13 @@ $("#showForm").addEventListener("submit", async e => {
     try { await j.promise; } catch (err) { return setMsg(msg, "The audio upload didn't work. Please choose the file again.", "err"); }
     if (j !== job) { btn.disabled = false; return; }
     await fsM.addDoc(fsM.collection(db, "shows"), {
-      uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), airDate: $("#sDate").value, airTime: $("#sTime").value,
+      uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), airDate: $("#sDate").value, airTime: $("#sTime").value, ...(isLate($("#sDate").value) ? { late: true } : {}),
       caption: $("#sCap").value.trim(), path: j.path, fileName: j.out.name, ...(j.converted ? { converted: true, origName: j.orig } : {}),
       size: j.out.size, status: "new", t: fsM.serverTimestamp()
     });
     job = null;
     setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
+    $("#sLate").classList.add("hidden"); $("#sDate").value = "";
     $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; updateCount();
     $("#sBar").hidden = true; setMsg($("#sFileMsg"), ""); $("#sCancel").classList.add("hidden");
     return; // stays disabled until the next file is uploaded
