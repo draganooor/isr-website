@@ -68,13 +68,13 @@
         <label for="sTitle">Show title</label><input id="sTitle" maxlength="120" required>
         <div class="row">
           <div><label for="sDate">Air date</label><input id="sDate" type="date" required></div>
-          <div><label for="sTime">Air time</label><input id="sTime" type="time" required></div>
+          <div><label for="sTime">Air time (Ibiza time)</label><input id="sTime" type="time" required><p class="mute small hint" id="sIbiza"></p></div>
         </div>
         <label for="sCap">Instagram caption</label>
         <p class="mute small hint">Write something personal about the mix and say hi to your fans. Tag up to 20 artists whose music you play: when they find out their track is in your set, they often tune in and comment on Instagram, which is great for the algorithm, and sometimes they follow you back. Use up to 5 hashtags.</p>
         <textarea id="sCap" maxlength="2200" required rows="7" placeholder="Hey family! This week's mix is…&#10;&#10;@artist1 @artist2 @artist3&#10;&#10;#ibizastardustradio #deephouse"></textarea>
         <p class="mute small" id="sCount"></p>
-        <div class="actions"><button class="btn" id="sBtn">Upload show</button></div>
+        <div class="actions"><button class="btn" id="sBtn" disabled>Submit</button></div>
         <p class="msg" id="sMsg"></p>
       </form>
       <div class="card"><h2>Your uploads</h2><ul class="list" id="showList"><li class="mute">No shows uploaded yet.</li></ul></div>

@@ -113,6 +113,8 @@ function updateCount() {
   return c;
 }
 $("#sCap").addEventListener("input", updateCount); updateCount();
+const ibizaNow = () => { const el = $("#sIbiza"); if (el) el.textContent = "Right now it's " + new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }) + " in Ibiza."; };
+ibizaNow(); setInterval(ibizaNow, 30000);
 // "" = ready MP3 192 kbps, "convert" = will be turned into one, otherwise an error text
 async function checkAudio(f) {
   if (f.size > 1.6e9) return "This file is bigger than 1.5 GB. Please upload your show of about 60 minutes.";
@@ -132,14 +134,15 @@ function cancelJob() {
 function startJob(f, convert) {
   const fmsg = $("#sFileMsg"), bar = $("#sBar");
   const j = { orig: f.name, converted: convert, cancelled: false, abort: new AbortController(), done: false };
+  $("#sBtn").disabled = true;
   const show = (text, p, kind = "") => { if (j.cancelled) return; setMsg(fmsg, text, kind); bar.hidden = false; if (p == null) bar.removeAttribute("value"); else bar.value = p; };
   j.promise = (async () => {
     let out = f;
     if (convert) {
-      show("Preparing your show…", null);
+      show("Uploading… 0%", 0);
       try {
         const { toMp3 } = await import("../portal/convert.js");
-        out = await toMp3(f, { signal: j.abort.signal, onProgress: p => show(`Preparing your show… ${Math.round(p * 100)}%`, p) });
+        out = await toMp3(f, { signal: j.abort.signal, onProgress: p => show(`Uploading… ${Math.round(p * 50)}%`, p / 2) });
       } catch (err) {
         if (j.cancelled) throw err;
         console.error(err);
@@ -149,12 +152,14 @@ function startJob(f, convert) {
       if (out.size > 3e8) throw new Error("This show is too long. Please upload about 60 minutes.");
     }
     const path = `shows/${me.uid}/${Date.now()}-${safeName(out.name)}`;
-    show("Uploading… 0%", 0);
+    const base = convert ? 0.5 : 0, part = convert ? 0.5 : 1;
+    show(`Uploading… ${Math.round(base * 100)}%`, base);
     j.task = stM.uploadBytesResumable(stM.ref(st, path), out, { contentType: "audio/mpeg" });
     await new Promise((ok, fail) => j.task.on("state_changed",
-      s => show(`Uploading… ${Math.round(s.totalBytes ? s.bytesTransferred / s.totalBytes * 100 : 0)}%`, s.totalBytes ? s.bytesTransferred / s.totalBytes : 0), fail, ok));
+      s => { const p = base + part * (s.totalBytes ? s.bytesTransferred / s.totalBytes : 0); show(`Uploading… ${Math.round(p * 100)}%`, p); }, fail, ok));
     j.path = path; j.out = out; j.done = true;
     show("Upload complete ✓", 1, "ok");
+    if (job === j) $("#sBtn").disabled = false;
     return j;
   })();
   j.promise.catch(err => { if (!j.cancelled) { setMsg(fmsg, err.message?.startsWith("Sorry") || err.message?.startsWith("This show") ? err.message : niceError(err), "err"); bar.hidden = true; } });
@@ -163,7 +168,7 @@ function startJob(f, convert) {
 $("#sFile").addEventListener("change", async () => {
   cancelJob();
   const f = $("#sFile").files[0], fmsg = $("#sFileMsg");
-  setMsg(fmsg, ""); setMsg($("#sMsg"), ""); $("#sBar").hidden = true;
+  setMsg(fmsg, ""); setMsg($("#sMsg"), ""); $("#sBar").hidden = true; $("#sBtn").disabled = true;
   if (!f) return;
   const r = await checkAudio(f);
   if (r && r !== "convert") { setMsg(fmsg, r, "err"); $("#sFile").value = ""; return; }
@@ -181,7 +186,7 @@ $("#showForm").addEventListener("submit", async e => {
   const j = job;
   try {
     if (!j.done) setMsg(msg, "Almost there… your show is still uploading, keep this page open.");
-    try { await j.promise; } catch (err) { btn.disabled = false; return setMsg(msg, "The audio upload didn't work. Please choose the file again.", "err"); }
+    try { await j.promise; } catch (err) { return setMsg(msg, "The audio upload didn't work. Please choose the file again.", "err"); }
     if (j !== job) { btn.disabled = false; return; }
     await fsM.addDoc(fsM.collection(db, "shows"), {
       uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), airDate: $("#sDate").value, airTime: $("#sTime").value,
@@ -192,6 +197,7 @@ $("#showForm").addEventListener("submit", async e => {
     setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
     $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; updateCount();
     $("#sBar").hidden = true; setMsg($("#sFileMsg"), "");
+    return; // stays disabled until the next file is uploaded
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });
