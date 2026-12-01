@@ -3466,7 +3466,8 @@
 "fx": 0.36,
 "fy": 0.28,
 "active": true,
-"alwaysActive": true
+"alwaysActive": true,
+"featured": true
 },
 {
 "name": "BOKITX",
