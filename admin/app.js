@@ -205,7 +205,13 @@ $("#invForm").addEventListener("submit", async e => {
     const pw = crypto.getRandomValues(new Uint32Array(4)).join("-") + "Aa!";
     const c = await authM.createUserWithEmailAndPassword(tAuth, email, pw);
     const token = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, "0")).join("");
-    await fsM.setDoc(fsM.doc(db, "invites", token), { uid: c.user.uid, email, name: dj.name, pw, t: fsM.serverTimestamp() });
+    const ok = await fsM.setDoc(fsM.doc(db, "invites", token), { uid: c.user.uid, email, name: dj.name, pw, t: fsM.serverTimestamp() }).then(() => true, () => false);
+    if (!ok) { // new Firestore rules not published yet: fall back to Firebase's own password email
+      await fsM.setDoc(fsM.doc(db, "access", c.user.uid), { slug: dj.slug, name: dj.name, email, isNew: !!dj.isNew, disabled: false, t: fsM.serverTimestamp() });
+      await authM.sendPasswordResetEmail(auth, email, { url: new URL("../resident/", location.href).href });
+      setMsg(msg, `${dj.name} ist eingeladen (mit der einfachen Firebase-Mail, weil die neuen Firestore-Regeln noch fehlen).`, "ok");
+      $("#invForm").reset(); return;
+    }
     await fsM.setDoc(fsM.doc(db, "access", c.user.uid), { slug: dj.slug, name: dj.name, email, isNew: !!dj.isNew, disabled: false, invite: token, t: fsM.serverTimestamp() });
     const link = await sendWelcome(email, dj.name, token);
     msg.innerHTML = `<span class="ok">${esc(dj.name)} ist eingeladen ✓ Die Willkommensmail ist unterwegs.</span><br><span class="small mute">Falls sie nicht ankommt, kannst du den Link auch per WhatsApp schicken:</span> <button type="button" class="linkbtn" data-copylink="${esc(link)}">Einladungslink kopieren</button>`;
