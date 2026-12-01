@@ -202,9 +202,6 @@ $("#showForm").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("#sMsg"), btn = $("#sBtn");
   if (!job) return setMsg(msg, "Please choose your audio file.", "err");
-  const c = updateCount();
-  if (c.at > 20) return setMsg(msg, "Please tag at most 20 artists in your caption.", "err");
-  if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
   btn.disabled = true;
   const j = job;
   try {
@@ -213,13 +210,13 @@ $("#showForm").addEventListener("submit", async e => {
     if (j !== job) { btn.disabled = false; return; }
     await fsM.addDoc(fsM.collection(db, "shows"), {
       uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), airDate: $("#sDate").value, airTime: $("#sTime").value, ...(isLate($("#sDate").value) ? { late: true } : {}),
-      caption: $("#sCap").value.trim(), path: j.path, fileName: j.out.name, ...(j.converted ? { converted: true, origName: j.orig } : {}),
+      path: j.path, fileName: j.out.name, ...(j.converted ? { converted: true, origName: j.orig } : {}),
       size: j.out.size, status: "new", t: fsM.serverTimestamp()
     });
     job = null;
     setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
     $("#sLate").classList.add("hidden"); $("#sDate").value = "";
-    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; updateCount();
+    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = "";
     $("#sBar").hidden = true; setMsg($("#sFileMsg"), ""); $("#sCancel").classList.add("hidden");
     return; // stays disabled until the next file is uploaded
   } catch (err) { setMsg(msg, niceError(err), "err"); }
@@ -232,6 +229,9 @@ $("#promoForm").addEventListener("submit", async e => {
   const files = [...$("#pFiles").files], msg = $("#pMsg"), btn = $("#pBtn");
   const bad = files.find(f => f.size > 3e8 || !/^(image|video)\/|application\/pdf/.test(typeOf(f)));
   if (bad) return setMsg(msg, `"${bad.name}" is too big or not a photo, video or PDF.`, "err");
+  const c = updateCount();
+  if (c.at > 20) return setMsg(msg, "Please tag at most 20 artists in your caption.", "err");
+  if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
   btn.disabled = true;
   try {
     const out = [];
@@ -244,11 +244,11 @@ $("#promoForm").addEventListener("submit", async e => {
       out.push({ path, name, type });
     }
     await fsM.addDoc(fsM.collection(db, "promo"), {
-      uid: me.uid, slug: acc.slug, name: acc.name, caption: $("#pText").value.trim(), instagram: $("#pIg").value.trim(), showDate: $("#pDate").value,
+      uid: me.uid, slug: acc.slug, name: acc.name, caption: $("#sCap").value.trim(), instagram: $("#pIg").value.trim(), showDate: $("#pDate").value,
       files: out, status: "new", t: fsM.serverTimestamp()
     });
     setMsg(msg, "Thanks! ISR got your promo.", "ok");
-    $("#promoForm").reset(); $("#pBar").hidden = true;
+    $("#promoForm").reset(); updateCount(); $("#pBar").hidden = true;
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });
