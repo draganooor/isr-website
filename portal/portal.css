@@ -36,7 +36,14 @@ input[type=file]{background:none;border:1px dashed var(--line);padding:16px}
 .msg{margin-top:14px;font-size:15px}
 .msg.err{color:var(--bad)}
 .msg.ok{color:var(--ok)}
-progress{width:100%;height:10px;margin-top:14px;accent-color:var(--ink)}
+progress{-webkit-appearance:none;appearance:none;display:block;width:100%;height:18px;margin-top:16px;border:0;border-radius:99px;background:var(--bg2);overflow:hidden;color:var(--ink)}
+progress[hidden]{display:none}
+progress::-webkit-progress-bar{background:var(--bg2);border-radius:99px}
+progress::-webkit-progress-value{background:var(--ink);border-radius:99px;transition:width .3s}
+progress::-moz-progress-bar{background:var(--ink);border-radius:99px}
+progress:indeterminate{background:linear-gradient(90deg,var(--bg2) 0,var(--peach) 50%,var(--bg2) 100%) 0 0/200% 100%;animation:pbar 1.2s linear infinite}
+progress:indeterminate::-webkit-progress-bar{background:transparent}
+@keyframes pbar{to{background-position:-200% 0}}
 .list{list-style:none;margin:0;padding:0}
 .list>li{border-top:1px solid var(--line);padding:16px 0}
 .list>li:first-child{border-top:0}

@@ -155,8 +155,9 @@ $("#showForm").addEventListener("submit", async e => {
       }
       if (f.size > 3e8) { bar.hidden = true; btn.disabled = false; return setMsg(msg, "This show is too long. Please upload about 60 minutes.", "err"); }
     }
-    setMsg(msg, `Uploading ${mb(f.size)}… keep this page open.`);
-    const path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(f.name)}`, f, bar, "audio/mpeg");
+    setMsg(msg, `Uploading… 0%. Keep this page open.`);
+    const path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(f.name)}`, f, bar, "audio/mpeg",
+      (p, done, total) => setMsg(msg, `Uploading… ${Math.round(p * 100)}% (${mb(done)} of ${mb(total)}). Keep this page open.`));
     await fsM.addDoc(fsM.collection(db, "shows"), {
       uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), airDate: $("#sDate").value, airTime: $("#sTime").value,
       caption: $("#sCap").value.trim(), path, fileName: f.name, ...(orig !== f.name || r === "convert" ? { converted: true, origName: orig } : {}),
@@ -178,10 +179,11 @@ $("#promoForm").addEventListener("submit", async e => {
   try {
     const out = [];
     for (const [i, f0] of files.entries()) {
-      setMsg(msg, `Uploading file ${i + 1} of ${files.length}…`);
+      const pre = files.length > 1 ? `Uploading file ${i + 1} of ${files.length}` : "Uploading";
+      setMsg(msg, `${pre}… 0%`);
       const big = typeOf(f0).startsWith("image/") && !/gif|heic/.test(typeOf(f0)) && f0.size > 2.5e6;
       const f = big ? await shrink(f0, 2400) : f0, name = big ? f0.name.replace(/\.\w+$/, "") + ".jpg" : f0.name, type = big ? "image/jpeg" : typeOf(f0);
-      const path = await upload(`promo/${me.uid}/${Date.now()}-${safeName(name)}`, f, $("#pBar"), type);
+      const path = await upload(`promo/${me.uid}/${Date.now()}-${safeName(name)}`, f, $("#pBar"), type, p => setMsg(msg, `${pre}… ${Math.round(p * 100)}%`));
       out.push({ path, name, type });
     }
     await fsM.addDoc(fsM.collection(db, "promo"), {
