@@ -1,19 +1,20 @@
-/* live chat ticker: website chat + Instagram comments, one strip under the player */
+/* live chat strip: website chat + Instagram comments, the last three messages under the player */
 .chat{margin-top:12px;background:rgba(0,0,0,.28);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.18);border-radius:18px;color:#fff;overflow:hidden}
 .chat[hidden]{display:none}
-.chat .bar{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;min-height:48px}
+.chat .bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 8px 10px 14px;min-height:48px}
 .chat .lbl{flex:none;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.65);display:flex;align-items:center;gap:6px}
 .chat .lbl::before{content:"";width:7px;height:7px;border-radius:50%;background:#e8604c;animation:pulse 1.6s infinite}
-.chat .tk{flex:1;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
-.chat .tr{display:inline-flex;padding-left:0;animation:tick var(--dur,40s) linear infinite}
-.chat .tk:hover .tr,.chat .tk:focus-within .tr{animation-play-state:paused}
-@keyframes tick{to{transform:translateX(-50%)}}
-.chat .dup{display:contents}
-.chat .it{display:inline-flex;align-items:center;gap:6px;margin-right:32px;font-size:14px;color:rgba(255,255,255,.85)}
+.chat .tk{flex:1 1 100%;order:3;min-width:0;padding-right:6px}
+.chat .tr{display:grid;gap:4px}
+.chat .it{display:flex;align-items:center;gap:6px;min-width:0;margin:0;font-size:14px;white-space:nowrap;color:rgba(255,255,255,.85)}
+.chat .it b{flex:none}
+.chat .it .tx{overflow:hidden;text-overflow:ellipsis}
+.chat .it.new{animation:chatfade .6s ease}
+@keyframes chatfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .chat .it b{color:#fff;font-weight:500}
 .chat .ig{width:14px;height:14px;flex:none}
-.chat .empty{font-size:14px;color:rgba(255,255,255,.7)}
-.chat .open{flex:none;min-height:36px;border-radius:99px;border:0;background:#fff;color:#1c1c1e;padding:0 14px;font-size:14px;font-weight:500}
+.chat .empty{margin:0;font-size:14px;color:rgba(255,255,255,.7)}
+.chat .open{flex:none;margin-left:auto;min-height:36px;border-radius:99px;border:0;background:#fff;color:#1c1c1e;padding:0 14px;font-size:14px;font-weight:500}
 .chat .pn{border-top:1px solid rgba(255,255,255,.15);padding:12px 14px 14px}
 .chat .pn[hidden]{display:none}
 .chat .to{margin:0 0 10px;font-size:13px;color:rgba(255,255,255,.7)}
@@ -33,5 +34,5 @@
 .chat .note{margin:10px 0 0;font-size:13px;color:rgba(255,255,255,.65)}
 .chat .note a{color:#fff}
 .chat :focus-visible{outline-color:#fff}
-@media(max-width:600px){.chat .lbl{font-size:0;gap:0}.chat input.nick{flex:1 1 100%}.chat input.msg{flex:1 1 0}}
-@media(prefers-reduced-motion:reduce){.chat .tr{animation:none}.chat .tr>.dup{display:none}}
+@media(max-width:600px){.chat input.nick{flex:1 1 100%}.chat input.msg{flex:1 1 0}}
+@media(prefers-reduced-motion:reduce){.chat .it.new{animation:none}}
