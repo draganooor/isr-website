@@ -22,7 +22,7 @@ PIN = os.environ.get("IG_MEDIA_ID", "").strip()
 TAG = (os.environ.get("IG_HASHTAG", "").strip() or "isrlive").lstrip("#").lower()
 SCAN = 25          # newest posts searched for the announcement hashtag
 POSTS = 3          # newest posts to read when no post has the hashtag
-KEEP = 60          # comments written to instagram.json
+KEEP = 300         # comments written to instagram.json (a whole show fits)
 ARCHIVE_DAYS = 120 # instagram-archive.json keeps comments this long so DJs can read them per set
 
 
@@ -97,8 +97,14 @@ def account():
 
 
 def comments(media_id):
-    d = get(f"{media_id}/comments", fields="id,text,timestamp,username", limit=50)
-    return d.get("data", [])
+    out, after = [], None
+    for _ in range(10):  # up to 500 comments, newest pages first
+        d = get(f"{media_id}/comments", fields="id,text,timestamp,username", limit=50, **({"after": after} if after else {}))
+        out += d.get("data", [])
+        after = d.get("paging", {}).get("cursors", {}).get("after") if d.get("paging", {}).get("next") else None
+        if not after:
+            break
+    return out
 
 
 def main():

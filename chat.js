@@ -5,7 +5,7 @@
   const box = document.getElementById("chat");
   if (!box) return;
   const FB_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
-  const MAX_LOG = 40, COOLDOWN = 5000;
+  const MAX_LOG = 500, COOLDOWN = 5000;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const safeUrl = u => typeof u === "string" && /^https:\/\/(www\.)?instagram\.com\//.test(u) ? u : "";
   const getJSON = u => fetch(u, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -126,7 +126,7 @@
       const d = await getJSON("instagram.json");
       if (d.profile && safeUrl(d.profile)) igLink = d.profile;
       igPost = safeUrl(d.post) || "";
-      insta = (d.items || []).filter(c => c && c.user && c.text && !isBad(c.text) && !isBad(c.user)).slice(0, 60)
+      insta = (d.items || []).filter(c => c && c.user && c.text && !isBad(c.text) && !isBad(c.user)).slice(0, 300)
         .map(c => ({ id: "ig" + c.id, n: "@" + String(c.user).slice(0, 30), m: tidy(c.text).slice(0, 200), t: Date.parse(c.ts) || 0, ig: true }));
       setNote(); refresh();
     } catch (e) {}
