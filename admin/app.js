@@ -1,6 +1,7 @@
 // Admin page for Dragan: new shows, promo material, profile approvals, resident invitations.
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
 import { welcomeMail } from "../portal/welcome-mail.js";
+import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax } from "../portal/slots.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
 const FREQ = { weekly: "wöchentlich", biweekly: "alle 2 Wochen", monthly: "monatlich", once: "einmalig" };
@@ -59,7 +60,62 @@ const badge = (id, n) => { $(id).hidden = !n; $(id).textContent = n; };
 const docs = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
 const recent = c => fsM.query(fsM.collection(db, c), fsM.orderBy("t", "desc"), fsM.limit(150));
 
+// bookable hours editor
+const WD = [[1, "Mo"], [2, "Di"], [3, "Mi"], [4, "Do"], [5, "Fr"], [6, "Sa"], [0, "So"]];
+$("#blHour").innerHTML = [...Array(24).keys()].map(h => `<option value="${pad(h)}">${hourLabel(h)}</option>`).join("");
+let SCFG = DEFAULT, TIERS = {}; // tier name -> resident names (from residents.json, filled by the Patreon sync)
+fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(l => {
+  TIERS = {}; l.filter(r => r.tier).forEach(r => (TIERS[r.tier] ||= []).push(r.name)); drawHours(SCFG);
+}).catch(() => {});
+function drawHours(cfg) {
+  SCFG = cfg;
+  const sel = $("#tierSel"), cur = sel.value || "";
+  const names = [...new Set([...Object.keys(TIERS), ...Object.keys(cfg.tiers || {})])].sort();
+  sel.innerHTML = `<option value="">Standard (ohne Tier)</option>` + names.map(t => `<option value="${esc(t)}">${esc(t)}${cfg.tiers?.[t] ? "" : " · noch Standard"}</option>`).join("");
+  sel.value = names.includes(cur) ? cur : "";
+  drawGrid();
+}
+function drawGrid() {
+  const tier = $("#tierSel").value, hours = tier ? tierHours(SCFG, tier) : (SCFG.hours || DEFAULT.hours);
+  $("#tierWho").textContent = tier ? (TIERS[tier]?.length ? "In diesem Tier: " + TIERS[tier].join(", ") : "Gerade kein Resident in diesem Tier.") : "";
+  $("#weeksAhead").value = SCFG.weeksAhead || 8;
+  $("#tierMax").value = tierMax(SCFG, tier);
+  $("#hoursGrid").innerHTML = WD.map(([d, name]) => `<div class="day"><h3>${name}</h3><div class="slotpick">${[...Array(24).keys()].map(h =>
+    `<button type="button" class="slot${(hours?.[d] || []).map(Number).includes(h) ? " on" : ""}" data-wd="${d}" data-h="${h}">${pad(h)}</button>`).join("")}</div></div>`).join("");
+}
+$("#tierSel").addEventListener("change", drawGrid);
+$("#hoursGrid").addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (b) b.classList.toggle("on"); });
+$("#hoursForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const hours = Object.fromEntries(WD.map(([d]) => [d, [...document.querySelectorAll(`[data-wd="${d}"].on`)].map(b => +b.dataset.h)]));
+  const tier = $("#tierSel").value, weeksAhead = Math.max(1, Math.min(26, +$("#weeksAhead").value || 8));
+  const max = Math.max(0, Math.min(31, +$("#tierMax").value || 0));
+  const next = { hours: SCFG.hours || DEFAULT.hours, max: SCFG.max || 0, tiers: { ...(SCFG.tiers || {}) }, weeksAhead };
+  if (tier) next.tiers[tier] = { hours, max }; else { next.hours = hours; next.max = max; }
+  try { await fsM.setDoc(fsM.doc(db, "config", "slots"), next); setMsg($("#hMsg"), "Gespeichert ✓", "ok"); }
+  catch (err) { setMsg($("#hMsg"), niceError(err, true), "err"); }
+});
+$("#blockForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const date = $("#blDate").value, hour = $("#blHour").value, id = slotId(date, hour);
+  try {
+    await fsM.runTransaction(db, async tx => {
+      const ref = fsM.doc(db, "slots", id), cur = await tx.get(ref);
+      if (cur.exists()) throw new Error(cur.data().blocked ? "Dieser Slot ist schon gesperrt." : `Dieser Slot ist schon von ${cur.data().name} gebucht.`);
+      tx.set(ref, { blocked: true, date, hour, name: "Gesperrt", t: fsM.serverTimestamp() });
+    });
+    setMsg($("#blMsg"), "Gesperrt ✓", "ok");
+  } catch (err) { setMsg($("#blMsg"), err.code ? niceError(err, true) : err.message, "err"); }
+});
+
 function start() {
+  // slots
+  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", ibizaNow().date), fsM.orderBy("date"), fsM.limit(300)), s => {
+    const l = docs(s).sort((a, b) => a.id < b.id ? -1 : 1);
+    $("#slotList").innerHTML = l.map(x => `<li><b>${esc(fmtDate(x.date))}</b> · ${esc(hourLabel(x.hour))} · ${x.blocked ? '<span class="pill">gesperrt</span>' : esc(x.name)}
+      <button class="linkbtn" data-freeslot="${esc(x.id)}">${x.blocked ? "Entsperren" : "Freigeben"}</button></li>`).join("") || '<li class="mute">Noch keine Buchungen.</li>';
+  }));
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "slots"), d => drawHours(d.exists() ? { ...DEFAULT, ...d.data() } : DEFAULT)));
   // shows
   unsub.push(fsM.onSnapshot(recent("shows"), s => {
     const l = docs(s), nw = l.filter(x => x.status === "new"), done = l.filter(x => x.status !== "new").slice(0, 30);
@@ -145,6 +201,7 @@ document.addEventListener("click", async e => {
   try {
     if (d.dl) { t.disabled = true; location.href = await url(d.dl); t.disabled = false; }
     if (d.copy) { await navigator.clipboard.writeText(SHOWS[d.copy].caption || SHOWS[d.copy].tracklist); t.textContent = "Kopiert ✓"; }
+    if (d.freeslot) { if (!confirm("Diesen Slot wieder freigeben?")) return; await fsM.deleteDoc(fsM.doc(db, "slots", d.freeslot)); }
     if (d.copytext) { const p = PROMO[d.copytext]; await navigator.clipboard.writeText(p.caption + (p.instagram ? "\n\n" + p.instagram : "")); t.textContent = "Kopiert ✓"; }
     if (d.aired) {
       if (!confirm("Show ist bei Radio King? Die Datei wird dann hier gelöscht.")) return;

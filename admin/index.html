@@ -36,6 +36,7 @@
       <button role="tab" data-tab="shows" aria-selected="true">Shows<span class="n" id="nShows" hidden></span></button>
       <button role="tab" data-tab="promo" aria-selected="false">Promo<span class="n" id="nPromo" hidden></span></button>
       <button role="tab" data-tab="edits" aria-selected="false">Profil-Änderungen<span class="n" id="nEdits" hidden></span></button>
+      <button role="tab" data-tab="slots" aria-selected="false">Slots</button>
       <button role="tab" data-tab="people" aria-selected="false">Residents</button>
     </div>
 
@@ -53,6 +54,33 @@
 
     <div data-panel="edits" class="hidden">
       <div class="card"><h2>Warten auf Freigabe</h2><ul class="list" id="editList"></ul></div>
+    </div>
+
+    <div data-panel="slots" class="hidden">
+      <div class="card"><h2>Gebuchte Slots</h2>
+        <p class="mute small">Alle Zeiten in Ibiza-Zeit. „Freigeben“ löscht die Buchung, der Slot ist dann wieder frei.</p>
+        <ul class="list" id="slotList"></ul></div>
+      <form class="card" id="blockForm">
+        <h2>Slot sperren</h2>
+        <p class="mute small">Gesperrte Slots kann kein Resident buchen.</p>
+        <div class="row">
+          <div><label for="blDate">Datum</label><input id="blDate" type="date" required></div>
+          <div><label for="blHour">Stunde</label><select id="blHour" required></select></div>
+        </div>
+        <div class="actions"><button class="btn">Sperren</button></div>
+        <p class="msg" id="blMsg"></p>
+      </form>
+      <form class="card" id="hoursForm">
+        <h2>Buchbare Zeiten</h2>
+        <p class="mute small">Jeder Resident sieht die Zeiten seines Patreon-Tiers (kommt jede Nacht automatisch von Patreon). „Standard“ gilt für alle ohne Tier und für Tiers ohne eigene Zeiten. Tippe die Stunden an, die gebucht werden dürfen (dunkel = buchbar).</p>
+        <label for="tierSel">Tier</label><select id="tierSel"></select>
+        <p class="mute small hint" id="tierWho"></p>
+        <div id="hoursGrid"></div>
+        <label for="tierMax">Slots pro Monat für dieses Tier (0 = unbegrenzt)</label><input id="tierMax" type="number" min="0" max="31" value="0">
+        <label for="weeksAhead">So viele Wochen im Voraus buchbar</label><input id="weeksAhead" type="number" min="1" max="26" value="8">
+        <div class="actions"><button class="btn">Speichern</button></div>
+        <p class="msg" id="hMsg"></p>
+      </form>
     </div>
 
     <div data-panel="people" class="hidden">

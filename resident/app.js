@@ -1,5 +1,6 @@
 // Resident area: log in, upload shows and promo, edit the resident page (goes to ISR for approval).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg, upload, shrink, residents, niceError, typeOf } from "../portal/fb.js";
+import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, isPast, hoursFor, tierMax, calendarLinks } from "../portal/slots.js";
 
 const show = id => ["loading", "welcome", "login", "nolink", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
 let me = null, acc = null, unsub = [];
@@ -69,7 +70,7 @@ async function onAuth(u) {
   if (!acc) return show("nolink");
   $("#hello").textContent = "Hi " + acc.name;
   $("#sDate").min = ibizaDay(); checkDeadline();
-  show("portal"); watchLists(); loadPage();
+  show("portal"); watchLists(); loadPage(); startSlots();
   import("../portal/chat.js").then(m => m.watchChat(acc.slug)).catch(() => {});
 }
 
@@ -130,8 +131,8 @@ function checkDeadline() {
   box.classList.remove("hidden");
 }
 $("#sDate").addEventListener("change", checkDeadline);
-const ibizaNow = () => { const el = $("#sIbiza"); if (el) el.textContent = "Right now it's " + new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }) + " in Ibiza."; };
-ibizaNow(); setInterval(ibizaNow, 30000);
+const ibizaClock = () => { const el = $("#sIbiza"); if (el) el.textContent = "Right now it's " + new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }) + " in Ibiza."; };
+ibizaClock(); setInterval(ibizaClock, 30000);
 // "" = ready MP3 192 kbps, "convert" = will be turned into one, otherwise an error text
 async function checkAudio(f) {
   if (f.size > 1.6e9) return "This file is bigger than 1.5 GB. Please upload your show of about 60 minutes.";
@@ -221,6 +222,89 @@ $("#showForm").addEventListener("submit", async e => {
     return; // stays disabled until the next file is uploaded
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
+});
+
+// book your slot
+let SLOTCFG = DEFAULT, WEEK = null, weekUnsub = null, MINE = [], ALLMINE = [], TIER = "";
+const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
+const shortDay = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+function startSlots() {
+  WEEK = mondayOf(ibizaNow().date);
+  // the Patreon tier (from the nightly sync) decides which hours this resident can book
+  fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(l => { TIER = (l.find(r => r.slug === acc.slug) || {}).tier || ""; watchWeek(); }).catch(() => {});
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "slots"), d => { SLOTCFG = d.exists() ? { ...DEFAULT, ...d.data() } : DEFAULT; watchWeek(); }, () => watchWeek()));
+  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("uid", "==", me.uid)), s => {
+    ALLMINE = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    MINE = ALLMINE.filter(x => !isPast(x.date, x.hour)).sort((a, b) => a.id < b.id ? -1 : 1);
+    tierInfo();
+    $("#bMine").innerHTML = MINE.map(x => { const c = calendarLinks(x.date, x.hour);
+      return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))}
+      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">Add to Google Calendar</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">Apple / Outlook calendar</a><button class="linkbtn" data-unbook="${esc(x.id)}">Cancel</button></div></li>`; }).join("") || '<li class="mute">No slots booked yet.</li>';
+    $("#sBooked").classList.toggle("hidden", !MINE.length);
+    $("#sBookedList").innerHTML = MINE.map(x => `<button type="button" class="slot" data-use="${esc(x.id)}">${esc(shortDay(x.date))} · ${pad(x.hour)}:00</button>`).join("");
+  }));
+  unsub.push(() => weekUnsub && weekUnsub());
+}
+function watchWeek() {
+  if (weekUnsub) weekUnsub();
+  const from = WEEK, to = addDays(WEEK, 6), first = mondayOf(ibizaNow().date);
+  $("#bPrev").disabled = WEEK <= first;
+  $("#bNext").disabled = WEEK >= addDays(first, 7 * ((SLOTCFG.weeksAhead || 8) - 1));
+  $("#bWeek").textContent = `${shortDay(from)} – ${shortDay(to)}`;
+  tierInfo();
+  weekUnsub = fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", from), fsM.where("date", "<=", to)), s => {
+    const taken = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
+    $("#bDays").innerHTML = [0, 1, 2, 3, 4, 5, 6].map(i => {
+      const date = addDays(from, i), hours = hoursFor(SLOTCFG, date, TIER).filter(h => !isPast(date, h));
+      if (!hours.length) return "";
+      return `<div class="day"><h3>${esc(dayLabel(date))}</h3><div class="slotpick">${hours.map(h => {
+        const id = slotId(date, h), t = taken[id];
+        if (t && t.uid === me.uid) return `<button type="button" class="slot mine" data-unbook="${id}">${pad(h)}:00 · yours ✓</button>`;
+        if (t) return `<button type="button" class="slot taken" disabled>${pad(h)}:00 · booked</button>`;
+        return `<button type="button" class="slot" data-book="${id}">${pad(h)}:00</button>`;
+      }).join("")}</div></div>`;
+    }).join("") || '<p class="mute">No free slots this week.</p>';
+  }, err => setMsg($("#bMsg"), niceError(err), "err"));
+}
+function tierInfo() {
+  const max = tierMax(SLOTCFG, TIER), month = ibizaNow().date.slice(0, 7), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
+  $("#bTier").textContent = (TIER ? `Your plan: ${TIER}. ` : "") + (max ? `You can book ${max} slot${max > 1 ? "s" : ""} per month (${used} booked this month).` : "");
+}
+$("#bPrev").addEventListener("click", () => { WEEK = addDays(WEEK, -7); watchWeek(); });
+$("#bNext").addEventListener("click", () => { WEEK = addDays(WEEK, 7); watchWeek(); });
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-book],[data-unbook],[data-use]");
+  if (!b) return;
+  const msg = $("#bMsg");
+  if (b.dataset.use) {
+    const x = MINE.find(m => m.id === b.dataset.use);
+    if (x) { $("#sDate").value = x.date; $("#sTime").value = `${pad(x.hour)}:00`; checkDeadline(); }
+    return;
+  }
+  if (b.dataset.book) {
+    const [date, hour] = b.dataset.book.split("_");
+    const max = tierMax(SLOTCFG, TIER), month = date.slice(0, 7), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
+    if (max && used >= max) return setMsg(msg, `You've already booked ${used} of ${max} slot${max > 1 ? "s" : ""} for ${new Date(date + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", month: "long" })}. Cancel one first if you'd like a different time.`, "err");
+    if (!confirm(`Book ${dayLabel(date)}, ${hourLabel(hour)} (Ibiza time)?`)) return;
+    b.disabled = true;
+    try {
+      await fsM.runTransaction(db, async tx => {
+        const ref = fsM.doc(db, "slots", b.dataset.book);
+        if ((await tx.get(ref)).exists()) throw new Error("taken");
+        tx.set(ref, { uid: me.uid, slug: acc.slug, name: acc.name, date, hour, t: fsM.serverTimestamp() });
+      });
+      setMsg(msg, `Booked: ${dayLabel(date)}, ${hourLabel(hour)} ✓`, "ok");
+    } catch (err) {
+      b.disabled = false;
+      setMsg(msg, err.message === "taken" || err.code === "permission-denied" ? "Sorry, someone else just booked this slot. Please pick another one." : niceError(err), "err");
+    }
+  }
+  if (b.dataset.unbook) {
+    const [date, hour] = b.dataset.unbook.split("_");
+    if (!confirm(`Cancel your slot on ${dayLabel(date)}, ${hourLabel(hour)}?`)) return;
+    try { await fsM.deleteDoc(fsM.doc(db, "slots", b.dataset.unbook)); setMsg(msg, "Slot cancelled.", "ok"); }
+    catch (err) { setMsg(msg, niceError(err), "err"); }
+  }
 });
 
 // promo

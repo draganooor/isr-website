@@ -71,3 +71,15 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 .latebox{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#fbe9e4;color:var(--bad);font-size:14px;line-height:1.45}
 .latebox b{font-weight:500}
 .pill.late{background:#fbe9e4;color:var(--bad)}
+.weeknav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 4px}
+.weeknav .btn{min-width:44px;padding:0 14px;font-size:20px}
+.day{margin-top:16px}
+.day h3{font-size:15px;font-weight:500;margin:0 0 8px}
+.slotpick{display:flex;flex-wrap:wrap;gap:8px}
+.slot{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.slot:hover:not(:disabled){border-color:var(--ink)}
+.slot.mine{background:var(--sage);border-color:var(--sage)}
+.slot.taken{background:var(--bg2);color:var(--mute);cursor:default;text-decoration:line-through}
+.slot.blocked{background:var(--bg2);color:var(--mute)}
+.slot.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#sBooked{margin-bottom:4px}
