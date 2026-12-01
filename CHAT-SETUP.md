@@ -1,7 +1,7 @@
 # Live-Chat-Ticker: Einrichtung
 
 Der Chat ist nur offen, solange laut Sendeplan oder Radio King eine DJ-Show läuft (plus 15 Minuten danach).
-Jedes Set hat seine eigene Nachrichtenliste. Der DJ liest sie im Resident-Bereich unter **Chat**.
+Jedes Set hat seine eigene Nachrichtenliste. Der DJ liest sie im Resident-Bereich unter **Inbox**. Guests bekommen danach einen Recap (siehe GUEST-RECAP.md).
 
 Der Ticker unter dem Player mischt zwei Quellen:
 

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your set recap · Ibiza Stardust Radio</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="What listeners said during your set on Ibiza Stardust Radio.">
+<link rel="icon" type="image/png" href="../img/favicon-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,200;0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../portal/portal.css">
+<style>
+.hero{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin-top:8px}
+.av{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:hsl(var(--h,30) 45% 86%);font-size:30px;font-weight:300;box-shadow:0 0 0 1px rgba(251,190,72,.35),0 0 22px rgba(251,190,72,.35)}
+.av img{width:100%;height:100%;object-fit:cover}
+.eyebrow{display:block;font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0 6px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 12px;text-align:center}
+.stats b{display:block;font-size:clamp(32px,7vw,48px);font-weight:200;letter-spacing:-.03em;line-height:1.1}
+.stats span{font-size:13px;color:var(--mute)}
+.story{display:grid;grid-template-columns:180px 1fr;gap:22px;align-items:center}
+.story img{width:180px;aspect-ratio:9/16;border-radius:14px;background:#0c0b0a;display:block}
+@media(max-width:600px){.story{grid-template-columns:1fr}.story img{width:min(240px,70%);margin:0 auto}}
+.quotes{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.quotes li{font-size:18px;font-weight:300;line-height:1.45}
+.quotes small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.msgs .src{vertical-align:-2px;margin-right:5px;color:var(--mute)}
+.did{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.did li{display:flex;gap:12px;align-items:flex-start}
+.did li::before{content:"✓";flex:none;width:26px;height:26px;border-radius:50%;background:var(--sage);display:grid;place-items:center;font-size:14px;font-weight:500}
+.upgrade{background:#16130f;color:#e9e4dc;border-color:#3a2f1c}
+.upgrade h2{color:#fff}
+.upgrade .mute{color:#a59d92}
+.locked{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:18px 0 6px}
+.locked div{position:relative;border:1px solid #3a2f1c;border-radius:14px;padding:16px 16px 16px 50px;background:#1f1a13}
+.locked div::before{content:"";position:absolute;left:16px;top:18px;width:20px;height:20px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='10' width='14' height='10' rx='2' fill='none' stroke='%23fbbe48' stroke-width='2'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3' fill='none' stroke='%23fbbe48' stroke-width='2'/%3E%3C/svg%3E")}
+.locked b{display:block;color:#fff;font-weight:500}
+.locked span{font-size:14px;color:#a59d92}
+.locked .blur{filter:blur(3px);user-select:none;color:#cfc8bd;font-size:13px;margin-top:6px;display:block}
+.upgrade .btn{background:#fbbe48;border-color:#fbbe48;color:#16130f;font-weight:500}
+.upgrade .btn.ghost{background:transparent;color:#e9e4dc;border-color:#3a2f1c}
+.upgrade input,.upgrade textarea{background:#0c0b0a;color:#fff;border-color:#3a2f1c}
+.upgrade label{color:#cfc8bd}
+.upgrade .msg.ok{color:#9fd3ae}.upgrade .msg.err{color:#f2a194}
+.banner{background:var(--sage);border-radius:18px;padding:18px 20px;margin-top:22px}
+</style>
+</head>
+<body>
+<header><a class="home" href="../">Ibiza Stardust Radio</a></header>
+<main>
+  <p class="mute" id="loading">Loading your recap…</p>
+
+  <section id="missing" class="hidden">
+    <h1>Recap not found</h1>
+    <p class="mute">This link doesn't lead to a set. Please check that you copied the whole link, or message us on <a href="https://www.instagram.com/ibizastardustradio">Instagram</a>.</p>
+  </section>
+
+  <section id="recap" class="hidden">
+    <div class="hero">
+      <div class="av" id="av"></div>
+      <div><span class="eyebrow" id="role">Guest set · Ibiza Stardust Radio</span><h1 id="name"></h1><p class="mute" id="when" style="margin:8px 0 0"></p></div>
+    </div>
+
+    <div id="residentNote" class="banner hidden">You're an ISR resident: this set and all the others are saved in your <a href="../resident/#inbox">inbox in the resident area</a>.</div>
+    <div id="expired" class="card hidden">
+      <h2>This recap has closed</h2>
+      <p>Guest recaps stay open for 30 days after the set. As a resident you'd keep every reaction from every set, for as long as you're with us.</p>
+    </div>
+
+    <div id="open">
+      <div class="stats">
+        <div><b id="sTotal">0</b><span>reactions</span></div>
+        <div><b id="sPeople">0</b><span>listeners</span></div>
+        <div><b id="sIg">0</b><span>on Instagram</span></div>
+      </div>
+      <p class="mute small" id="closes"></p>
+
+      <div class="card story" id="storyCard">
+        <img id="storyImg" alt="Story picture with your reactions">
+        <div>
+          <h2>Your story picture</h2>
+          <p class="mute small">Post it to your Instagram story and tag <b>@ibizastardustradio</b>. We love to repost.</p>
+          <div class="actions"><button class="btn" id="storyBtn">Save story picture</button></div>
+          <p class="msg" id="storyMsg"></p>
+        </div>
+      </div>
+
+      <div class="card" id="topCard"><h2>Highlights</h2><ul class="quotes" id="top"></ul></div>
+
+      <div class="card"><h2>Everything listeners wrote</h2>
+        <p class="mute small">From the live chat on our website and the comments on our #isrlive Instagram post during your set.</p>
+        <ul class="msgs" id="all" style="max-height:none"></ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>What ISR did for your set</h2>
+      <ul class="did">
+        <li>Announced your set on @ibizastardustradio with an #isrlive post</li>
+        <li>Listed you in our weekly schedule</li>
+        <li>Put you in the "On air now" spotlight on our homepage while you played</li>
+        <li>Opened a live chat for your listeners and collected every message for you</li>
+      </ul>
+      <p class="mute small" style="margin-bottom:0">Residents get exactly the same promotion for every show.</p>
+    </div>
+
+    <div class="card upgrade" id="upgrade">
+      <h2>What you'd get as a resident</h2>
+      <p class="mute">You've seen what a guest set brings. Residents get all of that every time, plus a home on our website.</p>
+      <div class="locked">
+        <div><b>Your own inbox</b><span>Every reaction from every set, saved forever, not just 30 days.</span><span class="blur">@listener: what a closing track!!</span></div>
+        <div><b>Fan messages</b><span>Listeners write to you straight from your page on our site.</span><span class="blur">“Saw you last week, when's the next one?”</span></div>
+        <div><b>Your page on the website</b><span>Photo, bio and links to your Instagram, SoundCloud and Mixcloud.</span></div>
+        <div><b>Trophies</b><span>Milestones as your audience grows: 100 reactions, 10 sets, fans in a set.</span></div>
+        <div><b>A regular slot</b><span>Weekly, every two weeks or monthly. Upload your shows in the resident area.</span></div>
+        <div><b>Daily inbox email</b><span>A short note when listeners wrote to you, at most once a day.</span></div>
+      </div>
+      <div class="actions"><button class="btn" id="joinBtn">Become a resident</button></div>
+      <form id="joinForm" class="hidden">
+        <p style="margin:22px 0 0">Tell us a little about you and we'll get back to you.</p>
+        <div class="row">
+          <div><label for="jName">DJ name</label><input id="jName" maxlength="60" required></div>
+          <div><label for="jEmail">Email</label><input id="jEmail" type="email" maxlength="120" required autocomplete="email"></div>
+        </div>
+        <label for="jIg">Instagram (optional)</label><input id="jIg" maxlength="60" placeholder="@yourname">
+        <label for="jMsg">Anything else? (optional)</label><textarea id="jMsg" maxlength="1000" placeholder="How often would you like to play, your style, links to mixes…"></textarea>
+        <div class="actions"><button class="btn" id="jBtn">Send</button></div>
+        <p class="msg" id="jMsgOut"></p>
+      </form>
+    </div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -55,7 +55,7 @@
       <button role="tab" data-tab="shows" aria-selected="true">Shows</button>
       <button role="tab" data-tab="promo" aria-selected="false">Promo</button>
       <button role="tab" data-tab="page" aria-selected="false">My page</button>
-      <button role="tab" data-tab="chat" aria-selected="false">Chat</button>
+      <button role="tab" data-tab="inbox" aria-selected="false">Inbox</button>
     </div>
 
     <div data-panel="shows">
@@ -96,11 +96,30 @@
       <div class="card"><h2>Sent promo</h2><ul class="list" id="promoList"><li class="mute">Nothing sent yet.</li></ul></div>
     </div>
 
-    <div data-panel="chat" class="hidden">
+    <div data-panel="inbox" class="hidden" id="inboxPanel">
+      <div class="card trophy">
+        <h2>Your trophy room</h2>
+        <div class="tstats">
+          <div><b id="tTotal">0</b><span>reactions</span></div>
+          <div><b id="tSets">0</b><span>sets</span></div>
+          <div><b id="tPeople">0</b><span>listeners</span></div>
+          <div><b id="tBest">–</b><span id="tBestWhen">best set</span></div>
+        </div>
+        <ul class="badges" id="badges"></ul>
+      </div>
       <div class="card">
-        <h2>What listeners said during your sets</h2>
-        <p class="mute small">While your show is on air, listeners can chat on the website and comment on our #isrlive Instagram post. Everything written during a set is collected here.</p>
+        <h2>Messages for you</h2>
+        <p class="mute small">Listeners write to you from your page on our website. Only you and ISR can read them.</p>
+        <ul class="msgs fan" id="fanList"><li class="mute">Loading…</li></ul>
+      </div>
+      <div class="card">
+        <h2>Your sets</h2>
+        <p class="mute small">While your show is on air, listeners chat on the website and comment on our #isrlive Instagram post. Everything written during a set is saved here, for good.</p>
         <ul class="list" id="chatList"><li class="mute">Loading…</li></ul>
+      </div>
+      <div class="card">
+        <label class="check"><input type="checkbox" id="digest"> Email me once a day when listeners wrote to me</label>
+        <p class="msg" id="digestMsg"></p>
       </div>
     </div>
 

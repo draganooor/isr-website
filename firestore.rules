@@ -10,6 +10,8 @@ service cloud.firestore {
       && acc().get('disabled', false) != true; }
     function ownNew() { return resident() && request.resource.data.uid == request.auth.uid
       && request.resource.data.slug == acc().slug && request.resource.data.status == 'new'; }
+    // a timestamp the browser sent itself (public forms use the REST API without login)
+    function fresh(t) { return t is timestamp && t > request.time - duration.value(10, 'm') && t < request.time + duration.value(10, 'm'); }
 
     // admins are added by hand in the console (document id = email, lower case)
     match /admins/{email} { allow read: if signedIn() && request.auth.token.email == email; }
@@ -20,6 +22,9 @@ service cloud.firestore {
       // the resident clears their used invite after setting a password
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invite']) && !('invite' in request.resource.data);
+      // the resident switches the daily inbox email on or off
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['digest']) && request.resource.data.digest is bool;
     }
     // one-time invite links from the welcome email; only readable by someone who has the link
     match /invites/{token} {
@@ -50,6 +55,30 @@ service cloud.firestore {
       allow create, update: if (resident() && request.auth.uid == uid && request.resource.data.slug == acc().slug
         && request.resource.data.status == 'pending' && request.resource.data.bio.size() <= 3000) || admin();
       allow delete: if admin();
+    }
+    // guest DJs: email address per guest (document id = name slug), only the admin sees it
+    match /guests/{slug} { allow read, write: if admin(); }
+    // which guest set already got its recap email (document id = set id)
+    match /recaps/{set} { allow read, write: if admin(); }
+    // "Become a resident" requests from the public recap page: anyone may send one, only the admin reads them
+    match /requests/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'instagram', 'msg', 'set', 'status', 't'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.email is string && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+[.][^@\\s]+$') && request.resource.data.email.size() <= 120
+        && request.resource.data.instagram is string && request.resource.data.instagram.size() <= 60
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 1000
+        && request.resource.data.set is string && request.resource.data.set.size() <= 120
+        && request.resource.data.status == 'new' && fresh(request.resource.data.t);
+      allow read, update, delete: if admin();
+    }
+    // the resident inbox: messages listeners send from a resident's page on the website
+    match /inbox/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['slug', 'n', 'm', 'src', 't'])
+        && request.resource.data.slug is string && request.resource.data.slug.matches('^[a-z0-9-]{1,60}$')
+        && request.resource.data.n is string && request.resource.data.n.size() > 1 && request.resource.data.n.size() <= 30
+        && request.resource.data.m is string && request.resource.data.m.size() > 0 && request.resource.data.m.size() <= 1000
+        && request.resource.data.src == 'site' && fresh(request.resource.data.t);
+      allow read, delete: if admin() || (resident() && resource.data.slug == acc().slug);
     }
     // approved profile changes the public site reads
     match /public/{doc} {
