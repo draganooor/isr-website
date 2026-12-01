@@ -61,9 +61,9 @@
     <div data-panel="shows">
       <form class="card" id="showForm">
         <h2>Upload a show</h2>
-        <label for="sFile">Audio file: MP3 at 192 kbps only</label>
-        <input id="sFile" type="file" accept=".mp3,audio/mpeg" required>
-        <p class="mute small hint">Please export your mix as MP3, constant bitrate 192 kbps. A one hour show is about 85 MB. Other formats or bitrates can't go on air.</p>
+        <label for="sFile">Audio file</label>
+        <input id="sFile" type="file" accept=".mp3,.wav,.aif,.aiff,.flac,.m4a,.aac,.ogg,audio/*" required>
+        <p class="mute small hint">Best is an MP3 with a constant 192 kbps: it uploads right away. You can also choose WAV, AIFF, FLAC, M4A or an MP3 with another bitrate. Your browser then turns it into an MP3 with 192 kbps before uploading. That takes a few minutes for an hour of music, so keep the page open.</p>
         <label for="sTitle">Show title</label><input id="sTitle" maxlength="120" required>
         <div class="row">
           <div><label for="sDate">Air date</label><input id="sDate" type="date" required></div>

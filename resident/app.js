@@ -113,40 +113,58 @@ function updateCount() {
   return c;
 }
 $("#sCap").addEventListener("input", updateCount); updateCount();
+// "" = ready MP3 192 kbps, "convert" = will be turned into one, otherwise an error text
+async function checkAudio(f) {
+  if (f.size > 4e9) return "This file is bigger than 4 GB. Please export a shorter or smaller file.";
+  const info = /\.mp3$/i.test(f.name) ? await mp3Info(f).catch(() => null) : null;
+  if (info && !info.vbr && info.kbps === 192) return f.size > 3e8 ? "This file is bigger than 300 MB, which is too long for the radio. Please check the export." : "";
+  if (info || /\.(wav|aiff?|flac|m4a|aac|ogg|alac)$/i.test(f.name) || /^audio\//.test(f.type)) return "convert";
+  return "Please choose an audio file (MP3, WAV, AIFF, FLAC or M4A).";
+}
 $("#sFile").addEventListener("change", async () => {
   const f = $("#sFile").files[0], msg = $("#sMsg");
   setMsg(msg, "");
   if (!f) return;
-  const bad = await checkAudio(f);
-  if (bad) { setMsg(msg, bad, "err"); $("#sFile").value = ""; }
-  else setMsg(msg, `${f.name} · ${mb(f.size)} · MP3 192 kbps ✓`, "ok");
+  const r = await checkAudio(f);
+  if (r === "") setMsg(msg, `${f.name} · ${mb(f.size)} · MP3 192 kbps ✓`, "ok");
+  else if (r === "convert") setMsg(msg, `${f.name} · ${mb(f.size)} · will be turned into MP3 192 kbps when you upload.`);
+  else { setMsg(msg, r, "err"); $("#sFile").value = ""; }
 });
-async function checkAudio(f) {
-  const info = /\.mp3$/i.test(f.name) ? await mp3Info(f).catch(() => null) : null;
-  if (!info) return "Please upload an MP3 file (192 kbps). WAV, AIFF, FLAC or M4A can't go on air.";
-  if (info.vbr) return "This MP3 uses a variable bitrate. Please export it again with a constant bitrate of 192 kbps.";
-  if (info.kbps !== 192) return `This MP3 is ${info.kbps} kbps. Please export it again at 192 kbps.`;
-  if (f.size > 3e8) return "This file is bigger than 300 MB, which is too long for the radio. Please check the export.";
-  return "";
-}
 $("#showForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const f = $("#sFile").files[0], msg = $("#sMsg"), btn = $("#sBtn");
+  let f = $("#sFile").files[0];
+  const msg = $("#sMsg"), btn = $("#sBtn"), bar = $("#sBar");
   if (!f) return;
-  const bad = await checkAudio(f);
-  if (bad) return setMsg(msg, bad, "err");
+  const r = await checkAudio(f);
+  if (r && r !== "convert") return setMsg(msg, r, "err");
   const c = updateCount();
   if (c.at > 20) return setMsg(msg, "Please tag at most 20 artists in your caption.", "err");
   if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
-  btn.disabled = true; setMsg(msg, `Uploading ${mb(f.size)}… keep this page open.`);
+  btn.disabled = true;
+  const orig = f.name;
   try {
-    const path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(f.name)}`, f, $("#sBar"), "audio/mpeg");
+    if (r === "convert") {
+      try {
+        const { toMp3 } = await import("../portal/convert.js");
+        f = await toMp3(f, {
+          onStage: s => { setMsg(msg, s === "load" ? "Getting the converter ready (one-time download, about 30 MB)…" : "Turning your mix into MP3 192 kbps… keep this page open."); bar.hidden = false; bar.removeAttribute("value"); },
+          onProgress: p => { bar.value = p; setMsg(msg, `Turning your mix into MP3 192 kbps… ${Math.round(p * 100)}%. Keep this page open.`); }
+        });
+      } catch (err) {
+        console.error(err); bar.hidden = true; btn.disabled = false;
+        return setMsg(msg, "Sorry, your browser couldn't convert this file. Please export it as MP3 with 192 kbps and upload that, or try Chrome on a computer.", "err");
+      }
+      if (f.size > 3e8) { bar.hidden = true; btn.disabled = false; return setMsg(msg, "Your mix is longer than the radio can take (over 300 MB as MP3). Please check the file.", "err"); }
+    }
+    setMsg(msg, `Uploading ${mb(f.size)}… keep this page open.`);
+    const path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(f.name)}`, f, bar, "audio/mpeg");
     await fsM.addDoc(fsM.collection(db, "shows"), {
       uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), airDate: $("#sDate").value, airTime: $("#sTime").value,
-      caption: $("#sCap").value.trim(), path, fileName: f.name, size: f.size, status: "new", t: fsM.serverTimestamp()
+      caption: $("#sCap").value.trim(), path, fileName: f.name, ...(orig !== f.name || r === "convert" ? { converted: true, origName: orig } : {}),
+      size: f.size, status: "new", t: fsM.serverTimestamp()
     });
     setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
-    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; updateCount(); $("#sBar").hidden = true;
+    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; updateCount(); bar.hidden = true;
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });
