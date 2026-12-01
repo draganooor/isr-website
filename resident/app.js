@@ -224,19 +224,6 @@ $("#showForm").addEventListener("submit", async e => {
 });
 
 // promo
-// Instagram audio page link -> { id, url }; "" when empty, null when it isn't an audio link
-function igAudio(v) {
-  v = v.trim();
-  if (!v) return "";
-  const m = v.match(/^(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/reels?\/audio\/(\d{6,25})/i);
-  return m ? { id: m[1], url: `https://www.instagram.com/reels/audio/${m[1]}/` } : null;
-}
-$("#pMusic").addEventListener("input", () => {
-  const a = igAudio($("#pMusic").value), el = $("#pMusicMsg");
-  if (a === "") setMsg(el, "");
-  else if (a) setMsg(el, "Track link recognised ✓", "ok");
-  else setMsg(el, "This doesn't look like an Instagram audio link. It should start with instagram.com/reels/audio/", "err");
-});
 $("#promoForm").addEventListener("submit", async e => {
   e.preventDefault();
   const files = [...$("#pFiles").files], msg = $("#pMsg"), btn = $("#pBtn");
@@ -245,8 +232,6 @@ $("#promoForm").addEventListener("submit", async e => {
   const c = updateCount();
   if (c.at > 20) return setMsg(msg, "Please tag at most 20 artists in your caption.", "err");
   if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
-  const music = igAudio($("#pMusic").value);
-  if (music === null) return setMsg(msg, "Please paste the Instagram audio link (instagram.com/reels/audio/…) or leave the music field empty.", "err");
   btn.disabled = true;
   try {
     const out = [];
@@ -259,11 +244,11 @@ $("#promoForm").addEventListener("submit", async e => {
       out.push({ path, name, type });
     }
     await fsM.addDoc(fsM.collection(db, "promo"), {
-      uid: me.uid, slug: acc.slug, name: acc.name, caption: $("#sCap").value.trim(), ...(music ? { music } : {}), instagram: $("#pIg").value.trim(), showDate: $("#pDate").value,
+      uid: me.uid, slug: acc.slug, name: acc.name, caption: $("#sCap").value.trim(), instagram: $("#pIg").value.trim(), showDate: $("#pDate").value,
       files: out, status: "new", t: fsM.serverTimestamp()
     });
     setMsg(msg, "Thanks! ISR got your promo.", "ok");
-    $("#promoForm").reset(); updateCount(); setMsg($("#pMusicMsg"), ""); $("#pBar").hidden = true;
+    $("#promoForm").reset(); updateCount(); $("#pBar").hidden = true;
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });
