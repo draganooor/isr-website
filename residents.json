@@ -3462,10 +3462,11 @@
 "name": "EL FIGO",
 "slug": "el-figo",
 "photo": "photos/el-figo.jpg",
-"bio": "DJ ELFIGO is a young french DJ Based in Ibiza. Born in Belgium in 2011, he grew up in Brussels until his family moved to Ibiza.\n\nAt just 8 years old, ELFIGO began DJing and quickly perfected his skills through weekly practice. ELFIGO was inspired by french iconic DJ Daft Punk, Dj Snake and Justice. ELFIGO was raised on a diverse blend of house, electro, funk, hip hop, and jazz, all of which have influenced his own electronic music.\n\nUsing music as a way to express his personality, ELFIGO has experienced an incredible technical and musical growth, performing at the island’s top beach clubs.\n\nCurrently working on his first techno-house track with his mentor, ELFIGO has also begun music production in Ibiza.\n\nHe has been selected to become a resident DJ at Startdust Radio on a monthly basis.\n\nELFIGO has proven himself to be a talented and professional artist. With his eclectic blend of musical influences and his infectious passion for good-feel house, ELFIGO is a rising star to watch in the years to come.",
+"bio": "Born of French-Belgian heritage and raised under the Balearic sun of Ibiza, ELFIGO is a DJ & Producer widely recognized as the prodigy-architect of the new electronic era. He is known worldwide for pairing high-octane Tech House with a surgical, four-deck live style.\n\nELFIGO blends the nostalgic DNA of the 80s and 90s with the futuristic drive of modern Tech House. He creates a moment where generations meet. Breaking through globally with over 3.7 million followers and 300+ million annual views, he has already landed on the world's most iconic stages from Tomorrowland to the Montreux Jazz Festival to the neon energy of Tokyo, the Accor Arena in Paris and Cova Santa Ibiza, while launching his original production on Tomorrowland Music and Spinnin’ Records.\n\nThe ELFIGO brand is built on a singular paradox: a young prodigy with an old soul, proving that soul and emotion are ageless when technical precision meets the emotional depth of the past.",
 "fx": 0.524,
 "fy": 0.828,
-"active": false
+"active": true,
+"alwaysActive": true
 },
 {
 "name": "BOKITX",

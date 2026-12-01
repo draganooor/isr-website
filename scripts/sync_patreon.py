@@ -60,7 +60,7 @@ def main():
                 if k in keys: hit = True; matched.add(keys[k]); break
         else:
             matched.add(mid)
-        r["active"] = bool(hit)
+        r["active"] = bool(hit) or bool(r.get("alwaysActive"))  # alwaysActive: shown without a Patreon match (set by hand)
     n_on = sum(r["active"] for r in res)
     print(f"residents active: {n_on} of {len(res)}; active patrons without resident match: {len(act_ids - matched)}")
     s = "[\n" + ",\n".join("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in r.items()) + "\n}" for r in res) + "\n]"
