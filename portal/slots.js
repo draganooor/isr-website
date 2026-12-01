@@ -16,6 +16,22 @@ export const addDays = (date, n) => { const d = new Date(date + "T12:00:00Z"); d
 export const weekday = date => new Date(date + "T12:00:00Z").getUTCDay(); // 0 = Sunday
 export const mondayOf = date => addDays(date, -((weekday(date) + 6) % 7));
 export const isPast = (date, hour) => { const n = ibizaNow(); return date < n.date || (date === n.date && +hour <= n.hour); };
+// A "profile" (stored under config.tiers) is either a Patreon tier name or a booking profile the admin assigns
+// to a resident (access/{uid}.profile, wins over the tier). Each has hours, max per month, min notice, weeks ahead.
+export const tierNotice = (cfg, tier) => +((tier && cfg?.tiers?.[tier]?.notice) ?? cfg?.notice ?? 0) || 0;     // days
+export const tierAhead = (cfg, tier) => +((tier && cfg?.tiers?.[tier]?.ahead) ?? cfg?.weeksAhead ?? 8) || 8;  // weeks
+// the booking pages from Koalendar (1-hour slots, Ibiza time, break 00:00–01:00, 1 week notice, 3 months ahead)
+const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const DAYS = (days, hours) => Object.fromEntries(days.map(d => [d, hours]));
+export const KOALENDAR = {
+  "resident-1weekday": { hours: DAYS([2, 3, 4], R(1, 23)), max: 1, notice: 7, ahead: 13 },
+  "resident-2weekday": { hours: DAYS([2, 3, 4], R(1, 23)), max: 2, notice: 7, ahead: 13 },
+  "resident-1weekend": { hours: DAYS([5, 6, 0], R(1, 23)), max: 1, notice: 7, ahead: 13 },
+  "resident-we1": { hours: DAYS([0, 1, 2, 3, 4, 5, 6].filter(d => d !== 1), R(1, 22)), max: 1, notice: 7, ahead: 13 },
+  "resident-we2": { hours: DAYS([0, 1, 2, 3, 4, 5, 6].filter(d => d !== 1), R(1, 22)), max: 2, notice: 7, ahead: 13 },
+  "resident-SUTHP1": { hours: DAYS([2, 3, 4, 0], R(1, 22)), max: 1, notice: 7, ahead: 13 },
+  "resident-SUTHP2": { hours: DAYS([2, 3, 4, 0], R(1, 22)), max: 2, notice: 7, ahead: 13 },
+};
 // max bookings per calendar month for a tier (0 = no limit)
 export const tierMax = (cfg, tier) => +((tier && cfg?.tiers?.[tier]?.max) ?? cfg?.max ?? 0) || 0;
 export const tierHours = (cfg, tier) => (tier && cfg?.tiers?.[tier]?.hours) || cfg?.hours || DEFAULT.hours;
