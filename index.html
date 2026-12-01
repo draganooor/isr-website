@@ -149,6 +149,14 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .pgrid .av img{object-position:center 25%}
 .bio{white-space:pre-line;font-size:17px;max-width:66ch;margin-top:22px}
 .plinks{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-weight:400}
+.fanmsg{margin-top:40px;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.fanmsg h3{font-size:20px;font-weight:300;margin:0}
+.fanmsg p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.fanmsg input,.fanmsg textarea{display:block;width:100%;margin-top:12px;font:400 16px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.fanmsg textarea{min-height:96px;resize:vertical}
+.fanmsg button{margin-top:12px;min-height:44px;border-radius:99px;border:0;background:var(--ink);color:#fff;padding:0 22px;font:400 16px Inter,sans-serif;cursor:pointer}
+.fanmsg button:disabled{opacity:.5}
+.fanmsg .note{min-height:1.4em}
 .back{border:0;background:none;font-weight:400;padding:10px 0;margin-bottom:16px;color:var(--mute)}
 /* on air spotlight: the resident whose show is running right now */
 .spot{display:none;position:relative;overflow:hidden;background:#151311;color:#fff}
@@ -404,6 +412,14 @@ footer a{margin-right:18px;text-decoration:none}
         <div class="bio" id="pBio"></div>
         <div class="btns" style="margin-top:28px"><a href="#home" data-play-link>Listen live</a></div>
         <div class="plinks" id="pLinks"></div>
+        <form class="fanmsg" id="fanForm" novalidate>
+          <h3>Write to <span id="fanName"></span></h3>
+          <p>Your message lands in their inbox on Ibiza Stardust Radio. Only the DJ and ISR read it.</p>
+          <input id="fanNick" maxlength="30" placeholder="Your name" aria-label="Your name" autocomplete="nickname">
+          <textarea id="fanText" maxlength="1000" placeholder="What did you love about the last set?" aria-label="Message"></textarea>
+          <button id="fanBtn">Send</button>
+          <p class="note" id="fanNote" aria-live="polite"></p>
+        </form>
       </div>
     </div>
   </div>
@@ -699,11 +715,41 @@ function route() {
     $("#pBio").textContent = r.bio || `${r.name} is a resident DJ on Ibiza Stardust Radio.`;
     const L = r.links || {}, LN = { instagram: "Instagram", soundcloud: "SoundCloud", mixcloud: "Mixcloud", website: "Website" };
     $("#pLinks").innerHTML = Object.keys(LN).filter(k => /^https:\/\//.test(L[k] || "")).map(k => `<a href="${esc(L[k])}" target="_blank" rel="noopener">${LN[k]}</a>`).join("");
+    if (!PROF || PROF.slug !== r.slug) { $("#fanName").textContent = r.name; $("#fanNote").textContent = ""; $("#fanText").value = ""; }
+    PROF = r;
     document.title = r.name + " · Ibiza Stardust Radio"; scrollTo(0, 0);
   } else { document.body.classList.remove("prof"); document.title = "Ibiza Stardust Radio"; }
   solid();
 }
 addEventListener("hashchange", route);
+// "Write to <DJ>": the message goes to the resident's inbox in the resident area (Firestore collection `inbox`, see firestore.rules)
+let PROF = null, FANBAD = null;
+$("#fanForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const note = $("#fanNote"), btn = $("#fanBtn"), r = PROF;
+  const tidy = s => String(s).replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, " ").replace(/[ \t]+/g, " ").replace(/(.)\1{5,}/g, "$1$1$1").trim();
+  const n = tidy($("#fanNick").value), m = tidy($("#fanText").value);
+  const norm = s => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[0@]/g, "o").replace(/[1!|]/g, "i").replace(/3/g, "e").replace(/4/g, "a").replace(/[5$]/g, "s").replace(/7/g, "t");
+  FANBAD = FANBAD || await getJSON("moderation.json").then(d => (d.words || []).map(w => norm(w).replace(/[^a-z]/g, "")).filter(w => w.length > 2)).catch(() => []);
+  const bad = s => { const x = norm(s), flat = x.replace(/[^a-z]/g, ""); return FANBAD.some(w => w.length > 4 ? flat.includes(w) : new RegExp(`(^|[^a-z])${w}([^a-z]|$)`).test(x)); };
+  const link = s => /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|de|io|ly|me|ru|xyz|top|info|biz|link|click)\b)/i.test(s);
+  let last = 0; try { last = +localStorage.getItem("isr-fan-sent") || 0; } catch (x) {}
+  const err = !r ? "Please open a DJ page first." : n.length < 2 ? "Please add your name." : !m ? "Type a message first."
+    : link(m) || link(n) ? "Links aren't allowed, sorry." : bad(m) || bad(n) ? "Let's keep it friendly. That message wasn't sent."
+    : Date.now() - last < 60000 ? "Thanks! Please wait a minute before sending another one." : "";
+  if (err) { note.textContent = err; return; }
+  btn.disabled = true; note.textContent = "Sending…";
+  try {
+    const c = (await getJSON("chat-config.json")).firebase, S = x => ({ stringValue: x });
+    const res = await fetch(`https://firestore.googleapis.com/v1/projects/${c.projectId}/databases/(default)/documents/inbox?key=${c.apiKey}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fields: { slug: S(r.slug), n: S(n.slice(0, 30)), m: S(m.slice(0, 1000)), src: S("site"), t: { timestampValue: new Date().toISOString() } } }) });
+    if (!res.ok) throw new Error(res.status);
+    try { localStorage.setItem("isr-fan-sent", String(Date.now())); } catch (x) {}
+    $("#fanText").value = ""; note.textContent = `Sent! ${r.name} will find it in their inbox.`;
+  } catch (x) { note.textContent = "Couldn't send right now. Please try again later."; }
+  btn.disabled = false;
+});
 // profile changes residents made in the resident area and ISR approved (Firestore, see firestore.rules)
 const residentEdits = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/residents?key=${c.firebase.apiKey}`))
   .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));

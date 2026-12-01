@@ -37,6 +37,7 @@
       <button role="tab" data-tab="promo" aria-selected="false">Promo<span class="n" id="nPromo" hidden></span></button>
       <button role="tab" data-tab="edits" aria-selected="false">Profil-Änderungen<span class="n" id="nEdits" hidden></span></button>
       <button role="tab" data-tab="people" aria-selected="false">Residents</button>
+      <button role="tab" data-tab="guests" aria-selected="false">Guests<span class="n" id="nGuests" hidden></span></button>
     </div>
 
     <div data-panel="shows">
@@ -66,6 +67,18 @@
         <p class="msg" id="iMsg"></p>
       </form>
       <div class="card"><h2>Residents mit Zugang</h2><ul class="list" id="people"></ul></div>
+    </div>
+
+    <div data-panel="guests" class="hidden">
+      <div class="card"><h2>Anfragen „Resident werden“</h2>
+        <p class="mute small">Kommen von der Recap-Seite der Guests.</p>
+        <ul class="list" id="reqList"></ul></div>
+      <div class="card"><h2>Kommende Guests</h2>
+        <p class="mute small">Trag die E-Mail eines Guests ein, dann bekommt er seinen Recap nach dem Set automatisch (etwa 30–60 Minuten nach Set-Ende). Ohne E-Mail kannst du ihm den Link unten kopieren und per WhatsApp schicken.</p>
+        <ul class="list" id="guestNext"></ul></div>
+      <div class="card"><h2>Guest-Sets der letzten 30 Tage</h2>
+        <p class="mute small" id="autoNote"></p>
+        <ul class="list" id="guestSets"><li class="mute">Lädt…</li></ul></div>
     </div>
   </section>
 </main>

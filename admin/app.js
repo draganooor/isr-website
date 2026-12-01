@@ -1,6 +1,8 @@
 // Admin page for Dragan: new shows, promo material, profile approvals, resident invitations.
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
 import { welcomeMail } from "../portal/welcome-mail.js";
+import { recapMail } from "../portal/recap-mail.js";
+import { setWords, chatItems, igItems, setItems, highlights, stats, slugify as slugOf, fmtDay, fmtHM, RECAP_DAYS } from "../portal/sets.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
 const FREQ = { weekly: "wöchentlich", biweekly: "alle 2 Wochen", monthly: "monatlich", once: "einmalig" };
@@ -115,6 +117,7 @@ function start() {
   fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(d => {
     DJS = d.filter(r => r.active !== false).sort((a, b) => a.name.localeCompare(b.name));
   });
+  startGuests();
 }
 let SHOWS = {}, PROMO = {}, EDITS = {};
 
@@ -220,4 +223,94 @@ $("#invForm").addEventListener("submit", async e => {
   } catch (err) {
     setMsg(msg, err.code === "auth/email-already-in-use" ? "Diese E-Mail hat schon ein Konto. Unten bei „Residents mit Zugang“ kannst du den Passwort-Link erneut senden." : niceError(err, true), "err");
   } finally { await authM.signOut(tAuth).catch(() => {}); await appM.deleteApp(tmp).catch(() => {}); btn.disabled = false; }
+});
+
+// ---------- Guests: recap emails after a guest set, upcoming guests' emails, "become a resident" requests ----------
+const recapLink = id => `${SITE}recap/?set=${encodeURIComponent(id)}`;
+const getJSON = u => fetch(u, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+let GUESTS = {}, RECAPS = {}, REQS = {}, GSETS = [], ARCHIVE = null, GLOADED = false;
+function startGuests() {
+  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "requests"), fsM.orderBy("t", "desc"), fsM.limit(100)), s => {
+    const l = docs(s); REQS = Object.fromEntries(l.map(x => [x.id, x]));
+    badge("#nGuests", l.filter(x => x.status === "new").length);
+    $("#reqList").innerHTML = l.map(x => `<li><h3>${esc(x.name)} ${x.status === "new" ? '<span class="pill new">neu</span>' : '<span class="pill done">erledigt</span>'}</h3>
+      <div class="mute small"><a href="mailto:${esc(x.email)}">${esc(x.email)}</a>${x.instagram ? " · " + esc(x.instagram) : ""} · ${esc(fmtTs(x.t))}${x.set ? ` · <a href="${esc(recapLink(x.set))}" target="_blank" rel="noopener">Recap ansehen</a>` : ""}</div>
+      ${x.msg ? `<div class="pre">${esc(x.msg)}</div>` : ""}
+      <div class="actions"><button class="btn" data-reqinvite="${esc(x.id)}">Als Resident einladen</button>${x.status === "new" ? `<button class="btn ghost" data-reqdone="${esc(x.id)}">Erledigt ✓</button>` : ""}<button class="btn bad" data-reqdel="${esc(x.id)}">Löschen</button></div></li>`).join("") || '<li class="mute">Noch keine Anfragen.</li>';
+  }, () => { $("#reqList").innerHTML = '<li class="mute">Anfragen brauchen die neuen Firestore-Regeln (firestore.rules neu einfügen und veröffentlichen).</li>'; }));
+  unsub.push(fsM.onSnapshot(fsM.collection(db, "guests"), s => { GUESTS = Object.fromEntries(docs(s).map(x => [x.id, x])); drawGuests(); }, () => {}));
+  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "recaps"), fsM.orderBy("t", "desc"), fsM.limit(300)), s => { RECAPS = Object.fromEntries(docs(s).map(x => [x.id, x])); drawGuests(); }, () => {}));
+  loadGuestSets();
+  $("#autoNote").textContent = "Hat ein Guest eine E-Mail, geht sein Recap automatisch raus, sobald der automatische Versand eingerichtet ist (Anleitung: GUEST-RECAP.md). Du kannst ihn jederzeit auch selbst senden oder den Link kopieren.";
+}
+
+// guest sets = sets in the live chat database whose DJ is not an active resident
+async function loadGuestSets() {
+  try {
+    const DB = cfg.databaseURL.replace(/\/$/, "");
+    const [sets, list, over, mod, archive, sched] = await Promise.all([getJSON(`${DB}/sets.json`), getJSON("../residents.json").catch(() => []), readOverrides(),
+      getJSON("../moderation.json").catch(() => ({})), getJSON("../instagram-archive.json").catch(() => []), getJSON("../schedule.json").catch(() => ({ slots: [] }))]);
+    setWords(mod.words); ARCHIVE = igItems(archive); SCHED = sched;
+    const res = new Set([...list.filter(r => r.active !== false).map(r => r.slug), ...Object.keys(over)]);
+    const since = Date.now() - RECAP_DAYS * 86400000;
+    GSETS = Object.entries(sets || {}).map(([id, v]) => ({ id, ...v })).filter(x => typeof x.start === "number" && x.start > since && x.start < Date.now() && !res.has(x.slug)).sort((a, b) => b.start - a.start);
+    await Promise.all(GSETS.map(async x => {
+      const chat = await getJSON(`${DB}/chat/${x.id}.json`).catch(() => null);
+      x.items = setItems(x, chatItems(chat), ARCHIVE); x.stats = stats(x.items);
+    }));
+    GLOADED = true;
+  } catch (e) { GSETS = []; $("#guestSets").innerHTML = `<li class="mute">Die Guest-Sets konnten nicht geladen werden (${esc(e.message || e)}).</li>`; return; }
+  drawGuests();
+}
+let SCHED = { slots: [] };
+function drawGuests() {
+  // upcoming guest slots from the weekly schedule, one row per guest
+  const seen = new Set(), next = (SCHED.slots || []).filter(x => /guest/i.test(x.type || "") && new Date(x.end) > Date.now())
+    .filter(x => { const k = slugOf(x.name); if (!k || seen.has(k)) return false; seen.add(k); return true; });
+  $("#guestNext").innerHTML = next.map(x => { const k = slugOf(x.name), g = GUESTS[k] || {};
+    return `<li><h3>${esc(x.name)}</h3><div class="mute small">${esc(fmtDay(+new Date(x.start)))} · ${esc(fmtHM(+new Date(x.start)))}</div>
+      <div class="actions" style="align-items:center"><input type="email" placeholder="E-Mail des Guests" value="${esc(g.email || "")}" data-gemail="${esc(k)}" style="flex:1;min-width:200px"><button class="btn ghost" data-saveguest="${esc(k)}" data-gname="${esc(x.name)}">${g.email ? "Ändern" : "Speichern"}</button></div></li>`; }).join("")
+    || '<li class="mute">Diese Woche stehen keine Guests im Sendeplan.</li>';
+  if (!GLOADED) return;
+  $("#guestSets").innerHTML = GSETS.map(x => { const g = GUESTS[x.slug] || {}, r = RECAPS[x.id], st = x.stats || { total: 0, people: 0, ig: 0 };
+    const sent = r && r.to ? `<span class="pill done">Recap gesendet${r.auto ? " (automatisch)" : ""}</span>` : "";
+    return `<li><h3>${esc(x.name)} ${sent}</h3>
+      <div class="mute small">${esc(fmtDay(x.start))} · ${esc(fmtHM(x.start))} · <b>${st.total}</b> Reaktionen von ${st.people} Hörern (${st.ig} auf Instagram)${r && r.to ? ` · an ${esc(r.to)} am ${esc(fmtTs(r.t))}` : ""}</div>
+      <div class="actions" style="align-items:center"><input type="email" placeholder="E-Mail des Guests" value="${esc(g.email || (r && r.to) || "")}" data-semail="${esc(x.id)}" style="flex:1;min-width:200px"><button class="btn" data-sendrecap="${esc(x.id)}">${r && r.to ? "Nochmal senden" : "Recap-Mail senden"}</button></div>
+      <div class="actions" style="margin-top:8px"><a class="btn ghost" href="${esc(recapLink(x.id))}" target="_blank" rel="noopener">Recap ansehen</a><button class="btn ghost" data-copylink="${esc(recapLink(x.id))}">Link kopieren</button></div></li>`; }).join("")
+    || '<li class="mute">In den letzten 30 Tagen gab es keine Guest-Sets mit Chat. Ein Set erscheint hier, sobald während der Show jemand die Website geöffnet hatte.</li>';
+}
+
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const d = t.dataset;
+  try {
+    if (d.saveguest) {
+      const email = document.querySelector(`[data-gemail="${CSS.escape(d.saveguest)}"]`).value.trim().toLowerCase();
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert("Bitte die E-Mail prüfen.");
+      if (email) await fsM.setDoc(fsM.doc(db, "guests", d.saveguest), { name: d.gname, email, t: fsM.serverTimestamp() });
+      else await fsM.deleteDoc(fsM.doc(db, "guests", d.saveguest));
+      t.textContent = "Gespeichert ✓";
+    }
+    if (d.sendrecap) {
+      const x = GSETS.find(s => s.id === d.sendrecap), email = document.querySelector(`[data-semail="${CSS.escape(d.sendrecap)}"]`).value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert("Bitte oben die E-Mail des Guests eintragen.");
+      if (RECAPS[x.id] && !confirm(`Der Recap ging schon an ${RECAPS[x.id].to}. Nochmal senden?`)) return;
+      t.disabled = true;
+      const message = recapMail({ name: x.name, when: fmtDay(x.start), stats: x.stats, top: highlights(x.items, 3), link: recapLink(x.id), site: SITE, days: RECAP_DAYS });
+      await fsM.addDoc(fsM.collection(db, "mail"), { to: email, message, kind: "recap", t: fsM.serverTimestamp() });
+      await fsM.setDoc(fsM.doc(db, "recaps", x.id), { to: email, slug: x.slug, name: x.name, total: x.stats.total, auto: false, t: fsM.serverTimestamp() });
+      if (!GUESTS[x.slug]) await fsM.setDoc(fsM.doc(db, "guests", x.slug), { name: x.name, email, t: fsM.serverTimestamp() });
+      t.textContent = "Gesendet ✓";
+    }
+    if (d.reqdone) await fsM.updateDoc(fsM.doc(db, "requests", d.reqdone), { status: "done" });
+    if (d.reqdel && confirm("Anfrage löschen?")) await fsM.deleteDoc(fsM.doc(db, "requests", d.reqdel));
+    if (d.reqinvite) {
+      const x = REQS[d.reqinvite];
+      document.querySelector('[data-tab="people"]').click();
+      $("#iDj").value = x.name; $("#iEmail").value = x.email; $("#iDj").dispatchEvent(new Event("input"));
+      if (x.status === "new") await fsM.updateDoc(fsM.doc(db, "requests", d.reqinvite), { status: "done" });
+      $("#invForm").scrollIntoView({ behavior: "smooth" });
+    }
+  } catch (err) { alert(niceError(err, true)); t.disabled = false; }
 });

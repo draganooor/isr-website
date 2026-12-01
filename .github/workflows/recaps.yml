@@ -1,0 +1,27 @@
+name: Guest recaps and resident digest
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "recaps or digest"
+        default: recaps
+  schedule:
+    - cron: "*/30 * * * *"   # guest recap email ~30-60 minutes after a guest set ends
+    - cron: "7 9 * * *"      # daily inbox note for residents (10:07 in Ibiza in winter, 11:07 in summer)
+permissions:
+  contents: read
+concurrency:
+  group: recaps
+  cancel-in-progress: false
+jobs:
+  mail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/send-recaps.mjs ${{ (github.event.schedule == '7 9 * * *' || github.event.inputs.job == 'digest') && 'digest' || '' }}
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          SITE_URL: ${{ vars.SITE_URL }}

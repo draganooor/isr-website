@@ -58,7 +58,7 @@ authM.onAuthStateChanged(auth, u => { if (!activating) onAuth(u); });
 async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
   unsub.forEach(f => f()); unsub = []; me = u; acc = null;
-  import("../portal/chat.js").then(m => m.stopChat()).catch(() => {});
+  import("../portal/inbox.js").then(m => m.stopInbox()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) return show("login");
   show("loading");
@@ -71,7 +71,8 @@ async function onAuth(u) {
   $("#sTitle").value ||= `${acc.name} · ISR Resident Show`;
   $("#sDate").value ||= today();
   show("portal"); watchLists(); loadPage();
-  import("../portal/chat.js").then(m => m.watchChat(acc.slug)).catch(() => {});
+  import("../portal/inbox.js").then(m => m.watchInbox(acc, u.uid)).catch(() => {});
+  if (location.hash === "#inbox") $("[data-tab=inbox]").click(); // link from the daily email
 }
 
 // tabs
