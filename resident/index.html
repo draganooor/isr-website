@@ -53,6 +53,7 @@
     <h1 id="hello">Hi</h1>
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="shows" aria-selected="true">Shows</button>
+      <button role="tab" data-tab="book" aria-selected="false">Book your slot</button>
       <button role="tab" data-tab="promo" aria-selected="false">Promo</button>
       <button role="tab" data-tab="page" aria-selected="false">My page</button>
       <button role="tab" data-tab="chat" aria-selected="false">Chat</button>
@@ -66,6 +67,7 @@
         <progress id="sBar" max="1" hidden></progress>
         <div class="upline"><p class="msg" id="sFileMsg"></p><button type="button" class="linkbtn hidden" id="sCancel">Cancel upload</button></div>
         <label for="sTitle">Show title</label><input id="sTitle" maxlength="120" required>
+        <div id="sBooked" class="hidden"><p class="mute small hint">Your booked slots, tap one to use it:</p><div class="slotpick" id="sBookedList"></div></div>
         <div class="row">
           <div><label for="sDate">Air date</label><input id="sDate" type="date" required></div>
           <div><label for="sTime">Air time (Ibiza time)</label><select id="sTime" required><option value="">Choose the hour…</option><option value="00:00">00:00 – 01:00</option><option value="01:00">01:00 – 02:00</option><option value="02:00">02:00 – 03:00</option><option value="03:00">03:00 – 04:00</option><option value="04:00">04:00 – 05:00</option><option value="05:00">05:00 – 06:00</option><option value="06:00">06:00 – 07:00</option><option value="07:00">07:00 – 08:00</option><option value="08:00">08:00 – 09:00</option><option value="09:00">09:00 – 10:00</option><option value="10:00">10:00 – 11:00</option><option value="11:00">11:00 – 12:00</option><option value="12:00">12:00 – 13:00</option><option value="13:00">13:00 – 14:00</option><option value="14:00">14:00 – 15:00</option><option value="15:00">15:00 – 16:00</option><option value="16:00">16:00 – 17:00</option><option value="17:00">17:00 – 18:00</option><option value="18:00">18:00 – 19:00</option><option value="19:00">19:00 – 20:00</option><option value="20:00">20:00 – 21:00</option><option value="21:00">21:00 – 22:00</option><option value="22:00">22:00 – 23:00</option><option value="23:00">23:00 – 00:00</option></select><p class="mute small hint" id="sIbiza"></p></div>
@@ -75,6 +77,18 @@
         <p class="msg" id="sMsg"></p>
       </form>
       <div class="card"><h2>Your uploads</h2><ul class="list" id="showList"><li class="mute">No shows uploaded yet.</li></ul></div>
+    </div>
+
+    <div data-panel="book" class="hidden">
+      <div class="card">
+        <h2>Book your slot</h2>
+        <p class="mute small">All times are Ibiza time. Tap a free hour to book it, tap your own slot to cancel it.</p>
+        <p class="small" id="bTier"></p>
+        <div class="weeknav"><button type="button" class="btn ghost" id="bPrev" aria-label="Previous week">‹</button><b id="bWeek"></b><button type="button" class="btn ghost" id="bNext" aria-label="Next week">›</button></div>
+        <div id="bDays"></div>
+        <p class="msg" id="bMsg"></p>
+      </div>
+      <div class="card"><h2>Your booked slots</h2><ul class="list" id="bMine"><li class="mute">No slots booked yet.</li></ul></div>
     </div>
 
     <div data-panel="promo" class="hidden">
