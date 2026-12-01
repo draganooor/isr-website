@@ -61,9 +61,8 @@
     <div data-panel="shows">
       <form class="card" id="showForm">
         <h2>Upload a show</h2>
-        <label for="sFile">Audio file: MP3 at 192 kbps only</label>
-        <input id="sFile" type="file" accept=".mp3,audio/mpeg" required>
-        <p class="mute small hint">Please export your mix as MP3, constant bitrate 192 kbps. A one hour show is about 85 MB. Other formats or bitrates can't go on air.</p>
+        <label for="sFile">Audio file (your show, about 60 minutes · MP3, WAV, AIFF or FLAC, up to 1.5 GB)</label>
+        <input id="sFile" type="file" accept=".mp3,.wav,.aif,.aiff,.flac,.m4a,.aac,.ogg,audio/*" required>
         <label for="sTitle">Show title</label><input id="sTitle" maxlength="120" required>
         <div class="row">
           <div><label for="sDate">Air date</label><input id="sDate" type="date" required></div>
