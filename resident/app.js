@@ -227,8 +227,8 @@ $("#showForm").addEventListener("submit", async e => {
 $("#promoForm").addEventListener("submit", async e => {
   e.preventDefault();
   const files = [...$("#pFiles").files], msg = $("#pMsg"), btn = $("#pBtn");
-  const bad = files.find(f => f.size > 3e8 || !/^(image|video)\/|application\/pdf/.test(typeOf(f)));
-  if (bad) return setMsg(msg, `"${bad.name}" is too big or not a photo, video or PDF.`, "err");
+  const bad = files.find(f => f.size > 3e8 || !/^image\//.test(typeOf(f)));
+  if (bad) return setMsg(msg, `"${bad.name}" is not a photo. Please choose a JPG, PNG or HEIC photo.`, "err");
   const c = updateCount();
   if (c.at > 20) return setMsg(msg, "Please tag at most 20 artists in your caption.", "err");
   if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
@@ -238,7 +238,7 @@ $("#promoForm").addEventListener("submit", async e => {
     for (const [i, f0] of files.entries()) {
       const pre = files.length > 1 ? `Uploading file ${i + 1} of ${files.length}` : "Uploading";
       setMsg(msg, `${pre}… 0%`);
-      const big = typeOf(f0).startsWith("image/") && !/gif|heic/.test(typeOf(f0)) && f0.size > 2.5e6;
+      const big = false; // keep the photo in full resolution
       const f = big ? await shrink(f0, 2400) : f0, name = big ? f0.name.replace(/\.\w+$/, "") + ".jpg" : f0.name, type = big ? "image/jpeg" : typeOf(f0);
       const path = await upload(`promo/${me.uid}/${Date.now()}-${safeName(name)}`, f, $("#pBar"), type, p => setMsg(msg, `${pre}… ${Math.round(p * 100)}%`));
       out.push({ path, name, type });
