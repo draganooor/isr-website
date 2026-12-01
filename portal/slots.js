@@ -31,6 +31,20 @@ export const KOALENDAR = {
   "resident-we2": { hours: DAYS([0, 1, 2, 3, 4, 5, 6].filter(d => d !== 1), R(1, 22)), max: 2, notice: 7, ahead: 13 },
   "resident-SUTHP1": { hours: DAYS([2, 3, 4, 0], R(1, 22)), max: 1, notice: 7, ahead: 13 },
   "resident-SUTHP2": { hours: DAYS([2, 3, 4, 0], R(1, 22)), max: 2, notice: 7, ahead: 13 },
+  "resident-WEEKEND": { hours: DAYS([2, 3, 4, 5, 6, 0], R(1, 22)), max: 1, notice: 7, ahead: 13 },
+  "resident-MOTHP": { hours: DAYS([2, 3, 4], R(1, 22)), max: 1, notice: 7, ahead: 13 },
+  "resident-MOTHB": { hours: DAYS([2, 3, 4], R(10, 17)), max: 1, notice: 7, ahead: 13 },
+  "resident-noon": { hours: { 2: R(12, 15), ...DAYS([3, 4], R(1, 15)) }, max: 1, notice: 7, ahead: 13 },
+  "resident-MonTue": { hours: DAYS([2], R(10, 11)), max: 1, notice: 7, ahead: 13 },
+  "resident-RNig0": { hours: DAYS([3, 4, 5, 6, 0], R(1, 11)), max: 1, notice: 7, ahead: 13 },
+  "resident-RNig1": { hours: DAYS([3, 4, 5, 6, 0], R(1, 11)), max: 1, notice: 7, ahead: 13 },
+  "resident-RMid0": { hours: DAYS([2, 3, 4, 5, 6, 0], R(14, 16)), max: 1, notice: 7, ahead: 13 },
+  "resident-R.1": { hours: DAYS([2, 3, 4, 5, 6, 0], R(1, 18)), max: 1, notice: 7, ahead: 13 },
+  "resident-R.2": { hours: { 2: R(13, 23), ...DAYS([3, 4, 0], R(1, 23)) }, max: 1, notice: 7, ahead: 13 },
+  "resident-R.3": { hours: { 2: R(13, 23), ...DAYS([3, 4, 5, 6, 0], [...R(1, 11), ...R(13, 23)]) }, max: 1, notice: 7, ahead: 13 },
+  "resident-2weekend": { hours: DAYS([5, 6, 0], R(1, 23)), max: 2, notice: 7, ahead: 13 },
+  "resident-4weekday": { hours: DAYS([2, 3, 4], R(1, 23)), max: 4, notice: 7, ahead: 13 },
+  "resident-4weekend": { hours: DAYS([5, 6, 0], R(1, 23)), max: 4, notice: 7, ahead: 13 },
 };
 // max bookings per calendar month for a tier (0 = no limit)
 export const tierMax = (cfg, tier) => +((tier && cfg?.tiers?.[tier]?.max) ?? cfg?.max ?? 0) || 0;
