@@ -68,3 +68,6 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 .warn{color:var(--bad)}
 .upline{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .upline .msg{margin-top:10px}
+.latebox{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#fbe9e4;color:var(--bad);font-size:14px;line-height:1.45}
+.latebox b{font-weight:500}
+.pill.late{background:#fbe9e4;color:var(--bad)}
