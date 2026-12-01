@@ -71,3 +71,5 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 .latebox{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#fbe9e4;color:var(--bad);font-size:14px;line-height:1.45}
 .latebox b{font-weight:500}
 .pill.late{background:#fbe9e4;color:var(--bad)}
+.steps{margin:0 0 8px;padding-left:20px}
+.steps li{margin:2px 0}
