@@ -78,7 +78,7 @@ function start() {
     PROMO = Object.fromEntries(l.map(x => [x.id, x]));
     $("#promoNew").innerHTML = nw.map(x => `<li><h3>${esc(x.name)}${x.showDate ? " · Show am " + esc(fmtDate(x.showDate)) : ""}</h3>
       <div class="mute small">${x.instagram ? esc(x.instagram) + " · " : ""}gesendet ${esc(fmtTs(x.t))}</div>
-      <div class="pre">${esc(x.caption)}</div>${x.music ? `<p class="small">Musik: <a href="${esc(x.music.url)}" target="_blank" rel="noopener">auf Instagram öffnen</a> · Audio-ID ${esc(x.music.id)} <button class="linkbtn" data-copymusic="${esc(x.id)}">Link kopieren</button></p>` : ""}<div class="thumbs" data-files="${esc(x.id)}"></div>
+      <div class="pre">${esc(x.caption)}</div><div class="thumbs" data-files="${esc(x.id)}"></div>
       <div class="actions"><button class="btn ghost" data-copytext="${esc(x.id)}">Text kopieren</button><button class="btn ghost" data-posted="${esc(x.id)}">Gepostet ✓</button></div></li>`).join("") || '<li class="mute">Keine neue Promo.</li>';
     $("#promoDone").innerHTML = done.map(x => `<li><b>${esc(x.name)}</b> <span class="mute small">· ${esc(fmtTs(x.t))} · ${(x.files || []).length} Datei(en)</span> <button class="linkbtn" data-delpromo="${esc(x.id)}">Dateien löschen</button></li>`).join("") || '<li class="mute">Noch nichts.</li>';
     for (const box of document.querySelectorAll("[data-files]")) {
@@ -145,7 +145,6 @@ document.addEventListener("click", async e => {
   try {
     if (d.dl) { t.disabled = true; location.href = await url(d.dl); t.disabled = false; }
     if (d.copy) { await navigator.clipboard.writeText(SHOWS[d.copy].caption || SHOWS[d.copy].tracklist); t.textContent = "Kopiert ✓"; }
-    if (d.copymusic) { await navigator.clipboard.writeText(PROMO[d.copymusic].music.url); t.textContent = "Kopiert ✓"; }
     if (d.copytext) { const p = PROMO[d.copytext]; await navigator.clipboard.writeText(p.caption + (p.instagram ? "\n\n" + p.instagram : "")); t.textContent = "Kopiert ✓"; }
     if (d.aired) {
       if (!confirm("Show ist bei Radio King? Die Datei wird dann hier gelöscht.")) return;
