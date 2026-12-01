@@ -58,6 +58,9 @@ nav a.l{text-decoration:none;opacity:.75;font-weight:400;font-size:15px;padding:
 nav a.l:hover{opacity:1}
 .live{display:inline-flex;align-items:center;gap:8px;background:currentColor;border:0;border-radius:99px;padding:0 18px;min-height:42px;font-weight:500;font-size:15px}
 .live i{font-style:normal;color:var(--bg)}
+.rlogin{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border:1px solid currentColor;border-radius:99px;text-decoration:none;font-weight:400;font-size:15px;opacity:.9}
+.rlogin:hover{opacity:1}
+@media(max-width:600px){.rlogin span{display:none}.rlogin{padding:0;width:42px;justify-content:center}}
 nav:not(.solid) .live i{color:var(--ink)}
 .live::before{content:"";width:7px;height:7px;border-radius:50%;background:#e8604c;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.25}}
@@ -248,6 +251,7 @@ footer a{margin-right:18px;text-decoration:none}
   <a class="l" href="#party">Resident Party</a>
   <a class="l" href="#residents">Residents</a>
   <a class="l" href="#app">App</a>
+  <a class="rlogin" href="resident/" aria-label="Resident login"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Resident login</span></a>
   <button class="live" data-play><i>Listen live</i></button>
 </div></nav>
 
@@ -381,6 +385,7 @@ footer a{margin-right:18px;text-decoration:none}
       <div class="tools">
         <input type="search" id="q" placeholder="Search a DJ" aria-label="Search residents">
         <button class="chip" id="fNew" aria-pressed="false">New residents</button>
+        <a class="chip" href="resident/" style="display:inline-flex;align-items:center;text-decoration:none">Resident? Log in →</a>
       </div>
     </div>
     <div class="grid" id="grid"></div>
