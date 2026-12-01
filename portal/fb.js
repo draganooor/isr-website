@@ -22,11 +22,15 @@ const EXT = { mp3: "audio/mpeg", wav: "audio/wav", aif: "audio/aiff", aiff: "aud
 export const typeOf = f => f.type || EXT[(f.name.split(".").pop() || "").toLowerCase()] || "application/octet-stream";
 
 // resumable upload with a progress bar; resolves with the storage path
-export function upload(path, file, bar, contentType = typeOf(file)) {
+export function upload(path, file, bar, contentType = typeOf(file), onProgress) {
   return new Promise((ok, fail) => {
     const task = stM.uploadBytesResumable(stM.ref(st, path), file, { contentType });
     if (bar) { bar.hidden = false; bar.value = 0; }
-    task.on("state_changed", s => { if (bar) bar.value = s.totalBytes ? s.bytesTransferred / s.totalBytes : 0; }, fail, () => ok(path));
+    task.on("state_changed", s => {
+      const p = s.totalBytes ? s.bytesTransferred / s.totalBytes : 0;
+      if (bar) bar.value = p;
+      if (onProgress) onProgress(p, s.bytesTransferred, s.totalBytes);
+    }, fail, () => ok(path));
   });
 }
 
