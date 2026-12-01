@@ -63,6 +63,8 @@
         <h2>Upload a show</h2>
         <label for="sFile">Audio file (your show, about 60 minutes · MP3, WAV, AIFF or FLAC, up to 1.5 GB)</label>
         <input id="sFile" type="file" accept=".mp3,.wav,.aif,.aiff,.flac,.m4a,.aac,.ogg,audio/*" required>
+        <progress id="sBar" max="1" hidden></progress>
+        <p class="msg" id="sFileMsg"></p>
         <label for="sTitle">Show title</label><input id="sTitle" maxlength="120" required>
         <div class="row">
           <div><label for="sDate">Air date</label><input id="sDate" type="date" required></div>
@@ -73,7 +75,6 @@
         <textarea id="sCap" maxlength="2200" required rows="7" placeholder="Hey family! This week's mix is…&#10;&#10;@artist1 @artist2 @artist3&#10;&#10;#ibizastardustradio #deephouse"></textarea>
         <p class="mute small" id="sCount"></p>
         <div class="actions"><button class="btn" id="sBtn">Upload show</button></div>
-        <progress id="sBar" max="1" hidden></progress>
         <p class="msg" id="sMsg"></p>
       </form>
       <div class="card"><h2>Your uploads</h2><ul class="list" id="showList"><li class="mute">No shows uploaded yet.</li></ul></div>

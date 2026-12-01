@@ -2,9 +2,10 @@
 // The wrapper lives in ./ffmpeg (MIT, @ffmpeg/ffmpeg 0.12.15); the 31 MB core comes from jsDelivr once and is then cached.
 const CORE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm/";
 
-export async function toMp3(file, { onStage = () => {}, onProgress = () => {} } = {}) {
+export async function toMp3(file, { onStage = () => {}, onProgress = () => {}, signal } = {}) {
   const { FFmpeg } = await import("./ffmpeg/index.js");
   const ff = new FFmpeg();
+  signal?.addEventListener("abort", () => ff.terminate());
   try {
     onStage("load");
     await ff.load({ coreURL: CORE + "ffmpeg-core.js", wasmURL: CORE + "ffmpeg-core.wasm" });

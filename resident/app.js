@@ -121,50 +121,77 @@ async function checkAudio(f) {
   if (info || /\.(wav|aiff?|flac|m4a|aac|ogg|alac)$/i.test(f.name) || /^audio\//.test(f.type)) return "convert";
   return "Please choose an audio file (MP3, WAV, AIFF, FLAC or M4A).";
 }
+// The show starts uploading as soon as the file is picked, so it is done by the time the form is filled in.
+let job = null;
+function cancelJob() {
+  if (!job) return;
+  const j = job; job = null;
+  j.cancelled = true; j.abort.abort(); try { j.task?.cancel(); } catch {}
+  if (j.path) stM.deleteObject(stM.ref(st, j.path)).catch(() => {});
+}
+function startJob(f, convert) {
+  const fmsg = $("#sFileMsg"), bar = $("#sBar");
+  const j = { orig: f.name, converted: convert, cancelled: false, abort: new AbortController(), done: false };
+  const show = (text, p, kind = "") => { if (j.cancelled) return; setMsg(fmsg, text, kind); bar.hidden = false; if (p == null) bar.removeAttribute("value"); else bar.value = p; };
+  j.promise = (async () => {
+    let out = f;
+    if (convert) {
+      show("Preparing your show…", null);
+      try {
+        const { toMp3 } = await import("../portal/convert.js");
+        out = await toMp3(f, { signal: j.abort.signal, onProgress: p => show(`Preparing your show… ${Math.round(p * 100)}%`, p) });
+      } catch (err) {
+        if (j.cancelled) throw err;
+        console.error(err);
+        throw new Error("Sorry, this file couldn't be read. Please try an MP3 or WAV file, or use Chrome on a computer.");
+      }
+      if (j.cancelled) throw new Error("cancelled");
+      if (out.size > 3e8) throw new Error("This show is too long. Please upload about 60 minutes.");
+    }
+    const path = `shows/${me.uid}/${Date.now()}-${safeName(out.name)}`;
+    show("Uploading… 0%", 0);
+    j.task = stM.uploadBytesResumable(stM.ref(st, path), out, { contentType: "audio/mpeg" });
+    await new Promise((ok, fail) => j.task.on("state_changed",
+      s => show(`Uploading… ${Math.round(s.totalBytes ? s.bytesTransferred / s.totalBytes * 100 : 0)}%`, s.totalBytes ? s.bytesTransferred / s.totalBytes : 0), fail, ok));
+    j.path = path; j.out = out; j.done = true;
+    show("Upload complete ✓", 1, "ok");
+    return j;
+  })();
+  j.promise.catch(err => { if (!j.cancelled) { setMsg(fmsg, err.message?.startsWith("Sorry") || err.message?.startsWith("This show") ? err.message : niceError(err), "err"); bar.hidden = true; } });
+  return j;
+}
 $("#sFile").addEventListener("change", async () => {
-  const f = $("#sFile").files[0], msg = $("#sMsg");
-  setMsg(msg, "");
+  cancelJob();
+  const f = $("#sFile").files[0], fmsg = $("#sFileMsg");
+  setMsg(fmsg, ""); setMsg($("#sMsg"), ""); $("#sBar").hidden = true;
   if (!f) return;
   const r = await checkAudio(f);
-  if (r === "" || r === "convert") setMsg(msg, `${f.name} · ${mb(f.size)} ✓`, "ok");
-  else { setMsg(msg, r, "err"); $("#sFile").value = ""; }
+  if (r && r !== "convert") { setMsg(fmsg, r, "err"); $("#sFile").value = ""; return; }
+  job = startJob(f, r === "convert");
 });
+addEventListener("beforeunload", e => { if (job && !job.done && !job.cancelled) { e.preventDefault(); e.returnValue = ""; } });
 $("#showForm").addEventListener("submit", async e => {
   e.preventDefault();
-  let f = $("#sFile").files[0];
-  const msg = $("#sMsg"), btn = $("#sBtn"), bar = $("#sBar");
-  if (!f) return;
-  const r = await checkAudio(f);
-  if (r && r !== "convert") return setMsg(msg, r, "err");
+  const msg = $("#sMsg"), btn = $("#sBtn");
+  if (!job) return setMsg(msg, "Please choose your audio file.", "err");
   const c = updateCount();
   if (c.at > 20) return setMsg(msg, "Please tag at most 20 artists in your caption.", "err");
   if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
   btn.disabled = true;
-  const orig = f.name;
+  const j = job;
   try {
-    if (r === "convert") {
-      try {
-        const { toMp3 } = await import("../portal/convert.js");
-        f = await toMp3(f, {
-          onStage: s => { setMsg(msg, "Preparing your show… keep this page open."); bar.hidden = false; bar.removeAttribute("value"); },
-          onProgress: p => { bar.value = p; setMsg(msg, `Preparing your show… ${Math.round(p * 100)}%. Keep this page open.`); }
-        });
-      } catch (err) {
-        console.error(err); bar.hidden = true; btn.disabled = false;
-        return setMsg(msg, "Sorry, this file couldn't be read. Please try an MP3 or WAV file, or use Chrome on a computer.", "err");
-      }
-      if (f.size > 3e8) { bar.hidden = true; btn.disabled = false; return setMsg(msg, "This show is too long. Please upload about 60 minutes.", "err"); }
-    }
-    setMsg(msg, `Uploading… 0%. Keep this page open.`);
-    const path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(f.name)}`, f, bar, "audio/mpeg",
-      (p, done, total) => setMsg(msg, `Uploading… ${Math.round(p * 100)}% (${mb(done)} of ${mb(total)}). Keep this page open.`));
+    if (!j.done) setMsg(msg, "Almost there… your show is still uploading, keep this page open.");
+    try { await j.promise; } catch (err) { btn.disabled = false; return setMsg(msg, "The audio upload didn't work. Please choose the file again.", "err"); }
+    if (j !== job) { btn.disabled = false; return; }
     await fsM.addDoc(fsM.collection(db, "shows"), {
       uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), airDate: $("#sDate").value, airTime: $("#sTime").value,
-      caption: $("#sCap").value.trim(), path, fileName: f.name, ...(orig !== f.name || r === "convert" ? { converted: true, origName: orig } : {}),
-      size: f.size, status: "new", t: fsM.serverTimestamp()
+      caption: $("#sCap").value.trim(), path: j.path, fileName: j.out.name, ...(j.converted ? { converted: true, origName: j.orig } : {}),
+      size: j.out.size, status: "new", t: fsM.serverTimestamp()
     });
+    job = null;
     setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
-    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; updateCount(); bar.hidden = true;
+    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; updateCount();
+    $("#sBar").hidden = true; setMsg($("#sFileMsg"), "");
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });
@@ -202,7 +229,7 @@ function watchLists() {
   unsub.push(fsM.onSnapshot(mine("shows"), s => {
     const l = sorted(s);
     $("#showList").innerHTML = l.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(STATUS[x.status]?.[0] || x.status)}</span></h3>
-      <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.origName || x.fileName)} · ${mb(x.size || 0)}</div>
+      <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.origName || x.fileName)}</div>
       ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">Delete this upload</button>` : ""}</li>`).join("") || '<li class="mute">No shows uploaded yet.</li>';
   }));
   unsub.push(fsM.onSnapshot(mine("promo"), s => {
