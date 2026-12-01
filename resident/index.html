@@ -61,16 +61,18 @@
     <div data-panel="shows">
       <form class="card" id="showForm">
         <h2>Upload a show</h2>
-        <label for="sFile">Audio file (MP3 320 kbps preferred, WAV is fine, up to 1.5 GB)</label>
-        <input id="sFile" type="file" accept="audio/*,.mp3,.wav,.aif,.aiff,.flac,.m4a" required>
+        <label for="sFile">Audio file: MP3 at 192 kbps only</label>
+        <input id="sFile" type="file" accept=".mp3,audio/mpeg" required>
+        <p class="mute small hint">Please export your mix as MP3, constant bitrate 192 kbps. A one hour show is about 85 MB. Other formats or bitrates can't go on air.</p>
         <label for="sTitle">Show title</label><input id="sTitle" maxlength="120" required>
         <div class="row">
           <div><label for="sDate">Air date</label><input id="sDate" type="date" required></div>
-          <div><label for="sFreq">Your show runs</label>
-            <select id="sFreq"><option value="weekly">Weekly</option><option value="biweekly">Every two weeks</option><option value="monthly">Monthly</option><option value="once">One-off / guest mix</option></select></div>
+          <div><label for="sTime">Air time</label><input id="sTime" type="time" required></div>
         </div>
-        <label for="sTracks">Tracklist (optional)</label><textarea id="sTracks" maxlength="8000" placeholder="Artist - Title"></textarea>
-        <label for="sNotes">Notes for ISR (optional)</label><input id="sNotes" maxlength="500">
+        <label for="sCap">Instagram caption</label>
+        <p class="mute small hint">Write something personal about the mix and say hi to your fans. Tag up to 20 artists whose music you play: when they find out their track is in your set, they often tune in and comment on Instagram, which is great for the algorithm, and sometimes they follow you back. Use up to 5 hashtags.</p>
+        <textarea id="sCap" maxlength="2200" required rows="7" placeholder="Hey family! This week's mix is…&#10;&#10;@artist1 @artist2 @artist3&#10;&#10;#ibizastardustradio #deephouse"></textarea>
+        <p class="mute small" id="sCount"></p>
         <progress id="sBar" max="1" hidden></progress>
         <div class="actions"><button class="btn" id="sBtn">Upload show</button></div>
         <p class="msg" id="sMsg"></p>
