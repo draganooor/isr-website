@@ -135,6 +135,7 @@ function startJob(f, convert) {
   const fmsg = $("#sFileMsg"), bar = $("#sBar");
   const j = { orig: f.name, converted: convert, cancelled: false, abort: new AbortController(), done: false };
   $("#sBtn").disabled = true;
+  $("#sCancel").textContent = "Cancel upload"; $("#sCancel").classList.remove("hidden");
   const show = (text, p, kind = "") => { if (j.cancelled) return; setMsg(fmsg, text, kind); bar.hidden = false; if (p == null) bar.removeAttribute("value"); else bar.value = p; };
   j.promise = (async () => {
     let out = f;
@@ -159,20 +160,25 @@ function startJob(f, convert) {
       s => { const p = base + part * (s.totalBytes ? s.bytesTransferred / s.totalBytes : 0); show(`Uploading… ${Math.round(p * 100)}%`, p); }, fail, ok));
     j.path = path; j.out = out; j.done = true;
     show("Upload complete ✓", 1, "ok");
-    if (job === j) $("#sBtn").disabled = false;
+    if (job === j) { $("#sBtn").disabled = false; $("#sCancel").textContent = "Remove this file"; }
     return j;
   })();
-  j.promise.catch(err => { if (!j.cancelled) { setMsg(fmsg, err.message?.startsWith("Sorry") || err.message?.startsWith("This show") ? err.message : niceError(err), "err"); bar.hidden = true; } });
+  j.promise.catch(err => { if (!j.cancelled) { $("#sCancel").classList.add("hidden"); setMsg(fmsg, err.message?.startsWith("Sorry") || err.message?.startsWith("This show") ? err.message : niceError(err), "err"); bar.hidden = true; } });
   return j;
 }
 $("#sFile").addEventListener("change", async () => {
   cancelJob();
   const f = $("#sFile").files[0], fmsg = $("#sFileMsg");
-  setMsg(fmsg, ""); setMsg($("#sMsg"), ""); $("#sBar").hidden = true; $("#sBtn").disabled = true;
+  setMsg(fmsg, ""); setMsg($("#sMsg"), ""); $("#sBar").hidden = true; $("#sBtn").disabled = true; $("#sCancel").classList.add("hidden");
   if (!f) return;
   const r = await checkAudio(f);
   if (r && r !== "convert") { setMsg(fmsg, r, "err"); $("#sFile").value = ""; return; }
   job = startJob(f, r === "convert");
+});
+$("#sCancel").addEventListener("click", () => {
+  cancelJob();
+  $("#sFile").value = ""; $("#sBar").hidden = true; $("#sBtn").disabled = true; $("#sCancel").classList.add("hidden");
+  setMsg($("#sFileMsg"), "Upload cancelled. Choose the right file above."); setMsg($("#sMsg"), "");
 });
 addEventListener("beforeunload", e => { if (job && !job.done && !job.cancelled) { e.preventDefault(); e.returnValue = ""; } });
 $("#showForm").addEventListener("submit", async e => {
@@ -196,7 +202,7 @@ $("#showForm").addEventListener("submit", async e => {
     job = null;
     setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
     $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; updateCount();
-    $("#sBar").hidden = true; setMsg($("#sFileMsg"), "");
+    $("#sBar").hidden = true; setMsg($("#sFileMsg"), ""); $("#sCancel").classList.add("hidden");
     return; // stays disabled until the next file is uploaded
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;

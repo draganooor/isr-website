@@ -66,3 +66,5 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 .msg .ok{color:var(--ok)}
 .hint{margin:0 0 8px;line-height:1.45}
 .warn{color:var(--bad)}
+.upline{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.upline .msg{margin-top:10px}

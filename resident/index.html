@@ -64,11 +64,11 @@
         <label for="sFile">Audio file (your show, about 60 minutes · MP3, WAV, AIFF or FLAC, up to 1.5 GB)</label>
         <input id="sFile" type="file" accept=".mp3,.wav,.aif,.aiff,.flac,.m4a,.aac,.ogg,audio/*" required>
         <progress id="sBar" max="1" hidden></progress>
-        <p class="msg" id="sFileMsg"></p>
+        <div class="upline"><p class="msg" id="sFileMsg"></p><button type="button" class="linkbtn hidden" id="sCancel">Cancel upload</button></div>
         <label for="sTitle">Show title</label><input id="sTitle" maxlength="120" required>
         <div class="row">
           <div><label for="sDate">Air date</label><input id="sDate" type="date" required></div>
-          <div><label for="sTime">Air time (Ibiza time)</label><input id="sTime" type="time" required><p class="mute small hint" id="sIbiza"></p></div>
+          <div><label for="sTime">Air time (Ibiza time)</label><select id="sTime" required><option value="">Choose the hour…</option><option value="00:00">00:00 – 01:00</option><option value="01:00">01:00 – 02:00</option><option value="02:00">02:00 – 03:00</option><option value="03:00">03:00 – 04:00</option><option value="04:00">04:00 – 05:00</option><option value="05:00">05:00 – 06:00</option><option value="06:00">06:00 – 07:00</option><option value="07:00">07:00 – 08:00</option><option value="08:00">08:00 – 09:00</option><option value="09:00">09:00 – 10:00</option><option value="10:00">10:00 – 11:00</option><option value="11:00">11:00 – 12:00</option><option value="12:00">12:00 – 13:00</option><option value="13:00">13:00 – 14:00</option><option value="14:00">14:00 – 15:00</option><option value="15:00">15:00 – 16:00</option><option value="16:00">16:00 – 17:00</option><option value="17:00">17:00 – 18:00</option><option value="18:00">18:00 – 19:00</option><option value="19:00">19:00 – 20:00</option><option value="20:00">20:00 – 21:00</option><option value="21:00">21:00 – 22:00</option><option value="22:00">22:00 – 23:00</option><option value="23:00">23:00 – 00:00</option></select><p class="mute small hint" id="sIbiza"></p></div>
         </div>
         <label for="sCap">Instagram caption</label>
         <p class="mute small hint">Write something personal about the mix and say hi to your fans. Tag up to 20 artists whose music you play: when they find out their track is in your set, they often tune in and comment on Instagram, which is great for the algorithm, and sometimes they follow you back. Use up to 5 hashtags.</p>
