@@ -1,5 +1,6 @@
 // Admin page for Dragan: new shows, promo material, profile approvals, resident invitations.
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
+import { welcomeMail } from "../portal/welcome-mail.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
 const FREQ = { weekly: "wöchentlich", biweekly: "alle 2 Wochen", monthly: "monatlich", once: "einmalig" };
@@ -109,7 +110,7 @@ function start() {
   unsub.push(fsM.onSnapshot(fsM.collection(db, "access"), s => {
     const l = docs(s).sort((a, b) => a.name.localeCompare(b.name));
     $("#people").innerHTML = l.map(x => `<li><b>${esc(x.name)}</b> <span class="mute small">${esc(x.email)}</span>${x.disabled ? ' <span class="pill">gesperrt</span>' : ""}
-      <div class="actions"><button class="btn ghost" data-resend="${esc(x.email)}">Passwort-Link senden</button><button class="btn ${x.disabled ? "ghost" : "bad"}" data-toggle="${esc(x.id)}">${x.disabled ? "Wieder freischalten" : "Zugang sperren"}</button></div></li>`).join("") || '<li class="mute">Noch niemand eingeladen.</li>';
+      <div class="actions"><button class="btn ghost" data-resend="${esc(x.id)}">${x.invite ? "Willkommensmail erneut senden" : "Passwort-Link senden"}</button>${x.invite ? `<button class="btn ghost" data-copylink="${esc(inviteLink(x.invite))}">Link kopieren</button>` : ""}<button class="btn ${x.disabled ? "ghost" : "bad"}" data-toggle="${esc(x.id)}">${x.disabled ? "Wieder freischalten" : "Zugang sperren"}</button></div></li>`).join("") || '<li class="mute">Noch niemand eingeladen.</li>';
   }));
   fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(d => {
     DJS = d.filter(r => r.active !== false).sort((a, b) => a.name.localeCompare(b.name));
@@ -170,10 +171,26 @@ document.addEventListener("click", async e => {
       });
     }
     if (d.reject) { if (confirm("Änderung ablehnen?")) await fsM.updateDoc(fsM.doc(db, "edits", d.reject), { status: "rejected", doneAt: fsM.serverTimestamp() }); }
-    if (d.resend) { await authM.sendPasswordResetEmail(auth, d.resend); t.textContent = "Gesendet ✓"; }
+    if (d.copylink) { await navigator.clipboard.writeText(d.copylink); t.textContent = "Kopiert ✓"; }
+    if (d.resend) {
+      const a = (await fsM.getDoc(fsM.doc(db, "access", d.resend))).data();
+      const inv = a.invite && (await fsM.getDoc(fsM.doc(db, "invites", a.invite)).catch(() => null));
+      if (inv && inv.exists()) await sendWelcome(a.email, a.name, a.invite);
+      else { if (a.invite) await fsM.updateDoc(fsM.doc(db, "access", d.resend), { invite: fsM.deleteField() }); await authM.sendPasswordResetEmail(auth, a.email); }
+      t.textContent = "Gesendet ✓";
+    }
     if (d.toggle) { const ref = fsM.doc(db, "access", d.toggle), cur = await fsM.getDoc(ref); await fsM.updateDoc(ref, { disabled: !cur.data().disabled }); }
   } catch (err) { alert(niceError(err, true)); t.disabled = false; }
 });
+
+// welcome email: a document in `mail` is picked up and sent by the "Trigger Email" Firebase extension
+const SITE = new URL("../", location.href).href;
+const inviteLink = token => `${SITE}resident/?invite=${token}`;
+async function sendWelcome(email, name, token) {
+  const link = inviteLink(token);
+  await fsM.addDoc(fsM.collection(db, "mail"), { to: email, message: welcomeMail({ name, link, site: SITE }), kind: "welcome", t: fsM.serverTimestamp() });
+  return link;
+}
 
 // invite: create the resident's login with a second Firebase instance (so Dragan stays logged in),
 // link it to the resident page, then send the "set your password" email
@@ -187,10 +204,13 @@ $("#invForm").addEventListener("submit", async e => {
   try {
     const pw = crypto.getRandomValues(new Uint32Array(4)).join("-") + "Aa!";
     const c = await authM.createUserWithEmailAndPassword(tAuth, email, pw);
-    await fsM.setDoc(fsM.doc(db, "access", c.user.uid), { slug: dj.slug, name: dj.name, email, isNew: !!dj.isNew, disabled: false, t: fsM.serverTimestamp() });
-    await authM.sendPasswordResetEmail(auth, email, { url: new URL("../resident/", location.href).href });
-    setMsg(msg, `${dj.name} ist eingeladen. Die E-Mail mit dem Passwort-Link ist unterwegs.`, "ok");
-    $("#invForm").reset();
+    const token = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, "0")).join("");
+    await fsM.setDoc(fsM.doc(db, "invites", token), { uid: c.user.uid, email, name: dj.name, pw, t: fsM.serverTimestamp() });
+    await fsM.setDoc(fsM.doc(db, "access", c.user.uid), { slug: dj.slug, name: dj.name, email, isNew: !!dj.isNew, disabled: false, invite: token, t: fsM.serverTimestamp() });
+    const link = await sendWelcome(email, dj.name, token);
+    msg.innerHTML = `<span class="ok">${esc(dj.name)} ist eingeladen ✓ Die Willkommensmail ist unterwegs.</span><br><span class="small mute">Falls sie nicht ankommt, kannst du den Link auch per WhatsApp schicken:</span> <button type="button" class="linkbtn" data-copylink="${esc(link)}">Einladungslink kopieren</button>`;
+    msg.className = "msg";
+    $("#invForm").reset(); $("#djs").innerHTML = ""; $("#djHint").textContent = "";
   } catch (err) {
     setMsg(msg, err.code === "auth/email-already-in-use" ? "Diese E-Mail hat schon ein Konto. Unten bei „Residents mit Zugang“ kannst du den Passwort-Link erneut senden." : niceError(err, true), "err");
   } finally { await authM.signOut(tAuth).catch(() => {}); await appM.deleteApp(tmp).catch(() => {}); btn.disabled = false; }

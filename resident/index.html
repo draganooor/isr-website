@@ -16,6 +16,19 @@
   <p class="mute" id="loading">Loading…</p>
 
   <!-- login -->
+  <!-- first visit from the welcome email -->
+  <section id="welcome" class="hidden">
+    <span class="mute small">Ibiza Stardust Radio · Resident area</span>
+    <h1 id="wHello">Welcome</h1>
+    <p>Choose a password for your resident area. You'll log in with <b id="wEmail"></b> from now on.</p>
+    <form class="card" id="welcomeForm">
+      <label for="wPass">New password (at least 8 characters)</label><input id="wPass" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="wPass2">Repeat password</label><input id="wPass2" type="password" autocomplete="new-password" minlength="8" required>
+      <div class="actions"><button class="btn" id="wBtn">Save and enter</button></div>
+      <p class="msg" id="wMsg"></p>
+    </form>
+  </section>
+
   <section id="login" class="hidden">
     <h1>Resident area</h1>
     <p class="mute">Upload your shows, send us your promo material and keep your resident page up to date.</p>

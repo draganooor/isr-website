@@ -1,7 +1,7 @@
 // Resident area: log in, upload shows and promo, edit the resident page (goes to ISR for approval).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg, upload, shrink, residents, niceError, typeOf } from "../portal/fb.js";
 
-const show = id => ["loading", "login", "nolink", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
+const show = id => ["loading", "welcome", "login", "nolink", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
 let me = null, acc = null, unsub = [];
 const FREQ = { weekly: "weekly", biweekly: "every two weeks", monthly: "monthly", once: "one-off" };
 const STATUS = { new: ["Received", "new"], done: ["In the schedule", "done"] };
@@ -22,7 +22,40 @@ $("#reset").addEventListener("click", async () => {
 });
 $("#logout").addEventListener("click", () => authM.signOut(auth));
 
-authM.onAuthStateChanged(auth, async u => {
+// welcome link (?invite=…): the admin created the login with a temporary password stored in invites/{token};
+// the resident picks their own password here, then the invite is deleted
+const INVITE = new URLSearchParams(location.search).get("invite");
+let invite = null, activating = !!INVITE;
+if (INVITE) {
+  fsM.getDoc(fsM.doc(db, "invites", INVITE)).then(d => {
+    if (!d.exists()) throw 0;
+    invite = d.data();
+    $("#wHello").textContent = `Welcome, ${invite.name}`; $("#wEmail").textContent = invite.email;
+    show("welcome"); $("#wPass").focus();
+  }).catch(() => {
+    activating = false; history.replaceState(null, "", location.pathname);
+    $("#lEmail").value = ""; setMsg($("#lMsg"), "This welcome link was already used or has expired. Log in below, or type your email and tap the link to get a new password.", "err");
+    auth.authStateReady().then(() => onAuth(auth.currentUser));
+  });
+}
+$("#welcomeForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const p = $("#wPass").value, msg = $("#wMsg"), btn = $("#wBtn");
+  if (p.length < 8) return setMsg(msg, "Please use at least 8 characters.", "err");
+  if (p !== $("#wPass2").value) return setMsg(msg, "The two passwords don't match.", "err");
+  btn.disabled = true; setMsg(msg, "Saving…");
+  try {
+    const c = await authM.signInWithEmailAndPassword(auth, invite.email, invite.pw);
+    await authM.updatePassword(c.user, p);
+    await fsM.deleteDoc(fsM.doc(db, "invites", INVITE)).catch(() => {});
+    await fsM.updateDoc(fsM.doc(db, "access", c.user.uid), { invite: fsM.deleteField() }).catch(() => {});
+    history.replaceState(null, "", location.pathname);
+    activating = false; onAuth(c.user);
+  } catch (err) { setMsg(msg, niceError(err), "err"); btn.disabled = false; }
+});
+
+authM.onAuthStateChanged(auth, u => { if (!activating) onAuth(u); });
+async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
   unsub.forEach(f => f()); unsub = []; me = u; acc = null;
   import("../portal/chat.js").then(m => m.stopChat()).catch(() => {});
@@ -39,7 +72,7 @@ authM.onAuthStateChanged(auth, async u => {
   $("#sDate").value ||= today();
   show("portal"); watchLists(); loadPage();
   import("../portal/chat.js").then(m => m.watchChat(acc.slug)).catch(() => {});
-});
+}
 
 // tabs
 document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {

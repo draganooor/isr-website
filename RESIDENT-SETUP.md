@@ -14,6 +14,21 @@ Nutzt das Firebase-Projekt **isr-chat** (wie der Live-Chat). Einmalig in https:/
 5. Admin-Seite öffnen, E-Mail + Passwort eintippen, **Admin-Konto anlegen**, Bestätigungs-Mail antippen.
 6. **Firestore → Sammlung starten**: ID `admins`, Dokument-ID = deine E-Mail (klein geschrieben), Feld `name` = dein Name.
 
+## Willkommensmail (eigenes Design)
+
+Beim Einladen schreibt die Admin-Seite die Mail in die Firestore-Sammlung `mail`. Die Firebase-Erweiterung
+**Trigger Email from Firestore** verschickt sie über ein E-Mail-Postfach (SMTP). Einmalig:
+
+1. Firestore-Regeln aus `firestore.rules` neu einfügen und veröffentlichen.
+2. **Extensions → Trigger Email from Firestore → Install**. Einstellungen:
+   - SMTP connection URI: z. B. `smtps://ADRESSE@gmail.com@smtp.gmail.com:465`
+   - SMTP password: App-Passwort des Postfachs
+   - Email documents collection: `mail`
+   - Default FROM address: `Ibiza Stardust Radio <ADRESSE>`
+3. Ohne Erweiterung klappt die Einladung trotzdem: die Admin-Seite zeigt den Einladungslink zum Kopieren (z. B. für WhatsApp).
+
+Der Link in der Mail funktioniert einmal und 30 Tage lang. Der Resident wählt damit sein Passwort und ist direkt drin.
+
 ## Ablauf
 
 - **Resident einladen**: Admin → Residents → Name wählen, E-Mail eintragen → er bekommt einen Link zum Passwort-Setzen.

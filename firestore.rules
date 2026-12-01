@@ -17,6 +17,20 @@ service cloud.firestore {
     match /access/{uid} {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
       allow write: if admin();
+      // the resident clears their used invite after setting a password
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invite']) && !('invite' in request.resource.data);
+    }
+    // one-time invite links from the welcome email; only readable by someone who has the link
+    match /invites/{token} {
+      allow get: if resource.data.t > request.time - duration.value(30, 'd');
+      allow create: if admin();
+      allow delete: if admin() || (signedIn() && request.auth.uid == resource.data.uid);
+    }
+    // outgoing emails, sent by the "Trigger Email" extension
+    match /mail/{id} {
+      allow create: if admin();
+      allow read: if admin();
     }
     match /shows/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
