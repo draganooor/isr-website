@@ -68,7 +68,6 @@ async function onAuth(u) {
   } catch (e) { acc = null; }
   if (!acc) return show("nolink");
   $("#hello").textContent = "Hi " + acc.name;
-  $("#sTitle").value ||= `${acc.name} · ISR Resident Show`;
   $("#sDate").value ||= today();
   show("portal"); watchLists(); loadPage();
   import("../portal/chat.js").then(m => m.watchChat(acc.slug)).catch(() => {});
@@ -81,22 +80,73 @@ document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click",
 }));
 
 // shows
+// Reads the first MP3 frame: returns { kbps, vbr } or null when the file is not an MP3.
+async function mp3Info(f) {
+  const head = new Uint8Array(await f.slice(0, 10).arrayBuffer());
+  let start = 0;
+  if (head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33) // "ID3" tag in front of the audio
+    start = 10 + ((head[6] & 127) << 21 | (head[7] & 127) << 14 | (head[8] & 127) << 7 | (head[9] & 127)) + (head[5] & 16 ? 10 : 0);
+  const b = new Uint8Array(await f.slice(start, start + 262144).arrayBuffer());
+  const V1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], V2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+  const RATE = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
+  const frame = i => {
+    if (i + 4 > b.length || b[i] !== 0xFF || (b[i + 1] & 0xE0) !== 0xE0) return null;
+    const ver = (b[i + 1] >> 3) & 3, layer = (b[i + 1] >> 1) & 3, bi = b[i + 2] >> 4, si = (b[i + 2] >> 2) & 3, pad = (b[i + 2] >> 1) & 1;
+    if (ver === 1 || layer !== 1 || bi === 0 || bi === 15 || si === 3) return null; // layer bits 01 = Layer III
+    const kbps = (ver === 3 ? V1 : V2)[bi], rate = RATE[ver][si];
+    return { ver, kbps, mono: (b[i + 3] >> 6) === 3, len: Math.floor((ver === 3 ? 144 : 72) * kbps * 1000 / rate) + pad };
+  };
+  for (let i = 0; i < b.length - 4; i++) {
+    const h = frame(i);
+    if (!h || !frame(i + h.len)) continue; // the next frame must follow, otherwise it was a false match
+    const side = h.ver === 3 ? (h.mono ? 17 : 32) : (h.mono ? 9 : 17);
+    const tag = String.fromCharCode(...b.slice(i + 4 + side, i + 8 + side));
+    const vbr = tag === "Xing" || String.fromCharCode(...b.slice(i + 36, i + 40)) === "VBRI";
+    return { kbps: h.kbps, vbr };
+  }
+  return null;
+}
+const countTags = t => ({ at: (t.match(/(^|\s)@[\w.]+/g) || []).length, hash: (t.match(/(^|\s)#[^\s#]+/g) || []).length });
+function updateCount() {
+  const c = countTags($("#sCap").value), el = $("#sCount");
+  el.innerHTML = `Artists tagged: <b class="${c.at > 20 ? "warn" : ""}">${c.at} / 20</b> · Hashtags: <b class="${c.hash > 5 ? "warn" : ""}">${c.hash} / 5</b>`;
+  return c;
+}
+$("#sCap").addEventListener("input", updateCount); updateCount();
+$("#sFile").addEventListener("change", async () => {
+  const f = $("#sFile").files[0], msg = $("#sMsg");
+  setMsg(msg, "");
+  if (!f) return;
+  const bad = await checkAudio(f);
+  if (bad) { setMsg(msg, bad, "err"); $("#sFile").value = ""; }
+  else setMsg(msg, `${f.name} · ${mb(f.size)} · MP3 192 kbps ✓`, "ok");
+});
+async function checkAudio(f) {
+  const info = /\.mp3$/i.test(f.name) ? await mp3Info(f).catch(() => null) : null;
+  if (!info) return "Please upload an MP3 file (192 kbps). WAV, AIFF, FLAC or M4A can't go on air.";
+  if (info.vbr) return "This MP3 uses a variable bitrate. Please export it again with a constant bitrate of 192 kbps.";
+  if (info.kbps !== 192) return `This MP3 is ${info.kbps} kbps. Please export it again at 192 kbps.`;
+  if (f.size > 3e8) return "This file is bigger than 300 MB, which is too long for the radio. Please check the export.";
+  return "";
+}
 $("#showForm").addEventListener("submit", async e => {
   e.preventDefault();
   const f = $("#sFile").files[0], msg = $("#sMsg"), btn = $("#sBtn");
   if (!f) return;
-  const type = typeOf(f);
-  if (!type.startsWith("audio/")) return setMsg(msg, "Please choose an audio file (MP3, WAV, AIFF, FLAC or M4A).", "err");
-  if (f.size > 1.5e9) return setMsg(msg, "That file is bigger than 1.5 GB. Please export it as MP3 320 kbps.", "err");
+  const bad = await checkAudio(f);
+  if (bad) return setMsg(msg, bad, "err");
+  const c = updateCount();
+  if (c.at > 20) return setMsg(msg, "Please tag at most 20 artists in your caption.", "err");
+  if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
   btn.disabled = true; setMsg(msg, `Uploading ${mb(f.size)}… keep this page open.`);
   try {
-    const path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(f.name)}`, f, $("#sBar"), type);
+    const path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(f.name)}`, f, $("#sBar"), "audio/mpeg");
     await fsM.addDoc(fsM.collection(db, "shows"), {
-      uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), airDate: $("#sDate").value, freq: $("#sFreq").value,
-      tracklist: $("#sTracks").value.trim(), notes: $("#sNotes").value.trim(), path, fileName: f.name, size: f.size, status: "new", t: fsM.serverTimestamp()
+      uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), airDate: $("#sDate").value, airTime: $("#sTime").value,
+      caption: $("#sCap").value.trim(), path, fileName: f.name, size: f.size, status: "new", t: fsM.serverTimestamp()
     });
     setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
-    $("#sFile").value = ""; $("#sTracks").value = ""; $("#sNotes").value = ""; $("#sBar").hidden = true;
+    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; updateCount(); $("#sBar").hidden = true;
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });
@@ -133,7 +183,7 @@ function watchLists() {
   unsub.push(fsM.onSnapshot(mine("shows"), s => {
     const l = sorted(s);
     $("#showList").innerHTML = l.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(STATUS[x.status]?.[0] || x.status)}</span></h3>
-      <div class="mute small">${esc(fmtDate(x.airDate))} · ${esc(FREQ[x.freq] || "")} · ${esc(x.fileName)} · ${mb(x.size || 0)}</div>
+      <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.fileName)} · ${mb(x.size || 0)}</div>
       ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">Delete this upload</button>` : ""}</li>`).join("") || '<li class="mute">No shows uploaded yet.</li>';
   }));
   unsub.push(fsM.onSnapshot(mine("promo"), s => {

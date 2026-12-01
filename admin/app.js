@@ -65,9 +65,9 @@ function start() {
     const l = docs(s), nw = l.filter(x => x.status === "new"), done = l.filter(x => x.status !== "new").slice(0, 30);
     badge("#nShows", nw.length);
     $("#showsNew").innerHTML = nw.map(x => `<li><h3>${esc(x.name)} · ${esc(x.title)}</h3>
-      <div class="mute small">Sendetermin <b>${esc(fmtDate(x.airDate))}</b> · ${esc(FREQ[x.freq] || "")} · ${esc(x.fileName)} · ${mb(x.size || 0)} · hochgeladen ${esc(fmtTs(x.t))}</div>
-      ${x.notes ? `<p>${esc(x.notes)}</p>` : ""}${x.tracklist ? `<details><summary class="small">Tracklist</summary><div class="pre">${esc(x.tracklist)}</div></details>` : ""}
-      <div class="actions"><button class="btn" data-dl="${esc(x.path)}">Herunterladen</button>${x.tracklist ? `<button class="btn ghost" data-copy="${esc(x.id)}">Tracklist kopieren</button>` : ""}<button class="btn ghost" data-aired="${esc(x.id)}">Eingespielt ✓</button></div></li>`).join("") || '<li class="mute">Keine neuen Shows.</li>';
+      <div class="mute small">Sendetermin <b>${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) + " Uhr" : ""}</b>${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.fileName)} · ${mb(x.size || 0)} · hochgeladen ${esc(fmtTs(x.t))}</div>
+      ${x.caption ? `<div class="pre">${esc(x.caption)}</div>` : ""}${x.notes ? `<p>${esc(x.notes)}</p>` : ""}${x.tracklist ? `<details><summary class="small">Tracklist</summary><div class="pre">${esc(x.tracklist)}</div></details>` : ""}
+      <div class="actions"><button class="btn" data-dl="${esc(x.path)}">Herunterladen</button>${x.caption || x.tracklist ? `<button class="btn ghost" data-copy="${esc(x.id)}">${x.caption ? "Caption kopieren" : "Tracklist kopieren"}</button>` : ""}<button class="btn ghost" data-aired="${esc(x.id)}">Eingespielt ✓</button></div></li>`).join("") || '<li class="mute">Keine neuen Shows.</li>';
     $("#showsDone").innerHTML = done.map(x => `<li><b>${esc(x.name)}</b> · ${esc(x.title)} <span class="mute small">· ${esc(fmtDate(x.airDate))}</span></li>`).join("") || '<li class="mute">Noch nichts.</li>';
     SHOWS = Object.fromEntries(l.map(x => [x.id, x]));
   }));
@@ -144,7 +144,7 @@ document.addEventListener("click", async e => {
   const d = t.dataset;
   try {
     if (d.dl) { t.disabled = true; location.href = await url(d.dl); t.disabled = false; }
-    if (d.copy) { await navigator.clipboard.writeText(SHOWS[d.copy].tracklist); t.textContent = "Kopiert ✓"; }
+    if (d.copy) { await navigator.clipboard.writeText(SHOWS[d.copy].caption || SHOWS[d.copy].tracklist); t.textContent = "Kopiert ✓"; }
     if (d.copytext) { const p = PROMO[d.copytext]; await navigator.clipboard.writeText(p.caption + (p.instagram ? "\n\n" + p.instagram : "")); t.textContent = "Kopiert ✓"; }
     if (d.aired) {
       if (!confirm("Show ist bei Radio King? Die Datei wird dann hier gelöscht.")) return;
