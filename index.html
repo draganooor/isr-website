@@ -678,7 +678,9 @@ const focus = img => {
   img.style.objectPosition = `${pos(fx, W, vw, .5).toFixed(1)}% ${pos(fy, H, vh, .42).toFixed(1)}%`;
 };
 document.addEventListener("load", e => { if (e.target.dataset && e.target.dataset.fy) focus(e.target); }, true);
-const list = () => { const q = $("#q").value.trim().toLowerCase(); return ALL.filter(r => (!onlyNew || r.new || r.featured) && (!q || r.name.toLowerCase().includes(q))); };
+// search ignores spaces, dots, hyphens and accents, so "elfigo", "El-Figo" and "figo" all find "EL FIGO"
+const sKey = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const list = () => { const q = sKey($("#q").value); return ALL.filter(r => (!onlyNew || r.new || r.featured) && (!q || sKey(r.name).includes(q) || sKey(r.slug).includes(q))); };
 function render() {
   const l = list();
   $("#rcount").textContent = `${ALL.length} DJs from around the world` + (l.length !== ALL.length ? ` · ${l.length} shown` : "");
