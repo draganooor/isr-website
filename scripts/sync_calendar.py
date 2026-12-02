@@ -41,25 +41,23 @@ def val(v):
     return None
 
 
-def main():
-    s, project = session()
+def run(s, project, full=True):
     fs = os.environ.get("FS_BASE", "https://firestore.googleapis.com/v1") + f"/projects/{project}/databases/(default)/documents"
     ev_url = os.environ.get("CAL_BASE", "https://www.googleapis.com/calendar/v3") + f"/calendars/{requests.utils.quote(CAL)}/events"
     now = dt.datetime.now(TZ); today = now.date().isoformat()
 
     # bookings from the resident area (today and later)
-    slots, token = {}, None
-    while True:
-        r = s.get(fs + "/slots", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
-        j = r.json()
-        for d in j.get("documents", []):
-            f = {k: val(v) for k, v in d.get("fields", {}).items()}
-            sid = d["name"].rsplit("/", 1)[1]
-            if f.get("date", "") >= today and not f.get("blocked"):
-                slots[sid] = f
-        token = j.get("nextPageToken")
-        if not token:
-            break
+    slots = {}
+    q = {"structuredQuery": {"from": [{"collectionId": "slots"}], "where": {"fieldFilter": {
+        "field": {"fieldPath": "date"}, "op": "GREATER_THAN_OR_EQUAL", "value": {"stringValue": today}}}}}
+    r = s.post(fs + ":runQuery", json=q, timeout=30); r.raise_for_status()
+    for row in r.json():
+        d = row.get("document")
+        if not d:
+            continue
+        f = {k: val(v) for k, v in d.get("fields", {}).items()}
+        if not f.get("blocked"):
+            slots[d["name"].rsplit("/", 1)[1]] = f
     # calendar events: the last 120 days (to learn which Koalendar page each DJ used) and ahead
     allev, token = [], None
     t_min = (now - dt.timedelta(days=120)).isoformat()
@@ -82,7 +80,7 @@ def main():
     cfg = s.get(fs + "/config/slots", timeout=30)
     known = set(cfg.json().get("fields", {}).get("tiers", {}).get("mapValue", {}).get("fields", {})) if cfg.ok else set()
     assigned = 0; token = None
-    while True:
+    while full:
         r = s.get(fs + "/access", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
         j = r.json()
         for d in j.get("documents", []):
@@ -145,6 +143,26 @@ def main():
                       "updated": {"timestampValue": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")}}}
     s.patch(f"{fs}/config/busy", json=doc, timeout=30).raise_for_status()
     print(f"profiles assigned: {assigned}, bookings: {len(slots)}, new events: {made}, removed: {gone}, busy hours: {len(busy)}")
+
+
+def main():
+    # GitHub runs scheduled jobs only every few hours, so one job keeps syncing every 5 minutes for
+    # LOOP_MINUTES and then starts the next job (see .github/workflows/calendar.yml)
+    import time
+    limit, t0, i = float(os.environ.get("LOOP_MINUTES", "0")) * 60, time.time(), 0
+    while True:
+        if i % 10 == 0:
+            s, project = session()  # access tokens last an hour
+        try:
+            run(s, project, full=(i % 12 == 0))  # profile assignment once an hour is enough
+        except Exception as e:
+            print("sync failed:", e)
+            if not limit:
+                raise
+        i += 1
+        if time.time() - t0 + 300 > limit:
+            break
+        time.sleep(300)
 
 
 if __name__ == "__main__":
