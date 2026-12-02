@@ -1,0 +1,151 @@
+"""Two-way link between the resident booking system (Firestore "slots") and the station's
+Google Calendar (ibizastardustradio@gmail.com), run every 10 minutes by GitHub Actions.
+
+1. Every upcoming booking from the resident area becomes a calendar event (DJ name, booking
+   profile), and the event is removed again when the booking is cancelled.
+   Deleting that event in the calendar cancels the booking.
+2. Every other timed event in the calendar (Koalendar bookings, manual entries) is written to
+   config/busy, so those hours are greyed out and cannot be booked in the resident area.
+3. Residents without a booking profile get the Koalendar page they last booked with
+   (the event text says "Event • resident-…" and the guest's e-mail).
+
+Needs the repository secret GCP_SA_KEY: the JSON key of a service account of the Firebase
+project, with the calendar shared to that account ("Make changes to events")."""
+import datetime as dt, json, os, re, sys
+from zoneinfo import ZoneInfo
+import requests
+from google.oauth2 import service_account
+from google.auth.transport.requests import Request
+
+TZ = ZoneInfo("Europe/Madrid")
+CAL = os.environ.get("CALENDAR_ID", "ibizastardustradio@gmail.com")
+WEEKS = 27  # how far ahead busy hours are collected (longest booking window is 26 weeks)
+
+
+def session():
+    raw = os.environ.get("GCP_SA_KEY", "").strip()
+    if not raw:
+        print("GCP_SA_KEY secret is not set; skipping"); sys.exit(0)
+    info = json.loads(raw)
+    creds = service_account.Credentials.from_service_account_info(info, scopes=[
+        "https://www.googleapis.com/auth/calendar", "https://www.googleapis.com/auth/datastore"])
+    creds.refresh(Request())
+    s = requests.Session(); s.headers["Authorization"] = "Bearer " + creds.token
+    return s, info["project_id"]
+
+
+def val(v):
+    for k in ("stringValue", "integerValue", "booleanValue", "doubleValue"):
+        if k in v:
+            return v[k]
+    return None
+
+
+def main():
+    s, project = session()
+    fs = os.environ.get("FS_BASE", "https://firestore.googleapis.com/v1") + f"/projects/{project}/databases/(default)/documents"
+    ev_url = os.environ.get("CAL_BASE", "https://www.googleapis.com/calendar/v3") + f"/calendars/{requests.utils.quote(CAL)}/events"
+    now = dt.datetime.now(TZ); today = now.date().isoformat()
+
+    # bookings from the resident area (today and later)
+    slots, token = {}, None
+    while True:
+        r = s.get(fs + "/slots", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
+        j = r.json()
+        for d in j.get("documents", []):
+            f = {k: val(v) for k, v in d.get("fields", {}).items()}
+            sid = d["name"].rsplit("/", 1)[1]
+            if f.get("date", "") >= today and not f.get("blocked"):
+                slots[sid] = f
+        token = j.get("nextPageToken")
+        if not token:
+            break
+    # calendar events: the last 120 days (to learn which Koalendar page each DJ used) and ahead
+    allev, token = [], None
+    t_min = (now - dt.timedelta(days=120)).isoformat()
+    t_max = (now + dt.timedelta(weeks=WEEKS)).isoformat()
+    while True:
+        r = s.get(ev_url, params={"timeMin": t_min, "timeMax": t_max, "singleEvents": "true", "maxResults": 2500,
+                                  "orderBy": "startTime", **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
+        j = r.json(); allev += j.get("items", []); token = j.get("nextPageToken")
+        if not token:
+            break
+    day0 = dt.datetime.combine(now.date(), dt.time(0), TZ).isoformat()
+    events = [e for e in allev if e.get("end", {}).get("dateTime", "9") >= day0]
+
+    # residents without a booking profile get the Koalendar page they booked with last (matched by e-mail)
+    used = {}
+    for e in allev:  # ordered by start time, so the latest booking wins
+        m = re.search(r"Event\s*•\s*(\S+)", e.get("description", "")); g = re.search(r"Guest\s*•[^(\n]*\(([^)\s]+@[^)\s]+)\)", e.get("description", ""))
+        if m and g:
+            used[g.group(1).strip().lower()] = m.group(1).strip()
+    cfg = s.get(fs + "/config/slots", timeout=30)
+    known = set(cfg.json().get("fields", {}).get("tiers", {}).get("mapValue", {}).get("fields", {})) if cfg.ok else set()
+    assigned = 0; token = None
+    while True:
+        r = s.get(fs + "/access", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
+        j = r.json()
+        for d in j.get("documents", []):
+            f = {k: val(v) for k, v in d.get("fields", {}).items()}
+            p = used.get((f.get("email") or "").strip().lower())
+            if p and p in known and not f.get("profile"):
+                s.patch(fs.split("/projects/")[0] + "/" + d["name"], params={"updateMask.fieldPaths": "profile"},
+                        json={"fields": {"profile": {"stringValue": p}}}, timeout=30).raise_for_status(); assigned += 1
+        token = j.get("nextPageToken")
+        if not token:
+            break
+
+    profiles = {}  # uid -> booking profile, for the event text
+    for f in slots.values():
+        if f.get("uid") and f["uid"] not in profiles:
+            r = s.get(f"{fs}/access/{f['uid']}", timeout=30)
+            profiles[f["uid"]] = val(r.json().get("fields", {}).get("profile", {})) if r.ok else None
+
+    ours = {e["extendedProperties"]["private"]["isrSlot"]: e for e in events
+            if e.get("extendedProperties", {}).get("private", {}).get("isrSlot")}
+
+    # 1. bookings -> calendar
+    made = gone = 0
+    for sid, f in list(slots.items()):
+        if sid in ours:
+            continue
+        if f.get("calId"):
+            # the event was deleted in the calendar: the calendar is the truth, so cancel the booking
+            s.delete(f"{fs}/slots/{sid}", timeout=30); del slots[sid]; gone += 1
+            continue
+        h = int(f["hour"]); start = dt.datetime.fromisoformat(f["date"]).replace(hour=h, tzinfo=TZ)
+        prof = profiles.get(f.get("uid")) or "resident"
+        body = {"summary": f.get("name") or f.get("slug") or "Resident",
+                "description": f"Event • {prof}\n\nBooked in the ISR resident area.",
+                "start": {"dateTime": start.isoformat(), "timeZone": "Europe/Madrid"},
+                "end": {"dateTime": (start + dt.timedelta(hours=1)).isoformat(), "timeZone": "Europe/Madrid"},
+                "extendedProperties": {"private": {"isrSlot": sid}}}
+        r = s.post(ev_url, json=body, timeout=30); r.raise_for_status(); made += 1
+        s.patch(f"{fs}/slots/{sid}", params={"updateMask.fieldPaths": "calId"},
+                json={"fields": {"calId": {"stringValue": r.json()["id"]}}}, timeout=30).raise_for_status()
+    for sid, e in ours.items():
+        if sid not in slots and e["start"].get("dateTime", "") >= now.isoformat():
+            s.delete(f"{ev_url}/{e['id']}", timeout=30); gone += 1
+
+    # 2. everything else in the calendar -> busy hours in the resident area
+    busy = set()
+    for e in events:
+        if e.get("status") == "cancelled" or e.get("transparency") == "transparent":
+            continue
+        if e.get("extendedProperties", {}).get("private", {}).get("isrSlot"):
+            continue  # our own booking, already a slot
+        if "dateTime" not in e.get("start", {}):
+            continue  # all-day entries do not block hours
+        a = dt.datetime.fromisoformat(e["start"]["dateTime"]).astimezone(TZ)
+        b = dt.datetime.fromisoformat(e["end"]["dateTime"]).astimezone(TZ)
+        t = a.replace(minute=0, second=0, microsecond=0)
+        while t < b:
+            busy.add(f"{t.date().isoformat()}_{t.hour:02d}"); t += dt.timedelta(hours=1)
+    doc = {"fields": {"hours": {"arrayValue": {"values": [{"stringValue": x} for x in sorted(busy)]}},
+                      "updated": {"timestampValue": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")}}}
+    s.patch(f"{fs}/config/busy", json=doc, timeout=30).raise_for_status()
+    print(f"profiles assigned: {assigned}, bookings: {len(slots)}, new events: {made}, removed: {gone}, busy hours: {len(busy)}")
+
+
+if __name__ == "__main__":
+    main()
