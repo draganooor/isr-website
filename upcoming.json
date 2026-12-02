@@ -345,6 +345,24 @@
    "end": "2027-01-19T16:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/dj-cuccino-20270119T1400.ics"
+  },
+  {
+   "start": "2027-03-09T10:00:00+01:00",
+   "end": "2027-03-09T11:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-cuccino-20270309T0900.ics"
+  },
+  {
+   "start": "2027-04-12T11:00:00+02:00",
+   "end": "2027-04-12T12:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/dj-cuccino-20270412T0900.ics"
+  },
+  {
+   "start": "2027-05-18T11:00:00+02:00",
+   "end": "2027-05-18T12:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/dj-cuccino-20270518T0900.ics"
   }
  ],
  "dj-dan-carver": [

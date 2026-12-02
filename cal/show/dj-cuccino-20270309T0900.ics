@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:dj-cuccino-20270309T1000@ibizastardustradio
+DTSTAMP:20270108T090000Z
+DTSTART:20270309T090000Z
+DTEND:20270309T100000Z
+SUMMARY:DJ CUCCINO on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-cuccino
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ CUCCINO starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR
