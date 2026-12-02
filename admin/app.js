@@ -1,6 +1,7 @@
 // Admin page for Dragan: new shows, promo material, profile approvals, resident invitations.
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
 import { welcomeMail } from "../portal/welcome-mail.js";
+import { startGuests } from "./guests.js";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
@@ -130,6 +131,7 @@ $("#blockForm").addEventListener("submit", async e => {
 });
 
 function start() {
+  startGuests(unsub); // guest DJ mixes (admin/guests.js)
   // slots
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", ibizaNow().date), fsM.orderBy("date"), fsM.limit(300)), s => {
     const l = docs(s).sort((a, b) => a.id < b.id ? -1 : 1);

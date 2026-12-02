@@ -34,6 +34,7 @@
   <section id="portal" class="hidden">
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="shows" aria-selected="true">Shows<span class="n" id="nShows" hidden></span></button>
+      <button role="tab" data-tab="guests" aria-selected="false">Gäste<span class="n" id="nGuests" hidden></span></button>
       <button role="tab" data-tab="promo" aria-selected="false">Promo<span class="n" id="nPromo" hidden></span></button>
       <button role="tab" data-tab="edits" aria-selected="false">Profil-Änderungen<span class="n" id="nEdits" hidden></span></button>
       <button role="tab" data-tab="slots" aria-selected="false">Slots</button>
@@ -55,6 +56,33 @@
         </details>
         <p class="msg" id="driveMsg"></p>
       </div>
+    </div>
+
+    <div data-panel="guests" class="hidden">
+      <div class="card"><h2>Neue Gast-Mixe</h2>
+        <p class="mute small">Von der Seite <a href="../guest/" target="_blank">…/guest</a>. Reinhören, dann „Annehmen“ (die Zusage-Mail mit dem Buchungslink geht sofort raus) oder „Ablehnen“ (Mix und Foto werden gelöscht, keine Mail).</p>
+        <ul class="list" id="guestsNew"></ul></div>
+      <div class="card"><h2>Angenommen, wartet auf Buchung</h2><ul class="list" id="guestsOk"></ul></div>
+      <div class="card"><h2>Gebucht</h2>
+        <p class="mute small">Herunterladen, bei Radio King hochladen, dann „Eingespielt“ tippen.</p>
+        <ul class="list" id="guestsBooked"></ul></div>
+      <div class="card"><h2>Erledigt</h2><ul class="list" id="guestsOld"></ul></div>
+      <form class="card" id="guestMailForm">
+        <h2>Zusage-Mail</h2>
+        <p class="mute small">Diese Mail bekommt ein Gast, wenn du „Annehmen“ tippst. {name} wird durch den DJ-Namen ersetzt, {title} durch den Namen seines Mixes.</p>
+        <label for="gm_subject">Betreff</label><input id="gm_subject" maxlength="200">
+        <label for="gm_text">Text</label><textarea id="gm_text" rows="14" maxlength="5000"></textarea>
+        <div class="row">
+          <div><label for="gm_guestLink">Koalendar-Link für Gäste (Pflicht)</label><input id="gm_guestLink" type="url" placeholder="https://koalendar.com/e/…"></div>
+          <div><label for="gm_guestLabel">Text auf dem Knopf</label><input id="gm_guestLabel" maxlength="60"></div>
+        </div>
+        <div class="row">
+          <div><label for="gm_donateLink">Spenden-Link (optional)</label><input id="gm_donateLink" type="url" placeholder="https://…"></div>
+          <div><label for="gm_donateLabel">Text auf dem Knopf</label><input id="gm_donateLabel" maxlength="60"></div>
+        </div>
+        <div class="actions"><button class="btn">Speichern</button><button type="button" class="btn ghost" id="gmPreview">Vorschau</button></div>
+        <p class="msg" id="gmMsg"></p>
+      </form>
     </div>
 
     <div data-panel="promo" class="hidden">

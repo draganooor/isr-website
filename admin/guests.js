@@ -1,0 +1,119 @@
+// Admin tab "Gäste": guest DJ mixes from /guest. Listen, accept (sends the acceptance email with the booking links)
+// or decline. Once the guest books in Koalendar with the same email, the calendar sync fills in the air date.
+import { db, st, fsM, stM, $, esc, mb, setMsg, niceError } from "../portal/fb.js";
+import { GUEST_MAIL, guestMail } from "../portal/guest-mail.js";
+
+const SITE = new URL("../", location.href).href;
+const fmtDate = s => s ? new Date(s + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "";
+const fmtTs = t => t?.toDate ? t.toDate().toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+const url = path => stM.getDownloadURL(stM.ref(st, path));
+const pad = n => String(n).padStart(2, "0");
+const insta = h => h ? `<a href="https://www.instagram.com/${esc(h.replace(/^@/, ""))}/" target="_blank" rel="noopener">${esc(h)}</a>` : "";
+let G = {}, MAILCFG = {};
+
+const FIELDS = ["subject", "text", "guestLink", "guestLabel", "donateLink", "donateLabel"];
+function fillMailForm() {
+  for (const k of FIELDS) { const el = $("#gm_" + k); if (el && document.activeElement !== el) el.value = MAILCFG[k] ?? GUEST_MAIL[k] ?? ""; }
+}
+
+async function sendAccept(x) {
+  if (!MAILCFG.guestLink) throw new Error("Bitte zuerst unten bei „Zusage-Mail“ den Koalendar-Link für Gäste eintragen und speichern.");
+  await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: guestMail(MAILCFG, { name: x.name, title: x.title, site: SITE }), kind: "guest-accept", t: fsM.serverTimestamp() });
+}
+async function dropFiles(x) {
+  for (const p of [x.path, x.photoPath].filter(Boolean))
+    await stM.deleteObject(stM.ref(st, p)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
+}
+
+function item(x, actions, extra = "") {
+  return `<li><div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+    ${x.photoPath ? `<a data-gphoto="${esc(x.id)}" target="_blank" rel="noopener"><img class="photo" style="width:96px" alt="" data-gimg="${esc(x.id)}"></a>` : ""}
+    <div style="flex:1 1 260px"><h3>${esc(x.name)} · ${esc(x.title)}</h3>
+    <div class="mute small">${insta(x.instagram)} · ${esc(x.email)} · ${mb(x.size || 0)} · eingereicht ${esc(fmtTs(x.t))}</div>${extra}</div></div>
+    ${x.caption ? `<details><summary class="small">Caption</summary><div class="pre">${esc(x.caption)}</div></details>` : ""}
+    <div data-gplayer="${esc(x.id)}"></div>
+    <div class="actions">${actions}</div></li>`;
+}
+
+export function startGuests(unsub) {
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "guestMail"), d => { MAILCFG = d.exists() ? d.data() : {}; fillMailForm(); }));
+  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "guests"), fsM.orderBy("t", "desc"), fsM.limit(300)), async s => {
+    const l = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    G = Object.fromEntries(l.map(x => [x.id, x]));
+    const by = st => l.filter(x => x.status === st);
+    const nw = by("new"), ok = by("approved"), booked = by("booked").sort((a, b) => (a.airDate + a.airTime) < (b.airDate + b.airTime) ? -1 : 1);
+    const old = l.filter(x => x.status === "done" || x.status === "declined").slice(0, 30);
+    const b = $("#nGuests"); b.hidden = !nw.length; b.textContent = nw.length;
+    const listen = x => x.path ? `<button class="btn ghost" data-glisten="${esc(x.id)}">Anhören</button>` : "";
+    $("#guestsNew").innerHTML = nw.map(x => item(x,
+      `${listen(x)}<button class="btn" data-gaccept="${esc(x.id)}">Annehmen</button><button class="btn bad" data-gdecline="${esc(x.id)}">Ablehnen</button>`)).join("")
+      || '<li class="mute">Keine neuen Gast-Mixe.</li>';
+    const hours = `<option value="">Stunde…</option>` + [...Array(24).keys()].map(h => `<option value="${pad(h)}:00">${pad(h)}:00</option>`).join("");
+    $("#guestsOk").innerHTML = ok.map(x => item(x,
+      `${listen(x)}<button class="btn ghost" data-gresend="${esc(x.id)}">Zusage-Mail erneut senden</button>`,
+      `<p class="small">Zusage geschickt ${esc(fmtTs(x.approvedAt))}. Sobald er in Koalendar mit <b>${esc(x.email)}</b> bucht, erscheint der Termin hier automatisch.</p>
+      <details><summary class="small">Mit anderer E-Mail gebucht? Termin von Hand eintragen</summary>
+        <div class="row"><div><input type="date" data-gdate="${esc(x.id)}"></div><div><select data-ghour="${esc(x.id)}">${hours}</select></div></div>
+        <div class="actions"><button class="btn ghost" data-gsetdate="${esc(x.id)}">Termin speichern</button></div></details>`)).join("")
+      || '<li class="mute">Niemand wartet auf eine Buchung.</li>';
+    $("#guestsBooked").innerHTML = booked.map(x => item(x,
+      `<button class="btn" data-gdl="${esc(x.id)}">Herunterladen</button>${x.caption ? `<button class="btn ghost" data-gcopy="${esc(x.id)}">Caption kopieren</button>` : ""}${x.driveLink ? `<a class="btn ghost" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}<button class="btn ghost" data-gaired="${esc(x.id)}">Eingespielt ✓</button>`,
+      `<p class="small">Sendetermin <b>${esc(fmtDate(x.airDate))} · ${esc(x.airTime)} Uhr</b> (Ibiza-Zeit)</p>`)).join("")
+      || '<li class="mute">Noch keine gebuchten Gast-Shows.</li>';
+    $("#guestsOld").innerHTML = old.map(x => `<li><b>${esc(x.name)}</b> · ${esc(x.title)} <span class="mute small">· ${x.status === "declined" ? "abgelehnt" : "gesendet " + esc(fmtDate(x.airDate))}</span>${x.driveLink ? ` <a class="small" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}</li>`).join("")
+      || '<li class="mute">Noch nichts.</li>';
+    for (const img of document.querySelectorAll("[data-gimg]")) {
+      const u = await url(G[img.dataset.gimg].photoPath).catch(() => "");
+      if (u) { img.src = u; img.parentElement.href = u; }
+    }
+  }));
+}
+
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const d = t.dataset, id = d.glisten || d.gaccept || d.gdecline || d.gresend || d.gsetdate || d.gdl || d.gcopy || d.gaired;
+  if (!id) return;
+  const x = G[id];
+  try {
+    if (d.glisten) {
+      const box = document.querySelector(`[data-gplayer="${CSS.escape(id)}"]`);
+      box.innerHTML = `<audio controls preload="none" style="width:100%;margin-top:12px" src="${esc(await url(x.path))}"></audio>`;
+      box.querySelector("audio").play().catch(() => {}); t.remove();
+    }
+    if (d.gaccept) {
+      if (!confirm(`${x.name} annehmen? Die Zusage-Mail mit dem Buchungslink geht an ${x.email}.`)) return;
+      t.disabled = true; await sendAccept(x);
+      await fsM.updateDoc(fsM.doc(db, "guests", id), { status: "approved", approvedAt: fsM.serverTimestamp() });
+    }
+    if (d.gresend) { t.disabled = true; await sendAccept(x); t.textContent = "Gesendet ✓"; }
+    if (d.gdecline) {
+      if (!confirm(`Mix von ${x.name} ablehnen? Mix und Foto werden gelöscht, es geht keine Mail raus.`)) return;
+      t.disabled = true; await dropFiles(x);
+      await fsM.updateDoc(fsM.doc(db, "guests", id), { status: "declined", path: "", photoPath: "", doneAt: fsM.serverTimestamp() });
+    }
+    if (d.gsetdate) {
+      const date = document.querySelector(`[data-gdate="${CSS.escape(id)}"]`).value, time = document.querySelector(`[data-ghour="${CSS.escape(id)}"]`).value;
+      if (!date || !time) return alert("Bitte Datum und Stunde wählen.");
+      await fsM.updateDoc(fsM.doc(db, "guests", id), { status: "booked", airDate: date, airTime: time, bookedBy: "admin" });
+    }
+    if (d.gdl) { t.disabled = true; location.href = await url(x.path); t.disabled = false; }
+    if (d.gcopy) { await navigator.clipboard.writeText(x.caption + (x.instagram ? "\n\n" + x.instagram : "")); t.textContent = "Kopiert ✓"; }
+    if (d.gaired) {
+      if (!confirm("Show ist bei Radio King? Mix und Foto werden dann hier gelöscht" + (x.driveLink ? " (die Kopie in Drive bleibt)." : "."))) return;
+      t.disabled = true; await dropFiles(x);
+      await fsM.updateDoc(fsM.doc(db, "guests", id), { status: "done", path: "", photoPath: "", doneAt: fsM.serverTimestamp() });
+    }
+  } catch (err) { alert(err.code ? niceError(err, true) : err.message); t.disabled = false; }
+});
+
+$("#guestMailForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const next = Object.fromEntries(FIELDS.map(k => [k, $("#gm_" + k).value.trim()]));
+  try { await fsM.setDoc(fsM.doc(db, "config", "guestMail"), next); MAILCFG = next; setMsg($("#gmMsg"), "Gespeichert ✓", "ok"); }
+  catch (err) { setMsg($("#gmMsg"), niceError(err, true), "err"); }
+});
+$("#gmPreview").addEventListener("click", () => {
+  const cfg = Object.fromEntries(FIELDS.map(k => [k, $("#gm_" + k).value.trim()]));
+  const m = guestMail(cfg, { name: "DJ Example", title: "Sunset Grooves", site: SITE });
+  const w = open("", "_blank"); if (w) { w.document.write(m.html); w.document.close(); }
+});
