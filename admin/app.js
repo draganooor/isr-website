@@ -101,7 +101,7 @@ $("#addProfile").addEventListener("click", async () => {
   catch (err) { setMsg($("#hMsg"), niceError(err, true), "err"); }
 });
 $("#koaBtn").addEventListener("click", async () => {
-  if (!confirm("Die Koalendar-Buchungsseiten als Profile anlegen? Gleichnamige Profile werden überschrieben.")) return;
+  setMsg($("#koaMsg"), "Wird übernommen…");
   try { await fsM.setDoc(fsM.doc(db, "config", "slots"), { ...SCFG, tiers: { ...(SCFG.tiers || {}), ...KOALENDAR } }); setMsg($("#koaMsg"), `${Object.keys(KOALENDAR).length} Profile angelegt ✓`, "ok"); }
   catch (err) { setMsg($("#koaMsg"), niceError(err, true), "err"); }
 });
