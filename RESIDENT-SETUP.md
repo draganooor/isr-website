@@ -61,3 +61,13 @@ Einmalig einrichten:
 3. **Firestore → Regeln**: Inhalt von `firestore.rules` neu einfügen, **Veröffentlichen**.
 4. Testen: auf der Website einem DJ folgen, dann GitHub → **Actions → Followers → Run workflow**, bei „Test“ den Slug des DJs
    eintragen (steht in der Adresse, z. B. `#dj-amy-alexander` → `amy-alexander`). Nach ein paar Sekunden kommt eine Test-Nachricht.
+
+## Nächste Termine und DJ-Kalender
+
+Jede Resident-Seite und der „On air now“-Bereich zeigen die nächsten Shows des DJs (bis 6 Monate voraus), jeweils
+„Planned“ (kann noch abgesagt werden) oder „Confirmed“ (nach der Deadline). Hörer können einzelne Termine übernehmen
+(„+ Calendar“) oder den ganzen DJ-Kalender abonnieren (Apple/Outlook oder Google). Im Abo erscheinen neue Termine von selbst,
+abgesagte verschwinden. Kalender-Apps holen das alle paar Stunden neu.
+
+Die Daten macht stündlich der Workflow **DJ calendars** aus dem Google-Kalender (`upcoming.json`, `cal/<slug>.ics`).
+Er nutzt das Secret `GCP_SA_KEY`; es ist nichts weiter einzurichten. Sofort aktualisieren: Actions → DJ calendars → Run workflow.
