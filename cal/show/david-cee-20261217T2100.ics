@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:david-cee-20261217T2200@ibizastardustradio
+DTSTAMP:20261018T210000Z
+DTSTART:20261217T210000Z
+DTEND:20261217T220000Z
+SUMMARY:David Cee on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-david-cee
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:David Cee starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

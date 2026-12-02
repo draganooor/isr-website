@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:itchy-lemon-20261203T1500@ibizastardustradio
+DTSTAMP:20261004T140000Z
+DTSTART:20261203T140000Z
+DTEND:20261203T150000Z
+SUMMARY:Itchy Lemon on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
+URL:https://draganooor.github.io/isr-website/#dj-itchy-lemon
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Itchy Lemon starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

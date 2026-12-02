@@ -2,6 +2,11 @@ rules_version = '2';
 // Resident area + admin. Paste into Firebase console → Firestore Database → Rules.
 service cloud.firestore {
   match /databases/{db}/documents {
+    function cancelDeadline(date) {
+      // midnight UTC of the Monday of the slot's week, minus one hour (= Monday 00:00 in Ibiza in winter)
+      let d = timestamp.date(int(date[0:4]), int(date[5:7]), int(date[8:10]));
+      return d - duration.value(d.dayOfWeek() - 1, 'd') - duration.value(1, 'h');
+    }
     function signedIn() { return request.auth != null; }
     function admin() { return signedIn() && request.auth.token.email_verified == true
       && exists(/databases/$(db)/documents/admins/$(request.auth.token.email)); }
@@ -50,6 +55,30 @@ service cloud.firestore {
       allow create, update: if (resident() && request.auth.uid == uid && request.resource.data.slug == acc().slug
         && request.resource.data.status == 'pending' && request.resource.data.bio.size() <= 3000) || admin();
       allow delete: if admin();
+    }
+    // bookable hours per weekday for "Book your slot", set on the admin page
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if admin();
+    }
+    // booked air slots; the id is date_hour (e.g. 2026-12-05_20), so each hour can only be booked once
+    match /slots/{id} {
+      allow read: if admin() || resident();
+      allow create: if admin() || (resident() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug == acc().slug && !('blocked' in request.resource.data)
+        && id == request.resource.data.date + '_' + request.resource.data.hour);
+      // residents can cancel until the submission deadline: Sunday midnight (Ibiza time) before the slot's week
+      allow delete: if admin() || (resident() && resource.data.uid == request.auth.uid && request.time < cancelDeadline(resource.data.date));
+      allow update: if admin();
+    }
+    // listeners who follow residents for push messages (no account; the document id is the browser's push token).
+    // Nobody can read them; the "Followers" GitHub Action sends the messages with the service account.
+    match /follows/{token} {
+      allow create, update: if signedIn() && request.resource.data.keys().hasOnly(['token', 'slugs', 't'])
+        && request.resource.data.token == token && token.size() < 400
+        && request.resource.data.slugs is list && request.resource.data.slugs.size() <= 300
+        && request.resource.data.t == request.time;
+      allow delete: if signedIn();
     }
     // approved profile changes the public site reads
     match /public/{doc} {

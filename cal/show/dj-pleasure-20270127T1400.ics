@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:dj-pleasure-20270127T1500@ibizastardustradio
+DTSTAMP:20261128T140000Z
+DTSTART:20270127T140000Z
+DTEND:20270127T150000Z
+SUMMARY:DJ Pleasure on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-pleasure
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Pleasure starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

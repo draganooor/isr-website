@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:dj-dan-carver-20270404T2000@ibizastardustradio
+DTSTAMP:20270203T180000Z
+DTSTART:20270404T180000Z
+DTEND:20270404T190000Z
+SUMMARY:DJ Dan Carver on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-dan-carver
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Dan Carver starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

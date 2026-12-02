@@ -1,0 +1,60 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:CFBT · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of CFBT on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:cfbt-20261203T1900@ibizastardustradio
+DTSTAMP:20261004T180000Z
+DTSTART:20261203T180000Z
+DTEND:20261203T190000Z
+SUMMARY:CFBT on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
+URL:https://draganooor.github.io/isr-website/#dj-cfbt
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:CFBT starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cfbt-20270107T1900@ibizastardustradio
+DTSTAMP:20261108T180000Z
+DTSTART:20270107T180000Z
+DTEND:20270107T190000Z
+SUMMARY:CFBT on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-cfbt
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:CFBT starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cfbt-20270204T1700@ibizastardustradio
+DTSTAMP:20261206T160000Z
+DTSTART:20270204T160000Z
+DTEND:20270204T170000Z
+SUMMARY:CFBT on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-cfbt
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:CFBT starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

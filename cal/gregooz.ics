@@ -1,0 +1,43 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Gregooz · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of Gregooz on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:gregooz-20261206T1900@ibizastardustradio
+DTSTAMP:20261007T180000Z
+DTSTART:20261206T180000Z
+DTEND:20261206T190000Z
+SUMMARY:Gregooz on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
+URL:https://draganooor.github.io/isr-website/#dj-gregooz
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Gregooz starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gregooz-20270413T1100@ibizastardustradio
+DTSTAMP:20270212T090000Z
+DTSTART:20270413T090000Z
+DTEND:20270413T100000Z
+SUMMARY:Gregooz on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-gregooz
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Gregooz starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:james-bidwell-20270129T2100@ibizastardustradio
+DTSTAMP:20261130T200000Z
+DTSTART:20270129T200000Z
+DTEND:20270129T210000Z
+SUMMARY:JAMES BIDWELL on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-james-bidwell
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:JAMES BIDWELL starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

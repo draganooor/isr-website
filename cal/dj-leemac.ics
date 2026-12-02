@@ -1,0 +1,112 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:DJ LEEMAC · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of DJ LEEMAC on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:dj-leemac-20261215T1000@ibizastardustradio
+DTSTAMP:20261016T090000Z
+DTSTART:20261215T090000Z
+DTEND:20261215T100000Z
+SUMMARY:DJ LEEMAC on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-leemac
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ LEEMAC starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-leemac-20270119T1000@ibizastardustradio
+DTSTAMP:20261120T090000Z
+DTSTART:20270119T090000Z
+DTEND:20270119T100000Z
+SUMMARY:DJ LEEMAC on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-leemac
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ LEEMAC starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-leemac-20270216T1000@ibizastardustradio
+DTSTAMP:20261218T090000Z
+DTSTART:20270216T090000Z
+DTEND:20270216T100000Z
+SUMMARY:DJ LEEMAC on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-leemac
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ LEEMAC starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-leemac-20270316T1000@ibizastardustradio
+DTSTAMP:20270115T090000Z
+DTSTART:20270316T090000Z
+DTEND:20270316T100000Z
+SUMMARY:DJ LEEMAC on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-leemac
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ LEEMAC starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-leemac-20270420T1000@ibizastardustradio
+DTSTAMP:20270219T080000Z
+DTSTART:20270420T080000Z
+DTEND:20270420T090000Z
+SUMMARY:DJ LEEMAC on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-leemac
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ LEEMAC starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-leemac-20270518T1000@ibizastardustradio
+DTSTAMP:20270319T080000Z
+DTSTART:20270518T080000Z
+DTEND:20270518T090000Z
+SUMMARY:DJ LEEMAC on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-leemac
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ LEEMAC starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

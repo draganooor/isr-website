@@ -1,0 +1,11 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Francesco Effe DeeJay · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of Francesco Effe DeeJay on Ibiza Stardust Rad
+ io
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+END:VCALENDAR

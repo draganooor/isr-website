@@ -1,0 +1,77 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:DWORAK · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of DWORAK on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:dworak-20261205T1800@ibizastardustradio
+DTSTAMP:20261006T170000Z
+DTSTART:20261205T170000Z
+DTEND:20261205T180000Z
+SUMMARY:DWORAK on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
+URL:https://draganooor.github.io/isr-website/#dj-dworak
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DWORAK starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dworak-20261212T1800@ibizastardustradio
+DTSTAMP:20261013T170000Z
+DTSTART:20261212T170000Z
+DTEND:20261212T180000Z
+SUMMARY:DWORAK on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dworak
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DWORAK starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dworak-20261219T1800@ibizastardustradio
+DTSTAMP:20261020T170000Z
+DTSTART:20261219T170000Z
+DTEND:20261219T180000Z
+SUMMARY:DWORAK on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dworak
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DWORAK starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dworak-20261226T1800@ibizastardustradio
+DTSTAMP:20261027T170000Z
+DTSTART:20261226T170000Z
+DTEND:20261226T180000Z
+SUMMARY:DWORAK on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dworak
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DWORAK starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -7,6 +7,7 @@
 <meta name="description" content="Ibiza Stardust Radio: house, deep, afro and melodic sets from resident DJs around the world, live around the clock.">
 <link rel="icon" type="image/png" href="img/favicon-64.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta property="og:image" content="img/logo-512.png">
 <meta name="theme-color" content="#222222">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -183,6 +184,39 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .onpill img,.onpill .ini{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:#e8604c;display:grid;place-items:center;font-size:12px;font-weight:500}
 .onpill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .onpill em{font-style:normal;color:#ffb3a6;font-weight:500;margin-right:4px}
+/* next shows on the resident page */
+.nextshows{margin-top:30px;max-width:560px}
+.nextshows h3{font-size:20px;font-weight:400;margin:0 0 10px}
+.nextshows ul{list-style:none;margin:0;padding:0}
+.nextshows li{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.nextshows li:last-child{border-bottom:1px solid var(--line)}
+.nextshows time{min-width:150px}
+.nextshows .st{font-size:12px;border-radius:99px;padding:3px 10px;background:var(--bg2);color:var(--mute)}
+.nextshows .st.ok{background:var(--sage);color:var(--ink)}
+.addcal{margin-left:auto;position:relative}
+.addcal summary{list-style:none;cursor:pointer;font-size:14px;border:1px solid rgba(28,28,30,.25);border-radius:99px;padding:7px 14px;white-space:nowrap}
+.addcal summary::-webkit-details-marker{display:none}
+.addcal[open] summary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.addcal .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:190px;background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column}
+.addcal .menu a{padding:11px 14px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.addcal .menu a:hover{background:var(--bg2)}
+.nextshows .small{font-size:13px;margin:8px 0 0}
+.nextshows.dark{margin-top:26px}
+.nextshows.dark li{border-color:rgba(255,255,255,.14)}
+.nextshows.dark .addcal summary{border-color:rgba(255,255,255,.3);color:#fff}
+.nextshows.dark .addcal[open] summary{background:#fff;color:var(--ink)}
+.nextshows.dark .st{background:rgba(255,255,255,.12);color:rgba(255,255,255,.8)}
+.nextshows.dark .st.ok{background:rgba(207,220,211,.25);color:#fff}
+/* follow button (follow.js) */
+.fol{display:inline-flex;align-items:center;gap:8px;min-height:46px;border-radius:99px;padding:0 22px;font-weight:400;border:1px solid rgba(28,28,30,.25);background:transparent;color:inherit;cursor:pointer}
+.fol[hidden]{display:none}
+.fol.on{background:var(--sage);border-color:var(--sage);color:var(--ink)}
+.spot .acts .fol.on{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5);color:#fff}
+.fhelp{max-width:min(440px,calc(100vw - 32px));border:0;border-radius:20px;padding:24px;color:var(--ink);background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.fhelp::backdrop{background:rgba(0,0,0,.45)}
+.fhelp h3{margin:0 0 10px;font-size:22px;font-weight:400}
+.fhelp ol{padding-left:20px;line-height:1.6}
+.fhelp button{margin-top:8px;min-height:46px;width:100%;border:0;border-radius:99px;background:var(--ink);color:#fff;font-weight:500}
 .ponair{display:none;margin-left:10px}body.live-prof .ponair{display:inline-block}
 @media(max-width:900px){.spot .wrap{grid-template-columns:minmax(0,1fr)}.spot .ph2{max-width:440px;width:100%;aspect-ratio:1;justify-self:center}}
 @media(max-width:600px){.spot .ph2{aspect-ratio:1}.spot h2{margin-top:16px}.spot .when{display:block;margin:10px 0 0}.spot .sbio{-webkit-line-clamp:4;font-size:16px}.spot .acts a,.spot .acts button{flex:1 1 auto;justify-content:center}}
@@ -295,7 +329,9 @@ footer a{margin-right:18px;text-decoration:none}
       <div class="acts">
         <button class="pri" data-play><svg viewBox="0 0 24 24" width="16" height="16" id="spotIcon"><path d="M7 4l13 8-13 8z" fill="#1c1c1e"/></svg><span id="spotPlay">Listen live</span></button>
         <a id="spotProf" href="#residents">Full profile</a>
+        <button class="fol" id="spotFollow" data-follow hidden></button>
       </div>
+      <div class="nextshows dark" id="spotCal" hidden></div>
       <div class="sl" id="spotLinks"></div>
       <div class="next" id="spotNext" hidden></div>
     </div>
@@ -402,7 +438,8 @@ footer a{margin-right:18px;text-decoration:none}
         <span class="eyebrow">Resident DJ · Ibiza Stardust Radio<span class="onair ponair">On air now</span></span>
         <h1 id="pName"></h1>
         <div class="bio" id="pBio"></div>
-        <div class="btns" style="margin-top:28px"><a href="#home" data-play-link>Listen live</a></div>
+        <div class="btns" style="margin-top:28px"><a href="#home" data-play-link>Listen live</a><button class="fol" id="pFollow" data-follow hidden></button></div>
+        <div class="nextshows" id="pNext" hidden></div>
         <div class="plinks" id="pLinks"></div>
       </div>
     </div>
@@ -649,6 +686,7 @@ function drawSpot() {
   $("#spotRole").textContent = (/guest/i.test(L.type || "") ? "Guest DJ" : "Resident DJ") + " · live on Ibiza Stardust Radio";
   $("#spotBio").textContent = r && r.bio ? r.bio : `${name} is on air right now. Press play and dance along.`;
   $("#spotProf").hidden = !r; if (r) $("#spotProf").href = "#dj-" + r.slug;
+  setFollow($("#spotFollow"), r); drawNext(r, $("#spotCal"), 3);
   const LK = (r && r.links) || {}, LN = { instagram: "Instagram", soundcloud: "SoundCloud", mixcloud: "Mixcloud", website: "Website" };
   $("#spotLinks").innerHTML = Object.keys(LN).filter(k => /^https:\/\//.test(LK[k] || "")).map(k => `<a href="${esc(LK[k])}" target="_blank" rel="noopener">${LN[k]}</a>`).join("");
   pill.innerHTML = (photo ? `<img src="${esc(photo)}" alt="">` : `<i class="ini">${esc(initials(name))}</i>`) + `<span><em>On air</em>${esc(name)}</span>`;
@@ -665,6 +703,37 @@ getJSON("news.json").then(list => {
   $("#newsGrid").innerHTML = list.slice(0, 21).map(n => { const u = safeUrl(n.url), im = safeUrl(n.image); if (!u) return ""; return `<a href="${esc(u)}" target="_blank" rel="noopener"><div class="im" style="${im ? `background-image:url('${esc(im.replace(/&amp;/g, "&")).replace(/'/g, "")}'),url(img/logo-128.png)` : ""}"></div><small>${esc(n.source)} · ${esc(ago(n.ts))}</small><h3>${esc(n.title)}</h3>${n.teaser ? `<p>${esc(n.teaser)}</p>` : ""}</a>`; }).join("") || '<p class="mute">No news right now.</p>';
 }).catch(() => { $("#newsGrid").innerHTML = '<p class="mute">News will appear here shortly.</p>'; });
 
+// "Follow" buttons (follow.js): listeners get a push message when this DJ has the next show
+const setFollow = (b, r) => { b.dataset.slug = r ? r.slug : ""; b.dataset.name = r ? r.name : ""; dispatchEvent(new Event("isr:follow-ui")); };
+// next shows on the resident page (upcoming.json and cal/<slug>.ics, made hourly by the "DJ calendars" GitHub Action)
+let UPCOMING = null;
+getJSON("upcoming.json").then(d => { UPCOMING = d; const r = ALL.find(x => location.hash === "#dj-" + x.slug); if (r) drawNext(r); spotKey = ""; drawSpot(); }).catch(() => {});
+// "Add to calendar" for one show: Google and Outlook open their own pre-filled "new event" page,
+// Apple opens the show's calendar file (cal/show/…, served as text/calendar) straight in the Calendar app
+const gStamp = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+function calLinks(r, x) {
+  const site = new URL("./", location.href).href, title = `${r.name} on Ibiza Stardust Radio`, details = `Listen live: ${site}`;
+  const s = new Date(x.start), e = new Date(x.end), q = encodeURIComponent;
+  return {
+    google: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${q(title)}&dates=${gStamp(s)}/${gStamp(e)}&details=${q(details)}&location=${q(site)}`,
+    outlook: `https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=${q(title)}&startdt=${q(s.toISOString())}&enddt=${q(e.toISOString())}&body=${q(details)}&location=${q(site)}`,
+    apple: x.ics && /^cal\/show\/[\w.-]+\.ics$/.test(x.ics) ? new URL(x.ics, location.href).href : "",
+  };
+}
+document.addEventListener("click", e => { document.querySelectorAll("details.addcal[open]").forEach(d => { if (!d.contains(e.target) || e.target.closest(".menu a")) d.open = false; }); });
+function drawNext(r, box = $("#pNext"), max = 6) {
+  const now = Date.now(), list = UPCOMING && r ? (UPCOMING[r.slug] || []).filter(x => new Date(x.start) > now).slice(0, max) : [];
+  if (!list.length) { box.hidden = true; box.innerHTML = ""; return; }
+  const when = d => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d);
+  box.innerHTML = `<h3>Next shows</h3><ul>${list.map(x => { const L = calLinks(r, x);
+    return `<li><time>${esc(when(new Date(x.start)))}</time><span class="st${x.fixed ? " ok" : ""}">${x.fixed ? "Confirmed" : "Planned"}</span>` +
+      `<details class="addcal"><summary>Add to calendar</summary><div class="menu">` +
+      `<a href="${esc(L.google)}" target="_blank" rel="noopener">Google Calendar</a>` +
+      (L.apple ? `<a href="${esc(L.apple)}">Apple Calendar</a>` : "") +
+      `<a href="${esc(L.outlook)}" target="_blank" rel="noopener">Outlook</a></div></details></li>`; }).join("")}</ul>` +
+    `<p class="mute small">Times in your time zone.</p>`;
+  box.hidden = false;
+}
 // residents
 let ALL = [], shown = 48, onlyNew = false;
 const fbUrl = u => typeof u === "string" && u.startsWith("https://firebasestorage.googleapis.com/") ? u : "";
@@ -701,6 +770,7 @@ function route() {
     $("#pBio").textContent = r.bio || `${r.name} is a resident DJ on Ibiza Stardust Radio.`;
     const L = r.links || {}, LN = { instagram: "Instagram", soundcloud: "SoundCloud", mixcloud: "Mixcloud", website: "Website" };
     $("#pLinks").innerHTML = Object.keys(LN).filter(k => /^https:\/\//.test(L[k] || "")).map(k => `<a href="${esc(L[k])}" target="_blank" rel="noopener">${LN[k]}</a>`).join("");
+    setFollow($("#pFollow"), r); drawNext(r);
     document.title = r.name + " · Ibiza Stardust Radio"; scrollTo(0, 0);
   } else { document.body.classList.remove("prof"); document.title = "Ibiza Stardust Radio"; }
   solid();
@@ -869,5 +939,6 @@ Promise.all([getJSON("residents.json"), residentEdits()]).then(([d, over]) => {
 })();
 </script>
 <script src="chat.js?v=3" defer></script>
+<script type="module" src="follow.js?v=1"></script>
 </body>
 </html>

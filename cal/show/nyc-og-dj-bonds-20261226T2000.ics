@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:nyc-og-dj-bonds-20261226T2100@ibizastardustradio
+DTSTAMP:20261027T200000Z
+DTSTART:20261226T200000Z
+DTEND:20261226T210000Z
+SUMMARY:NYC OG DJ BONDS on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-nyc-og-dj-bonds
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:NYC OG DJ BONDS starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

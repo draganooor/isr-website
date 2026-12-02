@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:antonio-rodriguez-20261230T1800@ibizastardustradio
+DTSTAMP:20261031T170000Z
+DTSTART:20261230T170000Z
+DTEND:20261230T180000Z
+SUMMARY:ANTONIO RODRÍGUEZ on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-antonio-rodriguez
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:ANTONIO RODRÍGUEZ starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

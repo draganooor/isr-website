@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Nick Sancilio · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of Nick Sancilio on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:nick-sancilio-20261213T1700@ibizastardustradio
+DTSTAMP:20261014T160000Z
+DTSTART:20261213T160000Z
+DTEND:20261213T170000Z
+SUMMARY:Nick Sancilio on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-nick-sancilio
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Nick Sancilio starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

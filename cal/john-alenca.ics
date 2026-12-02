@@ -1,0 +1,213 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:JOHN ALENCA · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of JOHN ALENCA on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:john-alenca-20261205T2200@ibizastardustradio
+DTSTAMP:20261006T210000Z
+DTSTART:20261205T210000Z
+DTEND:20261205T220000Z
+SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
+URL:https://draganooor.github.io/isr-website/#dj-john-alenca
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:JOHN ALENCA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:john-alenca-20261212T2200@ibizastardustradio
+DTSTAMP:20261013T210000Z
+DTSTART:20261212T210000Z
+DTEND:20261212T220000Z
+SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-john-alenca
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:JOHN ALENCA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:john-alenca-20261219T2200@ibizastardustradio
+DTSTAMP:20261020T210000Z
+DTSTART:20261219T210000Z
+DTEND:20261219T220000Z
+SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-john-alenca
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:JOHN ALENCA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:john-alenca-20261226T2200@ibizastardustradio
+DTSTAMP:20261027T210000Z
+DTSTART:20261226T210000Z
+DTEND:20261226T220000Z
+SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-john-alenca
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:JOHN ALENCA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:john-alenca-20270102T2200@ibizastardustradio
+DTSTAMP:20261103T210000Z
+DTSTART:20270102T210000Z
+DTEND:20270102T220000Z
+SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-john-alenca
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:JOHN ALENCA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:john-alenca-20270109T2200@ibizastardustradio
+DTSTAMP:20261110T210000Z
+DTSTART:20270109T210000Z
+DTEND:20270109T220000Z
+SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-john-alenca
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:JOHN ALENCA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:john-alenca-20270116T2200@ibizastardustradio
+DTSTAMP:20261117T210000Z
+DTSTART:20270116T210000Z
+DTEND:20270116T220000Z
+SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-john-alenca
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:JOHN ALENCA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:john-alenca-20270123T2200@ibizastardustradio
+DTSTAMP:20261124T210000Z
+DTSTART:20270123T210000Z
+DTEND:20270123T220000Z
+SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-john-alenca
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:JOHN ALENCA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:john-alenca-20270130T2200@ibizastardustradio
+DTSTAMP:20261201T210000Z
+DTSTART:20270130T210000Z
+DTEND:20270130T220000Z
+SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-john-alenca
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:JOHN ALENCA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:john-alenca-20270206T2200@ibizastardustradio
+DTSTAMP:20261208T210000Z
+DTSTART:20270206T210000Z
+DTEND:20270206T220000Z
+SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-john-alenca
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:JOHN ALENCA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:john-alenca-20270213T2200@ibizastardustradio
+DTSTAMP:20261215T210000Z
+DTSTART:20270213T210000Z
+DTEND:20270213T220000Z
+SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-john-alenca
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:JOHN ALENCA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:john-alenca-20270220T2200@ibizastardustradio
+DTSTAMP:20261222T210000Z
+DTSTART:20270220T210000Z
+DTEND:20270220T220000Z
+SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-john-alenca
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:JOHN ALENCA starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:dj-mav-r-20261205T0100@ibizastardustradio
+DTSTAMP:20261006T000000Z
+DTSTART:20261205T000000Z
+DTEND:20261205T010000Z
+SUMMARY:DJ MAV R on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
+URL:https://draganooor.github.io/isr-website/#dj-dj-mav-r
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ MAV R starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

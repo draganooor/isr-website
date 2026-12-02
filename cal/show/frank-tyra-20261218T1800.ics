@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:frank-tyra-20261218T1900@ibizastardustradio
+DTSTAMP:20261019T180000Z
+DTSTART:20261218T180000Z
+DTEND:20261218T190000Z
+SUMMARY:FRANK TYRA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-frank-tyra
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:FRANK TYRA starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

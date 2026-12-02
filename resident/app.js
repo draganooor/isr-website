@@ -1,5 +1,6 @@
 // Resident area: log in, upload shows and promo, edit the resident page (goes to ISR for approval).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg, upload, shrink, residents, niceError, typeOf } from "../portal/fb.js";
+import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks } from "../portal/slots.js";
 
 const show = id => ["loading", "welcome", "login", "nolink", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
 let me = null, acc = null, unsub = [];
@@ -67,10 +68,19 @@ async function onAuth(u) {
     acc = d.exists() && !d.data().disabled ? d.data() : null;
   } catch (e) { acc = null; }
   if (!acc) return show("nolink");
-  $("#hello").textContent = "Hi " + acc.name;
+  $("#hello").textContent = "Hi " + acc.name; watchFans();
   $("#sDate").min = ibizaDay(); checkDeadline();
-  show("portal"); watchLists(); loadPage();
+  show("portal"); watchLists(); loadPage(); startSlots();
   import("../portal/chat.js").then(m => m.watchChat(acc.slug)).catch(() => {});
+}
+
+// listeners who follow this resident on the website (counted by the "Followers" GitHub Action)
+function watchFans() {
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "public", "followers"), d => {
+    const n = d.exists() ? +((d.data().counts || {})[acc.slug] || 0) : 0, el = $("#fans");
+    el.classList.toggle("hidden", !n);
+    el.textContent = `🔔 ${n} listener${n === 1 ? "" : "s"} follow${n === 1 ? "s" : ""} you on the website. They get a push message when your show is announced on Monday and when you go live.`;
+  }, () => {}));
 }
 
 // tabs
@@ -130,8 +140,8 @@ function checkDeadline() {
   box.classList.remove("hidden");
 }
 $("#sDate").addEventListener("change", checkDeadline);
-const ibizaNow = () => { const el = $("#sIbiza"); if (el) el.textContent = "Right now it's " + new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }) + " in Ibiza."; };
-ibizaNow(); setInterval(ibizaNow, 30000);
+const ibizaClock = () => { const el = $("#sIbiza"); if (el) el.textContent = "Right now it's " + new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }) + " in Ibiza."; };
+ibizaClock(); setInterval(ibizaClock, 30000);
 // "" = ready MP3 192 kbps, "convert" = will be turned into one, otherwise an error text
 async function checkAudio(f) {
   if (f.size > 1.6e9) return "This file is bigger than 1.5 GB. Please upload your show of about 60 minutes.";
@@ -202,9 +212,6 @@ $("#showForm").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("#sMsg"), btn = $("#sBtn");
   if (!job) return setMsg(msg, "Please choose your audio file.", "err");
-  const c = updateCount();
-  if (c.at > 20) return setMsg(msg, "Please tag at most 20 artists in your caption.", "err");
-  if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
   btn.disabled = true;
   const j = job;
   try {
@@ -213,42 +220,157 @@ $("#showForm").addEventListener("submit", async e => {
     if (j !== job) { btn.disabled = false; return; }
     await fsM.addDoc(fsM.collection(db, "shows"), {
       uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), airDate: $("#sDate").value, airTime: $("#sTime").value, ...(isLate($("#sDate").value) ? { late: true } : {}),
-      caption: $("#sCap").value.trim(), path: j.path, fileName: j.out.name, ...(j.converted ? { converted: true, origName: j.orig } : {}),
+      path: j.path, fileName: j.out.name, ...(j.converted ? { converted: true, origName: j.orig } : {}),
       size: j.out.size, status: "new", t: fsM.serverTimestamp()
     });
     job = null;
     setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
     $("#sLate").classList.add("hidden"); $("#sDate").value = "";
-    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; updateCount();
+    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = "";
     $("#sBar").hidden = true; setMsg($("#sFileMsg"), ""); $("#sCancel").classList.add("hidden");
     return; // stays disabled until the next file is uploaded
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });
 
+// book your slot
+let SLOTCFG = DEFAULT, BUSY = new Set(), MONTH = null, SEL = null, TAKEN = {}, weekUnsub = null, MINE = [], ALLMINE = [], TIER = "";
+// booking profile set by ISR for this resident wins over the Patreon tier
+const PLAN = () => acc?.profile || TIER;
+// a slot must be at least "notice" days away
+const tooSoon = (date, h) => { const n = ibizaNow(), d = tierNotice(SLOTCFG, PLAN()); return `${date}_${pad(h)}` <= `${addDays(n.date, d)}_${pad(n.hour)}`; };
+const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
+const shortDay = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+function startSlots() {
+  MONTH = ibizaNow().date.slice(0, 7);
+  // the Patreon tier (from the nightly sync) decides which hours this resident can book
+  fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(l => { TIER = (l.find(r => r.slug === acc.slug) || {}).tier || ""; watchWeek(); }).catch(() => {});
+  // hours already taken in the station's Google Calendar (kept up to date by the calendar sync)
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "busy"), d => { BUSY = new Set(d.exists() ? d.data().hours || [] : []); if (MONTH && $("#bCal").childElementCount) drawCal(); }, () => {}));
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "slots"), d => { SLOTCFG = d.exists() ? { ...DEFAULT, ...d.data() } : DEFAULT; watchWeek(); }, () => watchWeek()));
+  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("uid", "==", me.uid)), s => {
+    ALLMINE = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    MINE = ALLMINE.filter(x => !isPast(x.date, x.hour)).sort((a, b) => a.id < b.id ? -1 : 1);
+    tierInfo();
+    $("#bMine").innerHTML = MINE.map(x => { const c = calendarLinks(x.date, x.hour);
+      return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))}
+      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">Add to Google Calendar</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">Apple / Outlook calendar</a>${isLate(x.date) ? `<span class="mute small">Fixed, the cancel deadline has passed</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">Cancel</button>`}</div></li>`; }).join("") || '<li class="mute">No slots booked yet.</li>';
+    if (MONTH && $("#bCal").childElementCount) drawCal();
+    $("#sBooked").classList.toggle("hidden", !MINE.length);
+    $("#sBookedList").innerHTML = MINE.map(x => `<button type="button" class="slot" data-use="${esc(x.id)}">${esc(shortDay(x.date))} · ${pad(x.hour)}:00</button>`).join("");
+  }));
+  unsub.push(() => weekUnsub && weekUnsub());
+}
+// month calendar like Koalendar: bookable days highlighted, everything else greyed out
+const monthEnd = m => addDays(addDays(m + "-01", 31).slice(0, 7) + "-01", -1);
+const lastBookable = () => addDays(ibizaNow().date, 7 * tierAhead(SLOTCFG, PLAN()));
+const dayHours = date => date > lastBookable() || isPast(date, 23) ? [] : hoursFor(SLOTCFG, date, PLAN()).filter(h => !tooSoon(date, h));
+const freeHours = date => dayHours(date).filter(h => !TAKEN[slotId(date, h)] && !BUSY.has(slotId(date, h)));
+function watchWeek() {
+  if (weekUnsub) weekUnsub();
+  const from = MONTH + "-01", to = monthEnd(MONTH);
+  $("#bPrev").disabled = MONTH <= ibizaNow().date.slice(0, 7);
+  $("#bNext").disabled = to >= lastBookable();
+  $("#bMonth").textContent = new Date(from + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" });
+  tierInfo();
+  weekUnsub = fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", from), fsM.where("date", "<=", to)), s => {
+    TAKEN = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
+    if (!SEL || SEL.slice(0, 7) !== MONTH || !(isOpen(SEL) || hasMine(SEL))) SEL = null;
+    drawCal();
+  }, err => setMsg($("#bMsg"), niceError(err), "err"));
+}
+const isOpen = date => freeHours(date).length > 0;
+const hasMine = date => ALLMINE.some(m => m.date === date && !isPast(m.date, m.hour));
+function drawCal() {
+  const from = MONTH + "-01", to = monthEnd(MONTH), lead = (weekday(from) + 6) % 7;
+  let html = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(d => `<div class="dow">${d}</div>`).join("") + "<div></div>".repeat(lead);
+  for (let date = from; date <= to; date = addDays(date, 1)) {
+    const open = isOpen(date), mine = hasMine(date), n = +date.slice(8);
+    html += `<button type="button" class="d${open ? " open" : ""}${mine ? " has" : ""}${date === SEL ? " sel" : ""}" ${open || mine ? `data-day="${date}"` : "disabled"} aria-label="${esc(dayLabel(date))}${open ? "" : ", not bookable"}">${n}</button>`;
+  }
+  $("#bCal").innerHTML = html;
+  drawTimes();
+}
+function drawTimes() {
+  if (!SEL) { $("#bTimes").innerHTML = `<p class="mute small">${[...document.querySelectorAll("#bCal .d.open")].length ? "Pick one of the highlighted days." : "No bookable days this month."}</p>`; return; }
+  const hours = [...new Set([...dayHours(SEL), ...ALLMINE.filter(m => m.date === SEL && !isPast(m.date, m.hour)).map(m => +m.hour)])].sort((a, b) => a - b);
+  $("#bTimes").innerHTML = `<div class="day"><h3>${esc(dayLabel(SEL))}</h3><div class="slotpick">${hours.map(h => {
+    const id = slotId(SEL, h), t = TAKEN[id];
+    if (t && t.uid === me.uid) return isLate(SEL) ? `<button type="button" class="slot mine" disabled>${pad(h)}:00 · yours ✓</button>` : `<button type="button" class="slot mine" data-unbook="${id}">${pad(h)}:00 · yours ✓</button>`;
+    if (t || BUSY.has(id)) return `<button type="button" class="slot" disabled>${pad(h)}:00</button>`;
+    return `<button type="button" class="slot" data-book="${id}">${pad(h)}:00</button>`;
+  }).join("")}</div></div>`;
+}
+$("#bCal").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { SEL = b.dataset.day; drawCal(); } });
+function tierInfo() {
+  const max = tierMax(SLOTCFG, PLAN()), month = ibizaNow().date.slice(0, 7), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
+  const notice = tierNotice(SLOTCFG, PLAN());
+  $("#bTier").textContent = (max ? `You can book ${max} slot${max > 1 ? "s" : ""} per month (${used} booked this month). ` : "") + (notice ? `Book at least ${notice === 7 ? "one week" : notice + " days"} ahead.` : "");
+}
+$("#bPrev").addEventListener("click", () => { MONTH = addDays(MONTH + "-01", -1).slice(0, 7); SEL = null; watchWeek(); });
+$("#bNext").addEventListener("click", () => { MONTH = addDays(monthEnd(MONTH), 1).slice(0, 7); SEL = null; watchWeek(); });
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-book],[data-unbook],[data-use]");
+  if (!b) return;
+  const msg = $("#bMsg");
+  if (b.dataset.use) {
+    const x = MINE.find(m => m.id === b.dataset.use);
+    if (x) { $("#sDate").value = x.date; $("#sTime").value = `${pad(x.hour)}:00`; checkDeadline(); }
+    return;
+  }
+  if (b.dataset.book) {
+    const [date, hour] = b.dataset.book.split("_");
+    const max = tierMax(SLOTCFG, PLAN()), month = date.slice(0, 7), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
+    if (max && used >= max) return setMsg(msg, `You've already booked ${used} of ${max} slot${max > 1 ? "s" : ""} for ${new Date(date + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", month: "long" })}. Cancel one first if you'd like a different time.`, "err");
+    if (!confirm(`Book ${dayLabel(date)}, ${hourLabel(hour)} (Ibiza time)?`)) return;
+    b.disabled = true;
+    try {
+      await fsM.runTransaction(db, async tx => {
+        const ref = fsM.doc(db, "slots", b.dataset.book);
+        if ((await tx.get(ref)).exists()) throw new Error("taken");
+        tx.set(ref, { uid: me.uid, slug: acc.slug, name: acc.name, date, hour, t: fsM.serverTimestamp() });
+      });
+      setMsg(msg, `Booked: ${dayLabel(date)}, ${hourLabel(hour)} ✓`, "ok");
+    } catch (err) {
+      b.disabled = false;
+      setMsg(msg, err.message === "taken" || err.code === "permission-denied" ? "Sorry, someone else just booked this slot. Please pick another one." : niceError(err), "err");
+    }
+  }
+  if (b.dataset.unbook) {
+    const [date, hour] = b.dataset.unbook.split("_");
+    if (isLate(date)) return setMsg(msg, `This slot can't be cancelled any more: slots can only be cancelled until Sunday midnight (Ibiza time) in the week before. Please write to us in Your Chat if something came up.`, "err");
+    if (!confirm(`Cancel your slot on ${dayLabel(date)}, ${hourLabel(hour)}?`)) return;
+    try { await fsM.deleteDoc(fsM.doc(db, "slots", b.dataset.unbook)); setMsg(msg, "Slot cancelled.", "ok"); }
+    catch (err) { setMsg(msg, niceError(err), "err"); }
+  }
+});
+
 // promo
 $("#promoForm").addEventListener("submit", async e => {
   e.preventDefault();
   const files = [...$("#pFiles").files], msg = $("#pMsg"), btn = $("#pBtn");
-  const bad = files.find(f => f.size > 3e8 || !/^(image|video)\/|application\/pdf/.test(typeOf(f)));
-  if (bad) return setMsg(msg, `"${bad.name}" is too big or not a photo, video or PDF.`, "err");
+  const bad = files.find(f => f.size > 3e8 || !/^image\//.test(typeOf(f)));
+  if (bad) return setMsg(msg, `"${bad.name}" is not a photo. Please choose a JPG, PNG or HEIC photo.`, "err");
+  const c = updateCount();
+  if (c.at > 20) return setMsg(msg, "Please tag at most 20 artists in your caption.", "err");
+  if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
   btn.disabled = true;
   try {
     const out = [];
     for (const [i, f0] of files.entries()) {
       const pre = files.length > 1 ? `Uploading file ${i + 1} of ${files.length}` : "Uploading";
       setMsg(msg, `${pre}… 0%`);
-      const big = typeOf(f0).startsWith("image/") && !/gif|heic/.test(typeOf(f0)) && f0.size > 2.5e6;
+      const big = false; // keep the photo in full resolution
       const f = big ? await shrink(f0, 2400) : f0, name = big ? f0.name.replace(/\.\w+$/, "") + ".jpg" : f0.name, type = big ? "image/jpeg" : typeOf(f0);
       const path = await upload(`promo/${me.uid}/${Date.now()}-${safeName(name)}`, f, $("#pBar"), type, p => setMsg(msg, `${pre}… ${Math.round(p * 100)}%`));
       out.push({ path, name, type });
     }
     await fsM.addDoc(fsM.collection(db, "promo"), {
-      uid: me.uid, slug: acc.slug, name: acc.name, caption: $("#pText").value.trim(), instagram: $("#pIg").value.trim(), showDate: $("#pDate").value,
+      uid: me.uid, slug: acc.slug, name: acc.name, caption: $("#sCap").value.trim(), instagram: $("#pIg").value.trim(), showDate: $("#pDate").value,
       files: out, status: "new", t: fsM.serverTimestamp()
     });
     setMsg(msg, "Thanks! ISR got your promo.", "ok");
-    $("#promoForm").reset(); $("#pBar").hidden = true;
+    $("#promoForm").reset(); updateCount(); $("#pBar").hidden = true;
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });

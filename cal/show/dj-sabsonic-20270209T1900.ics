@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:dj-sabsonic-20270209T2000@ibizastardustradio
+DTSTAMP:20261211T190000Z
+DTSTART:20270209T190000Z
+DTEND:20270209T200000Z
+SUMMARY:DJ SABsonic on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-sabsonic
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ SABsonic starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

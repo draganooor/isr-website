@@ -1,0 +1,78 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:DJCJ · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of DJCJ on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:djcj-20261223T2000@ibizastardustradio
+DTSTAMP:20261024T190000Z
+DTSTART:20261223T190000Z
+DTEND:20261223T200000Z
+SUMMARY:DJCJ on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-djcj
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJCJ starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:djcj-20270127T2000@ibizastardustradio
+DTSTAMP:20261128T190000Z
+DTSTART:20270127T190000Z
+DTEND:20270127T200000Z
+SUMMARY:DJCJ on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-djcj
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJCJ starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:djcj-20270210T2000@ibizastardustradio
+DTSTAMP:20261212T190000Z
+DTSTART:20270210T190000Z
+DTEND:20270210T200000Z
+SUMMARY:DJCJ on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-djcj
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJCJ starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:djcj-20270323T1000@ibizastardustradio
+DTSTAMP:20270122T090000Z
+DTSTART:20270323T090000Z
+DTEND:20270323T100000Z
+SUMMARY:DJCJ on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-djcj
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJCJ starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:dj-alex-lees-20261202T1300@ibizastardustradio
+DTSTAMP:20261003T120000Z
+DTSTART:20261202T120000Z
+DTEND:20261202T130000Z
+SUMMARY:DJ Alex Lees on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
+URL:https://draganooor.github.io/isr-website/#dj-dj-alex-lees
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Alex Lees starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

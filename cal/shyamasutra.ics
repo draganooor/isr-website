@@ -1,0 +1,112 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:shyamasutra · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of shyamasutra on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:shyamasutra-20261217T1600@ibizastardustradio
+DTSTAMP:20261018T150000Z
+DTSTART:20261217T150000Z
+DTEND:20261217T160000Z
+SUMMARY:shyamasutra on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-shyamasutra
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:shyamasutra starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:shyamasutra-20270121T1600@ibizastardustradio
+DTSTAMP:20261122T150000Z
+DTSTART:20270121T150000Z
+DTEND:20270121T160000Z
+SUMMARY:shyamasutra on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-shyamasutra
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:shyamasutra starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:shyamasutra-20270218T1600@ibizastardustradio
+DTSTAMP:20261220T150000Z
+DTSTART:20270218T150000Z
+DTEND:20270218T160000Z
+SUMMARY:shyamasutra on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-shyamasutra
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:shyamasutra starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:shyamasutra-20270318T1600@ibizastardustradio
+DTSTAMP:20270117T150000Z
+DTSTART:20270318T150000Z
+DTEND:20270318T160000Z
+SUMMARY:shyamasutra on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-shyamasutra
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:shyamasutra starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:shyamasutra-20270415T1600@ibizastardustradio
+DTSTAMP:20270214T140000Z
+DTSTART:20270415T140000Z
+DTEND:20270415T150000Z
+SUMMARY:shyamasutra on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-shyamasutra
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:shyamasutra starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:shyamasutra-20270520T1600@ibizastardustradio
+DTSTAMP:20270321T140000Z
+DTSTART:20270520T140000Z
+DTEND:20270520T150000Z
+SUMMARY:shyamasutra on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-shyamasutra
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:shyamasutra starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

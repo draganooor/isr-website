@@ -1,0 +1,44 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MICHELE CARREA · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of MICHELE CARREA on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:michele-carrea-20261227T1800@ibizastardustradio
+DTSTAMP:20261028T170000Z
+DTSTART:20261227T170000Z
+DTEND:20261227T180000Z
+SUMMARY:MICHELE CARREA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-michele-carrea
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:MICHELE CARREA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:michele-carrea-20270131T1800@ibizastardustradio
+DTSTAMP:20261202T170000Z
+DTSTART:20270131T170000Z
+DTEND:20270131T180000Z
+SUMMARY:MICHELE CARREA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-michele-carrea
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:MICHELE CARREA starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

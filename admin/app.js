@@ -1,6 +1,7 @@
 // Admin page for Dragan: new shows, promo material, profile approvals, resident invitations.
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
 import { welcomeMail } from "../portal/welcome-mail.js";
+import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
 const FREQ = { weekly: "wöchentlich", biweekly: "alle 2 Wochen", monthly: "monatlich", once: "einmalig" };
@@ -59,7 +60,83 @@ const badge = (id, n) => { $(id).hidden = !n; $(id).textContent = n; };
 const docs = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
 const recent = c => fsM.query(fsM.collection(db, c), fsM.orderBy("t", "desc"), fsM.limit(150));
 
+// bookable hours editor
+const WD = [[1, "Mo"], [2, "Di"], [3, "Mi"], [4, "Do"], [5, "Fr"], [6, "Sa"], [0, "So"]];
+$("#blHour").innerHTML = [...Array(24).keys()].map(h => `<option value="${pad(h)}">${hourLabel(h)}</option>`).join("");
+let SCFG = DEFAULT, TIERS = {}, PEOPLE = []; // tier name -> resident names (from residents.json, filled by the Patreon sync)
+fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(l => {
+  TIERS = {}; l.filter(r => r.tier).forEach(r => (TIERS[r.tier] ||= []).push(r.name)); drawHours(SCFG);
+}).catch(() => {});
+function drawHours(cfg) {
+  SCFG = cfg;
+  const sel = $("#tierSel"), cur = sel.value || "";
+  const names = profileNames();
+  sel.innerHTML = `<option value="">Standard (ohne Profil)</option>` + names.map(t => `<option value="${esc(t)}">${esc(t)}${cfg.tiers?.[t] ? "" : " · noch Standard"}</option>`).join("");
+  sel.value = names.includes(cur) ? cur : "";
+  drawGrid(); drawPeople();
+}
+function drawGrid() {
+  const tier = $("#tierSel").value, hours = tier ? tierHours(SCFG, tier) : (SCFG.hours || DEFAULT.hours);
+  const who = [...new Set([...PEOPLE.filter(p => p.profile === tier).map(p => p.name), ...(TIERS[tier] || [])])];
+  $("#tierWho").textContent = tier ? (who.length ? "Mit diesem Profil: " + who.join(", ") : "Gerade kein Resident mit diesem Profil.") : "";
+  $("#weeksAhead").value = tierAhead(SCFG, tier);
+  $("#tierNotice").value = tierNotice(SCFG, tier);
+  $("#tierMax").value = tierMax(SCFG, tier);
+  $("#hoursGrid").innerHTML = WD.map(([d, name]) => `<div class="day"><h3>${name}</h3><div class="slotpick">${[...Array(24).keys()].map(h =>
+    `<button type="button" class="slot${(hours?.[d] || []).map(Number).includes(h) ? " on" : ""}" data-wd="${d}" data-h="${h}">${pad(h)}</button>`).join("")}</div></div>`).join("");
+}
+$("#tierSel").addEventListener("change", drawGrid);
+function drawPeople() {
+    const opts = cur => `<option value="">Automatisch (Patreon-Tier)</option>` + profileNames().map(n => `<option value="${esc(n)}"${n === cur ? " selected" : ""}>${esc(n)}</option>`).join("");
+    $("#people").innerHTML = PEOPLE.map(x => `<li><b>${esc(x.name)}</b> <span class="mute small">${esc(x.email)}</span>${x.disabled ? ' <span class="pill">gesperrt</span>' : ""}
+      <label class="small">Buchungsprofil <select data-profile="${esc(x.id)}">${opts(x.profile || "")}</select></label>
+      <div class="actions"><button class="btn ghost" data-resend="${esc(x.id)}">${x.invite ? "Willkommensmail erneut senden" : "Passwort-Link senden"}</button>${x.invite ? `<button class="btn ghost" data-copylink="${esc(inviteLink(x.invite))}">Link kopieren</button>` : ""}<button class="btn ${x.disabled ? "ghost" : "bad"}" data-toggle="${esc(x.id)}">${x.disabled ? "Wieder freischalten" : "Zugang sperren"}</button></div></li>`).join("") || '<li class="mute">Noch niemand eingeladen.</li>';
+}
+const profileNames = () => [...new Set([...Object.keys(TIERS), ...Object.keys(SCFG.tiers || {})])].sort();
+$("#addProfile").addEventListener("click", async () => {
+  const name = $("#newProfile").value.trim();
+  if (!name) return;
+  const cur = SCFG.tiers?.[name] || { hours: SCFG.hours || DEFAULT.hours, max: 0, notice: 0, ahead: SCFG.weeksAhead || 8 };
+  try { await fsM.setDoc(fsM.doc(db, "config", "slots"), { ...SCFG, tiers: { ...(SCFG.tiers || {}), [name]: cur } }); $("#newProfile").value = ""; $("#tierSel").value = name; drawGrid(); setMsg($("#hMsg"), `Profil „${name}“ angelegt. Jetzt Zeiten antippen und speichern.`, "ok"); }
+  catch (err) { setMsg($("#hMsg"), niceError(err, true), "err"); }
+});
+$("#koaBtn").addEventListener("click", async () => {
+  setMsg($("#koaMsg"), "Wird übernommen…");
+  try { await fsM.setDoc(fsM.doc(db, "config", "slots"), { ...SCFG, tiers: { ...(SCFG.tiers || {}), ...KOALENDAR } }); setMsg($("#koaMsg"), `${Object.keys(KOALENDAR).length} Profile angelegt ✓`, "ok"); }
+  catch (err) { setMsg($("#koaMsg"), niceError(err, true), "err"); }
+});
+$("#hoursGrid").addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (b) b.classList.toggle("on"); });
+$("#hoursForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const hours = Object.fromEntries(WD.map(([d]) => [d, [...document.querySelectorAll(`[data-wd="${d}"].on`)].map(b => +b.dataset.h)]));
+  const tier = $("#tierSel").value, weeksAhead = Math.max(1, Math.min(26, +$("#weeksAhead").value || 8));
+  const max = Math.max(0, Math.min(31, +$("#tierMax").value || 0)), notice = Math.max(0, Math.min(60, +$("#tierNotice").value || 0));
+  const next = { hours: SCFG.hours || DEFAULT.hours, max: SCFG.max || 0, notice: SCFG.notice || 0, weeksAhead: SCFG.weeksAhead || 8, tiers: { ...(SCFG.tiers || {}) } };
+  if (tier) next.tiers[tier] = { hours, max, notice, ahead: weeksAhead }; else Object.assign(next, { hours, max, notice, weeksAhead });
+  try { await fsM.setDoc(fsM.doc(db, "config", "slots"), next); setMsg($("#hMsg"), "Gespeichert ✓", "ok"); }
+  catch (err) { setMsg($("#hMsg"), niceError(err, true), "err"); }
+});
+$("#blockForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const date = $("#blDate").value, hour = $("#blHour").value, id = slotId(date, hour);
+  try {
+    await fsM.runTransaction(db, async tx => {
+      const ref = fsM.doc(db, "slots", id), cur = await tx.get(ref);
+      if (cur.exists()) throw new Error(cur.data().blocked ? "Dieser Slot ist schon gesperrt." : `Dieser Slot ist schon von ${cur.data().name} gebucht.`);
+      tx.set(ref, { blocked: true, date, hour, name: "Gesperrt", t: fsM.serverTimestamp() });
+    });
+    setMsg($("#blMsg"), "Gesperrt ✓", "ok");
+  } catch (err) { setMsg($("#blMsg"), err.code ? niceError(err, true) : err.message, "err"); }
+});
+
 function start() {
+  // slots
+  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", ibizaNow().date), fsM.orderBy("date"), fsM.limit(300)), s => {
+    const l = docs(s).sort((a, b) => a.id < b.id ? -1 : 1);
+    $("#slotList").innerHTML = l.map(x => `<li><b>${esc(fmtDate(x.date))}</b> · ${esc(hourLabel(x.hour))} · ${x.blocked ? '<span class="pill">gesperrt</span>' : esc(x.name)}
+      <button class="linkbtn" data-freeslot="${esc(x.id)}">${x.blocked ? "Entsperren" : "Freigeben"}</button></li>`).join("") || '<li class="mute">Noch keine Buchungen.</li>';
+  }));
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "slots"), d => drawHours(d.exists() ? { ...DEFAULT, ...d.data() } : DEFAULT)));
   // shows
   unsub.push(fsM.onSnapshot(recent("shows"), s => {
     const l = docs(s), nw = l.filter(x => x.status === "new"), done = l.filter(x => x.status !== "new").slice(0, 30);
@@ -109,8 +186,7 @@ function start() {
   // people
   unsub.push(fsM.onSnapshot(fsM.collection(db, "access"), s => {
     const l = docs(s).sort((a, b) => a.name.localeCompare(b.name));
-    $("#people").innerHTML = l.map(x => `<li><b>${esc(x.name)}</b> <span class="mute small">${esc(x.email)}</span>${x.disabled ? ' <span class="pill">gesperrt</span>' : ""}
-      <div class="actions"><button class="btn ghost" data-resend="${esc(x.id)}">${x.invite ? "Willkommensmail erneut senden" : "Passwort-Link senden"}</button>${x.invite ? `<button class="btn ghost" data-copylink="${esc(inviteLink(x.invite))}">Link kopieren</button>` : ""}<button class="btn ${x.disabled ? "ghost" : "bad"}" data-toggle="${esc(x.id)}">${x.disabled ? "Wieder freischalten" : "Zugang sperren"}</button></div></li>`).join("") || '<li class="mute">Noch niemand eingeladen.</li>';
+    PEOPLE = l; drawGrid(); drawPeople();
   }));
   fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(d => {
     DJS = d.filter(r => r.active !== false).sort((a, b) => a.name.localeCompare(b.name));
@@ -139,12 +215,19 @@ async function siteData() {
 const OVER = fsM.doc(db, "public", "residents");
 const readOverrides = () => fsM.getDoc(OVER).then(d => d.exists() ? JSON.parse(d.data().data || "{}") : {}).catch(() => ({}));
 
+document.addEventListener("change", async e => {
+  const sel = e.target.closest("[data-profile]");
+  if (!sel) return;
+  try { await fsM.updateDoc(fsM.doc(db, "access", sel.dataset.profile), sel.value ? { profile: sel.value } : { profile: fsM.deleteField() }); }
+  catch (err) { alert(niceError(err, true)); }
+});
 document.addEventListener("click", async e => {
   const t = e.target.closest("button"); if (!t) return;
   const d = t.dataset;
   try {
     if (d.dl) { t.disabled = true; location.href = await url(d.dl); t.disabled = false; }
     if (d.copy) { await navigator.clipboard.writeText(SHOWS[d.copy].caption || SHOWS[d.copy].tracklist); t.textContent = "Kopiert ✓"; }
+    if (d.freeslot) { if (!confirm("Diesen Slot wieder freigeben?")) return; await fsM.deleteDoc(fsM.doc(db, "slots", d.freeslot)); }
     if (d.copytext) { const p = PROMO[d.copytext]; await navigator.clipboard.writeText(p.caption + (p.instagram ? "\n\n" + p.instagram : "")); t.textContent = "Kopiert ✓"; }
     if (d.aired) {
       if (!confirm("Show ist bei Radio King? Die Datei wird dann hier gelöscht.")) return;

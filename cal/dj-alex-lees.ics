@@ -1,0 +1,43 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:DJ Alex Lees · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of DJ Alex Lees on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:dj-alex-lees-20261202T1300@ibizastardustradio
+DTSTAMP:20261003T120000Z
+DTSTART:20261202T120000Z
+DTEND:20261202T130000Z
+SUMMARY:DJ Alex Lees on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
+URL:https://draganooor.github.io/isr-website/#dj-dj-alex-lees
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Alex Lees starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-alex-lees-20270223T0900@ibizastardustradio
+DTSTAMP:20261225T080000Z
+DTSTART:20270223T080000Z
+DTEND:20270223T090000Z
+SUMMARY:DJ Alex Lees on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-alex-lees
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Alex Lees starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR
