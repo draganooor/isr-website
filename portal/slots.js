@@ -61,10 +61,6 @@ export function slotStart(date, hour) {
   const shown = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
   return new Date(guess - (shown - guess));
 }
-// cancelling: a booked slot can be cancelled until the submission deadline, Sunday midnight (Ibiza time)
-// before the week of the show. After that ISR programs the week and the slot is fixed (firestore.rules checks it too).
-export const lockTime = date => slotStart(mondayOf(date), 0);
-export const canCancel = date => Date.now() < lockTime(date).getTime();
 const stamp = dt => dt.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
 // "Add to calendar": Google Calendar link and an .ics file (data URL) for Apple / Outlook
 export function calendarLinks(date, hour, title = "Ibiza Stardust Radio · my show") {

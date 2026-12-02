@@ -2,18 +2,17 @@ rules_version = '2';
 // Resident area + admin. Paste into Firebase console → Firestore Database → Rules.
 service cloud.firestore {
   match /databases/{db}/documents {
+    function cancelDeadline(date) {
+      // midnight UTC of the Monday of the slot's week, minus one hour (= Monday 00:00 in Ibiza in winter)
+      let d = timestamp.date(int(date[0:4]), int(date[5:7]), int(date[8:10]));
+      return d - duration.value(d.dayOfWeek() - 1, 'd') - duration.value(1, 'h');
+    }
     function signedIn() { return request.auth != null; }
     function admin() { return signedIn() && request.auth.token.email_verified == true
       && exists(/databases/$(db)/documents/admins/$(request.auth.token.email)); }
     function acc() { return get(/databases/$(db)/documents/access/$(request.auth.uid)).data; }
     function resident() { return signedIn() && exists(/databases/$(db)/documents/access/$(request.auth.uid))
       && acc().get('disabled', false) != true; }
-    // Monday 00:00 of the show's week in Ibiza: 23:00 UTC on Sunday in winter (in summer this allows one extra hour; the page itself is exact)
-    function beforeLock(date) {
-      let p = date.split('-');
-      let d = timestamp.date(int(p[0]), int(p[1]), int(p[2]));
-      return request.time < d - duration.value(d.dayOfWeek() - 1, 'd') - duration.value(1, 'h');
-    }
     function ownNew() { return resident() && request.resource.data.uid == request.auth.uid
       && request.resource.data.slug == acc().slug && request.resource.data.status == 'new'; }
 
@@ -68,8 +67,8 @@ service cloud.firestore {
       allow create: if admin() || (resident() && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && !('blocked' in request.resource.data)
         && id == request.resource.data.date + '_' + request.resource.data.hour);
-      // residents can cancel until the submission deadline: Sunday midnight (Ibiza time) before the week of the show
-      allow delete: if admin() || (resident() && resource.data.uid == request.auth.uid && beforeLock(resource.data.date));
+      // residents can cancel until the submission deadline: Sunday midnight (Ibiza time) before the slot's week
+      allow delete: if admin() || (resident() && resource.data.uid == request.auth.uid && request.time < cancelDeadline(resource.data.date));
       allow update: if admin();
     }
     // listeners who follow residents for push messages (no account; the document id is the browser's push token).

@@ -38,12 +38,6 @@ Der Link in der Mail funktioniert einmal und 30 Tage lang. Der Resident wählt d
 
 Speicher: 5 GB sind im Blaze-Tarif gratis (bei US-Standort des Speichers), darüber ca. 2–3 Cent pro GB und Monat.
 
-## Slots absagen
-
-Residents können einen gebuchten Slot bis **Sonntag 24 Uhr (Ibiza-Zeit) vor der Woche der Show** absagen, also bis zur Upload-Deadline.
-Danach steht der Slot fest und zeigt „Fixed“. Du als Admin kannst weiterhin jederzeit absagen (Admin-Seite oder Termin im Kalender löschen).
-Die Regel steckt auch in `firestore.rules`, also nach dem Update die Regeln einmal neu einfügen und veröffentlichen.
-
 ## „Follow“: Push-Nachrichten für Hörer
 
 Auf jeder Resident-Seite und im „On air now“-Bereich gibt es einen Knopf **Follow**. Hörer erlauben Benachrichtigungen,
