@@ -45,6 +45,24 @@ https://linktr.ee/ibizastardustradio`,
   guestLabel: "Book your guest slot",
   donateLink: "",
   donateLabel: "Donate with PayPal",
+  supporterSubject: "Thank you for your support, {name} 💛 Book your Supporter slot",
+  supporterText: `Hi {name}!
+
+Thank you so much for your donation! You help keep Ibiza Stardust Radio 100% commercial-free.
+
+## Book your Supporter Prime-Time slot
+
+With the button below you can now choose your Supporter Prime-Time slot for "{title}". Please book with this email address, so we can match your booking to your set.
+
+[supporter-button]
+
+Your upcoming show is going to be exclusively announced on our Instagram page.
+
+Big love,
+Dragan & the Ibiza Stardust Radio family`,
+  supporterLabel: "Book your Supporter slot",
+  supporterLowLink: "",
+  supporterHighLink: "",
   declineSubject: "Thank you for your mix, {name}",
   declineText: `Hi {name},
 
@@ -65,6 +83,13 @@ const merged = cfg => ({ ...GUEST_MAIL, ...Object.fromEntries(Object.entries(cfg
 export function guestMail(cfg, { name, title, site }) {
   const c = merged(cfg);
   return render(fill(c.subject, { name, title }), fill(c.text, { name, title }), site, { guest: [c.guestLink, c.guestLabel, true], donate: [c.donateLink, c.donateLabel, false] });
+}
+
+// after a donation: the supporter booking link for the donor's tier ("low" under 20 €, "high" from 20 €)
+export function supporterMail(cfg, { name, title, site, tier }) {
+  const c = merged(cfg);
+  const link = tier === "high" ? c.supporterHighLink : c.supporterLowLink;
+  return render(fill(c.supporterSubject, { name, title }), fill(c.supporterText, { name, title }), site, { supporter: [link, c.supporterLabel, true] }, "Supporter");
 }
 
 // "Thank you, but not this time" for declined mixes; no buttons
