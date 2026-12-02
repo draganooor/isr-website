@@ -49,21 +49,15 @@ function startJob(f, convert) {
     const path = `guests/${u.uid}/${Date.now()}-${safeName(out.name)}`;
     const base = convert ? 0.5 : 0, part = convert ? 0.5 : 1;
     show(`Uploading… ${Math.round(base * 100)}%`, base);
-    // Firebase reports progress per finished chunk. If nothing moves for 3 minutes (a stuck connection),
-    // the upload starts over by itself, up to 3 times.
-    for (let attempt = 1; ; attempt++) {
-      let moved = Date.now(), stalled = false;
-      j.task = stM.uploadBytesResumable(stM.ref(st, path), out, { contentType: "audio/mpeg" });
-      const watch = setInterval(() => { if (Date.now() - moved > 180000) { stalled = true; try { j.task.cancel(); } catch {} } }, 10000);
-      try {
-        await new Promise((ok, fail) => j.task.on("state_changed",
-          s => { moved = Date.now(); const p = base + part * (s.totalBytes ? s.bytesTransferred / s.totalBytes : 0); show(`Uploading… ${Math.round(p * 100)}%`, p); }, fail, ok));
-        break;
-      } catch (err) {
-        if (!stalled || j.cancelled || attempt >= 3) throw stalled && !j.cancelled ? new Error("Sorry, the upload got stuck. Please check your internet connection and choose the file again.") : err;
-        show(`The connection got stuck, starting the upload again (try ${attempt + 1} of 3)…`, base);
-      } finally { clearInterval(watch); }
-    }
+    // Firebase reports progress per finished piece (pieces grow up to 32 MB), so on a slow line the bar moves in steps.
+    // Firebase retries a broken connection by itself.
+    j.task = stM.uploadBytesResumable(stM.ref(st, path), out, { contentType: "audio/mpeg" });
+    const t0 = Date.now();
+    await new Promise((ok, fail) => j.task.on("state_changed", s => {
+      const done = s.totalBytes ? s.bytesTransferred / s.totalBytes : 0, p = base + part * done, secs = (Date.now() - t0) / 1000;
+      const left = done > 0.02 && secs > 20 ? Math.ceil(secs * (1 - done) / done / 60) : 0;
+      show(`Uploading… ${Math.round(p * 100)}%` + (left ? ` · about ${left} min left, keep this page open` : " · keep this page open"), p);
+    }, fail, ok));
     j.path = path; j.out = out; j.done = true;
     show("Upload complete ✓", 1, "ok");
     if (job === j) { $("#gBtn").disabled = false; $("#gCancel").textContent = "Remove this file"; }
