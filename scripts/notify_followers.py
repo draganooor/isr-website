@@ -121,10 +121,15 @@ def main():
     sent0 = set(sent)
     dead = set()
 
-    def push(tok, data, ttl):
+    def push(tok, data, ttl, title, body):
+        # data: what push-sw.js turns into the message (in the listener's time zone).
+        # notification: the same message as plain text. Safari (Apple's push service) only delivers pushes that
+        # carry a visible notification; push-sw.js still shows the data version, so nothing appears twice.
         if DRY:
-            print("would send", tok[:12], data); return
-        r = s.post(fcm, json={"message": {"token": tok, "data": data, "webpush": {"headers": {"Urgency": "high", "TTL": str(ttl)}}}}, timeout=30)
+            print("would send", tok[:12], title, data); return
+        msg = {"token": tok, "data": data, "webpush": {"headers": {"Urgency": "high", "TTL": str(ttl)},
+                                                      "notification": {"title": title, "body": body, "tag": data.get("kind", "isr")}}}
+        r = s.post(fcm, json={"message": msg}, timeout=30)
         if r.ok:
             return
         txt = r.text
@@ -142,7 +147,8 @@ def main():
         name = by.get(test, {}).get("name", test)
         toks = [t for t, sl in follows.items() if test in sl]
         for t in toks:
-            push(t, {"title": f"Test: you follow {name}", "body": "Push messages from Ibiza Stardust Radio work. 🎧"}, 3600)
+            title, body = f"Test: you follow {name}", "Push messages from Ibiza Stardust Radio work. 🎧"
+            push(t, {"title": title, "body": body}, 3600, title, body)
         print(f"test message to {len(toks)} follower(s) of {test}")
     else:
         # this week's shows from the calendar (Monday 00:00 to next Monday 00:00, Ibiza time)
@@ -181,8 +187,13 @@ def main():
                     if x["s"] in sl:
                         per.setdefault(t, []).append(x)
             for t, lst in per.items():
+                lst = lst[:8]
+                if len(lst) == 1:
+                    title, body = f"{lst[0]['n']} plays this week", f"{lst[0]['start']:%A %H:%M} (Ibiza time) on Ibiza Stardust Radio."
+                else:
+                    title, body = "This week on Ibiza Stardust Radio", "\n".join(f"{x['n']} · {x['start']:%a %H:%M}" for x in lst) + "\n(Ibiza time)"
                 push(t, {"kind": "week", "week": monday.date().isoformat(),
-                         "shows": json.dumps([{k: x[k] for k in ("n", "s", "t")} for x in lst][:8])}, 6 * 3600)
+                         "shows": json.dumps([{k: x[k] for k in ("n", "s", "t")} for x in lst])}, 6 * 3600, title, body)
             sent |= {"week|" + x["key"] for x in new}
             print(f"week: {len(new)} show(s) announced to {len(per)} follower(s)")
 
@@ -192,7 +203,8 @@ def main():
                 continue
             toks = [t for t, sl in follows.items() if x["s"] in sl]
             for t in toks:
-                push(t, {"kind": "live", "shows": json.dumps([{k: x[k] for k in ("n", "s", "t")}])}, 1800)
+                push(t, {"kind": "live", "shows": json.dumps([{k: x[k] for k in ("n", "s", "t")}])}, 1800,
+                     f"{x['n']} is live now", "Tap to listen on Ibiza Stardust Radio.")
             sent.add("live|" + x["key"])
             print(f"live: {x['n']} to {len(toks)} follower(s)")
 
