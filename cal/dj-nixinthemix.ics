@@ -1,0 +1,95 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:DJ NixInTheMix · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of DJ NixInTheMix on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:dj-nixinthemix-20261215T2300@ibizastardustradio
+DTSTAMP:20261016T220000Z
+DTSTART:20261215T220000Z
+DTEND:20261215T230000Z
+SUMMARY:DJ NixInTheMix on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-nixinthemix
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ NixInTheMix starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-nixinthemix-20261229T2300@ibizastardustradio
+DTSTAMP:20261030T220000Z
+DTSTART:20261229T220000Z
+DTEND:20261229T230000Z
+SUMMARY:DJ NixInTheMix on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-nixinthemix
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ NixInTheMix starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-nixinthemix-20270105T2300@ibizastardustradio
+DTSTAMP:20261106T220000Z
+DTSTART:20270105T220000Z
+DTEND:20270105T230000Z
+SUMMARY:DJ NixInTheMix on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-nixinthemix
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ NixInTheMix starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-nixinthemix-20270119T2300@ibizastardustradio
+DTSTAMP:20261120T220000Z
+DTSTART:20270119T220000Z
+DTEND:20270119T230000Z
+SUMMARY:DJ NixInTheMix on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-nixinthemix
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ NixInTheMix starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-nixinthemix-20270202T2300@ibizastardustradio
+DTSTAMP:20261204T220000Z
+DTSTART:20270202T220000Z
+DTEND:20270202T230000Z
+SUMMARY:DJ NixInTheMix on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-nixinthemix
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ NixInTheMix starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

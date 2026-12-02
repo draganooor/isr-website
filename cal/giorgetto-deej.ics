@@ -1,0 +1,10 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Giorgetto Deej · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of Giorgetto Deej on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+END:VCALENDAR

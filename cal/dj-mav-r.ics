@@ -1,0 +1,111 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:DJ MAV R · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of DJ MAV R on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:dj-mav-r-20261205T0100@ibizastardustradio
+DTSTAMP:20261006T000000Z
+DTSTART:20261205T000000Z
+DTEND:20261205T010000Z
+SUMMARY:DJ MAV R on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
+URL:https://draganooor.github.io/isr-website/#dj-dj-mav-r
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ MAV R starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-mav-r-20270102T0100@ibizastardustradio
+DTSTAMP:20261103T000000Z
+DTSTART:20270102T000000Z
+DTEND:20270102T010000Z
+SUMMARY:DJ MAV R on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-mav-r
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ MAV R starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-mav-r-20270206T0100@ibizastardustradio
+DTSTAMP:20261208T000000Z
+DTSTART:20270206T000000Z
+DTEND:20270206T010000Z
+SUMMARY:DJ MAV R on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-mav-r
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ MAV R starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-mav-r-20270306T0100@ibizastardustradio
+DTSTAMP:20270105T000000Z
+DTSTART:20270306T000000Z
+DTEND:20270306T010000Z
+SUMMARY:DJ MAV R on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-mav-r
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ MAV R starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-mav-r-20270403T0100@ibizastardustradio
+DTSTAMP:20270201T230000Z
+DTSTART:20270402T230000Z
+DTEND:20270403T000000Z
+SUMMARY:DJ MAV R on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-mav-r
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ MAV R starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-mav-r-20270501T0100@ibizastardustradio
+DTSTAMP:20270301T230000Z
+DTSTART:20270430T230000Z
+DTEND:20270501T000000Z
+SUMMARY:DJ MAV R on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-mav-r
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ MAV R starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

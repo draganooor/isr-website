@@ -1,0 +1,214 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:DJ SABsonic · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of DJ SABsonic on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:dj-sabsonic-20261208T2000@ibizastardustradio
+DTSTAMP:20261009T190000Z
+DTSTART:20261208T190000Z
+DTEND:20261208T200000Z
+SUMMARY:DJ SABsonic on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-sabsonic
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ SABsonic starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-sabsonic-20261222T2000@ibizastardustradio
+DTSTAMP:20261023T190000Z
+DTSTART:20261222T190000Z
+DTEND:20261222T200000Z
+SUMMARY:DJ SABsonic on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-sabsonic
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ SABsonic starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-sabsonic-20270112T2000@ibizastardustradio
+DTSTAMP:20261113T190000Z
+DTSTART:20270112T190000Z
+DTEND:20270112T200000Z
+SUMMARY:DJ SABsonic on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-sabsonic
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ SABsonic starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-sabsonic-20270126T2000@ibizastardustradio
+DTSTAMP:20261127T190000Z
+DTSTART:20270126T190000Z
+DTEND:20270126T200000Z
+SUMMARY:DJ SABsonic on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-sabsonic
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ SABsonic starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-sabsonic-20270209T2000@ibizastardustradio
+DTSTAMP:20261211T190000Z
+DTSTART:20270209T190000Z
+DTEND:20270209T200000Z
+SUMMARY:DJ SABsonic on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-sabsonic
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ SABsonic starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-sabsonic-20270223T2000@ibizastardustradio
+DTSTAMP:20261225T190000Z
+DTSTART:20270223T190000Z
+DTEND:20270223T200000Z
+SUMMARY:DJ SABsonic on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-sabsonic
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ SABsonic starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-sabsonic-20270309T2000@ibizastardustradio
+DTSTAMP:20270108T190000Z
+DTSTART:20270309T190000Z
+DTEND:20270309T200000Z
+SUMMARY:DJ SABsonic on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-sabsonic
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ SABsonic starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-sabsonic-20270323T2000@ibizastardustradio
+DTSTAMP:20270122T190000Z
+DTSTART:20270323T190000Z
+DTEND:20270323T200000Z
+SUMMARY:DJ SABsonic on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-sabsonic
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ SABsonic starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-sabsonic-20270413T2000@ibizastardustradio
+DTSTAMP:20270212T180000Z
+DTSTART:20270413T180000Z
+DTEND:20270413T190000Z
+SUMMARY:DJ SABsonic on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-sabsonic
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ SABsonic starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-sabsonic-20270427T2000@ibizastardustradio
+DTSTAMP:20270226T180000Z
+DTSTART:20270427T180000Z
+DTEND:20270427T190000Z
+SUMMARY:DJ SABsonic on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-sabsonic
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ SABsonic starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-sabsonic-20270511T2000@ibizastardustradio
+DTSTAMP:20270312T180000Z
+DTSTART:20270511T180000Z
+DTEND:20270511T190000Z
+SUMMARY:DJ SABsonic on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-sabsonic
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ SABsonic starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-sabsonic-20270525T2000@ibizastardustradio
+DTSTAMP:20270326T180000Z
+DTSTART:20270525T180000Z
+DTEND:20270525T190000Z
+SUMMARY:DJ SABsonic on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-sabsonic
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ SABsonic starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

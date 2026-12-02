@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Antonia Deeson · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of Antonia Deeson on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:antonia-deeson-20261226T1700@ibizastardustradio
+DTSTAMP:20261027T160000Z
+DTSTART:20261226T160000Z
+DTEND:20261226T170000Z
+SUMMARY:Antonia Deeson on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-antonia-deeson
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Antonia Deeson starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

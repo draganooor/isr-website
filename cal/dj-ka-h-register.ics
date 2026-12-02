@@ -1,0 +1,129 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:DJ Ka$h Register · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of DJ Ka$h Register on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:dj-ka-h-register-20270111T1000@ibizastardustradio
+DTSTAMP:20261112T090000Z
+DTSTART:20270111T090000Z
+DTEND:20270111T100000Z
+SUMMARY:DJ Ka$h Register on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-ka-h-register
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Ka$h Register starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-ka-h-register-20270123T2300@ibizastardustradio
+DTSTAMP:20261124T220000Z
+DTSTART:20270123T220000Z
+DTEND:20270123T230000Z
+SUMMARY:DJ Ka$h Register on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-ka-h-register
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Ka$h Register starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-ka-h-register-20270131T1700@ibizastardustradio
+DTSTAMP:20261202T160000Z
+DTSTART:20270131T160000Z
+DTEND:20270131T170000Z
+SUMMARY:DJ Ka$h Register on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-ka-h-register
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Ka$h Register starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-ka-h-register-20270206T2300@ibizastardustradio
+DTSTAMP:20261208T220000Z
+DTSTART:20270206T220000Z
+DTEND:20270206T230000Z
+SUMMARY:DJ Ka$h Register on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-ka-h-register
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Ka$h Register starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-ka-h-register-20270214T1700@ibizastardustradio
+DTSTAMP:20261216T160000Z
+DTSTART:20270214T160000Z
+DTEND:20270214T170000Z
+SUMMARY:DJ Ka$h Register on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-ka-h-register
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Ka$h Register starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-ka-h-register-20270220T2300@ibizastardustradio
+DTSTAMP:20261222T220000Z
+DTSTART:20270220T220000Z
+DTEND:20270220T230000Z
+SUMMARY:DJ Ka$h Register on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-ka-h-register
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Ka$h Register starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-ka-h-register-20270228T1800@ibizastardustradio
+DTSTAMP:20261230T170000Z
+DTSTART:20270228T170000Z
+DTEND:20270228T180000Z
+SUMMARY:DJ Ka$h Register on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-ka-h-register
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Ka$h Register starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

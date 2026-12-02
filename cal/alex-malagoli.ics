@@ -1,0 +1,61 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:ALEX MALAGOLI · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of ALEX MALAGOLI on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:alex-malagoli-20261212T0100@ibizastardustradio
+DTSTAMP:20261013T000000Z
+DTSTART:20261212T000000Z
+DTEND:20261212T010000Z
+SUMMARY:ALEX MALAGOLI on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-alex-malagoli
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:ALEX MALAGOLI starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:alex-malagoli-20261224T0200@ibizastardustradio
+DTSTAMP:20261025T010000Z
+DTSTART:20261224T010000Z
+DTEND:20261224T020000Z
+SUMMARY:ALEX MALAGOLI on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-alex-malagoli
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:ALEX MALAGOLI starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:alex-malagoli-20270121T0300@ibizastardustradio
+DTSTAMP:20261122T020000Z
+DTSTART:20270121T020000Z
+DTEND:20270121T030000Z
+SUMMARY:ALEX MALAGOLI on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-alex-malagoli
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:ALEX MALAGOLI starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

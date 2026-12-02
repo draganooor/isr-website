@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Toni Mesas DJ · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of Toni Mesas DJ on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:toni-mesas-dj-20261231T1800@ibizastardustradio
+DTSTAMP:20261101T170000Z
+DTSTART:20261231T170000Z
+DTEND:20261231T180000Z
+SUMMARY:Toni Mesas DJ on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-toni-mesas-dj
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Toni Mesas DJ starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

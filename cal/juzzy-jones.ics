@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Juzzy Jones · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of Juzzy Jones on Ibiza Stardust Radio
+X-PUBLISHED-TTL:PT3H
+REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:juzzy-jones-20261210T1400@ibizastardustradio
+DTSTAMP:20261011T130000Z
+DTSTART:20261210T130000Z
+DTEND:20261210T140000Z
+SUMMARY:Juzzy Jones on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-juzzy-jones
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Juzzy Jones starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR
