@@ -33,6 +33,7 @@ self.addEventListener("push", e => {
     }
     tag = "week-" + (d.week || "");
   } else if (d.title) { title = d.title; body = d.body || ""; }
+  else if (j.notification && j.notification.title) { title = j.notification.title; body = j.notification.body || ""; }
   e.waitUntil(self.registration.showNotification(title, { body, tag, icon: base + "img/logo-512.png", badge: base + "img/favicon-64.png", data: { url } }));
 });
 
