@@ -82,16 +82,16 @@ nav:not(.solid) .live i{color:var(--ink)}
 .np .ar{opacity:.85}
 .pbtn{width:56px;height:56px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;flex:none;margin-left:auto;transition:transform .15s}
 .pbtn:hover{transform:scale(1.06)}
-.recent{list-style:none;padding:14px 0 0;margin:16px 0 0;border-top:1px solid rgba(255,255,255,.18);display:grid;gap:9px}
-.recent li{display:flex;gap:10px;align-items:center;font-size:14px;color:rgba(255,255,255,.75)}
+.recent{list-style:none;padding:14px 0 0;margin:16px 0 0;border-top:1px solid rgba(255,255,255,.18);display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.recent li{display:flex;gap:10px;align-items:center;min-width:0;font-size:14px;color:rgba(255,255,255,.75)}
 .recent img{width:34px;height:34px;border-radius:7px;object-fit:cover;flex:none;background:rgba(255,255,255,.15)}
-.recent span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .recent b{color:#fff;font-weight:400}
 .recent .nc{width:34px;height:34px;border-radius:7px;flex:none;border:1px solid rgba(255,255,255,.18)}
 .recent[hidden]{display:none}
 .recent .cap{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .recent a{color:inherit;text-decoration:none}
-.recent time{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.recent time{flex:none;margin-left:auto;padding-left:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* schedule */
 .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:22px}
 .days button{flex:none;min-height:44px;border-radius:99px;border:1px solid var(--line);background:transparent;padding:0 18px;font-weight:400}
