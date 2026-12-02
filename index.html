@@ -285,9 +285,9 @@ footer a{margin-right:18px;text-decoration:none}
       <i class="sp" style="--x:34%;--y:4%;--s:9px;--d:2s;--t:1.6s"></i>
 </span>Ibiza Stardust <span>Radio</span></a>
   <a class="l" href="#schedule">Schedule</a>
+  <a class="l" href="#residents">Residents</a>
   <a class="l" href="#news">News</a>
   <a class="l" href="#party">Resident Party</a>
-  <a class="l" href="#residents">Residents</a>
   <a class="l" href="#app">App</a>
   <a class="rlogin" href="resident/" aria-label="Resident login"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Resident login</span></a>
   <button class="live" data-play><i>Listen live</i></button>
@@ -353,6 +353,21 @@ footer a{margin-right:18px;text-decoration:none}
   </div>
 </section>
 
+<section class="band" id="residents">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow" id="rcount">Our DJs</span><h2>Residents</h2></div>
+      <div class="tools">
+        <input type="search" id="q" placeholder="Search a DJ" aria-label="Search residents">
+        <button class="chip" id="fNew" aria-pressed="false">New residents</button>
+        <a class="chip" href="resident/" style="display:inline-flex;align-items:center;text-decoration:none">Resident? Log in →</a>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <button class="chip more" id="more">Show more</button>
+  </div>
+</section>
+
 <section class="band" id="news">
   <div class="wrap">
     <div class="head">
@@ -415,21 +430,6 @@ footer a{margin-right:18px;text-decoration:none}
     <div class="gal" id="gal" tabindex="0" aria-label="Party photos 2023"></div>
     <div class="ctl"><button data-g="-1" aria-label="Previous photo">←</button><button data-g="1" aria-label="Next photo">→</button></div>
     </div>
-  </div>
-</section>
-
-<section class="band" id="residents">
-  <div class="wrap">
-    <div class="head">
-      <div><span class="eyebrow" id="rcount">Our DJs</span><h2>Residents</h2></div>
-      <div class="tools">
-        <input type="search" id="q" placeholder="Search a DJ" aria-label="Search residents">
-        <button class="chip" id="fNew" aria-pressed="false">New residents</button>
-        <a class="chip" href="resident/" style="display:inline-flex;align-items:center;text-decoration:none">Resident? Log in →</a>
-      </div>
-    </div>
-    <div class="grid" id="grid"></div>
-    <button class="chip more" id="more">Show more</button>
   </div>
 </section>
 
