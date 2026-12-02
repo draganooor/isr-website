@@ -1,20 +1,22 @@
-"""Archive of every show upload in ISR's own Google Drive, with a Google Sheet to find each mix.
+"""Copies every show upload from the resident area into ISR's Google Drive and its resident sheet.
 
-Runs inside the calendar sync loop (every 5 minutes, see sync_calendar.py):
-1. Every uploaded show (and the DJ's portrait photo) is copied from Firebase Storage into
-   Drive: "ISR Mixes/<year>/<DJ>/2026-12-11_0600_DJ-Name_Show-title.mp3". The original file
-   name the DJ used is kept in the sheet, so every mix can be found again.
-2. Each show gets one row in the sheet "ISR Uploads" (inside "ISR Mixes"): air date, time, DJ,
-   title, link to the mix, original file name, photo link, caption, upload time, status.
-   When ISR marks the show as aired in the admin page, the status turns to "Eingespielt".
+Runs inside the calendar sync loop (every 5 minutes, see sync_calendar.py), and keeps ISR's old
+Google Form places, so everything is found where it always was:
+1. The mix goes into the Drive folder "RE MP3 File", named by its air date and time (Ibiza time):
+   "2026-12-11_0600_DJ-Name_Show-title.mp3". The DJ's portrait photo goes into "RE Mix-Cover".
+2. Each show gets a row in the sheet "4. Resident Upload" with the same columns the form filled
+   (time stamp, DJ name, mix name, broadcasting day and time, MP3 link, cover link, e-mail), plus
+   the caption and a status in columns L and M ("Neu", then "Eingespielt" once ISR marks the
+   show as aired on the admin page).
 The Firebase copy stays until the show is marked as aired (the admin page deletes it then).
 
 Google access: ISR connects its Google account once on the admin page ("Mit Google Drive
-verbinden", only the drive.file scope: the app sees only the files it created). The page leaves
-a one-time code in config/driveConnect; this script swaps it for a refresh token, kept in
-private/google, which no browser can read (Firestore rules deny it). Needs the repository
-secret GOOGLE_OAUTH_SECRET (client secret of the OAuth client whose ID is in config/drive)."""
+verbinden"). The page leaves a one-time code in config/driveConnect; this script swaps it for a
+refresh token, kept in private/google, which no browser can read (Firestore rules deny it).
+Needs the repository secret GOOGLE_OAUTH_SECRET (client secret of the OAuth client whose ID is
+in config/drive)."""
 import datetime as dt, os, re, unicodedata
+from zoneinfo import ZoneInfo
 import requests
 
 TZ_NAME = "Europe/Madrid"
@@ -23,8 +25,12 @@ GCS = os.environ.get("GCS_BASE", "https://storage.googleapis.com")
 DRIVE = os.environ.get("DRIVE_BASE", "https://www.googleapis.com")
 SHEETS = os.environ.get("SHEETS_BASE", "https://sheets.googleapis.com")
 TOKEN_URL = os.environ.get("TOKEN_URL", "https://oauth2.googleapis.com/token")
-FOLDER = "application/vnd.google-apps.folder"
-HEAD = ["Sendetermin", "Uhrzeit", "DJ", "Showtitel", "Mix", "Originaldatei", "Foto", "Caption", "Hochgeladen", "Status"]
+# ISR's existing places from the old resident Google Form (can be changed in config/drive)
+SHEET_ID = "1D7x5wbcreTAvV5OQy3Aos4t2BdkjGn4UIW4kqOwKVS8"  # "4. Resident Upload"
+SHEET_TAB = "Form Responses 1"
+MP3_FOLDER = "0B-IaqS7I8imjfjNqVGlGM1lrcnhhTjVBQjFGOEl6WHBQSmRCM0U3QW9jeHRyOS1nSG5mMm8"  # "RE MP3 File"
+COVER_FOLDER = "0B-IaqS7I8imjfmQ1RFkxUkxNNkRqNjhLclpicTBsSnhsd2I2UHNfeXNuZDVTNVNLX1FtNzQ"  # "RE Mix-Cover"
+OPEN = "https://drive.google.com/open?id="
 CHUNK = 64 * 256 * 1024  # 16 MB, Drive wants multiples of 256 KB
 
 
@@ -67,17 +73,12 @@ def cell(x):
     return "'" + x if x[:1] in "=+-@" else x  # keep captions like "@artist …" as text
 
 
-def link(url, label):
-    return f'=HYPERLINK("{url}","{label.replace(chr(34), chr(39))}")' if url else ""
-
-
 class Archive:
     def __init__(self, s, project):
         self.s = s  # service-account session (Firestore + Storage)
         self.fs = os.environ.get("FS_BASE", "https://firestore.googleapis.com/v1") + f"/projects/{project}/databases/(default)/documents"
         self.root = self.fs.split("/projects/")[0]
         self.g = requests.Session()  # ISR's Google account (Drive + Sheets)
-        self.folders = {}
 
     # Firestore helpers
     def get(self, path):
@@ -130,18 +131,6 @@ class Archive:
         return priv
 
     # Drive helpers
-    def folder(self, name, parent):
-        key = (name, parent)
-        if key in self.folders:
-            return self.folders[key]
-        q = f"name = '{name.replace(chr(92), '').replace(chr(39), chr(92) + chr(39))}' and mimeType = '{FOLDER}' and trashed = false" + (f" and '{parent}' in parents" if parent else "")
-        r = self.g.get(f"{DRIVE}/drive/v3/files", params={"q": q, "fields": "files(id)", "spaces": "drive"}, timeout=30); r.raise_for_status()
-        f = r.json().get("files")
-        fid = f[0]["id"] if f else self.g.post(f"{DRIVE}/drive/v3/files", params={"fields": "id"}, timeout=30,
-                                             json={"name": name, "mimeType": FOLDER, **({"parents": [parent]} if parent else {})}).json()["id"]
-        self.folders[key] = fid
-        return fid
-
     def copy(self, path, name, parent, mime):
         """Streams one file from Firebase Storage into a Drive folder; returns (id, link)."""
         q = name.replace(chr(92), "").replace(chr(39), chr(92) + chr(39))
@@ -170,30 +159,25 @@ class Archive:
             raise RuntimeError(f"upload of {path} ended early")
         f = res.json(); return f["id"], f.get("webViewLink", "")
 
-    def sheet(self, priv, root):
-        if priv.get("sheet"):
-            return priv["sheet"]
-        body = {"properties": {"title": "ISR Uploads", "timeZone": TZ_NAME, "locale": "en_GB"},
-                "sheets": [{"properties": {"title": "Uploads", "gridProperties": {"frozenRowCount": 1}},
-                            "data": [{"rowData": [{"values": [{"userEnteredValue": {"stringValue": h},
-                                                               "userEnteredFormat": {"textFormat": {"bold": True}}} for h in HEAD]}]}]}]}
-        r = self.g.post(f"{SHEETS}/v4/spreadsheets", json=body, timeout=30); r.raise_for_status()
-        sid = r.json()["spreadsheetId"]
-        par = self.g.get(f"{DRIVE}/drive/v3/files/{sid}", params={"fields": "parents"}, timeout=30).json().get("parents", [])
-        self.g.patch(f"{DRIVE}/drive/v3/files/{sid}", params={"addParents": root, "removeParents": ",".join(par)}, timeout=30).raise_for_status()
-        self.patch("private/google", {"sheet": sid})
-        self.patch("config/drive", {"sheetUrl": f"https://docs.google.com/spreadsheets/d/{sid}/edit",
-                                    "folderUrl": f"https://drive.google.com/drive/folders/{root}"})
-        priv["sheet"] = sid
-        return sid
+    def next_row(self):
+        r = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!B:B", timeout=30); r.raise_for_status()
+        return len(r.json().get("values", [])) + 1  # the first row after the last DJ name (column C is pre-filled further down)
+
+    def write(self, rng, values):
+        self.g.put(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!{rng}", params={"valueInputOption": "USER_ENTERED"},
+                   json={"values": values}, timeout=30).raise_for_status()
 
     def run(self):
         priv = self.connect()
         if not priv:
             return "drive: not connected"
-        root = self.folder("ISR Mixes", None)
-        sid = self.sheet(priv, root)
-        dj_dir = lambda year, name: self.folder(name or "Unbekannt", self.folder(year, root))
+        conf = self.get("config/drive") or {}
+        self.sheet, self.tab = conf.get("sheetId") or SHEET_ID, "'" + (conf.get("sheetTab") or SHEET_TAB) + "'"
+        mp3_dir, cover_dir = conf.get("mp3Folder") or MP3_FOLDER, conf.get("coverFolder") or COVER_FOLDER
+        if not conf.get("sheetUrl"):
+            self.write("L1:M1", [["Caption (Website)", "Status (Website)"]])
+            self.patch("config/drive", {"sheetUrl": f"https://docs.google.com/spreadsheets/d/{self.sheet}/edit",
+                                        "folderUrl": f"https://drive.google.com/drive/folders/{mp3_dir}"})
         copied = rows = 0
 
         # portrait photos first: the photo is uploaded just before its show, so the show row can link it
@@ -205,34 +189,35 @@ class Archive:
             for i, f in enumerate(p.get("files") or []):
                 ext = (f.get("name") or "").rsplit(".", 1)[-1].lower() if "." in (f.get("name") or "") else "jpg"
                 nm = f"{day}_{slug(p.get('name'))}_Foto{'' if i == 0 else '-' + str(i + 1)}.{ext}"
-                links.append(self.copy(f["path"], nm, dj_dir(day[:4], p.get("name")), f.get("type") or "image/jpeg")[1]); copied += 1
+                fid = self.copy(f["path"], nm, cover_dir, f.get("type") or "image/jpeg")[0]; copied += 1
+                links.append(OPEN + fid)
             self.patch(f"promo/{pid}", {"archived": True, "driveLink": links[0] if links else ""})
 
         promos = {}
         for sid_, sh in self.query("shows", "status", "new"):
             if sh.get("driveId") or not sh.get("path"):
                 continue
-            uid, day = sh.get("uid"), sh.get("airDate") or ""
+            uid, day, hm = sh.get("uid"), sh.get("airDate") or "", sh.get("airTime") or ""
             if uid not in promos:
                 promos[uid] = self.query("promo", "uid", uid)
             photo = next((p.get("driveLink") for _, p in promos[uid] if p.get("showDate") == day and p.get("driveLink")), "")
             ext = (sh.get("fileName") or "mix.mp3").rsplit(".", 1)[-1].lower()
-            nm = f"{day}_{(sh.get('airTime') or '').replace(':', '')}_{slug(sh.get('name'))}_{slug(sh.get('title'))}.{ext}".replace("__", "_")
-            fid, url = self.copy(sh["path"], nm, dj_dir(day[:4] or str(dt.date.today().year), sh.get("name")), "audio/mpeg"); copied += 1
-            row = [cell(day), cell(sh.get("airTime")), cell(sh.get("name")), cell(sh.get("title")), link(url, nm),
-                   cell(sh.get("origName") or sh.get("fileName")), link(photo, "Foto"), cell(sh.get("caption")),
-                   cell((sh.get("t") or "")[:16].replace("T", " ")), "Neu"]
-            r = self.g.post(f"{SHEETS}/v4/spreadsheets/{sid}/values/Uploads!A1:append",
-                            params={"valueInputOption": "USER_ENTERED", "insertDataOption": "INSERT_ROWS"}, json={"values": [row]}, timeout=30)
-            r.raise_for_status()
-            n = int(re.search(r"(\d+)$", r.json()["updates"]["updatedRange"].split(":")[0]).group(1))
+            nm = f"{day}_{hm.replace(':', '')}_{slug(sh.get('name'))}_{slug(sh.get('title'))}.{ext}".replace("__", "_")
+            fid, url = self.copy(sh["path"], nm, mp3_dir, "audio/mpeg"); copied += 1
+            acc = self.get(f"access/{uid}") or {} if uid else {}
+            up = dt.datetime.fromisoformat((sh.get("t") or dt.datetime.utcnow().isoformat() + "Z").replace("Z", "+00:00")).astimezone(ZoneInfo(TZ_NAME))
+            n = self.next_row()
+            # same columns as the old resident form: time stamp, DJ, (C stays), mix name, day, time, MP3, cover, e-mail
+            self.write(f"A{n}:B{n}", [[up.strftime("%d.%m.%Y %H:%M:%S"), cell(sh.get("name"))]])
+            self.write(f"D{n}:I{n}", [[cell(sh.get("title")), ".".join(reversed(day.split("-"))) if day else "", hm + ":00" if hm else "",
+                                       OPEN + fid, photo, cell(acc.get("email"))]])
+            self.write(f"L{n}:M{n}", [[cell(sh.get("caption")), "Neu"]])
             self.patch(f"shows/{sid_}", {"driveId": fid, "driveLink": url, "sheetRow": n, "archive": "new"}); rows += 1
 
         # aired shows: status column
         for sid_, sh in self.query("shows", "archive", "new"):
             if sh.get("status") != "new" and sh.get("sheetRow"):
-                self.g.put(f"{SHEETS}/v4/spreadsheets/{sid}/values/Uploads!J{sh['sheetRow']}", params={"valueInputOption": "RAW"},
-                           json={"values": [["Eingespielt"]]}, timeout=30).raise_for_status()
+                self.write(f"M{sh['sheetRow']}", [["Eingespielt"]])
                 self.patch(f"shows/{sid_}", {"archive": "done"})
         return f"drive: files copied {copied}, sheet rows {rows}"
 

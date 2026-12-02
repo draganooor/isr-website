@@ -142,7 +142,7 @@ function start() {
     const c = d.exists() ? d.data() : {};
     if (c.clientId && !$("#driveCid").value) $("#driveCid").value = c.clientId;
     const on = c.status === "connected";
-    $("#driveState").textContent = c.error ? c.error : on ? (c.sheetUrl ? "Verbunden ✓ Neue Mixe werden alle 5 Minuten übertragen." : "Verbunden ✓ Ordner und Sheet werden in den nächsten Minuten angelegt.") : c.pending ? "Wird verbunden… das dauert bis zu 5 Minuten." : "Noch nicht verbunden.";
+    $("#driveState").textContent = c.error ? c.error : on ? (c.sheetUrl ? "Verbunden ✓ Neue Mixe werden alle 5 Minuten übertragen." : "Verbunden ✓ Die ersten Mixe kommen in den nächsten Minuten an.") : c.pending ? "Wird verbunden… das dauert bis zu 5 Minuten." : "Noch nicht verbunden.";
     $("#driveLinks").innerHTML = (c.sheetUrl ? `<a class="btn" href="${esc(c.sheetUrl)}" target="_blank" rel="noopener">Sheet öffnen</a>` : "") + (c.folderUrl ? `<a class="btn ghost" href="${esc(c.folderUrl)}" target="_blank" rel="noopener">Ordner öffnen</a>` : "");
     $("#driveSetup").open = !on && !c.pending;
   }));
@@ -322,13 +322,13 @@ $("#driveBtn").addEventListener("click", () => {
   if (!/\.apps\.googleusercontent\.com$/.test(cid)) return setMsg(msg, "Bitte zuerst die Client-ID eintragen (endet auf .apps.googleusercontent.com).", "err");
   if (!window.google?.accounts?.oauth2) { gsi.then(() => setMsg(msg, "Bereit, bitte nochmal tippen.")); return setMsg(msg, "Google wird geladen…"); }
   google.accounts.oauth2.initCodeClient({
-    client_id: cid, scope: "https://www.googleapis.com/auth/drive.file", ux_mode: "popup",
+    client_id: cid, scope: "https://www.googleapis.com/auth/drive", ux_mode: "popup",
     callback: async r => {
       if (!r.code) return setMsg(msg, "Google hat keine Freigabe gegeben. Bitte nochmal versuchen.", "err");
       try {
         await fsM.setDoc(fsM.doc(db, "config", "driveConnect"), { code: r.code, t: fsM.serverTimestamp() });
         await fsM.setDoc(fsM.doc(db, "config", "drive"), { clientId: cid, pending: true, error: "" }, { merge: true });
-        setMsg(msg, "Freigabe erhalten ✓ In spätestens 5 Minuten legt die Website Ordner und Sheet in deinem Drive an.", "ok");
+        setMsg(msg, "Freigabe erhalten ✓ In spätestens 5 Minuten kommen die ersten Mixe in deinem Drive an.", "ok");
       } catch (err) { setMsg(msg, niceError(err, true), "err"); }
     },
     error_callback: e => setMsg(msg, e?.type === "popup_closed" ? "Fenster geschlossen, nichts passiert." : "Das Google-Fenster ging nicht auf. Bitte Pop-ups erlauben und nochmal tippen.", "err")
