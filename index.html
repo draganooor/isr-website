@@ -193,16 +193,18 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .nextshows time{min-width:150px}
 .nextshows .st{font-size:12px;border-radius:99px;padding:3px 10px;background:var(--bg2);color:var(--mute)}
 .nextshows .st.ok{background:var(--sage);color:var(--ink)}
-.nextshows li a{margin-left:auto;font-size:14px}
+.addcal{margin-left:auto;position:relative}
+.addcal summary{list-style:none;cursor:pointer;font-size:14px;border:1px solid rgba(28,28,30,.25);border-radius:99px;padding:7px 14px;white-space:nowrap}
+.addcal summary::-webkit-details-marker{display:none}
+.addcal[open] summary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.addcal .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:190px;background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column}
+.addcal .menu a{padding:11px 14px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.addcal .menu a:hover{background:var(--bg2)}
 .nextshows .small{font-size:13px;margin:8px 0 0}
-.nextshows .sub{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px;font-size:15px}
-.nextshows .sub span{flex-basis:100%;color:var(--mute)}
-.nextshows .sub a{border:1px solid rgba(28,28,30,.25);border-radius:99px;padding:9px 16px;text-decoration:none}
 .nextshows.dark{margin-top:26px}
 .nextshows.dark li{border-color:rgba(255,255,255,.14)}
-.nextshows.dark a{color:#fff}
-.nextshows.dark .sub a{border-color:rgba(255,255,255,.3)}
-.nextshows.dark .sub span,.nextshows.dark .mute{color:rgba(255,255,255,.65)}
+.nextshows.dark .addcal summary{border-color:rgba(255,255,255,.3);color:#fff}
+.nextshows.dark .addcal[open] summary{background:#fff;color:var(--ink)}
 .nextshows.dark .st{background:rgba(255,255,255,.12);color:rgba(255,255,255,.8)}
 .nextshows.dark .st.ok{background:rgba(207,220,211,.25);color:#fff}
 /* follow button (follow.js) */
@@ -706,27 +708,30 @@ const setFollow = (b, r) => { b.dataset.slug = r ? r.slug : ""; b.dataset.name =
 // next shows on the resident page (upcoming.json and cal/<slug>.ics, made hourly by the "DJ calendars" GitHub Action)
 let UPCOMING = null;
 getJSON("upcoming.json").then(d => { UPCOMING = d; const r = ALL.find(x => location.hash === "#dj-" + x.slug); if (r) drawNext(r); spotKey = ""; drawSpot(); }).catch(() => {});
-const icsStamp = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
-function oneShowICS(r, x) {
-  const site = new URL("./", location.href).href;
-  const t = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ibiza Stardust Radio//DJ shows//EN", "BEGIN:VEVENT",
-    `UID:${r.slug}-${icsStamp(new Date(x.start))}@ibizastardustradio`, `DTSTAMP:${icsStamp(new Date())}`, `DTSTART:${icsStamp(new Date(x.start))}`, `DTEND:${icsStamp(new Date(x.end))}`,
-    `SUMMARY:${r.name.replace(/[,;\\]/g, " ")} on Ibiza Stardust Radio`, `DESCRIPTION:Listen live: ${site}`, `URL:${site}#dj-${r.slug}`,
-    "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-PT15M", "DESCRIPTION:Show starts in 15 minutes", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
-  return "data:text/calendar;charset=utf-8," + encodeURIComponent(t);
+// "Add to calendar" for one show: Google and Outlook open their own pre-filled "new event" page,
+// Apple opens the show's calendar file (cal/show/…, served as text/calendar) straight in the Calendar app
+const gStamp = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+function calLinks(r, x) {
+  const site = new URL("./", location.href).href, title = `${r.name} on Ibiza Stardust Radio`, details = `Listen live: ${site}`;
+  const s = new Date(x.start), e = new Date(x.end), q = encodeURIComponent;
+  return {
+    google: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${q(title)}&dates=${gStamp(s)}/${gStamp(e)}&details=${q(details)}&location=${q(site)}`,
+    outlook: `https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=${q(title)}&startdt=${q(s.toISOString())}&enddt=${q(e.toISOString())}&body=${q(details)}&location=${q(site)}`,
+    apple: x.ics && /^cal\/show\/[\w.-]+\.ics$/.test(x.ics) ? new URL(x.ics, location.href).href : "",
+  };
 }
+document.addEventListener("click", e => { document.querySelectorAll("details.addcal[open]").forEach(d => { if (!d.contains(e.target) || e.target.closest(".menu a")) d.open = false; }); });
 function drawNext(r, box = $("#pNext"), max = 6) {
-  if (!UPCOMING || !r) { box.hidden = true; return; }
-  const now = Date.now(), list = (UPCOMING[r.slug] || []).filter(x => new Date(x.start) > now).slice(0, max);
-  const feed = new URL(`cal/${r.slug}.ics`, location.href), webcal = "webcal://" + feed.host + feed.pathname;
+  const now = Date.now(), list = UPCOMING && r ? (UPCOMING[r.slug] || []).filter(x => new Date(x.start) > now).slice(0, max) : [];
+  if (!list.length) { box.hidden = true; box.innerHTML = ""; return; }
   const when = d => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d);
-  box.innerHTML = `<h3>Next shows</h3>` + (list.length ? `<ul>${list.map(x => `<li><time>${esc(when(new Date(x.start)))}</time>` +
-      `<span class="st${x.fixed ? " ok" : ""}">${x.fixed ? "Confirmed" : "Planned"}</span>` +
-      `<a href="${esc(oneShowICS(r, x))}" download="${esc(r.slug)}-${esc(x.start.slice(0, 10))}.ics" aria-label="Add this show to your calendar">+ Calendar</a></li>`).join("")}</ul>` +
-      `<p class="mute small">Times in your time zone.</p>`
-    : `<p class="mute">No shows booked right now.</p>`) +
-    `<div class="sub"><span>Get every show of ${esc(r.name)} in your calendar, updated automatically:</span>` +
-    `<a href="${esc(webcal)}">Apple / Outlook</a><a href="${esc("https://calendar.google.com/calendar/r?cid=" + encodeURIComponent(webcal))}" target="_blank" rel="noopener">Google Calendar</a></div>`;
+  box.innerHTML = `<h3>Next shows</h3><ul>${list.map(x => { const L = calLinks(r, x);
+    return `<li><time>${esc(when(new Date(x.start)))}</time><span class="st${x.fixed ? " ok" : ""}">${x.fixed ? "Confirmed" : "Planned"}</span>` +
+      `<details class="addcal"><summary>Add to calendar</summary><div class="menu">` +
+      `<a href="${esc(L.google)}" target="_blank" rel="noopener">Google Calendar</a>` +
+      (L.apple ? `<a href="${esc(L.apple)}">Apple Calendar</a>` : "") +
+      `<a href="${esc(L.outlook)}" target="_blank" rel="noopener">Outlook</a></div></details></li>`; }).join("")}</ul>` +
+    `<p class="mute small">Times in your time zone.</p>`;
   box.hidden = false;
 }
 // residents

@@ -63,12 +63,13 @@ def utc(t):
     return t.astimezone(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
-def ics(res, shows):
+def ics(res, shows, feed=True):
     name, url = res["name"], f"{SITE}#dj-{res['slug']}"
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ibiza Stardust Radio//DJ shows//EN", "CALSCALE:GREGORIAN",
-             "METHOD:PUBLISH", f"X-WR-CALNAME:{ics_text(name)} · Ibiza Stardust Radio",
-             f"X-WR-CALDESC:{ics_text('Upcoming shows of ' + name + ' on Ibiza Stardust Radio')}",
-             "X-PUBLISHED-TTL:PT3H", "REFRESH-INTERVAL;VALUE=DURATION:PT3H"]
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ibiza Stardust Radio//DJ shows//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"]
+    if feed:
+        lines += [f"X-WR-CALNAME:{ics_text(name)} · Ibiza Stardust Radio",
+                  f"X-WR-CALDESC:{ics_text('Upcoming shows of ' + name + ' on Ibiza Stardust Radio')}",
+                  "X-PUBLISHED-TTL:PT3H", "REFRESH-INTERVAL;VALUE=DURATION:PT3H"]
     for x in shows:
         a, b = dt.datetime.fromisoformat(x["start"]), dt.datetime.fromisoformat(x["end"])
         lines += ["BEGIN:VEVENT", f"UID:{res['slug']}-{a:%Y%m%dT%H%M}@ibizastardustradio",
@@ -129,6 +130,20 @@ def main():
             if x["start"] not in seen:
                 seen.add(x["start"]); out.append(x)
         lst[:] = out
+
+    # one small calendar file per show for "Add to calendar → Apple Calendar": Safari opens it straight in the
+    # calendar ("Add event"); GitHub Pages serves .ics as text/calendar. Files of past or cancelled shows are removed.
+    show_dir = os.path.join(ROOT, "cal", "show"); os.makedirs(show_dir, exist_ok=True)
+    keep = set()
+    for slug, lst in up.items():
+        for x in lst:
+            fn = f"{slug}-{utc(dt.datetime.fromisoformat(x['start']))[:13]}.ics"
+            x["ics"] = "cal/show/" + fn; keep.add(fn)
+            with open(os.path.join(show_dir, fn), "w", encoding="utf-8", newline="") as f:
+                f.write(ics(by[slug], [x], feed=False))
+    for fn in os.listdir(show_dir):
+        if fn not in keep:
+            os.remove(os.path.join(show_dir, fn))
 
     json.dump(dict(sorted(up.items())), open(os.path.join(ROOT, "upcoming.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     cal = os.path.join(ROOT, "cal"); os.makedirs(cal, exist_ok=True)
