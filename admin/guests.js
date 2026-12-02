@@ -91,7 +91,7 @@ document.addEventListener("click", async e => {
     }
     if (d.gresend) { t.disabled = true; await sendAccept(x); t.textContent = "Gesendet ✓"; }
     if (d.gdecline) {
-      if (!confirm(`Mix von ${x.name} ablehnen? Die Absage-Mail geht an ${x.email}. Mix und Foto werden hier gelöscht (die Kopie in Drive bleibt).`)) return;
+      if (!confirm(`Mix von ${x.name} ablehnen? Die Absage-Mail geht an ${x.email}. Mix und Foto werden gelöscht, ins Sheet kommt nichts.`)) return;
       t.disabled = true; await sendDecline(x); await dropFiles(x);
       await fsM.updateDoc(fsM.doc(db, "guests", id), { status: "declined", path: "", photoPath: "", doneAt: fsM.serverTimestamp() });
     }

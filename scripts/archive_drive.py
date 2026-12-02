@@ -232,8 +232,9 @@ class Archive:
     GUEST_LABEL = {"new": "Neu", "approved": "Zugesagt", "booked": "Gebucht", "done": "Eingespielt", "declined": "Abgelehnt"}
 
     def guests(self, conf):
-        """Guest DJ submissions from /guest: like the old guest form, each one lands in "3. Guest Submissions" right away
-        (mix + portrait into the guest folders, one row). Columns Q:S then follow the admin page: air date and status."""
+        """Accepted guest DJs from /guest: as soon as ISR taps "Annehmen", mix + portrait go into the guest folders and
+        the guest gets one row in "3. Guest Submissions". Declined mixes never reach the sheet.
+        Columns Q:S then follow the admin page: air date and status."""
         res_sheet, res_tab = self.sheet, self.tab
         self.sheet, self.tab = conf.get("guestSheetId") or GUEST_SHEET_ID, "'" + (conf.get("guestSheetTab") or SHEET_TAB) + "'"
         mp3_dir, photo_dir = conf.get("guestMp3Folder") or GUEST_MP3_FOLDER, conf.get("guestPhotoFolder") or GUEST_PHOTO_FOLDER
@@ -242,7 +243,7 @@ class Archive:
             if not conf.get("guestSheetInit"):
                 self.write("Q1:S1", [["Sendetermin (Website)", "Caption (Website)", "Status (Website)"]])
                 self.patch("config/drive", {"guestSheetInit": True})
-            fresh = [x for st in ("new", "approved", "booked") for x in self.query("guests", "status", st)]
+            fresh = [x for st in ("approved", "booked") for x in self.query("guests", "status", st)]
             for gid, g in sorted(fresh, key=lambda x: x[1].get("t") or ""):
                 if g.get("driveId") or not g.get("path"):
                     continue
