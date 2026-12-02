@@ -56,12 +56,15 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'new' && request.resource.data.t == request.time
         && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'instagram', 'title', 'caption', 'path', 'fileName',
-             'size', 'converted', 'origName', 'photoPath', 'photoName', 'status', 't'])
+             'size', 'converted', 'origName', 'photoPath', 'photoName', 'status', 't', 'genre', 'country', 'experience'])
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
         && request.resource.data.email is string && request.resource.data.email.matches('[^@ ]+@[^@ ]+[.][^@ ]+') && request.resource.data.email.size() <= 120
         && request.resource.data.instagram is string && request.resource.data.instagram.size() <= 40
         && request.resource.data.title is string && request.resource.data.title.size() <= 120
         && request.resource.data.caption is string && request.resource.data.caption.size() <= 2200
+        && request.resource.data.genre is string && request.resource.data.genre.size() <= 80
+        && request.resource.data.country is string && request.resource.data.country.size() <= 60
+        && request.resource.data.experience in ['under 1 year', '1 - 5 years', 'more than 5 years']
         && request.resource.data.path.matches('guests/' + request.auth.uid + '/.+')
         && request.resource.data.photoPath.matches('guests/' + request.auth.uid + '/.+');
       allow update, delete: if admin();

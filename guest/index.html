@@ -38,6 +38,17 @@
       <div><label for="gEmail">Email</label><input id="gEmail" type="email" maxlength="120" required autocomplete="email"></div>
     </div>
     <p class="mute small hint" style="margin-top:6px">We send our answer to this email. Use the same email later when you book your slot.</p>
+    <div class="row">
+      <div><label for="gGenre">Genre of your mix</label><input id="gGenre" maxlength="80" required placeholder="e.g. Deep House, Melodic Techno"></div>
+      <div><label for="gCountry">Country you are based in</label><input id="gCountry" maxlength="60" required autocomplete="country-name"></div>
+    </div>
+    <label for="gExp">Experience as a DJ</label>
+    <select id="gExp" required>
+      <option value="">Please choose…</option>
+      <option>under 1 year</option>
+      <option>1 - 5 years</option>
+      <option>more than 5 years</option>
+    </select>
 
     <label for="gCap">Instagram caption</label>
     <p class="mute small hint">A few personal words about your mix for our Instagram post, so we can announce your show. Tag up to 20 artists whose music you play and use up to 5 hashtags.</p>
@@ -54,6 +65,6 @@
     <p class="mute small">Every guest DJ plays one show with us. Afterwards you can apply to become a resident.</p>
   </div>
 </main>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>
