@@ -139,12 +139,15 @@ nav:not(.solid) .live i{color:var(--ink)}
 /* residents */
 .tools{display:flex;gap:10px;flex-wrap:wrap}
 .tools{align-items:center}
+#residents .tools{flex:1 1 auto}
+#residents .head>div:first-child{margin-right:clamp(0px,3vw,32px)}
+#residents .tools .guestbtn{margin-left:auto}
 .tools .rl{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;height:44px;white-space:nowrap}
 .tools input[type=search]{height:44px}
 .tools .guestbtn{background:#2f6b45;color:#fff;border-color:#2f6b45;font-weight:500}
 .tools .guestbtn:hover{background:#25573a;border-color:#25573a}
 /* phones: search on top, then the two buttons below each other */
-@media(max-width:719px){.tools{flex-direction:column;align-items:flex-start}.tools input[type=search]{order:-1}.tools .rl{min-width:min(260px,80vw)}}
+@media(max-width:719px){.tools{flex-direction:column;align-items:flex-start}#residents .tools{margin-left:0}#residents .tools .guestbtn{margin-left:0}.tools input[type=search]{order:-1}.tools .rl{min-width:min(260px,80vw)}}
 input[type=search]{font:400 16px Inter,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:0 18px;min-height:44px;width:min(320px,80vw)}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
@@ -368,8 +371,8 @@ footer a{margin-right:18px;text-decoration:none}
     <div class="head">
       <div><span class="eyebrow" id="rcount">Our DJs</span><h2>Residents</h2></div>
       <div class="tools">
-        <a class="chip rl guestbtn" href="guest/">Guest DJ? Send your mix →</a>
         <input type="search" id="q" placeholder="Search a DJ" aria-label="Search residents">
+        <a class="chip rl guestbtn" href="guest/">Guest appearance? Send your mix →</a>
       </div>
     </div>
     <div class="grid" id="grid"></div>
