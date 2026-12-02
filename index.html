@@ -138,10 +138,13 @@ nav:not(.solid) .live i{color:var(--ink)}
 .lineup span{border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:14px;font-weight:400}
 /* residents */
 .tools{display:flex;gap:10px;flex-wrap:wrap}
-.tools:has(.rlinks){align-items:center}
-.rlinks{display:flex;flex-direction:column;gap:8px}
-.rlinks .chip{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-@media(min-width:720px){.rlinks{flex-direction:row}.rlinks .chip,.tools input[type=search]{min-height:44px;height:44px}}
+.tools{align-items:center}
+.tools .rl{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;height:44px;white-space:nowrap}
+.tools input[type=search]{height:44px}
+.tools .guestbtn{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:500}
+.tools .guestbtn:hover{background:#000}
+/* phones: search on top, then the two buttons below each other */
+@media(max-width:719px){.tools{flex-direction:column;align-items:flex-start}.tools input[type=search]{order:-1}.tools .rl{min-width:min(260px,80vw)}}
 input[type=search]{font:400 16px Inter,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:0 18px;min-height:44px;width:min(320px,80vw)}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
@@ -365,11 +368,9 @@ footer a{margin-right:18px;text-decoration:none}
     <div class="head">
       <div><span class="eyebrow" id="rcount">Our DJs</span><h2>Residents</h2></div>
       <div class="tools">
+        <a class="chip rl" href="resident/">Resident? Log in →</a>
         <input type="search" id="q" placeholder="Search a DJ" aria-label="Search residents">
-        <div class="rlinks">
-          <a class="chip" href="resident/">Resident? Log in →</a>
-          <a class="chip" href="guest/">Guest DJ? Send your mix →</a>
-        </div>
+        <a class="chip rl guestbtn" href="guest/">Guest DJ? Send your mix →</a>
       </div>
     </div>
     <div class="grid" id="grid"></div>
