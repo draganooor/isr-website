@@ -102,8 +102,8 @@ $("#addProfile").addEventListener("click", async () => {
 });
 $("#koaBtn").addEventListener("click", async () => {
   if (!confirm("Die Koalendar-Buchungsseiten als Profile anlegen? Gleichnamige Profile werden überschrieben.")) return;
-  try { await fsM.setDoc(fsM.doc(db, "config", "slots"), { ...SCFG, tiers: { ...(SCFG.tiers || {}), ...KOALENDAR } }); setMsg($("#hMsg"), `${Object.keys(KOALENDAR).length} Profile angelegt ✓`, "ok"); }
-  catch (err) { setMsg($("#hMsg"), niceError(err, true), "err"); }
+  try { await fsM.setDoc(fsM.doc(db, "config", "slots"), { ...SCFG, tiers: { ...(SCFG.tiers || {}), ...KOALENDAR } }); setMsg($("#koaMsg"), `${Object.keys(KOALENDAR).length} Profile angelegt ✓`, "ok"); }
+  catch (err) { setMsg($("#koaMsg"), niceError(err, true), "err"); }
 });
 $("#hoursGrid").addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (b) b.classList.toggle("on"); });
 $("#hoursForm").addEventListener("submit", async e => {
