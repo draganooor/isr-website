@@ -68,10 +68,19 @@ async function onAuth(u) {
     acc = d.exists() && !d.data().disabled ? d.data() : null;
   } catch (e) { acc = null; }
   if (!acc) return show("nolink");
-  $("#hello").textContent = "Hi " + acc.name;
+  $("#hello").textContent = "Hi " + acc.name; watchFans();
   $("#sDate").min = ibizaDay(); checkDeadline();
   show("portal"); watchLists(); loadPage(); startSlots();
   import("../portal/chat.js").then(m => m.watchChat(acc.slug)).catch(() => {});
+}
+
+// listeners who follow this resident on the website (counted by the "Followers" GitHub Action)
+function watchFans() {
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "public", "followers"), d => {
+    const n = d.exists() ? +((d.data().counts || {})[acc.slug] || 0) : 0, el = $("#fans");
+    el.classList.toggle("hidden", !n);
+    el.textContent = `🔔 ${n} listener${n === 1 ? "" : "s"} follow${n === 1 ? "s" : ""} you on the website. They get a push message when your show is announced on Monday and when you go live.`;
+  }, () => {}));
 }
 
 // tabs

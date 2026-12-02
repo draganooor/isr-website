@@ -1,0 +1,12 @@
+{
+  "name": "Ibiza Stardust Radio",
+  "short_name": "ISR",
+  "description": "House, deep, afro and melodic sets from resident DJs around the world, live around the clock.",
+  "display": "standalone",
+  "background_color": "#f8f6f2",
+  "theme_color": "#222222",
+  "icons": [
+    { "src": "img/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "img/logo-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

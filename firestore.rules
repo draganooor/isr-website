@@ -71,6 +71,15 @@ service cloud.firestore {
       allow delete: if admin() || (resident() && resource.data.uid == request.auth.uid && request.time < cancelDeadline(resource.data.date));
       allow update: if admin();
     }
+    // listeners who follow residents for push messages (no account; the document id is the browser's push token).
+    // Nobody can read them; the "Followers" GitHub Action sends the messages with the service account.
+    match /follows/{token} {
+      allow create, update: if signedIn() && request.resource.data.keys().hasOnly(['token', 'slugs', 't'])
+        && request.resource.data.token == token && token.size() < 400
+        && request.resource.data.slugs is list && request.resource.data.slugs.size() <= 300
+        && request.resource.data.t == request.time;
+      allow delete: if signedIn();
+    }
     // approved profile changes the public site reads
     match /public/{doc} {
       allow read: if true;

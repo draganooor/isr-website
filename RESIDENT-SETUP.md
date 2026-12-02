@@ -37,3 +37,27 @@ Der Link in der Mail funktioniert einmal und 30 Tage lang. Der Resident wählt d
 - **Profil-Änderungen**: Admin → Profil-Änderungen → Freigeben. Die Website zeigt die neue Bio/Foto/Links sofort.
 
 Speicher: 5 GB sind im Blaze-Tarif gratis (bei US-Standort des Speichers), darüber ca. 2–3 Cent pro GB und Monat.
+
+## „Follow“: Push-Nachrichten für Hörer
+
+Auf jeder Resident-Seite und im „On air now“-Bereich gibt es einen Knopf **Follow**. Hörer erlauben Benachrichtigungen,
+ohne Konto und ohne E-Mail. Sie bekommen:
+
+- **Montag ab 12 Uhr** (Ibiza-Zeit) eine Nachricht mit den Shows der DJs, denen sie folgen, für den Rest der Woche.
+  Weil Absagen nur bis Sonntag 24 Uhr gehen, wird nie eine Show angekündigt, die danach noch abgesagt wird.
+- **Kurz vor bzw. bei Start** der Show: „Amy Alexander is live now“.
+
+Die Uhrzeit steht in der Nachricht in der Zeitzone des Hörers. Auf dem iPhone geht das nur, wenn die Website zum
+Home-Bildschirm hinzugefügt wurde (iOS 16.4 oder neuer); der Knopf erklärt das. Im Resident-Bereich sieht jeder Resident,
+wie viele Hörer ihm folgen. Andere Uhrzeit für die Montags-Nachricht: GitHub → Settings → Variables → `ANNOUNCE_HOUR` (z. B. `18`).
+
+Einmalig einrichten:
+
+1. **Web-Push-Schlüssel**: https://console.firebase.google.com → Projekt **isr-chat** → Zahnrad → **Projekteinstellungen** →
+   Tab **Cloud Messaging** → ganz unten **Web-Push-Zertifikate** → **Schlüsselpaar generieren**. Den langen Schlüssel
+   in `chat-config.json` bei `"vapidKey"` eintragen (er ist öffentlich, das ist so vorgesehen). Solange er fehlt, ist der Knopf unsichtbar.
+2. **Senden erlauben**: https://console.cloud.google.com/iam-admin/iam?project=isr-chat → beim Dienstkonto der Kalender-Synchronisierung
+   (Endung `@isr-chat.iam.gserviceaccount.com`) auf den Stift → **Weitere Rolle hinzufügen** → **Firebase Cloud Messaging API Admin** → **Speichern**.
+3. **Firestore → Regeln**: Inhalt von `firestore.rules` neu einfügen, **Veröffentlichen**.
+4. Testen: auf der Website einem DJ folgen, dann GitHub → **Actions → Followers → Run workflow**, bei „Test“ den Slug des DJs
+   eintragen (steht in der Adresse, z. B. `#dj-amy-alexander` → `amy-alexander`). Nach ein paar Sekunden kommt eine Test-Nachricht.
