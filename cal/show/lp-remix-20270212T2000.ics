@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:lp-remix-20270212T2100@ibizastardustradio
+DTSTAMP:20261214T200000Z
+DTSTART:20270212T200000Z
+DTEND:20270212T210000Z
+SUMMARY:LP Remix on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-lp-remix
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:LP Remix starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

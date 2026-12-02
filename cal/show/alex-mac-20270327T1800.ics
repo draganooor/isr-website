@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:alex-mac-20270327T1900@ibizastardustradio
+DTSTAMP:20270126T180000Z
+DTSTART:20270327T180000Z
+DTEND:20270327T190000Z
+SUMMARY:ALEX MAC on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-alex-mac
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:ALEX MAC starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:paul-scenic-20261230T1500@ibizastardustradio
+DTSTAMP:20261031T140000Z
+DTSTART:20261230T140000Z
+DTEND:20261230T150000Z
+SUMMARY:PAUL SCENIC on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-paul-scenic
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:PAUL SCENIC starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR
