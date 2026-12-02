@@ -2,24 +2,49 @@
 // Dragan edits subject, text and links on the admin page (config/guestMail); these are the defaults.
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+// In the texts: a paragraph "## Heading" becomes a heading, [guest-button] / [donate-button] on their own line put the
+// booking / donation button exactly there (otherwise they go at the end), and web addresses become links.
 export const GUEST_MAIL = {
-  subject: "Your mix is in, {name} ✨ Book your guest show on Ibiza Stardust Radio",
-  text: `Hi {name},
+  subject: "Your set was accepted, {name} ✨ Ibiza Stardust Radio",
+  text: `Hi {name}!
 
-thank you for sending us "{title}". We listened and we love it: you're invited to play a guest show on Ibiza Stardust Radio!
+We are happy to inform you that your set "{title}" was accepted by our review team. We have decided that it meets all our artistic and technical requirements.
 
-Book your slot with the button below. Guest slots are limited, so the next free dates are usually a few months ahead. Please book with this email address, so we can match your booking to your mix.
+## Book your guest slot
 
-Want an earlier date and better times? Support the radio with a donation and you get our supporter booking link with earlier slots. Every donation keeps the station running, thank you!
+Book your free guest slot with the button below. Guest slots are limited, so the next free dates are usually a few months ahead. Please book with this email address, so we can match your booking to your set.
 
-Every guest DJ plays one show with us. After your show you can apply to become a resident.
+[guest-button]
 
-Big love,
-Dragan & the Ibiza Stardust Radio family`,
+## Supporter Prime-Time slots
+
+You can get a Supporter Prime-Time slot (weekend slots and Prime-Time evening slots) by making a donation for our project.
+
+Ibiza Stardust Radio is a 100% commercial-free radio station. We are a group of DJs and producers who do this work without being paid for it. We need the donations to cover our operating costs.
+
+Our mission is to give as many DJs as possible the chance to show their talent to the world!
+
+Every SUPPORTER receives a special SUPPORTER LINK upon their donation to choose a Prime-Time slot for their show.
+
+As a SUPPORTER you will be able to book a Prime-Time broadcasting slot in the next weeks, and your upcoming show is going to be exclusively announced on our Instagram page for our 70,000 followers!
+
+Please use the PayPal link below to make a donation and support our project!
+
+[donate-button]
+
+## Residency on Ibiza Stardust Radio
+
+We will be sending out Resident DJ invitations in the next few days to those DJs who we think would fit well in our team. Check your email inbox and spam regularly!
+
+## Broadcasting links
+
+This Linktree contains the list of our 24/7 audio and video streams, with 200,000 listeners from 220 countries every month. Share it with your fans!
+
+https://linktr.ee/ibizastardustradio`,
   guestLink: "",
   guestLabel: "Book your guest slot",
   donateLink: "",
-  donateLabel: "Donate for an earlier slot",
+  donateLabel: "Donate with PayPal",
   declineSubject: "Thank you for your mix, {name}",
   declineText: `Hi {name},
 
@@ -39,22 +64,29 @@ const merged = cfg => ({ ...GUEST_MAIL, ...Object.fromEntries(Object.entries(cfg
 
 export function guestMail(cfg, { name, title, site }) {
   const c = merged(cfg);
-  return render(fill(c.subject, { name, title }), fill(c.text, { name, title }), site, [[c.guestLink, c.guestLabel, true], [c.donateLink, c.donateLabel, false]]);
+  return render(fill(c.subject, { name, title }), fill(c.text, { name, title }), site, { guest: [c.guestLink, c.guestLabel, true], donate: [c.donateLink, c.donateLabel, false] });
 }
 
 // "Thank you, but not this time" for declined mixes; no buttons
 export function declineMail(cfg, { name, title, site }) {
   const c = merged(cfg);
-  return render(fill(c.declineSubject, { name, title }), fill(c.declineText, { name, title }), site, [], "Your mix");
+  return render(fill(c.declineSubject, { name, title }), fill(c.declineText, { name, title }), site, {}, "Your mix");
 }
 
 function render(subject, body, site, buttons, kicker = "Guest show") {
   const S = esc(site);
-  const paras = body.split(/\n{2,}/).map(p => `<tr><td style="padding:0 36px 16px 36px;font:400 16px/25px Helvetica,Arial,sans-serif;color:#cfc8bd">${esc(p).replace(/\n/g, "<br>")}</td></tr>`).join("");
   const button = (href, label, solid) => href ? `<tr><td align="center" style="padding:8px 32px 14px 32px">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" ${solid ? 'bgcolor="#fbbe48"' : ""} style="border-radius:99px;${solid ? "" : "border:1px solid #fbbe48"}">
       <a href="${esc(href)}" style="display:inline-block;padding:15px 34px;font:600 16px/20px Helvetica,Arial,sans-serif;color:${solid ? "#16130f" : "#fbbe48"};text-decoration:none;border-radius:99px">${esc(label)}</a>
     </td></tr></table></td></tr>` : "";
+  const link = t => t.replace(/\b(https?:\/\/[^\s<]+[^\s<.,!?)])/g, '<a href="$1" style="color:#fbbe48">$1</a>');
+  const used = new Set();
+  const paras = body.trim().split(/\n{2,}/).map(p => {
+    const m = p.trim().match(/^\[(\w+)-button\]$/);
+    if (m) { used.add(m[1]); return buttons[m[1]] ? button(...buttons[m[1]]) : ""; }
+    if (/^##\s/.test(p)) return `<tr><td style="padding:14px 36px 10px 36px;font:600 19px/26px Helvetica,Arial,sans-serif;color:#fbbe48">${esc(p.replace(/^##\s*/, ""))}</td></tr>`;
+    return `<tr><td style="padding:0 36px 16px 36px;font:400 16px/25px Helvetica,Arial,sans-serif;color:#cfc8bd">${link(esc(p)).replace(/\n/g, "<br>")}</td></tr>`;
+  }).join("") + Object.entries(buttons).filter(([k]) => !used.has(k)).map(([, b]) => button(...b)).join("");
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${esc(subject)}</title></head>
 <body style="margin:0;padding:0;background:#0c0b0a">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0c0b0a"><tr><td align="center" style="padding:32px 16px">
@@ -64,16 +96,17 @@ function render(subject, body, site, buttons, kicker = "Guest show") {
   </td></tr>
   <tr><td align="center" style="padding:20px 32px 24px 32px;font:600 12px/16px Helvetica,Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#fbbe48">${esc(kicker)}</td></tr>
   ${paras}
-  ${buttons.map(b => button(...b)).join("")}
   <tr><td style="padding:0 0 24px 0"></td></tr>
 </table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px"><tr><td align="center" style="padding:22px 16px;font:400 12px/18px Helvetica,Arial,sans-serif;color:#6b645b">
-  Ibiza Stardust Radio<br>
+  Ibiza Stardust Radio · Cala Llonga s.n., 07849 Ibiza<br>
   <a href="https://www.instagram.com/ibizastardustradio" style="color:#8d857a">Instagram</a> &nbsp;·&nbsp; <a href="${S}" style="color:#8d857a">Website</a><br><br>
   You got this email because you sent a mix to Ibiza Stardust Radio.
 </td></tr></table>
 </td></tr></table></body></html>`;
-  const text = body + buttons.filter(b => b[0]).map(([href, label]) => `\n\n${label}:\n${href}`).join("")
-    + `\n\nIbiza Stardust Radio\nhttps://www.instagram.com/ibizastardustradio`;
+  const btext = ([href, label]) => href ? `${label}:\n${href}` : "";
+  const text = body.trim().replace(/^\[(\w+)-button\]$/gm, (m, k) => buttons[k] ? btext(buttons[k]) : "").replace(/^##\s*/gm, "").replace(/\n{3,}/g, "\n\n")
+    + Object.entries(buttons).filter(([k, b]) => b[0] && !new RegExp(`^\\[${k}-button\\]$`, "m").test(body)).map(([, b]) => "\n\n" + btext(b)).join("")
+    + `\n\nIbiza Stardust Radio · Cala Llonga s.n., 07849 Ibiza\nhttps://www.instagram.com/ibizastardustradio`;
   return { subject, html, text };
 }
