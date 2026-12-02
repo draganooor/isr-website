@@ -1,0 +1,25 @@
+name: Followers
+# push messages for listeners who follow a resident (scripts/notify_followers.py)
+on:
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Test: resident slug (e.g. amy-alexander). Their followers get a test message."
+        default: ""
+  schedule:
+    - cron: "*/10 * * * *"
+concurrency: {group: followers, cancel-in-progress: false}
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests google-auth
+      - run: python scripts/notify_followers.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          TEST_SLUG: ${{ github.event.inputs.test }}
+          ANNOUNCE_HOUR: ${{ vars.ANNOUNCE_HOUR }}

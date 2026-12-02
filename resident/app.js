@@ -1,6 +1,6 @@
 // Resident area: log in, upload shows and promo, edit the resident page (goes to ISR for approval).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg, upload, shrink, residents, niceError, typeOf } from "../portal/fb.js";
-import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks } from "../portal/slots.js";
+import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks, canCancel } from "../portal/slots.js";
 
 const show = id => ["loading", "welcome", "login", "nolink", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
 let me = null, acc = null, unsub = [];
@@ -68,10 +68,19 @@ async function onAuth(u) {
     acc = d.exists() && !d.data().disabled ? d.data() : null;
   } catch (e) { acc = null; }
   if (!acc) return show("nolink");
-  $("#hello").textContent = "Hi " + acc.name;
+  $("#hello").textContent = "Hi " + acc.name; watchFans();
   $("#sDate").min = ibizaDay(); checkDeadline();
   show("portal"); watchLists(); loadPage(); startSlots();
   import("../portal/chat.js").then(m => m.watchChat(acc.slug)).catch(() => {});
+}
+
+// listeners who follow this resident on the website (counted by the "Followers" GitHub Action)
+function watchFans() {
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "public", "followers"), d => {
+    const n = d.exists() ? +((d.data().counts || {})[acc.slug] || 0) : 0, el = $("#fans");
+    el.classList.toggle("hidden", !n);
+    el.textContent = `🔔 ${n} listener${n === 1 ? "" : "s"} follow${n === 1 ? "s" : ""} you on the website. They get a push message when your show is announced on Monday and when you go live.`;
+  }, () => {}));
 }
 
 // tabs
@@ -245,7 +254,7 @@ function startSlots() {
     tierInfo();
     $("#bMine").innerHTML = MINE.map(x => { const c = calendarLinks(x.date, x.hour);
       return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))}
-      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">Add to Google Calendar</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">Apple / Outlook calendar</a><button class="linkbtn" data-unbook="${esc(x.id)}">Cancel</button></div></li>`; }).join("") || '<li class="mute">No slots booked yet.</li>';
+      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">Add to Google Calendar</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">Apple / Outlook calendar</a>${canCancel(x.date) ? `<button class="linkbtn" data-unbook="${esc(x.id)}">Cancel</button>` : '<span class="mute small locked">Fixed: the week is being programmed</span>'}</div></li>`; }).join("") || '<li class="mute">No slots booked yet.</li>';
     if (MONTH && $("#bCal").childElementCount) drawCal();
     $("#sBooked").classList.toggle("hidden", !MINE.length);
     $("#sBookedList").innerHTML = MINE.map(x => `<button type="button" class="slot" data-use="${esc(x.id)}">${esc(shortDay(x.date))} · ${pad(x.hour)}:00</button>`).join("");
@@ -287,7 +296,7 @@ function drawTimes() {
   const hours = [...new Set([...dayHours(SEL), ...ALLMINE.filter(m => m.date === SEL && !isPast(m.date, m.hour)).map(m => +m.hour)])].sort((a, b) => a - b);
   $("#bTimes").innerHTML = `<div class="day"><h3>${esc(dayLabel(SEL))}</h3><div class="slotpick">${hours.map(h => {
     const id = slotId(SEL, h), t = TAKEN[id];
-    if (t && t.uid === me.uid) return `<button type="button" class="slot mine" data-unbook="${id}">${pad(h)}:00 · yours ✓</button>`;
+    if (t && t.uid === me.uid) return canCancel(SEL) ? `<button type="button" class="slot mine" data-unbook="${id}">${pad(h)}:00 · yours ✓</button>` : `<button type="button" class="slot mine" disabled>${pad(h)}:00 · yours ✓</button>`;
     if (t || BUSY.has(id)) return `<button type="button" class="slot" disabled>${pad(h)}:00</button>`;
     return `<button type="button" class="slot" data-book="${id}">${pad(h)}:00</button>`;
   }).join("")}</div></div>`;
@@ -329,6 +338,7 @@ document.addEventListener("click", async e => {
   }
   if (b.dataset.unbook) {
     const [date, hour] = b.dataset.unbook.split("_");
+    if (!canCancel(date)) return setMsg(msg, "This slot can't be cancelled any more: the deadline was Sunday midnight before the week of your show. Please message ISR if something came up.", "err");
     if (!confirm(`Cancel your slot on ${dayLabel(date)}, ${hourLabel(hour)}?`)) return;
     try { await fsM.deleteDoc(fsM.doc(db, "slots", b.dataset.unbook)); setMsg(msg, "Slot cancelled.", "ok"); }
     catch (err) { setMsg(msg, niceError(err), "err"); }
