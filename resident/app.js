@@ -225,7 +225,7 @@ $("#showForm").addEventListener("submit", async e => {
 });
 
 // book your slot
-let SLOTCFG = DEFAULT, MONTH = null, SEL = null, TAKEN = {}, weekUnsub = null, MINE = [], ALLMINE = [], TIER = "";
+let SLOTCFG = DEFAULT, BUSY = new Set(), MONTH = null, SEL = null, TAKEN = {}, weekUnsub = null, MINE = [], ALLMINE = [], TIER = "";
 // booking profile set by ISR for this resident wins over the Patreon tier
 const PLAN = () => acc?.profile || TIER;
 // a slot must be at least "notice" days away
@@ -236,6 +236,8 @@ function startSlots() {
   MONTH = ibizaNow().date.slice(0, 7);
   // the Patreon tier (from the nightly sync) decides which hours this resident can book
   fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(l => { TIER = (l.find(r => r.slug === acc.slug) || {}).tier || ""; watchWeek(); }).catch(() => {});
+  // hours already taken in the station's Google Calendar (kept up to date by the calendar sync)
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "busy"), d => { BUSY = new Set(d.exists() ? d.data().hours || [] : []); if (MONTH && $("#bCal").childElementCount) drawCal(); }, () => {}));
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "slots"), d => { SLOTCFG = d.exists() ? { ...DEFAULT, ...d.data() } : DEFAULT; watchWeek(); }, () => watchWeek()));
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("uid", "==", me.uid)), s => {
     ALLMINE = s.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -254,7 +256,7 @@ function startSlots() {
 const monthEnd = m => addDays(addDays(m + "-01", 31).slice(0, 7) + "-01", -1);
 const lastBookable = () => addDays(ibizaNow().date, 7 * tierAhead(SLOTCFG, PLAN()));
 const dayHours = date => date > lastBookable() || isPast(date, 23) ? [] : hoursFor(SLOTCFG, date, PLAN()).filter(h => !tooSoon(date, h));
-const freeHours = date => dayHours(date).filter(h => !TAKEN[slotId(date, h)]);
+const freeHours = date => dayHours(date).filter(h => !TAKEN[slotId(date, h)] && !BUSY.has(slotId(date, h)));
 function watchWeek() {
   if (weekUnsub) weekUnsub();
   const from = MONTH + "-01", to = monthEnd(MONTH);
@@ -286,7 +288,7 @@ function drawTimes() {
   $("#bTimes").innerHTML = `<div class="day"><h3>${esc(dayLabel(SEL))}</h3><div class="slotpick">${hours.map(h => {
     const id = slotId(SEL, h), t = TAKEN[id];
     if (t && t.uid === me.uid) return `<button type="button" class="slot mine" data-unbook="${id}">${pad(h)}:00 · yours ✓</button>`;
-    if (t) return `<button type="button" class="slot" disabled>${pad(h)}:00</button>`;
+    if (t || BUSY.has(id)) return `<button type="button" class="slot" disabled>${pad(h)}:00</button>`;
     return `<button type="button" class="slot" data-book="${id}">${pad(h)}:00</button>`;
   }).join("")}</div></div>`;
 }
