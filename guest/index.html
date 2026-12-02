@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guest DJs · Ibiza Stardust Radio</title>
+<meta name="description" content="Send your mix to Ibiza Stardust Radio and play a guest show.">
+<link rel="icon" type="image/png" href="../img/favicon-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../portal/portal.css">
+</head>
+<body>
+<header><a class="home" href="../">Ibiza Stardust Radio</a><a class="small mute" href="../resident/">Resident login</a></header>
+<main>
+  <span class="mute small">Ibiza Stardust Radio · Guest DJs</span>
+  <h1>Play a guest show</h1>
+  <p>Send us your mix. We listen to every one. If it's a fit, you get an email with a link to book your slot on the radio.</p>
+
+  <form class="card" id="gForm">
+    <h2>Submit your mix</h2>
+    <label for="gFile">Your mix (about 60 minutes · MP3, WAV, AIFF or FLAC, up to 1.5 GB)</label>
+    <p class="mute small hint">The upload starts right away, so you can fill in the rest meanwhile.</p>
+    <input id="gFile" type="file" accept=".mp3,.wav,.aif,.aiff,.flac,.m4a,.aac,.ogg,audio/*" required>
+    <progress id="gBar" max="1" hidden></progress>
+    <div class="upline"><p class="msg" id="gFileMsg"></p><button type="button" class="linkbtn hidden" id="gCancel">Cancel upload</button></div>
+
+    <label for="gPhoto">Your portrait photo</label>
+    <p class="mute small hint">A photo of you, not a cover or artwork. Ideally a sharp portrait or a photo of you at the decks, with your face clearly visible. We use it for the Instagram post about your show.</p>
+    <input id="gPhoto" type="file" accept="image/*,.heic" required>
+
+    <label for="gName">DJ name</label>
+    <p class="mute small hint">Exactly as it should appear on the radio and on Instagram.</p>
+    <input id="gName" maxlength="80" required autocomplete="nickname">
+    <label for="gTitle">Name of your mix or show</label><input id="gTitle" maxlength="120" required>
+    <div class="row">
+      <div><label for="gInsta">Instagram</label><input id="gInsta" maxlength="40" placeholder="@yourname" required autocapitalize="off" autocomplete="off"></div>
+      <div><label for="gEmail">Email</label><input id="gEmail" type="email" maxlength="120" required autocomplete="email"></div>
+    </div>
+    <p class="mute small hint" style="margin-top:6px">We send our answer to this email. Use the same email later when you book your slot.</p>
+
+    <label for="gCap">Instagram caption</label>
+    <p class="mute small hint">A few personal words about your mix for our Instagram post, so we can announce your show. Tag up to 20 artists whose music you play and use up to 5 hashtags.</p>
+    <textarea id="gCap" maxlength="2200" rows="6" required placeholder="Super happy to play on Ibiza Stardust Radio! This mix is…&#10;&#10;@artist1 @artist2&#10;&#10;#ibizastardustradio #deephouse"></textarea>
+    <p class="mute small" id="gCount"></p>
+
+    <div class="actions"><button class="btn" id="gBtn" disabled>Send my mix</button></div>
+    <p class="msg" id="gMsg"></p>
+  </form>
+
+  <div class="card hidden" id="gDone">
+    <h2>Thank you, <span id="gDoneName"></span> ✨</h2>
+    <p>Your mix is with us. We listen to it and answer you by email at <b id="gDoneEmail"></b>. Please check your spam folder too.</p>
+    <p class="mute small">Every guest DJ plays one show with us. Afterwards you can apply to become a resident.</p>
+  </div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

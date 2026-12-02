@@ -8,7 +8,9 @@ Google Calendar (ibizastardustradio@gmail.com), run every 10 minutes by GitHub A
    config/busy, so those hours are greyed out and cannot be booked in the resident area.
 3. Residents without a booking profile get the Koalendar page they last booked with
    (the event text says "Event • resident-…" and the guest's e-mail).
-4. New show uploads are archived in ISR's Google Drive with a sheet row each (archive_drive.py).
+4. Accepted guest DJs (Firestore "guests", status "approved") get their air date as soon as they book
+   in Koalendar with the e-mail they submitted their mix with.
+5. New show uploads are archived in ISR's Google Drive with a sheet row each (archive_drive.py).
 
 Needs the repository secret GCP_SA_KEY: the JSON key of a service account of the Firebase
 project, with the calendar shared to that account ("Make changes to events")."""
@@ -95,6 +97,9 @@ def run(s, project, full=True):
         if not token:
             break
 
+    # accepted guest DJs: their Koalendar booking (matched by e-mail) becomes the air date of their mix
+    booked_guests = book_guests(s, fs, events, now)
+
     profiles = {}  # uid -> booking profile, for the event text
     for f in slots.values():
         if f.get("uid") and f["uid"] not in profiles:
@@ -144,7 +149,41 @@ def run(s, project, full=True):
     doc = {"fields": {"hours": {"arrayValue": {"values": [{"stringValue": x} for x in sorted(busy)]}},
                       "updated": {"timestampValue": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")}}}
     s.patch(f"{fs}/config/busy", json=doc, timeout=30).raise_for_status()
-    print(f"profiles assigned: {assigned}, bookings: {len(slots)}, new events: {made}, removed: {gone}, busy hours: {len(busy)}")
+    print(f"guests booked: {booked_guests}, profiles assigned: {assigned}, bookings: {len(slots)}, new events: {made}, removed: {gone}, busy hours: {len(busy)}")
+
+
+def book_guests(s, fs, events, now):
+    q = {"structuredQuery": {"from": [{"collectionId": "guests"}], "where": {"fieldFilter": {
+        "field": {"fieldPath": "status"}, "op": "EQUAL", "value": {"stringValue": "approved"}}}}}
+    r = s.post(fs + ":runQuery", json=q, timeout=30)
+    if not r.ok:
+        return 0
+    waiting = {}
+    for row in r.json():
+        d = row.get("document")
+        if d:
+            email = (val(d.get("fields", {}).get("email", {})) or "").strip().lower()
+            if email:
+                waiting.setdefault(email, d["name"])
+    if not waiting:
+        return 0
+    n = 0
+    for e in events:  # ordered by start time: the guest's first upcoming booking counts
+        g = re.search(r"Guest\s*•[^(\n]*\(([^)\s]+@[^)\s]+)\)", e.get("description", ""))
+        start = e.get("start", {}).get("dateTime")
+        if not g or not start or e.get("status") == "cancelled":
+            continue
+        a = dt.datetime.fromisoformat(start).astimezone(TZ)
+        if a < now:
+            continue
+        name = waiting.pop(g.group(1).strip().lower(), None)
+        if not name:
+            continue
+        fields = {"status": "booked", "airDate": a.date().isoformat(), "airTime": f"{a.hour:02d}:00", "calId": e["id"], "bookedBy": "koalendar"}
+        s.patch(fs.split("/projects/")[0] + "/" + name, params=[("updateMask.fieldPaths", k) for k in fields],
+                json={"fields": {k: {"stringValue": v} for k, v in fields.items()}}, timeout=30).raise_for_status()
+        n += 1
+    return n
 
 
 def main():

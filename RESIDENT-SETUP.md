@@ -71,3 +71,14 @@ Apple öffnet den Termin direkt im Kalender („Hinzufügen“).
 
 Die Daten macht stündlich der Workflow **DJ calendars** aus dem Google-Kalender (`upcoming.json`, `cal/show/…`).
 Er nutzt das Secret `GCP_SA_KEY`; es ist nichts weiter einzurichten. Sofort aktualisieren: Actions → DJ calendars → Run workflow.
+
+## Gast-DJs (Seite /guest)
+
+Gast-DJs reichen ihren Mix ohne Konto unter **…/guest** ein: Mix, Porträt, DJ-Name, Name des Mixes, Instagram, E-Mail und Caption.
+Im Admin-Bereich, Tab **Gäste**, hörst du rein und tippst **Annehmen** (die Zusage-Mail mit dem Koalendar-Link geht sofort raus) oder **Ablehnen**.
+Bucht der Gast in Koalendar mit derselben E-Mail, trägt die Kalender-Synchronisierung den Sendetermin innerhalb von 5 Minuten ein.
+
+Einmalig:
+1. **Firestore → Regeln**: Inhalt von `firestore.rules` neu einfügen, **Veröffentlichen**.
+2. **Storage → Regeln**: Inhalt von `storage.rules` neu einfügen, **Veröffentlichen**.
+3. Admin → **Gäste** → **Zusage-Mail**: Koalendar-Link für Gäste (und optional den Spenden-Link) eintragen, Text anpassen, **Speichern**.

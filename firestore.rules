@@ -49,6 +49,23 @@ service cloud.firestore {
       allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new');
       allow update: if admin();
     }
+    // guest DJ submissions from /guest (visitors are signed in anonymously, no account).
+    // One document per mix; only ISR reads them all. The admin page approves, books and archives them.
+    match /guests/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'new' && request.resource.data.t == request.time
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'instagram', 'title', 'caption', 'path', 'fileName',
+             'size', 'converted', 'origName', 'photoPath', 'photoName', 'status', 't'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.email is string && request.resource.data.email.matches('[^@ ]+@[^@ ]+[.][^@ ]+') && request.resource.data.email.size() <= 120
+        && request.resource.data.instagram is string && request.resource.data.instagram.size() <= 40
+        && request.resource.data.title is string && request.resource.data.title.size() <= 120
+        && request.resource.data.caption is string && request.resource.data.caption.size() <= 2200
+        && request.resource.data.path.matches('guests/' + request.auth.uid + '/.+')
+        && request.resource.data.photoPath.matches('guests/' + request.auth.uid + '/.+');
+      allow update, delete: if admin();
+    }
     // a resident's pending profile change, one per resident
     match /edits/{uid} {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
