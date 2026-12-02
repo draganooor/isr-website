@@ -8,6 +8,9 @@ Google Form places, so everything is found where it always was:
    (time stamp, DJ name, mix name, broadcasting day and time, MP3 link, cover link, e-mail), plus
    the caption and a status in columns L and M ("Neu", then "Eingespielt" once ISR marks the
    show as aired on the admin page).
+3. Guest DJs (from /guest) are copied once they have an air date (booked in Koalendar): mix and
+   portrait into the old "Guest submissions" form folders, named the same way, and one row in
+   "3. Guest Submissions" with the form's columns, plus air date, caption and status in Q–S.
 The Firebase copy stays until the show is marked as aired (the admin page deletes it then).
 
 Google access: ISR connects its Google account once on the admin page ("Mit Google Drive
@@ -25,6 +28,10 @@ GCS = os.environ.get("GCS_BASE", "https://storage.googleapis.com")
 DRIVE = os.environ.get("DRIVE_BASE", "https://www.googleapis.com")
 SHEETS = os.environ.get("SHEETS_BASE", "https://sheets.googleapis.com")
 TOKEN_URL = os.environ.get("TOKEN_URL", "https://oauth2.googleapis.com/token")
+# guest DJs: the places of the old "Guest submissions" Google Form
+GUEST_SHEET_ID = "1SER3NP1XxMiv-U-8jNdrI9graD_1BOewIuEy2Y64Fw4"  # "3. Guest Submissions"
+GUEST_MP3_FOLDER = "0B-IaqS7I8imjflg2VGtpWnFMNVQzeThhTWpUbkxndWxkdXdZSlZvLVp3RTY2MVk3X2ptMzA"
+GUEST_PHOTO_FOLDER = "0B-IaqS7I8imjfmxHVWNDdUk2QVdFUURFaTMzRDFBQ0xGN0l4YkdwS2ZFRmlCQ0dVOEJTcTg"
 # ISR's existing places from the old resident Google Form (can be changed in config/drive)
 SHEET_ID = "1D7x5wbcreTAvV5OQy3Aos4t2BdkjGn4UIW4kqOwKVS8"  # "4. Resident Upload"
 SHEET_TAB = "Form Responses 1"
@@ -159,8 +166,8 @@ class Archive:
             raise RuntimeError(f"upload of {path} ended early")
         f = res.json(); return f["id"], f.get("webViewLink", "")
 
-    def next_row(self):
-        r = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!B:B", timeout=30); r.raise_for_status()
+    def next_row(self, col="B"):
+        r = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!{col}:{col}", timeout=30); r.raise_for_status()
         return len(r.json().get("values", [])) + 1  # the first row after the last DJ name (column C is pre-filled further down)
 
     def write(self, rng, values):
@@ -219,7 +226,49 @@ class Archive:
             if sh.get("status") != "new" and sh.get("sheetRow"):
                 self.write(f"M{sh['sheetRow']}", [["Eingespielt"]])
                 self.patch(f"shows/{sid_}", {"archive": "done"})
-        return f"drive: files copied {copied}, sheet rows {rows}"
+        g_copied, g_rows = self.guests(conf)
+        return f"drive: files copied {copied + g_copied}, sheet rows {rows + g_rows}"
+
+    def guests(self, conf):
+        """Booked guest DJs: mix + portrait into the guest form folders, one row in "3. Guest Submissions"."""
+        res_sheet, res_tab = self.sheet, self.tab
+        self.sheet, self.tab = conf.get("guestSheetId") or GUEST_SHEET_ID, "'" + (conf.get("guestSheetTab") or SHEET_TAB) + "'"
+        mp3_dir, photo_dir = conf.get("guestMp3Folder") or GUEST_MP3_FOLDER, conf.get("guestPhotoFolder") or GUEST_PHOTO_FOLDER
+        copied = rows = 0
+        try:
+            if not conf.get("guestSheetInit"):
+                self.write("Q1:S1", [["Sendetermin (Website)", "Caption (Website)", "Status (Website)"]])
+                self.patch("config/drive", {"guestSheetInit": True})
+            for gid, g in self.query("guests", "status", "booked"):
+                if g.get("driveId") or not g.get("path"):
+                    continue
+                day, hm = g.get("airDate") or "", g.get("airTime") or ""
+                base = f"{day}_{hm.replace(':', '')}_{slug(g.get('name'))}"
+                photo = ""
+                if g.get("photoPath"):
+                    pn = g.get("photoName") or "foto.jpg"
+                    ext = pn.rsplit(".", 1)[-1].lower() if "." in pn else "jpg"
+                    mime = "image/heic" if ext in ("heic", "heif") else "image/png" if ext == "png" else "image/jpeg"
+                    photo = OPEN + self.copy(g["photoPath"], f"{base}_Foto.{ext}", photo_dir, mime)[0]; copied += 1
+                fid, url = self.copy(g["path"], f"{base}_{slug(g.get('title'))}.mp3", mp3_dir, "audio/mpeg"); copied += 1
+                up = dt.datetime.fromisoformat((g.get("t") or dt.datetime.utcnow().isoformat() + "Z").replace("Z", "+00:00")).astimezone(ZoneInfo(TZ_NAME))
+                n = self.next_row("A")
+                # same columns as the old guest form: A time stamp, B e-mail, E Instagram, F DJ name, H set title,
+                # I e-mail, N photo, O MP3; the form's other questions (name, bio, genre, …) stay empty
+                self.write(f"A{n}:B{n}", [[up.strftime("%d.%m.%Y %H:%M:%S"), cell(g.get("email"))]])
+                self.write(f"E{n}:F{n}", [[cell(g.get("instagram")), cell(g.get("name"))]])
+                self.write(f"H{n}:I{n}", [[cell(g.get("title")), cell(g.get("email"))]])
+                self.write(f"N{n}:O{n}", [[photo, OPEN + fid]])
+                when = (".".join(reversed(day.split("-"))) + (" " + hm if hm else "")) if day else ""
+                self.write(f"Q{n}:S{n}", [[when, cell(g.get("caption")), "Gebucht"]])
+                self.patch(f"guests/{gid}", {"driveId": fid, "driveLink": url, "photoLink": photo, "sheetRow": n, "archive": "new"}); rows += 1
+            for gid, g in self.query("guests", "archive", "new"):
+                if g.get("status") == "done" and g.get("sheetRow"):
+                    self.write(f"S{g['sheetRow']}", [["Eingespielt"]])
+                    self.patch(f"guests/{gid}", {"archive": "done"})
+        finally:
+            self.sheet, self.tab = res_sheet, res_tab
+        return copied, rows
 
 
 def run(s, project):
