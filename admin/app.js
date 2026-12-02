@@ -258,7 +258,7 @@ document.addEventListener("click", async e => {
       await fsM.runTransaction(db, async tr => {
         const cur = await tr.get(OVER), all = cur.exists() ? JSON.parse(cur.data().data || "{}") : {};
         const prev = all[x.slug] || {};
-        all[x.slug] = { name: x.name, bio: x.bio, links: x.links || {}, photoUrl: x.photoUrl || prev.photoUrl || "", t: Date.now() };
+        all[x.slug] = { name: x.name, bio: x.bio, links: x.links || {}, photoUrl: x.photoUrl || prev.photoUrl || "", t: Date.now(), added: prev.added || prev.t || Date.now() };
         if (!all[x.slug].photoUrl) delete all[x.slug].photoUrl;
         tr.set(OVER, { data: JSON.stringify(all), t: fsM.serverTimestamp() });
         tr.update(fsM.doc(db, "edits", d.approve), { status: "approved", doneAt: fsM.serverTimestamp() });
