@@ -23,6 +23,7 @@ jobs:
       - run: python scripts/sync_calendar.py
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          GOOGLE_OAUTH_SECRET: ${{ secrets.GOOGLE_OAUTH_SECRET }}
           LOOP_MINUTES: "330"
       - name: start the next job
         if: always()

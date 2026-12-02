@@ -8,6 +8,7 @@ Google Calendar (ibizastardustradio@gmail.com), run every 10 minutes by GitHub A
    config/busy, so those hours are greyed out and cannot be booked in the resident area.
 3. Residents without a booking profile get the Koalendar page they last booked with
    (the event text says "Event • resident-…" and the guest's e-mail).
+4. New show uploads are archived in ISR's Google Drive with a sheet row each (archive_drive.py).
 
 Needs the repository secret GCP_SA_KEY: the JSON key of a service account of the Firebase
 project, with the calendar shared to that account ("Make changes to events")."""
@@ -28,7 +29,8 @@ def session():
         print("GCP_SA_KEY secret is not set; skipping"); sys.exit(0)
     info = json.loads(raw)
     creds = service_account.Credentials.from_service_account_info(info, scopes=[
-        "https://www.googleapis.com/auth/calendar", "https://www.googleapis.com/auth/datastore"])
+        "https://www.googleapis.com/auth/calendar", "https://www.googleapis.com/auth/datastore",
+        "https://www.googleapis.com/auth/devstorage.read_only"])
     creds.refresh(Request())
     s = requests.Session(); s.headers["Authorization"] = "Bearer " + creds.token
     return s, info["project_id"]
@@ -159,6 +161,11 @@ def main():
             print("sync failed:", e)
             if not limit:
                 raise
+        try:  # copy new show uploads into ISR's Google Drive and the uploads sheet (archive_drive.py)
+            import archive_drive
+            print(archive_drive.run(s, project))
+        except Exception as e:
+            print("drive archive failed:", e)
         i += 1
         if time.time() - t0 + 300 > limit:
             break

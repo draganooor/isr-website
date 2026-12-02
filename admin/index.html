@@ -45,6 +45,16 @@
         <p class="mute small">Herunterladen, bei Radio King hochladen, dann „Eingespielt“ tippen. Die Datei wird dann hier gelöscht, damit kein Speicher kostet.</p>
         <ul class="list" id="showsNew"></ul></div>
       <div class="card"><h2>Erledigt</h2><ul class="list" id="showsDone"></ul></div>
+      <div class="card" id="driveCard"><h2>Archiv in Google Drive</h2>
+        <p class="mute small">Jeder neue Mix landet automatisch in deinem Google Drive unter „ISR Mixes / Jahr / DJ“, mit einheitlichem Dateinamen, und bekommt eine Zeile im Sheet „ISR Uploads“.</p>
+        <p class="small" id="driveState">Noch nicht verbunden.</p>
+        <div class="actions" id="driveLinks"></div>
+        <details id="driveSetup"><summary class="small">Verbindung einrichten</summary>
+          <label for="driveCid">Client-ID aus der Google Cloud Console</label><input id="driveCid" placeholder="…apps.googleusercontent.com" autocomplete="off">
+          <div class="actions"><button class="btn" id="driveBtn" type="button">Mit Google Drive verbinden</button></div>
+        </details>
+        <p class="msg" id="driveMsg"></p>
+      </div>
     </div>
 
     <div data-panel="promo" class="hidden">

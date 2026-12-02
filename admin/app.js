@@ -137,6 +137,15 @@ function start() {
       <button class="linkbtn" data-freeslot="${esc(x.id)}">${x.blocked ? "Entsperren" : "Freigeben"}</button></li>`).join("") || '<li class="mute">Noch keine Buchungen.</li>';
   }));
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "slots"), d => drawHours(d.exists() ? { ...DEFAULT, ...d.data() } : DEFAULT)));
+  // Google Drive archive (scripts/archive_drive.py does the copying)
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "drive"), d => {
+    const c = d.exists() ? d.data() : {};
+    if (c.clientId && !$("#driveCid").value) $("#driveCid").value = c.clientId;
+    const on = c.status === "connected";
+    $("#driveState").textContent = c.error ? c.error : on ? (c.sheetUrl ? "Verbunden ✓ Neue Mixe werden alle 5 Minuten übertragen." : "Verbunden ✓ Ordner und Sheet werden in den nächsten Minuten angelegt.") : c.pending ? "Wird verbunden… das dauert bis zu 5 Minuten." : "Noch nicht verbunden.";
+    $("#driveLinks").innerHTML = (c.sheetUrl ? `<a class="btn" href="${esc(c.sheetUrl)}" target="_blank" rel="noopener">Sheet öffnen</a>` : "") + (c.folderUrl ? `<a class="btn ghost" href="${esc(c.folderUrl)}" target="_blank" rel="noopener">Ordner öffnen</a>` : "");
+    $("#driveSetup").open = !on && !c.pending;
+  }));
   // shows
   unsub.push(fsM.onSnapshot(recent("shows"), s => {
     const l = docs(s), nw = l.filter(x => x.status === "new"), done = l.filter(x => x.status !== "new").slice(0, 30);
@@ -144,8 +153,8 @@ function start() {
     $("#showsNew").innerHTML = nw.map(x => `<li><h3>${esc(x.name)} · ${esc(x.title)}${x.late ? ' <span class="pill late">nach Deadline</span>' : ""}</h3>
       <div class="mute small">Sendetermin <b>${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) + " Uhr" : ""}</b>${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.fileName)}${x.converted ? " (umgewandelt aus " + esc(x.origName || "") + ")" : ""} · ${mb(x.size || 0)} · hochgeladen ${esc(fmtTs(x.t))}</div>
       ${x.caption ? `<div class="pre">${esc(x.caption)}</div>` : ""}${x.notes ? `<p>${esc(x.notes)}</p>` : ""}${x.tracklist ? `<details><summary class="small">Tracklist</summary><div class="pre">${esc(x.tracklist)}</div></details>` : ""}
-      <div class="actions"><button class="btn" data-dl="${esc(x.path)}">Herunterladen</button>${x.caption || x.tracklist ? `<button class="btn ghost" data-copy="${esc(x.id)}">${x.caption ? "Caption kopieren" : "Tracklist kopieren"}</button>` : ""}<button class="btn ghost" data-aired="${esc(x.id)}">Eingespielt ✓</button></div></li>`).join("") || '<li class="mute">Keine neuen Shows.</li>';
-    $("#showsDone").innerHTML = done.map(x => `<li><b>${esc(x.name)}</b> · ${esc(x.title)} <span class="mute small">· ${esc(fmtDate(x.airDate))}</span></li>`).join("") || '<li class="mute">Noch nichts.</li>';
+      <div class="actions"><button class="btn" data-dl="${esc(x.path)}">Herunterladen</button>${x.caption || x.tracklist ? `<button class="btn ghost" data-copy="${esc(x.id)}">${x.caption ? "Caption kopieren" : "Tracklist kopieren"}</button>` : ""}${x.driveLink ? `<a class="btn ghost" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}<button class="btn ghost" data-aired="${esc(x.id)}">Eingespielt ✓</button></div></li>`).join("") || '<li class="mute">Keine neuen Shows.</li>';
+    $("#showsDone").innerHTML = done.map(x => `<li><b>${esc(x.name)}</b> · ${esc(x.title)} <span class="mute small">· ${esc(fmtDate(x.airDate))}</span>${x.driveLink ? ` <a class="small" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}</li>`).join("") || '<li class="mute">Noch nichts.</li>';
     SHOWS = Object.fromEntries(l.map(x => [x.id, x]));
   }));
   // promo
@@ -303,4 +312,26 @@ $("#invForm").addEventListener("submit", async e => {
   } catch (err) {
     setMsg(msg, err.code === "auth/email-already-in-use" ? "Diese E-Mail hat schon ein Konto. Unten bei „Residents mit Zugang“ kannst du den Passwort-Link erneut senden." : niceError(err, true), "err");
   } finally { await authM.signOut(tAuth).catch(() => {}); await appM.deleteApp(tmp).catch(() => {}); btn.disabled = false; }
+});
+
+// "Mit Google Drive verbinden": Google's sign-in popup gives a one-time code, which the archive job swaps for lasting access.
+// The Google script is loaded up front, because Safari only opens the popup straight from the tap.
+const gsi = new Promise(ok => { const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.onload = ok; document.head.append(sc); });
+$("#driveBtn").addEventListener("click", () => {
+  const cid = $("#driveCid").value.trim(), msg = $("#driveMsg");
+  if (!/\.apps\.googleusercontent\.com$/.test(cid)) return setMsg(msg, "Bitte zuerst die Client-ID eintragen (endet auf .apps.googleusercontent.com).", "err");
+  if (!window.google?.accounts?.oauth2) { gsi.then(() => setMsg(msg, "Bereit, bitte nochmal tippen.")); return setMsg(msg, "Google wird geladen…"); }
+  google.accounts.oauth2.initCodeClient({
+    client_id: cid, scope: "https://www.googleapis.com/auth/drive.file", ux_mode: "popup",
+    callback: async r => {
+      if (!r.code) return setMsg(msg, "Google hat keine Freigabe gegeben. Bitte nochmal versuchen.", "err");
+      try {
+        await fsM.setDoc(fsM.doc(db, "config", "driveConnect"), { code: r.code, t: fsM.serverTimestamp() });
+        await fsM.setDoc(fsM.doc(db, "config", "drive"), { clientId: cid, pending: true, error: "" }, { merge: true });
+        setMsg(msg, "Freigabe erhalten ✓ In spätestens 5 Minuten legt die Website Ordner und Sheet in deinem Drive an.", "ok");
+      } catch (err) { setMsg(msg, niceError(err, true), "err"); }
+    },
+    error_callback: e => setMsg(msg, e?.type === "popup_closed" ? "Fenster geschlossen, nichts passiert." : "Das Google-Fenster ging nicht auf. Bitte Pop-ups erlauben und nochmal tippen.", "err")
+  }).requestCode();
+  fsM.setDoc(fsM.doc(db, "config", "drive"), { clientId: cid }, { merge: true }).catch(() => {});
 });
