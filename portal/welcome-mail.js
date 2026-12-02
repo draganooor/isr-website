@@ -29,7 +29,7 @@ export function welcomeMail({ name, link, site }) {
   <tr><td align="center" style="padding:8px 32px 0 32px;font:400 13px/19px Helvetica,Arial,sans-serif;color:#8d857a">The button works once and stays valid for 30 days.</td></tr>
   <tr><td style="padding:34px 40px 8px 40px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #3a2f1c"><tr><td style="padding-top:26px"></td></tr>
     ${row("📅", "Book your slot", "Pick a day and a time in the calendar. That's always the first step.")}
-    ${row("🎧", "Upload your shows", "MP3 or WAV, big files are fine. Add your Instagram caption and a promo photo, we share it on @ibizastardustradio.")}
+    ${row("🎧", "Upload your shows", "MP3 or WAV, big files are fine. Add your Instagram caption and a portrait photo of you, we share it on @ibizastardustradio.")}
     ${row("✨", "Keep your page fresh", "Update your bio, photo and links whenever you like. We give it a quick look, then it goes live.")}
   </table></td></tr>
   <tr><td align="center" style="padding:6px 36px 36px 36px;font:400 14px/22px Helvetica,Arial,sans-serif;color:#8d857a">
