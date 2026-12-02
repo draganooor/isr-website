@@ -33,10 +33,10 @@ function startJob(f, convert) {
   j.promise = (async () => {
     let out = f;
     if (convert) {
-      show("Uploading… 0%", 0);
+      show("Converting to MP3…", 0);
       try {
         const { toMp3 } = await import("../portal/convert.js");
-        out = await toMp3(f, { signal: j.abort.signal, onProgress: p => show(`Uploading… ${Math.round(p * 50)}%`, p / 2) });
+        out = await toMp3(f, { signal: j.abort.signal, onProgress: p => show(`Converting to MP3… ${Math.round(p * 100)}%`, p / 2) });
       } catch (err) {
         if (j.cancelled) throw err;
         console.error(err);
@@ -49,9 +49,21 @@ function startJob(f, convert) {
     const path = `guests/${u.uid}/${Date.now()}-${safeName(out.name)}`;
     const base = convert ? 0.5 : 0, part = convert ? 0.5 : 1;
     show(`Uploading… ${Math.round(base * 100)}%`, base);
-    j.task = stM.uploadBytesResumable(stM.ref(st, path), out, { contentType: "audio/mpeg" });
-    await new Promise((ok, fail) => j.task.on("state_changed",
-      s => { const p = base + part * (s.totalBytes ? s.bytesTransferred / s.totalBytes : 0); show(`Uploading… ${Math.round(p * 100)}%`, p); }, fail, ok));
+    // Firebase reports progress per finished chunk. If nothing moves for 3 minutes (a stuck connection),
+    // the upload starts over by itself, up to 3 times.
+    for (let attempt = 1; ; attempt++) {
+      let moved = Date.now(), stalled = false;
+      j.task = stM.uploadBytesResumable(stM.ref(st, path), out, { contentType: "audio/mpeg" });
+      const watch = setInterval(() => { if (Date.now() - moved > 180000) { stalled = true; try { j.task.cancel(); } catch {} } }, 10000);
+      try {
+        await new Promise((ok, fail) => j.task.on("state_changed",
+          s => { moved = Date.now(); const p = base + part * (s.totalBytes ? s.bytesTransferred / s.totalBytes : 0); show(`Uploading… ${Math.round(p * 100)}%`, p); }, fail, ok));
+        break;
+      } catch (err) {
+        if (!stalled || j.cancelled || attempt >= 3) throw stalled && !j.cancelled ? new Error("Sorry, the upload got stuck. Please check your internet connection and choose the file again.") : err;
+        show(`The connection got stuck, starting the upload again (try ${attempt + 1} of 3)…`, base);
+      } finally { clearInterval(watch); }
+    }
     j.path = path; j.out = out; j.done = true;
     show("Upload complete ✓", 1, "ok");
     if (job === j) { $("#gBtn").disabled = false; $("#gCancel").textContent = "Remove this file"; }
@@ -65,7 +77,8 @@ $("#gFile").addEventListener("change", async () => {
   const f = $("#gFile").files[0], fmsg = $("#gFileMsg");
   setMsg(fmsg, ""); setMsg($("#gMsg"), ""); $("#gBar").hidden = true; $("#gBtn").disabled = true; $("#gCancel").classList.add("hidden");
   if (!f) return;
-  const r = await checkAudio(f);
+  // MP3s are uploaded as they are (any bitrate); only other formats are turned into MP3 in the browser
+  const r = /\.mp3$/i.test(f.name) || f.type === "audio/mpeg" ? (f.size > 1.6e9 ? "This file is bigger than 1.5 GB. Please upload a mix of about 60 minutes." : "") : await checkAudio(f);
   if (r && r !== "convert") { setMsg(fmsg, r, "err"); $("#gFile").value = ""; return; }
   job = startJob(f, r === "convert");
 });
