@@ -138,6 +138,9 @@ nav:not(.solid) .live i{color:var(--ink)}
 .lineup span{border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:14px;font-weight:400}
 /* residents */
 .tools{display:flex;gap:10px;flex-wrap:wrap}
+.tools:has(.rlinks){align-items:center}
+.rlinks{display:flex;flex-direction:column;gap:8px}
+.rlinks .chip{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 input[type=search]{font:400 16px Inter,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:0 18px;min-height:44px;width:min(320px,80vw)}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
@@ -362,9 +365,10 @@ footer a{margin-right:18px;text-decoration:none}
       <div><span class="eyebrow" id="rcount">Our DJs</span><h2>Residents</h2></div>
       <div class="tools">
         <input type="search" id="q" placeholder="Search a DJ" aria-label="Search residents">
-        <button class="chip" id="fNew" aria-pressed="false">New residents</button>
-        <a class="chip" href="guest/" style="display:inline-flex;align-items:center;text-decoration:none">Guest DJ? Send your mix →</a>
-        <a class="chip" href="resident/" style="display:inline-flex;align-items:center;text-decoration:none">Resident? Log in →</a>
+        <div class="rlinks">
+          <a class="chip" href="resident/">Resident? Log in →</a>
+          <a class="chip" href="guest/">Guest DJ? Send your mix →</a>
+        </div>
       </div>
     </div>
     <div class="grid" id="grid"></div>
@@ -765,7 +769,6 @@ function render() {
   $("#more").style.display = l.length > shown ? "block" : "none";
 }
 $("#q").addEventListener("input", () => { shown = 48; render(); });
-$("#fNew").addEventListener("click", e => { onlyNew = !onlyNew; e.currentTarget.setAttribute("aria-pressed", onlyNew); shown = 48; render(); });
 $("#more").addEventListener("click", () => { shown += 48; render(); });
 $("#back").addEventListener("click", () => { location.hash = "residents"; });
 function route() {
