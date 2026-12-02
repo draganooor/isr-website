@@ -711,13 +711,15 @@ getJSON("upcoming.json").then(d => { UPCOMING = d; const r = ALL.find(x => locat
 // "Add to calendar" for one show: Google and Outlook open their own pre-filled "new event" page,
 // Apple opens the show's calendar file (cal/show/…, served as text/calendar) straight in the Calendar app
 const gStamp = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+const IOS_DEVICE = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function calLinks(r, x) {
   const site = new URL("./", location.href).href, title = `${r.name} on Ibiza Stardust Radio`, details = `Listen live: ${site}`;
   const s = new Date(x.start), e = new Date(x.end), q = encodeURIComponent;
   return {
     google: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${q(title)}&dates=${gStamp(s)}/${gStamp(e)}&details=${q(details)}&location=${q(site)}`,
     outlook: `https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=${q(title)}&startdt=${q(s.toISOString())}&enddt=${q(e.toISOString())}&body=${q(details)}&location=${q(site)}`,
-    apple: x.ics && /^cal\/show\/[\w.-]+\.ics$/.test(x.ics) ? new URL(x.ics, location.href).href : "",
+    // only iPhone / iPad open a calendar file straight in Calendar; on a Mac Safari would download it
+    apple: IOS_DEVICE && x.ics && /^cal\/show\/[\w.-]+\.ics$/.test(x.ics) ? new URL(x.ics, location.href).href : "",
   };
 }
 document.addEventListener("click", e => { document.querySelectorAll("details.addcal[open]").forEach(d => { if (!d.contains(e.target) || e.target.closest(".menu a")) d.open = false; }); });
