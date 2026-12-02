@@ -245,7 +245,7 @@ function startSlots() {
     tierInfo();
     $("#bMine").innerHTML = MINE.map(x => { const c = calendarLinks(x.date, x.hour);
       return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))}
-      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">Add to Google Calendar</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">Apple / Outlook calendar</a><button class="linkbtn" data-unbook="${esc(x.id)}">Cancel</button></div></li>`; }).join("") || '<li class="mute">No slots booked yet.</li>';
+      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">Add to Google Calendar</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">Apple / Outlook calendar</a>${isLate(x.date) ? `<span class="mute small">Fixed, the cancel deadline has passed</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">Cancel</button>`}</div></li>`; }).join("") || '<li class="mute">No slots booked yet.</li>';
     if (MONTH && $("#bCal").childElementCount) drawCal();
     $("#sBooked").classList.toggle("hidden", !MINE.length);
     $("#sBookedList").innerHTML = MINE.map(x => `<button type="button" class="slot" data-use="${esc(x.id)}">${esc(shortDay(x.date))} · ${pad(x.hour)}:00</button>`).join("");
@@ -287,7 +287,7 @@ function drawTimes() {
   const hours = [...new Set([...dayHours(SEL), ...ALLMINE.filter(m => m.date === SEL && !isPast(m.date, m.hour)).map(m => +m.hour)])].sort((a, b) => a - b);
   $("#bTimes").innerHTML = `<div class="day"><h3>${esc(dayLabel(SEL))}</h3><div class="slotpick">${hours.map(h => {
     const id = slotId(SEL, h), t = TAKEN[id];
-    if (t && t.uid === me.uid) return `<button type="button" class="slot mine" data-unbook="${id}">${pad(h)}:00 · yours ✓</button>`;
+    if (t && t.uid === me.uid) return isLate(SEL) ? `<button type="button" class="slot mine" disabled>${pad(h)}:00 · yours ✓</button>` : `<button type="button" class="slot mine" data-unbook="${id}">${pad(h)}:00 · yours ✓</button>`;
     if (t || BUSY.has(id)) return `<button type="button" class="slot" disabled>${pad(h)}:00</button>`;
     return `<button type="button" class="slot" data-book="${id}">${pad(h)}:00</button>`;
   }).join("")}</div></div>`;
@@ -329,6 +329,7 @@ document.addEventListener("click", async e => {
   }
   if (b.dataset.unbook) {
     const [date, hour] = b.dataset.unbook.split("_");
+    if (isLate(date)) return setMsg(msg, `This slot can't be cancelled any more: slots can only be cancelled until Sunday midnight (Ibiza time) in the week before. Please write to us in Your Chat if something came up.`, "err");
     if (!confirm(`Cancel your slot on ${dayLabel(date)}, ${hourLabel(hour)}?`)) return;
     try { await fsM.deleteDoc(fsM.doc(db, "slots", b.dataset.unbook)); setMsg(msg, "Slot cancelled.", "ok"); }
     catch (err) { setMsg(msg, niceError(err), "err"); }
