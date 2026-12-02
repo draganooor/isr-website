@@ -30,7 +30,7 @@ export function watchChat(slug) {
         ${items.length ? `<ul class="msgs">${items.map(m => `<li${m.t > seen ? ' class="fresh"' : ""}>${m.ig ? IG : ""}<b>${esc(m.n)}</b> ${esc(m.m)} <time>${esc(hm(m.t))}</time></li>`).join("")}</ul>`
           : '<p class="mute small">Nobody wrote during this set.</p>'}</li>`;
     }).join("") || '<li class="mute">No live sets with chat yet. The chat opens on the website while your show is on air.</li>';
-    tab.textContent = fresh ? `Your Chat (${fresh} new)` : "Your Chat";
+    tab.innerHTML = "Your Chat" + (fresh ? `<span class="n" aria-label="${fresh} new">${fresh}</span>` : "");
   };
   const q = db.query(db.ref(base, "sets"), db.orderByChild("slug"), db.equalTo(slug));
   const unSets = db.onValue(q, snap => {

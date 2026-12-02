@@ -53,10 +53,12 @@
     <h1 id="hello">Hi</h1>
     <p class="fans hidden" id="fans"></p>
     <div class="tabs" role="tablist">
-      <button role="tab" data-tab="book" aria-selected="true">Book Your Slot</button>
-      <button role="tab" data-tab="shows" aria-selected="false">Your Shows</button>
+      <div class="steps">
+        <button role="tab" data-tab="book" aria-selected="true">Book Your Slot</button><span class="arr" aria-hidden="true">→</span>
+        <button role="tab" data-tab="shows" aria-selected="false">Your Shows</button><span class="arr" aria-hidden="true">→</span>
+        <button role="tab" data-tab="chat" aria-selected="false">Your Chat</button>
+      </div>
       <button role="tab" data-tab="page" aria-selected="false">Your Page</button>
-      <button role="tab" data-tab="chat" aria-selected="false">Your Chat</button>
     </div>
 
     <div data-panel="shows" class="hidden">

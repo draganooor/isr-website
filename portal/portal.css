@@ -32,6 +32,12 @@ input[type=file]{background:none;border:1px dashed var(--line);padding:16px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 4px}
 .tabs button{min-height:44px;border-radius:99px;border:1px solid var(--line);background:transparent;padding:0 18px;font-weight:400}
 .tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs .steps{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;max-width:100%}
+.tabs .steps button{white-space:nowrap;flex:0 1 auto;min-width:0}
+.tabs .arr{color:var(--ink);opacity:.55;font-size:18px;flex:none}
+@media (max-width:480px){.tabs .steps{gap:4px;width:100%}.tabs .steps button{padding:0 11px;font-size:14.5px}.tabs .steps .arr{font-size:15px}}
+@media (max-width:429px){.tabs .steps{gap:3px}.tabs .steps button{padding:0 8px;font-size:13.5px}.tabs .steps .n{margin-left:3px;min-width:18px;padding:0 4px}}
+@media (max-width:359px){.tabs .steps button{padding:0 6px;font-size:12.5px}.tabs .steps{gap:2px}}
 .tabs .n{display:inline-block;min-width:22px;margin-left:6px;border-radius:99px;background:var(--peach);color:var(--ink);font-size:12px;padding:0 6px}
 .msg{margin-top:14px;font-size:15px}
 .msg.err{color:var(--bad)}
