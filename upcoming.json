@@ -241,12 +241,6 @@
  ],
  "dj-alex-lees": [
   {
-   "start": "2026-12-02T13:00:00+01:00",
-   "end": "2026-12-02T14:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dj-alex-lees-20261202T1200.ics"
-  },
-  {
    "start": "2027-02-23T09:00:00+01:00",
    "end": "2027-02-23T10:00:00+01:00",
    "fixed": false,
@@ -1109,6 +1103,18 @@
    "end": "2027-01-28T20:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/jan-syre-20270128T1800.ics"
+  },
+  {
+   "start": "2027-02-18T20:00:00+01:00",
+   "end": "2027-02-18T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/jan-syre-20270218T1900.ics"
+  },
+  {
+   "start": "2027-02-25T19:00:00+01:00",
+   "end": "2027-02-25T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/jan-syre-20270225T1800.ics"
   }
  ],
  "john-alenca": [
