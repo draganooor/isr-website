@@ -1,6 +1,6 @@
 // Resident area: log in, upload shows and promo, edit the resident page (goes to ISR for approval).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg, upload, shrink, residents, niceError, typeOf } from "../portal/fb.js";
-import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks } from "../portal/slots.js";
+import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks } from "../portal/slots.js";
 
 const show = id => ["loading", "welcome", "login", "nolink", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
 let me = null, acc = null, unsub = [];
@@ -225,7 +225,7 @@ $("#showForm").addEventListener("submit", async e => {
 });
 
 // book your slot
-let SLOTCFG = DEFAULT, WEEK = null, weekUnsub = null, MINE = [], ALLMINE = [], TIER = "";
+let SLOTCFG = DEFAULT, MONTH = null, SEL = null, TAKEN = {}, weekUnsub = null, MINE = [], ALLMINE = [], TIER = "";
 // booking profile set by ISR for this resident wins over the Patreon tier
 const PLAN = () => acc?.profile || TIER;
 // a slot must be at least "notice" days away
@@ -233,7 +233,7 @@ const tooSoon = (date, h) => { const n = ibizaNow(), d = tierNotice(SLOTCFG, PLA
 const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
 const shortDay = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
 function startSlots() {
-  WEEK = mondayOf(ibizaNow().date);
+  MONTH = ibizaNow().date.slice(0, 7);
   // the Patreon tier (from the nightly sync) decides which hours this resident can book
   fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(l => { TIER = (l.find(r => r.slug === acc.slug) || {}).tier || ""; watchWeek(); }).catch(() => {});
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "slots"), d => { SLOTCFG = d.exists() ? { ...DEFAULT, ...d.data() } : DEFAULT; watchWeek(); }, () => watchWeek()));
@@ -244,40 +244,60 @@ function startSlots() {
     $("#bMine").innerHTML = MINE.map(x => { const c = calendarLinks(x.date, x.hour);
       return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))}
       <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">Add to Google Calendar</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">Apple / Outlook calendar</a><button class="linkbtn" data-unbook="${esc(x.id)}">Cancel</button></div></li>`; }).join("") || '<li class="mute">No slots booked yet.</li>';
+    if (MONTH && $("#bCal").childElementCount) drawCal();
     $("#sBooked").classList.toggle("hidden", !MINE.length);
     $("#sBookedList").innerHTML = MINE.map(x => `<button type="button" class="slot" data-use="${esc(x.id)}">${esc(shortDay(x.date))} · ${pad(x.hour)}:00</button>`).join("");
   }));
   unsub.push(() => weekUnsub && weekUnsub());
 }
+// month calendar like Koalendar: bookable days highlighted, everything else greyed out
+const monthEnd = m => addDays(addDays(m + "-01", 31).slice(0, 7) + "-01", -1);
+const lastBookable = () => addDays(ibizaNow().date, 7 * tierAhead(SLOTCFG, PLAN()));
+const dayHours = date => date > lastBookable() || isPast(date, 23) ? [] : hoursFor(SLOTCFG, date, PLAN()).filter(h => !tooSoon(date, h));
+const freeHours = date => dayHours(date).filter(h => !TAKEN[slotId(date, h)]);
 function watchWeek() {
   if (weekUnsub) weekUnsub();
-  const from = WEEK, to = addDays(WEEK, 6), first = mondayOf(ibizaNow().date);
-  $("#bPrev").disabled = WEEK <= first;
-  $("#bNext").disabled = WEEK >= addDays(first, 7 * (tierAhead(SLOTCFG, PLAN()) - 1));
-  $("#bWeek").textContent = `${shortDay(from)} – ${shortDay(to)}`;
+  const from = MONTH + "-01", to = monthEnd(MONTH);
+  $("#bPrev").disabled = MONTH <= ibizaNow().date.slice(0, 7);
+  $("#bNext").disabled = to >= lastBookable();
+  $("#bMonth").textContent = new Date(from + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" });
   tierInfo();
   weekUnsub = fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", from), fsM.where("date", "<=", to)), s => {
-    const taken = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
-    $("#bDays").innerHTML = [0, 1, 2, 3, 4, 5, 6].map(i => {
-      const date = addDays(from, i), lastDay = addDays(ibizaNow().date, 7 * tierAhead(SLOTCFG, PLAN())),
-        hours = date > lastDay ? [] : hoursFor(SLOTCFG, date, PLAN()).filter(h => !tooSoon(date, h));
-      if (!hours.length) return "";
-      return `<div class="day"><h3>${esc(dayLabel(date))}</h3><div class="slotpick">${hours.map(h => {
-        const id = slotId(date, h), t = taken[id];
-        if (t && t.uid === me.uid) return `<button type="button" class="slot mine" data-unbook="${id}">${pad(h)}:00 · yours ✓</button>`;
-        if (t) return `<button type="button" class="slot taken" disabled>${pad(h)}:00 · booked</button>`;
-        return `<button type="button" class="slot" data-book="${id}">${pad(h)}:00</button>`;
-      }).join("")}</div></div>`;
-    }).join("") || '<p class="mute">No free slots this week.</p>';
+    TAKEN = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
+    if (!SEL || SEL.slice(0, 7) !== MONTH || !(isOpen(SEL) || hasMine(SEL))) SEL = null;
+    drawCal();
   }, err => setMsg($("#bMsg"), niceError(err), "err"));
 }
+const isOpen = date => freeHours(date).length > 0;
+const hasMine = date => ALLMINE.some(m => m.date === date && !isPast(m.date, m.hour));
+function drawCal() {
+  const from = MONTH + "-01", to = monthEnd(MONTH), lead = (weekday(from) + 6) % 7;
+  let html = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(d => `<div class="dow">${d}</div>`).join("") + "<div></div>".repeat(lead);
+  for (let date = from; date <= to; date = addDays(date, 1)) {
+    const open = isOpen(date), mine = hasMine(date), n = +date.slice(8);
+    html += `<button type="button" class="d${open ? " open" : ""}${mine ? " has" : ""}${date === SEL ? " sel" : ""}" ${open || mine ? `data-day="${date}"` : "disabled"} aria-label="${esc(dayLabel(date))}${open ? "" : ", not bookable"}">${n}</button>`;
+  }
+  $("#bCal").innerHTML = html;
+  drawTimes();
+}
+function drawTimes() {
+  if (!SEL) { $("#bTimes").innerHTML = `<p class="mute small">${[...document.querySelectorAll("#bCal .d.open")].length ? "Pick one of the highlighted days." : "No bookable days this month."}</p>`; return; }
+  const hours = [...new Set([...dayHours(SEL), ...ALLMINE.filter(m => m.date === SEL && !isPast(m.date, m.hour)).map(m => +m.hour)])].sort((a, b) => a - b);
+  $("#bTimes").innerHTML = `<div class="day"><h3>${esc(dayLabel(SEL))}</h3><div class="slotpick">${hours.map(h => {
+    const id = slotId(SEL, h), t = TAKEN[id];
+    if (t && t.uid === me.uid) return `<button type="button" class="slot mine" data-unbook="${id}">${pad(h)}:00 · yours ✓</button>`;
+    if (t) return `<button type="button" class="slot" disabled>${pad(h)}:00</button>`;
+    return `<button type="button" class="slot" data-book="${id}">${pad(h)}:00</button>`;
+  }).join("")}</div></div>`;
+}
+$("#bCal").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { SEL = b.dataset.day; drawCal(); } });
 function tierInfo() {
   const max = tierMax(SLOTCFG, PLAN()), month = ibizaNow().date.slice(0, 7), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
   const notice = tierNotice(SLOTCFG, PLAN());
   $("#bTier").textContent = (max ? `You can book ${max} slot${max > 1 ? "s" : ""} per month (${used} booked this month). ` : "") + (notice ? `Book at least ${notice === 7 ? "one week" : notice + " days"} ahead.` : "");
 }
-$("#bPrev").addEventListener("click", () => { WEEK = addDays(WEEK, -7); watchWeek(); });
-$("#bNext").addEventListener("click", () => { WEEK = addDays(WEEK, 7); watchWeek(); });
+$("#bPrev").addEventListener("click", () => { MONTH = addDays(MONTH + "-01", -1).slice(0, 7); SEL = null; watchWeek(); });
+$("#bNext").addEventListener("click", () => { MONTH = addDays(monthEnd(MONTH), 1).slice(0, 7); SEL = null; watchWeek(); });
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-book],[data-unbook],[data-use]");
   if (!b) return;
