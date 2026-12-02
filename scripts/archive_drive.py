@@ -257,11 +257,12 @@ class Archive:
                 fid, url = self.copy(g["path"], f"{base}_{slug(g.get('title'))}.mp3", mp3_dir, "audio/mpeg"); copied += 1
                 n = self.next_row("A")
                 # same columns as the old guest form: A time stamp, B e-mail, E Instagram, F DJ name, H set title,
-                # I e-mail, N photo, O MP3; the form's other questions (name, bio, genre, …) stay empty
+                # I e-mail, K genre, L country, N photo, O MP3, P experience; first/last name, bio and tracklist stay empty
                 self.write(f"A{n}:B{n}", [[up.strftime("%d.%m.%Y %H:%M:%S"), cell(g.get("email"))]])
                 self.write(f"E{n}:F{n}", [[cell(g.get("instagram")), cell(g.get("name"))]])
                 self.write(f"H{n}:I{n}", [[cell(g.get("title")), cell(g.get("email"))]])
-                self.write(f"N{n}:O{n}", [[photo, OPEN + fid]])
+                self.write(f"K{n}:L{n}", [[cell(g.get("genre")), cell(g.get("country"))]])
+                self.write(f"N{n}:P{n}", [[photo, OPEN + fid, cell(g.get("experience"))]])
                 self.write(f"Q{n}:S{n}", [["", cell(g.get("caption")), ""]])
                 self.patch(f"guests/{gid}", {"driveId": fid, "driveLink": url, "photoLink": photo, "sheetRow": n, "archive": "new", "sheetStatus": ""})
                 rows += 1

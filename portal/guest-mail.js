@@ -20,14 +20,36 @@ Dragan & the Ibiza Stardust Radio family`,
   guestLabel: "Book your guest slot",
   donateLink: "",
   donateLabel: "Donate for an earlier slot",
+  declineSubject: "Thank you for your mix, {name}",
+  declineText: `Hi {name},
+
+thank you so much for sending us "{title}" and for thinking of Ibiza Stardust Radio. We listened to every minute.
+
+This time it isn't the right fit for our program, so we can't offer you a guest show right now. This is not a judgment of your talent: we receive many more mixes than we have slots.
+
+You're very welcome to send us a new mix in the future. Keep playing and keep sharing your music!
+
+Big love,
+Dragan & the Ibiza Stardust Radio family`,
 };
 
 const fill = (s, v) => String(s || "").replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m);
 
+const merged = cfg => ({ ...GUEST_MAIL, ...Object.fromEntries(Object.entries(cfg || {}).filter(([, x]) => x !== "" && x != null)) });
+
 export function guestMail(cfg, { name, title, site }) {
-  const c = { ...GUEST_MAIL, ...Object.fromEntries(Object.entries(cfg || {}).filter(([, x]) => x !== "" && x != null)) };
-  const v = { name, title };
-  const subject = fill(c.subject, v), body = fill(c.text, v), S = esc(site);
+  const c = merged(cfg);
+  return render(fill(c.subject, { name, title }), fill(c.text, { name, title }), site, [[c.guestLink, c.guestLabel, true], [c.donateLink, c.donateLabel, false]]);
+}
+
+// "Thank you, but not this time" for declined mixes; no buttons
+export function declineMail(cfg, { name, title, site }) {
+  const c = merged(cfg);
+  return render(fill(c.declineSubject, { name, title }), fill(c.declineText, { name, title }), site, [], "Your mix");
+}
+
+function render(subject, body, site, buttons, kicker = "Guest show") {
+  const S = esc(site);
   const paras = body.split(/\n{2,}/).map(p => `<tr><td style="padding:0 36px 16px 36px;font:400 16px/25px Helvetica,Arial,sans-serif;color:#cfc8bd">${esc(p).replace(/\n/g, "<br>")}</td></tr>`).join("");
   const button = (href, label, solid) => href ? `<tr><td align="center" style="padding:8px 32px 14px 32px">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" ${solid ? 'bgcolor="#fbbe48"' : ""} style="border-radius:99px;${solid ? "" : "border:1px solid #fbbe48"}">
@@ -40,10 +62,9 @@ export function guestMail(cfg, { name, title, site }) {
   <tr><td align="center" style="padding:40px 32px 8px 32px">
     <img src="${S}img/logo-512.png" width="112" height="112" alt="Ibiza Stardust Radio" style="display:block;border:0;width:112px;height:112px;border-radius:56px;box-shadow:0 0 24px rgba(251,190,72,.45)">
   </td></tr>
-  <tr><td align="center" style="padding:20px 32px 24px 32px;font:600 12px/16px Helvetica,Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#fbbe48">Guest show</td></tr>
+  <tr><td align="center" style="padding:20px 32px 24px 32px;font:600 12px/16px Helvetica,Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#fbbe48">${esc(kicker)}</td></tr>
   ${paras}
-  ${button(c.guestLink, c.guestLabel, true)}
-  ${button(c.donateLink, c.donateLabel, false)}
+  ${buttons.map(b => button(...b)).join("")}
   <tr><td style="padding:0 0 24px 0"></td></tr>
 </table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px"><tr><td align="center" style="padding:22px 16px;font:400 12px/18px Helvetica,Arial,sans-serif;color:#6b645b">
@@ -52,7 +73,7 @@ export function guestMail(cfg, { name, title, site }) {
   You got this email because you sent a mix to Ibiza Stardust Radio.
 </td></tr></table>
 </td></tr></table></body></html>`;
-  const text = body + (c.guestLink ? `\n\n${c.guestLabel}:\n${c.guestLink}` : "") + (c.donateLink ? `\n\n${c.donateLabel}:\n${c.donateLink}` : "")
+  const text = body + buttons.filter(b => b[0]).map(([href, label]) => `\n\n${label}:\n${href}`).join("")
     + `\n\nIbiza Stardust Radio\nhttps://www.instagram.com/ibizastardustradio`;
   return { subject, html, text };
 }

@@ -74,12 +74,12 @@ Er nutzt das Secret `GCP_SA_KEY`; es ist nichts weiter einzurichten. Sofort aktu
 
 ## Gast-DJs (Seite /guest)
 
-Gast-DJs reichen ihren Mix ohne Konto unter **…/guest** ein: Mix, Porträt, DJ-Name, Name des Mixes, Instagram, E-Mail und Caption.
-Im Admin-Bereich, Tab **Gäste**, hörst du rein und tippst **Annehmen** (die Zusage-Mail mit dem Koalendar-Link geht sofort raus) oder **Ablehnen**.
+Gast-DJs reichen ihren Mix ohne Konto unter **…/guest** ein: Mix, Porträt, DJ-Name, Name des Mixes, Instagram, E-Mail, Genre, Land, DJ-Erfahrung und Caption.
+Im Admin-Bereich, Tab **Gäste**, hörst du rein und tippst **Annehmen** (die Zusage-Mail mit dem Koalendar-Link geht sofort raus) oder **Ablehnen** (dann geht die Absage-Mail raus).
 Bucht der Gast in Koalendar mit derselben E-Mail, trägt die Kalender-Synchronisierung den Sendetermin innerhalb von 5 Minuten ein.
 Jede Einreichung landet wie früher beim Formular innerhalb von etwa 5 Minuten im Sheet „3. Guest Submissions“ (Mix und Foto in den Gast-Ordnern im Drive). Spalte Q zeigt den Sendetermin, S den Status (Neu, Zugesagt, Gebucht, Eingespielt, Abgelehnt). Voraussetzung: Admin → Google Drive ist verbunden.
 
 Einmalig:
 1. **Firestore → Regeln**: Inhalt von `firestore.rules` neu einfügen, **Veröffentlichen**.
 2. **Storage → Regeln**: Inhalt von `storage.rules` neu einfügen, **Veröffentlichen**.
-3. Admin → **Gäste** → **Zusage-Mail**: Koalendar-Link für Gäste (und optional den Spenden-Link) eintragen, Text anpassen, **Speichern**.
+3. Admin → **Gäste** → **Zusage-Mail**: Koalendar-Link für Gäste (und optional den Spenden-Link) eintragen, Texte von Zusage- und Absage-Mail anpassen, **Speichern**.

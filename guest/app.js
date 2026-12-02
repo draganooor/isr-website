@@ -98,6 +98,8 @@ $("#gForm").addEventListener("submit", async e => {
   if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
   const insta = handle($("#gInsta").value);
   if (!/^@[\w.]{1,30}$/.test(insta)) return setMsg(msg, "Please enter your Instagram name, for example @yourname.", "err");
+  const genre = $("#gGenre").value.trim(), country = $("#gCountry").value.trim(), experience = $("#gExp").value;
+  if (!genre || !country || !experience) return setMsg(msg, "Please fill in genre, country and your experience as a DJ.", "err");
   btn.disabled = true;
   const j = job;
   try {
@@ -112,7 +114,7 @@ $("#gForm").addEventListener("submit", async e => {
     const photoPath = await upload(`guests/${me.uid}/${Date.now()}-${safeName(pname)}`, pic, $("#gBar"), ptype, p => setMsg(msg, `Uploading your photo… ${Math.round(p * 100)}%`));
     const name = $("#gName").value.trim(), email = $("#gEmail").value.trim().toLowerCase();
     await fsM.addDoc(fsM.collection(db, "guests"), {
-      uid: me.uid, name, email, instagram: insta, title: $("#gTitle").value.trim(), caption: $("#gCap").value.trim(),
+      uid: me.uid, name, email, instagram: insta, title: $("#gTitle").value.trim(), caption: $("#gCap").value.trim(), genre, country, experience,
       path: j.path, fileName: j.out.name, size: j.out.size, converted: !!j.converted, origName: j.orig,
       photoPath, photoName: pname, status: "new", t: fsM.serverTimestamp()
     });

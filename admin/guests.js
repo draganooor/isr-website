@@ -1,7 +1,7 @@
 // Admin tab "Gäste": guest DJ mixes from /guest. Listen, accept (sends the acceptance email with the booking links)
 // or decline. Once the guest books in Koalendar with the same email, the calendar sync fills in the air date.
 import { db, st, fsM, stM, $, esc, mb, setMsg, niceError } from "../portal/fb.js";
-import { GUEST_MAIL, guestMail } from "../portal/guest-mail.js";
+import { GUEST_MAIL, guestMail, declineMail } from "../portal/guest-mail.js";
 
 const SITE = new URL("../", location.href).href;
 const fmtDate = s => s ? new Date(s + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "";
@@ -11,7 +11,7 @@ const pad = n => String(n).padStart(2, "0");
 const insta = h => h ? `<a href="https://www.instagram.com/${esc(h.replace(/^@/, ""))}/" target="_blank" rel="noopener">${esc(h)}</a>` : "";
 let G = {}, MAILCFG = {};
 
-const FIELDS = ["subject", "text", "guestLink", "guestLabel", "donateLink", "donateLabel"];
+const FIELDS = ["subject", "text", "guestLink", "guestLabel", "donateLink", "donateLabel", "declineSubject", "declineText"];
 function fillMailForm() {
   for (const k of FIELDS) { const el = $("#gm_" + k); if (el && document.activeElement !== el) el.value = MAILCFG[k] ?? GUEST_MAIL[k] ?? ""; }
 }
@@ -19,6 +19,9 @@ function fillMailForm() {
 async function sendAccept(x) {
   if (!MAILCFG.guestLink) throw new Error("Bitte zuerst unten bei „Zusage-Mail“ den Koalendar-Link für Gäste eintragen und speichern.");
   await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: guestMail(MAILCFG, { name: x.name, title: x.title, site: SITE }), kind: "guest-accept", t: fsM.serverTimestamp() });
+}
+async function sendDecline(x) {
+  await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: declineMail(MAILCFG, { name: x.name, title: x.title, site: SITE }), kind: "guest-decline", t: fsM.serverTimestamp() });
 }
 async function dropFiles(x) {
   for (const p of [x.path, x.photoPath].filter(Boolean))
@@ -29,7 +32,8 @@ function item(x, actions, extra = "") {
   return `<li><div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
     ${x.photoPath ? `<a data-gphoto="${esc(x.id)}" target="_blank" rel="noopener"><img class="photo" style="width:96px" alt="" data-gimg="${esc(x.id)}"></a>` : ""}
     <div style="flex:1 1 260px"><h3>${esc(x.name)} · ${esc(x.title)}</h3>
-    <div class="mute small">${insta(x.instagram)} · ${esc(x.email)} · ${mb(x.size || 0)} · eingereicht ${esc(fmtTs(x.t))}</div>${extra}</div></div>
+    <div class="mute small">${insta(x.instagram)} · ${esc(x.email)} · ${mb(x.size || 0)} · eingereicht ${esc(fmtTs(x.t))}</div>
+    ${x.genre || x.country || x.experience ? `<div class="mute small">${[x.genre, x.country, x.experience && "DJ seit " + x.experience.replace("under 1 year", "unter 1 Jahr").replace("1 - 5 years", "1–5 Jahren").replace("more than 5 years", "über 5 Jahren")].filter(Boolean).map(esc).join(" · ")}</div>` : ""}${extra}</div></div>
     ${x.caption ? `<details><summary class="small">Caption</summary><div class="pre">${esc(x.caption)}</div></details>` : ""}
     <div data-gplayer="${esc(x.id)}"></div>
     <div class="actions">${actions}</div></li>`;
@@ -87,8 +91,8 @@ document.addEventListener("click", async e => {
     }
     if (d.gresend) { t.disabled = true; await sendAccept(x); t.textContent = "Gesendet ✓"; }
     if (d.gdecline) {
-      if (!confirm(`Mix von ${x.name} ablehnen? Mix und Foto werden hier gelöscht (die Kopie in Drive bleibt), es geht keine Mail raus.`)) return;
-      t.disabled = true; await dropFiles(x);
+      if (!confirm(`Mix von ${x.name} ablehnen? Die Absage-Mail geht an ${x.email}. Mix und Foto werden hier gelöscht (die Kopie in Drive bleibt).`)) return;
+      t.disabled = true; await sendDecline(x); await dropFiles(x);
       await fsM.updateDoc(fsM.doc(db, "guests", id), { status: "declined", path: "", photoPath: "", doneAt: fsM.serverTimestamp() });
     }
     if (d.gsetdate) {
@@ -112,8 +116,10 @@ $("#guestMailForm").addEventListener("submit", async e => {
   try { await fsM.setDoc(fsM.doc(db, "config", "guestMail"), next); MAILCFG = next; setMsg($("#gmMsg"), "Gespeichert ✓", "ok"); }
   catch (err) { setMsg($("#gmMsg"), niceError(err, true), "err"); }
 });
-$("#gmPreview").addEventListener("click", () => {
+const preview = make => () => {
   const cfg = Object.fromEntries(FIELDS.map(k => [k, $("#gm_" + k).value.trim()]));
-  const m = guestMail(cfg, { name: "DJ Example", title: "Sunset Grooves", site: SITE });
+  const m = make(cfg, { name: "DJ Example", title: "Sunset Grooves", site: SITE });
   const w = open("", "_blank"); if (w) { w.document.write(m.html); w.document.close(); }
-});
+};
+$("#gmPreview").addEventListener("click", preview(guestMail));
+$("#gmDeclinePreview").addEventListener("click", preview(declineMail));
