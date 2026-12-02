@@ -1,0 +1,21 @@
+name: Publish Firebase rules
+# Publishes firestore.rules and storage.rules to Firebase whenever they change on main
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [firestore.rules, storage.rules]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests google-auth
+      - run: python scripts/deploy_rules.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
