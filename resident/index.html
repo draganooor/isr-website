@@ -31,7 +31,7 @@
 
   <section id="login" class="hidden">
     <h1>Resident area</h1>
-    <p class="mute">Upload your shows, send us your promo material and keep your resident page up to date.</p>
+    <p class="mute">Book your slots, upload your shows with your Instagram caption and keep your resident page up to date.</p>
     <form class="card" id="loginForm">
       <label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email" required>
       <label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" required>
@@ -53,14 +53,15 @@
     <h1 id="hello">Hi</h1>
     <p class="fans hidden" id="fans"></p>
     <div class="tabs" role="tablist">
-      <button role="tab" data-tab="book" aria-selected="false">Book Your Slot</button>
-      <button role="tab" data-tab="shows" aria-selected="true">Your Shows</button>
-      <button role="tab" data-tab="promo" aria-selected="false">Your Insta Promo</button>
+      <div class="steps">
+        <button role="tab" data-tab="book" aria-selected="true">Book Your Slot</button><span class="arr" aria-hidden="true">→</span>
+        <button role="tab" data-tab="shows" aria-selected="false">Your Shows</button><span class="arr" aria-hidden="true">→</span>
+        <button role="tab" data-tab="chat" aria-selected="false">Your Chat</button>
+      </div>
       <button role="tab" data-tab="page" aria-selected="false">Your Page</button>
-      <button role="tab" data-tab="chat" aria-selected="false">Your Chat</button>
     </div>
 
-    <div data-panel="shows">
+    <div data-panel="shows" class="hidden">
       <form class="card" id="showForm">
         <h2>Upload a show</h2>
         <label for="sFile">Audio file (your show, about 60 minutes · MP3, WAV, AIFF or FLAC, up to 1.5 GB)</label>
@@ -74,13 +75,19 @@
           <div><label for="sTime">Air time (Ibiza time)</label><select id="sTime" required><option value="">Choose the hour…</option><option value="00:00">00:00 – 01:00</option><option value="01:00">01:00 – 02:00</option><option value="02:00">02:00 – 03:00</option><option value="03:00">03:00 – 04:00</option><option value="04:00">04:00 – 05:00</option><option value="05:00">05:00 – 06:00</option><option value="06:00">06:00 – 07:00</option><option value="07:00">07:00 – 08:00</option><option value="08:00">08:00 – 09:00</option><option value="09:00">09:00 – 10:00</option><option value="10:00">10:00 – 11:00</option><option value="11:00">11:00 – 12:00</option><option value="12:00">12:00 – 13:00</option><option value="13:00">13:00 – 14:00</option><option value="14:00">14:00 – 15:00</option><option value="15:00">15:00 – 16:00</option><option value="16:00">16:00 – 17:00</option><option value="17:00">17:00 – 18:00</option><option value="18:00">18:00 – 19:00</option><option value="19:00">19:00 – 20:00</option><option value="20:00">20:00 – 21:00</option><option value="21:00">21:00 – 22:00</option><option value="22:00">22:00 – 23:00</option><option value="23:00">23:00 – 00:00</option></select><p class="mute small hint" id="sIbiza"></p></div>
         </div>
         <p class="latebox hidden" id="sLate"></p>
+        <label for="sCap">Instagram caption</label>
+        <p class="mute small hint">Write something personal about the mix and say hi to your fans. Tag up to 20 artists whose music you play: when they find out their track is in your set, they often tune in and comment on Instagram, which is great for the algorithm, and sometimes they follow you back. Use up to 5 hashtags.</p>
+        <textarea id="sCap" maxlength="2200" required rows="7" placeholder="Hey family! This week's mix is…&#10;&#10;@artist1 @artist2 @artist3&#10;&#10;#ibizastardustradio #deephouse"></textarea>
+        <p class="mute small" id="sCount"></p>
+        <label for="pFiles">Promo photo for Instagram (optional · high resolution, ideally in front of a neutral background)</label>
+        <input id="pFiles" type="file" accept="image/*,.heic">
         <div class="actions"><button class="btn" id="sBtn" disabled>Submit</button></div>
         <p class="msg" id="sMsg"></p>
       </form>
       <div class="card"><h2>Your uploads</h2><ul class="list" id="showList"><li class="mute">No shows uploaded yet.</li></ul></div>
     </div>
 
-    <div data-panel="book" class="hidden">
+    <div data-panel="book">
       <div class="card">
         <h2>Book your slot</h2>
         <p class="mute small">Pick a day, then a time. All times are Ibiza time. You can cancel a slot until Sunday midnight in the week before it, after that it's fixed.</p>
@@ -91,26 +98,6 @@
         <p class="msg" id="bMsg"></p>
       </div>
       <div class="card"><h2>Your booked slots</h2><ul class="list" id="bMine"><li class="mute">No slots booked yet.</li></ul></div>
-    </div>
-
-    <div data-panel="promo" class="hidden">
-      <form class="card" id="promoForm">
-        <h2>Promo for Instagram</h2>
-        <label for="pFiles">Your photo (high resolution, ideally in front of a neutral background)</label>
-        <input id="pFiles" type="file" accept="image/*,.heic" required>
-        <div class="row">
-          <div><label for="pDate">For the show on (optional)</label><input id="pDate" type="date"></div>
-          <div><label for="pIg">Your Instagram handle</label><input id="pIg" maxlength="60" placeholder="@yourname"></div>
-        </div>
-        <label for="sCap">Instagram caption</label>
-        <p class="mute small hint">Write something personal about the mix and say hi to your fans. Tag up to 20 artists whose music you play: when they find out their track is in your set, they often tune in and comment on Instagram, which is great for the algorithm, and sometimes they follow you back. Use up to 5 hashtags.</p>
-        <textarea id="sCap" maxlength="2200" required rows="7" placeholder="Hey family! This week's mix is…&#10;&#10;@artist1 @artist2 @artist3&#10;&#10;#ibizastardustradio #deephouse"></textarea>
-        <p class="mute small" id="sCount"></p>
-        <div class="actions"><button class="btn" id="pBtn">Send promo</button></div>
-        <progress id="pBar" max="1" hidden></progress>
-        <p class="msg" id="pMsg"></p>
-      </form>
-      <div class="card"><h2>Sent promo</h2><ul class="list" id="promoList"><li class="mute">Nothing sent yet.</li></ul></div>
     </div>
 
     <div data-panel="chat" class="hidden">
