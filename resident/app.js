@@ -1,4 +1,4 @@
-// Resident area: log in, upload shows and promo, edit the resident page (goes to ISR for approval).
+// Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (goes to ISR for approval).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg, upload, shrink, residents, niceError, typeOf } from "../portal/fb.js";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks } from "../portal/slots.js";
 
@@ -212,21 +212,35 @@ $("#showForm").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("#sMsg"), btn = $("#sBtn");
   if (!job) return setMsg(msg, "Please choose your audio file.", "err");
+  const c = updateCount(), photo = $("#pFiles").files[0];
+  if (c.at > 20) return setMsg(msg, "Please tag at most 20 artists in your caption.", "err");
+  if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
+  if (photo && (photo.size > 3e8 || !/^image\//.test(typeOf(photo)))) return setMsg(msg, `"${photo.name}" is not a photo. Please choose a JPG, PNG or HEIC photo.`, "err");
   btn.disabled = true;
   const j = job;
   try {
     if (!j.done) setMsg(msg, "Almost there… your show is still uploading, keep this page open.");
     try { await j.promise; } catch (err) { return setMsg(msg, "The audio upload didn't work. Please choose the file again.", "err"); }
     if (j !== job) { btn.disabled = false; return; }
+    const caption = $("#sCap").value.trim();
+    // the promo photo goes to ISR's promo list (with the caption), so the Instagram post can be prepared from there
+    if (photo) {
+      setMsg(msg, "Uploading your photo… 0%");
+      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(photo.name)}`, photo, $("#sBar"), typeOf(photo), p => setMsg(msg, `Uploading your photo… ${Math.round(p * 100)}%`));
+      await fsM.addDoc(fsM.collection(db, "promo"), {
+        uid: me.uid, slug: acc.slug, name: acc.name, caption, instagram: "", showDate: $("#sDate").value,
+        files: [{ path: ppath, name: photo.name, type: typeOf(photo) }], status: "new", t: fsM.serverTimestamp()
+      });
+    }
     await fsM.addDoc(fsM.collection(db, "shows"), {
-      uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), airDate: $("#sDate").value, airTime: $("#sTime").value, ...(isLate($("#sDate").value) ? { late: true } : {}),
+      uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), caption, airDate: $("#sDate").value, airTime: $("#sTime").value, ...(isLate($("#sDate").value) ? { late: true } : {}),
       path: j.path, fileName: j.out.name, ...(j.converted ? { converted: true, origName: j.orig } : {}),
       size: j.out.size, status: "new", t: fsM.serverTimestamp()
     });
     job = null;
     setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
     $("#sLate").classList.add("hidden"); $("#sDate").value = "";
-    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = "";
+    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; $("#pFiles").value = ""; updateCount();
     $("#sBar").hidden = true; setMsg($("#sFileMsg"), ""); $("#sCancel").classList.add("hidden");
     return; // stays disabled until the next file is uploaded
   } catch (err) { setMsg(msg, niceError(err), "err"); }
@@ -345,36 +359,6 @@ document.addEventListener("click", async e => {
   }
 });
 
-// promo
-$("#promoForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const files = [...$("#pFiles").files], msg = $("#pMsg"), btn = $("#pBtn");
-  const bad = files.find(f => f.size > 3e8 || !/^image\//.test(typeOf(f)));
-  if (bad) return setMsg(msg, `"${bad.name}" is not a photo. Please choose a JPG, PNG or HEIC photo.`, "err");
-  const c = updateCount();
-  if (c.at > 20) return setMsg(msg, "Please tag at most 20 artists in your caption.", "err");
-  if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
-  btn.disabled = true;
-  try {
-    const out = [];
-    for (const [i, f0] of files.entries()) {
-      const pre = files.length > 1 ? `Uploading file ${i + 1} of ${files.length}` : "Uploading";
-      setMsg(msg, `${pre}… 0%`);
-      const big = false; // keep the photo in full resolution
-      const f = big ? await shrink(f0, 2400) : f0, name = big ? f0.name.replace(/\.\w+$/, "") + ".jpg" : f0.name, type = big ? "image/jpeg" : typeOf(f0);
-      const path = await upload(`promo/${me.uid}/${Date.now()}-${safeName(name)}`, f, $("#pBar"), type, p => setMsg(msg, `${pre}… ${Math.round(p * 100)}%`));
-      out.push({ path, name, type });
-    }
-    await fsM.addDoc(fsM.collection(db, "promo"), {
-      uid: me.uid, slug: acc.slug, name: acc.name, caption: $("#sCap").value.trim(), instagram: $("#pIg").value.trim(), showDate: $("#pDate").value,
-      files: out, status: "new", t: fsM.serverTimestamp()
-    });
-    setMsg(msg, "Thanks! ISR got your promo.", "ok");
-    $("#promoForm").reset(); updateCount(); $("#pBar").hidden = true;
-  } catch (err) { setMsg(msg, niceError(err), "err"); }
-  btn.disabled = false;
-});
-
 function watchLists() {
   const mine = c => fsM.query(fsM.collection(db, c), fsM.where("uid", "==", me.uid));
   const sorted = s => s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.t?.seconds || 9e9) - (a.t?.seconds || 9e9));
@@ -383,11 +367,6 @@ function watchLists() {
     $("#showList").innerHTML = l.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(STATUS[x.status]?.[0] || x.status)}</span></h3>
       <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.origName || x.fileName)}</div>
       ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">Delete this upload</button>` : ""}</li>`).join("") || '<li class="mute">No shows uploaded yet.</li>';
-  }));
-  unsub.push(fsM.onSnapshot(mine("promo"), s => {
-    const l = sorted(s);
-    $("#promoList").innerHTML = l.map(x => `<li><h3>${esc(x.showDate ? "For " + fmtDate(x.showDate) : "Promo")} <span class="pill ${x.status === "done" ? "done" : "new"}">${x.status === "done" ? "Posted" : "Received"}</span></h3>
-      <div class="mute small">${(x.files || []).length} file(s)</div><div class="pre">${esc(x.caption)}</div></li>`).join("") || '<li class="mute">Nothing sent yet.</li>';
   }));
 }
 $("#showList").addEventListener("click", async e => {
