@@ -7,4 +7,21 @@ X-WR-CALNAME:Alex Manzo the dj · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of Alex Manzo the dj on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:alex-manzo-the-dj-20261231T1100@ibizastardustradio
+DTSTAMP:20261101T100000Z
+DTSTART:20261231T100000Z
+DTEND:20261231T110000Z
+SUMMARY:Alex Manzo the dj on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-alex-manzo-the-dj
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Alex Manzo the dj starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

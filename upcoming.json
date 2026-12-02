@@ -57,6 +57,14 @@
    "ics": "cal/show/alex-malagoli-20270121T0200.ics"
   }
  ],
+ "alex-manzo-the-dj": [
+  {
+   "start": "2026-12-31T11:00:00+01:00",
+   "end": "2026-12-31T12:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/alex-manzo-the-dj-20261231T1000.ics"
+  }
+ ],
  "andreas-fischer": [
   {
    "start": "2026-12-24T10:00:00+01:00",
@@ -967,6 +975,14 @@
    "end": "2026-12-12T00:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/gemstone-james-20261211T2200.ics"
+  }
+ ],
+ "green-mirror": [
+  {
+   "start": "2026-12-29T20:00:00+01:00",
+   "end": "2026-12-29T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/green-mirror-20261229T1900.ics"
   }
  ],
  "gregooz": [
