@@ -82,10 +82,11 @@
     <div data-panel="book" class="hidden">
       <div class="card">
         <h2>Book your slot</h2>
-        <p class="mute small">All times are Ibiza time. Tap a free hour to book it, tap your own slot to cancel it.</p>
+        <p class="mute small">Pick a day, then a time. All times are Ibiza time. Tap your own slot to cancel it.</p>
         <p class="small" id="bTier"></p>
-        <div class="weeknav"><button type="button" class="btn ghost" id="bPrev" aria-label="Previous week">‹</button><b id="bWeek"></b><button type="button" class="btn ghost" id="bNext" aria-label="Next week">›</button></div>
-        <div id="bDays"></div>
+        <div class="weeknav"><button type="button" class="btn ghost" id="bPrev" aria-label="Previous month">‹</button><b id="bMonth"></b><button type="button" class="btn ghost" id="bNext" aria-label="Next month">›</button></div>
+        <div class="cal" id="bCal" role="grid"></div>
+        <div id="bTimes"></div>
         <p class="msg" id="bMsg"></p>
       </div>
       <div class="card"><h2>Your booked slots</h2><ul class="list" id="bMine"><li class="mute">No slots booked yet.</li></ul></div>
