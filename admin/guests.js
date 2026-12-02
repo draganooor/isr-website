@@ -21,7 +21,7 @@ async function sendAccept(x) {
   await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: guestMail(MAILCFG, { name: x.name, title: x.title, site: SITE }), kind: "guest-accept", t: fsM.serverTimestamp() });
 }
 async function sendSupporter(x, tier) {
-  const link = tier === "high" ? MAILCFG.supporterHighLink : MAILCFG.supporterLowLink;
+  const link = tier === "high" ? MAILCFG.supporterHighLink || GUEST_MAIL.supporterHighLink : MAILCFG.supporterLowLink || GUEST_MAIL.supporterLowLink;
   if (!link) throw new Error(`Bitte zuerst unten bei „Supporter-Mail“ den Koalendar-Link für Spenden ${tier === "high" ? "ab" : "unter"} 20 € eintragen und speichern.`);
   await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: supporterMail(MAILCFG, { name: x.name, title: x.title, site: SITE, tier }), kind: "guest-supporter", t: fsM.serverTimestamp() });
 }

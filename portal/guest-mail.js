@@ -61,8 +61,8 @@ Your upcoming show is going to be exclusively announced on our Instagram page.
 Big love,
 Dragan & the Ibiza Stardust Radio family`,
   supporterLabel: "Book your Supporter slot",
-  supporterLowLink: "",
-  supporterHighLink: "",
+  supporterLowLink: "https://koalendar.com/e/supporterxs",
+  supporterHighLink: "https://koalendar.com/e/supporterx",
   declineSubject: "Thank you for your mix, {name}",
   declineText: `Hi {name},
 

@@ -117,8 +117,7 @@ def run(s, project):
                "at": dt.datetime.fromisoformat(when.replace("Z", "+00:00").replace("+0000", "+00:00")), "status": "unmatched"}
         new += 1
         tier = "high" if amount >= HIGH else "low"
-        link = cfg.get("supporterHighLink" if tier == "high" else "supporterLowLink")
-        if email in guests and link:
+        if email in guests:  # the links come from config/guestMail, else the defaults in portal/guest-mail.js
             gid, g = guests.pop(email)
             fs.add("mail", {"to": g["email"], "kind": "guest-supporter", "t": now,
                             "message": render("supporter", cfg=cfg, name=g.get("name"), title=g.get("title"), site=SITE, tier=tier)})
