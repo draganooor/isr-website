@@ -1,0 +1,143 @@
+"""Upcoming shows per resident, for the resident pages and for listeners' calendars.
+Run hourly by GitHub Actions (.github/workflows/dj-calendars.yml); commits only when something changed.
+
+Writes
+- upcoming.json: { "<slug>": [ { "start": ISO, "end": ISO, "fixed": true|false }, … ] } for the next 26 weeks.
+  "fixed" = the cancel deadline (Sunday midnight, Ibiza time, before the show's week) has passed.
+- cal/<slug>.ics: a calendar listeners can subscribe to. Calendar apps re-read it every few hours,
+  so new bookings appear and cancelled shows disappear on their own. Shows that are not fixed yet are marked
+  "tentative".
+
+Shows come from the station's Google Calendar (bookings from the resident area, Koalendar, manual entries),
+matched to residents like the website does it. Only the DJ name and the time are published, never descriptions
+or e-mail addresses. Needs the repository secret GCP_SA_KEY (the service account of the calendar sync)."""
+import datetime as dt, json, os, sys
+from zoneinfo import ZoneInfo
+import requests
+from google.oauth2 import service_account
+from google.auth.transport.requests import Request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from notify_followers import matcher, val  # same name matching as the website and the push messages
+
+TZ = ZoneInfo("Europe/Madrid")
+CAL = os.environ.get("CALENDAR_ID", "ibizastardustradio@gmail.com")
+SITE = os.environ.get("SITE_URL") or "https://draganooor.github.io/isr-website/"
+WEEKS = 26
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def session():
+    raw = os.environ.get("GCP_SA_KEY", "").strip()
+    if not raw:
+        print("GCP_SA_KEY secret is not set; skipping"); sys.exit(0)
+    info = json.loads(raw)
+    creds = service_account.Credentials.from_service_account_info(info, scopes=[
+        "https://www.googleapis.com/auth/calendar.readonly", "https://www.googleapis.com/auth/datastore"])
+    creds.refresh(Request())
+    s = requests.Session(); s.headers["Authorization"] = "Bearer " + creds.token
+    return s, info["project_id"]
+
+
+def lock_time(start):
+    """Monday 00:00 (Ibiza) of the show's week: from then on the show can't be cancelled any more."""
+    d = start.astimezone(TZ).date()
+    return dt.datetime.combine(d - dt.timedelta(days=d.weekday()), dt.time(0), TZ)
+
+
+def ics_text(s):
+    return s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+
+def fold(line):
+    out, b = [], line.encode("utf-8")
+    while len(b) > 74:
+        cut = 74
+        while (b[cut] & 0xC0) == 0x80:  # don't split a UTF-8 character
+            cut -= 1
+        out.append(b[:cut].decode()); b = b" " + b[cut:]
+    out.append(b.decode())
+    return "\r\n".join(out)
+
+
+def utc(t):
+    return t.astimezone(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+
+def ics(res, shows):
+    name, url = res["name"], f"{SITE}#dj-{res['slug']}"
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ibiza Stardust Radio//DJ shows//EN", "CALSCALE:GREGORIAN",
+             "METHOD:PUBLISH", f"X-WR-CALNAME:{ics_text(name)} · Ibiza Stardust Radio",
+             f"X-WR-CALDESC:{ics_text('Upcoming shows of ' + name + ' on Ibiza Stardust Radio')}",
+             "X-PUBLISHED-TTL:PT3H", "REFRESH-INTERVAL;VALUE=DURATION:PT3H"]
+    for x in shows:
+        a, b = dt.datetime.fromisoformat(x["start"]), dt.datetime.fromisoformat(x["end"])
+        lines += ["BEGIN:VEVENT", f"UID:{res['slug']}-{a:%Y%m%dT%H%M}@ibizastardustradio",
+                  # fixed stamp so the file only changes when the shows change
+                  f"DTSTAMP:{utc(a - dt.timedelta(days=60))}", f"DTSTART:{utc(a)}", f"DTEND:{utc(b)}",
+                  f"SUMMARY:{ics_text(name + ' on Ibiza Stardust Radio')}",
+                  f"DESCRIPTION:{ics_text('Listen live: ' + SITE + ('' if x['fixed'] else chr(10) + 'Planned. The show is confirmed on the Monday of its week.'))}",
+                  f"URL:{url}", f"LOCATION:{SITE}", f"STATUS:{'CONFIRMED' if x['fixed'] else 'TENTATIVE'}",
+                  "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-PT15M", f"DESCRIPTION:{ics_text(name + ' starts in 15 minutes')}", "END:VALARM",
+                  "END:VEVENT"]
+    lines.append("END:VCALENDAR")
+    return "\r\n".join(fold(l) for l in lines) + "\r\n"
+
+
+def main():
+    s, project = session()
+    fs = os.environ.get("FS_BASE", "https://firestore.googleapis.com/v1") + f"/projects/{project}/databases/(default)/documents"
+    ev_url = os.environ.get("CAL_BASE", "https://www.googleapis.com/calendar/v3") + f"/calendars/{requests.utils.quote(CAL)}/events"
+    now = dt.datetime.now(TZ)
+
+    residents = [r for r in json.load(open(os.path.join(ROOT, "residents.json"), encoding="utf-8")) if r.get("slug") and r.get("name")]
+    r = s.get(fs + "/public/residents", timeout=30)
+    if r.ok:
+        known = {x["slug"] for x in residents}
+        over = json.loads(val(r.json().get("fields", {}).get("data", {"stringValue": "{}"})) or "{}")
+        residents += [{"slug": k, "name": o["name"]} for k, o in over.items() if k not in known and o.get("name")]
+    find, by = matcher(residents)
+
+    items, token = [], None
+    while True:
+        r = s.get(ev_url, params={"timeMin": now.isoformat(), "timeMax": (now + dt.timedelta(weeks=WEEKS)).isoformat(), "singleEvents": "true",
+                                  "orderBy": "startTime", "maxResults": 2500, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
+        j = r.json(); items += j.get("items", []); token = j.get("nextPageToken")
+        if not token:
+            break
+
+    up, slot_slug = {}, {}
+    for e in items:
+        if e.get("status") == "cancelled" or e.get("transparency") == "transparent" or "dateTime" not in e.get("start", {}):
+            continue
+        a = dt.datetime.fromisoformat(e["start"]["dateTime"]).astimezone(TZ)
+        b = dt.datetime.fromisoformat(e.get("end", {}).get("dateTime", (a + dt.timedelta(hours=1)).isoformat())).astimezone(TZ)
+        sid = e.get("extendedProperties", {}).get("private", {}).get("isrSlot")
+        res = None
+        if sid:  # booked in the resident area: the booking says which resident it is
+            if sid not in slot_slug:
+                d = s.get(f"{fs}/slots/{requests.utils.quote(sid, safe='')}", timeout=30)
+                slot_slug[sid] = val(d.json().get("fields", {}).get("slug", {})) if d.ok else None
+            res = by.get(slot_slug[sid] or "")
+        res = res or find(" ".join(str(e.get("summary", "")).split()))
+        if res:
+            up.setdefault(res["slug"], []).append({"start": a.isoformat(), "end": b.isoformat(), "fixed": now >= lock_time(a)})
+
+    for lst in up.values():
+        lst.sort(key=lambda x: x["start"])
+        seen, out = set(), []
+        for x in lst:  # the same show entered twice
+            if x["start"] not in seen:
+                seen.add(x["start"]); out.append(x)
+        lst[:] = out
+
+    json.dump(dict(sorted(up.items())), open(os.path.join(ROOT, "upcoming.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    cal = os.path.join(ROOT, "cal"); os.makedirs(cal, exist_ok=True)
+    # every resident gets a calendar file, so a subscription keeps working while there's nothing booked
+    for res in residents:
+        with open(os.path.join(cal, res["slug"] + ".ics"), "w", encoding="utf-8", newline="") as f:
+            f.write(ics(res, up.get(res["slug"], [])))
+    print(f"residents with upcoming shows: {len(up)}, shows: {sum(len(v) for v in up.values())}")
+
+
+if __name__ == "__main__":
+    main()
