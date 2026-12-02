@@ -229,8 +229,11 @@ class Archive:
         g_copied, g_rows = self.guests(conf)
         return f"drive: files copied {copied + g_copied}, sheet rows {rows + g_rows}"
 
+    GUEST_LABEL = {"new": "Neu", "approved": "Zugesagt", "booked": "Gebucht", "done": "Eingespielt", "declined": "Abgelehnt"}
+
     def guests(self, conf):
-        """Booked guest DJs: mix + portrait into the guest form folders, one row in "3. Guest Submissions"."""
+        """Guest DJ submissions from /guest: like the old guest form, each one lands in "3. Guest Submissions" right away
+        (mix + portrait into the guest folders, one row). Columns Q:S then follow the admin page: air date and status."""
         res_sheet, res_tab = self.sheet, self.tab
         self.sheet, self.tab = conf.get("guestSheetId") or GUEST_SHEET_ID, "'" + (conf.get("guestSheetTab") or SHEET_TAB) + "'"
         mp3_dir, photo_dir = conf.get("guestMp3Folder") or GUEST_MP3_FOLDER, conf.get("guestPhotoFolder") or GUEST_PHOTO_FOLDER
@@ -239,11 +242,12 @@ class Archive:
             if not conf.get("guestSheetInit"):
                 self.write("Q1:S1", [["Sendetermin (Website)", "Caption (Website)", "Status (Website)"]])
                 self.patch("config/drive", {"guestSheetInit": True})
-            for gid, g in self.query("guests", "status", "booked"):
+            fresh = [x for st in ("new", "approved", "booked") for x in self.query("guests", "status", st)]
+            for gid, g in sorted(fresh, key=lambda x: x[1].get("t") or ""):
                 if g.get("driveId") or not g.get("path"):
                     continue
-                day, hm = g.get("airDate") or "", g.get("airTime") or ""
-                base = f"{day}_{hm.replace(':', '')}_{slug(g.get('name'))}"
+                up = dt.datetime.fromisoformat((g.get("t") or dt.datetime.utcnow().isoformat() + "Z").replace("Z", "+00:00")).astimezone(ZoneInfo(TZ_NAME))
+                base = f"{up.date().isoformat()}_{slug(g.get('name'))}"
                 photo = ""
                 if g.get("photoPath"):
                     pn = g.get("photoName") or "foto.jpg"
@@ -251,7 +255,6 @@ class Archive:
                     mime = "image/heic" if ext in ("heic", "heif") else "image/png" if ext == "png" else "image/jpeg"
                     photo = OPEN + self.copy(g["photoPath"], f"{base}_Foto.{ext}", photo_dir, mime)[0]; copied += 1
                 fid, url = self.copy(g["path"], f"{base}_{slug(g.get('title'))}.mp3", mp3_dir, "audio/mpeg"); copied += 1
-                up = dt.datetime.fromisoformat((g.get("t") or dt.datetime.utcnow().isoformat() + "Z").replace("Z", "+00:00")).astimezone(ZoneInfo(TZ_NAME))
                 n = self.next_row("A")
                 # same columns as the old guest form: A time stamp, B e-mail, E Instagram, F DJ name, H set title,
                 # I e-mail, N photo, O MP3; the form's other questions (name, bio, genre, …) stay empty
@@ -259,13 +262,19 @@ class Archive:
                 self.write(f"E{n}:F{n}", [[cell(g.get("instagram")), cell(g.get("name"))]])
                 self.write(f"H{n}:I{n}", [[cell(g.get("title")), cell(g.get("email"))]])
                 self.write(f"N{n}:O{n}", [[photo, OPEN + fid]])
-                when = (".".join(reversed(day.split("-"))) + (" " + hm if hm else "")) if day else ""
-                self.write(f"Q{n}:S{n}", [[when, cell(g.get("caption")), "Gebucht"]])
-                self.patch(f"guests/{gid}", {"driveId": fid, "driveLink": url, "photoLink": photo, "sheetRow": n, "archive": "new"}); rows += 1
+                self.write(f"Q{n}:S{n}", [["", cell(g.get("caption")), ""]])
+                self.patch(f"guests/{gid}", {"driveId": fid, "driveLink": url, "photoLink": photo, "sheetRow": n, "archive": "new", "sheetStatus": ""})
+                rows += 1
+            # keep air date and status in the sheet in step with the admin page
             for gid, g in self.query("guests", "archive", "new"):
-                if g.get("status") == "done" and g.get("sheetRow"):
-                    self.write(f"S{g['sheetRow']}", [["Eingespielt"]])
-                    self.patch(f"guests/{gid}", {"archive": "done"})
+                st, n = g.get("status") or "new", g.get("sheetRow")
+                if not n or g.get("sheetStatus") == st:
+                    continue
+                day, hm = g.get("airDate") or "", g.get("airTime") or ""
+                when = (".".join(reversed(day.split("-"))) + (" " + hm if hm else "")) if day else ""
+                self.write(f"Q{n}", [[when]])
+                self.write(f"S{n}", [[self.GUEST_LABEL.get(st, st)]])
+                self.patch(f"guests/{gid}", {"sheetStatus": st, **({"archive": "done"} if st in ("done", "declined") else {})})
         finally:
             self.sheet, self.tab = res_sheet, res_tab
         return copied, rows
