@@ -1,12 +1,19 @@
 name: Calendar sync
+# GitHub starts scheduled jobs only every few hours on this repo, so each job syncs every
+# 5 minutes for 5.5 hours and then starts the next one. The schedule only restarts the chain
+# if it ever breaks; the concurrency group keeps it to one job at a time.
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "17 */2 * * *"
 concurrency: {group: calendar-sync, cancel-in-progress: false}
+permissions:
+  contents: read
+  actions: write
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -16,3 +23,9 @@ jobs:
       - run: python scripts/sync_calendar.py
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          LOOP_MINUTES: "330"
+      - name: start the next job
+        if: always()
+        run: gh workflow run calendar.yml --ref main -R ${{ github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
