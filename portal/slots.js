@@ -49,7 +49,9 @@ export const KOALENDAR = {
 // max bookings per calendar month for a tier (0 = no limit)
 export const tierMax = (cfg, tier) => +((tier && cfg?.tiers?.[tier]?.max) ?? cfg?.max ?? 0) || 0;
 export const tierHours = (cfg, tier) => (tier && cfg?.tiers?.[tier]?.hours) || cfg?.hours || DEFAULT.hours;
-export const hoursFor = (cfg, date, tier) => (tierHours(cfg, tier)[weekday(date)] || []).map(Number).sort((a, b) => a - b);
+// station-wide: never bookable, whatever the profile says (Monday all day, Tuesday 07:00–12:00)
+export const CLOSED = { 1: Array.from({ length: 24 }, (_, i) => i), 2: [7, 8, 9, 10, 11] };
+export const hoursFor = (cfg, date, tier) => (tierHours(cfg, tier)[weekday(date)] || []).map(Number).filter(h => !(CLOSED[weekday(date)] || []).includes(h)).sort((a, b) => a - b);
 
 // Ibiza local slot start -> Date (UTC), handles summer/winter time
 export function slotStart(date, hour) {
