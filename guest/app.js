@@ -2,6 +2,7 @@
 // portrait go to Firebase Storage under guests/{uid}/, and one document in "guests" waits for ISR on the admin page.
 import { cfg, auth, db, st, authM, fsM, stM, $, safeName, setMsg, niceError, typeOf, upload, shrink } from "../portal/fb.js";
 import { checkAudio } from "../portal/audio.js";
+import { bigUpload } from "../portal/bigupload.js";
 
 let me = null;
 const ready = new Promise(ok => authM.onAuthStateChanged(auth, u => { if (u) { me = u; ok(u); } }));
@@ -49,27 +50,16 @@ function startJob(f, convert) {
     const path = `guests/${u.uid}/${Date.now()}-${safeName(out.name)}`;
     const base = convert ? 0.5 : 0, part = convert ? 0.5 : 1;
     show(`Uploading… ${Math.round(base * 100)}%`, base);
-    // One plain upload request with live progress. Firebase's own chunked upload crawled in Safari
-    // (a few MB in 15 minutes on a 20 Mbit line), a single request does not.
-    const token = await u.getIdToken();
-    const t0 = Date.now();
-    await new Promise((ok, fail) => {
-      const x = new XMLHttpRequest();
-      j.task = { cancel: () => x.abort() };
-      x.open("POST", `https://firebasestorage.googleapis.com/v0/b/${cfg.storageBucket}/o?name=${encodeURIComponent(path)}`);
-      x.setRequestHeader("Authorization", "Bearer " + token);
-      x.setRequestHeader("Content-Type", "audio/mpeg");
-      x.upload.onprogress = e => {
-        if (!e.lengthComputable) return;
-        const done = e.loaded / e.total, p = base + part * done, secs = (Date.now() - t0) / 1000;
+    // Own chunked upload (portal/bigupload.js): the Firebase SDK's uploader and a single big request both stalled in Safari.
+    const t0 = Date.now(), ac = new AbortController();
+    j.task = { cancel: () => ac.abort() };
+    await bigUpload({
+      bucket: cfg.storageBucket, path, file: out, type: "audio/mpeg", signal: ac.signal, getToken: () => u.getIdToken(),
+      onProgress: (sent, total) => {
+        const done = total ? sent / total : 0, p = base + part * done, secs = (Date.now() - t0) / 1000;
         const left = done > 0.02 && secs > 10 ? Math.ceil(secs * (1 - done) / done / 60) : 0;
         show(`Uploading… ${Math.round(p * 100)}%` + (left > 1 ? ` · about ${left} min left, keep this page open` : " · keep this page open"), p);
-      };
-      x.onload = () => x.status >= 200 && x.status < 300 ? ok()
-        : fail(Object.assign(new Error("upload " + x.status), { code: x.status === 403 || x.status === 401 ? "storage/unauthorized" : "storage/unknown" }));
-      x.onerror = () => fail(Object.assign(new Error("network"), { code: "auth/network-request-failed" }));
-      x.onabort = () => fail(Object.assign(new Error("cancelled"), { code: "storage/canceled" }));
-      x.send(out);
+      }
     });
     j.path = path; j.out = out; j.done = true;
     show("Upload complete ✓", 1, "ok");
