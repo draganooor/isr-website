@@ -43,9 +43,10 @@ $("#tCover").addEventListener("change", async () => {
 $("#trackForm").addEventListener("submit", async e => {
   e.preventDefault();
   if (busy) return;
-  const msg = $("#tMsg"), btn = $("#tBtn"), bar = $("#tBar"), f = $("#tFile").files[0], title = $("#tTitle").value.trim();
+  const msg = $("#tMsg"), btn = $("#tBtn"), bar = $("#tBar"), f = $("#tFile").files[0], title = $("#tTitle").value.trim(), artist = $("#tArtist").value.trim();
   if (!cover) return setMsg(msg, "Please choose a square cover.", "err");
   if (!f) return setMsg(msg, "Please choose your audio file.", "err");
+  if (!artist) return setMsg(msg, "Please type the artist.", "err");
   if (!title) return setMsg(msg, "Please type the track name.", "err");
   if (f.size > 1.6e9) return setMsg(msg, "This file is bigger than 1.5 GB. Please send a single track.", "err");
   const isMp3 = /\.mp3$/i.test(f.name) || f.type === "audio/mpeg";
@@ -59,7 +60,7 @@ $("#trackForm").addEventListener("submit", async e => {
     let out;
     try {
       const { toTrack } = await import("../portal/convert.js?v=2");
-      out = await toTrack(f, { title, artist: acc.name, cover, copy, onProgress: p => show(`Preparing your track… ${Math.round(p * 100)}%`, p / 2) });
+      out = await toTrack(f, { title, artist, cover, copy, onProgress: p => show(`Preparing your track… ${Math.round(p * 100)}%`, p / 2) });
     } catch (err) {
       console.error(err);
       throw new Error("Sorry, this file couldn't be read. Please try a WAV or MP3 file, or use Chrome on a computer.");
@@ -72,12 +73,12 @@ $("#trackForm").addEventListener("submit", async e => {
     await bigUpload({ bucket: cfg.storageBucket, path, file: out, type: "audio/mpeg", getToken: () => u.getIdToken(),
       onProgress: (sent, total) => { const p = 0.5 + 0.5 * (total ? sent / total : 0); show(`Uploading… ${Math.round(p * 100)}% · keep this page open`, p); } });
     await fsM.addDoc(fsM.collection(db, "tracks"), {
-      uid: u.uid, slug: acc.slug, name: acc.name, title, path, fileName: out.name, size: out.size, coverPath,
+      uid: u.uid, slug: acc.slug, name: acc.name, artist, title, path, fileName: out.name, size: out.size, coverPath,
       converted: !copy, origName: f.name.slice(-200), status: "new", t: fsM.serverTimestamp()
     });
     bar.hidden = true;
     setMsg(msg, "Thanks! Your track arrived at ISR. You'll get an email if it goes into our daily rotation.", "ok");
-    $("#tFile").value = ""; $("#tTitle").value = ""; $("#tCover").value = ""; cover = null; $("#tCoverBox").classList.add("hidden");
+    $("#tFile").value = ""; $("#tTitle").value = ""; $("#tArtist").value = acc.name; $("#tCover").value = ""; cover = null; $("#tCoverBox").classList.add("hidden");
   } catch (err) { bar.hidden = true; setMsg(msg, /^(Sorry|This file)/.test(err.message || "") ? err.message : niceError(err), "err"); }
   busy = false; btn.disabled = false;
 });
@@ -86,6 +87,7 @@ addEventListener("beforeunload", e => { if (busy) { e.preventDefault(); e.return
 // the resident's own tracks with their state; returns the function that stops listening
 export function watchTracks(user, access) {
   me = user; acc = access;
+  if (!$("#tArtist").value) $("#tArtist").value = acc.name;
   return fsM.onSnapshot(fsM.query(fsM.collection(db, "tracks"), fsM.where("uid", "==", user.uid)), async s => {
     const l = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.t?.seconds || 0) - (a.t?.seconds || 0));
     const list = $("#trackList");
@@ -93,7 +95,7 @@ export function watchTracks(user, access) {
       const [label, cls] = STATUS[x.status] || [x.status, ""];
       const plays = x.status === "rotation" && x.plays ? `<div class="mute small">Played ${x.plays} time${x.plays === 1 ? "" : "s"}${x.lastPlayedAt ? ", last on " + esc(fmt(x.lastPlayedAt)) + " (Ibiza time)" : ""}</div>` : "";
       return `<li style="display:flex;gap:14px;align-items:center"><img data-tcover="${esc(x.coverPath || "")}" alt="" style="width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--bg2);flex:none">
-        <div><b>${esc(x.title)}</b><span class="pill ${cls}">${esc(label)}</span><div class="mute small">Sent ${esc(fmt(x.t))}</div>${plays}</div></li>`;
+        <div><b>${esc(x.artist ? x.artist + " – " : "")}${esc(x.title)}</b><span class="pill ${cls}">${esc(label)}</span><div class="mute small">Sent ${esc(fmt(x.t))}</div>${plays}</div></li>`;
     }).join("") || '<li class="mute">No tracks submitted yet.</li>';
     for (const img of list.querySelectorAll("[data-tcover]")) {
       if (img.dataset.tcover) stM.getDownloadURL(stM.ref(st, img.dataset.tcover)).then(u => img.src = u).catch(() => {});

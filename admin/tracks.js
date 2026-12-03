@@ -1,14 +1,14 @@
 // Admin tab "Tracks": residents' tracks for the daily rotation (tab "Your Tracks" in the resident area).
 // Annehmen = acceptance mail to the resident, the track waits for Radio King (folder "Music" = daily rotation) and is copied to
 // the Drive folder "RE Rotation Tracks" with a row in its sheet (scripts/archive_drive.py). Ablehnen = no mail, files deleted.
-// The calendar sync emails the resident on every play and takes the tracks out once the resident's access ends (scripts/track_plays.py).
+// The calendar sync emails the resident 90 minutes before a play (at most once a week) and takes the tracks out once the resident's access ends (scripts/track_plays.py).
 import { db, st, fsM, stM, $, esc, mb, setMsg, niceError } from "../portal/fb.js";
-import { TRACK_MAIL, trackAcceptMail, trackPlayMail } from "../portal/track-mail.js";
+import { TRACK_MAIL, trackAcceptMail, trackSoonMail } from "../portal/track-mail.js?v=2";
 
 const SITE = new URL("../", location.href).href;
 const fmtTs = t => t?.toDate ? t.toDate().toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
 const url = path => stM.getDownloadURL(stM.ref(st, path));
-const FIELDS = ["acceptSubject", "acceptText", "playSubject", "playText", "listenLink", "listenLabel"];
+const FIELDS = ["acceptSubject", "acceptText", "soonSubject", "soonText", "listenLink", "listenLabel"];
 let T = {}, MAILCFG = {};
 
 const drop = async (...paths) => {
@@ -18,8 +18,8 @@ const drop = async (...paths) => {
 function item(x, actions, extra = "") {
   return `<li><div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
     <img alt="" data-timg="${esc(x.id)}" style="width:96px;height:96px;border-radius:10px;object-fit:cover;background:var(--bg2)">
-    <div style="flex:1 1 260px"><h3>${esc(x.title)}</h3>
-    <div class="mute small">${esc(x.name)} · ${mb(x.size || 0)} · eingereicht ${esc(fmtTs(x.t))}${x.origName ? ` · Original: ${esc(x.origName)}` : ""}</div>${extra}</div></div>
+    <div style="flex:1 1 260px"><h3>${esc(x.artist || x.name)} – ${esc(x.title)}</h3>
+    <div class="mute small">Resident ${esc(x.name)} · ${mb(x.size || 0)} · eingereicht ${esc(fmtTs(x.t))}${x.origName ? ` · Original: ${esc(x.origName)}` : ""}</div>${extra}</div></div>
     <div data-tplayer="${esc(x.id)}"></div>
     <div class="actions">${actions}</div></li>`;
 }
@@ -56,7 +56,7 @@ export function startTracks(unsub) {
       `<button class="btn" data-tdl="${esc(x.id)}">Herunterladen</button>${x.driveLink ? `<a class="btn ghost" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}<button class="btn ghost" data-trot="${esc(x.id)}">In Rotation ✓</button>`,
       `<p class="small">Zusage geschickt ${esc(fmtTs(x.approvedAt))}. Bei Radio King in den Ordner <b>Music</b> hochladen, dann „In Rotation ✓“ tippen. Titel, DJ-Name und Cover sind schon in der Datei.</p>`)).join("")
       || '<li class="mute">Nichts hochzuladen.</li>';
-    $("#tracksRot").innerHTML = rot.map(x => `<li><b>${esc(x.title)}</b> · ${esc(x.name)} <span class="mute small">· ${x.plays ? `${x.plays}× gespielt, zuletzt ${esc(fmtTs(x.lastPlayedAt))}` : "noch nicht gespielt"}</span>
+    $("#tracksRot").innerHTML = rot.map(x => `<li><b>${esc(x.artist || x.name)} – ${esc(x.title)}</b> <span class="mute small">· ${x.plays ? `${x.plays}× gespielt, zuletzt ${esc(fmtTs(x.lastPlayedAt))}` : "noch nicht gespielt"}</span>
       <div class="actions"><button class="btn ghost bad" data-tend="${esc(x.id)}">Aus Rotation nehmen</button></div></li>`).join("")
       || '<li class="mute">Noch keine Tracks in der Rotation.</li>';
     $("#tracksGone").innerHTML = gone.map(x => item(x,
@@ -98,7 +98,7 @@ document.addEventListener("click", async e => {
     }
     if (d.tdl) { t.disabled = true; location.href = await url(x.path); t.disabled = false; }
     if (d.trot) {
-      if (!confirm("Track ist bei Radio King im Ordner Music? Ab jetzt bekommt der DJ bei jedem Abspielen eine Mail." + (x.driveLink ? " Die Datei wird hier gelöscht (die Kopie in Drive bleibt)." : ""))) return;
+      if (!confirm("Track ist bei Radio King im Ordner Music? Ab jetzt bekommt der DJ höchstens einmal pro Woche eine Mail, 1,5 Stunden bevor der Track läuft." + (x.driveLink ? " Die Datei wird hier gelöscht (die Kopie in Drive bleibt)." : ""))) return;
       t.disabled = true;
       if (x.driveLink) await drop(x.path);
       await fsM.updateDoc(fsM.doc(db, "tracks", id), { status: "rotation", rotationAt: fsM.serverTimestamp(), ...(x.driveLink ? { path: "" } : {}) });
@@ -123,8 +123,8 @@ $("#trackMailForm").addEventListener("submit", async e => {
 });
 const preview = make => () => {
   const cfg = Object.fromEntries(FIELDS.map(k => [k, $("#tm_" + k).value.trim()]));
-  const m = make(cfg, { name: "DJ Example", title: "Sunset Over Cala Llonga", site: SITE, cover: SITE + "img/logo-512.png", plays: 3 });
+  const m = make(cfg, { name: "DJ Example", title: "Sunset Over Cala Llonga", site: SITE, cover: SITE + "img/logo-512.png", plays: 3, time: "21:30" });
   const w = open("", "_blank"); if (w) { w.document.write(m.html); w.document.close(); }
 };
 $("#tmAcceptPreview").addEventListener("click", preview(trackAcceptMail));
-$("#tmPlayPreview").addEventListener("click", preview(trackPlayMail));
+$("#tmPlayPreview").addEventListener("click", preview(trackSoonMail));
