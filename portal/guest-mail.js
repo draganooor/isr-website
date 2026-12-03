@@ -66,7 +66,7 @@ Ibiza Stardust Radio`,
   declineSubject: "Thank you for your mix, {name}",
   declineText: `Hi {name},
 
-thank you so much for sending us "{title}" and for thinking of Ibiza Stardust Radio. We listened to every minute.
+thank you so much for sending us "{title}".
 
 This time it isn't the right fit for our program, so we can't offer you a guest show right now. This is not a judgment of your talent: we receive many more mixes than we have slots.
 
