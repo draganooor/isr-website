@@ -5,7 +5,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 // In the texts: a paragraph "## Heading" becomes a heading, [guest-button] / [donate-button] on their own line put the
 // booking / donation button exactly there (otherwise they go at the end), and web addresses become links.
 export const GUEST_MAIL = {
-  subject: "Your set was accepted, {name} ✨ Ibiza Stardust Radio",
+  subject: "{name}, your mix is going out to the world ✨ Ibiza Stardust Radio",
   text: `Hi {name}!
 
 We are happy to inform you that your set "{title}" was accepted by our review team. We have decided that it meets all our artistic and technical requirements.
