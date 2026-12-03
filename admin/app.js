@@ -2,6 +2,7 @@
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
 import { welcomeMail } from "../portal/welcome-mail.js";
 import { startGuests } from "./guests.js";
+import { startTracks, endTracks } from "./tracks.js";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
@@ -132,6 +133,7 @@ $("#blockForm").addEventListener("submit", async e => {
 
 function start() {
   startGuests(unsub); // guest DJ mixes (admin/guests.js)
+  startTracks(unsub); // residents' tracks for the daily rotation (admin/tracks.js)
   // slots
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", ibizaNow().date), fsM.orderBy("date"), fsM.limit(300)), s => {
     const l = docs(s).sort((a, b) => a.id < b.id ? -1 : 1);
@@ -283,7 +285,12 @@ document.addEventListener("click", async e => {
       else { if (a.invite) await fsM.updateDoc(fsM.doc(db, "access", d.resend), { invite: fsM.deleteField() }); await authM.sendPasswordResetEmail(auth, a.email); }
       t.textContent = "Gesendet ✓";
     }
-    if (d.toggle) { const ref = fsM.doc(db, "access", d.toggle), cur = await fsM.getDoc(ref); await fsM.updateDoc(ref, { disabled: !cur.data().disabled }); }
+    if (d.toggle) {
+      const ref = fsM.doc(db, "access", d.toggle), cur = await fsM.getDoc(ref), off = !cur.data().disabled;
+      if (off && !confirm(`Zugang von ${cur.data().name} sperren? Seine Tracks fliegen dann aus der Daily Rotation und werden gelöscht.`)) return;
+      await fsM.updateDoc(ref, { disabled: off });
+      if (off) await endTracks(d.toggle); // residency over: tracks leave the rotation (admin/tracks.js)
+    }
   } catch (err) { alert(niceError(err, true)); t.disabled = false; }
 });
 

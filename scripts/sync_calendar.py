@@ -11,6 +11,7 @@ Google Calendar (ibizastardustradio@gmail.com), run every 10 minutes by GitHub A
 4. Accepted guest DJs (Firestore "guests", status "approved") get their air date as soon as they book
    in Koalendar with the e-mail they submitted their mix with.
 5. New show uploads are archived in ISR's Google Drive with a sheet row each (archive_drive.py).
+6. Residents' rotation tracks: a mail each time one is on air, out of the rotation when the residency ends (track_plays.py).
 
 Needs the repository secret GCP_SA_KEY: the JSON key of a service account of the Firebase
 project, with the calendar shared to that account ("Make changes to events")."""
@@ -32,7 +33,7 @@ def session():
     info = json.loads(raw)
     creds = service_account.Credentials.from_service_account_info(info, scopes=[
         "https://www.googleapis.com/auth/calendar", "https://www.googleapis.com/auth/datastore",
-        "https://www.googleapis.com/auth/devstorage.read_only"])
+        "https://www.googleapis.com/auth/devstorage.read_write"])
     creds.refresh(Request())
     s = requests.Session(); s.headers["Authorization"] = "Bearer " + creds.token
     return s, info["project_id"]
@@ -215,10 +216,24 @@ def main():
             print(paypal_donations.run(s, project))
         except Exception as e:
             print("paypal check failed:", e)
+        try:  # residents' rotation tracks: take them out when the residency ends (track_plays.py)
+            import track_plays
+            print(track_plays.run(s, project))
+        except Exception as e:
+            print("rotation tracks failed:", e)
         i += 1
         if time.time() - t0 + 300 > limit:
             break
-        time.sleep(300)
+        # between two syncs: once a minute, see whether a resident's rotation track is on air and mail them
+        for _ in range(5):
+            time.sleep(60)
+            try:
+                import track_plays
+                out = track_plays.poll(s, project)
+                if "on air, play" in out:
+                    print(out)
+            except Exception as e:
+                print("track plays failed:", e)
 
 
 if __name__ == "__main__":
