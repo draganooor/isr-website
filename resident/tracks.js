@@ -12,6 +12,7 @@ const STATUS = {
   declined: ["Not selected this time", ""], ended: ["Removed from rotation", ""], removed: ["Removed from rotation", ""]
 };
 const fmt = t => t?.toDate ? t.toDate().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }) : "";
+const fmtPlay = t => t?.toDate ? t.toDate().toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }) : "";
 let me = null, acc = null, cover = null, busy = false;
 
 // center-cropped square JPEG, so every cover looks the same in Radio King and in the emails
@@ -93,8 +94,12 @@ export function watchTracks(user, access) {
     const list = $("#trackList");
     list.innerHTML = l.map(x => {
       const [label, cls] = STATUS[x.status] || [x.status, ""];
-      const plays = x.status === "rotation" && x.plays ? `<div class="mute small">Played ${x.plays} time${x.plays === 1 ? "" : "s"}${x.lastPlayedAt ? ", last on " + esc(fmt(x.lastPlayedAt)) + " (Ibiza time)" : ""}</div>` : "";
-      return `<li style="display:flex;gap:14px;align-items:center"><img data-tcover="${esc(x.coverPath || "")}" alt="" style="width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--bg2);flex:none">
+      // every play with date and time (noted by the calendar sync from Radio King's "now playing"), newest first
+      const log = (x.playLog || []).slice().reverse();
+      const plays = log.length ? `<details${log.length <= 5 ? " open" : ""}><summary class="small">Played ${log.length} time${log.length === 1 ? "" : "s"} on Ibiza Stardust Radio (Ibiza time)</summary>
+        <ul class="mute small" style="margin:6px 0 0;padding-left:18px;max-height:220px;overflow:auto">${log.map(t => `<li>${esc(fmtPlay(t))}</li>`).join("")}</ul></details>`
+        : x.status === "rotation" ? '<div class="mute small">Not played yet. Every play will show up here with date and time.</div>' : "";
+      return `<li style="display:flex;gap:14px;align-items:flex-start"><img data-tcover="${esc(x.coverPath || "")}" alt="" style="width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--bg2);flex:none">
         <div><b>${esc(x.artist ? x.artist + " – " : "")}${esc(x.title)}</b><span class="pill ${cls}">${esc(label)}</span><div class="mute small">Sent ${esc(fmt(x.t))}</div>${plays}</div></li>`;
     }).join("") || '<li class="mute">No tracks submitted yet.</li>';
     for (const img of list.querySelectorAll("[data-tcover]")) {

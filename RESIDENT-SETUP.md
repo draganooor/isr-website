@@ -93,12 +93,11 @@ Die Datei wird schon im Browser ins Radio-Format umgewandelt (MP3, 192 kbps kons
 - Angenommen: **Herunterladen**, bei Radio King in den Ordner **Music** hochladen (Mixe weiter in **Recordings**), dann **In Rotation ✓** tippen.
   Außerdem landet jeder angenommene Track in den Ordnern des alten „Releases“-Formulars im Drive, mit einer Zeile im Sheet „Releases“
   (Spalte I: Status, J: wie oft er lief). Daran kann sich ein automatischer Radio-King-Upload orientieren.
-- Etwa 1,5 Stunden bevor ein Track läuft, bekommt der DJ eine Mail („Your track plays at …“), höchstens eine pro Woche.
-  Die Calendar-Sync liest dafür jede Minute Radio Kings öffentliche Warteschlange (die nächsten Titel) und vergleicht den Titel.
-  Den Titel bei Radio King also nicht umbenennen. Reicht die Warteschlange mal keine 1,5 Stunden weit, geht die Mail raus, sobald der
-  Track darin auftaucht (also etwas kürzer vorher).
+- Jedes Mal, wenn ein Track bei Radio King läuft, sieht der DJ im Tab **Your Tracks** unter dem Track Datum und Uhrzeit (Ibiza-Zeit).
+  Es gehen dafür keine Mails raus. Die Calendar-Sync fragt einmal pro Minute Radio Kings öffentliche „Now playing“-Abfrage ab und
+  vergleicht den Titel. Den Titel bei Radio King also nicht umbenennen.
 - **Zugang sperren** bei einem Resident (oder sein Login wird gelöscht): Seine Tracks fliegen sofort aus der Liste, die Dateien werden gelöscht,
-  es gehen keine Mails mehr raus, und sie stehen unter **Bei Radio King löschen**, bis du sie dort gelöscht und **Gelöscht ✓** getippt hast.
-- Die Texte beider Mails änderst du unten im Tab **Tracks**.
+  und sie stehen unter **Bei Radio King löschen**, bis du sie dort gelöscht und **Gelöscht ✓** getippt hast.
+- Den Text der Zusage-Mail änderst du unten im Tab **Tracks**.
 
 Einmalig: nichts. Die Regeln werden beim Merge automatisch veröffentlicht.
