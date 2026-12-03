@@ -5,7 +5,7 @@ rkstats/<YYYY-MM-DD> (Ibiza date) with hours = {"00".."23": {listeners, sessions
 This step, run inside the calendar sync loop, copies the numbers of a show's hour onto the show itself
 (shows/<id>.stats), because residents can read their own shows but not the station's statistics.
 Shows start on the full hour and run about an hour, so one hourly value is one show."""
-import datetime as dt, os
+import datetime as dt, os, re
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("Europe/Madrid")
@@ -48,3 +48,70 @@ def run(s, project):
                 json={"fields": {"stats": {"mapValue": {"fields": stats}}}}, timeout=30).raise_for_status()
         done += 1
     return f"show stats: {done} shows got listener numbers"
+
+
+def calendar_past(s, fs, allev, now):
+    """Every resident's past shows from the station calendar (Koalendar bookings matched by the guest's e-mail,
+    resident-area bookings by their slot), with the Radio King numbers of the show's hours, kept on access/<uid>.pastShows
+    (the resident can read their own access document). Longer shows: unique listeners of the busiest hour, sessions and
+    listening time added up."""
+    root = fs.split("/projects/")[0]
+    since = now - dt.timedelta(days=120)
+    by_email, by_uid, slot_uid = {}, {}, {}
+    for e in allev:
+        st, en = e.get("start", {}).get("dateTime"), e.get("end", {}).get("dateTime")
+        if not st or not en or e.get("status") == "cancelled":
+            continue
+        a, b = dt.datetime.fromisoformat(st).astimezone(TZ), dt.datetime.fromisoformat(en).astimezone(TZ)
+        if b > now or a < since:
+            continue
+        show = {"a": a, "b": b, "title": (e.get("summary") or "").strip()}
+        g = re.search(r"Guest\s*•[^(\n]*\(([^)\s]+@[^)\s]+)\)", e.get("description", ""))
+        sid = e.get("extendedProperties", {}).get("private", {}).get("isrSlot")
+        if g:
+            by_email.setdefault(g.group(1).strip().lower(), []).append(show)
+        elif sid:
+            if sid not in slot_uid:
+                r = s.get(f"{fs}/slots/{sid}", timeout=30)
+                slot_uid[sid] = _val(r.json().get("fields", {}).get("uid", {})) if r.ok else None
+            if slot_uid[sid]:
+                by_uid.setdefault(slot_uid[sid], []).append(show)
+    days = {}
+
+    def hours(day):
+        if day not in days:
+            g = s.get(f"{fs}/rkstats/{day}", timeout=30)
+            days[day] = ((_val({"mapValue": {"fields": g.json().get("fields", {})}}) or {}).get("hours") or {}) if g.ok else {}
+        return days[day]
+
+    changed, token = 0, None
+    while True:
+        r = s.get(fs + "/access", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
+        j = r.json()
+        for d in j.get("documents", []):
+            uid = d["name"].rsplit("/", 1)[1]
+            f = {k: _val(v) for k, v in d.get("fields", {}).items()}
+            mine = {x["a"]: x for x in by_uid.get(uid, []) + by_email.get((f.get("email") or "").strip().lower(), [])}
+            out = []
+            for a in sorted(mine, reverse=True)[:60]:
+                x, t, vals = mine[a], a.replace(minute=0, second=0, microsecond=0), []
+                while t < x["b"]:
+                    h = hours(t.date().isoformat()).get(f"{t.hour:02d}")
+                    if h:
+                        vals.append(h)
+                    t += dt.timedelta(hours=1)
+                row = {"date": {"stringValue": a.date().isoformat()}, "time": {"stringValue": a.strftime("%H:%M")}}
+                if vals:
+                    row["listeners"] = {"integerValue": str(max(int(float(v.get("listeners") or 0)) for v in vals))}
+                    row["sessions"] = {"integerValue": str(sum(int(float(v.get("sessions") or 0)) for v in vals))}
+                    row["seconds"] = {"integerValue": str(sum(int(float(v.get("seconds") or 0)) for v in vals))}
+                out.append({"mapValue": {"fields": row}})
+            new = {"arrayValue": {"values": out}} if out else {"arrayValue": {}}
+            old = d.get("fields", {}).get("pastShows")
+            if (old or {"arrayValue": {}}) != new and (out or old):
+                s.patch(f"{root}/{d['name']}", params={"updateMask.fieldPaths": "pastShows"},
+                        json={"fields": {"pastShows": new}}, timeout=30).raise_for_status(); changed += 1
+        token = j.get("nextPageToken")
+        if not token:
+            break
+    return f"past shows: updated for {changed} residents"

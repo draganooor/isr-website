@@ -99,6 +99,13 @@ def run(s, project, full=True):
         if not token:
             break
 
+    if full:  # each resident's past shows with their Radio King listener numbers (show_stats.py)
+        try:
+            import show_stats
+            print(show_stats.calendar_past(s, fs, allev, now))
+        except Exception as e:
+            print("past shows failed:", e)
+
     # accepted guest DJs: their Koalendar booking (matched by e-mail) becomes the air date of their mix
     booked_guests = book_guests(s, fs, events, now)
 
