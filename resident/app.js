@@ -364,7 +364,7 @@ document.addEventListener("click", async e => {
 // past shows from the station calendar with Radio King numbers (written onto access/<uid>.pastShows by show_stats.py)
 function drawPast(list) {
   $("#pastList").innerHTML = (list || []).map(x => `<li><h3>${esc(fmtDate(x.date))} · ${esc(x.time)}</h3>
-    ${x.listeners != null ? `<div class="stats"><span><b>${(+x.listeners).toLocaleString("en-GB")}</b> listeners</span><span><b>${(+x.sessions).toLocaleString("en-GB")}</b> sessions</span>${+x.sessions ? `<span><b>${Math.round(x.seconds / x.sessions / 60)} min</b> average listening</span>` : ""}</div>`
+    ${x.sessions != null ? `<div class="stats"><span><b>${(+x.sessions).toLocaleString("en-GB")}</b> listening sessions</span>${+x.sessions ? `<span><b>${Math.round(x.seconds / x.sessions / 60)} min</b> average listening</span>` : ""}</div>`
       : '<div class="mute small">Listener numbers will appear the morning after the show.</div>'}</li>`).join("") || '<li class="mute">No past shows yet.</li>';
 }
 function watchLists() {
