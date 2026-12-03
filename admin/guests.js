@@ -72,7 +72,7 @@ export function startGuests(unsub) {
         <div class="actions"><button class="btn ghost" data-gsetdate="${esc(x.id)}">Termin speichern</button></div></details>`)).join("")
       || '<li class="mute">Niemand wartet auf eine Buchung.</li>';
     $("#guestsBooked").innerHTML = booked.map(x => item(x,
-      `<button class="btn" data-gdl="${esc(x.id)}">Herunterladen</button>${x.caption ? `<button class="btn ghost" data-gcopy="${esc(x.id)}">Caption kopieren</button>` : ""}${x.driveLink ? `<a class="btn ghost" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}<button class="btn ghost" data-gaired="${esc(x.id)}">Eingespielt ✓</button>`,
+      `<button class="btn" data-gdl="${esc(x.id)}">Herunterladen</button>${x.caption ? `<button class="btn ghost" data-gcopy="${esc(x.id)}">Caption kopieren</button>` : ""}${x.driveLink ? `<a class="btn ghost" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}<button class="btn ghost" data-gaired="${esc(x.id)}">Programmiert ✓</button>`,
       `<p class="small">Sendetermin <b>${esc(fmtDate(x.airDate))} · ${esc(x.airTime)} Uhr</b> (Ibiza-Zeit)</p>`)).join("")
       || '<li class="mute">Noch keine gebuchten Gast-Shows.</li>';
     $("#guestsOld").innerHTML = old.map(x => `<li><b>${esc(x.name)}</b> · ${esc(x.title)} <span class="mute small">· ${x.status === "declined" ? "abgelehnt" : "gesendet " + esc(fmtDate(x.airDate))}</span>${x.driveLink ? ` <a class="small" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}</li>`).join("")

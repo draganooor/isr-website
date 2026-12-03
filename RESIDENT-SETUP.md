@@ -32,7 +32,7 @@ Der Link in der Mail funktioniert einmal und 30 Tage lang. Der Resident wählt d
 ## Ablauf
 
 - **Resident einladen**: Admin → Residents → Name wählen, E-Mail eintragen → er bekommt einen Link zum Passwort-Setzen.
-- **Shows**: Admin → Shows → Herunterladen → bei Radio King hochladen → „Eingespielt ✓“. Die Datei wird danach gelöscht (spart Speicher).
+- **Shows**: Admin → Shows → Herunterladen → bei Radio King hochladen → „Programmiert ✓“. Die Datei wird danach gelöscht (spart Speicher).
 - **Promo**: Admin → Promo → Bilder antippen zum Speichern, „Text kopieren“, auf Instagram posten, „Gepostet ✓“.
 - **Profil-Änderungen**: Admin → Profil-Änderungen → Freigeben. Die Website zeigt die neue Bio/Foto/Links sofort.
 
@@ -77,7 +77,7 @@ Er nutzt das Secret `GCP_SA_KEY`; es ist nichts weiter einzurichten. Sofort aktu
 Gast-DJs reichen ihren Mix ohne Konto unter **…/guest** ein: Mix, Porträt, DJ-Name, Name des Mixes, Instagram, E-Mail, Genre, Land, DJ-Erfahrung und Caption.
 Im Admin-Bereich, Tab **Gäste**, hörst du rein und tippst **Annehmen** (die Zusage-Mail mit dem Koalendar-Link geht sofort raus) oder **Ablehnen** (dann geht die Absage-Mail raus).
 Bucht der Gast in Koalendar mit derselben E-Mail, trägt die Kalender-Synchronisierung den Sendetermin innerhalb von 5 Minuten ein.
-Sobald du einen Gast annimmst, landet er innerhalb von etwa 5 Minuten im Sheet „3. Guest Submissions“ (Mix und Foto in den Gast-Ordnern im Drive). Abgelehnte Mixe kommen nicht ins Sheet. Spalte Q zeigt den Sendetermin, S den Status (Zugesagt, Gebucht, Eingespielt). Voraussetzung: Admin → Google Drive ist verbunden.
+Sobald du einen Gast annimmst, landet er innerhalb von etwa 5 Minuten im Sheet „3. Guest Submissions“ (Mix und Foto in den Gast-Ordnern im Drive). Abgelehnte Mixe kommen nicht ins Sheet. Spalte Q zeigt den Sendetermin, S den Status (Zugesagt, Gebucht, Programmiert). Voraussetzung: Admin → Google Drive ist verbunden.
 
 Einmalig:
 1. **Firestore → Regeln**: Inhalt von `firestore.rules` neu einfügen, **Veröffentlichen**.

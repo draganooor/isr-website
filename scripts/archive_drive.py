@@ -6,7 +6,7 @@ Google Form places, so everything is found where it always was:
    "2026-12-11_0600_DJ-Name_Show-title.mp3". The DJ's portrait photo goes into "RE Mix-Cover".
 2. Each show gets a row in the sheet "4. Resident Upload" with the same columns the form filled
    (time stamp, DJ name, mix name, broadcasting day and time, MP3 link, cover link, e-mail), plus
-   the caption and a status in columns L and M ("Neu", then "Eingespielt" once ISR marks the
+   the caption and a status in columns L and M ("Neu", then "Programmiert" once ISR marks the
    show as aired on the admin page).
 3. Guest DJs (from /guest) are copied once they have an air date (booked in Koalendar): mix and
    portrait into the old "Guest submissions" form folders, named the same way, and one row in
@@ -224,7 +224,7 @@ class Archive:
         # aired shows: status column
         for sid_, sh in self.query("shows", "archive", "new"):
             if sh.get("status") != "new" and sh.get("sheetRow"):
-                self.write(f"M{sh['sheetRow']}", [["Eingespielt"]])
+                self.write(f"M{sh['sheetRow']}", [["Programmiert"]])
                 self.patch(f"shows/{sid_}", {"archive": "done"})
         g_copied, g_rows = self.guests(conf)
         return f"drive: files copied {copied + g_copied}, sheet rows {rows + g_rows}"
@@ -245,7 +245,7 @@ class Archive:
                 gid = d["document"]["name"].rsplit("/", 1)[1]
                 self.patch(f"guests/{gid}", {"sheetRow": int(_val(d["document"]["fields"]["sheetRow"])) - 1})
 
-    GUEST_LABEL = {"new": "Neu", "approved": "Zugesagt", "booked": "Gebucht", "done": "Eingespielt", "declined": "Abgelehnt"}
+    GUEST_LABEL = {"new": "Neu", "approved": "Zugesagt", "booked": "Gebucht", "done": "Programmiert", "declined": "Abgelehnt"}
 
     def guests(self, conf):
         """Accepted guest DJs from /guest: as soon as ISR taps "Annehmen", mix + portrait go into the guest folders and
