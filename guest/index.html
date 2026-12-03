@@ -29,6 +29,10 @@
     <p class="mute small hint">A photo of you, not a cover or artwork. Ideally a sharp, high-resolution portrait or a photo of you at the decks, with your face clearly visible.</p>
     <input id="gPhoto" type="file" accept="image/*,.heic" required>
 
+    <div class="row">
+      <div><label for="gFirst">First name</label><input id="gFirst" maxlength="60" required autocomplete="given-name"></div>
+      <div><label for="gLast">Surname</label><input id="gLast" maxlength="60" required autocomplete="family-name"></div>
+    </div>
     <label for="gName">DJ name</label>
     <p class="mute small hint">Exactly as it should appear on the radio and on Instagram.</p>
     <input id="gName" maxlength="80" required autocomplete="nickname">
@@ -66,6 +70,6 @@
     <p class="mute small">Every guest DJ plays one show with us. Afterwards you can apply to become a resident.</p>
   </div>
 </main>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>

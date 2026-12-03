@@ -59,7 +59,9 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'new' && request.resource.data.t == request.time
         && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'instagram', 'title', 'caption', 'path', 'fileName',
-             'size', 'converted', 'origName', 'photoPath', 'photoName', 'status', 't', 'genre', 'country', 'experience'])
+             'size', 'converted', 'origName', 'photoPath', 'photoName', 'status', 't', 'genre', 'country', 'experience', 'firstName', 'lastName'])
+        && (!('firstName' in request.resource.data) || (request.resource.data.firstName is string && request.resource.data.firstName.size() <= 60))
+        && (!('lastName' in request.resource.data) || (request.resource.data.lastName is string && request.resource.data.lastName.size() <= 60))
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
         && request.resource.data.email is string && request.resource.data.email.matches('[^@ ]+@[^@ ]+[.][^@ ]+') && request.resource.data.email.size() <= 120
         && request.resource.data.instagram is string && request.resource.data.instagram.size() <= 40

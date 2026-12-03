@@ -116,9 +116,10 @@ $("#gForm").addEventListener("submit", async e => {
     const pname = pic === photo ? photo.name : photo.name.replace(/\.[^.]+$/, "") + ".jpg";
     setMsg(msg, "Uploading your photo… 0%");
     const photoPath = await upload(`guests/${me.uid}/${Date.now()}-${safeName(pname)}`, pic, $("#gBar"), ptype, p => setMsg(msg, `Uploading your photo… ${Math.round(p * 100)}%`));
+    const firstName = $("#gFirst").value.trim(), lastName = $("#gLast").value.trim();
     const name = $("#gName").value.trim(), email = $("#gEmail").value.trim().toLowerCase();
     await fsM.addDoc(fsM.collection(db, "guests"), {
-      uid: me.uid, name, email, instagram: insta, title: $("#gTitle").value.trim(), caption: $("#gCap").value.trim(), genre, country, experience,
+      uid: me.uid, firstName, lastName, name, email, instagram: insta, title: $("#gTitle").value.trim(), caption: $("#gCap").value.trim(), genre, country, experience,
       path: j.path, fileName: j.out.name, size: j.out.size, converted: !!j.converted, origName: j.orig,
       photoPath, photoName: pname, status: "new", t: fsM.serverTimestamp()
     });
