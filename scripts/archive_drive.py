@@ -273,10 +273,10 @@ class Archive:
                     photo = OPEN + self.copy(g["photoPath"], f"{base}_Foto.{ext}", photo_dir, mime)[0]; copied += 1
                 fid, url = self.copy(g["path"], f"{base}_{slug(g.get('title'))}.mp3", mp3_dir, "audio/mpeg"); copied += 1
                 n = self.next_row("A")
-                # same columns as the old guest form: A time stamp, B e-mail, E Instagram, F DJ name, H set title,
-                # I e-mail, K genre, L country, N photo, O MP3, P experience; first/last name, bio and tracklist stay empty
-                self.write(f"A{n}:B{n}", [[up.strftime("%d.%m.%Y %H:%M:%S"), cell(g.get("email"))]])
-                self.write(f"E{n}:F{n}", [[cell(g.get("instagram")), cell(g.get("name"))]])
+                # same columns as the old guest form: A time stamp, B e-mail, C first name, D surname, E Instagram, F DJ name, H set title,
+                # C first name, D surname, I e-mail, K genre, L country, N photo, O MP3, P experience; bio and tracklist stay empty
+                self.write(f"A{n}:F{n}", [[up.strftime("%d.%m.%Y %H:%M:%S"), cell(g.get("email")), cell(g.get("firstName")),
+                                           cell(g.get("lastName")), cell(g.get("instagram")), cell(g.get("name"))]])
                 self.write(f"H{n}:I{n}", [[cell(g.get("title")), cell(g.get("email"))]])
                 self.write(f"K{n}:L{n}", [[cell(g.get("genre")), cell(g.get("country"))]])
                 self.write(f"N{n}:P{n}", [[photo, OPEN + fid, cell(g.get("experience"))]])
