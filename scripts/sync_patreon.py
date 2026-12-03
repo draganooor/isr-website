@@ -1,6 +1,6 @@
 """Mark residents as active/inactive from Patreon (active patrons only).
 Needs env PATREON_TOKEN (creator access token). Nothing personal is committed or logged:
-residents.json only gets "active": true/false and the Patreon tier name (used for slot booking). The name/email match report is encrypted
+residents.json only gets "active": true/false, the Patreon tier name (used for slot booking) and the month the membership started ("since", for the "New resident" tag). The name/email match report is encrypted
 with scripts/report-pub.pem so only the site owner's key can read it."""
 import json, os, re, sys, unicodedata, requests
 
@@ -22,7 +22,7 @@ def members(tok):
     out = []
     for c in camps:
         url = f"{API}/campaigns/{c['id']}/members"
-        params = {"include": "user,currently_entitled_tiers", "fields[member]": "full_name,email,patron_status",
+        params = {"include": "user,currently_entitled_tiers", "fields[member]": "full_name,email,patron_status,pledge_relationship_start",
                   "fields[user]": "full_name,vanity", "fields[tier]": "title,amount_cents", "page[count]": 500}
         while url:
             d = get(url, tok, params); params = None
@@ -34,7 +34,8 @@ def members(tok):
                 ent = [tiers.get(t["id"], {}) for t in (m.get("relationships", {}).get("currently_entitled_tiers", {}).get("data") or [])]
                 ent = sorted([t for t in ent if t.get("title")], key=lambda t: t.get("amount_cents") or 0)
                 out.append({"id": m["id"], "status": a.get("patron_status"), "names": [a.get("full_name"), u.get("full_name"), u.get("vanity")],
-                            "email": (a.get("email") or "").lower(), "tier": ent[-1]["title"].strip() if ent else ""})
+                            "email": (a.get("email") or "").lower(), "tier": ent[-1]["title"].strip() if ent else "",
+                            "start": (a.get("pledge_relationship_start") or "")[:7]})
             url = (d.get("links") or {}).get("next")
     return out
 
@@ -52,6 +53,7 @@ def main():
     manual = json.load(open(os.path.join(ROOT, "patreon-map.json"))) if os.path.exists(os.path.join(ROOT, "patreon-map.json")) else {}
     act_ids = {m["id"] for m in active}
     tier_of = {m["id"]: m["tier"] for m in active}
+    start_of = {m["id"]: m["start"] for m in active if re.match(r"^\d{4}-\d{2}$", m["start"] or "")}
     keys = {}
     for m in active:
         for n in m["names"]:
@@ -70,6 +72,8 @@ def main():
         # Patreon tier (highest one the patron is entitled to) decides which slots they can book
         if who and tier_of.get(who): r["tier"] = tier_of[who]
         else: r.pop("tier", None)
+        # month the resident joined (start of their Patreon membership), drives the "New resident" tag on the site
+        if who and start_of.get(who): r["since"] = start_of[who]
         r["active"] = bool(hit) or bool(r.get("alwaysActive"))  # alwaysActive: shown without a Patreon match (set by hand)
     n_on = sum(r["active"] for r in res)
     print(f"residents active: {n_on} of {len(res)}; active patrons without resident match: {len(act_ids - matched)}")
