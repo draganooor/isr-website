@@ -1,5 +1,5 @@
 // "Your mix is accepted" email for guest DJs (sent by the "Trigger Email" Firebase extension from the `mail` collection).
-// Dragan edits subject, text and links on the admin page (config/guestMail); these are the defaults.
+// ISR edits subject, text and links on the admin page (config/guestMail); these are the defaults.
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // In the texts: a paragraph "## Heading" becomes a heading, [guest-button] / [donate-button] on their own line put the
@@ -59,7 +59,7 @@ With the button below you can now choose your Supporter Prime-Time slot for "{ti
 Your upcoming show is going to be exclusively announced on our Instagram page.
 
 Big love,
-Dragan & the Ibiza Stardust Radio family`,
+Ibiza Stardust Radio`,
   supporterLabel: "Book your Supporter slot",
   supporterLowLink: "https://koalendar.com/e/supporterxs",
   supporterHighLink: "https://koalendar.com/e/supporterx",
@@ -73,7 +73,7 @@ This time it isn't the right fit for our program, so we can't offer you a guest 
 You're very welcome to send us a new mix in the future. Keep playing and keep sharing your music!
 
 Big love,
-Dragan & the Ibiza Stardust Radio family`,
+Ibiza Stardust Radio`,
 };
 
 const fill = (s, v) => String(s || "").replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m);
