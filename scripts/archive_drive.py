@@ -229,6 +229,22 @@ class Archive:
         g_copied, g_rows = self.guests(conf)
         return f"drive: files copied {copied + g_copied}, sheet rows {rows + g_rows}"
 
+    def delete_row(self, n):
+        """Removes sheet row n of the guest tab and moves the rows of later guests up by one."""
+        meta = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}", params={"fields": "sheets.properties(sheetId,title)"}, timeout=30)
+        meta.raise_for_status()
+        tab = self.tab.strip("'")
+        sid = next(x["properties"]["sheetId"] for x in meta.json()["sheets"] if x["properties"]["title"] == tab)
+        self.g.post(f"{SHEETS}/v4/spreadsheets/{self.sheet}:batchUpdate", json={"requests": [{"deleteDimension": {"range": {
+            "sheetId": sid, "dimension": "ROWS", "startIndex": n - 1, "endIndex": n}}}]}, timeout=30).raise_for_status()
+        q = {"structuredQuery": {"from": [{"collectionId": "guests"}], "where": {"fieldFilter": {
+            "field": {"fieldPath": "sheetRow"}, "op": "GREATER_THAN", "value": {"integerValue": str(n)}}}}}
+        r = self.s.post(self.fs + ":runQuery", json=q, timeout=30); r.raise_for_status()
+        for d in r.json():
+            if d.get("document"):
+                gid = d["document"]["name"].rsplit("/", 1)[1]
+                self.patch(f"guests/{gid}", {"sheetRow": int(_val(d["document"]["fields"]["sheetRow"])) - 1})
+
     GUEST_LABEL = {"new": "Neu", "approved": "Zugesagt", "booked": "Gebucht", "done": "Eingespielt", "declined": "Abgelehnt"}
 
     def guests(self, conf):
@@ -271,14 +287,14 @@ class Archive:
             for gid, g in self.query("guests", "archive", "new"):
                 st, n = g.get("status") or "new", g.get("sheetRow")
                 if st == "declined":
-                    # copied before the rule "only accepted guests" (Dec 2026): no copy of a declined mix stays
+                    # copied before the rule "only accepted guests" (Dec 2026): no copy of a declined mix stays, not even its sheet row
                     for fid in (g.get("driveId"), (g.get("photoLink") or "").replace(OPEN, "")):
                         if fid:
                             r = self.g.patch(f"{DRIVE}/drive/v3/files/{fid}", json={"trashed": True}, timeout=30)
                             if r.status_code not in (200, 404):
                                 r.raise_for_status()
                     if n:
-                        self.g.post(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!A{n}:S{n}:clear", timeout=30).raise_for_status()
+                        self.delete_row(int(n))
                     self.patch(f"guests/{gid}", {"archive": "done", "driveId": "", "driveLink": "", "photoLink": "", "sheetRow": 0})
                     continue
                 if not n or g.get("sheetStatus") == st:
