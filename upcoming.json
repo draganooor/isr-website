@@ -567,6 +567,14 @@
    "ics": "cal/show/dj-karl-donovan-20270117T2000.ics"
   }
  ],
+ "dj-kevin-rucker": [
+  {
+   "start": "2026-12-26T15:00:00+01:00",
+   "end": "2026-12-26T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-kevin-rucker-20261226T1400.ics"
+  }
+ ],
  "dj-leemac": [
   {
    "start": "2026-12-15T10:00:00+01:00",
