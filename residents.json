@@ -43,7 +43,8 @@
 "fx": 0.449,
 "fy": 0.251,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-08"
 },
 {
 "name": "Tuxo",
@@ -54,7 +55,8 @@
 "fx": 0.53,
 "fy": 0.23,
 "active": true,
-"tier": "2 weekend slots/month Fr-Su (2FR-SU1.2)"
+"tier": "2 weekend slots/month Fr-Su (2FR-SU1.2)",
+"since": "2026-11"
 },
 {
 "name": "Gregooz",
@@ -65,7 +67,8 @@
 "fx": 0.5,
 "fy": 0.2,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-11"
 },
 {
 "name": "DeeAfro",
@@ -76,7 +79,8 @@
 "fx": 0.518,
 "fy": 0.408,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-11"
 },
 {
 "name": "DJette MFK",
@@ -87,7 +91,8 @@
 "fx": 0.51,
 "fy": 0.21,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-11"
 },
 {
 "name": "Luminati",
@@ -96,7 +101,8 @@
 "featured": true,
 "photo": "photos/luminati.jpg",
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-11"
 },
 {
 "name": "St:rM",
@@ -107,7 +113,8 @@
 "fx": 0.487,
 "fy": 0.22,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-07"
 },
 {
 "name": "B.A.R.T. W",
@@ -118,7 +125,8 @@
 "fx": 0.759,
 "fy": 0.758,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-11"
 },
 {
 "name": "Deep K",
@@ -129,7 +137,8 @@
 "fx": 0.488,
 "fy": 0.438,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-11"
 },
 {
 "name": "DJ Pleasure",
@@ -140,7 +149,8 @@
 "fx": 0.45,
 "fy": 0.25,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-09"
 },
 {
 "name": "Gatto",
@@ -148,7 +158,8 @@
 "photo": "photos/gatto.jpg",
 "bio": "Gatto is a DJ and producer who has been a mainstay in the New York City arts and music scene for nearly two decades. Known for his versatile curation, he produces and spins music that spans internationally, with a footprint that extends across prominent record labels in both Europe and the United States. Deeply embedded in the local landscape, Gatto continues to showcase a signature electronic sound from his home base in NYC.",
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-11"
 },
 {
 "name": "DJ Scratch",
@@ -158,7 +169,8 @@
 "fx": 0.514,
 "fy": 0.27,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-10"
 },
 {
 "name": "DJ Du Jour",
@@ -168,7 +180,8 @@
 "fx": 0.459,
 "fy": 0.224,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-10"
 },
 {
 "name": "il_parlongo",
@@ -178,7 +191,8 @@
 "fx": 0.463,
 "fy": 0.507,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-10"
 },
 {
 "name": "Itchy Lemon",
@@ -188,7 +202,8 @@
 "fx": 0.567,
 "fy": 0.279,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-10"
 },
 {
 "name": "Monobosso",
@@ -198,7 +213,8 @@
 "fx": 0.536,
 "fy": 0.316,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-10"
 },
 {
 "name": "CIANELLI",
@@ -208,7 +224,8 @@
 "fx": 0.497,
 "fy": 0.377,
 "active": true,
-"tier": "2 slots/month Mo-Th (2MO-TH1.2)"
+"tier": "2 slots/month Mo-Th (2MO-TH1.2)",
+"since": "2025-09"
 },
 {
 "name": "eL-Ay-Kay",
@@ -236,7 +253,8 @@
 "fx": 0.584,
 "fy": 0.279,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-02"
 },
 {
 "name": "DJCJ",
@@ -246,7 +264,8 @@
 "fx": 0.518,
 "fy": 0.283,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-09"
 },
 {
 "name": "Amaro",
@@ -256,7 +275,8 @@
 "fx": 0.532,
 "fy": 0.269,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-10"
 },
 {
 "name": "David Serrano",
@@ -293,7 +313,8 @@
 "fx": 0.498,
 "fy": 0.245,
 "active": true,
-"tier": "2 weekend slots/month Fr-Su (2FR-SU1.2)"
+"tier": "2 weekend slots/month Fr-Su (2FR-SU1.2)",
+"since": "2026-10"
 },
 {
 "name": "PM2AM",
@@ -303,7 +324,8 @@
 "fx": 0.492,
 "fy": 0.279,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-03"
 },
 {
 "name": "Sir Phelentine",
@@ -313,7 +335,8 @@
 "fx": 0.48,
 "fy": 0.266,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-02"
 },
 {
 "name": "Kira Novak",
@@ -341,7 +364,8 @@
 "fx": 0.54,
 "fy": 0.137,
 "active": true,
-"tier": "RISING STAR - 4 slots/month on WEEKEND"
+"tier": "RISING STAR - 4 slots/month on WEEKEND",
+"since": "2026-09"
 },
 {
 "name": "DJ CUCCINO",
@@ -351,7 +375,8 @@
 "fx": 0.45,
 "fy": 0.388,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-09"
 },
 {
 "name": "Shane Kelly",
@@ -379,7 +404,8 @@
 "fx": 0.401,
 "fy": 0.195,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-05"
 },
 {
 "name": "DJ LUCA SEPPE",
@@ -425,7 +451,8 @@
 "fx": 0.588,
 "fy": 0.091,
 "active": true,
-"tier": "2 weekend slots/month Fr-Su (2FR-SU1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-08"
 },
 {
 "name": "Chucks RSA",
@@ -444,7 +471,8 @@
 "fx": 0.5,
 "fy": 0.27,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-07"
 },
 {
 "name": "DJ DAY V",
@@ -454,7 +482,8 @@
 "fx": 0.47,
 "fy": 0.315,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-08"
 },
 {
 "name": "FRENCH BOY",
@@ -499,7 +528,8 @@
 "fx": 0.4,
 "fy": 0.66,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-08"
 },
 {
 "name": "MOSCA",
@@ -509,7 +539,8 @@
 "fx": 0.831,
 "fy": 0.282,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-08"
 },
 {
 "name": "Mr TAFFU dj",
@@ -519,7 +550,8 @@
 "fx": 0.739,
 "fy": 0.711,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-06"
 },
 {
 "name": "JOHN ALENCA",
@@ -529,7 +561,8 @@
 "fx": 0.49,
 "fy": 0.56,
 "active": true,
-"tier": "RISING STAR - 4 slots/month on WEEKEND"
+"tier": "RISING STAR - 4 slots/month on WEEKEND",
+"since": "2026-07"
 },
 {
 "name": "Bjorn Migdalski (Be.)",
@@ -555,7 +588,8 @@
 "fx": 0.432,
 "fy": 0.271,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-07"
 },
 {
 "name": "Juzzy Jones",
@@ -565,7 +599,8 @@
 "fx": 0.479,
 "fy": 0.391,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-03"
 },
 {
 "name": "xavidFunk",
@@ -593,7 +628,8 @@
 "fx": 0.696,
 "fy": 0.26,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-06"
 },
 {
 "name": "BΛHΛΛR",
@@ -630,7 +666,8 @@
 "fx": 0.536,
 "fy": 0.369,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-05"
 },
 {
 "name": "DWORAK",
@@ -640,7 +677,8 @@
 "fx": 0.462,
 "fy": 0.325,
 "active": true,
-"tier": "RISING STAR - 4 slots/month on WEEKEND"
+"tier": "RISING STAR - 4 slots/month on WEEKEND",
+"since": "2026-06"
 },
 {
 "name": "Scotty",
@@ -684,7 +722,8 @@
 "fx": 0.558,
 "fy": 0.248,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-05"
 },
 {
 "name": "Nova Sera",
@@ -721,7 +760,8 @@
 "fx": 0.501,
 "fy": 0.463,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-05"
 },
 {
 "name": "Husbeat",
@@ -731,7 +771,8 @@
 "fx": 0.592,
 "fy": 0.413,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-04"
 },
 {
 "name": "Dimitri Frost",
@@ -777,7 +818,8 @@
 "fx": 0.576,
 "fy": 0.269,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-04"
 },
 {
 "name": "HLN",
@@ -787,7 +829,8 @@
 "fx": 0.595,
 "fy": 0.291,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-12"
 },
 {
 "name": "5:46",
@@ -833,7 +876,8 @@
 "fx": 0.5,
 "fy": 0.15,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-01"
 },
 {
 "name": "John Gabriel",
@@ -861,7 +905,8 @@
 "fx": 0.728,
 "fy": 0.286,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-03"
 },
 {
 "name": "Natt Naville",
@@ -916,7 +961,8 @@
 "fx": 0.418,
 "fy": 0.556,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-01"
 },
 {
 "name": "Joven Peterson",
@@ -926,7 +972,8 @@
 "fx": 0.308,
 "fy": 0.36,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-01"
 },
 {
 "name": "Bixo",
@@ -972,7 +1019,8 @@
 "fx": 0.522,
 "fy": 0.354,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-12"
 },
 {
 "name": "AKOLA",
@@ -1007,7 +1055,8 @@
 "fx": 0.367,
 "fy": 0.4,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-12"
 },
 {
 "name": "Anhel",
@@ -1026,7 +1075,8 @@
 "fx": 0.398,
 "fy": 0.88,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-11"
 },
 {
 "name": "DENI'S",
@@ -1054,7 +1104,8 @@
 "fx": 0.473,
 "fy": 0.31,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-12"
 },
 {
 "name": "Bern V",
@@ -1064,7 +1115,8 @@
 "fx": 0.552,
 "fy": 0.305,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-12"
 },
 {
 "name": "Will J",
@@ -1074,7 +1126,8 @@
 "fx": 0.616,
 "fy": 0.38,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2024-06"
 },
 {
 "name": "Jay Livin",
@@ -1084,7 +1137,8 @@
 "fx": 0.675,
 "fy": 0.199,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-11"
 },
 {
 "name": "Drumtech",
@@ -1120,8 +1174,7 @@
 "bio": "LExG is a Brazilian DJ and producer based in Florida. His sound blends Minimal / Deep Tech and Tech House, driven by tight grooves, heavy basslines, and influences from artists like Viot and Brisotti.\n\nKnown for energetic, precise sets and a strong sonic identity, LExG continues to carve his space in the international underground scene.",
 "fx": 0.532,
 "fy": 0.362,
-"active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"active": false
 },
 {
 "name": "Captain Snake",
@@ -1149,7 +1202,8 @@
 "fx": 0.5,
 "fy": 0.28,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-08"
 },
 {
 "name": "Kevyn Knight",
@@ -1177,7 +1231,8 @@
 "fx": 0.509,
 "fy": 0.732,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-11"
 },
 {
 "name": "Ben Graham",
@@ -1232,7 +1287,8 @@
 "fx": 0.637,
 "fy": 0.403,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-10"
 },
 {
 "name": "STAS",
@@ -1242,7 +1298,8 @@
 "fx": 0.605,
 "fy": 0.195,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-09"
 },
 {
 "name": "Soulmates",
@@ -1252,7 +1309,8 @@
 "fx": 0.482,
 "fy": 0.374,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-10"
 },
 {
 "name": "Georgie B",
@@ -1262,7 +1320,8 @@
 "fx": 0.48,
 "fy": 0.231,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-07"
 },
 {
 "name": "Sour Sample",
@@ -1272,7 +1331,8 @@
 "fx": 0.51,
 "fy": 0.213,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-08"
 },
 {
 "name": "Vic Messie",
@@ -1291,7 +1351,8 @@
 "fx": 0.653,
 "fy": 0.332,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-09"
 },
 {
 "name": "ReNoir",
@@ -1310,7 +1371,8 @@
 "fx": 0.234,
 "fy": 0.694,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-09"
 },
 {
 "name": "Teddy D",
@@ -1320,7 +1382,8 @@
 "fx": 0.305,
 "fy": 0.285,
 "active": true,
-"tier": "2 slots/month Mo-Th (2MO-TH1.2)"
+"tier": "2 slots/month Mo-Th (2MO-TH1.2)",
+"since": "2025-07"
 },
 {
 "name": "Keto van Harum",
@@ -1348,7 +1411,8 @@
 "fx": 0.529,
 "fy": 0.596,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-09"
 },
 {
 "name": "LP Remix",
@@ -1358,7 +1422,8 @@
 "fx": 0.42,
 "fy": 0.191,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-08"
 },
 {
 "name": "REMAYLI",
@@ -1386,7 +1451,8 @@
 "fx": 0.423,
 "fy": 0.4,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-08"
 },
 {
 "name": "Sácha",
@@ -1432,7 +1498,8 @@
 "fx": 0.502,
 "fy": 0.108,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-08"
 },
 {
 "name": "PHNX",
@@ -1460,7 +1527,8 @@
 "fx": 0.527,
 "fy": 0.45,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-07"
 },
 {
 "name": "Flying Fat",
@@ -1542,7 +1610,8 @@
 "fx": 0.351,
 "fy": 0.526,
 "active": true,
-"tier": "2 slots/month Mo-Th (2MO-TH1.2)"
+"tier": "2 slots/month Mo-Th (2MO-TH1.2)",
+"since": "2025-06"
 },
 {
 "name": "ALEX MALAGOLI",
@@ -1552,7 +1621,8 @@
 "fx": 0.476,
 "fy": 0.282,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-07"
 },
 {
 "name": "DJ XX2",
@@ -1562,7 +1632,8 @@
 "fx": 0.651,
 "fy": 0.222,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-06"
 },
 {
 "name": "Tom Bristol",
@@ -1590,7 +1661,8 @@
 "fx": 0.699,
 "fy": 0.238,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-05"
 },
 {
 "name": "Peppe Prisco Dj",
@@ -1627,7 +1699,8 @@
 "fx": 0.323,
 "fy": 0.728,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-06"
 },
 {
 "name": "Mattee G",
@@ -1646,7 +1719,8 @@
 "fx": 0.532,
 "fy": 0.226,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-06"
 },
 {
 "name": "Dj Fede",
@@ -1656,7 +1730,8 @@
 "fx": 0.37,
 "fy": 0.328,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-06"
 },
 {
 "name": "Dj LeniWave",
@@ -1666,7 +1741,8 @@
 "fx": 0.406,
 "fy": 0.19,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-05"
 },
 {
 "name": "By Luigi",
@@ -1685,7 +1761,8 @@
 "fx": 0.641,
 "fy": 0.304,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-05"
 },
 {
 "name": "Andrea Zava",
@@ -1704,7 +1781,8 @@
 "fx": 0.479,
 "fy": 0.341,
 "active": true,
-"tier": "2 slots/month Mo-Th (2MO-TH1.2)"
+"tier": "2 slots/month Mo-Th (2MO-TH1.2)",
+"since": "2025-04"
 },
 {
 "name": "Gemstone James",
@@ -1714,7 +1792,8 @@
 "fx": 0.474,
 "fy": 0.215,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-05"
 },
 {
 "name": "WOBERMAD",
@@ -1742,7 +1821,8 @@
 "fx": 0.45,
 "fy": 0.241,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-05"
 },
 {
 "name": "ERRE",
@@ -1761,7 +1841,8 @@
 "fx": 0.492,
 "fy": 0.371,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-04"
 },
 {
 "name": "Sunny & Clay",
@@ -1780,7 +1861,8 @@
 "fx": 0.723,
 "fy": 0.568,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-04"
 },
 {
 "name": "Radio Lina",
@@ -1835,7 +1917,8 @@
 "fx": 0.696,
 "fy": 0.591,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-01"
 },
 {
 "name": "GENИA DJ",
@@ -1845,7 +1928,8 @@
 "fx": 0.384,
 "fy": 0.509,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2025-01"
 },
 {
 "name": "Darl",
@@ -1891,7 +1975,8 @@
 "fx": 0.146,
 "fy": 0.463,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-10"
 },
 {
 "name": "USIF",
@@ -1910,7 +1995,8 @@
 "fx": 0.437,
 "fy": 0.507,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-12"
 },
 {
 "name": "Mr. Bold",
@@ -1929,7 +2015,8 @@
 "fx": 0.489,
 "fy": 0.53,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-02"
 },
 {
 "name": "Rick James",
@@ -1957,7 +2044,8 @@
 "fx": 0.43,
 "fy": 0.361,
 "active": true,
-"tier": "1 slot per month Fr-Su (1FR-SU)"
+"tier": "1 slot per month Fr-Su (1FR-SU)",
+"since": "2025-01"
 },
 {
 "name": "JayLu",
@@ -2001,7 +2089,8 @@
 "fx": 0.539,
 "fy": 0.198,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-04"
 },
 {
 "name": "Mr good cat",
@@ -2020,7 +2109,8 @@
 "fx": 0.395,
 "fy": 0.356,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2025-01"
 },
 {
 "name": "David Coyle",
@@ -2048,7 +2138,8 @@
 "fx": 0.586,
 "fy": 0.249,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2024-12"
 },
 {
 "name": "Luke Jay",
@@ -2067,7 +2158,8 @@
 "fx": 0.52,
 "fy": 0.215,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-11"
 },
 {
 "name": "DR.Gee",
@@ -2147,7 +2239,8 @@
 "fx": 0.553,
 "fy": 0.802,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-10"
 },
 {
 "name": "Wide Beats",
@@ -2166,7 +2259,8 @@
 "fx": 0.731,
 "fy": 0.521,
 "active": true,
-"tier": "1 slot per month Fr-Su (1FR-SU)"
+"tier": "1 slot per month Fr-Su (1FR-SU)",
+"since": "2024-10"
 },
 {
 "name": "Charles M.",
@@ -2185,7 +2279,8 @@
 "fx": 0.189,
 "fy": 0.799,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-10"
 },
 {
 "name": "Tonuhalan",
@@ -2204,7 +2299,8 @@
 "fx": 0.851,
 "fy": 0.729,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2024-10"
 },
 {
 "name": "yerik",
@@ -2367,7 +2463,8 @@
 "fx": 0.075,
 "fy": 0.378,
 "active": true,
-"tier": "Monthly Res. 2PM - 4PM Mo - Th (RMid1.2)"
+"tier": "Monthly Res. 2PM - 4PM Mo - Th (RMid1.2)",
+"since": "2022-01"
 },
 {
 "name": "DIALECT",
@@ -2402,7 +2499,8 @@
 "fx": 0.626,
 "fy": 0.407,
 "active": true,
-"tier": "1 slot/month 1AM - 11AM (BASIC)"
+"tier": "1 slot/month 1AM - 11AM (BASIC)",
+"since": "2024-03"
 },
 {
 "name": "Daft Kid",
@@ -2547,7 +2645,8 @@
 "fx": 0.407,
 "fy": 0.808,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-05"
 },
 {
 "name": "Mark Birdage",
@@ -2557,7 +2656,8 @@
 "fx": 0.517,
 "fy": 0.5,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-03"
 },
 {
 "name": "MrChic Dj",
@@ -2621,7 +2721,8 @@
 "fx": 0.519,
 "fy": 0.443,
 "active": true,
-"tier": "1 slot/month 1AM - 11AM (BASIC)"
+"tier": "1 slot/month 1AM - 11AM (BASIC)",
+"since": "2024-03"
 },
 {
 "name": "Scotty Bounce",
@@ -2631,7 +2732,8 @@
 "fx": 0.512,
 "fy": 0.156,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-03"
 },
 {
 "name": "Marco Rovere",
@@ -2650,7 +2752,8 @@
 "fx": 0.479,
 "fy": 0.328,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-03"
 },
 {
 "name": "MARC MOSCA",
@@ -2660,7 +2763,8 @@
 "fx": 0.249,
 "fy": 0.404,
 "active": true,
-"tier": "Monthly Residency 4PM - 6PM (R1.1)"
+"tier": "Monthly Residency 4PM - 6PM (R1.1)",
+"since": "2021-03"
 },
 {
 "name": "DIVENITTO",
@@ -2697,7 +2801,8 @@
 "fx": 0.294,
 "fy": 0.729,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-02"
 },
 {
 "name": "Viktor Callahan",
@@ -2750,7 +2855,8 @@
 "fx": 0.57,
 "fy": 0.514,
 "active": true,
-"tier": "1 slot per month Fr-Su (1FR-SU)"
+"tier": "1 slot per month Fr-Su (1FR-SU)",
+"since": "2024-01"
 },
 {
 "name": "Phonomoon",
@@ -2760,7 +2866,8 @@
 "fx": 0.432,
 "fy": 0.212,
 "active": true,
-"tier": "1 slot per month Fr-Su (1FR-SU)"
+"tier": "1 slot per month Fr-Su (1FR-SU)",
+"since": "2024-01"
 },
 {
 "name": "Santonio Echols",
@@ -2779,7 +2886,8 @@
 "fx": 0.509,
 "fy": 0.139,
 "active": true,
-"tier": "2 slots/month Mo-Th (2MO-TH)"
+"tier": "2 slots/month Mo-Th (2MO-TH)",
+"since": "2023-01"
 },
 {
 "name": "Mia Kostic",
@@ -2839,7 +2947,8 @@
 "photo": "photos/dj-akoj.jpg",
 "bio": "Akoj, a renowned DJ and producer hailing from Celle, Germany, has been a significant force in the electronic music scene since 1992. As the Head of Worse Records, he has played a pivotal role in shaping the label's direction and sound. His expertise in House, Deep House, and Tech House genres has not only defined his DJ sets but also influenced the production style of Worse Records.\n\nAkoj's journey in the music industry began in the early 1990s. His passion for electronic music quickly translated into a flourishing DJ career. He became known for his dynamic sets, seamlessly blending rhythms and melodies to create immersive musical experiences. This talent for curation and mixing soon led him to establish Worse Records, a label that would become synonymous with quality House and Tech House music.\n\nAs the main producer for all Worse Records releases, Akoj's influence extends beyond his own performances. He has a keen ear for talent and a vision for the music that resonates with the label's ethos. His productions are characterized by their intricate beats, deep basslines, and an ability to evoke a range of emotions, from euphoria to introspection.\n\nLiving in Celle, Akoj remains deeply connected to his roots while also embracing the global nature of the electronic music scene. He continues to push boundaries, both as a DJ and a producer, ensuring that Worse Records remains at the forefront of the ever-evolving world of House music. His legacy is not only in the tracks he has produced or the sets he has played but also in the impact he has had on the electronic music community, inspiring a new generation of artists and fans alike.",
 "active": true,
-"tier": "2 slots/month Mo-Th (2MO-TH)"
+"tier": "2 slots/month Mo-Th (2MO-TH)",
+"since": "2023-11"
 },
 {
 "name": "Franz Dettori",
@@ -2858,7 +2967,8 @@
 "fx": 0.471,
 "fy": 0.233,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-11"
 },
 {
 "name": "BeatSec",
@@ -2886,7 +2996,8 @@
 "fx": 0.54,
 "fy": 0.457,
 "active": true,
-"tier": "1 slot/month 1AM - 11AM (BASIC)"
+"tier": "1 slot/month 1AM - 11AM (BASIC)",
+"since": "2023-08"
 },
 {
 "name": "Francesco Effe DeeJay",
@@ -2923,7 +3034,8 @@
 "fx": 0.55,
 "fy": 0.17,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-09"
 },
 {
 "name": "Philoop 2.0",
@@ -2933,7 +3045,8 @@
 "fx": 0.631,
 "fy": 0.37,
 "active": true,
-"tier": "1 slot/month 1AM - 11AM (BASIC)"
+"tier": "1 slot/month 1AM - 11AM (BASIC)",
+"since": "2023-04"
 },
 {
 "name": "Belmontaine",
@@ -2975,7 +3088,8 @@
 "photo": "photos/raff.jpg",
 "bio": "Bright light put me in a trance, but house music makes me wanna dance. I wanted to capture the excitement of house music, almost like a four-four beat, and the best way to do that was to use a language that was rhythmic and performative.",
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-06"
 },
 {
 "name": "Toni Mesas DJ",
@@ -2985,7 +3099,8 @@
 "fx": 0.798,
 "fy": 0.479,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-08"
 },
 {
 "name": "El Phunkez",
@@ -3011,7 +3126,8 @@
 "fx": 0.408,
 "fy": 0.423,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-08"
 },
 {
 "name": "MARWOOD",
@@ -3021,7 +3137,8 @@
 "fx": 0.556,
 "fy": 0.116,
 "active": true,
-"tier": "1 slot/month Su-Thu Prime Time (SUTHP1)"
+"tier": "1 slot/month Su-Thu Prime Time (SUTHP1)",
+"since": "2022-08"
 },
 {
 "name": "Pkb",
@@ -3121,7 +3238,8 @@
 "fx": 0.476,
 "fy": 0.406,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2023-05"
 },
 {
 "name": "OneOfYou",
@@ -3131,7 +3249,8 @@
 "fx": 0.082,
 "fy": 0.44,
 "active": true,
-"tier": "1 slot per month Fr-Su (1FR-SU)"
+"tier": "1 slot per month Fr-Su (1FR-SU)",
+"since": "2023-05"
 },
 {
 "name": "Heikoon",
@@ -3159,7 +3278,8 @@
 "fx": 0.509,
 "fy": 0.738,
 "active": true,
-"tier": "1 slot per month Fr-Su (1FR-SU)"
+"tier": "1 slot per month Fr-Su (1FR-SU)",
+"since": "2022-11"
 },
 {
 "name": "Luka Digala",
@@ -3203,7 +3323,8 @@
 "photo": "photos/nyc-og-dj-bonds.jpg",
 "bio": "New York’s block parties beginning in the late ‘70s birthed many of NYC’s club legends, and DJ Bonds came up alongside these greats playing at events and clubs as the crossover between house, disco, electro, and hip hop gradually took different turns for different artists. Early experiences at Adam’s Apple, Baseline, and Copacabana led to bigger events featuring A-list hip hop talent like MC Lyte, KRS-One, Slick Rick, and many more, while hip hop and house music remained mutually relevant. After earning the respect of Grandmaster Flash, Red Alert, Professor X from X Clan, the great Bobby Davis of S.U.R.E. Record Pool, and others, Bonds went on to work with RuPaul and Larry Tee, Ralph McDaniels, David Bowie, Blondie, Public Enemy, Terence Trent D’Arby, and more and earned a residency at the legendary The World club. He became good friends with Larry Levan during these heady days, but the closure of the Paradise Garage in 1987, hip hop’s drift into hardcore away from its disco and funk roots, and the departure of friends like Levan and Robert Owens signalled changing times. Following the 1989 Happy Lands fire and the closure of The World and other clubs he played at the time, Bonds left for Detroit.Motown initially proved underwhelming after New York, then the unquestioned club music capital of the world with unparalleled infrastructure and technology. An early meeting with Al Ester led him to Ken Collier on Robert Owens’ recommendation: seeing Collier at Heaven finally compared to his NYC expectations. Ester introduced him to Norm Talley: the three have been friends ever since, but practical matters took precedence as he earned his audio engineering degree at the Recording Institute of Detroit, raised his family, and recovered from serious health issues that left him nearly blind for a time. In the 30 years he’s known Ester and Talley, they’ve produced their own parties and kept DJ Bonds abreast of new music through his semi-retirement. Since 2020, he has played alongside Norm at Motor City Wine in Detroit, rebuilt his studio and again began producing his own music, while remaining dedicated to the vinyl ethos he learned from his heroes Grandmaster Flash and Larry Levan. Combining four decades of DJing and studio experience from two of the most important cities for dance music, as an original house music influencer DJ Bonds is returning to his first love with veteran experience and undiminished passion looking towards the future.",
 "active": true,
-"tier": "2 weekend slots/month Fr-Su (2FR-SU)"
+"tier": "2 weekend slots/month Fr-Su (2FR-SU)",
+"since": "2021-05"
 },
 {
 "name": "M/ART",
@@ -3249,7 +3370,8 @@
 "fx": 0.452,
 "fy": 0.331,
 "active": true,
-"tier": "2 x Month Residency Mon-Thu 7-10PM (R2)"
+"tier": "2 x Month Residency Mon-Thu 7-10PM (R2)",
+"since": "2020-12"
 },
 {
 "name": "FRANK TYRA",
@@ -3259,7 +3381,8 @@
 "fx": 0.539,
 "fy": 0.288,
 "active": true,
-"tier": "1 Weekend slot/month Prime Time (WE1)"
+"tier": "1 Weekend slot/month Prime Time (WE1)",
+"since": "2022-02"
 },
 {
 "name": "Sal Corson",
@@ -3269,7 +3392,8 @@
 "fx": 0.49,
 "fy": 0.533,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-01"
 },
 {
 "name": "Cheeseman72",
@@ -3297,7 +3421,8 @@
 "fx": 0.272,
 "fy": 0.286,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2021-07"
 },
 {
 "name": "Andree Katić",
@@ -3325,7 +3450,8 @@
 "fx": 0.886,
 "fy": 0.154,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-01"
 },
 {
 "name": "J-KIND",
@@ -3344,7 +3470,8 @@
 "fx": 0.557,
 "fy": 0.377,
 "active": true,
-"tier": "1 slot/month 1AM - 11AM (BASIC)"
+"tier": "1 slot/month 1AM - 11AM (BASIC)",
+"since": "2023-01"
 },
 {
 "name": "MATTHEW MARES",
@@ -3354,7 +3481,8 @@
 "fx": 0.341,
 "fy": 0.62,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-01"
 },
 {
 "name": "MICHELE CARREA",
@@ -3364,7 +3492,8 @@
 "fx": 0.422,
 "fy": 0.532,
 "active": true,
-"tier": "Monthly Residency 4PM - 6PM (R1.1)"
+"tier": "Monthly Residency 4PM - 6PM (R1.1)",
+"since": "2021-03"
 },
 {
 "name": "MadSounds",
@@ -3383,7 +3512,8 @@
 "fx": 0.5,
 "fy": 0.12,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2022-12"
 },
 {
 "name": "DJ MAV R",
@@ -3402,7 +3532,8 @@
 "fx": 0.624,
 "fy": 0.637,
 "active": true,
-"tier": "1 slot/month 1AM - 11AM (BASIC)"
+"tier": "1 slot/month 1AM - 11AM (BASIC)",
+"since": "2021-01"
 },
 {
 "name": "ALĒ VIGNERI",
@@ -3430,7 +3561,8 @@
 "fx": 0.401,
 "fy": 0.201,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2022-09"
 },
 {
 "name": "JAN SYRE",
@@ -3440,7 +3572,8 @@
 "fx": 0.467,
 "fy": 0.198,
 "active": true,
-"tier": "2 slots/month Mo-Th (2MO-TH1.2)"
+"tier": "2 slots/month Mo-Th (2MO-TH1.2)",
+"since": "2022-09"
 },
 {
 "name": "DJ MAPJ",
@@ -3450,7 +3583,8 @@
 "fx": 0.517,
 "fy": 0.384,
 "active": true,
-"tier": "1 slot/month Su-Thu Prime Time (SUTHP1)"
+"tier": "1 slot/month Su-Thu Prime Time (SUTHP1)",
+"since": "2022-08"
 },
 {
 "name": "IM20",
@@ -3496,7 +3630,8 @@
 "fx": 0.537,
 "fy": 0.241,
 "active": true,
-"tier": "1 slot/month Su-Thu Prime Time (SUTHP1)"
+"tier": "1 slot/month Su-Thu Prime Time (SUTHP1)",
+"since": "2022-05"
 },
 {
 "name": "JAMES BIDWELL",
@@ -3506,7 +3641,8 @@
 "fx": 0.519,
 "fy": 0.136,
 "active": true,
-"tier": "1 Weekend slot/month Prime Time (WE1)"
+"tier": "1 Weekend slot/month Prime Time (WE1)",
+"since": "2022-06"
 },
 {
 "name": "ALEX MAC",
@@ -3516,7 +3652,8 @@
 "fx": 0.525,
 "fy": 0.313,
 "active": true,
-"tier": "1 slot/month 1AM - 11AM (BASIC)"
+"tier": "1 slot/month 1AM - 11AM (BASIC)",
+"since": "2021-03"
 },
 {
 "name": "LUCA PIGATTO",
@@ -3526,7 +3663,8 @@
 "fx": 0.393,
 "fy": 0.206,
 "active": true,
-"tier": "1 slot/month Mon-Thu 10am-6pm (MOTHB1)"
+"tier": "1 slot/month Mon-Thu 10am-6pm (MOTHB1)",
+"since": "2022-02"
 },
 {
 "name": "SOULJAN",
@@ -3536,7 +3674,8 @@
 "fx": 0.811,
 "fy": 0.204,
 "active": true,
-"tier": "2 x Month Residency Mon-Thu 7-10PM (R2)"
+"tier": "2 x Month Residency Mon-Thu 7-10PM (R2)",
+"since": "2021-01"
 },
 {
 "name": "DJ DIBBEN",
@@ -3591,7 +3730,8 @@
 "fx": 0.637,
 "fy": 0.295,
 "active": true,
-"tier": "2 x Month Weekend Residency  R3.1"
+"tier": "2 x Month Weekend Residency  R3.1",
+"since": "2021-02"
 },
 {
 "name": "ANTONIO RODRÍGUEZ",
@@ -3601,7 +3741,8 @@
 "fx": 0.618,
 "fy": 0.418,
 "active": true,
-"tier": "Monthly Residency 4PM - 6PM (R1.1)"
+"tier": "Monthly Residency 4PM - 6PM (R1.1)",
+"since": "2021-04"
 },
 {
 "name": "ELFIGO",
@@ -3649,7 +3790,8 @@
 "fx": 0.5,
 "fy": 0.28,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-08"
 },
 {
 "name": "HЏΞSТЯΛ",
@@ -3677,6 +3819,7 @@
 "fx": 0.416,
 "fy": 0.339,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-03"
 }
 ]
