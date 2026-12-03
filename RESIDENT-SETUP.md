@@ -1,13 +1,13 @@
 # Resident-Bereich: Einrichtung
 
 - Residents: `…/isr-website/resident/` (Link „Resident login“ unten auf der Website)
-- Admin (Dragan): `…/isr-website/admin/`
+- Admin: `…/isr-website/admin/`
 
 Nutzt das Firebase-Projekt **isr-chat** (wie der Live-Chat). Einmalig in https://console.firebase.google.com:
 
 1. **Blaze-Tarif** aktivieren (Kreditkarte), Budget-Warnung 5 €.
 2. **Authentication → Anmeldemethode → E-Mail/Passwort** einschalten.
-   **Authentication → Einstellungen → Autorisierte Domains**: `draganooor.github.io` hinzufügen.
+   **Authentication → Einstellungen → Autorisierte Domains**: `ibizastardustradio.github.io` hinzufügen.
 3. **Firestore Database → Datenbank erstellen**, Standort `europe-west1`, Produktionsmodus.
    Tab **Regeln**: Inhalt von `firestore.rules` einfügen, **Veröffentlichen**.
 4. **Storage → Jetzt starten**, Produktionsmodus. Tab **Regeln**: Inhalt von `storage.rules` einfügen, **Veröffentlichen**.

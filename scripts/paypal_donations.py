@@ -11,7 +11,7 @@ import datetime as dt, json, os, subprocess
 import requests
 
 PP = os.environ.get("PAYPAL_API", "https://api-m.paypal.com")
-SITE = "https://draganooor.github.io/isr-website/"
+SITE = "https://ibizastardustradio.github.io/isr-website/"
 HIGH = 20.0
 
 

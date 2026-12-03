@@ -21,7 +21,7 @@ from notify_followers import matcher, val  # same name matching as the website a
 
 TZ = ZoneInfo("Europe/Madrid")
 CAL = os.environ.get("CALENDAR_ID", "ibizastardustradio@gmail.com")
-SITE = os.environ.get("SITE_URL") or "https://draganooor.github.io/isr-website/"
+SITE = os.environ.get("SITE_URL") or "https://ibizastardustradio.github.io/isr-website/"
 WEEKS = 26
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

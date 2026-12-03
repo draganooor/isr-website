@@ -1,4 +1,4 @@
-// Admin page for Dragan: new shows, promo material, profile approvals, resident invitations.
+// Admin page: new shows, promo material, profile approvals, resident invitations.
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
 import { welcomeMail } from "../portal/welcome-mail.js";
 import { startGuests } from "./guests.js";
@@ -292,7 +292,7 @@ async function sendWelcome(email, name, token) {
   return link;
 }
 
-// invite: create the resident's login with a second Firebase instance (so Dragan stays logged in),
+// invite: create the resident's login with a second Firebase instance (so the admin stays logged in),
 // link it to the resident page, then send the "set your password" email
 $("#invForm").addEventListener("submit", async e => {
   e.preventDefault();
