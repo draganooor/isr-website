@@ -30,8 +30,8 @@ SHEETS = os.environ.get("SHEETS_BASE", "https://sheets.googleapis.com")
 TOKEN_URL = os.environ.get("TOKEN_URL", "https://oauth2.googleapis.com/token")
 # guest DJs: the places of the old "Guest submissions" Google Form
 GUEST_SHEET_ID = "1SER3NP1XxMiv-U-8jNdrI9graD_1BOewIuEy2Y64Fw4"  # "3. Guest Submissions"
-GUEST_MP3_FOLDER = "0B-IaqS7I8imjflg2VGtpWnFMNVQzeThhTWpUbkxndWxkdXdZSlZvLVp3RTY2MVk3X2ptMzA"
-GUEST_PHOTO_FOLDER = "0B-IaqS7I8imjfmxHVWNDdUk2QVdFUURFaTMzRDFBQ0xGN0l4YkdwS2ZFRmlCQ0dVOEJTcTg"
+GUEST_MP3_FOLDER = "0B-IaqS7I8imjflg2VGtpWnFMNVQzeThhTWpUbkxndWxkdXdZSlZvLVp3RTY2MVk3X2ptMzA"  # "GS MP3"
+GUEST_PHOTO_FOLDER = "0B-IaqS7I8imjfmxHVWNDdUk2QVdFUURFaTMzRDFBQ0xGN0l4YkdwS2ZFRmlCQ0dVOEJTcTg"  # "GS Photo"
 # ISR's existing places from the old resident Google Form (can be changed in config/drive)
 SHEET_ID = "1D7x5wbcreTAvV5OQy3Aos4t2BdkjGn4UIW4kqOwKVS8"  # "4. Resident Upload"
 SHEET_TAB = "Form Responses 1"
