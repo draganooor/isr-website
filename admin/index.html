@@ -124,10 +124,10 @@
         <p class="mute small">Herunterladen, bei Radio King in den Ordner <b>Music</b> hochladen (nicht Recordings), dann „In Rotation ✓“ tippen. Jeder angenommene Track landet außerdem nach ein paar Minuten in den Ordnern deines alten „Releases“-Formulars im Drive und bekommt eine Zeile im Sheet „Releases“ (Spalte I zeigt den Status, J wie oft er lief).</p>
         <ul class="list" id="tracksOk"></ul></div>
       <div class="card" id="tracksGoneBox" hidden><h2>Bei Radio King löschen</h2>
-        <p class="mute small">Diese Tracks sind raus aus der Rotation, weil der Resident-Zugang beendet ist oder du sie herausgenommen hast. Bei Radio King im Ordner Music löschen, dann „Gelöscht ✓“ tippen. Mails gehen dafür keine mehr raus.</p>
+        <p class="mute small">Diese Tracks sind raus aus der Rotation, weil der Resident-Zugang beendet ist oder du sie herausgenommen hast. Bei Radio King im Ordner Music löschen, dann „Gelöscht ✓“ tippen.</p>
         <ul class="list" id="tracksGone"></ul></div>
       <div class="card"><h2>In der Rotation</h2>
-        <p class="mute small">Der DJ bekommt automatisch eine Mail etwa 1,5 Stunden bevor sein Track läuft, höchstens einmal pro Woche. Wird der Resident-Zugang gesperrt, fliegen seine Tracks automatisch hier raus.</p>
+        <p class="mute small">Jedes Abspielen sieht der DJ mit Datum und Uhrzeit im Resident-Bereich unter seinem Track (keine Mails). Wird der Resident-Zugang gesperrt, fliegen seine Tracks automatisch hier raus.</p>
         <ul class="list" id="tracksRot"></ul></div>
       <form class="card" id="trackMailForm">
         <h2>Zusage-Mail für Tracks</h2>
@@ -135,16 +135,7 @@
         <label for="tm_acceptSubject">Betreff</label><input id="tm_acceptSubject" maxlength="200">
         <label for="tm_acceptText">Text</label><textarea id="tm_acceptText" rows="10" maxlength="5000"></textarea>
         <div class="actions"><button type="button" class="btn ghost" id="tmAcceptPreview">Vorschau</button></div>
-        <h2 style="margin-top:28px">Mail „Dein Track läuft um …“</h2>
-        <p class="mute small">Geht etwa 1,5 Stunden bevor der Track läuft raus, höchstens einmal pro Woche pro DJ. Auch hier gehen {name} und {title}, dazu {time} (Uhrzeit, Ibiza-Zeit) und {plays} (wie oft er schon lief). [listen-button] setzt den Knopf.</p>
-        <label for="tm_soonSubject">Betreff</label><input id="tm_soonSubject" maxlength="200">
-        <label for="tm_soonText">Text</label><textarea id="tm_soonText" rows="8" maxlength="5000"></textarea>
-        <div class="row">
-          <div><label for="tm_listenLink">Link zum Reinhören</label><input id="tm_listenLink" type="url"></div>
-          <div><label for="tm_listenLabel">Text auf dem Knopf</label><input id="tm_listenLabel" maxlength="60"></div>
-        </div>
-        <div class="actions"><button type="button" class="btn ghost" id="tmPlayPreview">Vorschau</button></div>
-        <div class="actions"><button class="btn">Mails speichern</button></div>
+        <div class="actions"><button class="btn">Mail speichern</button></div>
         <p class="msg" id="tmMsg"></p>
       </form>
     </div>
@@ -203,6 +194,6 @@
     </div>
   </section>
 </main>
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 </body>
 </html>

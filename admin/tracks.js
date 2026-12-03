@@ -1,14 +1,14 @@
 // Admin tab "Tracks": residents' tracks for the daily rotation (tab "Your Tracks" in the resident area).
 // Annehmen = acceptance mail to the resident, the track waits for Radio King (folder "Music" = daily rotation) and is copied to
 // the Drive folder "RE Rotation Tracks" with a row in its sheet (scripts/archive_drive.py). Ablehnen = no mail, files deleted.
-// The calendar sync emails the resident 90 minutes before a play (at most once a week) and takes the tracks out once the resident's access ends (scripts/track_plays.py).
+// The calendar sync notes every play (shown to the resident in "Your Tracks") and takes the tracks out once the resident's access ends (scripts/track_plays.py).
 import { db, st, fsM, stM, $, esc, mb, setMsg, niceError } from "../portal/fb.js";
-import { TRACK_MAIL, trackAcceptMail, trackSoonMail } from "../portal/track-mail.js?v=2";
+import { TRACK_MAIL, trackAcceptMail } from "../portal/track-mail.js?v=3";
 
 const SITE = new URL("../", location.href).href;
 const fmtTs = t => t?.toDate ? t.toDate().toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
 const url = path => stM.getDownloadURL(stM.ref(st, path));
-const FIELDS = ["acceptSubject", "acceptText", "soonSubject", "soonText", "listenLink", "listenLabel"];
+const FIELDS = ["acceptSubject", "acceptText"];
 let T = {}, MAILCFG = {};
 
 const drop = async (...paths) => {
@@ -98,13 +98,13 @@ document.addEventListener("click", async e => {
     }
     if (d.tdl) { t.disabled = true; location.href = await url(x.path); t.disabled = false; }
     if (d.trot) {
-      if (!confirm("Track ist bei Radio King im Ordner Music? Ab jetzt bekommt der DJ höchstens einmal pro Woche eine Mail, 1,5 Stunden bevor der Track läuft." + (x.driveLink ? " Die Datei wird hier gelöscht (die Kopie in Drive bleibt)." : ""))) return;
+      if (!confirm("Track ist bei Radio King im Ordner Music? Ab jetzt sieht der DJ jedes Abspielen im Resident-Bereich." + (x.driveLink ? " Die Datei wird hier gelöscht (die Kopie in Drive bleibt)." : ""))) return;
       t.disabled = true;
       if (x.driveLink) await drop(x.path);
       await fsM.updateDoc(fsM.doc(db, "tracks", id), { status: "rotation", rotationAt: fsM.serverTimestamp(), ...(x.driveLink ? { path: "" } : {}) });
     }
     if (d.tend) {
-      if (!confirm(`„${x.title}“ aus der Rotation nehmen? Der DJ bekommt keine Mails mehr dafür, du löschst ihn danach bei Radio King.`)) return;
+      if (!confirm(`„${x.title}“ aus der Rotation nehmen? Du löschst ihn danach bei Radio King.`)) return;
       t.disabled = true; await drop(x.path);
       await fsM.updateDoc(fsM.doc(db, "tracks", id), { status: "ended", path: "", endedAt: fsM.serverTimestamp(), endedBy: "admin", endedReason: "manual" });
     }
@@ -127,4 +127,3 @@ const preview = make => () => {
   const w = open("", "_blank"); if (w) { w.document.write(m.html); w.document.close(); }
 };
 $("#tmAcceptPreview").addEventListener("click", preview(trackAcceptMail));
-$("#tmPlayPreview").addEventListener("click", preview(trackSoonMail));

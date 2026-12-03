@@ -1,24 +1,20 @@
 """Residents' tracks in the daily rotation (Firestore "tracks", tab "Your Tracks"), run inside the calendar sync loop.
 
-poll(): about once a minute reads Radio King's public widget API: what is on air (counts the plays of tracks with status
-"rotation", matched by title, the DJ name decides when several tracks share a title) and the queue of the next tracks.
-About 90 minutes before a rotation track plays, the resident gets the "your track plays today at …" email (portal/track-mail.js,
-texts editable on the admin page, config/trackMail), at most one email per resident a week (trackMails/{uid}). When the queue
-doesn't reach that far ahead, the email goes as soon as the track shows up in it (but not later than 10 minutes before).
+poll(): about once a minute asks Radio King's public widget API what is on air. When it is a track with status "rotation"
+(matched by title; the artist decides when several tracks share a title), the play's start time is added to the track's
+playLog and the play count goes up. The resident sees every play with date and time under the track in "Your Tracks".
+No emails are sent for plays.
 
 run(): every 5 minutes, takes out the tracks of residents whose login is gone or blocked: tracks in rotation become "ended"
 (the admin page lists them to delete at Radio King), everything else is removed; the audio files are deleted from Firebase."""
 import datetime as dt, os, re, time, unicodedata
 import requests
-from zoneinfo import ZoneInfo
-from paypal_donations import FS, render, SITE
+from paypal_donations import FS
 
 RK = os.environ.get("RK_API", "https://api.radioking.io/widget/radio/ibiza-stardust-radio-1/track/")
 BUCKET = os.environ.get("STORAGE_BUCKET", "isr-chat.firebasestorage.app")
 GCS = os.environ.get("GCS_BASE", "https://storage.googleapis.com")
-TZ = ZoneInfo("Europe/Madrid")
-LEAD, MIN_AHEAD, WEEK = dt.timedelta(minutes=90), dt.timedelta(minutes=10), dt.timedelta(days=7)
-QUEUE = 100  # how many upcoming tracks to read from Radio King's queue
+KEEP = 500  # plays kept per track (shown in the resident area)
 _cache = {"t": 0, "tracks": []}
 
 
@@ -56,47 +52,22 @@ def poll(s, project, now=None):
         _cache["tracks"], _cache["t"] = fs.query("tracks", "status", "rotation"), time.time()
     if not _cache["tracks"]:
         return "track plays: none in rotation"
-    now = now or dt.datetime.now(dt.timezone.utc)
-    out = []
-    # 1. count plays (what is on air right now)
     r = requests.get(RK + "current", timeout=20); r.raise_for_status()
     cur = r.json() or {}
     hit = match(_cache["tracks"], cur.get("title"), artist_of(cur))
-    if hit and cur.get("started_at"):
-        tid, x = hit
-        fresh = fs.get(f"tracks/{tid}") or {}
-        if fresh.get("status") == "rotation" and fresh.get("lastPlayStart") != cur["started_at"]:
-            plays = int(float(fresh.get("plays") or 0)) + 1
-            fs.set(f"tracks/{tid}", {"lastPlayStart": cur["started_at"], "lastPlayedAt": now, "plays": plays})
-            x.update(lastPlayStart=cur["started_at"], plays=plays)
-            out.append(f"{fresh.get('title')} by {fresh.get('name')} on air, play {plays}")
-    # 2. about 90 minutes before a play: one email, at most one per DJ a week (Radio King's queue of the next tracks)
-    r = requests.get(RK + "next", params={"limit": QUEUE}, timeout=20); r.raise_for_status()
-    for t in r.json() or []:
-        hit = match(_cache["tracks"], t.get("title"), artist_of(t))
-        if not hit or not t.get("started_at"):
-            continue
-        start = when(t["started_at"])
-        if not (now + MIN_AHEAD < start <= now + LEAD):
-            continue
-        tid, x = hit
-        uid = x.get("uid")
-        log = fs.get(f"trackMails/{uid}") or {}
-        if log.get("at") and now - when(log["at"]) < WEEK:
-            continue
-        fresh = fs.get(f"tracks/{tid}") or {}
-        acc = fs.get(f"access/{uid}") or {}
-        if fresh.get("status") != "rotation" or not acc.get("email") or acc.get("disabled"):
-            continue
-        fs.set(f"trackMails/{uid}", {"at": now, "track": tid, "start": t["started_at"]})  # first: never two mails
-        hm = start.astimezone(TZ).strftime("%H:%M")
-        cfg = fs.get("config/trackMail") or {}
-        fs.add("mail", {"to": acc["email"], "kind": "track-soon", "t": now, "message": render(
-            "trackSoon", cfg=cfg, name=fresh.get("name"), title=fresh.get("title"), site=SITE, cover=fresh.get("coverUrl") or "",
-            time=hm, plays=int(float(fresh.get("plays") or 0)))})
-        fs.set(f"tracks/{tid}", {"lastMailAt": now, "lastMailFor": t["started_at"]})
-        out.append(f"mail to {fresh.get('name')}: {fresh.get('title')} at {hm}")
-    return "track plays: " + ("; ".join(out) or "nothing new")
+    if not hit or not cur.get("started_at"):
+        return "track plays: nothing new"
+    tid, x = hit
+    fresh = fs.get(f"tracks/{tid}") or {}
+    if fresh.get("status") != "rotation" or fresh.get("lastPlayStart") == cur["started_at"]:
+        return "track plays: nothing new"
+    start = when(cur["started_at"])
+    # every play, shown with date and time under the track in "Your Tracks"
+    log = [when(v) if isinstance(v, str) else v for v in (fresh.get("playLog") or []) if v][-(KEEP - 1):] + [start]
+    plays = int(float(fresh.get("plays") or 0)) + 1
+    fs.set(f"tracks/{tid}", {"lastPlayStart": cur["started_at"], "lastPlayedAt": start, "plays": plays, "playLog": log})
+    x.update(lastPlayStart=cur["started_at"], plays=plays)
+    return f"track plays: {fresh.get('title')} by {fresh.get('artist') or fresh.get('name')} on air, play {plays}"
 
 
 def delete_file(s, path):
