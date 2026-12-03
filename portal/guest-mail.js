@@ -82,51 +82,59 @@ const merged = cfg => ({ ...GUEST_MAIL, ...Object.fromEntries(Object.entries(cfg
 
 export function guestMail(cfg, { name, title, site }) {
   const c = merged(cfg);
-  return render(fill(c.subject, { name, title }), fill(c.text, { name, title }), site, { guest: [c.guestLink, c.guestLabel, true], donate: [c.donateLink, c.donateLabel, false] });
+  return render(fill(c.subject, { name, title }), fill(c.text, { name, title }), site, { guest: [c.guestLink, c.guestLabel, true], donate: [c.donateLink, c.donateLabel, false] }, "Guest show", "Your mix is going out to the world");
 }
 
 // after a donation: the supporter booking link for the donor's tier ("low" under 20 €, "high" from 20 €)
 export function supporterMail(cfg, { name, title, site, tier }) {
   const c = merged(cfg);
   const link = tier === "high" ? c.supporterHighLink : c.supporterLowLink;
-  return render(fill(c.supporterSubject, { name, title }), fill(c.supporterText, { name, title }), site, { supporter: [link, c.supporterLabel, true] }, "Supporter");
+  return render(fill(c.supporterSubject, { name, title }), fill(c.supporterText, { name, title }), site, { supporter: [link, c.supporterLabel, true] }, "Supporter", "Thank you for your support");
 }
 
 // "Thank you, but not this time" for declined mixes; no buttons
 export function declineMail(cfg, { name, title, site }) {
   const c = merged(cfg);
-  return render(fill(c.declineSubject, { name, title }), fill(c.declineText, { name, title }), site, {}, "Your mix");
+  return render(fill(c.declineSubject, { name, title }), fill(c.declineText, { name, title }), site, {}, "Your submission", "Thank you for your mix");
 }
 
-function render(subject, body, site, buttons, kicker = "Guest show") {
-  const S = esc(site);
-  const button = (href, label, solid) => href ? `<tr><td align="center" style="padding:8px 32px 14px 32px">
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" ${solid ? 'bgcolor="#fbbe48"' : ""} style="border-radius:99px;${solid ? "" : "border:1px solid #fbbe48"}">
-      <a href="${esc(href)}" style="display:inline-block;padding:15px 34px;font:600 16px/20px Helvetica,Arial,sans-serif;color:${solid ? "#16130f" : "#fbbe48"};text-decoration:none;border-radius:99px">${esc(label)}</a>
+function render(subject, body, site, buttons, kicker = "Guest show", headline = "") {
+  const S = esc(site), F = "Helvetica Neue,Helvetica,Arial,sans-serif";
+  const button = (href, label, solid) => href ? `<tr><td align="center" style="padding:10px 40px 26px 40px">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" ${solid ? 'bgcolor="#fbbe48"' : ""} style="border-radius:12px;${solid ? "background:linear-gradient(135deg,#ffd27a,#f5a524);box-shadow:0 6px 20px rgba(245,165,36,.35)" : "border:1.5px solid #fbbe48"}">
+      <a href="${esc(href)}" style="display:inline-block;min-width:220px;padding:17px 36px;font:700 16px/20px ${F};letter-spacing:.3px;color:${solid ? "#1a1408" : "#fbbe48"};text-decoration:none;border-radius:12px">${esc(label)} &rarr;</a>
     </td></tr></table></td></tr>` : "";
-  const link = t => t.replace(/\b(https?:\/\/[^\s<]+[^\s<.,!?)])/g, '<a href="$1" style="color:#fbbe48">$1</a>');
+  const link = t => t.replace(/\b(https?:\/\/[^\s<]+[^\s<.,!?)])/g, (m, u) => `<a href="${u}" style="color:#fbbe48;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(251,190,72,.5)">${u.replace(/^https?:\/\//, "")}</a>`);
   const used = new Set();
-  const paras = body.trim().split(/\n{2,}/).map(p => {
+  const blocks = body.trim().split(/\n{2,}/);
+  const paras = blocks.map((p, i) => {
     const m = p.trim().match(/^\[(\w+)-button\]$/);
     if (m) { used.add(m[1]); return buttons[m[1]] ? button(...buttons[m[1]]) : ""; }
-    if (/^##\s/.test(p)) return `<tr><td style="padding:14px 36px 10px 36px;font:600 19px/26px Helvetica,Arial,sans-serif;color:#fbbe48">${esc(p.replace(/^##\s*/, ""))}</td></tr>`;
-    return `<tr><td style="padding:0 36px 16px 36px;font:400 16px/25px Helvetica,Arial,sans-serif;color:#cfc8bd">${link(esc(p)).replace(/\n/g, "<br>")}</td></tr>`;
+    if (/^##\s/.test(p)) return `<tr><td style="padding:18px 40px 0 40px"><div style="height:1px;line-height:1px;background:#3a2f1c">&nbsp;</div></td></tr>
+      <tr><td style="padding:26px 40px 12px 40px;font:700 20px/27px ${F};color:#fbbe48">${esc(p.replace(/^##\s*/, ""))}</td></tr>`;
+    if (i === 0 && /^(hi|hey|hello|dear)\b/i.test(p)) return `<tr><td style="padding:0 40px 14px 40px;font:600 19px/27px ${F};color:#f6efe4">${esc(p)}</td></tr>`;
+    return `<tr><td style="padding:0 40px 16px 40px;font:400 16px/26px ${F};color:#d6cec2">${link(esc(p)).replace(/\n/g, "<br>")}</td></tr>`;
   }).join("") + Object.entries(buttons).filter(([k]) => !used.has(k)).map(([, b]) => button(...b)).join("");
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${esc(subject)}</title></head>
-<body style="margin:0;padding:0;background:#0c0b0a">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0c0b0a"><tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#16130f;border:1px solid #3a2f1c;border-radius:20px">
-  <tr><td align="center" style="padding:40px 32px 8px 32px">
-    <img src="${S}img/logo-512.png" width="112" height="112" alt="Ibiza Stardust Radio" style="display:block;border:0;width:112px;height:112px;border-radius:56px;box-shadow:0 0 24px rgba(251,190,72,.45)">
+  const pre = esc((blocks.find((p, i) => i > 0 && !/^(##|\[)/.test(p)) || "").slice(0, 140));
+  const pill = (href, label) => `<a href="${href}" style="display:inline-block;margin:0 4px 8px 4px;padding:8px 16px;border:1px solid #3a2f1c;border-radius:99px;font:600 12px/16px ${F};color:#cfc8bd;text-decoration:none">${label}</a>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background:#0c0b0a;-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${pre}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0c0b0a" style="background:#0c0b0a"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#16130f" style="max-width:600px;background:#16130f;border:1px solid #2e2618;border-radius:22px;overflow:hidden">
+  <tr><td align="center" bgcolor="#1f1910" style="padding:44px 32px 34px 32px;background:#1f1910;background-image:radial-gradient(circle at 50% 0%,#3a2a10 0%,#1f1910 55%,#16130f 100%)">
+    <img src="${S}img/logo-512.png" width="104" height="104" alt="Ibiza Stardust Radio" style="display:block;border:0;width:104px;height:104px;border-radius:52px;box-shadow:0 0 30px rgba(251,190,72,.5)">
+    <div style="padding-top:22px;font:700 11px/16px ${F};letter-spacing:3.5px;text-transform:uppercase;color:#fbbe48">${esc(kicker)}</div>
+    ${headline ? `<div style="padding-top:10px;font:300 30px/38px ${F};color:#f6efe4">${esc(headline)}</div>` : ""}
   </td></tr>
-  <tr><td align="center" style="padding:20px 32px 24px 32px;font:600 12px/16px Helvetica,Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#fbbe48">${esc(kicker)}</td></tr>
-  ${paras}
-  <tr><td style="padding:0 0 24px 0"></td></tr>
+  <tr><td style="padding:0 40px"><div style="height:2px;line-height:2px;background:linear-gradient(90deg,rgba(251,190,72,0),#fbbe48,rgba(251,190,72,0))">&nbsp;</div></td></tr>
+  <tr><td style="padding:34px 0 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${paras}</table></td></tr>
+  <tr><td style="padding:0 0 22px 0">&nbsp;</td></tr>
 </table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px"><tr><td align="center" style="padding:22px 16px;font:400 12px/18px Helvetica,Arial,sans-serif;color:#6b645b">
-  Ibiza Stardust Radio · Cala Llonga s.n., 07849 Ibiza<br>
-  <a href="https://www.instagram.com/ibizastardustradio" style="color:#8d857a">Instagram</a> &nbsp;·&nbsp; <a href="${S}" style="color:#8d857a">Website</a><br><br>
-  You got this email because you sent a mix to Ibiza Stardust Radio.
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px"><tr><td align="center" style="padding:26px 16px 8px 16px">
+  ${pill("https://www.instagram.com/ibizastardustradio", "Instagram")}${pill("https://linktr.ee/ibizastardustradio", "Listen live")}${pill(S, "Website")}
+</td></tr><tr><td align="center" style="padding:6px 16px 24px 16px;font:400 12px/19px ${F};color:#6b645b">
+  Ibiza Stardust Radio · Cala Llonga s.n., 07849 Ibiza<br>You got this email because you sent a mix to Ibiza Stardust Radio.
 </td></tr></table>
 </td></tr></table></body></html>`;
   const btext = ([href, label]) => href ? `${label}:\n${href}` : "";
