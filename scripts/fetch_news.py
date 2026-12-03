@@ -1,7 +1,9 @@
 """Ibiza news rotation for news.json (headline, short teaser, link, image) from public RSS feeds.
 Runs every 8 hours: the freshest story not shown before goes on top, the bottom one drops off, so the site always
 shows 21 stories. If there are fewer than 21 (first run), it fills up with the newest candidates.
-Only headlines and short teasers are shown; every item links to the original article."""
+Only headlines and short teasers are shown; every item links to the original article.
+Every story is about Ibiza AND entertainment (music, house, clubs, events, celebrities), never politics, and the original
+article must be in English: nothing is translated."""
 import html, json, os, re, time
 from email.utils import parsedate_to_datetime
 import requests
@@ -23,10 +25,6 @@ FEEDS = [
     ("Ibiza Live Radio", "https://ibizaliveradio.com/feed/"),
     ("Ibiza Global Radio", "https://www.ibizaglobalradio.com/feed/"),
     ("Pure Ibiza Radio", "https://www.pureibizaradio.com/feed/"),
-    ("Noudiari", "https://www.noudiari.es/feed/"),
-    ("La Voz de Ibiza", "https://lavozdeibiza.com/feed/"),
-    ("Periódico de Ibiza", "https://www.periodicodeibiza.es/rss/ocio.xml"),
-    ("Diario de Ibiza", "https://www.diariodeibiza.es/rss/section/12001"),
     ("Ibiza Spotlight", "https://www.ibiza-spotlight.com/night/news/rss.xml"),
     ("The Ibizan", "https://theibizan.com/feed/"),
     ("Bing", "https://www.bing.com/news/search?q=Ibiza+club&qft=sortbydate%3d%221%22&format=rss"),
@@ -36,13 +34,13 @@ FEEDS = [
     ("Bing", "https://www.bing.com/news/search?q=Ibiza+beach+bar&qft=sortbydate%3d%221%22&format=rss"),
     ("Bing", "https://www.bing.com/news/search?q=Ibiza+nightlife&qft=sortbydate%3d%221%22&format=rss"),
 ] + [("Bing", f"https://www.bing.com/news/search?q={q}&qft=sortbydate%3d%221%22&format=rss") for q in
-     ("Ushuaia+Ibiza", "Pacha+Ibiza", "Amnesia+Ibiza", "Hi+Ibiza", "DC10+Ibiza", "Ibiza+discoteca", "Ibiza+beach", "Ibiza+closing+party", "Ibiza+opening+party")] + [
+     ("Ushuaia+Ibiza", "Pacha+Ibiza", "Amnesia+Ibiza", "Hi+Ibiza", "DC10+Ibiza", "Ibiza+beach", "Ibiza+closing+party", "Ibiza+opening+party")] + [
     ("Bing", f"https://www.bing.com/news/search?q={q}&format=rss") for q in      # by relevance: reaches further back, for filling up
     ("Ibiza+club", "Ibiza+DJ", "Ibiza+house+music", "Ibiza+beach+club", "Ibiza+nightlife", "Ibiza+season+2026", "Ibiza+superclub", "Ibiza+techno",
-     "UNVRS+Ibiza", "Circoloco+Ibiza", "Cafe+del+Mar+Ibiza", "Ibiza+residency", "Ibiza+festival", "Ibiza+fiesta",
-     "Ibiza+m%C3%BAsica+electr%C3%B3nica", "Ibiza+chiringuito", "Eivissa+discoteca", "Ibiza+Rocks", "Ibiza+sunset",
-     "Ibiza+yacht", "Ibiza+superyacht", "Ibiza+villa+star", "Ibiza+celebrity", "Ibiza+famosos", "Ibiza+Messi", "Ibiza+Rosberg",
-     "Ibiza+footballer", "Ibiza+luxury", "Ibiza+vacaciones+famosos", "Ibiza+yate")]
+     "UNVRS+Ibiza", "Circoloco+Ibiza", "Cafe+del+Mar+Ibiza", "Ibiza+residency", "Ibiza+festival", 
+     "Ibiza+Rocks", "Ibiza+sunset",
+     "Ibiza+yacht", "Ibiza+superyacht", "Ibiza+villa+star", "Ibiza+celebrity", "Ibiza+Messi", "Ibiza+Rosberg",
+     "Ibiza+footballer", "Ibiza+luxury")]
 FEEDS += [("Yahoo", f"https://news.search.yahoo.com/rss?p={q}") for q in
           ("ibiza+club", "ibiza+dj", "ibiza+nightlife", "ibiza+beach+club", "ibiza+house+music", "ibiza+superclub", "ibiza+closing+party", "ibiza+residency")]
 KEEP = 21                 # stories on the site
@@ -52,20 +50,29 @@ NOT_SCENE = re.compile(r"(classic|classics|anthems|style) ibiza|ibiza[- ](classi
 # Only Ibiza and its house scene: the island, its clubs and venues
 IBIZA = re.compile(r"ibiza|eivissa|balearic|amnesia|pacha|ushua[iï]a|h[iï] ibiza|dc-?10|ibiza rocks|caf[eé] del mar|sant antoni|playa d.en bossa|cova santa|akasha|unvrs|circoloco|ant(?:ology)? ibiza", re.I)
 # stories about Ibiza brands abroad, or not in a Latin script (the site is read in English / European languages)
-ABROAD = re.compile(r"dub[aá]i|barcelona|shôko|world.s most exclusive|melbourne|sidney myer|music bowl|australia|sydney|brooklyn|new york|nyc|miami|tokyo|shibuya|dubai|london|k[öo]ln|cologne|berlin|paris|las vegas|mykonos|tulum|returns? to (?!ibiza)|world tour", re.I)
+ABROAD = re.compile(r"dub[aá]i|barcelona|shôko|world.s most exclusive|melbourne|sidney myer|music bowl|australia|sydney|brooklyn|new york|nyc|miami|tokyo|shibuya|dubai|london|k[öo]ln|cologne|berlin|paris|las vegas|mykonos|tulum|returns? to (?!ibiza)|world tour|u\.s\.|\busa?\b|america|canada|\btour\b", re.I)
 NON_LATIN = re.compile(r"[^\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F\u20AC\u2122\[\]]")
 BLOCK = set(json.load(open(os.path.join(ROOT, "news-block.json")))) if os.path.exists(os.path.join(ROOT, "news-block.json")) else set()
 # no politics and no dull local news, in Spanish, Catalan and English; checked on headline and teaser
 POLITICS = re.compile(r"pol[ií]tic|psoe|\bpp\b|vox\b|podemos|sumar\b|s[aá]nchez|armengol|prohens|feij[oó]o|govern|gobierno|consell|ayuntamiento|ajuntament|council|mayor\b|alcald|minist|parlament|elecci|election|senad|diputad|congreso|partido|ley\b|law\b|decree|decreto|protest|manifestaci|huelga|strike|vivienda|housing|immigra|inmigra|pateras?|migrant|okupa|tribunal|juzgado|fiscal|sentencia|impuesto|ecotasa|tourist tax", re.I)
 DULL = re.compile(r"exhibition|exposici[oó]n|exposici[oó]|gastronom|squid|calamar|conferenc|jornadas?\b|charla|homenaje|tribute to|obras|roadworks|tr[aá]fico|traffic|weather|tiempo en|lluvia|rain\b|school|colegio|hospital|sanidad|health|bus\b|autob[uú]s|water|agua\b|basura|rubbish|museum|museo|book|libro|anniversary of|aniversario de", re.I)
+# besides Ibiza, every story must be about entertainment: music (above all house), clubs, parties, events or celebrities
+FUN = re.compile(r"\bdj|music|house|techno|track|song|album|single\b|remix|club(?!.{0,3}de f)|party|parties|nightlife|dance|danc|rave|festival|concert|gig\b|show\b|"
+                 r"line-?up|residen|opening|closing|season|sunset|award|celebrit|famous|star\b|stars\b|singer|rapper|actor|actress|model\b|influencer|"
+                 r"footballer|messi|ronaldo|beckham|kardashian|yacht|paparazz|honeymoon|christmas|festive|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco", re.I)
+# not entertainment, even when a club or a star is named: food, sport, crime, business, hotels, buildings
+NOT_FUN = re.compile(r"michelin|restaurant|gastronom|where to eat|\beat\b|food|chef|dining|football club|fútbol|soccer|\bud ibiza|la liga|sponsor|"
+                     r"missing|disappear|investigat|murder|stabb|drown|robbery|theft|drug|hotel (buys|deal|sale)|buys a hotel|real estate|property|"
+                     r"architect|fortress|investor|acquisition|takeover|shares\b|profit|revenue", re.I)
 def clean_story(title, teaser=""):
-    return not POLITICS.search(title + " " + teaser) and not DULL.search(title)
+    t = title + " " + teaser
+    return not POLITICS.search(t) and not DULL.search(title) and not NOT_FUN.search(t) and FUN.search(t)
 def ok_story(title):
     return clean_story(title) and IBIZA.search(title) and not NOT_SCENE.search(title) and not ABROAD.search(title) and not NON_LATIN.search(title)
 # stories from Ibiza's own papers, or found by an Ibiza search, often don't say "Ibiza" in the headline:
 # then the teaser must mention the island and the headline itself must be clearly about clubs, DJs or beach bars
 STRICT = re.compile(r"\bdj|yacht|yate|superyacht|boat|barco|catamaran|villa|mansion|mansión|luxury|lujo|lujoso|celebrit|famos|stars?\b|estrellas?\b|footballer|futbolista|messi|rosberg|ronaldo|beckham|neymar|kardashian|gossip|cotilleo|honeymoon|luna de miel|vacaciones|holidays?\b|paparazz|influencer|supermodel|model\b|modelo|club|discoteca|disco\b|party|fiesta|house music|techno|beach ?bar|chiringuito|nightlife|ocio nocturno|closing|opening|cierre|residen|line-?up|festival|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|caf[eé] del mar|sunset", re.I)
-LOCAL = {"Noudiari", "La Voz de Ibiza", "Periódico de Ibiza", "Diario de Ibiza", "Ibiza Spotlight", "The Ibizan", "Pure Ibiza Radio"}
+LOCAL = {"Ibiza Spotlight", "The Ibizan", "Pure Ibiza Radio"}
 def ok_local(title, teaser, source):
     return clean_story(title, teaser) and (source in LOCAL or IBIZA.search(teaser)) and STRICT.search(title) and not NOT_SCENE.search(title) \
         and not ABROAD.search(title + " " + teaser) and not NON_LATIN.search(title)
@@ -100,17 +107,32 @@ def img_of(it, raw):
 
 OG = re.compile(r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)(?::src)?["\'][^>]*>', re.I)
 
-def og_image(url):
-    """Fallback: read the article page's og:image when the feed has no picture."""
+PAGE = {}
+
+def page_info(url):
+    """Reads the article page once: its og:image and its language (<html lang>, og:locale, content-language)."""
+    if url in PAGE:
+        return PAGE[url]
+    img, lang = None, None
     try:
-        r = requests.get(url, timeout=15, headers={"User-Agent": "Mozilla/5.0 (ISR news)"})
-        for tag in OG.findall(r.text[:300000]):
+        r = requests.get(url, timeout=15, headers={"User-Agent": "Mozilla/5.0 (ISR news)", "Accept-Language": "en"})
+        head = r.text[:300000]
+        for tag in OG.findall(head):
             m = re.search(r'content=["\']([^"\']+)', tag)
             if m and m.group(1).startswith("https://"):
-                return html.unescape(m.group(1))
+                img = html.unescape(m.group(1)); break
+        m = re.search(r'<html[^>]*\blang=["\']?([a-zA-Z]{2})', head) or \
+            re.search(r'<meta[^>]+property=["\']og:locale["\'][^>]*content=["\']([a-zA-Z]{2})', head) or \
+            re.search(r'([a-zA-Z]{2})', r.headers.get("Content-Language", ""))
+        lang = m.group(1).lower() if m else None
     except Exception:
         pass
-    return None
+    PAGE[url] = (img, lang)
+    return PAGE[url]
+
+def og_image(url):
+    """Fallback: read the article page's og:image when the feed has no picture."""
+    return page_info(url)[0]
 
 IHASH = {}
 BAD_IMG = re.compile(r"logo|placeholder|default|avatar|icon|favicon|blank|spacer", re.I)
@@ -142,28 +164,28 @@ def best_image(item):
             return html.unescape(u)
     return None
 
-def to_english(t):
-    """Translate a headline or teaser into English; returns (text, source language). Google's free endpoint first,
-    MyMemory as a fallback."""
-    if not t:
-        return t, "en"
-    lang = None
+def text_lang(t):
+    """Language of a headline + teaser via Google's free endpoint (None if it can't tell)."""
     try:
         r = requests.get("https://clients5.google.com/translate_a/t",
-                         params={"client": "dict-chrome-ex", "sl": "auto", "tl": "en", "q": t}, timeout=20)
+                         params={"client": "dict-chrome-ex", "sl": "auto", "tl": "en", "q": t[:500]}, timeout=20)
         d = r.json()[0]
-        if isinstance(d, list):
-            return d[0].strip(), d[1] or "en"
-        return str(d).strip(), None
+        return d[1] if isinstance(d, list) else "en"         # a plain string means nothing had to be translated
     except Exception as e:
-        print("translate (google) failed", type(e).__name__)
-    try:
-        sl = "es" if re.search(r"[ñ¿¡]|\b(el|la|los|las|del|con|para|una)\b", t, re.I) else "fr"
-        r = requests.get("https://api.mymemory.translated.net/get", params={"q": t[:480], "langpair": sl + "|en"}, timeout=20)
-        return r.json()["responseData"]["translatedText"].strip(), sl
-    except Exception as e:
-        print("translate (mymemory) failed", type(e).__name__)
-        return t, lang
+        print("language check failed", type(e).__name__)
+        return None
+
+NOT_EN_URL = re.compile(r"\.(es|it|fr|de|pt|nl|br|ar|mx|cat)(/|$)|/(es|it|fr|de|pt|nl|ca)/", re.I)
+
+def english(item):
+    """The site is in English and so must be the article behind every story: no translated teasers of Spanish,
+    Italian, French ... articles. Checked on the headline + teaser and on the article page itself."""
+    if text_lang(item["title"] + ". " + item.get("teaser", "")) != "en":
+        return False
+    lang = page_info(item["url"])[1]
+    if lang:
+        return lang == "en"
+    return not NOT_EN_URL.search(item["url"].split("?")[0].replace("/en/", "/"))
 
 JUNK_TEASER = re.compile(r"breaking news to your phone|no password required|sign up|subscribe", re.I)
 
@@ -224,7 +246,7 @@ def main():
     load = lambda f, d: json.load(open(os.path.join(ROOT, f), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, f)) else d
     shown = []
     for o in load("news.json", []):                                # re-check what is on the site, drop repeats of the same story
-        if not clean_story(o["title"], o.get("teaser", "")):
+        if not clean_story(o["title"], o.get("teaser", "")) or o.get("lang") != "en":
             continue
         if (ok_story(o["title"]) or o.get("local_ok") and not ABROAD.search(o["title"] + " " + o.get("teaser", ""))) and o["url"] not in BLOCK and not any(same_story(o, x) for x in shown):
             shown.append(o)
@@ -247,8 +269,9 @@ def main():
         got = []
         while fresh and len(got) < n:
             f = fresh.pop(0)
-            if any(same_story(f, x) for x in shown + got):
+            if any(same_story(f, x) for x in shown + got) or not english(f):
                 continue
+            f["lang"] = "en"
             img = best_image(f)
             if img:
                 f["image"] = img; f["ihash"] = IHASH.get(img)
@@ -262,13 +285,7 @@ def main():
         shown += take(KEEP - len(shown), lambda f: min(f["ts"], min([o["added"] for o in shown] or [now]) - 1))
     shown.sort(key=lambda x: -x["added"])
     out = shown[:KEEP]
-    for i in out:                                                   # the site is in English: translate Spanish, French, ... stories
-        if not i.get("lang"):
-            title, lang = to_english(i["title"])
-            if lang and lang != "en":
-                i["title"] = title; i["teaser"] = to_english(i.get("teaser", ""))[0]
-            if lang:
-                i["lang"] = lang
+    for i in out:
         if JUNK_TEASER.search(i.get("teaser", "")):
             i["teaser"] = ""
     print("with good image:", sum(1 for i in out if i.get("img_ok")), "of", len(out), "| on top:", out[0]["title"] if out else "-")
