@@ -15,7 +15,7 @@
 <main>
   <span class="mute small">Ibiza Stardust Radio · Guest DJs</span>
   <h1>Play a guest show</h1>
-  <p>Send us your mix. We listen to every one. If it's a fit, you get an email with a link to book your slot on the radio.</p>
+  <p>Send us your mix. Our team listens to every submission, but not every mix can be accepted. Either way, you get an email with our answer: if it's a fit, with a link to book your slot on the radio.</p>
 
   <form class="card" id="gForm">
     <h2>Submit your mix</h2>
@@ -51,17 +51,18 @@
     </select>
 
     <label for="gCap">Instagram caption</label>
-    <p class="mute small hint">A few personal words about your mix for our Instagram post, so we can announce your show. Tag up to 20 artists whose music you play and use up to 5 hashtags.</p>
+    <p class="mute small hint">A few personal words about your mix. If your mix is accepted, we use them for our Instagram post to announce your show. Tag up to 20 artists whose music you play and use up to 5 hashtags.</p>
     <textarea id="gCap" maxlength="2200" rows="6" required placeholder="Super happy to play on Ibiza Stardust Radio! This mix is…&#10;&#10;@artist1 @artist2&#10;&#10;#ibizastardustradio #deephouse"></textarea>
     <p class="mute small" id="gCount"></p>
 
+    <p class="mute small hint" style="margin-top:18px">After you send your mix, our team reviews it. You get an email from us in any case, whether your mix is accepted or not. Please check your spam folder too.</p>
     <div class="actions"><button class="btn" id="gBtn" disabled>Send my mix</button></div>
     <p class="msg" id="gMsg"></p>
   </form>
 
   <div class="card hidden" id="gDone">
     <h2>Thank you, <span id="gDoneName"></span> ✨</h2>
-    <p>Your mix is with us. We listen to it and answer you by email at <b id="gDoneEmail"></b>. Please check your spam folder too.</p>
+    <p>Your mix is with us. Our team reviews it and you get an email with our answer at <b id="gDoneEmail"></b>, whether your mix is accepted or not. Please check your spam folder too.</p>
     <p class="mute small">Every guest DJ plays one show with us. Afterwards you can apply to become a resident.</p>
   </div>
 </main>
