@@ -74,6 +74,16 @@ You're very welcome to send us a new mix in the future. Keep playing and keep sh
 
 Big love,
 Ibiza Stardust Radio`,
+  receiptSubject: "We received your mix, {name}",
+  receiptText: `Hi {name},
+
+thank you for sending us "{title}". Your mix is with us.
+
+Our team reviews every submission. A mix is only accepted if it meets our artistic, musical and technical criteria. You will receive our decision by email, in any case.
+
+Due to the high number of submissions, it can take up to 4 weeks until you receive our decision. Please also check your spam folder.
+
+Ibiza Stardust Radio`,
 };
 
 const fill = (s, v) => String(s || "").replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m);
@@ -96,6 +106,12 @@ export function supporterMail(cfg, { name, title, site, tier }) {
 export function declineMail(cfg, { name, title, site }) {
   const c = merged(cfg);
   return render(fill(c.declineSubject, { name, title }), fill(c.declineText, { name, title }), site, {}, "Your submission", "Thank you for your mix");
+}
+
+// right after a submission (sent by the calendar sync, scripts/guest_receipts.py); no buttons
+export function receiptMail(cfg, { name, title, site }) {
+  const c = merged(cfg);
+  return render(fill(c.receiptSubject, { name, title }), fill(c.receiptText, { name, title }), site, {}, "Your submission", "We received your mix");
 }
 
 // plain light layout; ACCENT is the only colour (headings, buttons, links)
