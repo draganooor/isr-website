@@ -14,7 +14,10 @@ service cloud.firestore {
     function resident() { return signedIn() && exists(/databases/$(db)/documents/access/$(request.auth.uid))
       && acc().get('disabled', false) != true; }
     function ownNew() { return resident() && request.resource.data.uid == request.auth.uid
-      && request.resource.data.slug == acc().slug && request.resource.data.status == 'new'; }
+      && request.resource.data.slug == acc().slug && request.resource.data.status == 'new' && capOk(); }
+    // Instagram's caption limit
+    function capOk() { return !('caption' in request.resource.data)
+      || (request.resource.data.caption is string && request.resource.data.caption.size() <= 2200); }
 
     // admins are added by hand in the console (document id = email, lower case)
     match /admins/{email} { allow read: if signedIn() && request.auth.token.email == email; }

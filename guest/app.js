@@ -14,11 +14,12 @@ authM.signInAnonymously(auth).catch(err => setMsg($("#gMsg"), niceError(err), "e
 const countTags = t => ({ at: (t.match(/(^|\s)@[\w.]+/g) || []).length, hash: (t.match(/(^|\s)#[^\s#]+/g) || []).length });
 function updateCount() {
   const c = countTags($("#gCap").value);
-  $("#gCount").textContent = c.at || c.hash ? `${c.at} of 20 artists tagged · ${c.hash} of 5 hashtags` : "";
-  $("#gCount").classList.toggle("warn", c.at > 20 || c.hash > 5);
+  const n = $("#gCap").value.length;
+  $("#gCount").textContent = `${n} of 2200 characters` + (c.at || c.hash ? ` · ${c.at} of 20 artists tagged · ${c.hash} of 5 hashtags` : "");
+  $("#gCount").classList.toggle("warn", c.at > 20 || c.hash > 5 || n > 2200);
   return c;
 }
-$("#gCap").addEventListener("input", updateCount);
+$("#gCap").addEventListener("input", updateCount); updateCount();
 
 // The mix starts uploading as soon as it is picked, so it is done by the time the form is filled in.
 let job = null;
