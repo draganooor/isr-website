@@ -119,7 +119,8 @@ async function mp3Info(f) {
 const countTags = t => ({ at: (t.match(/(^|\s)@[\w.]+/g) || []).length, hash: (t.match(/(^|\s)#[^\s#]+/g) || []).length });
 function updateCount() {
   const c = countTags($("#sCap").value), el = $("#sCount");
-  el.innerHTML = `Artists tagged: <b class="${c.at > 20 ? "warn" : ""}">${c.at} / 20</b> · Hashtags: <b class="${c.hash > 5 ? "warn" : ""}">${c.hash} / 5</b>`;
+  const n = $("#sCap").value.length;
+  el.innerHTML = `Characters: <b class="${n > 2200 ? "warn" : ""}">${n} / 2200</b> · Artists tagged: <b class="${c.at > 20 ? "warn" : ""}">${c.at} / 20</b> · Hashtags: <b class="${c.hash > 5 ? "warn" : ""}">${c.hash} / 5</b>`;
   return c;
 }
 $("#sCap").addEventListener("input", updateCount); updateCount();
