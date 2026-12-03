@@ -270,6 +270,17 @@ class Archive:
             # keep air date and status in the sheet in step with the admin page
             for gid, g in self.query("guests", "archive", "new"):
                 st, n = g.get("status") or "new", g.get("sheetRow")
+                if st == "declined":
+                    # copied before the rule "only accepted guests" (Dec 2026): no copy of a declined mix stays
+                    for fid in (g.get("driveId"), (g.get("photoLink") or "").replace(OPEN, "")):
+                        if fid:
+                            r = self.g.patch(f"{DRIVE}/drive/v3/files/{fid}", json={"trashed": True}, timeout=30)
+                            if r.status_code not in (200, 404):
+                                r.raise_for_status()
+                    if n:
+                        self.g.post(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!A{n}:S{n}:clear", timeout=30).raise_for_status()
+                    self.patch(f"guests/{gid}", {"archive": "done", "driveId": "", "driveLink": "", "photoLink": "", "sheetRow": 0})
+                    continue
                 if not n or g.get("sheetStatus") == st:
                     continue
                 day, hm = g.get("airDate") or "", g.get("airTime") or ""
