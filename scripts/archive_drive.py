@@ -338,14 +338,14 @@ class Archive:
                 if t.get("driveId") or not t.get("path"):
                     continue
                 acc = self.get(f"access/{t.get('uid')}") or {} if t.get("uid") else {}
-                base = re.sub(r"[\\/:*?\"<>|]+", "", f"{t.get('title') or 'Track'} - {t.get('name') or ''}").strip(" -")[:150]
+                base = re.sub(r"[\\/:*?\"<>|]+", "", f"{t.get('artist') or t.get('name') or ''} - {t.get('title') or 'Track'}").strip(" -")[:150]
                 cover = OPEN + self.copy(t["coverPath"], f"{base} - COVER.jpg", cover_dir, "image/jpeg")[0] if t.get("coverPath") else ""
                 fid, url = self.copy(t["path"], base + ".mp3", mp3_dir, "audio/mpeg"); copied += 1 + bool(cover)
                 up = dt.datetime.fromisoformat((t.get("t") or dt.datetime.utcnow().isoformat() + "Z").replace("Z", "+00:00")).astimezone(ZoneInfo(TZ_NAME))
                 n = self.next_row("A")
                 plays = int(float(t.get("plays") or 0))
                 # same columns as the old form: A time stamp, B e-mail, C artist, D track name, E MP3, F cover (G/H release questions stay empty)
-                self.write(f"A{n}:F{n}", [[up.strftime("%m/%d/%Y %H:%M:%S"), cell(acc.get("email")), cell(t.get("name")), cell(t.get("title")), OPEN + fid, cover]])
+                self.write(f"A{n}:F{n}", [[up.strftime("%m/%d/%Y %H:%M:%S"), cell(acc.get("email")), cell(t.get("artist") or t.get("name")), cell(t.get("title")), OPEN + fid, cover]])
                 self.write(f"I{n}:J{n}", [[self.TRACK_LABEL.get(t.get("status"), ""), plays]])
                 self.patch(f"tracks/{tid}", {"driveId": fid, "driveLink": url, "coverLink": cover, "sheetRow": n, "sheetStatus": t.get("status") or "", "sheetPlays": plays})
                 rows += 1

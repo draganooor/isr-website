@@ -11,7 +11,7 @@ Google Calendar (ibizastardustradio@gmail.com), run every 10 minutes by GitHub A
 4. Accepted guest DJs (Firestore "guests", status "approved") get their air date as soon as they book
    in Koalendar with the e-mail they submitted their mix with.
 5. New show uploads are archived in ISR's Google Drive with a sheet row each (archive_drive.py).
-6. Residents' rotation tracks: a mail each time one is on air, out of the rotation when the residency ends (track_plays.py).
+6. Residents' rotation tracks: a mail 90 minutes before one plays (at most weekly), out of the rotation when the residency ends (track_plays.py).
 
 Needs the repository secret GCP_SA_KEY: the JSON key of a service account of the Firebase
 project, with the calendar shared to that account ("Make changes to events")."""
@@ -224,13 +224,13 @@ def main():
         i += 1
         if time.time() - t0 + 300 > limit:
             break
-        # between two syncs: once a minute, see whether a resident's rotation track is on air and mail them
+        # between two syncs: once a minute, count rotation-track plays and mail a resident 90 minutes before their track plays
         for _ in range(5):
             time.sleep(60)
             try:
                 import track_plays
                 out = track_plays.poll(s, project)
-                if "on air, play" in out:
+                if "nothing new" not in out and "none in rotation" not in out:
                     print(out)
             except Exception as e:
                 print("track plays failed:", e)

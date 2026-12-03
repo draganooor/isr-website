@@ -127,7 +127,7 @@
         <p class="mute small">Diese Tracks sind raus aus der Rotation, weil der Resident-Zugang beendet ist oder du sie herausgenommen hast. Bei Radio King im Ordner Music löschen, dann „Gelöscht ✓“ tippen. Mails gehen dafür keine mehr raus.</p>
         <ul class="list" id="tracksGone"></ul></div>
       <div class="card"><h2>In der Rotation</h2>
-        <p class="mute small">Bei jedem Abspielen bekommt der DJ automatisch eine Mail. Wird der Resident-Zugang gesperrt, fliegen seine Tracks automatisch hier raus.</p>
+        <p class="mute small">Der DJ bekommt automatisch eine Mail etwa 1,5 Stunden bevor sein Track läuft, höchstens einmal pro Woche. Wird der Resident-Zugang gesperrt, fliegen seine Tracks automatisch hier raus.</p>
         <ul class="list" id="tracksRot"></ul></div>
       <form class="card" id="trackMailForm">
         <h2>Zusage-Mail für Tracks</h2>
@@ -135,10 +135,10 @@
         <label for="tm_acceptSubject">Betreff</label><input id="tm_acceptSubject" maxlength="200">
         <label for="tm_acceptText">Text</label><textarea id="tm_acceptText" rows="10" maxlength="5000"></textarea>
         <div class="actions"><button type="button" class="btn ghost" id="tmAcceptPreview">Vorschau</button></div>
-        <h2 style="margin-top:28px">Mail „Dein Track läuft gerade“</h2>
-        <p class="mute small">Geht jedes Mal raus, wenn der Track bei Radio King läuft. Auch hier gehen {name} und {title}, dazu {plays} (wie oft er schon lief). [listen-button] setzt den Knopf.</p>
-        <label for="tm_playSubject">Betreff</label><input id="tm_playSubject" maxlength="200">
-        <label for="tm_playText">Text</label><textarea id="tm_playText" rows="8" maxlength="5000"></textarea>
+        <h2 style="margin-top:28px">Mail „Dein Track läuft um …“</h2>
+        <p class="mute small">Geht etwa 1,5 Stunden bevor der Track läuft raus, höchstens einmal pro Woche pro DJ. Auch hier gehen {name} und {title}, dazu {time} (Uhrzeit, Ibiza-Zeit) und {plays} (wie oft er schon lief). [listen-button] setzt den Knopf.</p>
+        <label for="tm_soonSubject">Betreff</label><input id="tm_soonSubject" maxlength="200">
+        <label for="tm_soonText">Text</label><textarea id="tm_soonText" rows="8" maxlength="5000"></textarea>
         <div class="row">
           <div><label for="tm_listenLink">Link zum Reinhören</label><input id="tm_listenLink" type="url"></div>
           <div><label for="tm_listenLabel">Text auf dem Knopf</label><input id="tm_listenLabel" maxlength="60"></div>
@@ -203,6 +203,6 @@
     </div>
   </section>
 </main>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

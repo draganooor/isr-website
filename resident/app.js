@@ -72,7 +72,7 @@ async function onAuth(u) {
   $("#sDate").min = ibizaDay(); checkDeadline();
   show("portal"); watchLists(); loadPage(); startSlots();
   import("../portal/chat.js").then(m => m.watchChat(acc.slug)).catch(() => {});
-  import("./tracks.js?v=1").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./tracks.js?v=2").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
 }
 
 // listeners who follow this resident on the website (counted by the "Followers" GitHub Action)
