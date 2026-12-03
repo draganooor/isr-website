@@ -145,7 +145,11 @@ function start() {
     if (c.clientId && !$("#driveCid").value) $("#driveCid").value = c.clientId;
     const on = c.status === "connected";
     $("#driveState").textContent = c.error ? c.error : on ? (c.sheetUrl ? "Verbunden ✓ Neue Mixe werden alle 5 Minuten übertragen." : "Verbunden ✓ Die ersten Mixe kommen in den nächsten Minuten an.") : c.pending ? "Wird verbunden… das dauert bis zu 5 Minuten." : "Noch nicht verbunden.";
-    $("#driveLinks").innerHTML = (c.sheetUrl ? `<a class="btn" href="${esc(c.sheetUrl)}" target="_blank" rel="noopener">Sheet öffnen</a>` : "") + (c.folderUrl ? `<a class="btn ghost" href="${esc(c.folderUrl)}" target="_blank" rel="noopener">Ordner öffnen</a>` : "");
+    const link = (href, label, cls = "btn ghost") => `<a class="${cls}" href="${href}" target="_blank" rel="noopener">${label}</a>`;
+    $("#driveLinks").innerHTML = on ? link(esc(c.sheetUrl) || "https://docs.google.com/spreadsheets/d/1D7x5wbcreTAvV5OQy3Aos4t2BdkjGn4UIW4kqOwKVS8/edit", "Resident-Sheet", "btn")
+      + link("https://docs.google.com/spreadsheets/d/1SER3NP1XxMiv-U-8jNdrI9graD_1BOewIuEy2Y64Fw4/edit", "Gast-Sheet", "btn")
+      + link(esc(c.folderUrl) || "https://drive.google.com/drive/folders/0B-IaqS7I8imjfjNqVGlGM1lrcnhhTjVBQjFGOEl6WHBQSmRCM0U3QW9jeHRyOS1nSG5mMm8", "RE MP3 File")
+      + link("https://drive.google.com/drive/folders/0B-IaqS7I8imjflg2VGtpWnFMNVQzeThhTWpUbkxndWxkdXdZSlZvLVp3RTY2MVk3X2ptMzA", "GS MP3") : "";
     $("#driveSetup").open = !on && !c.pending;
   }));
   // shows
