@@ -1,8 +1,8 @@
 // Guest DJ submission: no account. The visitor is signed in anonymously (like the live chat), the mix and the
 // portrait go to Firebase Storage under guests/{uid}/, and one document in "guests" waits for ISR on the admin page.
-import { cfg, auth, db, st, authM, fsM, stM, $, safeName, setMsg, niceError, typeOf, upload, shrink } from "../portal/fb.js";
-import { checkAudio } from "../portal/audio.js";
-import { bigUpload } from "../portal/bigupload.js";
+import { cfg, auth, db, st, authM, fsM, stM, $, safeName, setMsg, niceError, typeOf, upload, shrink } from "../portal/fb.js?v=4";
+import { checkAudio } from "../portal/audio.js?v=4";
+import { bigUpload } from "../portal/bigupload.js?v=4";
 
 let me = null;
 const ready = new Promise(ok => authM.onAuthStateChanged(auth, u => { if (u) { me = u; ok(u); } }));
