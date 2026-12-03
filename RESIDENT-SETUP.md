@@ -83,3 +83,20 @@ Einmalig:
 1. **Firestore → Regeln**: Inhalt von `firestore.rules` neu einfügen, **Veröffentlichen**.
 2. **Storage → Regeln**: Inhalt von `storage.rules` neu einfügen, **Veröffentlichen**.
 3. Admin → **Gäste** → **Zusage-Mail**: Koalendar-Link für Gäste (und optional den Spenden-Link) eintragen, Texte von Zusage- und Absage-Mail anpassen, **Speichern**.
+
+## Tracks für die Daily Rotation
+
+Residents reichen im Resident-Bereich, Tab **Your Tracks**, fertige Tracks ein: quadratisches Cover, Audiodatei (jedes Format) und Trackname.
+Die Datei wird schon im Browser ins Radio-Format umgewandelt (MP3, 192 kbps konstant), mit Titel, DJ-Name und Cover in der Datei.
+
+- Admin → **Tracks** → reinhören → **Annehmen** (Zusage-Mail geht sofort raus) oder **Ablehnen** (keine Mail, Track und Cover werden gelöscht).
+- Angenommen: **Herunterladen**, bei Radio King in den Ordner **Music** hochladen (Mixe weiter in **Recordings**), dann **In Rotation ✓** tippen.
+  Außerdem landet jeder angenommene Track in den Ordnern des alten „Releases“-Formulars im Drive, mit einer Zeile im Sheet „Releases“
+  (Spalte I: Status, J: wie oft er lief). Daran kann sich ein automatischer Radio-King-Upload orientieren.
+- Läuft der Track bei Radio King, bekommt der DJ jedes Mal eine Mail („Your track is on air“). Die Calendar-Sync fragt dafür einmal pro Minute
+  Radio Kings öffentliche „Now playing“-Abfrage ab und vergleicht den Titel. Den Titel bei Radio King also nicht umbenennen.
+- **Zugang sperren** bei einem Resident (oder sein Login wird gelöscht): Seine Tracks fliegen sofort aus der Liste, die Dateien werden gelöscht,
+  es gehen keine Mails mehr raus, und sie stehen unter **Bei Radio King löschen**, bis du sie dort gelöscht und **Gelöscht ✓** getippt hast.
+- Die Texte beider Mails änderst du unten im Tab **Tracks**.
+
+Einmalig: nichts. Die Regeln werden beim Merge automatisch veröffentlicht.

@@ -1,7 +1,8 @@
-// Renders one of the guest emails from portal/guest-mail.js for the Python sync (same template as the admin page).
+// Renders one of the emails from portal/guest-mail.js / portal/track-mail.js for the Python sync (same template as the admin page).
 // usage: node scripts/render_mail.mjs supporter '{"cfg":{...},"name":"…","title":"…","site":"…","tier":"high"}'
 import { guestMail, declineMail, supporterMail, residentMail } from "../portal/guest-mail.js";
+import { trackAcceptMail, trackPlayMail } from "../portal/track-mail.js";
 const [kind, json] = process.argv.slice(2);
 const a = JSON.parse(json);
-const make = { accept: guestMail, decline: declineMail, supporter: supporterMail, resident: residentMail }[kind];
+const make = { accept: guestMail, decline: declineMail, supporter: supporterMail, resident: residentMail, trackAccept: trackAcceptMail, trackPlay: trackPlayMail }[kind];
 process.stdout.write(JSON.stringify(make(a.cfg, a)));

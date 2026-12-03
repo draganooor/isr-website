@@ -60,6 +60,7 @@
         <button role="tab" data-tab="chat" aria-selected="false">Your Chat</button>
       </div>
       <button role="tab" data-tab="page" aria-selected="false">Your Page</button>
+      <button role="tab" data-tab="tracks" aria-selected="false">Your Tracks</button>
     </div>
 
     <div data-panel="shows" class="hidden">
@@ -110,6 +111,24 @@
       </div>
     </div>
 
+    <div data-panel="tracks" class="hidden">
+      <form class="card" id="trackForm">
+        <h2>Submit a track for our daily rotation</h2>
+        <p class="mute small">Send us a finished track of yours. If it fits our sound, ISR puts it into the daily rotation and you get an email every time it plays on Ibiza Stardust Radio, for as long as you are a resident.</p>
+        <label for="tCover">Cover (square, at least 1000 × 1000 px)</label>
+        <input id="tCover" type="file" accept="image/*,.heic" required>
+        <div id="tCoverBox" class="hidden" style="margin-top:10px"><img id="tCoverImg" alt="Your cover" style="width:160px;height:160px;border-radius:12px;object-fit:cover;display:block"><p class="mute small hint" id="tCoverMsg"></p></div>
+        <label for="tFile">Audio file (any format: WAV, AIFF, FLAC, MP3, M4A …)</label>
+        <p class="mute small hint">We turn it into our broadcast format (MP3 192 kbps) in your browser before it is sent.</p>
+        <input id="tFile" type="file" accept=".mp3,.wav,.aif,.aiff,.flac,.m4a,.aac,.ogg,.alac,audio/*" required>
+        <label for="tTitle">Track name</label><input id="tTitle" maxlength="120" required placeholder="e.g. Sunset Over Cala Llonga (Original Mix)">
+        <progress id="tBar" max="1" hidden></progress>
+        <div class="actions"><button class="btn" id="tBtn">Submit track</button></div>
+        <p class="msg" id="tMsg"></p>
+      </form>
+      <div class="card"><h2>Your tracks</h2><ul class="list" id="trackList"><li class="mute">No tracks submitted yet.</li></ul></div>
+    </div>
+
     <div data-panel="page" class="hidden">
       <form class="card" id="pageForm">
         <h2>Your resident page</h2>
@@ -131,6 +150,6 @@
     </div>
   </section>
 </main>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

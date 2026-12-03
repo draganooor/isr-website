@@ -35,6 +35,7 @@
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="shows" aria-selected="true">Shows<span class="n" id="nShows" hidden></span></button>
       <button role="tab" data-tab="guests" aria-selected="false">Gäste<span class="n" id="nGuests" hidden></span></button>
+      <button role="tab" data-tab="tracks" aria-selected="false">Tracks<span class="n" id="nTracks" hidden></span></button>
       <button role="tab" data-tab="promo" aria-selected="false">Promo<span class="n" id="nPromo" hidden></span></button>
       <button role="tab" data-tab="edits" aria-selected="false">Profil-Änderungen<span class="n" id="nEdits" hidden></span></button>
       <button role="tab" data-tab="slots" aria-selected="false">Slots</button>
@@ -48,7 +49,8 @@
       <div class="card"><h2>Erledigt</h2><ul class="list" id="showsDone"></ul></div>
       <div class="card" id="driveCard"><h2>Archiv in Google Drive</h2>
         <p class="mute small"><b>Residents:</b> Jeder hochgeladene Mix kommt in den Drive-Ordner „RE MP3 File“ (Dateiname mit Sendetermin und Uhrzeit), das Foto in „RE Mix-Cover“, und bekommt eine Zeile im Sheet „4. Resident Upload“.<br>
-        <b>Gäste:</b> Erst wenn du einen Gast annimmst, kommen Mix und Foto in „GS MP3“ und „GS Photo“ und er bekommt eine Zeile im Sheet „3. Guest Submissions“. Abgelehnte Gäste landen nirgends.</p>
+        <b>Gäste:</b> Erst wenn du einen Gast annimmst, kommen Mix und Foto in „GS MP3“ und „GS Photo“ und er bekommt eine Zeile im Sheet „3. Guest Submissions“. Abgelehnte Gäste landen nirgends.<br>
+        <b>Tracks:</b> Angenommene Tracks kommen in die Ordner des alten „Releases“-Formulars und bekommen eine Zeile im Sheet „Releases“.</p>
         <p class="small" id="driveState">Noch nicht verbunden.</p>
         <div class="actions" id="driveLinks"></div>
         <details id="driveSetup"><summary class="small">Verbindung einrichten</summary>
@@ -114,6 +116,39 @@
       </form>
     </div>
 
+    <div data-panel="tracks" class="hidden">
+      <div class="card"><h2>Neue Tracks</h2>
+        <p class="mute small">Von Residents eingereicht (Resident-Bereich → Your Tracks), schon im Radio-Format (MP3 192 kbps, Titel, DJ-Name und Cover in der Datei). Reinhören, dann „Annehmen“ (Zusage-Mail geht sofort raus) oder „Ablehnen“ (keine Mail, Track und Cover werden gelöscht).</p>
+        <ul class="list" id="tracksNew"></ul></div>
+      <div class="card"><h2>Angenommen: bei Radio King hochladen</h2>
+        <p class="mute small">Herunterladen, bei Radio King in den Ordner <b>Music</b> hochladen (nicht Recordings), dann „In Rotation ✓“ tippen. Jeder angenommene Track landet außerdem nach ein paar Minuten in den Ordnern deines alten „Releases“-Formulars im Drive und bekommt eine Zeile im Sheet „Releases“ (Spalte I zeigt den Status, J wie oft er lief).</p>
+        <ul class="list" id="tracksOk"></ul></div>
+      <div class="card" id="tracksGoneBox" hidden><h2>Bei Radio King löschen</h2>
+        <p class="mute small">Diese Tracks sind raus aus der Rotation, weil der Resident-Zugang beendet ist oder du sie herausgenommen hast. Bei Radio King im Ordner Music löschen, dann „Gelöscht ✓“ tippen. Mails gehen dafür keine mehr raus.</p>
+        <ul class="list" id="tracksGone"></ul></div>
+      <div class="card"><h2>In der Rotation</h2>
+        <p class="mute small">Bei jedem Abspielen bekommt der DJ automatisch eine Mail. Wird der Resident-Zugang gesperrt, fliegen seine Tracks automatisch hier raus.</p>
+        <ul class="list" id="tracksRot"></ul></div>
+      <form class="card" id="trackMailForm">
+        <h2>Zusage-Mail für Tracks</h2>
+        <p class="mute small">{name} wird durch den DJ-Namen ersetzt, {title} durch den Tracknamen. Ein Absatz mit „## “ davor wird zur Überschrift, Web-Adressen werden zu Links. Das Cover steht oben in der Mail.</p>
+        <label for="tm_acceptSubject">Betreff</label><input id="tm_acceptSubject" maxlength="200">
+        <label for="tm_acceptText">Text</label><textarea id="tm_acceptText" rows="10" maxlength="5000"></textarea>
+        <div class="actions"><button type="button" class="btn ghost" id="tmAcceptPreview">Vorschau</button></div>
+        <h2 style="margin-top:28px">Mail „Dein Track läuft gerade“</h2>
+        <p class="mute small">Geht jedes Mal raus, wenn der Track bei Radio King läuft. Auch hier gehen {name} und {title}, dazu {plays} (wie oft er schon lief). [listen-button] setzt den Knopf.</p>
+        <label for="tm_playSubject">Betreff</label><input id="tm_playSubject" maxlength="200">
+        <label for="tm_playText">Text</label><textarea id="tm_playText" rows="8" maxlength="5000"></textarea>
+        <div class="row">
+          <div><label for="tm_listenLink">Link zum Reinhören</label><input id="tm_listenLink" type="url"></div>
+          <div><label for="tm_listenLabel">Text auf dem Knopf</label><input id="tm_listenLabel" maxlength="60"></div>
+        </div>
+        <div class="actions"><button type="button" class="btn ghost" id="tmPlayPreview">Vorschau</button></div>
+        <div class="actions"><button class="btn">Mails speichern</button></div>
+        <p class="msg" id="tmMsg"></p>
+      </form>
+    </div>
+
     <div data-panel="promo" class="hidden">
       <div class="card"><h2>Neue Promo</h2><ul class="list" id="promoNew"></ul></div>
       <div class="card"><h2>Gepostet</h2><ul class="list" id="promoDone"></ul></div>
@@ -168,6 +203,6 @@
     </div>
   </section>
 </main>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

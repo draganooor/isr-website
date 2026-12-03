@@ -27,6 +27,13 @@ service firebase.storage {
         (request.resource.contentType.matches('audio/.*') && request.resource.size < 1600 * 1024 * 1024)
         || (request.resource.contentType.matches('image/.*') && request.resource.size < 15 * 1024 * 1024));
     }
+    // tracks for the daily rotation: the finished MP3 (up to 60 MB) and its square cover (up to 15 MB)
+    match /tracks/{uid}/{file} {
+      allow read, delete: if admin() || resident(uid);
+      allow create: if resident(uid) && (
+        (request.resource.contentType == 'audio/mpeg' && request.resource.size < 60 * 1024 * 1024)
+        || (request.resource.contentType == 'image/jpeg' && request.resource.size < 15 * 1024 * 1024));
+    }
     // profile photos are public once approved, so anyone can view them
     match /photos/{uid}/{file} {
       allow read: if true;

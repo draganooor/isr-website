@@ -1,0 +1,102 @@
+// Resident area, tab "Your Tracks": a resident sends a finished track (square cover, audio, track name) for ISR's daily rotation.
+// The audio is turned into the station's format in the browser (MP3 192 kbps, title, artist and cover written into the file),
+// then it waits in "tracks" for ISR on the admin page. Accepted tracks go to Radio King (folder "Music" = daily rotation);
+// the calendar sync emails the resident each time one is played (scripts/track_plays.py) and removes them when the residency ends.
+import { cfg, db, st, fsM, stM, $, esc, safeName, setMsg, niceError, typeOf } from "../portal/fb.js";
+import { mp3Info } from "../portal/audio.js?v=4";
+import { bigUpload } from "../portal/bigupload.js?v=4";
+
+const MIN = 1000, SIZE = 1400; // cover: smallest side we accept, size we store
+const STATUS = {
+  new: ["Waiting for review", "new"], approved: ["Accepted, going into rotation", "done"], rotation: ["In daily rotation", "done"],
+  declined: ["Not selected this time", ""], ended: ["Removed from rotation", ""], removed: ["Removed from rotation", ""]
+};
+const fmt = t => t?.toDate ? t.toDate().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }) : "";
+let me = null, acc = null, cover = null, busy = false;
+
+// center-cropped square JPEG, so every cover looks the same in Radio King and in the emails
+async function squareCover(file) {
+  let img;
+  try { img = await createImageBitmap(file); } catch (e) { throw new Error("This picture can't be read here. Please use a JPG or PNG."); }
+  const side = Math.min(img.width, img.height);
+  if (side < MIN) throw new Error(`This cover is only ${img.width} × ${img.height} px. Please use at least ${MIN} × ${MIN} px.`);
+  const out = Math.min(SIZE, side), c = document.createElement("canvas"); c.width = c.height = out;
+  c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, out, out);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .9));
+  if (!blob) throw new Error("This picture can't be read here. Please use a JPG or PNG.");
+  return { blob, cropped: Math.abs(img.width - img.height) > side * 0.02 };
+}
+
+$("#tCover").addEventListener("change", async () => {
+  const f = $("#tCover").files[0], box = $("#tCoverBox"), m = $("#tCoverMsg");
+  cover = null; box.classList.add("hidden"); setMsg($("#tMsg"), "");
+  if (!f) return;
+  if (!/^image\//.test(typeOf(f))) { $("#tCover").value = ""; return setMsg($("#tMsg"), "Please choose a picture (JPG or PNG) as cover.", "err"); }
+  try {
+    const r = await squareCover(f); cover = r.blob;
+    $("#tCoverImg").src = URL.createObjectURL(cover);
+    m.textContent = r.cropped ? "Your picture wasn't square, so we cut it to the square shown here. If that doesn't look right, choose a square cover." : "";
+    box.classList.remove("hidden");
+  } catch (err) { $("#tCover").value = ""; setMsg($("#tMsg"), err.message, "err"); }
+});
+
+$("#trackForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (busy) return;
+  const msg = $("#tMsg"), btn = $("#tBtn"), bar = $("#tBar"), f = $("#tFile").files[0], title = $("#tTitle").value.trim();
+  if (!cover) return setMsg(msg, "Please choose a square cover.", "err");
+  if (!f) return setMsg(msg, "Please choose your audio file.", "err");
+  if (!title) return setMsg(msg, "Please type the track name.", "err");
+  if (f.size > 1.6e9) return setMsg(msg, "This file is bigger than 1.5 GB. Please send a single track.", "err");
+  const isMp3 = /\.mp3$/i.test(f.name) || f.type === "audio/mpeg";
+  if (!isMp3 && !/\.(wav|aiff?|flac|m4a|aac|ogg|alac)$/i.test(f.name) && !/^audio\//.test(typeOf(f))) return setMsg(msg, "Please choose an audio file (WAV, AIFF, FLAC, MP3 or M4A).", "err");
+  busy = true; btn.disabled = true;
+  const show = (text, p) => { setMsg(msg, text); bar.hidden = false; bar.value = p; };
+  try {
+    // already MP3 192 kbps constant: the sound stays as it is, only title, artist and cover are added
+    const info = isMp3 ? await mp3Info(f).catch(() => null) : null, copy = !!(info && !info.vbr && info.kbps === 192);
+    show("Preparing your track… 0%", 0);
+    let out;
+    try {
+      const { toTrack } = await import("../portal/convert.js?v=2");
+      out = await toTrack(f, { title, artist: acc.name, cover, copy, onProgress: p => show(`Preparing your track… ${Math.round(p * 100)}%`, p / 2) });
+    } catch (err) {
+      console.error(err);
+      throw new Error("Sorry, this file couldn't be read. Please try a WAV or MP3 file, or use Chrome on a computer.");
+    }
+    if (out.size > 60e6) throw new Error("This file is too long for a track (more than 40 minutes). Please send a single track.");
+    const u = me, stamp = Date.now();
+    const path = `tracks/${u.uid}/${stamp}-${safeName(out.name)}`, coverPath = `tracks/${u.uid}/${stamp}-cover.jpg`;
+    show("Uploading… 50%", 0.5);
+    await bigUpload({ bucket: cfg.storageBucket, path: coverPath, file: cover, type: "image/jpeg", getToken: () => u.getIdToken() });
+    await bigUpload({ bucket: cfg.storageBucket, path, file: out, type: "audio/mpeg", getToken: () => u.getIdToken(),
+      onProgress: (sent, total) => { const p = 0.5 + 0.5 * (total ? sent / total : 0); show(`Uploading… ${Math.round(p * 100)}% · keep this page open`, p); } });
+    await fsM.addDoc(fsM.collection(db, "tracks"), {
+      uid: u.uid, slug: acc.slug, name: acc.name, title, path, fileName: out.name, size: out.size, coverPath,
+      converted: !copy, origName: f.name.slice(-200), status: "new", t: fsM.serverTimestamp()
+    });
+    bar.hidden = true;
+    setMsg(msg, "Thanks! Your track arrived at ISR. You'll get an email if it goes into our daily rotation.", "ok");
+    $("#tFile").value = ""; $("#tTitle").value = ""; $("#tCover").value = ""; cover = null; $("#tCoverBox").classList.add("hidden");
+  } catch (err) { bar.hidden = true; setMsg(msg, /^(Sorry|This file)/.test(err.message || "") ? err.message : niceError(err), "err"); }
+  busy = false; btn.disabled = false;
+});
+addEventListener("beforeunload", e => { if (busy) { e.preventDefault(); e.returnValue = ""; } });
+
+// the resident's own tracks with their state; returns the function that stops listening
+export function watchTracks(user, access) {
+  me = user; acc = access;
+  return fsM.onSnapshot(fsM.query(fsM.collection(db, "tracks"), fsM.where("uid", "==", user.uid)), async s => {
+    const l = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.t?.seconds || 0) - (a.t?.seconds || 0));
+    const list = $("#trackList");
+    list.innerHTML = l.map(x => {
+      const [label, cls] = STATUS[x.status] || [x.status, ""];
+      const plays = x.status === "rotation" && x.plays ? `<div class="mute small">Played ${x.plays} time${x.plays === 1 ? "" : "s"}${x.lastPlayedAt ? ", last on " + esc(fmt(x.lastPlayedAt)) + " (Ibiza time)" : ""}</div>` : "";
+      return `<li style="display:flex;gap:14px;align-items:center"><img data-tcover="${esc(x.coverPath || "")}" alt="" style="width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--bg2);flex:none">
+        <div><b>${esc(x.title)}</b><span class="pill ${cls}">${esc(label)}</span><div class="mute small">Sent ${esc(fmt(x.t))}</div>${plays}</div></li>`;
+    }).join("") || '<li class="mute">No tracks submitted yet.</li>';
+    for (const img of list.querySelectorAll("[data-tcover]")) {
+      if (img.dataset.tcover) stM.getDownloadURL(stM.ref(st, img.dataset.tcover)).then(u => img.src = u).catch(() => {});
+    }
+  }, () => {});
+}

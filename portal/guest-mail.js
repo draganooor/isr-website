@@ -159,7 +159,8 @@ export function residentMail(cfg, { name, title, site }) {
 
 // plain light layout; ACCENT is the only colour (headings, buttons, links)
 const ACCENT = "#5568AC", LOGO = "img/mail-logo.png"; // colours from the ISR logo (IBIZA blue; star #8391C3)
-function render(subject, body, site, buttons, kicker = "Guest show", headline = "") {
+// opts.image: a picture (e.g. the track cover) under the headline; opts.footer: the last line of the small print
+export function render(subject, body, site, buttons, kicker = "Guest show", headline = "", opts = {}) {
   const S = esc(site), F = "Helvetica Neue,Helvetica,Arial,sans-serif";
   const button = (href, label, solid) => href ? `<tr><td align="center" style="padding:8px 40px 24px 40px">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" ${solid ? `bgcolor="${ACCENT}"` : ""} style="border-radius:6px;${solid ? "" : `border:1.5px solid ${ACCENT}`}">
@@ -182,6 +183,7 @@ function render(subject, body, site, buttons, kicker = "Guest show", headline = 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="max-width:600px;background:#ffffff;border:1px solid #e2e2e2">
   <tr><td align="center" style="padding:36px 32px 8px 32px"><img src="${S}${LOGO}" width="120" alt="Ibiza Stardust Radio" style="display:block;border:0;width:120px;height:auto"></td></tr>
   ${headline ? `<tr><td align="center" style="padding:18px 40px 6px 40px;font:700 24px/31px ${F};color:${ACCENT}">${esc(headline)}</td></tr>` : ""}
+  ${opts.image ? `<tr><td align="center" style="padding:18px 40px 0 40px"><img src="${esc(opts.image)}" width="240" height="240" alt="" style="display:block;border:0;width:240px;height:240px;border-radius:8px;object-fit:cover"></td></tr>` : ""}
   <tr><td style="padding:18px 40px 26px 40px"><div style="height:1px;line-height:1px;background:#8391C3">&nbsp;</div></td></tr>
   ${paras}
   <tr><td style="padding:0 0 18px 0">&nbsp;</td></tr>
@@ -189,7 +191,7 @@ function render(subject, body, site, buttons, kicker = "Guest show", headline = 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px"><tr><td align="center" style="padding:20px 16px;font:400 12px/19px ${F};color:#777777">
   Ibiza Stardust Radio · Cala Llonga s.n., 07849 Ibiza<br>
   <a href="https://www.instagram.com/ibizastardustradio" style="color:#5568AC">Instagram</a> &nbsp;·&nbsp; <a href="https://linktr.ee/ibizastardustradio" style="color:#5568AC">Listen live</a> &nbsp;·&nbsp; <a href="${S}" style="color:#5568AC">Website</a><br>
-  You got this email because you sent a mix to Ibiza Stardust Radio.
+  ${esc(opts.footer || "You got this email because you sent a mix to Ibiza Stardust Radio.")}
 </td></tr></table>
 </td></tr></table></body></html>`;
   const btext = ([href, label]) => href ? `${label}:\n${href}` : "";

@@ -74,6 +74,17 @@ service cloud.firestore {
         && request.resource.data.photoPath.matches('guests/' + request.auth.uid + '/.+');
       allow update, delete: if admin();
     }
+    // tracks a resident sends for the daily rotation (tab "Your Tracks"); ISR accepts or declines them on the admin page,
+    // the calendar sync counts the plays and removes the tracks when the residency ends (scripts/track_plays.py)
+    match /tracks/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if ownNew() && request.resource.data.t == request.time && request.resource.data.name == acc().name
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'title', 'path', 'fileName', 'size', 'coverPath', 'converted', 'origName', 'status', 't'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+        && request.resource.data.path.matches('tracks/' + request.auth.uid + '/.+')
+        && request.resource.data.coverPath.matches('tracks/' + request.auth.uid + '/.+');
+      allow update, delete: if admin();
+    }
     // PayPal donations seen by the calendar sync (paypal_donations.py); only ISR sees them
     match /donations/{id} {
       allow read, update, delete: if admin();
