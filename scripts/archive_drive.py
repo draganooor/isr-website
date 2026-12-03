@@ -6,7 +6,7 @@ Google Form places, so everything is found where it always was:
    "2026-12-11_0600_DJ-Name_Show-title.mp3". The DJ's portrait photo goes into "RE Mix-Cover".
 2. Each show gets a row in the sheet "4. Resident Upload" with the same columns the form filled
    (time stamp, DJ name, mix name, broadcasting day and time, MP3 link, cover link, e-mail), plus
-   the caption and a status in columns L and M ("Neu", then "Eingespielt" once ISR marks the
+   the caption and a status in columns L and M ("Neu", then "Programmiert" once ISR marks the
    show as aired on the admin page).
 3. Guest DJs (from /guest) are copied once they have an air date (booked in Koalendar): mix and
    portrait into the old "Guest submissions" form folders, named the same way, and one row in
@@ -30,8 +30,8 @@ SHEETS = os.environ.get("SHEETS_BASE", "https://sheets.googleapis.com")
 TOKEN_URL = os.environ.get("TOKEN_URL", "https://oauth2.googleapis.com/token")
 # guest DJs: the places of the old "Guest submissions" Google Form
 GUEST_SHEET_ID = "1SER3NP1XxMiv-U-8jNdrI9graD_1BOewIuEy2Y64Fw4"  # "3. Guest Submissions"
-GUEST_MP3_FOLDER = "0B-IaqS7I8imjflg2VGtpWnFMNVQzeThhTWpUbkxndWxkdXdZSlZvLVp3RTY2MVk3X2ptMzA"
-GUEST_PHOTO_FOLDER = "0B-IaqS7I8imjfmxHVWNDdUk2QVdFUURFaTMzRDFBQ0xGN0l4YkdwS2ZFRmlCQ0dVOEJTcTg"
+GUEST_MP3_FOLDER = "0B-IaqS7I8imjflg2VGtpWnFMNVQzeThhTWpUbkxndWxkdXdZSlZvLVp3RTY2MVk3X2ptMzA"  # "GS MP3"
+GUEST_PHOTO_FOLDER = "0B-IaqS7I8imjfmxHVWNDdUk2QVdFUURFaTMzRDFBQ0xGN0l4YkdwS2ZFRmlCQ0dVOEJTcTg"  # "GS Photo"
 # ISR's existing places from the old resident Google Form (can be changed in config/drive)
 SHEET_ID = "1D7x5wbcreTAvV5OQy3Aos4t2BdkjGn4UIW4kqOwKVS8"  # "4. Resident Upload"
 SHEET_TAB = "Form Responses 1"
@@ -224,16 +224,33 @@ class Archive:
         # aired shows: status column
         for sid_, sh in self.query("shows", "archive", "new"):
             if sh.get("status") != "new" and sh.get("sheetRow"):
-                self.write(f"M{sh['sheetRow']}", [["Eingespielt"]])
+                self.write(f"M{sh['sheetRow']}", [["Programmiert"]])
                 self.patch(f"shows/{sid_}", {"archive": "done"})
         g_copied, g_rows = self.guests(conf)
         return f"drive: files copied {copied + g_copied}, sheet rows {rows + g_rows}"
 
-    GUEST_LABEL = {"new": "Neu", "approved": "Zugesagt", "booked": "Gebucht", "done": "Eingespielt", "declined": "Abgelehnt"}
+    def delete_row(self, n):
+        """Removes sheet row n of the guest tab and moves the rows of later guests up by one."""
+        meta = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}", params={"fields": "sheets.properties(sheetId,title)"}, timeout=30)
+        meta.raise_for_status()
+        tab = self.tab.strip("'")
+        sid = next(x["properties"]["sheetId"] for x in meta.json()["sheets"] if x["properties"]["title"] == tab)
+        self.g.post(f"{SHEETS}/v4/spreadsheets/{self.sheet}:batchUpdate", json={"requests": [{"deleteDimension": {"range": {
+            "sheetId": sid, "dimension": "ROWS", "startIndex": n - 1, "endIndex": n}}}]}, timeout=30).raise_for_status()
+        q = {"structuredQuery": {"from": [{"collectionId": "guests"}], "where": {"fieldFilter": {
+            "field": {"fieldPath": "sheetRow"}, "op": "GREATER_THAN", "value": {"integerValue": str(n)}}}}}
+        r = self.s.post(self.fs + ":runQuery", json=q, timeout=30); r.raise_for_status()
+        for d in r.json():
+            if d.get("document"):
+                gid = d["document"]["name"].rsplit("/", 1)[1]
+                self.patch(f"guests/{gid}", {"sheetRow": int(_val(d["document"]["fields"]["sheetRow"])) - 1})
+
+    GUEST_LABEL = {"new": "Neu", "approved": "Zugesagt", "booked": "Gebucht", "done": "Programmiert", "declined": "Abgelehnt"}
 
     def guests(self, conf):
-        """Guest DJ submissions from /guest: like the old guest form, each one lands in "3. Guest Submissions" right away
-        (mix + portrait into the guest folders, one row). Columns Q:S then follow the admin page: air date and status."""
+        """Accepted guest DJs from /guest: as soon as ISR taps "Annehmen", mix + portrait go into the guest folders and
+        the guest gets one row in "3. Guest Submissions". Declined mixes never reach the sheet.
+        Columns Q:S then follow the admin page: air date and status."""
         res_sheet, res_tab = self.sheet, self.tab
         self.sheet, self.tab = conf.get("guestSheetId") or GUEST_SHEET_ID, "'" + (conf.get("guestSheetTab") or SHEET_TAB) + "'"
         mp3_dir, photo_dir = conf.get("guestMp3Folder") or GUEST_MP3_FOLDER, conf.get("guestPhotoFolder") or GUEST_PHOTO_FOLDER
@@ -242,7 +259,7 @@ class Archive:
             if not conf.get("guestSheetInit"):
                 self.write("Q1:S1", [["Sendetermin (Website)", "Caption (Website)", "Status (Website)"]])
                 self.patch("config/drive", {"guestSheetInit": True})
-            fresh = [x for st in ("new", "approved", "booked") for x in self.query("guests", "status", st)]
+            fresh = [x for st in ("approved", "booked") for x in self.query("guests", "status", st)]
             for gid, g in sorted(fresh, key=lambda x: x[1].get("t") or ""):
                 if g.get("driveId") or not g.get("path"):
                     continue
@@ -269,6 +286,17 @@ class Archive:
             # keep air date and status in the sheet in step with the admin page
             for gid, g in self.query("guests", "archive", "new"):
                 st, n = g.get("status") or "new", g.get("sheetRow")
+                if st == "declined":
+                    # copied before the rule "only accepted guests" (Dec 2026): no copy of a declined mix stays, not even its sheet row
+                    for fid in (g.get("driveId"), (g.get("photoLink") or "").replace(OPEN, "")):
+                        if fid:
+                            r = self.g.patch(f"{DRIVE}/drive/v3/files/{fid}", json={"trashed": True}, timeout=30)
+                            if r.status_code not in (200, 404):
+                                r.raise_for_status()
+                    if n:
+                        self.delete_row(int(n))
+                    self.patch(f"guests/{gid}", {"archive": "done", "driveId": "", "driveLink": "", "photoLink": "", "sheetRow": 0})
+                    continue
                 if not n or g.get("sheetStatus") == st:
                     continue
                 day, hm = g.get("airDate") or "", g.get("airTime") or ""

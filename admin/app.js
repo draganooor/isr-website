@@ -155,7 +155,7 @@ function start() {
     $("#showsNew").innerHTML = nw.map(x => `<li><h3>${esc(x.name)} · ${esc(x.title)}${x.late ? ' <span class="pill late">nach Deadline</span>' : ""}</h3>
       <div class="mute small">Sendetermin <b>${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) + " Uhr" : ""}</b>${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.fileName)}${x.converted ? " (umgewandelt aus " + esc(x.origName || "") + ")" : ""} · ${mb(x.size || 0)} · hochgeladen ${esc(fmtTs(x.t))}</div>
       ${x.caption ? `<div class="pre">${esc(x.caption)}</div>` : ""}${x.notes ? `<p>${esc(x.notes)}</p>` : ""}${x.tracklist ? `<details><summary class="small">Tracklist</summary><div class="pre">${esc(x.tracklist)}</div></details>` : ""}
-      <div class="actions"><button class="btn" data-dl="${esc(x.path)}">Herunterladen</button>${x.caption || x.tracklist ? `<button class="btn ghost" data-copy="${esc(x.id)}">${x.caption ? "Caption kopieren" : "Tracklist kopieren"}</button>` : ""}${x.driveLink ? `<a class="btn ghost" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}<button class="btn ghost" data-aired="${esc(x.id)}">Eingespielt ✓</button></div></li>`).join("") || '<li class="mute">Keine neuen Shows.</li>';
+      <div class="actions"><button class="btn" data-dl="${esc(x.path)}">Herunterladen</button>${x.caption || x.tracklist ? `<button class="btn ghost" data-copy="${esc(x.id)}">${x.caption ? "Caption kopieren" : "Tracklist kopieren"}</button>` : ""}${x.driveLink ? `<a class="btn ghost" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}<button class="btn ghost" data-aired="${esc(x.id)}">Programmiert ✓</button><button class="btn bad" data-delshow="${esc(x.id)}">Löschen</button></div></li>`).join("") || '<li class="mute">Keine neuen Shows.</li>';
     $("#showsDone").innerHTML = done.map(x => `<li><b>${esc(x.name)}</b> · ${esc(x.title)} <span class="mute small">· ${esc(fmtDate(x.airDate))}</span>${x.driveLink ? ` <a class="small" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}</li>`).join("") || '<li class="mute">Noch nichts.</li>';
     SHOWS = Object.fromEntries(l.map(x => [x.id, x]));
   }));
@@ -245,6 +245,12 @@ document.addEventListener("click", async e => {
       const x = SHOWS[d.aired];
       if (x.path) await stM.deleteObject(stM.ref(st, x.path)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
       await fsM.updateDoc(fsM.doc(db, "shows", d.aired), { status: "done", path: "", doneAt: fsM.serverTimestamp() });
+    }
+    if (d.delshow) {
+      const x = SHOWS[d.delshow];
+      if (!confirm(`„${x.name} · ${x.title}“ ganz löschen? Die Datei und der Eintrag verschwinden, es geht nichts an Radio King.`)) return;
+      if (x.path) await stM.deleteObject(stM.ref(st, x.path)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
+      await fsM.deleteDoc(fsM.doc(db, "shows", d.delshow));
     }
     if (d.posted) await fsM.updateDoc(fsM.doc(db, "promo", d.posted), { status: "done", doneAt: fsM.serverTimestamp() });
     if (d.delpromo) {

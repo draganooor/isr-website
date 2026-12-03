@@ -69,6 +69,10 @@ service cloud.firestore {
         && request.resource.data.photoPath.matches('guests/' + request.auth.uid + '/.+');
       allow update, delete: if admin();
     }
+    // PayPal donations seen by the calendar sync (paypal_donations.py); only ISR sees them
+    match /donations/{id} {
+      allow read, update, delete: if admin();
+    }
     // a resident's pending profile change, one per resident
     match /edits/{uid} {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);

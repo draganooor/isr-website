@@ -119,7 +119,7 @@ $("#gForm").addEventListener("submit", async e => {
       photoPath, photoName: pname, status: "new", t: fsM.serverTimestamp()
     });
     job = null;
-    $("#gDoneName").textContent = name; $("#gDoneEmail").textContent = email;
+    $("#gDoneName").textContent = name;
     $("#gForm").classList.add("hidden"); $("#gDone").classList.remove("hidden");
     scrollTo({ top: 0, behavior: "smooth" });
   } catch (err) { btn.disabled = false; setMsg(msg, niceError(err), "err"); }

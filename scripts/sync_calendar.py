@@ -205,6 +205,11 @@ def main():
             print(archive_drive.run(s, project))
         except Exception as e:
             print("drive archive failed:", e)
+        try:  # PayPal donations of accepted guests → supporter booking link (paypal_donations.py)
+            import paypal_donations
+            print(paypal_donations.run(s, project))
+        except Exception as e:
+            print("paypal check failed:", e)
         i += 1
         if time.time() - t0 + 300 > limit:
             break

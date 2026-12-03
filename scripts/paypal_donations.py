@@ -1,0 +1,128 @@
+"""PayPal donations → supporter booking link for accepted guest DJs (runs in the calendar sync loop).
+
+Reads ISR's PayPal transactions (Transaction Search API; PayPal shows new payments there with up to ~3 hours delay).
+A donation from the e-mail address of an accepted guest (status approved or booked) who hasn't had a supporter link yet
+sends the supporter email with the Koalendar link for the donor's tier: under 20 → supporterLowLink, 20 or more →
+supporterHighLink (config/guestMail, set on the admin page). Every donation is kept in "donations"; the ones that match
+no guest show up on the admin page so ISR can send the link by hand.
+
+Needs the repository secrets PAYPAL_CLIENT_ID and PAYPAL_SECRET (a PayPal REST app with "Transaction search")."""
+import datetime as dt, json, os, subprocess
+import requests
+
+PP = os.environ.get("PAYPAL_API", "https://api-m.paypal.com")
+SITE = "https://draganooor.github.io/isr-website/"
+HIGH = 20.0
+
+
+def _val(v):
+    for k in ("stringValue", "integerValue", "booleanValue", "doubleValue", "timestampValue"):
+        if k in v:
+            return v[k]
+    if "mapValue" in v:
+        return {k: _val(x) for k, x in v["mapValue"].get("fields", {}).items()}
+    return None
+
+
+def _enc(x):
+    if isinstance(x, bool):
+        return {"booleanValue": x}
+    if isinstance(x, (int, float)):
+        return {"doubleValue": float(x)}
+    if isinstance(x, dt.datetime):
+        return {"timestampValue": x.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    if isinstance(x, dict):
+        return {"mapValue": {"fields": {k: _enc(v) for k, v in x.items()}}}
+    return {"stringValue": str(x)}
+
+
+class FS:
+    def __init__(self, s, project):
+        self.s, self.base = s, f"https://firestore.googleapis.com/v1/projects/{project}/databases/(default)/documents"
+
+    def get(self, path):
+        r = self.s.get(f"{self.base}/{path}", timeout=30)
+        if r.status_code == 404:
+            return None
+        r.raise_for_status()
+        return {k: _val(v) for k, v in r.json().get("fields", {}).items()}
+
+    def set(self, path, data, merge=True):
+        params = [("updateMask.fieldPaths", k) for k in data] if merge else None
+        self.s.patch(f"{self.base}/{path}", params=params, json={"fields": {k: _enc(v) for k, v in data.items()}}, timeout=30).raise_for_status()
+
+    def add(self, coll, data):
+        self.s.post(f"{self.base}/{coll}", json={"fields": {k: _enc(v) for k, v in data.items()}}, timeout=30).raise_for_status()
+
+    def query(self, coll, field, value):
+        q = {"structuredQuery": {"from": [{"collectionId": coll}], "where": {"fieldFilter": {
+            "field": {"fieldPath": field}, "op": "EQUAL", "value": _enc(value)}}}}
+        r = self.s.post(self.base + ":runQuery", json=q, timeout=30); r.raise_for_status()
+        return [(d["document"]["name"].rsplit("/", 1)[1], {k: _val(v) for k, v in d["document"].get("fields", {}).items()})
+                for d in r.json() if d.get("document")]
+
+
+def render(kind, **a):
+    out = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "render_mail.mjs"), kind, json.dumps(a)],
+                         capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def transactions(since, until):
+    cid, secret = os.environ.get("PAYPAL_CLIENT_ID", "").strip(), os.environ.get("PAYPAL_SECRET", "").strip()
+    tok = requests.post(f"{PP}/v1/oauth2/token", auth=(cid, secret), data={"grant_type": "client_credentials"}, timeout=30)
+    tok.raise_for_status()
+    h = {"Authorization": "Bearer " + tok.json()["access_token"]}
+    page, out = 1, []
+    while True:
+        r = requests.get(f"{PP}/v1/reporting/transactions", headers=h, timeout=60, params={
+            "start_date": since.strftime("%Y-%m-%dT%H:%M:%SZ"), "end_date": until.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "fields": "transaction_info,payer_info", "page_size": 500, "page": page})
+        r.raise_for_status()
+        d = r.json(); out += d.get("transaction_details", [])
+        if page >= d.get("total_pages", 1):
+            return out
+        page += 1
+
+
+def run(s, project):
+    if not os.environ.get("PAYPAL_CLIENT_ID") or not os.environ.get("PAYPAL_SECRET"):
+        return "paypal: not configured"
+    fs = FS(s, project)
+    now = dt.datetime.now(dt.timezone.utc)
+    state = fs.get("config/paypal") or {}
+    last = state.get("checkedUntil")
+    # PayPal fills in payments late, so every run looks back a day from where the last one ended (max 31 days per call)
+    since = (dt.datetime.fromisoformat(last.replace("Z", "+00:00")) - dt.timedelta(days=1)) if last else now - dt.timedelta(days=3)
+    since = max(since, now - dt.timedelta(days=30))
+    cfg = fs.get("config/guestMail") or {}
+    guests = {}
+    for st in ("approved", "booked"):
+        for gid, g in fs.query("guests", "status", st):
+            if g.get("email") and not g.get("supporter"):
+                guests.setdefault(g["email"].strip().lower(), (gid, g))
+    sent = new = 0
+    for t in transactions(since, now):
+        ti, pi = t.get("transaction_info", {}), t.get("payer_info", {})
+        tx, amount = ti.get("transaction_id"), float(ti.get("transaction_amount", {}).get("value") or 0)
+        if not tx or amount <= 0 or ti.get("transaction_status") not in (None, "S"):
+            continue  # only money that came in
+        if fs.get(f"donations/{tx}"):
+            continue
+        email = (pi.get("email_address") or "").strip().lower()
+        nm = pi.get("payer_name", {})
+        donor = nm.get("alternate_full_name") or " ".join(x for x in (nm.get("given_name"), nm.get("surname")) if x)
+        when = ti.get("transaction_initiation_date") or now.isoformat()
+        rec = {"email": email, "name": donor, "amount": amount, "currency": ti.get("transaction_amount", {}).get("currency_code", ""),
+               "at": dt.datetime.fromisoformat(when.replace("Z", "+00:00").replace("+0000", "+00:00")), "status": "unmatched"}
+        new += 1
+        tier = "high" if amount >= HIGH else "low"
+        if email in guests:  # the links come from config/guestMail, else the defaults in portal/guest-mail.js
+            gid, g = guests.pop(email)
+            fs.add("mail", {"to": g["email"], "kind": "guest-supporter", "t": now,
+                            "message": render("supporter", cfg=cfg, name=g.get("name"), title=g.get("title"), site=SITE, tier=tier)})
+            fs.set(f"guests/{gid}", {"supporter": tier, "supporterAt": now, "supporterBy": "paypal", "donation": amount})
+            rec.update(status="sent", guest=gid, tier=tier); sent += 1
+        fs.set(f"donations/{tx}", rec, merge=False)
+    fs.set("config/paypal", {"checkedUntil": now.strftime("%Y-%m-%dT%H:%M:%SZ")})
+    return f"paypal: {new} new donations, {sent} supporter links sent"
