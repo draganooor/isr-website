@@ -99,7 +99,7 @@ export function declineMail(cfg, { name, title, site }) {
 }
 
 // plain light layout; ACCENT is the only colour (headings, buttons, links)
-const ACCENT = "#072386", LOGO = "img/mail-logo.png"; // colours from the ISR logo (navy; star #8391C3)
+const ACCENT = "#5568AC", LOGO = "img/mail-logo.png"; // colours from the ISR logo (IBIZA blue; star #8391C3)
 function render(subject, body, site, buttons, kicker = "Guest show", headline = "") {
   const S = esc(site), F = "Helvetica Neue,Helvetica,Arial,sans-serif";
   const button = (href, label, solid) => href ? `<tr><td align="center" style="padding:8px 40px 24px 40px">
