@@ -205,6 +205,11 @@ def main():
             print(archive_drive.run(s, project))
         except Exception as e:
             print("drive archive failed:", e)
+        try:  # 3 days after the acceptance: invitation to become a resident (resident_invites.py)
+            import resident_invites
+            print(resident_invites.run(s, project))
+        except Exception as e:
+            print("resident invites failed:", e)
         try:  # PayPal donations of accepted guests → supporter booking link (paypal_donations.py)
             import paypal_donations
             print(paypal_donations.run(s, project))

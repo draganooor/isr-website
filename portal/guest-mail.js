@@ -61,6 +61,59 @@ Your upcoming show is going to be exclusively announced on our Instagram page.
 Big love,
 Ibiza Stardust Radio`,
   supporterLabel: "Book your Supporter slot",
+  residentSubject: "{name}, become a Resident DJ on Ibiza Stardust Radio",
+  residentLabel: "See the memberships on Patreon",
+  residentLink: "https://www.patreon.com/ibizastardustradio",
+  residentText: `Hey {name}!
+
+## Become Resident DJ by joining our Patreon program
+
+We would like to invite you to our Patreon program for Resident DJs. We offer this membership only to the DJs who we think would fit perfectly in our team.
+
+The reason why we started this program is based on our own experience as DJs and music producers. We know how important it is to play regularly, to get feedback and be able to show your work to the world. A DJ Residency at a radio station is the perfect setup that can help you to develop as a DJ, to get response from your fans, get followers, and most important - play on a regular basis!
+
+The residencies start at 10.- € a month, and you can of course cancel any time. The residency will provide you with a lot of benefits and possibilities to grow your fanbase and popularity, and it will help you get noticed by the labels and booking agencies.
+
+## The membership includes
+
+• Monthly, biweekly or weekly broadcasting slots for your show, broadcasted through our multiple streaming channels
+• Instagram posts for your shows
+• Collaboration on Instagram posts announcing every one of your shows, making it visible for our 72.000 followers
+• Reposting your original Instagram stories
+• Your own Resident-Page on our website
+• Participation in our special events, such as virtual and real-world festivals and parties such as residents-exclusive "ISR Resident Party 2026", coming this summer once again in Ibiza!
+• Residents-only access to Ibiza Stardust Radio private Instagram chat, where you can connect with other Residents, promote your tracks, collaborate and so much more
+• Ongoing promotion on our fast growing social media channels
+• Weekly SoundCloud and Mixcloud-Upload
+• Weekly SoundCloud-Repost
+• All the needed support and expertise
+
+## This is a (short) list of our broadcasting channels
+
+• Apple Music LIVE radio-stream
+• Deezer LIVE radio-stream
+• TuneIn LIVE radio-stream - Worldwide 75 million users
+• Ibiza Stardust Radio Desktop Website
+• Ibiza Stardust Radio Mobile Website
+• Twitch LIVE Video-stream
+• Mixcloud LIVE Video-stream
+• Simple Radio LIVE radio-stream
+• Radio Net LIVE radio-stream
+• Radio Garden LIVE radio-stream
+
+We have 250.000 unique monthly listeners, which makes us one of the most popular independent web radio stations for house music worldwide.
+
+Our Resident Team currently consists of more than 250 Resident DJs from Spain, Italy, UK, Ireland, Netherlands, Germany, Australia, Brazil, Canada, USA, Japan, India, Dubai, Czech Republic, South Korea, Chile, France and more.
+
+We only have a few free slots. If there are no spots available at the moment, we recommend checking our Patreon page regularly.
+
+You will find an overview over different memberships here:
+
+[resident-button]
+
+We hope to welcome you in our Resident Team soon!
+
+Ibiza Stardust Radio`,
   supporterLowLink: "https://koalendar.com/e/supporterxs",
   supporterHighLink: "https://koalendar.com/e/supporterx",
   declineSubject: "Thank you for your mix, {name}",
@@ -96,6 +149,12 @@ export function supporterMail(cfg, { name, title, site, tier }) {
 export function declineMail(cfg, { name, title, site }) {
   const c = merged(cfg);
   return render(fill(c.declineSubject, { name, title }), fill(c.declineText, { name, title }), site, {}, "Your submission", "Thank you for your mix");
+}
+
+// 3 days after the acceptance: invitation to the Patreon resident program (sent by the calendar sync, scripts/resident_invites.py)
+export function residentMail(cfg, { name, title, site }) {
+  const c = merged(cfg);
+  return render(fill(c.residentSubject, { name, title }), fill(c.residentText, { name, title }), site, { resident: [c.residentLink, c.residentLabel, true] }, "Residency", "Become a Resident DJ");
 }
 
 // plain light layout; ACCENT is the only colour (headings, buttons, links)
