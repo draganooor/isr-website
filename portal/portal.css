@@ -99,3 +99,6 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 .slot.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 #sBooked{margin-bottom:4px}
 .fans{margin:-6px 0 18px;padding:12px 16px;border-radius:14px;background:var(--sage);font-size:15px}
+
+.stats{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font-size:14px}
+.stats b{font-weight:600}

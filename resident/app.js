@@ -365,10 +365,16 @@ function watchLists() {
   const mine = c => fsM.query(fsM.collection(db, c), fsM.where("uid", "==", me.uid));
   const sorted = s => s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.t?.seconds || 9e9) - (a.t?.seconds || 9e9));
   unsub.push(fsM.onSnapshot(mine("shows"), s => {
-    const l = sorted(s);
+    const all = sorted(s), n = ibizaNow(), now = `${n.date} ${pad(n.hour)}`;
+    const over = x => x.airDate && `${x.airDate} ${(x.airTime || "00").slice(0, 2)}` < now;
+    const l = all.filter(x => !over(x)), past = all.filter(over).sort((a, b) => (b.airDate + (b.airTime || "")).localeCompare(a.airDate + (a.airTime || "")));
+    $("#pastList").innerHTML = past.map(x => { const st = x.stats;
+      return `<li><h3>${esc(x.title)}</h3><div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}</div>
+      ${st ? `<div class="stats"><span><b>${(+st.listeners).toLocaleString("en-GB")}</b> listeners</span><span><b>${(+st.sessions).toLocaleString("en-GB")}</b> sessions</span>${+st.sessions ? `<span><b>${Math.round(st.seconds / st.sessions / 60)} min</b> average listening</span>` : ""}</div>`
+        : '<div class="mute small">Listener numbers will appear the morning after the show.</div>'}</li>`; }).join("") || '<li class="mute">No past shows yet.</li>';
     $("#showList").innerHTML = l.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(STATUS[x.status]?.[0] || x.status)}</span></h3>
       <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.origName || x.fileName)}</div>
-      ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">Delete this upload</button>` : ""}</li>`).join("") || '<li class="mute">No shows uploaded yet.</li>';
+      ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">Delete this upload</button>` : ""}</li>`).join("") || '<li class="mute">No upcoming shows uploaded. Your aired shows are listed under Past shows.</li>';
   }));
 }
 $("#showList").addEventListener("click", async e => {
