@@ -12,7 +12,6 @@ Google Calendar (ibizastardustradio@gmail.com), run every 10 minutes by GitHub A
    in Koalendar with the e-mail they submitted their mix with.
 5. New show uploads are archived in ISR's Google Drive with a sheet row each (archive_drive.py).
 6. Residents' rotation tracks: every play is noted for "Your Tracks", out of the rotation when the residency ends (track_plays.py).
-7. Radio King listener numbers of each past show (written by ISR's server into rkstats) go onto the show (show_stats.py).
 
 Needs the repository secret GCP_SA_KEY: the JSON key of a service account of the Firebase
 project, with the calendar shared to that account ("Make changes to events")."""
@@ -98,13 +97,6 @@ def run(s, project, full=True):
         token = j.get("nextPageToken")
         if not token:
             break
-
-    if full:  # each resident's past shows with their Radio King listener numbers (show_stats.py)
-        try:
-            import show_stats
-            print(show_stats.calendar_past(s, fs, allev, now))
-        except Exception as e:
-            print("past shows failed:", e)
 
     # accepted guest DJs: their Koalendar booking (matched by e-mail) becomes the air date of their mix
     booked_guests = book_guests(s, fs, events, now)
@@ -224,11 +216,6 @@ def main():
             print(paypal_donations.run(s, project))
         except Exception as e:
             print("paypal check failed:", e)
-        try:  # Radio King listener numbers onto past shows, for "Past shows" in the resident area (show_stats.py)
-            import show_stats
-            print(show_stats.run(s, project))
-        except Exception as e:
-            print("show stats failed:", e)
         try:  # residents' rotation tracks: take them out when the residency ends (track_plays.py)
             import track_plays
             print(track_plays.run(s, project))
