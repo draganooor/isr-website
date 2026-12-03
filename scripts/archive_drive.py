@@ -310,4 +310,19 @@ class Archive:
 
 
 def run(s, project):
-    return Archive(s, project).run()
+    # a failure shows up on the admin page (Archiv in Google Drive) instead of only in the job log
+    a = Archive(s, project)
+    try:
+        out = a.run()
+    except Exception as e:
+        msg = str(e)
+        if getattr(e, "response", None) is not None:
+            msg += " " + e.response.text[:200]
+        try:
+            a.patch("config/drive", {"error": "Archiv-Fehler: " + msg[:400]})
+        except Exception:
+            pass
+        raise
+    if out != "drive: not connected" and (a.get("config/drive") or {}).get("error", "").startswith("Archiv-Fehler"):
+        a.patch("config/drive", {"error": ""})
+    return out
