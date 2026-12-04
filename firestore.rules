@@ -35,6 +35,25 @@ service cloud.firestore {
       allow create: if admin();
       allow delete: if admin() || (signedIn() && request.auth.uid == resource.data.uid);
     }
+    // self sign-up (resident/app.js): a login asks to be linked to a resident page. The calendar sync links it by itself
+    // when the confirmed email is the one of that resident's Patreon membership (scripts/access_requests.py), otherwise ISR
+    // confirms it on the admin page. "verified" can only be set by a login whose email is confirmed.
+    function reqOk() { let r = request.resource.data;
+      return r.uid == request.auth.uid && r.email == request.auth.token.email && r.status == 'pending'
+        && r.keys().hasOnly(['uid', 'email', 'name', 'slug', 'known', 'status', 'verified', 't', 'check', 'checkedAt', 'notifiedAt'])
+        && (!('check' in r) || r.check == resource.data.get('check', null))
+        && (!('checkedAt' in r) || r.checkedAt == resource.data.get('checkedAt', null))
+        && (!('notifiedAt' in r) || r.notifiedAt == resource.data.get('notifiedAt', null))
+        && r.name is string && r.name.size() > 0 && r.name.size() <= 80
+        && r.slug is string && r.slug.matches('[a-z0-9-]{1,80}') && r.known is bool
+        && (r.verified == false || request.auth.token.email_verified == true); }
+    match /requests/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid && request.auth.token.email is string && reqOk()
+        && !exists(/databases/$(db)/documents/access/$(request.auth.uid));
+      allow update: if (signedIn() && request.auth.uid == uid && resource.data.status == 'pending' && reqOk()) || admin();
+      allow delete: if admin() || (signedIn() && request.auth.uid == uid);
+    }
     // outgoing emails, sent by the "Trigger Email" extension
     match /mail/{id} {
       allow create: if admin();

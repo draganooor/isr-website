@@ -2,7 +2,7 @@
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg, upload, shrink, residents, niceError, typeOf } from "../portal/fb.js";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks } from "../portal/slots.js";
 
-const show = id => ["loading", "welcome", "login", "nolink", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
+const show = id => ["loading", "welcome", "login", "signup", "nolink", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
 let me = null, acc = null, unsub = [];
 const FREQ = { weekly: "weekly", biweekly: "every two weeks", monthly: "monthly", once: "one-off" };
 const STATUS = { new: ["Received", "new"], done: ["In the schedule", "done"] };
@@ -18,8 +18,97 @@ $("#loginForm").addEventListener("submit", async e => {
 $("#reset").addEventListener("click", async () => {
   const email = $("#lEmail").value.trim();
   if (!email) { setMsg($("#lMsg"), "Type your email above first, then tap the link again.", "err"); $("#lEmail").focus(); return; }
-  try { await authM.sendPasswordResetEmail(auth, email, { url: location.href }); setMsg($("#lMsg"), "Done. Check your inbox (and spam) for a link to set your password.", "ok"); }
-  catch (err) { setMsg($("#lMsg"), err.code === "auth/user-not-found" ? "This email isn't registered as a resident. Please ask ISR to add you." : niceError(err), "err"); }
+  try { await authM.sendPasswordResetEmail(auth, email, { url: location.href }); setMsg($("#lMsg"), "If this email has a login, a link to set a new password is on its way (check spam too). No login yet? Tap \"Create your login\" below.", "ok"); }
+  catch (err) { setMsg($("#lMsg"), err.code === "auth/user-not-found" ? "There's no login with this email yet. Tap \"Create your login\" below." : niceError(err), "err"); }
+});
+$("#toSignup").addEventListener("click", () => openSignup());
+$("#uBack").addEventListener("click", () => me ? authM.signOut(auth) : show("login"));
+
+// self sign-up: the DJ creates a login with any email, picks their resident page and confirms the email.
+// requests/{uid} then waits for the calendar sync (scripts/access_requests.py): it links the page by itself when the
+// email is the one of that resident's Patreon membership, otherwise ISR confirms it with one tap on the admin page.
+let DJS = null, pick = null;
+async function openSignup() {
+  $("#uCreds").classList.toggle("hidden", !!me);
+  $("#uBack").textContent = me ? "Log out" : "Back to log in";
+  $("#uBtn").textContent = me ? "Send my request" : "Create my login";
+  if (!me && $("#lEmail").value) $("#uEmail").value = $("#lEmail").value.trim();
+  show("signup"); $("#uDj").focus();
+  if (!DJS) DJS = await fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(l => l.filter(r => r.active !== false).sort((a, b) => a.name.localeCompare(b.name))).catch(() => []);
+}
+const norm = s => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const slugify = s => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+$("#uDj").addEventListener("input", () => {
+  const q = norm($("#uDj").value);
+  pick = (DJS || []).find(r => norm(r.name) === q) || null;
+  const hits = q && !pick ? (DJS || []).filter(r => norm(r.name).includes(q)).slice(0, 8) : [];
+  $("#uDjs").innerHTML = hits.map(r => `<button type="button" class="btn ghost" data-pick="${esc(r.slug)}">${esc(r.name)}</button>`).join("");
+  $("#uHint").textContent = !q ? "" : pick ? "✓ That's your page." : hits.length ? "Tap your name." : "We can't find this name on our website. Send it anyway and ISR will check it.";
+});
+$("#uDjs").addEventListener("click", e => {
+  const r = (DJS || []).find(x => x.slug === e.target.dataset.pick);
+  if (r) { $("#uDj").value = r.name; $("#uDj").dispatchEvent(new Event("input")); }
+});
+$("#signupForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("#uMsg"), btn = $("#uBtn"), name = $("#uDj").value.trim();
+  if (!name) return setMsg(msg, "Please type your DJ name.", "err");
+  let u = me;
+  if (!u) {
+    const email = $("#uEmail").value.trim().toLowerCase(), p = $("#uPass").value;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setMsg(msg, "Please type your email.", "err");
+    if (p.length < 8) return setMsg(msg, "Please use at least 8 characters for the password.", "err");
+    if (p !== $("#uPass2").value) return setMsg(msg, "The two passwords don't match.", "err");
+    btn.disabled = true; setMsg(msg, "Creating your login…");
+    activating = true; // stay on this screen until the request is saved
+    try { u = (await authM.createUserWithEmailAndPassword(auth, email, p)).user; }
+    catch (err) {
+      activating = false; btn.disabled = false;
+      return setMsg(msg, err.code === "auth/email-already-in-use" ? "This email already has a login. Go back and log in, or tap \"Forgot your password\" there." : niceError(err), "err");
+    }
+  }
+  btn.disabled = true; setMsg(msg, "Sending…");
+  try {
+    await fsM.setDoc(fsM.doc(db, "requests", u.uid), { uid: u.uid, email: u.email, name: pick ? pick.name : name, slug: pick ? pick.slug : slugify(name),
+      known: !!pick, status: "pending", verified: !!u.emailVerified, t: fsM.serverTimestamp() });
+    if (!u.emailVerified) await authM.sendEmailVerification(u, { url: location.origin + location.pathname }).catch(() => {});
+    activating = false; btn.disabled = false; $("#signupForm").reset(); $("#uDjs").innerHTML = ""; $("#uHint").textContent = ""; setMsg(msg, "");
+    onAuth(u);
+  } catch (err) { activating = false; btn.disabled = false; setMsg(msg, niceError(err), "err"); }
+});
+
+// logged in, no resident page yet: show where the request stands, and open the portal as soon as the page is linked
+async function waiting(u) {
+  show("nolink"); setMsg($("#nlMsg"), "");
+  if (!u.emailVerified) { await u.reload().catch(() => {}); if (u.emailVerified) await u.getIdToken(true).catch(() => {}); }
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "access", u.uid), d => { if (d.exists() && !d.data().disabled && !acc) onAuth(u); }, () => {}));
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "requests", u.uid), d => {
+    const r = d.exists() ? d.data() : null;
+    if (!r) return openSignup();
+    if (r.status === "pending" && u.emailVerified && !r.verified) fsM.updateDoc(d.ref, { verified: true }).catch(() => {});
+    $("#nlBody").innerHTML = r.status === "declined"
+      ? `<p>We couldn't link this login to a resident page. If you're a resident, please message us on <a href="https://www.instagram.com/ibizastardustradio" target="_blank" rel="noopener">Instagram</a> and we'll sort it out.</p>`
+      : !u.emailVerified
+      ? `<p>One last step: we sent a link to <b>${esc(u.email)}</b>. Tap it to confirm your email, then come back here.</p>
+         <p class="mute small">Nothing there? Check your spam folder.</p>
+         <div class="actions"><button class="btn" id="nlDone">I've confirmed it</button><button class="btn ghost" id="nlAgain">Send the link again</button></div>`
+      : `<p>Thanks, ${esc(r.name)}! We're linking your login to your resident page.</p>
+         <p class="mute">If this is the email of your Patreon membership, it happens by itself within a few minutes and this page opens on its own. Otherwise ISR confirms it by hand, usually within a day, and you get an email.</p>`;
+    $("#nlBody").insertAdjacentHTML("beforeend", `<button type="button" class="linkbtn" id="nlFix">Wrong DJ name? Change it</button>`);
+  }, () => openSignup()));
+}
+$("#nolink").addEventListener("click", async e => {
+  const id = e.target.id;
+  if (id === "nlFix") return openSignup();
+  if (id === "nlAgain") {
+    try { await authM.sendEmailVerification(me, { url: location.origin + location.pathname }); setMsg($("#nlMsg"), "Sent. Check your inbox (and spam).", "ok"); }
+    catch (err) { setMsg($("#nlMsg"), niceError(err), "err"); }
+  }
+  if (id === "nlDone") {
+    await me.reload().catch(() => {});
+    if (!me.emailVerified) return setMsg($("#nlMsg"), "Not confirmed yet. Tap the link in the email first.", "err");
+    await me.getIdToken(true).catch(() => {}); onAuth(me);
+  }
 });
 $("#logout").addEventListener("click", () => authM.signOut(auth));
 
@@ -67,7 +156,7 @@ async function onAuth(u) {
     const d = await fsM.getDoc(fsM.doc(db, "access", u.uid));
     acc = d.exists() && !d.data().disabled ? d.data() : null;
   } catch (e) { acc = null; }
-  if (!acc) return show("nolink");
+  if (!acc) return waiting(u);
   $("#hello").textContent = "Hi " + acc.name; watchFans();
   $("#sDate").min = ibizaDay(); checkDeadline();
   show("portal"); watchLists(); loadPage(); startSlots();

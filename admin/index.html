@@ -39,7 +39,7 @@
       <button role="tab" data-tab="promo" aria-selected="false">Promo<span class="n" id="nPromo" hidden></span></button>
       <button role="tab" data-tab="edits" aria-selected="false">Profil-Änderungen<span class="n" id="nEdits" hidden></span></button>
       <button role="tab" data-tab="slots" aria-selected="false">Slots</button>
-      <button role="tab" data-tab="people" aria-selected="false">Residents</button>
+      <button role="tab" data-tab="people" aria-selected="false">Residents<span class="n" id="nReqs" hidden></span></button>
     </div>
 
     <div data-panel="shows">
@@ -181,6 +181,11 @@
     </div>
 
     <div data-panel="people" class="hidden">
+      <div class="card hidden" id="reqCard">
+        <h2>Neue Anmeldungen</h2>
+        <p class="mute small">DJs, die sich selbst im Resident-Bereich angemeldet haben. Passt die E-Mail zu ihrer Patreon-Mitgliedschaft, werden sie automatisch freigeschaltet. Die übrigen landen hier.</p>
+        <ul class="list" id="reqs"></ul>
+      </div>
       <form class="card" id="invForm">
         <h2>Resident einladen</h2>
         <p class="mute small">Der Resident bekommt eine E-Mail mit einem Link, um sein Passwort zu setzen. Danach meldet er sich unter <a href="../resident/">…/resident</a> an.</p>
@@ -194,6 +199,6 @@
     </div>
   </section>
 </main>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>

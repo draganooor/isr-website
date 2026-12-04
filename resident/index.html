@@ -36,17 +36,39 @@
       <label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email" required>
       <label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" required>
       <div class="actions"><button class="btn">Log in</button></div>
-      <button type="button" class="linkbtn" id="reset">First time here or forgot your password? Send me a link</button>
+      <button type="button" class="linkbtn" id="reset">Forgot your password? Send me a link</button>
       <p class="msg" id="lMsg"></p>
     </form>
+    <p class="mute small">First time here? Create your login with any email you like.</p>
+    <div class="actions"><button type="button" class="btn" id="toSignup">Create your login →</button></div>
     <p class="mute small">Want a guest appearance on Ibiza Stardust Radio?</p>
     <div class="actions"><a class="btn ghost" href="../guest/">Send your mix →</a></div>
   </section>
 
-  <!-- logged in but not linked -->
+  <!-- self sign-up: create a login and ask to link it to a resident page (also shown to a login without a page) -->
+  <section id="signup" class="hidden">
+    <h1>Create your login</h1>
+    <p class="mute">For residents of Ibiza Stardust Radio. Pick your resident page and use any email you like, it doesn't have to be the one from Patreon.</p>
+    <form class="card" id="signupForm">
+      <label for="uDj">Your DJ name</label><input id="uDj" placeholder="Start typing…" autocomplete="off" required>
+      <div class="thumbs" id="uDjs" style="gap:8px"></div>
+      <p class="mute small" id="uHint"></p>
+      <div id="uCreds">
+        <label for="uEmail">Email</label><input id="uEmail" type="email" autocomplete="email">
+        <label for="uPass">Choose a password</label><input id="uPass" type="password" autocomplete="new-password">
+        <label for="uPass2">Repeat the password</label><input id="uPass2" type="password" autocomplete="new-password">
+      </div>
+      <div class="actions"><button class="btn" id="uBtn">Create my login</button></div>
+      <button type="button" class="linkbtn" id="uBack">Back to log in</button>
+      <p class="msg" id="uMsg"></p>
+    </form>
+  </section>
+
+  <!-- logged in, waiting for the link to a resident page -->
   <section id="nolink" class="hidden">
     <h1>Almost there</h1>
-    <p>Your login works, but it isn't linked to a resident page yet. Please message ISR and we'll connect it.</p>
+    <div id="nlBody"></div>
+    <p class="msg" id="nlMsg"></p>
   </section>
 
   <!-- portal -->
@@ -150,6 +172,6 @@
     </div>
   </section>
 </main>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>
