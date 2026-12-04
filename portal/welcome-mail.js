@@ -19,7 +19,7 @@ export function welcomeMail({ name, link, site }) {
   <tr><td align="center" style="padding:20px 32px 0 32px;font:600 12px/16px Helvetica,Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#fbbe48">Resident area</td></tr>
   <tr><td align="center" style="padding:10px 32px 0 32px;font:300 30px/36px Helvetica,Arial,sans-serif;color:#ffffff">Welcome to the family, ${n}</td></tr>
   <tr><td align="center" style="padding:16px 36px 0 36px;font:400 16px/25px Helvetica,Arial,sans-serif;color:#cfc8bd">
-    You're now a resident on Ibiza Stardust Radio. Your own resident area is ready: one place to book your slots, upload your shows and keep your page on our website up to date.
+    You're now a resident on Ibiza Stardust Radio. Your own resident area is ready: one place to book your slots, upload your shows, read your chats, keep your page on our website up to date and much more.
   </td></tr>
   <tr><td align="center" style="padding:30px 32px 6px 32px">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#fbbe48" style="border-radius:99px">
@@ -30,6 +30,7 @@ export function welcomeMail({ name, link, site }) {
   <tr><td style="padding:34px 40px 8px 40px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #3a2f1c"><tr><td style="padding-top:26px"></td></tr>
     ${row("📅", "Book your slot", "Pick a day and a time in the calendar. That's always the first step.")}
     ${row("🎧", "Upload your shows", "MP3 or WAV, big files are fine. Add your Instagram caption and a portrait photo of you, we share it on @ibizastardustradio.")}
+    ${row("💬", "Read your chats", "Everything listeners write in the live chat and under our #isrlive post during your show, collected for you.")}
     ${row("✨", "Keep your page fresh", "Update your bio, photo and links whenever you like. We give it a quick look, then it goes live.")}
   </table></td></tr>
   <tr><td align="center" style="padding:6px 36px 36px 36px;font:400 14px/22px Helvetica,Arial,sans-serif;color:#8d857a">
@@ -44,7 +45,7 @@ export function welcomeMail({ name, link, site }) {
 </td></tr></table></body></html>`;
   const text = `Welcome to the family, ${name}!
 
-You're now a resident on Ibiza Stardust Radio. Your resident area is ready: book your slots, upload your shows with your Instagram caption and keep your page on our website up to date.
+You're now a resident on Ibiza Stardust Radio. Your resident area is ready: book your slots, upload your shows with your Instagram caption, read your chats, keep your page on our website up to date and much more.
 
 Set your password (works once, valid for 30 days):
 ${link}
