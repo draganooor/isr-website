@@ -1883,12 +1883,12 @@
    "ics": "cal/show/spacemonkey-20270515T1700.ics"
   }
  ],
- "st-rm": [
+ "spee-deejay": [
   {
-   "start": "2026-12-04T17:00:00+01:00",
-   "end": "2026-12-04T18:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/st-rm-20261204T1600.ics"
+   "start": "2026-12-19T16:00:00+01:00",
+   "end": "2026-12-19T17:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/spee-deejay-20261219T1500.ics"
   }
  ],
  "the-housekeeper": [
