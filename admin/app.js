@@ -205,6 +205,16 @@ function start() {
     const l = docs(s).sort((a, b) => a.name.localeCompare(b.name));
     PEOPLE = l; drawGrid(); drawPeople();
   }));
+  // self sign-ups waiting for ISR (resident/app.js, scripts/access_requests.py)
+  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "requests"), fsM.where("status", "==", "pending")), s => {
+    const l = docs(s).sort((a, b) => (b.t?.seconds || 0) - (a.t?.seconds || 0));
+    badge("#nReqs", l.length); $("#reqCard").classList.toggle("hidden", !l.length);
+    const CHECK = { "unknown-page": "Name steht nicht als Resident auf der Website", taken: "Für diese Seite gibt es schon einen Login",
+      "no-patreon": "Patreon gerade nicht prüfbar", "no-patron": "Keine aktive Patreon-Mitgliedschaft gefunden", "other-email": "Patreon läuft über eine andere E-Mail" };
+    $("#reqs").innerHTML = l.map(x => `<li><b>${esc(x.name)}</b>${x.known ? "" : ' <span class="pill">nicht auf der Website</span>'} <span class="mute small">${esc(x.email)}</span>
+      <div class="mute small">${x.verified ? "E-Mail bestätigt ✓" : "E-Mail noch nicht bestätigt"}${x.check ? " · " + esc(CHECK[x.check] || x.check) : x.verified ? " · wird gerade mit Patreon abgeglichen" : ""} · ${esc(fmtTs(x.t))}</div>
+      <div class="actions"><button class="btn" data-reqok="${esc(x.id)}">Freischalten</button><button class="btn bad" data-reqno="${esc(x.id)}">Ablehnen</button></div></li>`).join("");
+  }, () => {}));
   fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(d => {
     DJS = d.filter(r => r.active !== false).sort((a, b) => a.name.localeCompare(b.name));
   });
@@ -277,6 +287,15 @@ document.addEventListener("click", async e => {
       });
     }
     if (d.reject) { if (confirm("Änderung ablehnen?")) await fsM.updateDoc(fsM.doc(db, "edits", d.reject), { status: "rejected", doneAt: fsM.serverTimestamp() }); }
+    if (d.reqok) {
+      t.disabled = true;
+      const ref = fsM.doc(db, "requests", d.reqok), x = (await fsM.getDoc(ref)).data();
+      const dj = DJS.find(r => r.slug === x.slug) || { name: x.name, slug: x.slug, isNew: true };
+      await fsM.setDoc(fsM.doc(db, "access", d.reqok), { slug: dj.slug, name: dj.name, email: x.email, isNew: !!dj.isNew, disabled: false, via: "request", t: fsM.serverTimestamp() });
+      await fsM.updateDoc(ref, { status: "approved", doneAt: fsM.serverTimestamp() });
+      await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: welcomeMail({ name: dj.name, link: SITE + "resident/", site: SITE, self: true }), kind: "welcome", t: fsM.serverTimestamp() });
+    }
+    if (d.reqno) { if (confirm("Anmeldung ablehnen? Der DJ sieht dann einen Hinweis, sich bei ISR zu melden.")) await fsM.updateDoc(fsM.doc(db, "requests", d.reqno), { status: "declined", doneAt: fsM.serverTimestamp() }); }
     if (d.copylink) { await navigator.clipboard.writeText(d.copylink); t.textContent = "Kopiert ✓"; }
     if (d.resend) {
       const a = (await fsM.getDoc(fsM.doc(db, "access", d.resend))).data();

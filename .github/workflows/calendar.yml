@@ -26,6 +26,7 @@ jobs:
           GOOGLE_OAUTH_SECRET: ${{ secrets.GOOGLE_OAUTH_SECRET }}
           PAYPAL_CLIENT_ID: ${{ secrets.PAYPAL_CLIENT_ID }}
           PAYPAL_SECRET: ${{ secrets.PAYPAL_SECRET }}
+          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
           LOOP_MINUTES: "330"
       - name: start the next job
         if: always()

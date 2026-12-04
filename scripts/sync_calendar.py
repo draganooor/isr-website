@@ -206,6 +206,11 @@ def main():
             print(archive_drive.run(s, project))
         except Exception as e:
             print("drive archive failed:", e)
+        try:  # self sign-up: link new resident logins via Patreon, or ask ISR (access_requests.py)
+            import access_requests
+            print(access_requests.run(s, project))
+        except Exception as e:
+            print("access requests failed:", e)
         try:  # 3 days after the acceptance: invitation to become a resident (resident_invites.py)
             import resident_invites
             print(resident_invites.run(s, project))
