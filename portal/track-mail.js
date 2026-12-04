@@ -1,4 +1,4 @@
-// Emails for residents' rotation tracks (tab "Your Tracks"), same look as the guest emails (portal/guest-mail.js).
+// Emails for residents' rotation tracks (tab "Your Tracks"), in the gold look of all Resident DJ emails (render in portal/guest-mail.js).
 // "accept": ISR taps "Annehmen" on the admin page. Plays get no email: they are listed under the track in "Your Tracks".
 // ISR edits the texts on the admin page (config/trackMail); these are the defaults. {name} = DJ name, {title} = track name.
 import { render } from "./guest-mail.js";
@@ -23,5 +23,5 @@ const FOOTER = "You got this email because you are a Resident DJ on Ibiza Stardu
 
 export function trackAcceptMail(cfg, { name, title, site, cover }) {
   const c = merged(cfg), v = { name, title };
-  return render(fill(c.acceptSubject, v), fill(c.acceptText, v), site, {}, "Daily rotation", "Your track is in rotation", { image: cover, footer: FOOTER });
+  return render(fill(c.acceptSubject, v), fill(c.acceptText, v), site, {}, "Daily rotation", "Your track is in rotation", { image: cover, footer: FOOTER, theme: "gold" });
 }
