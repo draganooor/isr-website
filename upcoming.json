@@ -1063,6 +1063,12 @@
    "end": "2027-01-20T19:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/il-parlongo-20270120T1700.ics"
+  },
+  {
+   "start": "2027-02-18T17:00:00+01:00",
+   "end": "2027-02-18T18:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/il-parlongo-20270218T1600.ics"
   }
  ],
  "itchy-lemon": [
