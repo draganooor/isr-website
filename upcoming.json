@@ -1329,6 +1329,26 @@
    "ics": "cal/show/michele-carrea-20270131T1700.ics"
   }
  ],
+ "midular": [
+  {
+   "start": "2026-12-17T14:00:00+01:00",
+   "end": "2026-12-17T15:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/midular-20261217T1300.ics"
+  },
+  {
+   "start": "2027-01-13T15:00:00+01:00",
+   "end": "2027-01-13T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/midular-20270113T1400.ics"
+  },
+  {
+   "start": "2027-02-10T15:00:00+01:00",
+   "end": "2027-02-10T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/midular-20270210T1400.ics"
+  }
+ ],
  "monobosso": [
   {
    "start": "2026-12-25T19:00:00+01:00",
