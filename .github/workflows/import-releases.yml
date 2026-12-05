@@ -24,3 +24,4 @@ jobs:
           IMPORT_SLUG: itchy-lemon
           IMPORT_ARTIST: Itchy Lemon
           IMPORT_SINCE: 12/01/2026
+          IMPORT_EMAIL: itchylemon.booking@gmail.com

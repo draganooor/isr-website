@@ -50,6 +50,15 @@ def main():
         sys.exit("Google Drive is not connected (admin page) or GOOGLE_OAUTH_SECRET missing")
 
     accs = [x for x in fs.query("access", "slug", slug) if not x[1].get("disabled")]
+    email = os.environ.get("IMPORT_EMAIL", "").strip()
+    if not accs and email:
+        # the DJ has no login yet: a stand-in entry (no Firebase account behind it, so nobody can sign in with it) keeps the
+        # tracks alive (track_plays.run removes tracks without an active login) and gives "Annehmen" the address for the mail.
+        # Writing it sends no email.
+        fs.set(f"access/releases-{slug}", {"slug": slug, "name": os.environ["IMPORT_ARTIST"], "email": email, "isNew": False,
+                                           "disabled": False, "via": "releases-import", "t": dt.datetime.now(dt.timezone.utc)})
+        print("no login yet: stand-in login created")
+        accs = [x for x in fs.query("access", "slug", slug) if not x[1].get("disabled")]
     if len(accs) != 1:
         r = s.get(f"{fs.base}/access", params={"pageSize": 300, "mask.fieldPaths": ["slug", "name", "disabled"]}, timeout=30); r.raise_for_status()
         print("logins:", [(d["fields"].get("slug", {}).get("stringValue"), d["fields"].get("name", {}).get("stringValue"),
