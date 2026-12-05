@@ -142,6 +142,8 @@ def main():
     report = {"declined": [{"names": m["names"], "last_charge": m["charge"], "status": m["status"], "tier": m["tier"]} for m in declined],
               "unmatched_patrons": [{"id": m["id"], "names": m["names"], "email": m["email"]} for m in active if m["id"] not in matched],
               "inactive_residents": [r["slug"] for r in res if not r["active"]],
+              "active_not_charged_this_month": [{"names": m["names"], "last_charge": m["charge"], "charge_status": m["charge_status"], "start": m["start"]}
+                                                for m in ms if m["status"] == "active_patron" and not ((m["charge"] or "")[:7] == month and m["charge_status"] == "Paid")],
               "pages_hidden_now": hide, "pages_shown_now": show, "logins_locked_now": lock, "logins_unlocked_now": unlock}
     open("/tmp/report.json", "w").write(json.dumps(report, ensure_ascii=False, indent=1))
 
