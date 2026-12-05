@@ -22,7 +22,7 @@ def members(tok):
     out = []
     for c in camps:
         url = f"{API}/campaigns/{c['id']}/members"
-        params = {"include": "user,currently_entitled_tiers", "fields[member]": "full_name,email,patron_status,pledge_relationship_start",
+        params = {"include": "user,currently_entitled_tiers", "fields[member]": "full_name,email,patron_status,pledge_relationship_start,last_charge_date,last_charge_status",
                   "fields[user]": "full_name,vanity", "fields[tier]": "title,amount_cents", "page[count]": 500}
         while url:
             d = get(url, tok, params); params = None
@@ -35,7 +35,8 @@ def members(tok):
                 ent = sorted([t for t in ent if t.get("title")], key=lambda t: t.get("amount_cents") or 0)
                 out.append({"id": m["id"], "status": a.get("patron_status"), "names": [a.get("full_name"), u.get("full_name"), u.get("vanity")],
                             "email": (a.get("email") or "").lower(), "tier": ent[-1]["title"].strip() if ent else "",
-                            "start": (a.get("pledge_relationship_start") or "")[:7]})
+                            "start": (a.get("pledge_relationship_start") or "")[:7],
+                            "charge": (a.get("last_charge_date") or "")[:10], "charge_status": a.get("last_charge_status") or ""})
             url = (d.get("links") or {}).get("next")
     return out
 
@@ -79,7 +80,15 @@ def main():
     print(f"residents active: {n_on} of {len(res)}; active patrons without resident match: {len(act_ids - matched)}")
     s = "[\n" + ",\n".join("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in r.items()) + "\n}" for r in res) + "\n]"
     open(path, "w", encoding="utf-8").write(s)
-    report = {"unmatched_patrons": [{"id": m["id"], "names": m["names"], "email": m["email"]} for m in active if m["id"] not in matched],
+    # declined payments: Patreon only keeps the latest charge per member, so this lists who is declined right now,
+    # by the month of that failed charge (counts only in the log, names only in the encrypted report)
+    declined = [m for m in ms if m["status"] == "declined_patron" or m["charge_status"] == "Declined"]
+    by_month = {}
+    for m in declined:
+        by_month[m["charge"][:7] or "unknown"] = by_month.get(m["charge"][:7] or "unknown", 0) + 1
+    print("declined payments by month of last charge:", json.dumps(dict(sorted(by_month.items()))))
+    report = {"declined": [{"names": m["names"], "last_charge": m["charge"], "status": m["status"], "tier": m["tier"]} for m in declined],
+              "unmatched_patrons": [{"id": m["id"], "names": m["names"], "email": m["email"]} for m in active if m["id"] not in matched],
               "inactive_residents": [r["slug"] for r in res if not r["active"]]}
     open("/tmp/report.json", "w").write(json.dumps(report, ensure_ascii=False, indent=1))
 
