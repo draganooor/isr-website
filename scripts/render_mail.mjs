@@ -3,7 +3,8 @@
 import { guestMail, declineMail, supporterMail, residentMail } from "../portal/guest-mail.js";
 import { trackAcceptMail } from "../portal/track-mail.js";
 import { welcomeMail } from "../portal/welcome-mail.js";
+import { verifyMail } from "../portal/access-mail.js";
 const [kind, json] = process.argv.slice(2);
 const a = JSON.parse(json);
 const make = { accept: guestMail, decline: declineMail, supporter: supporterMail, resident: residentMail, trackAccept: trackAcceptMail }[kind];
-process.stdout.write(JSON.stringify(kind === "welcome" ? welcomeMail(a) : make(a.cfg, a)));
+process.stdout.write(JSON.stringify(kind === "welcome" ? welcomeMail(a) : kind === "verify" ? verifyMail(a) : make(a.cfg, a)));
