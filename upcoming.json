@@ -451,14 +451,6 @@
    "ics": "cal/show/dj-ellis-dee-20261216T1700.ics"
   }
  ],
- "dj-erikk-raphael": [
-  {
-   "start": "2026-12-05T20:00:00+01:00",
-   "end": "2026-12-05T21:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dj-erikk-raphael-20261205T1900.ics"
-  }
- ],
  "dj-eve-lin": [
   {
    "start": "2026-12-29T15:00:00+01:00",
@@ -1585,6 +1577,12 @@
    "end": "2027-05-29T22:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/nyc-og-dj-bonds-20270529T1900.ics"
+  },
+  {
+   "start": "2027-06-05T21:00:00+02:00",
+   "end": "2027-06-05T22:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/nyc-og-dj-bonds-20270605T1900.ics"
   }
  ],
  "pascualroca": [

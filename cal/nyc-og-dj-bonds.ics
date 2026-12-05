@@ -448,4 +448,21 @@ TRIGGER:-PT15M
 DESCRIPTION:NYC OG DJ BONDS starts in 15 minutes
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:nyc-og-dj-bonds-20270605T2100@ibizastardustradio
+DTSTAMP:20270406T190000Z
+DTSTART:20270605T190000Z
+DTEND:20270605T200000Z
+SUMMARY:NYC OG DJ BONDS on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-nyc-og-dj-bonds
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:NYC OG DJ BONDS starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR
