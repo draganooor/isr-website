@@ -5,7 +5,7 @@ import { render } from "./guest-mail.js";
 // slots: ["Tuesday, December 15, 11 PM", …] in Ibiza time; deadline: "Saturday, December 12"
 export function declinedMail({ name, slots, deadline, site }) {
   const list = slots.map(s => `- ${s}`).join("\n");
-  return render(`Your Ibiza Stardust Radio residency: Patreon payment declined`,
+  return render(`A quick note about your Ibiza Stardust Radio residency`,
     `Hi ${name},
 
 we hope you're doing great! Thank you so much for being part of the Ibiza Stardust Radio family, we really love having you and your sets on air.
