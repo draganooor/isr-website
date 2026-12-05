@@ -33,7 +33,8 @@ def session():
     info = json.loads(raw)
     creds = service_account.Credentials.from_service_account_info(info, scopes=[
         "https://www.googleapis.com/auth/calendar", "https://www.googleapis.com/auth/datastore",
-        "https://www.googleapis.com/auth/devstorage.read_write"])
+        "https://www.googleapis.com/auth/devstorage.read_write",
+        "https://www.googleapis.com/auth/cloud-platform"])
     creds.refresh(Request())
     s = requests.Session(); s.headers["Authorization"] = "Bearer " + creds.token
     return s, info["project_id"]
@@ -246,6 +247,13 @@ def main():
                     print(out)
             except Exception as e:
                 print("access requests failed:", e)
+            try:  # "Set your password" links from ISR's address (password_links.py)
+                import password_links
+                out = password_links.run(s, project)
+                if "nothing new" not in out:
+                    print(out)
+            except Exception as e:
+                print("password links failed:", e)
 
 
 if __name__ == "__main__":

@@ -30,6 +30,12 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invite']) && !('invite' in request.resource.data);
     }
     // one-time invite links from the welcome email; only readable by someone who has the link
+    // "Set your password" link request from resident/ (anyone, also before logging in); only the calendar sync reads and
+    // deletes it (scripts/password_links.py), and it sends nothing for emails without a login
+    match /pwreq/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['email', 't']) && request.resource.data.email is string
+        && request.resource.data.email.size() > 4 && request.resource.data.email.size() <= 120 && request.resource.data.t == request.time;
+    }
     match /invites/{token} {
       allow get: if resource.data.t > request.time - duration.value(30, 'd');
       allow create: if admin();

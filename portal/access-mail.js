@@ -49,3 +49,17 @@ See you on air!`,
     site, { go: [`${site}resident/`, "Create your login", true] }, "Resident area", "Your new resident area", {
       theme: "gold", noSite: true, footer: "You got this email because you're a resident of Ibiza Stardust Radio." });
 }
+
+// "Set your password" link (scripts/password_links.py), also for the logins ISR made for residents before the launch.
+export function passwordMail({ name, link, site }) {
+  return render(`Set your password for the ISR resident area`,
+    `Hi${name ? " " + name : ""},
+
+here's your link to set your password for the Ibiza Stardust Radio resident area:
+
+[go-button]
+
+The button works once, for one hour. After that you log in with this email address and your new password.`,
+    site, { go: [link, "Set my password", true] }, "Resident area", "Set your password", {
+      theme: "gold", noSite: true, footer: "You got this email because someone asked for a password link for this address on the ISR resident area. Not you? Just ignore it, nothing changes." });
+}
