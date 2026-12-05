@@ -19,7 +19,6 @@ Please update your payment method on Patreon or renew your membership by ${deadl
 If you have any questions or something went wrong on Patreon's side, just reply to this email.
 
 Thanks and best wishes,
-Dragan
 Ibiza Stardust Radio`,
     site, {}, "Residency", "Payment declined", {
       theme: "gold", footer: "You got this email because you are a Resident DJ of Ibiza Stardust Radio." });
