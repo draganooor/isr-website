@@ -1,0 +1,33 @@
+name: Pre-launch resident logins
+# One-time: a login for every paying Patreon member with a resident page (scripts/prelaunch_accounts.py).
+# Run with mode "dry" first (counts only), then "create".
+on:
+  workflow_dispatch:
+    inputs:
+      mode: {description: "dry = only count, create = create the logins", required: true, default: dry, type: choice, options: [dry, create]}
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/prelaunch_accounts.py
+        env:
+          MODE: ${{ inputs.mode }}
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
+      - name: encrypt report
+        if: always()
+        run: |
+          if [ -f /tmp/report.json ]; then
+            openssl rand -out /tmp/k.bin 32
+            openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/report.json -out report.enc -pass file:/tmp/k.bin
+            openssl pkeyutl -encrypt -pubin -inkey scripts/report-pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k.bin -out report.key.enc
+            echo "REPORT-KEY $(base64 -w0 report.key.enc)"; echo "REPORT-DATA $(base64 -w0 report.enc)"
+            rm -f /tmp/report.json /tmp/k.bin
+          fi

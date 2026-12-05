@@ -46,6 +46,7 @@ authM.onAuthStateChanged(auth, async u => {
     return show("noadmin");
   }
   const ok = await fsM.getDoc(fsM.doc(db, "admins", u.email.toLowerCase())).then(d => d.exists()).catch(() => false);
+  if (ok) try { localStorage.setItem("isrPreview", "1"); } catch {} // pre-launch: this browser may see the homepage (index.html)
   if (!ok) {
     $("#noadminText").innerHTML = `<p>Dein Konto ist da, aber noch nicht als Admin eingetragen. Einmalig in der Firebase-Konsole:</p>
       <ol><li><b>Firestore Database</b> öffnen, <b>Sammlung starten</b></li><li>Sammlungs-ID: <b>admins</b></li><li>Dokument-ID: <b>${esc(u.email.toLowerCase())}</b></li><li>Feld: <b>name</b>, Wert: dein Name, <b>Speichern</b></li></ol>

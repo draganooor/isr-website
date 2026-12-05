@@ -15,11 +15,13 @@ $("#loginForm").addEventListener("submit", async e => {
   try { await authM.signInWithEmailAndPassword(auth, $("#lEmail").value.trim(), $("#lPass").value); }
   catch (err) { setMsg($("#lMsg"), niceError(err), "err"); }
 });
+// password links come from ISR's own address: pwreq/{id} is picked up by the calendar sync (scripts/password_links.py)
+const askPasswordLink = email => fsM.addDoc(fsM.collection(db, "pwreq"), { email: email.trim().toLowerCase(), t: fsM.serverTimestamp() });
 $("#reset").addEventListener("click", async () => {
   const email = $("#lEmail").value.trim();
-  if (!email) { setMsg($("#lMsg"), "Type your email above first, then tap the link again.", "err"); $("#lEmail").focus(); return; }
-  try { await authM.sendPasswordResetEmail(auth, email, { url: location.href }); setMsg($("#lMsg"), "If this email has a login, a link to set a new password is on its way (check spam too). No login yet? Tap \"Create your login\" below.", "ok"); }
-  catch (err) { setMsg($("#lMsg"), err.code === "auth/user-not-found" ? "There's no login with this email yet. Tap \"Create your login\" below." : niceError(err), "err"); }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg($("#lMsg"), "Type your email above first, then tap the link again.", "err"); $("#lEmail").focus(); return; }
+  try { await askPasswordLink(email); setMsg($("#lMsg"), "If this email has a login, a link to set your password arrives within a few minutes (check spam too). No email after 10 minutes? Tap \"Create your login\" below.", "ok"); }
+  catch (err) { setMsg($("#lMsg"), niceError(err), "err"); }
 });
 $("#toSignup").addEventListener("click", () => openSignup());
 $("#uBack").addEventListener("click", () => me ? authM.signOut(auth) : show("login"));
@@ -64,7 +66,8 @@ $("#signupForm").addEventListener("submit", async e => {
     try { u = (await authM.createUserWithEmailAndPassword(auth, email, p)).user; }
     catch (err) {
       activating = false; btn.disabled = false;
-      return setMsg(msg, err.code === "auth/email-already-in-use" ? "This email already has a login. Go back and log in, or tap \"Forgot your password\" there." : niceError(err), "err");
+      if (err.code === "auth/email-already-in-use") { await askPasswordLink(email).catch(() => {}); return setMsg(msg, "This email already has a login. We're sending you a link to set your password, it arrives within a few minutes (check spam too).", "ok"); }
+      return setMsg(msg, niceError(err), "err");
     }
   }
   btn.disabled = true; setMsg(msg, "Sending…");
@@ -142,6 +145,12 @@ $("#welcomeForm").addEventListener("submit", async e => {
   if (p.length < 8) return setMsg(msg, "Please use at least 8 characters.", "err");
   if (p !== $("#wPass2").value) return setMsg(msg, "The two passwords don't match.", "err");
   btn.disabled = true; setMsg(msg, "Saving…");
+  if (RESET) try {
+    await authM.confirmPasswordReset(auth, RESET, p);
+    const c = await authM.signInWithEmailAndPassword(auth, resetEmail, p);
+    history.replaceState(null, "", location.pathname);
+    activating = false; return onAuth(c.user);
+  } catch (err) { btn.disabled = false; return setMsg(msg, niceError(err), "err"); }
   try {
     const c = await authM.signInWithEmailAndPassword(auth, invite.email, invite.pw);
     await authM.updatePassword(c.user, p);
@@ -151,6 +160,22 @@ $("#welcomeForm").addEventListener("submit", async e => {
     activating = false; onAuth(c.user);
   } catch (err) { setMsg(msg, niceError(err), "err"); btn.disabled = false; }
 });
+
+// password link from our email (?reset=…, scripts/password_links.py): a Firebase reset code, the DJ picks the password here
+const RESET = new URLSearchParams(location.search).get("reset");
+let resetEmail = null;
+if (RESET) {
+  activating = true;
+  authM.verifyPasswordResetCode(auth, RESET).then(email => {
+    resetEmail = email;
+    $("#wHello").textContent = "Set your password"; $("#wEmail").textContent = email;
+    show("welcome"); $("#wPass").focus();
+  }).catch(() => {
+    activating = false; history.replaceState(null, "", location.pathname);
+    setMsg($("#lMsg"), "This link was already used or has expired. Type your email below and tap the link to get a new one.", "err");
+    auth.authStateReady().then(() => onAuth(auth.currentUser));
+  });
+}
 
 authM.onAuthStateChanged(auth, u => { if (!activating) onAuth(u); });
 async function onAuth(u) {
