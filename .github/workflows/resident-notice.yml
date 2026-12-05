@@ -23,5 +23,6 @@ jobs:
       - run: python -u scripts/send_declined_notice.py
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
           SLUG: ${{ inputs.slug }}
           DEADLINE: ${{ inputs.deadline }}

@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from build_dj_calendars import session, CAL
 from paypal_donations import FS, render, SITE
 import requests
+import sync_patreon
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TZ = ZoneInfo("Europe/Madrid")
@@ -18,6 +19,21 @@ def slot_text(iso):
     d = dt.datetime.fromisoformat(iso).astimezone(TZ)
     h = d.strftime("%I").lstrip("0") + (" AM" if d.hour < 12 else " PM")
     return f"{d:%A, %B} {d.day}, {h}"
+
+
+def first_name(res, to):
+    """The DJ's first name from their Patreon membership (same email, or the DJ name in the Patreon name); else the DJ name."""
+    tok = os.environ.get("PATREON_TOKEN")
+    if tok:
+        key = sync_patreon.nkey(res["name"])
+        for m in sync_patreon.members(tok):
+            names = [n for n in m["names"] if n]
+            if m["email"] == to or any(key and key in sync_patreon.nkey(n) for n in names):
+                for n in names:
+                    w = re.sub(r"\(.*?\)", "", n).split()
+                    if w and sync_patreon.nkey(w[0]) not in ("", key) and not w[0].lower().startswith("dj"):
+                        return w[0]
+    return res["name"]
 
 
 def main():
@@ -40,7 +56,7 @@ def main():
     if not emails:
         sys.exit("no email found in this resident's bookings")
     to = emails[-1]  # the most recent booking
-    msg = render("declined", name=res["name"], slots=[slot_text(x["start"]) for x in up], deadline=deadline, site=SITE)
+    msg = render("declined", name=first_name(res, to), slots=[slot_text(x["start"]) for x in up], deadline=deadline, site=SITE)
     FS(s, project).add("mail", {"to": to, "kind": "declined-notice", "t": now, "message": msg})
     print(f"queued declined notice for {slug}: {len(up)} slots, deadline {deadline}")
 
