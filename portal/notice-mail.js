@@ -8,19 +8,19 @@ export function declinedMail({ name, slots, deadline, site }) {
   return render(`A quick note about your Ibiza Stardust Radio residency`,
     `Hi ${name},
 
-we hope you're doing great! Thank you so much for being part of the Ibiza Stardust Radio family, we really love having you and your sets on air.
+thank you for being a resident at Ibiza Stardust Radio, we really enjoy having your shows on air.
 
-Just a quick heads-up: Patreon tells us that your last payment didn't go through. This happens all the time, usually an expired card or a small hiccup with the bank, so no worries at all.
+Patreon has let us know that your last payment didn't go through. This is often just an expired card or a bank issue, so it's usually quick to fix.
 
-We'd love to keep your upcoming shows (Ibiza time):
+You currently have these shows booked (Ibiza time):
 
 ${list}
 
-Could you take a quick look at your payment details on Patreon by ${deadline}? Once your membership is active again, everything stays exactly as it is. If we don't hear anything by then, we'd sadly have to free up these slots for other residents, and we'd really rather not.
+Please check your payment details on Patreon by ${deadline}. Once your membership is active again, your shows stay as they are. If it isn't active by then, we'll need to release these slots for other residents.
 
-If anything is unclear or you need a hand, just reply to this email. We're happy to help.
+If you have any questions, just reply to this email.
 
-Big thanks and lots of love from Ibiza,
+Best regards,
 Ibiza Stardust Radio`,
     site, {}, "Residency", "A quick heads-up", {
       theme: "gold", footer: "You got this email because you are a Resident DJ of Ibiza Stardust Radio." });
