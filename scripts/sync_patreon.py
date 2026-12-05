@@ -40,12 +40,11 @@ def members(tok):
             url = (d.get("links") or {}).get("next")
     return out
 
-def paying(m, month):
-    """Counts as a paying resident: an active patron, or one whose payment was declined in the current month (Patreon
-    still retries it). Cancelled, or declined in an earlier month (that payment can no longer be collected): not paying."""
-    if m["status"] == "declined_patron" or m["charge_status"] == "Declined":
-        return (m["charge"] or "")[:7] == month
-    return m["status"] == "active_patron"
+def paying(m, month=None):
+    """Counts as a paying resident: an active patron whose latest charge was not declined. Patrons who pay yearly or on
+    their join date count too, even if their last charge was before this month. Cancelled or declined: not paying
+    (if a declined payment goes through later, the next sync shows the page and unlocks the login again)."""
+    return m["status"] == "active_patron" and m["charge_status"] != "Declined"
 
 
 def lock_logins(res, ms, paying_ids, dry):
@@ -91,8 +90,8 @@ def main():
     import datetime as dt
     month, dry = dt.date.today().strftime("%Y-%m"), os.environ.get("DRY") == "1"
     active = [m for m in ms if paying(m, month)]
-    print(f"patreon members: {len(ms)}, paying: {len(active)} (of these declined this month, still counted: "
-          f"{sum(m['status'] != 'active_patron' for m in active)}){' [dry run: nothing is changed]' if dry else ''}")
+    print(f"patreon members: {len(ms)}, paying: {len(active)} (active patrons with a declined charge left out: "
+          f"{sum(m['status'] == 'active_patron' and m['charge_status'] == 'Declined' for m in ms)}){' [dry run: nothing is changed]' if dry else ''}")
     if not active:
         print("no active patrons returned, leaving residents unchanged"); return
     path = os.path.join(ROOT, "residents.json")
