@@ -195,7 +195,7 @@ export function render(subject, body, site, buttons, kicker = "Guest show", head
 </table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px"><tr><td align="center" style="padding:20px 16px;font:400 12px/19px ${F};color:${T.small}">
   Ibiza Stardust Radio · Cala Llonga s.n., 07849 Ibiza<br>
-  <a href="https://www.instagram.com/ibizastardustradio" style="color:${gold ? T.small : ACCENT}">Instagram</a> &nbsp;·&nbsp; <a href="https://linktr.ee/ibizastardustradio" style="color:${gold ? T.small : ACCENT}">Listen live</a> &nbsp;·&nbsp; <a href="${S}" style="color:${gold ? T.small : ACCENT}">Website</a><br>
+  <a href="https://www.instagram.com/ibizastardustradio" style="color:${gold ? T.small : ACCENT}">Instagram</a> &nbsp;·&nbsp; <a href="https://linktr.ee/ibizastardustradio" style="color:${gold ? T.small : ACCENT}">Listen live</a>${opts.noSite ? "" : ` &nbsp;·&nbsp; <a href="${S}" style="color:${gold ? T.small : ACCENT}">Website</a>`}<br>
   ${esc(opts.footer || "You got this email because you sent a mix to Ibiza Stardust Radio.")}
 </td></tr></table>
 </td></tr></table></body></html>`;

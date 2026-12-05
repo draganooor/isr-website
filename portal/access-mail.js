@@ -12,7 +12,7 @@ thanks for creating your login for the ISR resident area. Please confirm that th
 
 The button works once. After that we link your login to your resident page and you get one more email when it's ready.`,
     site, { go: [link, "Confirm my email", true] }, "Resident area", "One quick step", {
-      theme: "gold", footer: "You got this email because someone created a login for the ISR resident area with this address. Not you? Just ignore it." });
+      theme: "gold", noSite: true, footer: "You got this email because someone created a login for the ISR resident area with this address. Not you? Just ignore it." });
 }
 
 export function requestDeclineMail({ name, site }) {
@@ -25,7 +25,7 @@ If you're one of our residents, just send us a short message on Instagram and we
 
 [ig-button]`,
     site, { ig: ["https://www.instagram.com/ibizastardustradio", "Message us on Instagram", true] }, "Resident area", "We couldn't link your login", {
-      theme: "gold", footer: "You got this email because you created a login for the ISR resident area." });
+      theme: "gold", noSite: true, footer: "You got this email because you created a login for the ISR resident area." });
 }
 
 // One-time invitation for every active resident to create their login (scripts/invite_residents.py).
@@ -47,5 +47,5 @@ One small favour: the new website isn't officially public yet, so please keep th
 
 See you on air!`,
     site, { go: [`${site}resident/`, "Create your login", true] }, "Resident area", "Your new resident area", {
-      theme: "gold", footer: "You got this email because you're a resident of Ibiza Stardust Radio." });
+      theme: "gold", noSite: true, footer: "You got this email because you're a resident of Ibiza Stardust Radio." });
 }
