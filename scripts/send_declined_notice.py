@@ -56,7 +56,7 @@ def main():
     if not emails:
         sys.exit("no email found in this resident's bookings")
     to = emails[-1]  # the most recent booking
-    msg = render("declined", name=first_name(res, to), slots=[slot_text(x["start"]) for x in up], deadline=deadline, site=SITE)
+    msg = render("declined", name=first_name(res, to), slots=[slot_text(x["start"]) for x in up], deadline=deadline, site=SITE, missed=int(os.environ.get("MISSED") or 1))
     FS(s, project).add("mail", {"to": to, "kind": "declined-notice", "t": now, "message": msg})
     print(f"queued declined notice for {slug}: {len(up)} slots, deadline {deadline}")
 

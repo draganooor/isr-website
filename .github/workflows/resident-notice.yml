@@ -9,6 +9,9 @@ on:
       deadline:
         description: "Deadline written in the mail, e.g. Saturday, December 12"
         required: true
+      missed:
+        description: "How many payments in a row failed (1 = 'your last payment')"
+        default: "1"
 permissions:
   contents: read
 jobs:
@@ -26,3 +29,4 @@ jobs:
           PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
           SLUG: ${{ inputs.slug }}
           DEADLINE: ${{ inputs.deadline }}
+          MISSED: ${{ inputs.missed }}

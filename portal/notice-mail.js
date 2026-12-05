@@ -2,15 +2,17 @@
 // through the "Trigger Email" extension, like the other resident mails). Used by scripts/send_declined_notice.py.
 import { render } from "./guest-mail.js";
 
+// missed: how many payments in a row failed (1 = "your last payment")
 // slots: ["Tuesday, December 15, 11 PM", …] in Ibiza time; deadline: "Saturday, December 12"
-export function declinedMail({ name, slots, deadline, site }) {
+export function declinedMail({ name, slots, deadline, site, missed = 1 }) {
+  const what = missed > 1 ? `your last ${["", "", "two", "three", "four"][missed] || missed} payments didn't go through` : "your last payment didn't go through";
   const list = slots.map(s => `- ${s}`).join("\n");
   return render(`A quick note about your Ibiza Stardust Radio residency`,
     `Hi ${name},
 
 Thank you for being a resident at Ibiza Stardust Radio, we really enjoy having your shows on air.
 
-Patreon has let us know that your last payment didn't go through. This is often just an expired card or a bank issue, so it's usually quick to fix.
+Patreon has let us know that ${what}. This is often just an expired card or a bank issue, so it's usually quick to fix.
 
 You currently have these shows booked (Ibiza time):
 
