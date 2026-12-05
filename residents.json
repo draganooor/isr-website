@@ -234,7 +234,9 @@
 "bio": "The absolute value of LAK equals You and I, You and me, and You and we",
 "fx": 0.411,
 "fy": 0.487,
-"active": true
+"active": true,
+"tier": "1 slot per month Fr-Su (1FR-SU)",
+"since": "2024-07"
 },
 {
 "name": "Spee Deejay",
@@ -243,7 +245,9 @@
 "bio": "I started DJing with vinyl in the year 2000. After numerous performances in bars, pubs, and clubs in my hometown, I took a long break. However, my passion for electronic music and for playing vinyl never truly faded.\n\nIn 2022, I returned to my beloved Technics MK2 turntables and rediscovered my musical home in analog vinyl mixing. Since then, I have been fully dedicated to my warm, emotional, and deeply rooted sound.\n\nI live in a small community in Northern Italy and, for many years, had little opportunity to present myself to a wider audience. Through my residency at the international underground house radio station Ibiza Stardust Radio, this opportunity finally opened up for me — something I am truly grateful for.\n\nFor the past two years, I have also been working as a producer. My productions are created exclusively in an analog way, using real synthesizers, hardware effects, and the Maschine Plus. I consciously avoid purely digital workflows because I love the organic character, warmth, and authenticity of analog sound creation.\n\nIn 2026, I completed my first track SOLARIA — a warm House‑Sunset track featuring live‑played percussion elements, punchy kicks, and melodic accents. SOLARIA represents my personal entry into the world of releases, and I aim to publish it through a record label. The track combines my vinyl roots with my analog production style and marks an important step in my artistic journey.\n\nSince the beginning, I have played exclusively vinyl. For me, it is a unique feeling that fulfills me and makes me happy. My goal is to touch people emotionally, bring a smile to their faces, and contribute to keeping vinyl culture alive.\n\nInstagram: @spee_deejay_\n\nResident DJ: Ibiza Stardust Radio",
 "fx": 0.513,
 "fy": 0.597,
-"active": true
+"active": true,
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-09"
 },
 {
 "name": "Andreas Fischer",
@@ -441,7 +445,9 @@
 "bio": "Music has been my passion since I was 10. Now, at 40 — after years of mixing, with a few breaks along the way — that passion is still very much alive. By day, I work as an Automation Engineer, but music has always been where I express a different side of myself. Thanks to Ibiza Stardust Radio, I finally get to share that passion and broadcast the music I truly love. For me, being a DJ isn't just a title — it's about the energy, the connection, and seeing where a lifelong passion can take me.\n\nNo limits, just music.",
 "fx": 0.458,
 "fy": 0.394,
-"active": true
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-08"
 },
 {
 "name": "DJ G.I.O. GIOVANNI",
@@ -490,7 +496,9 @@
 "slug": "french-boy",
 "photo": "photos/french-boy.jpg",
 "bio": "FRENCH BOY is a French artist, DJ and producer building a universe at the crossroads of electronic music and international influences.\n\nAs a producer, he explores a deliberately wide spectrum, ranging from Electro and EDM to House, Hip-Hop and R&B, while drawing inspiration from Latin American and Brazilian sounds. A boundary-free approach designed to evolve without being confined to a single genre.\n\nBut FRENCH BOY is more than his music. Performance is at the heart of his identity. Energy, stage presence and visual identity shape his vision of live shows, with the ambition of turning every performance into a genuine experience.\n\nStill at the beginning of his story, FRENCH BOY prefers to let the music speak and reveal his universe step by step.\n\nThe story is only beginning.",
-"active": true
+"active": true,
+"tier": "2 weekend slots/month Fr-Su (2FR-SU1.2)",
+"since": "2026-07"
 },
 {
 "name": "Katø",
@@ -508,7 +516,9 @@
 "bio": "Green Mirror is an underground DJ, aesthete and fashion model based in Milan.\n\nBorn in Paris and raised in Italy, he learned the art of beatmixing at the Italian Academy of Disc Jockeys (AID) in Milan before starting electronic music production at the Pioneer DJ School (MEC Academy) in Naples.\n\nDriven by a refined musical taste, he delivers sets that can range from Deep, Tech House, Minimal, Dance to Lounge music. Very attuned to the crowd on the dancefloor, he has a flair for reading the room and creating smooth transitions and hypnotic grooves.\n\nOutside the booth, Green Mirror’s creative vision extends to high fashion, having been scouted by Major Model Management, one of the world’s leading modeling agencies.\n\nA modern polymath, he holds prestigious law degrees from Paris Sorbonne University and Nottingham Law School, and successfully passed the bar exam in Luxembourg. Before embracing music full-time, he also served as a court translator and interpreter. Today, he channels that same sharp focus straight into his track selection and meticulous mixing.\n\nFluent in French, Italian, and English, Green Mirror is available for international gigs, private parties, and corporate events.",
 "fx": 0.518,
 "fy": 0.387,
-"active": true
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-08"
 },
 {
 "name": "Naxok",
@@ -752,7 +762,9 @@
 "bio": "I’m Klass, a Hungary-based DJ and music curator with a passion for electronic music dating back to the mid-90s.\n\nI’m currently a resident DJ on We Get Lifted Radio (UK) and Organic Deep House Radio (ODHR), where I deliver deep, atmospheric sets focused on flow, emotion and musical storytelling.\n\nMy sound moves between Deep, Organic, Afro and House, blending warm grooves, hypnotic rhythms and melodic textures into immersive journeys.\n\n✉️ klassvibesmusic@gmail.com",
 "fx": 0.535,
 "fy": 0.213,
-"active": true
+"active": true,
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-05"
 },
 {
 "name": "David Cee",
@@ -801,7 +813,9 @@
 "bio": "Dj G-Teo is an electronic music DJ hailing from Athens, Greece, based in Switzerland.. featuring melodic deep, ethnic and progressive house.. welcome to my world..\n\n´Music is life, music is a spiritual journey, music is medicine, music is everything.. djing is bless..lets dream together..´",
 "fx": 0.629,
 "fy": 0.437,
-"active": true
+"active": true,
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-04"
 },
 {
 "name": "Claree P",
@@ -926,7 +940,9 @@
 "bio": "KELULU is known for her electrifying shows that seamlessly blend disco global and Balearic house music. With a passion for creating uplifting and euphoric soundscapes, KELULU curates a unique listening experience that transports audiences to sun-soaked beaches and vibrant dance floors.\n\nHer journey into the world of music began in the heart of the nightlife scene, where she developed a love of infectious rhythms and melodic grooves. KELULU’s shows are characterized by an eclectic mix of classic disco tracks, contemporary house anthems, and hidden gems from around the globe, all meticulously selected to inspire joy and connection among listeners.",
 "fx": 0.517,
 "fy": 0.3,
-"active": true
+"active": true,
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-01"
 },
 {
 "name": "Ash Guest",
@@ -984,7 +1000,9 @@
 "bio": "DJ Bixo is a multilingual Belgian-born, Málaga-based female DJ dedicated to make people move and smile through the universal language of music. With a deep love for meaningful, powerful beats and worldly rhythms, she moves effortlessly between house, 90s grooves, nu-disco, and melodic techno. Her sets are crafted to lift you up, fill the room with energy, and take every crowd on a vibrant journey.",
 "fx": 0.64,
 "fy": 0.586,
-"active": true
+"active": true,
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-12"
 },
 {
 "name": "Giosia",
@@ -1002,7 +1020,9 @@
 "bio": "Garpox is an Amsterdam-based DJ and producer. His journey began in early 2018, when a deep passion for dance music led him to start mixing and producing his own tracks.\n\nOriginally from Denmark, Garpox quickly gained recognition through performances at events in Copenhagen and across the country, steadily building a strong personal brand in the local scene. His growing reputation and desire for broader artistic growth led him to move to London in 2022, where he immersed himself in the UK’s vibrant underground music culture.\n\nWhile in London, Garpox secured radio plays on Voice FM, showcasing his sound to a wider audience and further establishing his presence in the scene. He also collaborated with singer Sydneys Guard, and acclaimed London-based producer Danglo, known for releases on Anjunadeep and other respected labels—an experience that helped refine Garpox’s production style and expand his musical reach.\n\nNow based in Amsterdam, Garpox continues to evolve as an artist, blending his Scandinavian roots with international influences. With a growing catalogue of original music, international bookings, and a clear creative vision, Garpox is poised to leave his mark on Europe’s electronic music landscape.",
 "fx": 0.507,
 "fy": 0.823,
-"active": true
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-01"
 },
 {
 "name": "DJ Erikk Raphael",
@@ -1363,7 +1383,9 @@
 "bio": "Born in Germany. Grown up especially with Depeche Mode and electronic music and the early Love Parades. DJ in the 90s. ReStart after 25 years. You‘re never too old :)))\n\nI‘m open for „good“ music, mainly Organic and Progressive House, but also with journeys into other areas, like Acid House, Tech House or Classics (Trance, Classics). Music is not about Genres, it‘s about feelings…\n\nAnd: Music can be the answer! Peace!",
 "fx": 0.201,
 "fy": 0.292,
-"active": true
+"active": true,
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-09"
 },
 {
 "name": "J.Leão",
@@ -1443,7 +1465,9 @@
 "bio": "SMBeats.de\n\n\"Music creates emotions and emotions are the key to the soul.\"",
 "fx": 0.523,
 "fy": 0.199,
-"active": true
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-02"
 },
 {
 "name": "Heidi B",
@@ -1813,7 +1837,9 @@
 "bio": "The life is all about music",
 "fx": 0.094,
 "fy": 0.686,
-"active": true
+"active": true,
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-05"
 },
 {
 "name": "Kas Money",
@@ -2170,7 +2196,9 @@
 "bio": "DJ Dr. Gee a.k.a. Beppe Mazzone. Deejay since 1994, sound engineer. He has worked for years as a resident and guest in Italian nightclubs.\n\nContinuous researcher of unique sounds from all over the world, combining the sounds of ethnic and Latin cultures always in a chill, organic & deep-house key.",
 "fx": 0.502,
 "fy": 0.286,
-"active": true
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-11"
 },
 {
 "name": "DISCOVIBES COLLECTIVE",
@@ -2941,7 +2969,9 @@
 "bio": "DJ Speedy is a skilled and dynamic house DJ who has made a name for himself in the electronic dance music scene. With a keen ear for rhythm, a unique sense of style, and a deep understanding of what moves the dance floor, DJ Speedy has established himself as one of the most sought-after DJs in the world of house music. Whether playing at a packed club, a massive festival, or an intimate gathering, DJ Speedy always delivers high-energy performances that are guaranteed to get the crowd moving and grooving. Get ready to experience the raw power and soul of house music, as DJ Speedy takes you on a journey of sound and rhythm.He is an Artist at Worse Records",
 "fx": 0.35,
 "fy": 0.2,
-"active": true
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-11"
 },
 {
 "name": "DJ Akoj",
@@ -3008,7 +3038,9 @@
 "bio": "Italian producer, sound designer/engineer and Dj.\n\nHe was born in 1979.\n\nHe has released with many record labels such as Trax Records, Cafe De Anatolia, Black Habitat, Array Music, Beat Circus Records, HardCutz Records, After Room Records, Sandy Records, Kleos Recordings, MisuMisu Records and more.\n\nHe starts producing electronic music and tech house, attending in 2014/2016 the Italian DJ Academy (AID) of Bologna.\n\nHe studied for two years Drum Percussion at “C. e G. Andreoli” music school in Mirandola (MO), where he also started a new course in Music Theory and Composition in 2019. Certified in the three years of Electronic Music and Sound Design at “AFM” Music Academy in Bologna and he attended a sound engineer course at NEUMA Music School of Reggio Emilia.\n\nIn 2023 he attended the course of \"Sound Design Virtual\" at the NUT Academy in Naples with the teaching of prof. E.Cosimi.\n\nHis slogan is “Don’t kill the after hours” !!!",
 "fx": 0.59,
 "fy": 0.55,
-"active": true
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-10"
 },
 {
 "name": "AvishekMusic",
@@ -3026,7 +3058,9 @@
 "bio": "Big Cola is a Physiotherapist-turned-DJ and aspiring Music Producer born in Singapore, but based in the vibe that is Manchester. No matter where you are, you can expect Big Cola to bring those Ibiza House vibes straight through your door and into them ears. You can be sure the music that Big Cola plays is carefully curated, and will have his own music out very soon!",
 "fx": 0.548,
 "fy": 0.339,
-"active": true
+"active": true,
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2023-09"
 },
 {
 "name": "shyamasutra",
@@ -3149,7 +3183,9 @@
 "bio": "Empece en los 80. mas de 36 años en las cabinas, entre Salamanca(ciudad natal), madrid, portugal, francia.... A parte estube con supermartxe tour y space ibiza con Revolution carl cox. Entre medias realice festivales y un FACYL.\n\nMusica de los 80, house y techno.\n\nI started in the 80s. More than 36 years in the booths, between Salamanca (hometown), Madrid, Portugal, France.... Besides, I was with supermartxe tour and space ibiza with Revolution carl cox. In between, hold festivals and a FACYL.\n\nMusic from the 80s, house and techno.",
 "fx": 0.75,
 "fy": 0.37,
-"active": true
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-07"
 },
 {
 "name": "DJ Caru",
@@ -3167,7 +3203,9 @@
 "bio": "DJ in clubs and bars for many years. Discovered the producing of music 2 years ago. and insatiable. Role models like Monky Safari and Oliver Koletzki inspired me in my work. I have loved music all my life and would like to do it every day. Because music is the answer. Minimal Tech and Deep House are my favorite genres. My first releases Moondewellers and Elsewhere are worth listening to.",
 "fx": 0.416,
 "fy": 0.325,
-"active": true
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-05"
 },
 {
 "name": "Baldstew",
@@ -3713,7 +3751,9 @@
 "bio": "As a DJ I began in 1991. In 1993-94 I was a member of the legendary DMC (Disco Mix Club- Association of DJs based in the UK).In year 2007 I was the first Czech DJ posted my own mashup mixes to show Factory Bootleg Monopol, which was broadcasted on famous Evropa 2 radio station. In 2011 I released EDM track \"Left You Behind\", which was my first track officially released on Beatport and was played on\n\nlegendary radio MusicONE in Chris Lewis “Dance Evolution” radio show. During years 2019 - 2021 I released few tracks in house genre which some of them were in Top 100 chart on Beatport.My residency was also accepted by Czech music TV channel Óčko, where I became the official DJ of Party Ride Live projects with many Czech music stars.During my career I visited many prestigious clubs in the Czech Republic and also in the Slovak Republic, Poland, Ireland and Croatia. I was participated in many festivals and played with many leading Czech and foreign DJs. But at the peak of my career I considered the year 2017 when I got engaged on most known party island Ibiza. I played there in many leadings bars and clubs. I havebeen constantly engaged there since that year.www.djleemac.com\n\nwww.beatport.com/djleemac\n\nwww.traxsource.com/djleemac\n\nwww.facebook.com/djleemac\n\nwww.facebook.com/djleemacofficial\n\nwww.instagram.com/djleemacofficial\n\nwww.mixcloud.com/djleemac",
 "fx": 0.496,
 "fy": 0.206,
-"active": true
+"active": true,
+"tier": "1 slot/month 1AM - 11AM (BASIC)",
+"since": "2021-11"
 },
 {
 "name": "STU COLLINS",
