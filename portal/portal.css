@@ -32,6 +32,7 @@ input[type=file]{background:none;border:1px dashed var(--line);padding:16px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 4px}
 .tabs button{min-height:44px;border-radius:99px;border:1px solid var(--line);background:transparent;padding:0 18px;font-weight:400}
 .tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button:disabled{opacity:.35;cursor:not-allowed}
 .tabs .steps{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;max-width:100%}
 .tabs .steps button{white-space:nowrap;flex:0 1 auto;min-width:0}
 .tabs .arr{color:var(--ink);opacity:.55;font-size:18px;flex:none}
