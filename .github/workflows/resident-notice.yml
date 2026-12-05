@@ -1,0 +1,27 @@
+name: Resident notice
+# Sends one Resident DJ the "Patreon payment declined" notice from ISR's resident address (scripts/send_declined_notice.py).
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Resident slug (as in residents.json), e.g. dj-nixinthemix"
+        required: true
+      deadline:
+        description: "Deadline written in the mail, e.g. Saturday, December 12"
+        required: true
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/send_declined_notice.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          SLUG: ${{ inputs.slug }}
+          DEADLINE: ${{ inputs.deadline }}
