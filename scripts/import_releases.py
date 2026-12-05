@@ -51,6 +51,9 @@ def main():
 
     accs = [x for x in fs.query("access", "slug", slug) if not x[1].get("disabled")]
     if len(accs) != 1:
+        r = s.get(f"{fs.base}/access", params={"pageSize": 300, "mask.fieldPaths": ["slug", "name", "disabled"]}, timeout=30); r.raise_for_status()
+        print("logins:", [(d["fields"].get("slug", {}).get("stringValue"), d["fields"].get("name", {}).get("stringValue"),
+                           "disabled" in d["fields"]) for d in r.json().get("documents", [])])
         sys.exit(f"resident login for '{slug}': found {len(accs)} active, need exactly 1; nothing imported")
     uid, acc = accs[0]
     print("resident:", acc.get("name"), uid)
