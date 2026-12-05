@@ -41,7 +41,7 @@ export function welcomeMail({ name, link, site, self = false }) {
 </table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px"><tr><td align="center" style="padding:22px 16px;font:400 12px/18px Helvetica,Arial,sans-serif;color:#6b645b">
   Ibiza Stardust Radio · House, deep, afro and melodic from residents around the world<br>
-  <a href="https://www.instagram.com/ibizastardustradio" style="color:#8d857a">Instagram</a> &nbsp;·&nbsp; <a href="${S}" style="color:#8d857a">Website</a><br><br>
+  <a href="https://www.instagram.com/ibizastardustradio" style="color:#8d857a">Instagram</a><br><br>
   ${self ? "You got this email because you created a login for the resident area." : "You got this email because ISR added you as a resident."} Not you? Just ignore it.
 </td></tr></table>
 </td></tr></table></body></html>`;
