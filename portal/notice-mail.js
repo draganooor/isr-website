@@ -8,7 +8,7 @@ export function declinedMail({ name, slots, deadline, site }) {
   return render(`A quick note about your Ibiza Stardust Radio residency`,
     `Hi ${name},
 
-thank you for being a resident at Ibiza Stardust Radio, we really enjoy having your shows on air.
+Thank you for being a resident at Ibiza Stardust Radio, we really enjoy having your shows on air.
 
 Patreon has let us know that your last payment didn't go through. This is often just an expired card or a bank issue, so it's usually quick to fix.
 
