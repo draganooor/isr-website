@@ -101,3 +101,12 @@ Die Datei wird schon im Browser ins Radio-Format umgewandelt (MP3, 192 kbps kons
 - Den Text der Zusage-Mail änderst du unten im Tab **Tracks**.
 
 Einmalig: nichts. Die Regeln werden beim Merge automatisch veröffentlicht.
+
+## Show-Archiv (Mixcloud, Patreon-Aufpreis)
+
+Residents, die auf Patreon ihre Stufe behalten und über „Custom amount“ mindestens 5 mehr als den Stufenpreis zahlen, bekommen ihre vergangenen Shows als Mixcloud-Player auf ihrer Resident-Seite („Past shows“).
+
+- **Patreon-Abgleich** (`scripts/sync_patreon.py`, jede Nacht): setzt `"archive": true` in `residents.json`, wenn der gezahlte Betrag mindestens `ARCHIVE_EXTRA_CENTS` (500) über dem Stufenpreis liegt. Zahlt jemand in einer anderen Währung als die meisten, steht er im verschlüsselten Bericht unter `archive_unclear`. Von Hand freischalten: `"alwaysArchive": true` beim Resident in `residents.json`.
+- **Upload** (`scripts/mixcloud_archive.py`, alle 5 Minuten im Calendar-Sync): Jede als „Programmiert“ markierte Show wird 3 Stunden nach Sendebeginn aus Google Drive auf ISRs Mixcloud-Kanal geladen, höchstens eine pro Durchlauf. Shows, die schon auf dem Kanal sind (gleicher Titel und DJ), werden nur verknüpft. Shows vor dem Datum „Hochladen ab“ werden nie hochgeladen, nur verknüpft.
+- **Einrichtung, einmalig:** auf mixcloud.com/developers/create mit ISRs Mixcloud-Konto eine App anlegen, Redirect-URI = Adresse der Admin-Seite (steht im Admin unter „Show-Archiv auf Mixcloud“). Client Secret als Repository-Secret `MIXCLOUD_CLIENT_SECRET` hinterlegen, Client-ID im Admin eintragen, „Mit Mixcloud verbinden“ tippen.
+- Die Liste für die Website steht in Firestore `public/archive` und enthält nur Residents mit Archiv.

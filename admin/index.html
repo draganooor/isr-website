@@ -59,6 +59,23 @@
         </details>
         <p class="msg" id="driveMsg"></p>
       </div>
+      <div class="card" id="mcCard"><h2>Show-Archiv auf Mixcloud</h2>
+        <p class="mute small">Jede Show, die du als „Programmiert“ markiert hast, wird nach der Sendung automatisch auf ISRs Mixcloud-Kanal hochgeladen (Titel „Show-Titel - DJ-Name“, Foto des DJs, Caption), höchstens eine alle 5 Minuten. Shows, die schon auf dem Kanal sind, werden nur verknüpft, nicht doppelt hochgeladen.<br>
+        Residents, die auf Patreon mindestens 5 mehr als ihren Stufenpreis zahlen, bekommen ihre vergangenen Shows als Player auf ihrer Resident-Seite. Der Patreon-Abgleich prüft das jede Nacht.</p>
+        <p class="small" id="mcState">Noch nicht verbunden.</p>
+        <div id="mcOpts" class="hidden">
+          <label for="mcFrom">Hochladen ab Sendedatum (ältere Shows werden nur verknüpft, wenn sie schon auf Mixcloud sind)</label><input id="mcFrom" type="date">
+          <label for="mcScope">Welche Shows hochladen?</label>
+          <select id="mcScope"><option value="all">Alle Resident-Shows</option><option value="archive">Nur Shows von Residents mit Archiv</option></select>
+          <div class="actions"><button class="btn" id="mcSave" type="button">Speichern</button></div>
+        </div>
+        <details id="mcSetup"><summary class="small">Verbindung einrichten</summary>
+          <p class="mute small">Einmalig: auf <a href="https://www.mixcloud.com/developers/create/" target="_blank" rel="noopener">mixcloud.com/developers/create</a> mit ISRs Mixcloud-Konto eine App anlegen. Als Redirect-URI <b id="mcRedirect"></b> eintragen. Das Client Secret als Repository-Secret <b>MIXCLOUD_CLIENT_SECRET</b> in GitHub hinterlegen, die Client-ID hier eintragen.</p>
+          <label for="mcCid">Client-ID der Mixcloud-App</label><input id="mcCid" autocomplete="off">
+          <div class="actions"><button class="btn" id="mcBtn" type="button">Mit Mixcloud verbinden</button></div>
+        </details>
+        <p class="msg" id="mcMsg"></p>
+      </div>
     </div>
 
     <div data-panel="guests" class="hidden">
