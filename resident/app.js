@@ -69,45 +69,53 @@ $("#signupForm").addEventListener("submit", async e => {
   }
   btn.disabled = true; setMsg(msg, "Sending…");
   try {
-    await fsM.setDoc(fsM.doc(db, "requests", u.uid), { uid: u.uid, email: u.email, name: pick ? pick.name : name, slug: pick ? pick.slug : slugify(name),
-      known: !!pick, status: "pending", verified: !!u.emailVerified, t: fsM.serverTimestamp() });
-    if (!u.emailVerified) await authM.sendEmailVerification(u, { url: location.origin + location.pathname }).catch(() => {});
+    const ref = fsM.doc(db, "requests", u.uid), page = { name: pick ? pick.name : name, slug: pick ? pick.slug : slugify(name), known: !!pick };
+    if (hasReq) await fsM.updateDoc(ref, { ...page, check: fsM.deleteField(), checkedAt: fsM.deleteField(), notifiedAt: fsM.deleteField() });
+    else await fsM.setDoc(ref, { uid: u.uid, email: u.email, ...page, status: "pending", verified: false, t: fsM.serverTimestamp() });
     activating = false; btn.disabled = false; $("#signupForm").reset(); $("#uDjs").innerHTML = ""; $("#uHint").textContent = ""; setMsg(msg, "");
     onAuth(u);
   } catch (err) { activating = false; btn.disabled = false; setMsg(msg, niceError(err), "err"); }
 });
 
+// the confirmation link from our email (?verify=…): leave the token for the calendar sync, which marks the request
+// as confirmed within a minute (scripts/access_requests.py)
+const VERIFY = new URLSearchParams(location.search).get("verify");
+let confirmed = false;
+if (VERIFY) {
+  history.replaceState(null, "", location.pathname);
+  confirmed = true;
+  fsM.setDoc(fsM.doc(db, "verify", VERIFY), { t: fsM.serverTimestamp() }).catch(() => {});
+  setMsg($("#lMsg"), "Thanks, your email is confirmed ✓ Log in to see how far your request is.", "ok");
+}
+
 // logged in, no resident page yet: show where the request stands, and open the portal as soon as the page is linked
-async function waiting(u) {
+let hasReq = false;
+function waiting(u) {
   show("nolink"); setMsg($("#nlMsg"), "");
-  if (!u.emailVerified) { await u.reload().catch(() => {}); if (u.emailVerified) await u.getIdToken(true).catch(() => {}); }
   unsub.push(fsM.onSnapshot(fsM.doc(db, "access", u.uid), d => { if (d.exists() && !d.data().disabled && !acc) onAuth(u); }, () => {}));
   unsub.push(fsM.onSnapshot(fsM.doc(db, "requests", u.uid), d => {
     const r = d.exists() ? d.data() : null;
+    hasReq = !!r;
     if (!r) return openSignup();
-    if (r.status === "pending" && u.emailVerified && !r.verified) fsM.updateDoc(d.ref, { verified: true }).catch(() => {});
     $("#nlBody").innerHTML = r.status === "declined"
       ? `<p>We couldn't link this login to a resident page. If you're a resident, please message us on <a href="https://www.instagram.com/ibizastardustradio" target="_blank" rel="noopener">Instagram</a> and we'll sort it out.</p>`
-      : !u.emailVerified
-      ? `<p>One last step: we sent a link to <b>${esc(u.email)}</b>. Tap it to confirm your email, then come back here.</p>
-         <p class="mute small">Nothing there? Check your spam folder.</p>
-         <div class="actions"><button class="btn" id="nlDone">I've confirmed it</button><button class="btn ghost" id="nlAgain">Send the link again</button></div>`
+      : !r.verified && confirmed
+      ? `<p>Thanks for confirming your email! One moment, we're checking it…</p>`
+      : !r.verified
+      ? `<p>One last step: we're sending a link to <b>${esc(u.email)}</b> from residents@ibizastardustradio.com. Tap it to confirm your email, this page then moves on by itself.</p>
+         <p class="mute small">It can take a minute. Nothing there? Check your spam folder.</p>
+         <div class="actions"><button class="btn ghost" id="nlAgain"${r.resend ? " disabled" : ""}>${r.resend ? "New link on its way…" : "Send the link again"}</button></div>`
       : `<p>Thanks, ${esc(r.name)}! We're linking your login to your resident page.</p>
          <p class="mute">If this is the email of your Patreon membership, it happens by itself within a few minutes and this page opens on its own. Otherwise ISR confirms it by hand, usually within a day, and you get an email.</p>`;
-    $("#nlBody").insertAdjacentHTML("beforeend", `<button type="button" class="linkbtn" id="nlFix">Wrong DJ name? Change it</button>`);
+    if (r.status !== "declined") $("#nlBody").insertAdjacentHTML("beforeend", `<button type="button" class="linkbtn" id="nlFix">Wrong DJ name? Change it</button>`);
   }, () => openSignup()));
 }
 $("#nolink").addEventListener("click", async e => {
   const id = e.target.id;
   if (id === "nlFix") return openSignup();
   if (id === "nlAgain") {
-    try { await authM.sendEmailVerification(me, { url: location.origin + location.pathname }); setMsg($("#nlMsg"), "Sent. Check your inbox (and spam).", "ok"); }
+    try { await fsM.updateDoc(fsM.doc(db, "requests", me.uid), { resend: true }); }
     catch (err) { setMsg($("#nlMsg"), niceError(err), "err"); }
-  }
-  if (id === "nlDone") {
-    await me.reload().catch(() => {});
-    if (!me.emailVerified) return setMsg($("#nlMsg"), "Not confirmed yet. Tap the link in the email first.", "err");
-    await me.getIdToken(true).catch(() => {}); onAuth(me);
   }
 });
 $("#logout").addEventListener("click", () => authM.signOut(auth));

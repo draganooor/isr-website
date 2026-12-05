@@ -35,24 +35,30 @@ service cloud.firestore {
       allow create: if admin();
       allow delete: if admin() || (signedIn() && request.auth.uid == resource.data.uid);
     }
-    // self sign-up (resident/app.js): a login asks to be linked to a resident page. The calendar sync links it by itself
-    // when the confirmed email is the one of that resident's Patreon membership (scripts/access_requests.py), otherwise ISR
-    // confirms it on the admin page. "verified" can only be set by a login whose email is confirmed.
-    function reqOk() { let r = request.resource.data;
-      return r.uid == request.auth.uid && r.email == request.auth.token.email && r.status == 'pending'
-        && r.keys().hasOnly(['uid', 'email', 'name', 'slug', 'known', 'status', 'verified', 't', 'check', 'checkedAt', 'notifiedAt'])
-        && (!('check' in r) || r.check == resource.data.get('check', null))
-        && (!('checkedAt' in r) || r.checkedAt == resource.data.get('checkedAt', null))
-        && (!('notifiedAt' in r) || r.notifiedAt == resource.data.get('notifiedAt', null))
-        && r.name is string && r.name.size() > 0 && r.name.size() <= 80
-        && r.slug is string && r.slug.matches('[a-z0-9-]{1,80}') && r.known is bool
-        && (r.verified == false || request.auth.token.email_verified == true); }
+    // self sign-up (resident/app.js): a login asks to be linked to a resident page. The calendar sync emails a confirmation
+    // link from ISR's own address, marks the request "verified" once the link was opened, then links the page by itself when
+    // that email is the one of the resident's Patreon membership (scripts/access_requests.py); otherwise ISR confirms it on
+    // the admin page. Only the sync sets verified, check, checkedAt, notifiedAt and verifySentAt.
+    function reqFields(r) { return r.name is string && r.name.size() > 0 && r.name.size() <= 80
+      && r.slug is string && r.slug.matches('[a-z0-9-]{1,80}') && r.known is bool; }
     match /requests/{uid} {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
-      allow create: if signedIn() && request.auth.uid == uid && request.auth.token.email is string && reqOk()
-        && !exists(/databases/$(db)/documents/access/$(request.auth.uid));
-      allow update: if (signedIn() && request.auth.uid == uid && resource.data.status == 'pending' && reqOk()) || admin();
+      allow create: if signedIn() && request.auth.uid == uid && request.auth.token.email is string
+        && !exists(/databases/$(db)/documents/access/$(request.auth.uid))
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'slug', 'known', 'status', 'verified', 't'])
+        && request.resource.data.uid == uid && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'pending' && request.resource.data.verified == false && reqFields(request.resource.data);
+      // the DJ may fix the picked page (the sync then checks it again) or ask for the confirmation email again
+      allow update: if admin() || (signedIn() && request.auth.uid == uid && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'slug', 'known', 'resend', 'check', 'checkedAt', 'notifiedAt'])
+        && !('check' in request.resource.data) && !('checkedAt' in request.resource.data) && !('notifiedAt' in request.resource.data)
+        && request.resource.data.get('resend', false) is bool && reqFields(request.resource.data));
       allow delete: if admin() || (signedIn() && request.auth.uid == uid);
+    }
+    // the confirmation link from that email: opening it leaves verify/{token}; the sync compares it with the token it
+    // keeps in private/ (unreadable for everyone) and removes it again
+    match /verify/{token} {
+      allow create: if token.size() == 48 && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t == request.time;
     }
     // outgoing emails, sent by the "Trigger Email" extension
     match /mail/{id} {

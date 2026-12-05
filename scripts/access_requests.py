@@ -1,7 +1,9 @@
 """Self sign-up of residents (runs in the calendar sync loop).
 
-A DJ creates a login on /resident with any email, picks their resident page and confirms the email. That leaves
-requests/{uid} with status "pending". Here each confirmed request is checked once against Patreon:
+A DJ creates a login on /resident with any email and picks their resident page. That leaves requests/{uid} with status
+"pending". First the DJ gets a confirmation link from ISR's own address (gold resident mail, portal/access-mail.js):
+opening it leaves verify/{token}, and the token kept in private/access-{uid} marks the request as verified.
+Then each confirmed request is checked once against Patreon:
 
 - the resident page is on the website, nobody else has a login for it yet, and the confirmed email is the email of the
   active Patreon membership that belongs to that page (same matching as sync_patreon.py: patreon-map.json or the name)
@@ -10,7 +12,7 @@ requests/{uid} with status "pending". Here each confirmed request is checked onc
   page (Residents tab).
 
 Needs the repository secret PATREON_TOKEN (already used by the Patreon sync). Without it every request goes to ISR."""
-import datetime as dt, json, os, time
+import datetime as dt, json, os, secrets, time
 from paypal_donations import FS, render, SITE
 import sync_patreon
 
@@ -92,11 +94,40 @@ def admins(fs):
     return [d["name"].rsplit("/", 1)[1] for d in r.json().get("documents", [])]
 
 
+def confirm(fs, pending, now):
+    """Send the confirmation link to new requests (again when the DJ asks), and mark the ones whose link was opened."""
+    sent = done = 0
+    for uid, q in pending:
+        if q.get("verified"):
+            continue
+        priv = fs.get(f"private/access-{uid}") or {}
+        tok = priv.get("token")
+        if tok and fs.get(f"verify/{tok}") is not None:
+            fs.set(f"requests/{uid}", {"verified": True, "verifiedAt": now})
+            fs.s.delete(f"{fs.base}/verify/{tok}", timeout=30)
+            fs.s.delete(f"{fs.base}/private/access-{uid}", timeout=30)
+            q["verified"] = True
+            done += 1
+            continue
+        if tok and not q.get("resend"):
+            continue
+        tok = secrets.token_hex(24)
+        fs.set(f"private/access-{uid}", {"token": tok, "t": now})
+        fs.add("mail", {"to": q["email"], "kind": "verify", "t": now,
+                        "message": render("verify", name=q.get("name"), link=f"{SITE}resident/?verify={tok}", site=SITE)})
+        fs.set(f"requests/{uid}", {"verifySentAt": now, "resend": False})
+        sent += 1
+    return sent, done
+
+
 def run(s, project):
     fs = FS(s, project)
-    todo = [(uid, q) for uid, q in fs.query("requests", "status", "pending") if q.get("verified") and not q.get("checkedAt")]
+    now = dt.datetime.now(dt.timezone.utc)
+    pending = fs.query("requests", "status", "pending")
+    sent, done = confirm(fs, pending, now)
+    todo = [(uid, q) for uid, q in pending if q.get("verified") and not q.get("checkedAt")]
     if not todo:
-        return "access requests: nothing new"
+        return f"access requests: {sent} confirmation links sent, {done} confirmed" if sent or done else "access requests: nothing new"
     res = {r["slug"]: r for r in json.load(open(os.path.join(ROOT, "residents.json"), encoding="utf-8"))}
     mp = os.path.join(ROOT, "patreon-map.json")
     manual = json.load(open(mp)) if os.path.exists(mp) else {}
@@ -105,7 +136,6 @@ def run(s, project):
     except Exception as e:
         print("patreon lookup failed:", e)
         ms = None
-    now = dt.datetime.now(dt.timezone.utc)
     linked = asked = 0
     to_admins = None
     for uid, q in todo:

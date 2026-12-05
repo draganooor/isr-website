@@ -1,6 +1,7 @@
 // Admin page for Dragan: new shows, promo material, profile approvals, resident invitations.
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
 import { welcomeMail } from "../portal/welcome-mail.js";
+import { requestDeclineMail } from "../portal/access-mail.js";
 import { startGuests } from "./guests.js";
 import { startTracks, endTracks } from "./tracks.js?v=3";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
@@ -295,7 +296,11 @@ document.addEventListener("click", async e => {
       await fsM.updateDoc(ref, { status: "approved", doneAt: fsM.serverTimestamp() });
       await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: welcomeMail({ name: dj.name, link: SITE + "resident/", site: SITE, self: true }), kind: "welcome", t: fsM.serverTimestamp() });
     }
-    if (d.reqno) { if (confirm("Anmeldung ablehnen? Der DJ sieht dann einen Hinweis, sich bei ISR zu melden.")) await fsM.updateDoc(fsM.doc(db, "requests", d.reqno), { status: "declined", doneAt: fsM.serverTimestamp() }); }
+    if (d.reqno && confirm("Anmeldung ablehnen? Der DJ bekommt eine kurze Mail, dass er sich bei uns auf Instagram melden soll.")) {
+      const ref = fsM.doc(db, "requests", d.reqno), x = (await fsM.getDoc(ref)).data();
+      await fsM.updateDoc(ref, { status: "declined", doneAt: fsM.serverTimestamp() });
+      await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: requestDeclineMail({ name: x.name, site: SITE }), kind: "access-declined", t: fsM.serverTimestamp() });
+    }
     if (d.copylink) { await navigator.clipboard.writeText(d.copylink); t.textContent = "Kopiert ✓"; }
     if (d.resend) {
       const a = (await fsM.getDoc(fsM.doc(db, "access", d.resend))).data();

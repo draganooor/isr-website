@@ -239,6 +239,13 @@ def main():
                     print(out)
             except Exception as e:
                 print("track plays failed:", e)
+            try:  # self sign-up: confirmation links go out within a minute (access_requests.py)
+                import access_requests
+                out = access_requests.run(s, project)
+                if "nothing new" not in out:
+                    print(out)
+            except Exception as e:
+                print("access requests failed:", e)
 
 
 if __name__ == "__main__":
