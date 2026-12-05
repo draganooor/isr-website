@@ -1,10 +1,8 @@
 """Show archive: every aired resident show goes to ISR's Mixcloud channel, and residents with the archive add-on get their past
 shows as Mixcloud players on their resident page. Runs inside the calendar sync loop (every 5 minutes, see sync_calendar.py).
 
-1. Mixcloud access: ISR connects its Mixcloud account once on the admin page ("Mit Mixcloud verbinden"). Mixcloud sends the
-   browser back to the admin page with a one-time code, which the page leaves in config/mixcloudConnect; this script swaps it
-   for an access token, kept in private/mixcloud (no browser can read it, Firestore rules deny it).
-   Needs the repository secret MIXCLOUD_CLIENT_SECRET (of the Mixcloud app whose client ID is in config/mixcloud).
+1. Mixcloud access: a personal access token of ISR's Mixcloud account ("Read and write", made on mixcloud.com/developers),
+   kept as the repository secret MIXCLOUD_TOKEN. The admin page shows the connection state (config/mixcloud).
 2. Shows marked as aired on the admin page ("Programmiert", status "done") with a copy in Google Drive (archive_drive.py) are
    uploaded to Mixcloud once their air time is over: name "Show title - DJ name", the DJ's photo, the caption.
    At most one upload per run. A show that is already on the channel (uploaded by hand, same title and DJ) is only linked.
@@ -24,7 +22,6 @@ TZ = ZoneInfo("Europe/Madrid")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MC_API = os.environ.get("MIXCLOUD_API", "https://api.mixcloud.com")
 MC_UPLOAD = os.environ.get("MIXCLOUD_UPLOAD", "https://upload-api.mixcloud.com/")
-MC_TOKEN = os.environ.get("MIXCLOUD_TOKEN_URL", "https://www.mixcloud.com/oauth/access_token")
 RESIDENTS_URL = os.environ.get("RESIDENTS_URL", "https://raw.githubusercontent.com/draganooor/isr-website/main/residents.json")
 SHOW_HOURS = 3      # an upload waits until this long after the show started
 MAX_TRIES = 3       # failed uploads of one show before it is left alone (shown on the admin page)
@@ -51,29 +48,21 @@ def mc_user(url):
 
 class Mixcloud(archive_drive.Archive):
     def connect(self):
-        conf = self.get("config/mixcloud") or {}
-        priv = self.get("private/mixcloud") or {}
-        cid, secret = conf.get("clientId"), os.environ.get("MIXCLOUD_CLIENT_SECRET", "").strip()
-        if not cid or not secret:
+        """ISR's Mixcloud personal access token (repository secret MIXCLOUD_TOKEN, "Read and write"); notes the channel name once."""
+        tok = os.environ.get("MIXCLOUD_TOKEN", "").strip()
+        if not tok:
             return None
-        con = self.get("config/mixcloudConnect") or {}
-        if con.get("code"):
-            r = requests.get(MC_TOKEN, params={"client_id": cid, "redirect_uri": con.get("redirect") or "", "client_secret": secret,
-                                               "code": con["code"]}, timeout=30)
-            self.s.delete(f"{self.fs}/config/mixcloudConnect", timeout=30)
-            tok = r.json().get("access_token") if r.ok else None
-            if not tok:
-                self.patch("config/mixcloud", {"status": "error", "pending": False, "error": f"Verbinden mit Mixcloud hat nicht geklappt ({r.status_code}). Bitte nochmal tippen."})
+        conf = self.get("config/mixcloud") or {}
+        if conf.get("status") != "connected" or not conf.get("user"):
+            me = requests.get(f"{MC_API}/me/", headers={"Authorization": "Bearer " + tok}, timeout=30)
+            if not me.ok or not me.json().get("username"):
+                self.patch("config/mixcloud", {"status": "error", "error": f"Mixcloud lehnt den Token ab ({me.status_code}). Bitte in GitHub einen neuen MIXCLOUD_TOKEN mit „Read and write“ hinterlegen."})
                 return None
-            priv = {"token": tok}
-            self.patch("private/mixcloud", priv)
-            me = requests.get(f"{MC_API}/me/", params={"access_token": tok}, timeout=30)
-            user = me.json().get("username", "") if me.ok else ""
-            upd = {"status": "connected", "error": "", "pending": False, "user": user}
+            upd = {"status": "connected", "error": "", "user": me.json()["username"]}
             if not conf.get("from"):
                 upd["from"] = dt.datetime.now(TZ).date().isoformat()
             self.patch("config/mixcloud", upd)
-        return priv.get("token") or None
+        return tok
 
     def channel(self, user):
         """All shows on ISR's channel: {normalized name: key} (read again at most every CHANNEL_MINUTES)."""
@@ -131,7 +120,7 @@ class Mixcloud(archive_drive.Archive):
             if pic:
                 files["picture"] = (os.path.basename(photo), pic, "image/jpeg")
             try:
-                up = requests.post(MC_UPLOAD, params={"access_token": tok}, data=data, files=files, timeout=1800)
+                up = requests.post(MC_UPLOAD, headers={"Authorization": "Bearer " + tok}, data=data, files=files, timeout=1800)
             finally:
                 if pic:
                     pic.close()

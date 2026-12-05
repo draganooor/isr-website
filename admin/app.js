@@ -157,15 +157,13 @@ function start() {
     $("#driveSetup").open = !on && !c.pending;
   }));
   // show archive on Mixcloud (scripts/mixcloud_archive.py does the uploading)
-  mcFinish();
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "mixcloud"), d => {
     const c = d.exists() ? d.data() : {}, on = c.status === "connected";
-    if (c.clientId && !$("#mcCid").value) $("#mcCid").value = c.clientId;
-    $("#mcState").textContent = c.error ? c.error : on ? `Verbunden mit Mixcloud${c.user ? " (" + c.user + ")" : ""} ✓` : c.pending ? "Wird verbunden… das dauert bis zu 5 Minuten." : "Noch nicht verbunden.";
+    $("#mcState").textContent = c.error ? c.error : on ? `Verbunden mit Mixcloud${c.user ? " (" + c.user + ")" : ""} ✓` : "Noch nicht verbunden.";
     $("#mcOpts").classList.toggle("hidden", !on);
     if (on && document.activeElement !== $("#mcFrom")) $("#mcFrom").value = c.from || "";
     if (on && document.activeElement !== $("#mcScope")) $("#mcScope").value = c.scope === "archive" ? "archive" : "all";
-    $("#mcSetup").open = !on && !c.pending;
+    $("#mcSetup").open = !on;
   }));
   // shows
   unsub.push(fsM.onSnapshot(recent("shows"), s => {
@@ -391,29 +389,6 @@ $("#driveBtn").addEventListener("click", () => {
   fsM.setDoc(fsM.doc(db, "config", "drive"), { clientId: cid }, { merge: true }).catch(() => {});
 });
 
-// "Mit Mixcloud verbinden": Mixcloud sends the browser back here with a one-time code, which the archive job swaps for lasting access.
-const MC_REDIRECT = location.origin + location.pathname;
-$("#mcRedirect").textContent = MC_REDIRECT;
-$("#mcBtn").addEventListener("click", async () => {
-  const cid = $("#mcCid").value.trim(), msg = $("#mcMsg");
-  if (!cid) return setMsg(msg, "Bitte zuerst die Client-ID der Mixcloud-App eintragen.", "err");
-  try {
-    await fsM.setDoc(fsM.doc(db, "config", "mixcloud"), { clientId: cid }, { merge: true });
-    sessionStorage.setItem("mcConnect", "1");
-    location.href = "https://www.mixcloud.com/oauth/authorize?" + new URLSearchParams({ client_id: cid, redirect_uri: MC_REDIRECT });
-  } catch (err) { setMsg(msg, niceError(err, true), "err"); }
-});
-// back from Mixcloud with ?code=…: leave the code for the archive job, then tidy the address bar
-async function mcFinish() {
-  const q = new URLSearchParams(location.search), code = q.get("code");
-  if (!code || !sessionStorage.getItem("mcConnect")) return;
-  sessionStorage.removeItem("mcConnect"); history.replaceState(null, "", MC_REDIRECT + location.hash);
-  try {
-    await fsM.setDoc(fsM.doc(db, "config", "mixcloudConnect"), { code, redirect: MC_REDIRECT, t: fsM.serverTimestamp() });
-    await fsM.setDoc(fsM.doc(db, "config", "mixcloud"), { pending: true, error: "" }, { merge: true });
-    setMsg($("#mcMsg"), "Freigabe erhalten ✓ In spätestens 5 Minuten ist Mixcloud verbunden.", "ok");
-  } catch (err) { setMsg($("#mcMsg"), niceError(err, true), "err"); }
-}
 $("#mcSave").addEventListener("click", async () => {
   const from = $("#mcFrom").value, scope = $("#mcScope").value, msg = $("#mcMsg");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return setMsg(msg, "Bitte ein Datum wählen.", "err");

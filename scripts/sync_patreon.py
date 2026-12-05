@@ -8,7 +8,7 @@ import json, os, re, sys, unicodedata, requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://www.patreon.com/api/oauth2/v2"
-ARCHIVE_EXTRA_CENTS = int(os.environ.get("ARCHIVE_EXTRA_CENTS", "500"))  # show archive add-on: tier price + 5
+ARCHIVE_EXTRA_CENTS = int(os.environ.get("ARCHIVE_EXTRA_CENTS", "500"))  # show archive add-on: tier price + €5
 
 def nkey(x):
     x = unicodedata.normalize("NFD", str(x or "")).encode("ascii", "ignore").decode().lower()
