@@ -458,7 +458,26 @@ document.addEventListener("click", async e => {
   }
 });
 
+// where the resident's shows were heard: country shares only, written onto access/<uid>.reach by show_reach.py
+const COUNTRY = (() => { try { return new Intl.DisplayNames(["en"], { type: "region" }); } catch { return null; } })();
+const flag = c => /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt(0))) : "";
+const cname = c => { try { return COUNTRY?.of(c) || c; } catch { return c; } };
+function reachBars(r) {
+  const rows = (r.top || []).map(x => [`${flag(x.c)} ${cname(x.c)}`, +x.p]);
+  if (+r.other) rows.push(["Other countries", +r.other]);
+  return `<div class="reach">${rows.map(([n, p]) => `<div class="rrow"><span class="rn">${esc(n)}</span><span class="rbar"><i style="width:${Math.max(2, p)}%"></i></span><span class="rp">${p}%</span></div>`).join("")}</div>
+    <div class="mute small">${+r.countries} ${+r.countries === 1 ? "country" : "countries"} on ${+r.continents} ${+r.continents === 1 ? "continent" : "continents"}</div>`;
+}
+function drawReach(x) {
+  const shows = x?.shows || [];
+  const mins = m => m ? `<div class="avgmin"><b>${+m} min</b> average listening per session</div>` : "";
+  $("#reachTotal").innerHTML = x?.total || x?.avgmin ? `<h3>All your shows</h3>${mins(x.avgmin)}${x.total ? reachBars(x.total) : ""}` : "";
+  $("#reachList").innerHTML = shows.map(s => `<li><h3>${esc(fmtDate(s.date))} · ${esc(s.time)}</h3>
+    ${mins(s.avgmin)}${s.reach ? (s.kind === "day" ? '<div class="mute small">Whole day at ISR, as Radio King has no hourly countries for older shows</div>' : "") + reachBars(s.reach)
+      : s.avgmin ? "" : '<div class="mute small">Your reach will appear shortly.</div>'}</li>`).join("") || '<li class="mute">Your past shows of the last 4 months will appear here.</li>';
+}
 function watchLists() {
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "access", me.uid), d => drawReach(d.exists() ? d.data().reach : null), () => {}));
   const mine = c => fsM.query(fsM.collection(db, c), fsM.where("uid", "==", me.uid));
   const sorted = s => s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.t?.seconds || 9e9) - (a.t?.seconds || 9e9));
   unsub.push(fsM.onSnapshot(mine("shows"), s => {
