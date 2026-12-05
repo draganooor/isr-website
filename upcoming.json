@@ -1217,6 +1217,14 @@
    "ics": "cal/show/john-alenca-20270220T2100.ics"
   }
  ],
+ "john-gabriel": [
+  {
+   "start": "2026-12-18T20:00:00+01:00",
+   "end": "2026-12-18T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/john-gabriel-20261218T1900.ics"
+  }
+ ],
  "joven-peterson": [
   {
    "start": "2026-12-24T12:00:00+01:00",
