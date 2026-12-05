@@ -14,7 +14,7 @@ import datetime as dt, json, os, re, secrets, sys, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sync_calendar import session
 from paypal_donations import FS
-from sync_patreon import members, nkey
+from sync_patreon import members, nkey, paying
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -29,7 +29,8 @@ def main():
     s, project = session()
     fs = FS(s, project)
     idt = f"https://identitytoolkit.googleapis.com/v1/projects/{project}"
-    active = [m for m in members(os.environ["PATREON_TOKEN"]) if m["status"] == "active_patron"]
+    month = dt.date.today().strftime("%Y-%m")
+    active = [m for m in members(os.environ["PATREON_TOKEN"]) if paying(m, month)]
     res = json.load(open(os.path.join(ROOT, "residents.json"), encoding="utf-8"))
     manual = {mid: slug for slug, mid in json.load(open(os.path.join(ROOT, "patreon-map.json"))).items()}
     by_key = {}
