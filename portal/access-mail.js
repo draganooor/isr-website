@@ -27,3 +27,25 @@ If you're one of our residents, just send us a short message on Instagram and we
     site, { ig: ["https://www.instagram.com/ibizastardustradio", "Message us on Instagram", true] }, "Resident area", "We couldn't link your login", {
       theme: "gold", footer: "You got this email because you created a login for the ISR resident area." });
 }
+
+// One-time invitation for every active resident to create their login (scripts/invite_residents.py).
+export function inviteMail({ name, site }) {
+  return render(`${name}, your resident area at Ibiza Stardust Radio is ready`,
+    `Hi ${name},
+
+our new website is almost ready, and before it goes live we'd love you to be part of it from day one. Every resident now gets their own resident area: book your slots, upload your shows and tracks, read your chats, and keep your page on the new website up to date yourself.
+
+Creating your login takes two minutes:
+
+1. Open the resident area with the button below and tap "Create your login".
+2. Use the same email address as your Patreon membership. Then we recognise you right away and your access is ready within minutes.
+3. Pick your resident page, choose a password and confirm your email.
+
+[go-button]
+
+One small favour: the new website isn't officially public yet, so please keep the link to yourself for now. We'll announce it together soon.
+
+See you on air!`,
+    site, { go: [`${site}resident/`, "Create your login", true] }, "Resident area", "Your new resident area", {
+      theme: "gold", footer: "You got this email because you're a resident of Ibiza Stardust Radio." });
+}
