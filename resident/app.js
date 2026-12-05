@@ -373,10 +373,11 @@ function reachBars(r) {
 }
 function drawReach(x) {
   const shows = x?.shows || [];
-  $("#reachTotal").innerHTML = x?.total ? `<h3>All your shows</h3>${reachBars(x.total)}` : "";
+  const mins = m => m ? `<div class="avgmin"><b>${+m} min</b> average listening per session</div>` : "";
+  $("#reachTotal").innerHTML = x?.total || x?.avgmin ? `<h3>All your shows</h3>${mins(x.avgmin)}${x.total ? reachBars(x.total) : ""}` : "";
   $("#reachList").innerHTML = shows.map(s => `<li><h3>${esc(fmtDate(s.date))} · ${esc(s.time)}</h3>
-    ${s.reach ? (s.kind === "day" ? '<div class="mute small">Whole day at ISR, as Radio King has no hourly countries for older shows</div>' : "") + reachBars(s.reach)
-      : '<div class="mute small">Your reach will appear shortly.</div>'}</li>`).join("") || '<li class="mute">Your past shows of the last 4 months will appear here.</li>';
+    ${mins(s.avgmin)}${s.reach ? (s.kind === "day" ? '<div class="mute small">Whole day at ISR, as Radio King has no hourly countries for older shows</div>' : "") + reachBars(s.reach)
+      : s.avgmin ? "" : '<div class="mute small">Your reach will appear shortly.</div>'}</li>`).join("") || '<li class="mute">Your past shows of the last 4 months will appear here.</li>';
 }
 function watchLists() {
   unsub.push(fsM.onSnapshot(fsM.doc(db, "access", me.uid), d => drawReach(d.exists() ? d.data().reach : null), () => {}));

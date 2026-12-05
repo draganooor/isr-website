@@ -108,3 +108,5 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 .rp{text-align:right;font-variant-numeric:tabular-nums}
 #reachTotal h3{margin-bottom:0}
 #reachTotal:not(:empty){padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.avgmin{margin:6px 0 2px;font-size:15px}
+.avgmin b{font-weight:600}

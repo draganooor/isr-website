@@ -4,12 +4,13 @@
 ISR's Windows server (logged in to Radio King) writes two kinds of country shares into Firestore, both percentages
 of listening sessions, never counts:
   rkgeo/<YYYY-MM-DD>      countries = {"DE": 28.8, ...}   the whole station day (Radio King only reports whole days)
+                          avgmin = {"00".."23": 34.2}     average listening minutes per session, per hour
   rkgeohour/<YYYY-MM-DD>  hours = {"20": {countries: {...}, ok: true}, ...}
                           counted live during the hour; ok is false when too few sessions to show it on its own
 This step, run hourly inside the calendar sync loop, takes every resident's past shows from the station calendar
 (Koalendar bookings matched by the guest's e-mail, resident-area bookings by their slot), picks the hour-exact
 shares where the server has them (kind "show") and otherwise the shares of the show's day (kind "day"),
-and keeps the result on access/<uid>.reach, which only that resident (and admins) can read."""
+plus the average listening time per session over the show's hours, and keeps the result on access/<uid>.reach, which only that resident (and admins) can read."""
 import datetime as dt, re
 from zoneinfo import ZoneInfo
 
@@ -81,6 +82,17 @@ def shares_for(show, day_get, hour_get):
     return ("day", day) if day else (None, None)
 
 
+def avg_minutes(show, day_get_avg):
+    """Average listening minutes per session over the show's hours (plain mean of the hourly averages)."""
+    t, vals = show["a"].replace(minute=0, second=0, microsecond=0), []
+    while t < show["b"]:
+        v = (day_get_avg(t.date().isoformat()) or {}).get(f"{t.hour:02d}")
+        if v:
+            vals.append(float(v))
+        t += dt.timedelta(hours=1)
+    return round(sum(vals) / len(vals)) if vals else None
+
+
 def _fs_summary(sm):
     return {"mapValue": {"fields": {
         "top": {"arrayValue": {"values": [{"mapValue": {"fields": {"c": {"stringValue": c}, "p": {"integerValue": str(p)}}}}
@@ -118,10 +130,11 @@ def run(s, fs, allev, now):
     def doc(coll, day, field):
         if (coll, day) not in cache:
             g = s.get(f"{fs}/{coll}/{day}", timeout=30)
-            cache[coll, day] = (_val({"mapValue": {"fields": g.json().get("fields", {})}}) or {}).get(field) if g.ok else None
-        return cache[coll, day]
+            cache[coll, day] = (_val({"mapValue": {"fields": g.json().get("fields", {})}}) or {}) if g.ok else {}
+        return cache[coll, day].get(field)
 
     day_get, hour_get = (lambda d: doc("rkgeo", d, "countries")), (lambda d: doc("rkgeohour", d, "hours"))
+    avg_get = lambda d: doc("rkgeo", d, "avgmin")
 
     changed, token = 0, None
     while True:
@@ -131,7 +144,7 @@ def run(s, fs, allev, now):
             f = {k: _val(v) for k, v in d.get("fields", {}).items() if k == "email"}
             mine = {x["a"]: x for x in by_uid.get(d["name"].rsplit("/", 1)[1], [])
                     + by_email.get((f.get("email") or "").strip().lower(), [])}
-            rows, used = [], []
+            rows, used, mins = [], [], []
             for a in sorted(mine, reverse=True)[:MAX_SHOWS]:
                 kind, sh = shares_for(mine[a], day_get, hour_get)
                 row = {"date": {"stringValue": a.date().isoformat()}, "time": {"stringValue": a.strftime("%H:%M")}}
@@ -140,6 +153,10 @@ def run(s, fs, allev, now):
                     row["kind"] = {"stringValue": kind}
                     row["reach"] = _fs_summary(sm)
                     used.append(sh)
+                m = avg_minutes(mine[a], avg_get)
+                if m:
+                    row["avgmin"] = {"integerValue": str(m)}
+                    mins.append(m)
                 rows.append({"mapValue": {"fields": row}})
             if not rows:
                 new = None
@@ -148,6 +165,8 @@ def run(s, fs, allev, now):
                 tot = summarize(average(used)) if used else None
                 if tot:
                     fields["total"] = _fs_summary(tot)
+                if mins:
+                    fields["avgmin"] = {"integerValue": str(round(sum(mins) / len(mins)))}
                 new = {"mapValue": {"fields": fields}}
             old = d.get("fields", {}).get("reach")
             if new != old and (new or old):
