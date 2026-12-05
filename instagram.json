@@ -1,7 +1,13 @@
 {
  "profile": "https://www.instagram.com/ibizastardustradio",
- "post": "https://www.instagram.com/reel/DgiMxPfh_yx/",
+ "post": "https://www.instagram.com/p/DgjlqQdkb6M/",
  "items": [
+  {
+   "id": "18143883070629165",
+   "user": "t_house_nubrid",
+   "text": "Both",
+   "ts": "2026-12-05T05:56:44+00:00"
+  },
   {
    "id": "18082153466739183",
    "user": "brando_ongaro",
@@ -43,25 +49,7 @@
    "user": "markbirdage",
    "text": "🤘",
    "ts": "2026-12-04T08:16:20+00:00"
-  },
-  {
-   "id": "18004283403044706",
-   "user": "djpleasure_",
-   "text": "🔥🔥🔥",
-   "ts": "2026-12-03T22:18:51+00:00"
-  },
-  {
-   "id": "18041624051853608",
-   "user": "st_rmdj",
-   "text": "👏👏👏",
-   "ts": "2026-12-03T18:52:44+00:00"
-  },
-  {
-   "id": "17958770028318869",
-   "user": "markbirdage",
-   "text": "🤘",
-   "ts": "2026-12-03T18:14:52+00:00"
   }
  ],
- "updated": "2026-12-04T22:38:38+00:00"
+ "updated": "2026-12-05T06:38:44+00:00"
 }
