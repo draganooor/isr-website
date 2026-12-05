@@ -1,0 +1,26 @@
+name: Import Releases form tracks (one-off)
+# Brings tracks from the old "Releases" Google Form into the track submissions as "new" (scripts/import_releases.py)
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-6ugv10]
+    paths: [scripts/import_releases.py, .github/workflows/import-releases.yml]
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/import_releases.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          GOOGLE_OAUTH_SECRET: ${{ secrets.GOOGLE_OAUTH_SECRET }}
+          IMPORT_SLUG: itchy-lemon
+          IMPORT_ARTIST: Itchy Lemon
+          IMPORT_SINCE: 12/01/2026
