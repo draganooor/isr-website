@@ -141,11 +141,11 @@ class Mixcloud(archive_drive.Archive):
         have = {i: x for i, x in self.query("archiveDrive", "status", "done")}
         out = []
         for slug, r in want.items():
-            n = r.get("archiveLast") if isinstance(r.get("archiveLast"), int) and r["archiveLast"] > 0 else 50
+            n = r.get("archiveLast") if isinstance(r.get("archiveLast"), int) and r["archiveLast"] > 0 else KEEP
             files = []
             for nm in r["archiveDrive"]:
                 q = f"'{folder}' in parents and trashed = false and name contains '- {nm.replace(chr(39), chr(92) + chr(39))}'"
-                j = self.g.get(f"{archive_drive.DRIVE}/drive/v3/files", params={"q": q, "orderBy": "createdTime desc", "pageSize": 100,
+                j = self.g.get(f"{archive_drive.DRIVE}/drive/v3/files", params={"q": q, "orderBy": "createdTime desc", "pageSize": 1000,
                                "fields": "files(id,name,createdTime)", "supportsAllDrives": "true", "includeItemsFromAllDrives": "true"}, timeout=30)
                 j.raise_for_status()
                 suf = f" - {nm}.mp3".lower()
@@ -223,8 +223,11 @@ class Mixcloud(archive_drive.Archive):
                 print(f"mixcloud: uploaded {sh.get('title')} ({sh.get('slug')}) -> {k}")
                 self.publish(res, ok, done)  # shows up on the resident page right away
             except Exception as e:
-                tries = int(sh.get("mixcloudTries") or 0) + 1
                 msg = str(e) + (" " + e.response.text[:200] if getattr(e, "response", None) is not None else "")
+                if "rate limit" in msg.lower():  # Mixcloud's upload limit: try again next run, not counted as a failed try
+                    print(f"mixcloud: upload limit reached, waiting for the next run: {msg[:200]}")
+                    break
+                tries = int(sh.get("mixcloudTries") or 0) + 1
                 print(f"mixcloud: upload of {sh.get('title')} ({sh.get('slug')}) failed, try {tries}: {msg[:300]}")
                 self.patch(sid, {"mixcloudTries": tries, "mixcloudRound": TRIES_ROUND, "mixcloudError": msg[:300]})
                 self.patch("config/mixcloud", {"error": f"Upload von „{sh.get('title')}“ ({sh.get('name')}) klappt nicht{' (aufgegeben)' if tries >= MAX_TRIES else ''}: {msg[:300]}"})
