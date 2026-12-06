@@ -202,7 +202,7 @@ class Mixcloud(archive_drive.Archive):
                 continue
             if not sh.get("driveId"):
                 continue
-            if uploaded >= UPLOADS_PER_RUN or (sh.get("mixcloudTries") or 0) >= MAX_TRIES:
+            if uploaded >= UPLOADS_PER_RUN or int(sh.get("mixcloudTries") or 0) >= MAX_TRIES:
                 continue
             if not self.g.headers.get("Authorization") and not archive_drive.Archive.connect(self):
                 return "mixcloud: Google Drive not connected, nothing to upload from"
@@ -214,7 +214,7 @@ class Mixcloud(archive_drive.Archive):
                 print(f"mixcloud: uploaded {sh.get('title')} ({sh.get('slug')}) -> {k}")
                 self.publish(res, ok, done)  # shows up on the resident page right away
             except Exception as e:
-                tries = (sh.get("mixcloudTries") or 0) + 1
+                tries = int(sh.get("mixcloudTries") or 0) + 1
                 msg = str(e) + (" " + e.response.text[:200] if getattr(e, "response", None) is not None else "")
                 print(f"mixcloud: upload of {sh.get('title')} ({sh.get('slug')}) failed, try {tries}: {msg[:300]}")
                 self.patch(sid, {"mixcloudTries": tries, "mixcloudError": msg[:300]})
