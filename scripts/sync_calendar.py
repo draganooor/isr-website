@@ -12,6 +12,7 @@ Google Calendar (ibizastardustradio@gmail.com), run every 10 minutes by GitHub A
    in Koalendar with the e-mail they submitted their mix with.
 5. New show uploads are archived in ISR's Google Drive with a sheet row each (archive_drive.py).
 6. Residents' rotation tracks: every play is noted for "Your Tracks", out of the rotation when the residency ends (track_plays.py).
+7. Show archive: aired shows go to ISR's Mixcloud channel, residents with the add-on get them on their page (mixcloud_archive.py).
 
 Needs the repository secret GCP_SA_KEY: the JSON key of a service account of the Firebase
 project, with the calendar shared to that account ("Make changes to events")."""
@@ -207,6 +208,11 @@ def main():
             print(archive_drive.run(s, project))
         except Exception as e:
             print("drive archive failed:", e)
+        try:  # aired shows to ISR's Mixcloud channel, show archive on resident pages (mixcloud_archive.py)
+            import mixcloud_archive
+            print(mixcloud_archive.run(s, project))
+        except Exception as e:
+            print("mixcloud archive failed:", e)
         try:  # self sign-up: link new resident logins via Patreon, or ask ISR (access_requests.py)
             import access_requests
             print(access_requests.run(s, project))

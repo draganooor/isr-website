@@ -1,11 +1,14 @@
 """Mark residents as active/inactive from Patreon (paying patrons only, see paying()).
 Needs env PATREON_TOKEN (creator access token). Nothing personal is committed or logged:
-residents.json only gets "active": true/false, the Patreon tier name (used for slot booking) and the month the membership started ("since", for the "New resident" tag). The name/email match report is encrypted
+residents.json only gets "active": true/false, the Patreon tier name (used for slot booking), the month the membership started ("since", for the "New resident" tag)
+and "archive": true for residents who pay at least ARCHIVE_EXTRA_CENTS above their tier price (Patreon "custom amount"): that unlocks the show archive
+(past shows as Mixcloud players) on their resident page, see scripts/mixcloud_archive.py. "alwaysArchive": true (set by hand) unlocks it without that. The name/email match report is encrypted
 with scripts/report-pub.pem so only the site owner's key can read it."""
 import json, os, re, sys, unicodedata, requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://www.patreon.com/api/oauth2/v2"
+ARCHIVE_EXTRA_CENTS = int(os.environ.get("ARCHIVE_EXTRA_CENTS", "500"))  # show archive add-on: tier price + €5
 
 def nkey(x):
     x = unicodedata.normalize("NFD", str(x or "")).encode("ascii", "ignore").decode().lower()
@@ -22,21 +25,35 @@ def members(tok):
     out = []
     for c in camps:
         url = f"{API}/campaigns/{c['id']}/members"
-        params = {"include": "user,currently_entitled_tiers", "fields[member]": "full_name,email,patron_status,pledge_relationship_start,last_charge_date,last_charge_status,pledge_cadence,next_charge_date",
-                  "fields[user]": "full_name,vanity", "fields[tier]": "title,amount_cents", "page[count]": 500}
+        base = {"include": "user,currently_entitled_tiers", "fields[member]": "full_name,email,patron_status,pledge_relationship_start,last_charge_date,last_charge_status,currently_entitled_amount_cents,pledge_cadence,next_charge_date",
+                "fields[user]": "full_name,vanity", "fields[tier]": "title,amount_cents", "page[count]": 500}
+        # the pledge history tells the currency the patron pays in (amounts are in the patron's currency, tier prices in the campaign's)
+        hist = {**base, "include": base["include"] + ",pledge_history", "fields[pledge-event]": "currency_code,date"}
+        params = hist
         while url:
-            d = get(url, tok, params); params = None
+            try:
+                d = get(url, tok, params)
+            except requests.HTTPError as e:
+                if params is not hist or e.response is None or e.response.status_code != 400:
+                    raise
+                print("pledge history not available, currencies unknown"); params = base; continue
+            params = None
             users = {u["id"]: u.get("attributes", {}) for u in d.get("included", []) if u["type"] == "user"}
             tiers = {t["id"]: t.get("attributes", {}) for t in d.get("included", []) if t["type"] == "tier"}
+            events = {e["id"]: e.get("attributes", {}) for e in d.get("included", []) if e["type"] == "pledge-event"}
             for m in d["data"]:
                 a = m["attributes"]; uid = (m.get("relationships", {}).get("user", {}).get("data") or {}).get("id")
                 u = users.get(uid, {})
                 ent = [tiers.get(t["id"], {}) for t in (m.get("relationships", {}).get("currently_entitled_tiers", {}).get("data") or [])]
                 ent = sorted([t for t in ent if t.get("title")], key=lambda t: t.get("amount_cents") or 0)
+                hs = [events.get(e["id"], {}) for e in (m.get("relationships", {}).get("pledge_history", {}).get("data") or [])]
+                hs = sorted([e for e in hs if e.get("currency_code")], key=lambda e: e.get("date") or "")
                 out.append({"id": m["id"], "status": a.get("patron_status"), "names": [a.get("full_name"), u.get("full_name"), u.get("vanity")],
                             "email": (a.get("email") or "").lower(), "tier": ent[-1]["title"].strip() if ent else "",
                             "start": (a.get("pledge_relationship_start") or "")[:7],
                             "charge": (a.get("last_charge_date") or "")[:10], "charge_status": a.get("last_charge_status") or "",
+                            "paid": a.get("currently_entitled_amount_cents") or 0, "tier_cents": (ent[-1].get("amount_cents") or 0) if ent else 0,
+                            "currency": hs[-1]["currency_code"] if hs else "",
                             "cadence": a.get("pledge_cadence") or 1, "next": (a.get("next_charge_date") or "")[:10]})
             url = (d.get("links") or {}).get("next")
     return out
@@ -87,6 +104,13 @@ def main():
     act_ids = {m["id"] for m in active}
     tier_of = {m["id"]: m["tier"] for m in active}
     start_of = {m["id"]: m["start"] for m in active if re.match(r"^\d{4}-\d{2}$", m["start"] or "")}
+    # show archive add-on: paying at least ARCHIVE_EXTRA_CENTS above the tier price. Only comparable when the patron pays in the
+    # campaign's currency (taken as the one most patrons pay in); the others are listed in the encrypted report as "archive_unclear".
+    curs = [m["currency"] for m in active if m["currency"]]
+    main_cur = max(set(curs), key=curs.count) if curs else ""
+    unclear = [m for m in active if m["tier_cents"] and m["paid"] > m["tier_cents"] and main_cur and m["currency"] != main_cur]
+    archive_of = {m["id"] for m in active if m["tier_cents"] and m["paid"] - m["tier_cents"] >= ARCHIVE_EXTRA_CENTS
+                  and (not main_cur or m["currency"] == main_cur)}
     keys = {}
     for m in active:
         for n in m["names"]:
@@ -107,9 +131,13 @@ def main():
         else: r.pop("tier", None)
         # month the resident joined (start of their Patreon membership), drives the "New resident" tag on the site
         if who and start_of.get(who): r["since"] = start_of[who]
+        # show archive on the resident page (alwaysArchive: unlocked by hand)
+        if (who in archive_of) or r.get("alwaysArchive"): r["archive"] = True
+        else: r.pop("archive", None)
         r["active"] = bool(hit) or bool(r.get("alwaysActive"))  # alwaysActive: shown without a Patreon match (set by hand)
     n_on = sum(r["active"] for r in res)
     print(f"residents active: {n_on} of {len(res)}; active patrons without resident match: {len(act_ids - matched)}")
+    print(f"show archive: {sum(1 for r in res if r.get('archive'))} residents; campaign currency {main_cur or 'unknown'}; higher amount in another currency: {len(unclear)}")
     s = "[\n" + ",\n".join("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in r.items()) + "\n}" for r in res) + "\n]"
     before = {r["slug"]: r.get("active") for r in json.load(open(path, encoding="utf-8"))}
     if not dry:
@@ -122,7 +150,7 @@ def main():
         print(patreon_logins.run(None, None, ms=ms, dry=dry))
     except Exception as e:
         print("patreon logins failed:", e)
-    lock = unlock = []
+
     # declined payments: Patreon only keeps the latest charge per member, so this lists who is declined right now,
     # by the month of that failed charge (counts only in the log, names only in the encrypted report)
     declined = [m for m in ms if m["status"] == "declined_patron" or m["charge_status"] == "Declined"]
@@ -133,7 +161,8 @@ def main():
     report = {"declined": [{"names": m["names"], "last_charge": m["charge"], "status": m["status"], "tier": m["tier"]} for m in declined],
               "unmatched_patrons": [{"id": m["id"], "names": m["names"], "email": m["email"]} for m in active if m["id"] not in matched],
               "inactive_residents": [r["slug"] for r in res if not r["active"]],
-              "pages_hidden_now": hide, "pages_shown_now": show, "cancelled_until": [{"names": m["names"], "until": expiry(m)} for m in ms if m["status"] == "former_patron" and paying(m)]}
+              "pages_hidden_now": hide, "pages_shown_now": show, "cancelled_until": [{"names": m["names"], "until": expiry(m)} for m in ms if m["status"] == "former_patron" and paying(m)],
+              "archive_unclear": [{"names": m["names"], "tier": m["tier"], "paid_cents": m["paid"], "currency": m["currency"], "tier_cents": m["tier_cents"]} for m in unclear]}
     open("/tmp/report.json", "w").write(json.dumps(report, ensure_ascii=False, indent=1))
 
 if __name__ == "__main__":

@@ -451,14 +451,6 @@
    "ics": "cal/show/dj-ellis-dee-20261216T1700.ics"
   }
  ],
- "dj-erikk-raphael": [
-  {
-   "start": "2026-12-05T20:00:00+01:00",
-   "end": "2026-12-05T21:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dj-erikk-raphael-20261205T1900.ics"
-  }
- ],
  "dj-eve-lin": [
   {
    "start": "2026-12-29T15:00:00+01:00",
@@ -1131,12 +1123,6 @@
  ],
  "john-alenca": [
   {
-   "start": "2026-12-05T22:00:00+01:00",
-   "end": "2026-12-05T23:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/john-alenca-20261205T2100.ics"
-  },
-  {
    "start": "2026-12-12T22:00:00+01:00",
    "end": "2026-12-12T23:00:00+01:00",
    "fixed": false,
@@ -1401,12 +1387,6 @@
  ],
  "newman": [
   {
-   "start": "2026-12-05T19:00:00+01:00",
-   "end": "2026-12-05T20:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/newman-20261205T1800.ics"
-  },
-  {
    "start": "2026-12-12T23:00:00+01:00",
    "end": "2026-12-13T00:00:00+01:00",
    "fixed": false,
@@ -1436,12 +1416,6 @@
   }
  ],
  "nyc-og-dj-bonds": [
-  {
-   "start": "2026-12-05T21:00:00+01:00",
-   "end": "2026-12-05T22:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/nyc-og-dj-bonds-20261205T2000.ics"
-  },
   {
    "start": "2026-12-12T21:00:00+01:00",
    "end": "2026-12-12T22:00:00+01:00",
@@ -1591,6 +1565,12 @@
    "end": "2027-05-29T22:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/nyc-og-dj-bonds-20270529T1900.ics"
+  },
+  {
+   "start": "2027-06-05T21:00:00+02:00",
+   "end": "2027-06-05T22:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/nyc-og-dj-bonds-20270605T1900.ics"
   }
  ],
  "pascualroca": [

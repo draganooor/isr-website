@@ -156,6 +156,15 @@ function start() {
       + link("https://drive.google.com/drive/folders/0B-IaqS7I8imjflg2VGtpWnFMNVQzeThhTWpUbkxndWxkdXdZSlZvLVp3RTY2MVk3X2ptMzA", "GS MP3") : "";
     $("#driveSetup").open = !on && !c.pending;
   }));
+  // show archive on Mixcloud (scripts/mixcloud_archive.py does the uploading)
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "mixcloud"), d => {
+    const c = d.exists() ? d.data() : {}, on = c.status === "connected";
+    $("#mcState").textContent = c.error ? c.error : on ? `Verbunden mit Mixcloud${c.user ? " (" + c.user + ")" : ""} ✓` : "Noch nicht verbunden.";
+    $("#mcOpts").classList.toggle("hidden", !on);
+    if (on && document.activeElement !== $("#mcFrom")) $("#mcFrom").value = c.from || "";
+    if (on && document.activeElement !== $("#mcScope")) $("#mcScope").value = c.scope === "archive" ? "archive" : "all";
+    $("#mcSetup").open = !on;
+  }));
   // shows
   unsub.push(fsM.onSnapshot(recent("shows"), s => {
     const l = docs(s), nw = l.filter(x => x.status === "new"), done = l.filter(x => x.status !== "new").slice(0, 30);
@@ -378,4 +387,11 @@ $("#driveBtn").addEventListener("click", () => {
     error_callback: e => setMsg(msg, e?.type === "popup_closed" ? "Fenster geschlossen, nichts passiert." : "Das Google-Fenster ging nicht auf. Bitte Pop-ups erlauben und nochmal tippen.", "err")
   }).requestCode();
   fsM.setDoc(fsM.doc(db, "config", "drive"), { clientId: cid }, { merge: true }).catch(() => {});
+});
+
+$("#mcSave").addEventListener("click", async () => {
+  const from = $("#mcFrom").value, scope = $("#mcScope").value, msg = $("#mcMsg");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return setMsg(msg, "Bitte ein Datum wählen.", "err");
+  try { await fsM.setDoc(fsM.doc(db, "config", "mixcloud"), { from, scope }, { merge: true }); setMsg(msg, "Gespeichert ✓", "ok"); }
+  catch (err) { setMsg(msg, niceError(err, true), "err"); }
 });
