@@ -192,7 +192,7 @@ async function onAuth(u) {
   if (!acc) return waiting(u);
   $("#hello").textContent = "Hi " + acc.name; watchFans();
   $("#sDate").min = ibizaDay(); checkDeadline();
-  show("portal"); watchLists(); loadPage(); startSlots();
+  show("portal"); watchLists(); loadPage(); startSlots(); startArchive();
   import("../portal/chat.js").then(m => m.watchChat(acc.slug)).catch(() => {});
   import("./tracks.js?v=3").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
 }
@@ -370,6 +370,21 @@ $("#showForm").addEventListener("submit", async e => {
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });
+
+// show archive add-on: residents paying €5 more than their Patreon tier get their past shows as players on their resident page
+// ("archive": true in residents.json, set by the nightly Patreon sync)
+function startArchive() {
+  fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(l => {
+    const r = l.find(x => x.slug === acc.slug) || {}, page = `../#dj-${encodeURIComponent(acc.slug)}`;
+    $("#archInfo").innerHTML = r.archive
+      ? `<p>Your show archive is on ✓ Listeners can replay your past ISR shows right on your resident page. New shows appear there a few hours after they aired.</p>
+         <div class="actions"><a class="btn ghost" href="${page}" target="_blank" rel="noopener">Open your resident page</a></div>`
+      : `<p>Let listeners replay your past ISR shows right on your resident page, each one with its own player. All your shows since the new website started are there from day one.</p>
+         <p><b>How to add it:</b> pay €5 more per month on Patreon and keep your tier. On Patreon open <b>Your membership</b>, tap <b>Edit</b>, then <b>Edit</b> next to your payment amount, choose <b>Custom amount</b> and enter your current tier price plus €5. The archive switches on within a day.</p>
+         <p class="mute small">Joined through the Patreon iPhone app? There a custom amount isn't possible. Please write to residents@ibizastardustradio.com and we'll find a way.</p>
+         <div class="actions"><a class="btn" href="https://www.patreon.com/ibizastardustradio" target="_blank" rel="noopener">Open Patreon</a></div>`;
+  }).catch(() => { $("#archInfo").innerHTML = '<p class="mute">Could not load right now. Please try again later.</p>'; });
+}
 
 // book your slot
 let SLOTCFG = DEFAULT, BUSY = new Set(), MONTH = null, SEL = null, TAKEN = {}, weekUnsub = null, MINE = [], ALLMINE = [], TIER = "";
