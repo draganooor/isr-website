@@ -12,6 +12,7 @@ player on the resident page plays them.
    ("Programmiert", status "done") and copied to Google Drive (archive_drive.py), are uploaded unlisted once their air time
    is over. At most one upload per run. A show the resident already put publicly on the channel (same title and DJ) is
    only linked, not uploaded again. config/mixcloud "from" (admin page, optional): shows that aired earlier are left out.
+   "archiveLast": N on a resident in residents.json (set by hand, e.g. for a test) limits the archive to their N latest shows.
 3. public/archive (readable by everyone) lists the shows of each resident with the add-on; the resident page shows them."""
 import datetime as dt, json, os, re, tempfile, unicodedata
 from zoneinfo import ZoneInfo
@@ -118,6 +119,18 @@ class Mixcloud(archive_drive.Archive):
             raise RuntimeError(f"Mixcloud upload {up.status_code}: {json.dumps(j)[:300] or up.text[:300]}")
         return j["result"].get("key") or "-"  # "-": uploaded, key unknown (never uploaded again, not listed)
 
+    def latest(self, done, res):
+        """Ids of the shows that count for the archive: all, or a resident's archiveLast latest ones."""
+        by = {}
+        for sid, sh in done:
+            by.setdefault(sh.get("slug"), []).append((sh.get("airDate") or "", sh.get("airTime") or "", sid))
+        ok = set()
+        for slug, l in by.items():
+            n = (res.get(slug) or {}).get("archiveLast")
+            l.sort(reverse=True)
+            ok |= {x[2] for x in (l[:int(n)] if isinstance(n, int) and n > 0 else l)}
+        return ok
+
     def run(self):
         tok = self.connect()
         if not tok:
@@ -127,7 +140,11 @@ class Mixcloud(archive_drive.Archive):
         now = dt.datetime.now(TZ)
         start = conf.get("from") or ""
         todo, channel, uploaded, linked = [], None, 0, 0
-        for sid, sh in self.query("shows", "status", "done"):
+        done = self.query("shows", "status", "done")
+        ok = self.latest(done, res)
+        for sid, sh in done:
+            if sid not in ok:
+                continue
             if sh.get("mixcloudKey") or sh.get("mixcloudSkip") or not sh.get("airDate") or not sh.get("slug"):
                 continue
             if not (res.get(sh["slug"]) or {}).get("archive") or sh["airDate"] < start:
@@ -164,15 +181,15 @@ class Mixcloud(archive_drive.Archive):
                 if tries >= MAX_TRIES:
                     self.patch("config/mixcloud", {"error": f"Upload von „{sh.get('title')}“ ({sh.get('name')}) klappt nicht: {str(e)[:200]}"})
                 uploaded += 1  # one attempt per run, also when it failed
-        listed = self.publish(res)
+        listed = self.publish(res, ok)
         return f"mixcloud: uploaded {uploaded}, linked {linked}, residents with archive {listed}"
 
-    def publish(self, res):
+    def publish(self, res, ok):
         """public/archive: {slug: [{k: Mixcloud key, t: title, d: air date}]} for residents with the add-on."""
         lists = {}
         for sid, sh in self.query("shows", "status", "done"):
             r = res.get(sh.get("slug")) or {}
-            if str(sh.get("mixcloudKey") or "").startswith("/") and r.get("archive"):
+            if sid in ok and str(sh.get("mixcloudKey") or "").startswith("/") and r.get("archive"):
                 lists.setdefault(sh["slug"], []).append({"k": sh["mixcloudKey"], "t": sh.get("title") or "", "d": sh.get("airDate") or ""})
         for l in lists.values():
             l.sort(key=lambda x: x["d"], reverse=True); del l[KEEP:]

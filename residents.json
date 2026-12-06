@@ -1149,7 +1149,10 @@
 "fy": 0.38,
 "active": true,
 "tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
-"since": "2024-06"
+"since": "2024-06",
+"archive": true,
+"alwaysArchive": true,
+"archiveLast": 3
 },
 {
 "name": "Jay Livin",
@@ -2917,7 +2920,10 @@
 "fy": 0.139,
 "active": true,
 "tier": "2 slots/month Mo-Th (2MO-TH)",
-"since": "2023-01"
+"since": "2023-01",
+"archive": true,
+"alwaysArchive": true,
+"archiveLast": 3
 },
 {
 "name": "Mia Kostic",
@@ -3693,7 +3699,10 @@
 "fy": 0.313,
 "active": true,
 "tier": "1 slot/month 1AM - 11AM (BASIC)",
-"since": "2021-03"
+"since": "2021-03",
+"archive": true,
+"alwaysArchive": true,
+"archiveLast": 3
 },
 {
 "name": "LUCA PIGATTO",
