@@ -119,8 +119,8 @@ def run(s, project, ms=None, dry=False):
     # approved their profile; this only hides them again when they stop paying.
     vis = {r["slug"]: (r["slug"] in pay_slugs) for r in res if not r.get("alwaysActive")}
     for a in acc:
-        if a.get("slug") and a["slug"] not in by_slug:
-            vis[a["slug"]] = a["email"] in pay_mail
+        if a.get("slug") and a["slug"] not in by_slug and (a["email"] in pay_mail or a["email"] in gone_mail):
+            vis[a["slug"]] = a["email"] in pay_mail  # logins without anything to do with Patreon (tests) stay untouched
     vis.update({slug: True for slug in created})
     cur = (fs.get("public/patreon") or {}).get("data")
     changed = cur != json.dumps(vis, sort_keys=True)
