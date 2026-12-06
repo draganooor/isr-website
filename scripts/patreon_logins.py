@@ -40,7 +40,8 @@ def run(s, project, ms=None, dry=False):
     for r in res:
         for k in (nkey(r["name"]), nkey(r["slug"])):
             by_key.setdefault(k, r)
-    manual = {mid: slug for slug, mid in json.load(open(os.path.join(ROOT, "patreon-map.json"))).items()}
+    manual_rev = json.load(open(os.path.join(ROOT, "patreon-map.json")))  # slug → member id
+    manual = {mid: slug for slug, mid in manual_rev.items()}
 
     def page_of(m):
         return by_slug.get(manual.get(m["id"])) or next((by_key[nkey(n)] for n in m["names"] if len(nkey(n)) >= 3 and nkey(n) in by_key), None)
@@ -48,6 +49,12 @@ def run(s, project, ms=None, dry=False):
     pay = [m for m in ms if paying(m) and m["email"]]
     pay_mail = {m["email"] for m in pay}
     pay_slugs = {p["slug"] for p in map(page_of, pay) if p}
+    # plus the same match the daily sync uses for residents.json (resident → patron), so both always agree
+    pay_ids = {m["id"] for m in ms if paying(m)}
+    pay_keys = {nkey(n): m["id"] for m in ms if m["id"] in pay_ids for n in m["names"] if len(nkey(n)) >= 3}
+    for r in res:
+        if manual_rev.get(r["slug"]) in pay_ids or any(k in pay_keys for k in (nkey(r["name"]), nkey(r["slug"]))):
+            pay_slugs.add(r["slug"])
     gone = [m for m in ms if not paying(m) and m["email"] and m["email"] not in pay_mail and m["status"] in ("former_patron", "declined_patron", "active_patron")]
     gone_mail = {m["email"] for m in gone}
     gone_slugs = {p["slug"] for p in map(page_of, gone) if p} - pay_slugs
@@ -120,8 +127,9 @@ def run(s, project, ms=None, dry=False):
     if changed and not dry:
         fs.set("public/patreon", {"data": json.dumps(vis, sort_keys=True), "t": now}, merge=False)
     old = json.loads(cur) if cur else {}
-    hidden = sum(1 for k, v in vis.items() if not v and old.get(k, True))
-    shown = sum(1 for k, v in vis.items() if v and old.get(k) is False)
+    was = lambda k: old.get(k, by_slug.get(k, {}).get("active", True))
+    hidden = sum(1 for k, v in vis.items() if not v and was(k))
+    shown = sum(1 for k, v in vis.items() if v and not was(k))
     w = "would be " if dry else ""
     return (f"patreon logins: {len(pay)} paying, {w}created {len(created)}, {w}locked {len(locked)}, {w}unlocked {len(unlocked)}, pages {w}hidden {hidden}, {w}shown again {shown}"
             )
