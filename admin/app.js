@@ -37,7 +37,7 @@ authM.onAuthStateChanged(auth, async u => {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
   unsub.forEach(f => f()); unsub = [];
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
-  if (!u) return show("login");
+  if (!u) { try { localStorage.removeItem("isrPreview"); } catch {} return show("login"); } // logged out: homepage empty again
   show("loading");
   await u.reload().catch(() => {}); await u.getIdToken(true).catch(() => {});
   if (!u.emailVerified) {
@@ -46,7 +46,7 @@ authM.onAuthStateChanged(auth, async u => {
     return show("noadmin");
   }
   const ok = await fsM.getDoc(fsM.doc(db, "admins", u.email.toLowerCase())).then(d => d.exists()).catch(() => false);
-  if (ok) try { localStorage.setItem("isrPreview", "1"); } catch {} // pre-launch: this browser may see the homepage (index.html)
+  try { ok ? localStorage.setItem("isrPreview", "1") : localStorage.removeItem("isrPreview"); } catch {} // pre-launch: only a logged-in admin sees the homepage (index.html)
   if (!ok) {
     $("#noadminText").innerHTML = `<p>Dein Konto ist da, aber noch nicht als Admin eingetragen. Einmalig in der Firebase-Konsole:</p>
       <ol><li><b>Firestore Database</b> öffnen, <b>Sammlung starten</b></li><li>Sammlungs-ID: <b>admins</b></li><li>Dokument-ID: <b>${esc(u.email.toLowerCase())}</b></li><li>Feld: <b>name</b>, Wert: dein Name, <b>Speichern</b></li></ol>
