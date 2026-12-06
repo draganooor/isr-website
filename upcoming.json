@@ -51,10 +51,28 @@
    "ics": "cal/show/alex-malagoli-20261224T0100.ics"
   },
   {
+   "start": "2027-01-02T23:00:00+01:00",
+   "end": "2027-01-03T00:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/alex-malagoli-20270102T2200.ics"
+  },
+  {
    "start": "2027-01-21T03:00:00+01:00",
    "end": "2027-01-21T04:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/alex-malagoli-20270121T0200.ics"
+  },
+  {
+   "start": "2027-02-06T20:00:00+01:00",
+   "end": "2027-02-06T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/alex-malagoli-20270206T1900.ics"
+  },
+  {
+   "start": "2027-03-06T22:00:00+01:00",
+   "end": "2027-03-06T23:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/alex-malagoli-20270306T2100.ics"
   }
  ],
  "alex-manzo-the-dj": [
