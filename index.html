@@ -224,12 +224,8 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .addcal .menu a:hover{background:var(--bg2)}
 .nextshows .small{font-size:13px;margin:8px 0 0}
 .nextshows .past{display:block;padding:11px 0}
-.nextshows .past button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%}
-.nextshows .past button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.nextshows .past .pl{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:11px;flex:none}
+.nextshows .past .ph{display:flex;align-items:baseline;gap:12px}
 .nextshows .past iframe{display:block;width:100%;height:60px;border:0;margin-top:8px;border-radius:10px;overflow:hidden}
-.nextshows .past .tm{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap;padding-left:8px}
-.nextshows .past.on .pl{background:var(--ink);color:#fff;border-color:var(--ink);font-size:9px;letter-spacing:-1px}
 .nextshows .more{all:unset;cursor:pointer;font-size:14px;margin-top:10px;text-decoration:underline}
 .nextshows.dark{margin-top:26px}
 .nextshows.dark li{border-color:rgba(255,255,255,.14)}
@@ -813,6 +809,17 @@ addEventListener("hashchange", route);
 let ARCH = null;
 const loadArchive = () => ARCH ||= getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/archive?key=${c.firebase.apiKey}`))
   .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
+// Every show gets its Mixcloud player (mini, light, with cover art) loaded right away, so one tap on its play button
+// plays at once, also on iPhones (they block starting sound in a player that is only created after the tap).
+// Mixcloud's widget API (https://www.mixcloud.com/developers/widget/) keeps one sound at a time.
+let MCAPI = null, MCNOW = null;
+const mcApi = () => MCAPI ||= new Promise((ok, no) => {
+  const s = document.createElement("script"); s.src = "https://widget.mixcloud.com/media/js/widgetApi.js";
+  s.onload = () => ok(window.Mixcloud); s.onerror = no; document.head.append(s);
+});
+const mcHook = f => mcApi().then(M => { const w = M.PlayerWidget(f); return w.ready.then(() => {
+  w.events.play.on(() => { if (MCNOW && MCNOW !== w) MCNOW.pause(); MCNOW = w; if (playing) toggle(); }); // the live stream stops while a past show plays
+}); }).catch(() => {}); // without the API each player still works on its own
 function drawArchive(r, n = 8) {
   const box = $("#pArch"); box.hidden = true; box.innerHTML = "";
   if (!r || !r.archive) return;
@@ -820,41 +827,15 @@ function drawArchive(r, n = 8) {
     const all = (a[r.slug] || []).filter(x => /^\/[^?#]+\/$/.test(x.k || "")), list = all.slice(0, n);
     if (location.hash !== "#dj-" + r.slug || !list.length) return;
     const day = d => d ? new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) : "";
-    box.innerHTML = `<h3>Past shows</h3><ul>${list.map(x => `<li class="past"><button type="button" data-mc="${esc(x.k)}"><span class="pl" aria-hidden="true">▶</span><time>${esc(day(x.d))}</time><span>${esc(x.t || "Show")}</span></button></li>`).join("")}</ul>` +
+    const src = k => "https://player-widget.mixcloud.com/widget/iframe/?" + new URLSearchParams({ feed: k, mini: "1", hide_cover: "1", light: "1" });
+    box.innerHTML = `<h3>Past shows</h3><ul>${list.map(x => `<li class="past"><div class="ph"><time>${esc(day(x.d))}</time><span>${esc(x.t || "Show")}</span></div><iframe src="${esc(src(x.k))}" title="${esc(x.t || "Show")}" allow="autoplay; encrypted-media" loading="lazy"></iframe></li>`).join("")}</ul>` +
       (all.length > n ? `<button type="button" class="more" data-mcmore="${n + 12}">Show more</button>` : "");
     box.hidden = false;
+    MCNOW = null; box.querySelectorAll("iframe").forEach(mcHook);
   });
 }
-// The Mixcloud player stays visible (Mixcloud requires it), in its slimmest light form; our own button in the row plays and
-// pauses it through Mixcloud's widget API (https://www.mixcloud.com/developers/widget/) and shows the time.
-let MCAPI = null, MCNOW = null;
-const mcApi = () => MCAPI ||= new Promise((ok, no) => {
-  const s = document.createElement("script"); s.src = "https://widget.mixcloud.com/media/js/widgetApi.js";
-  s.onload = () => ok(window.Mixcloud); s.onerror = no; document.head.append(s);
-});
-const mmss = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = String(t % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
-const mcState = (li, on) => { li.classList.toggle("on", on); li.querySelector(".pl").textContent = on ? "❚❚" : "▶"; li.querySelector("button").setAttribute("aria-pressed", on); };
 $("#pArch").addEventListener("click", e => {
   const m = e.target.closest("[data-mcmore]"); if (m) { const r = ALL.find(x => "dj-" + x.slug === location.hash.slice(1)); return drawArchive(r, +m.dataset.mcmore); }
-  const b = e.target.closest("[data-mc]"); if (!b) return;
-  const li = b.closest("li");
-  if (li.mcw) return li.mcw.togglePlay();
-  if (li.querySelector("iframe")) return; // still loading
-  if (playing) toggle(); // one sound at a time: the live stream stops while a past show plays
-  if (MCNOW) MCNOW.pause();
-  const f = document.createElement("iframe");
-  f.src = "https://player-widget.mixcloud.com/widget/iframe/?" + new URLSearchParams({ feed: b.dataset.mc, mini: "1", hide_cover: "1", hide_artwork: "1", light: "1", autoplay: "1" });
-  f.allow = "autoplay"; f.title = b.textContent.replace("▶", "").trim();
-  const tm = document.createElement("small"); tm.className = "tm"; b.append(tm);
-  li.append(f); mcState(li, true);
-  mcApi().then(M => { const w = M.PlayerWidget(f); return w.ready.then(() => {
-    li.mcw = w;
-    w.events.play.on(() => { if (MCNOW && MCNOW !== w) MCNOW.pause(); MCNOW = w; if (playing) toggle(); mcState(li, true); });
-    w.events.pause.on(() => mcState(li, false));
-    w.events.ended.on(() => mcState(li, false));
-    w.events.progress.on((p, d) => { tm.textContent = d ? `${mmss(p)} / ${mmss(d)}` : mmss(p); });
-    w.getIsPaused().then(p => mcState(li, !p));
-  }); }).catch(() => {}); // without the API the Mixcloud player itself still works
 });
 audio.addEventListener("play", () => { if (MCNOW) MCNOW.pause(); }); // the live stream pauses a past show
 // profile changes residents made in the resident area and ISR approved (Firestore, see firestore.rules)
