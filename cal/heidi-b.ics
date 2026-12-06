@@ -7,4 +7,21 @@ X-WR-CALNAME:Heidi B · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of Heidi B on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:heidi-b-20261230T2300@ibizastardustradio
+DTSTAMP:20261031T220000Z
+DTSTART:20261230T220000Z
+DTEND:20261230T230000Z
+SUMMARY:Heidi B on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-heidi-b
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Heidi B starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

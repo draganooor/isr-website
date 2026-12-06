@@ -1019,6 +1019,14 @@
    "ics": "cal/show/gregooz-20270413T0900.ics"
   }
  ],
+ "heidi-b": [
+  {
+   "start": "2026-12-30T23:00:00+01:00",
+   "end": "2026-12-31T00:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/heidi-b-20261230T2200.ics"
+  }
+ ],
  "hellaehill": [
   {
    "start": "2026-12-17T17:00:00+01:00",
