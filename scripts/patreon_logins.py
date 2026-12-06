@@ -1,0 +1,137 @@
+"""Resident logins follow Patreon (runs in the calendar sync loop every few minutes, and in the daily Patreon sync).
+
+The rule (sync_patreon.paying): every paying patron has a working login, nobody else gets one through Patreon.
+- Paying patron without a login: a login is created with the Patreon email and a random password nobody knows, linked
+  to their resident page, or as a new resident (isNew) if there is none yet. No email is sent: the DJ asks for a
+  "set your password" link on /resident (password_links.py). New residents stay off the website until ISR approves a profile.
+- Declined (by the bank or the DJ): login locked right away (access/{uid}.disabled, disabledBy "patreon"),
+  unlocked again by itself once a charge goes through.
+- Cancelled: login stays until the membership runs out (sync_patreon.expiry), locked on that day.
+- The resident page on the website is hidden and shown again together with the login (public/patreon, read by index.html).
+Logins ISR locked by hand on the admin page are never unlocked here, and logins that have nothing to do with Patreon
+(e.g. a test login, or a page marked alwaysActive) are left alone."""
+import datetime as dt, json, os, re, secrets, unicodedata
+from sync_patreon import members, nkey, paying
+from paypal_donations import FS
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def slugify(x):  # same as admin/app.js
+    x = unicodedata.normalize("NFKD", x).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", x).strip("-")
+
+
+def run(s, project, ms=None, dry=False):
+    tok = os.environ.get("PATREON_TOKEN")
+    if not tok and ms is None:
+        return "patreon logins: PATREON_TOKEN missing"
+    if s is None:
+        if not os.environ.get("GCP_SA_KEY"):
+            return "patreon logins: GCP_SA_KEY missing"
+        from sync_calendar import session
+        s, project = session()
+    fs = FS(s, project)
+    idt = f"https://identitytoolkit.googleapis.com/v1/projects/{project}"
+    ms = ms if ms is not None else members(tok)
+    res = json.load(open(os.path.join(ROOT, "residents.json"), encoding="utf-8"))
+    by_slug = {r["slug"]: r for r in res}
+    by_key = {}
+    for r in res:
+        for k in (nkey(r["name"]), nkey(r["slug"])):
+            by_key.setdefault(k, r)
+    manual_rev = json.load(open(os.path.join(ROOT, "patreon-map.json")))  # slug → member id
+    manual = {mid: slug for slug, mid in manual_rev.items()}
+
+    def page_of(m):
+        return by_slug.get(manual.get(m["id"])) or next((by_key[nkey(n)] for n in m["names"] if len(nkey(n)) >= 3 and nkey(n) in by_key), None)
+
+    pay = [m for m in ms if paying(m) and m["email"]]
+    pay_mail = {m["email"] for m in pay}
+    pay_slugs = {p["slug"] for p in map(page_of, pay) if p}
+    # plus the same match the daily sync uses for residents.json (resident → patron), so both always agree
+    pay_ids = {m["id"] for m in ms if paying(m)}
+    pay_keys = {nkey(n): m["id"] for m in ms if m["id"] in pay_ids for n in m["names"] if len(nkey(n)) >= 3}
+    for r in res:
+        if manual_rev.get(r["slug"]) in pay_ids or any(k in pay_keys for k in (nkey(r["name"]), nkey(r["slug"]))):
+            pay_slugs.add(r["slug"])
+    gone = [m for m in ms if not paying(m) and m["email"] and m["email"] not in pay_mail and m["status"] in ("former_patron", "declined_patron", "active_patron")]
+    gone_mail = {m["email"] for m in gone}
+    gone_slugs = {p["slug"] for p in map(page_of, gone) if p} - pay_slugs
+
+    acc, token = [], None
+    while True:
+        r = s.get(f"{fs.base}/access", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
+        j = r.json()
+        for d in j.get("documents", []):
+            f = {k: (v.get("stringValue") if "stringValue" in v else v.get("booleanValue")) for k, v in d.get("fields", {}).items()}
+            f["uid"] = d["name"].rsplit("/", 1)[1]; f["email"] = (f.get("email") or "").lower()
+            acc.append(f)
+        token = j.get("nextPageToken")
+        if not token:
+            break
+    acc_mail, acc_slug = {a["email"] for a in acc}, {a.get("slug") for a in acc}
+    now = dt.datetime.now(dt.timezone.utc)
+    created, locked, unlocked = [], [], []
+
+    # 1. every paying patron has a login
+    for m in pay:
+        p = page_of(m)
+        if m["email"] in acc_mail or (p and p["slug"] in acc_slug):
+            continue
+        if p:
+            slug, name, new = p["slug"], p["name"], False
+        else:
+            name = next((n.strip() for n in m["names"] if n and n.strip()), "") or m["email"].split("@")[0]
+            base = slugify(name) or "resident"; slug, i = base, 2
+            while slug in by_slug or slug in acc_slug:
+                slug, i = f"{base}-{i}", i + 1
+            new = True
+        u = s.post(f"{idt}/accounts:lookup", json={"email": [m["email"]]}, timeout=30); u.raise_for_status()
+        users = u.json().get("users") or []
+        if not dry:
+            if users:  # e.g. made a login on /resident before: link that one
+                uid = users[0]["localId"]
+            else:
+                c = s.post(f"{idt}/accounts", json={"email": m["email"], "password": secrets.token_urlsafe(24) + "Aa1!",
+                                                   "emailVerified": True, "displayName": name}, timeout=30); c.raise_for_status()
+                uid = c.json()["localId"]
+            fs.set(f"access/{uid}", {"slug": slug, "name": name, "email": m["email"], "isNew": new, "disabled": False,
+                                     "via": "patreon", "t": now}, merge=False)
+        acc_mail.add(m["email"]); acc_slug.add(slug); created.append(slug)
+
+    # 2. lock / unlock
+    for a in acc:
+        slug, mail = a.get("slug"), a["email"]
+        page = by_slug.get(slug) or {}
+        if page.get("alwaysActive"):
+            continue
+        ok = mail in pay_mail or slug in pay_slugs
+        off = not ok and (mail in gone_mail or slug in gone_slugs)
+        if off and not a.get("disabled"):
+            locked.append(slug)
+            if not dry: fs.set(f"access/{a['uid']}", {"disabled": True, "disabledBy": "patreon"})
+        elif ok and a.get("disabled") and a.get("disabledBy") == "patreon":
+            unlocked.append(slug)
+            if not dry: fs.set(f"access/{a['uid']}", {"disabled": False, "disabledBy": ""})
+    # 3. resident pages on the website follow the same rule within minutes: public/patreon = {slug: shown?}, applied by
+    # index.html over residents.json (which the daily Patreon sync updates as well). New residents appear only once ISR
+    # approved their profile; this only hides them again when they stop paying.
+    vis = {r["slug"]: (r["slug"] in pay_slugs) for r in res if not r.get("alwaysActive")}
+    for a in acc:
+        if a.get("slug") and a["slug"] not in by_slug and (a["email"] in pay_mail or a["email"] in gone_mail):
+            vis[a["slug"]] = a["email"] in pay_mail  # logins without anything to do with Patreon (tests) stay untouched
+    vis.update({slug: True for slug in created})
+    cur = (fs.get("public/patreon") or {}).get("data")
+    changed = cur != json.dumps(vis, sort_keys=True)
+    if changed and not dry:
+        fs.set("public/patreon", {"data": json.dumps(vis, sort_keys=True), "t": now}, merge=False)
+    old = json.loads(cur) if cur else {}
+    was = lambda k: old.get(k, by_slug.get(k, {}).get("active", True))
+    hidden = sum(1 for k, v in vis.items() if not v and was(k))
+    shown = sum(1 for k, v in vis.items() if v and not was(k))
+    if dry:  # resident page names are public anyway
+        print("pages that would change:", sorted(k for k, v in vis.items() if v != bool(was(k)) and k in by_slug))
+    w = "would be " if dry else ""
+    return (f"patreon logins: {len(pay)} paying, {w}created {len(created)}, {w}locked {len(locked)}, {w}unlocked {len(unlocked)}, pages {w}hidden {hidden}, {w}shown again {shown}"
+            )

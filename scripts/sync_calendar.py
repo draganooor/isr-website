@@ -218,6 +218,11 @@ def main():
             print(access_requests.run(s, project))
         except Exception as e:
             print("access requests failed:", e)
+        try:  # resident logins follow Patreon: create, lock, unlock (patreon_logins.py)
+            import patreon_logins
+            print(patreon_logins.run(s, project))
+        except Exception as e:
+            print("patreon logins failed:", e)
         try:  # 3 days after the acceptance: invitation to become a resident (resident_invites.py)
             import resident_invites
             print(resident_invites.run(s, project))

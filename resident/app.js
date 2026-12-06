@@ -212,6 +212,15 @@ document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click",
   document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== b.dataset.tab));
 }));
 
+// pre-launch: until the new website is public, residents can only prepare their page; the other tabs are greyed out.
+// At launch: set PRELAUNCH to false (or delete this block and the #preNote line in index.html).
+const PRELAUNCH = true;
+if (PRELAUNCH) {
+  document.querySelectorAll("[data-tab]").forEach(b => { if (b.dataset.tab !== "page") { b.disabled = true; b.title = "Opens when our new website goes live"; } });
+  document.querySelector('[data-tab="page"]').click();
+  $("#preNote").classList.remove("hidden");
+}
+
 // shows
 // Reads the first MP3 frame: returns { kbps, vbr } or null when the file is not an MP3.
 async function mp3Info(f) {
