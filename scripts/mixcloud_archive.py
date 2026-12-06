@@ -210,14 +210,19 @@ class Mixcloud(archive_drive.Archive):
                 k = self.upload(tok, sh, res)
                 self.patch(sid, {"mixcloudKey": k, "mixcloudError": ""}); uploaded += 1
                 channel[nm] = k
+                sh["mixcloudKey"] = k
+                print(f"mixcloud: uploaded {sh.get('title')} ({sh.get('slug')}) -> {k}")
+                self.publish(res, ok, done)  # shows up on the resident page right away
             except Exception as e:
                 tries = (sh.get("mixcloudTries") or 0) + 1
-                self.patch(sid, {"mixcloudTries": tries, "mixcloudError": str(e)[:300]})
-                if tries >= MAX_TRIES:
-                    self.patch("config/mixcloud", {"error": f"Upload von „{sh.get('title')}“ ({sh.get('name')}) klappt nicht: {str(e)[:200]}"})
+                msg = str(e) + (" " + e.response.text[:200] if getattr(e, "response", None) is not None else "")
+                print(f"mixcloud: upload of {sh.get('title')} ({sh.get('slug')}) failed, try {tries}: {msg[:300]}")
+                self.patch(sid, {"mixcloudTries": tries, "mixcloudError": msg[:300]})
+                self.patch("config/mixcloud", {"error": f"Upload von „{sh.get('title')}“ ({sh.get('name')}) klappt nicht{' (aufgegeben)' if tries >= MAX_TRIES else ''}: {msg[:200]}"})
                 uploaded += 1  # counts as an attempt, also when it failed
         listed = self.publish(res, ok, done)
-        return f"mixcloud: uploaded {uploaded}, linked {linked}, residents with archive {listed}"
+        flagged = sum(1 for r in res.values() if r.get("archive"))
+        return f"mixcloud: residents with add-on {flagged}, shows to do {len(todo)}, upload attempts {uploaded}, linked {linked}, archive lists {listed}"
 
     def publish(self, res, ok, done):
         """public/archive: {slug: [{k: Mixcloud key, t: title, d: air date}]} for residents with the add-on."""
