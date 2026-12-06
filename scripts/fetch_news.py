@@ -56,6 +56,11 @@ NOT_SCENE = re.compile(r"(classic|classics|anthems|style) ibiza|ibiza[- ](classi
 IBIZA = re.compile(r"ibiza|eivissa|balearic|amnesia|pacha|ushua[iï]a|h[iï] ibiza|dc-?10|ibiza rocks|caf[eé] del mar|sant antoni|playa d.en bossa|cova santa|akasha|unvrs|circoloco|ant(?:ology)? ibiza", re.I)
 # stories about Ibiza brands abroad, or not in a Latin script (the site is read in English / European languages)
 ABROAD = re.compile(r"dub[aá]i|barcelona|shôko|world.s most exclusive|melbourne|sidney myer|music bowl|australia|sydney|brooklyn|new york|nyc|miami|tokyo|shibuya|dubai|london|k[öo]ln|cologne|berlin|paris|las vegas|mykonos|tulum|return(s|ing)? to (?!ibiza)|phuket|thailand|bali\b|asia\b|india\b|china|singapore|hong kong|mexico|brazil|argentina|cape town|south africa|egypt|malta|croatia|greece|portugal|lisbon|amsterdam|madrid|milan|rome|world tour|u\.s\.|\busa?\b|america|canada|\btour\b", re.I)
+# Ibiza parties, clubs and DJs abroad (Circoloco in Phuket, a winter festival in Tulum ...) are welcome when it is about the music
+MUSIC = re.compile(r"\bdj|music|house|techno|trance|electronic|party|parties|festival|club|rave|residen|line-?up|b2b|set\b|"
+                   r"circoloco|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|cafe del mar|caf[eé] del mar|ibiza rocks|ants\b|elrow|glitterbox|music on", re.I)
+def not_abroad(t):
+    return not ABROAD.search(t) or MUSIC.search(t)
 NON_LATIN = re.compile(r"[^\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F\u20AC\u2122\[\]]")
 BLOCK = set(json.load(open(os.path.join(ROOT, "news-block.json")))) if os.path.exists(os.path.join(ROOT, "news-block.json")) else set()
 # no politics and no dull local news, in Spanish, Catalan and English; checked on headline and teaser
@@ -73,14 +78,14 @@ def clean_story(title, teaser=""):
     t = title + " " + teaser
     return not POLITICS.search(t) and not DULL.search(title) and not NOT_FUN.search(t) and FUN.search(t)
 def ok_story(title):
-    return clean_story(title) and IBIZA.search(title) and not NOT_SCENE.search(title) and not ABROAD.search(title) and not NON_LATIN.search(title)
+    return clean_story(title) and IBIZA.search(title) and not NOT_SCENE.search(title) and not_abroad(title) and not NON_LATIN.search(title)
 # stories from Ibiza's own papers, or found by an Ibiza search, often don't say "Ibiza" in the headline:
 # then the teaser must mention the island and the headline itself must be clearly about clubs, DJs or beach bars
 STRICT = re.compile(r"\bdj|yacht|yate|superyacht|boat|barco|catamaran|villa|mansion|mansión|luxury|lujo|lujoso|celebrit|famos|stars?\b|estrellas?\b|footballer|futbolista|messi|rosberg|ronaldo|beckham|neymar|kardashian|gossip|cotilleo|honeymoon|luna de miel|vacaciones|holidays?\b|paparazz|influencer|supermodel|model\b|modelo|club|discoteca|disco\b|party|fiesta|house music|techno|beach ?bar|chiringuito|nightlife|ocio nocturno|closing|opening|cierre|residen|line-?up|festival|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|caf[eé] del mar|sunset", re.I)
 LOCAL = {"Ibiza Spotlight", "The Ibizan", "Pure Ibiza Radio"}
 def ok_local(title, teaser, source):
     return clean_story(title, teaser) and (source in LOCAL or IBIZA.search(teaser)) and STRICT.search(title) and not NOT_SCENE.search(title) \
-        and not ABROAD.search(title + " " + teaser) and not NON_LATIN.search(title)
+        and not_abroad(title + " " + teaser) and not NON_LATIN.search(title)
 def same_story(a, b):
     import difflib
     if a.get("image") and a.get("image") == b.get("image"):
@@ -253,7 +258,7 @@ def main():
     for o in load("news.json", []):                                # re-check what is on the site, drop repeats of the same story
         if not clean_story(o["title"], o.get("teaser", "")) or o.get("lang") != "en":
             continue
-        if (ok_story(o["title"]) or o.get("local_ok") and not ABROAD.search(o["title"] + " " + o.get("teaser", ""))) and o["url"] not in BLOCK and not any(same_story(o, x) for x in shown):
+        if (ok_story(o["title"]) or o.get("local_ok") and not_abroad(o["title"] + " " + o.get("teaser", ""))) and o["url"] not in BLOCK and not any(same_story(o, x) for x in shown):
             shown.append(o)
     seen_urls = set(load(SEEN_FILE, [])) | {o["url"] for o in shown}
     seen_titles = {o["title"].lower() for o in shown}
