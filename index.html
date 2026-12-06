@@ -830,7 +830,7 @@ const mcApi = () => MCAPI ||= new Promise((ok, no) => {
 const mcHook = f => mcApi().then(M => { const w = M.PlayerWidget(f); return w.ready.then(() => {
   w.events.play.on(() => { if (MCNOW && MCNOW !== w) MCNOW.pause(); MCNOW = w; if (playing) toggle(); }); // the live stream stops while a past show plays
 }); }).catch(() => {}); // without the API each player still works on its own
-function drawArchive(r, n = 8) {
+function drawArchive(r, n = 5) {
   const box = $("#pArch"); box.hidden = true; box.innerHTML = "";
   if (!r || !r.archive) return;
   loadArchive().then(a => {
@@ -839,7 +839,7 @@ function drawArchive(r, n = 8) {
     const day = d => d ? new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) : "";
     const src = k => "https://player-widget.mixcloud.com/widget/iframe/?" + new URLSearchParams({ feed: k, mini: "1", hide_cover: "1", hide_artwork: "1", light: "1" });
     box.innerHTML = `<h3>Past shows</h3><ul>${list.map(x => `<li class="past"><div class="ph"><time>${esc(day(x.d))}</time></div><div class="mcw"><iframe src="${esc(src(x.k))}" title="${esc(x.t || "Show")}" allow="autoplay; encrypted-media" loading="lazy"></iframe>${MCLAYER ? `<span class="mclayer"><button type="button" class="mclike" data-like="${esc(x.k)}" aria-label="Like this show"></button></span>` : ""}</div></li>`).join("")}</ul>` +
-      (all.length > n ? `<button type="button" class="more" data-mcmore="${n + 12}">Show more</button>` : "");
+      (all.length > n ? `<button type="button" class="more" data-mcmore="${n + 5}">Show 5 more</button>` : "");
     box.hidden = false;
     MCNOW = null; box.querySelectorAll("iframe").forEach(mcHook); dispatchEvent(new Event("isr:likes-ui"));
   });
