@@ -12,6 +12,9 @@ player on the resident page plays them.
    ("Programmiert", status "done") and copied to Google Drive (archive_drive.py), are uploaded unlisted once their air time
    is over. At most one upload per run. A show the resident already put publicly on the channel (same title and DJ) is
    only linked, not uploaded again. config/mixcloud "from" (admin page, optional): shows that aired earlier are left out.
+   Shows from before the website's resident upload (ISR's old upload form) are taken straight from the Drive folder
+   "RE MP3 File": "archiveDrive": ["Name as in the file names"] on a resident in residents.json; the old form named the files
+   "<show title> - <name>.mp3". Those are kept in Firestore "archiveDrive" (one document per Drive file).
    "archiveLast": N on a resident in residents.json (set by hand, e.g. for a test) limits the archive to their N latest shows.
 3. public/archive (readable by everyone) lists the shows of each resident with the add-on; the resident page shows them."""
 import datetime as dt, json, os, re, tempfile, unicodedata
@@ -26,6 +29,7 @@ MC_UPLOAD = os.environ.get("MIXCLOUD_UPLOAD", "https://upload-api.mixcloud.com/"
 RESIDENTS_URL = os.environ.get("RESIDENTS_URL", "https://raw.githubusercontent.com/draganooor/isr-website/main/residents.json")
 SHOW_HOURS = 3      # an upload waits until this long after the show started
 MAX_TRIES = 3       # failed uploads of one show before it is left alone (shown on the admin page)
+UPLOADS_PER_RUN = 3  # uploads per 5-minute run
 KEEP = 300          # shows listed per resident
 CHANNEL_MINUTES = 30  # how long the list of shows on ISR's channel is reused
 _cache = {"t": None, "user": None, "shows": {}}
@@ -119,6 +123,37 @@ class Mixcloud(archive_drive.Archive):
             raise RuntimeError(f"Mixcloud upload {up.status_code}: {json.dumps(j)[:300] or up.text[:300]}")
         return j["result"].get("key") or "-"  # "-": uploaded, key unknown (never uploaded again, not listed)
 
+    def drive_shows(self, res):
+        """Shows of the old upload form in the Drive folder, for residents with "archiveDrive" names: [(path, show)]."""
+        want = {slug: r for slug, r in res.items() if r.get("archive") and r.get("archiveDrive")}
+        if not want:
+            return []
+        if not self.g.headers.get("Authorization") and not archive_drive.Archive.connect(self):
+            return []
+        folder = (self.get("config/drive") or {}).get("mp3Folder") or archive_drive.MP3_FOLDER
+        have = {i: x for i, x in self.query("archiveDrive", "status", "done")}
+        out = []
+        for slug, r in want.items():
+            n = r.get("archiveLast") if isinstance(r.get("archiveLast"), int) and r["archiveLast"] > 0 else 50
+            files = []
+            for nm in r["archiveDrive"]:
+                q = f"'{folder}' in parents and trashed = false and name contains '- {nm.replace(chr(39), chr(92) + chr(39))}'"
+                j = self.g.get(f"{archive_drive.DRIVE}/drive/v3/files", params={"q": q, "orderBy": "createdTime desc", "pageSize": 100,
+                               "fields": "files(id,name,createdTime)", "supportsAllDrives": "true", "includeItemsFromAllDrives": "true"}, timeout=30)
+                j.raise_for_status()
+                suf = f" - {nm}.mp3".lower()
+                files += [(f, nm) for f in j.json().get("files", []) if f["name"].lower().endswith(suf)]
+            files.sort(key=lambda x: x[0]["createdTime"], reverse=True)
+            for f, nm in files[:n]:
+                sh = have.get(f["id"])
+                if not sh:
+                    title = re.sub(r"\s*\(online-audio-converter\.com\)|\s+wav\b", "", f["name"][:-len(f" - {nm}.mp3")]).strip(" -")
+                    sh = {"status": "done", "slug": slug, "name": r.get("name") or nm, "title": title or "Show",
+                          "airDate": f["createdTime"][:10], "airTime": "00:00", "driveId": f["id"]}
+                    self.patch(f"archiveDrive/{f['id']}", sh)
+                out.append((f"archiveDrive/{f['id']}", sh))
+        return out
+
     def latest(self, done, res):
         """Ids of the shows that count for the archive: all, or a resident's archiveLast latest ones."""
         by = {}
@@ -140,7 +175,7 @@ class Mixcloud(archive_drive.Archive):
         now = dt.datetime.now(TZ)
         start = conf.get("from") or ""
         todo, channel, uploaded, linked = [], None, 0, 0
-        done = self.query("shows", "status", "done")
+        done = [(f"shows/{i}", x) for i, x in self.query("shows", "status", "done")] + self.drive_shows(res)
         ok = self.latest(done, res)
         for sid, sh in done:
             if sid not in ok:
@@ -163,31 +198,33 @@ class Mixcloud(archive_drive.Archive):
             nm, dj, ti = key(f"{sh.get('title')} - {sh.get('name')}"), djkey(sh.get("name")), key(sh.get("title"))
             hit = channel.get(nm) or next((k for n, k in channel.items() if ti and dj and ti in n and dj in n), None)
             if hit:
-                self.patch(f"shows/{sid}", {"mixcloudKey": hit}); linked += 1
+                self.patch(sid, {"mixcloudKey": hit}); linked += 1
                 continue
             if not sh.get("driveId"):
                 continue
-            if uploaded or (sh.get("mixcloudTries") or 0) >= MAX_TRIES:
+            if uploaded >= UPLOADS_PER_RUN or (sh.get("mixcloudTries") or 0) >= MAX_TRIES:
                 continue
             if not self.g.headers.get("Authorization") and not archive_drive.Archive.connect(self):
                 return "mixcloud: Google Drive not connected, nothing to upload from"
             try:
                 k = self.upload(tok, sh, res)
-                self.patch(f"shows/{sid}", {"mixcloudKey": k, "mixcloudError": ""}); uploaded += 1
+                self.patch(sid, {"mixcloudKey": k, "mixcloudError": ""}); uploaded += 1
                 channel[nm] = k
             except Exception as e:
                 tries = (sh.get("mixcloudTries") or 0) + 1
-                self.patch(f"shows/{sid}", {"mixcloudTries": tries, "mixcloudError": str(e)[:300]})
+                self.patch(sid, {"mixcloudTries": tries, "mixcloudError": str(e)[:300]})
                 if tries >= MAX_TRIES:
                     self.patch("config/mixcloud", {"error": f"Upload von „{sh.get('title')}“ ({sh.get('name')}) klappt nicht: {str(e)[:200]}"})
-                uploaded += 1  # one attempt per run, also when it failed
-        listed = self.publish(res, ok)
+                uploaded += 1  # counts as an attempt, also when it failed
+        listed = self.publish(res, ok, done)
         return f"mixcloud: uploaded {uploaded}, linked {linked}, residents with archive {listed}"
 
-    def publish(self, res, ok):
+    def publish(self, res, ok, done):
         """public/archive: {slug: [{k: Mixcloud key, t: title, d: air date}]} for residents with the add-on."""
         lists = {}
-        for sid, sh in self.query("shows", "status", "done"):
+        fresh = {i: x for i, x in self.query("shows", "status", "done")}
+        fresh.update({f"archiveDrive/{i}": x for i, x in self.query("archiveDrive", "status", "done")})
+        for sid, sh in ((p, fresh.get(p.replace("shows/", ""), fresh.get(p, x))) for p, x in done):
             r = res.get(sh.get("slug")) or {}
             if sid in ok and str(sh.get("mixcloudKey") or "").startswith("/") and r.get("archive"):
                 lists.setdefault(sh["slug"], []).append({"k": sh["mixcloudKey"], "t": sh.get("title") or "", "d": sh.get("airDate") or ""})
