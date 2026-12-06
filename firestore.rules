@@ -152,6 +152,25 @@ service cloud.firestore {
         && request.resource.data.t == request.time;
       allow delete: if signedIn();
     }
+    // likes for past shows on resident pages (likes.js): anyone reads the count; a browser (anonymous sign-in) likes a show
+    // once and can take it back. The count only moves together with the browser's own likes/{show}/by/{uid} document.
+    match /likes/{show} {
+      function byDoc() { return /databases/$(db)/documents/likes/$(show)/by/$(request.auth.uid); }
+      allow read: if true;
+      allow create: if signedIn() && show.size() <= 300 && request.resource.data.keys().hasOnly(['n'])
+        && request.resource.data.n == 1 && !exists(byDoc()) && existsAfter(byDoc());
+      allow update: if signedIn() && request.resource.data.keys().hasOnly(['n']) && (
+        (request.resource.data.n == resource.data.n + 1 && !exists(byDoc()) && existsAfter(byDoc()))
+        || (request.resource.data.n == resource.data.n - 1 && exists(byDoc()) && !existsAfter(byDoc())));
+      match /by/{uid} {
+        function showDoc() { return /databases/$(db)/documents/likes/$(show); }
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['t'])
+          && request.resource.data.t == request.time
+          && getAfter(showDoc()).data.n == (exists(showDoc()) ? get(showDoc()).data.n : 0) + 1;
+        allow delete: if signedIn() && request.auth.uid == uid && getAfter(showDoc()).data.n == get(showDoc()).data.n - 1;
+      }
+    }
     // approved profile changes the public site reads
     match /public/{doc} {
       allow read: if true;
