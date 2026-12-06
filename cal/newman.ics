@@ -13,11 +13,10 @@ DTSTAMP:20261013T220000Z
 DTSTART:20261212T220000Z
 DTEND:20261212T230000Z
 SUMMARY:Newman on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
- d. The show is confirmed on the Monday of its week.
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
 URL:https://draganooor.github.io/isr-website/#dj-newman
 LOCATION:https://draganooor.github.io/isr-website/
-STATUS:TENTATIVE
+STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M

@@ -13,11 +13,10 @@ DTSTAMP:20261014T160000Z
 DTSTART:20261213T160000Z
 DTEND:20261213T170000Z
 SUMMARY:Nick Sancilio on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
- d. The show is confirmed on the Monday of its week.
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
 URL:https://draganooor.github.io/isr-website/#dj-nick-sancilio
 LOCATION:https://draganooor.github.io/isr-website/
-STATUS:TENTATIVE
+STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M

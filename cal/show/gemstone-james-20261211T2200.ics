@@ -9,11 +9,10 @@ DTSTAMP:20261012T220000Z
 DTSTART:20261211T220000Z
 DTEND:20261211T230000Z
 SUMMARY:Gemstone James on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
- d. The show is confirmed on the Monday of its week.
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
 URL:https://draganooor.github.io/isr-website/#dj-gemstone-james
 LOCATION:https://draganooor.github.io/isr-website/
-STATUS:TENTATIVE
+STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M

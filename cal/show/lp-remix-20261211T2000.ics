@@ -9,11 +9,10 @@ DTSTAMP:20261012T200000Z
 DTSTART:20261211T200000Z
 DTEND:20261211T210000Z
 SUMMARY:LP Remix on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
- d. The show is confirmed on the Monday of its week.
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
 URL:https://draganooor.github.io/isr-website/#dj-lp-remix
 LOCATION:https://draganooor.github.io/isr-website/
-STATUS:TENTATIVE
+STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M

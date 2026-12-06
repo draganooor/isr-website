@@ -13,11 +13,10 @@ DTSTAMP:20261014T190000Z
 DTSTART:20261213T190000Z
 DTEND:20261213T200000Z
 SUMMARY:DJ Dan Carver on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
- d. The show is confirmed on the Monday of its week.
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
 URL:https://draganooor.github.io/isr-website/#dj-dj-dan-carver
 LOCATION:https://draganooor.github.io/isr-website/
-STATUS:TENTATIVE
+STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M
