@@ -1,4 +1,4 @@
-"""Mark residents as active/inactive from Patreon (active patrons only).
+"""Mark residents as active/inactive from Patreon (paying patrons only, see paying()).
 Needs env PATREON_TOKEN (creator access token). Nothing personal is committed or logged:
 residents.json only gets "active": true/false, the Patreon tier name (used for slot booking) and the month the membership started ("since", for the "New resident" tag). The name/email match report is encrypted
 with scripts/report-pub.pem so only the site owner's key can read it."""
@@ -22,7 +22,7 @@ def members(tok):
     out = []
     for c in camps:
         url = f"{API}/campaigns/{c['id']}/members"
-        params = {"include": "user,currently_entitled_tiers", "fields[member]": "full_name,email,patron_status,pledge_relationship_start,last_charge_date,last_charge_status",
+        params = {"include": "user,currently_entitled_tiers", "fields[member]": "full_name,email,patron_status,pledge_relationship_start,last_charge_date,last_charge_status,pledge_cadence,next_charge_date",
                   "fields[user]": "full_name,vanity", "fields[tier]": "title,amount_cents", "page[count]": 500}
         while url:
             d = get(url, tok, params); params = None
@@ -36,50 +36,37 @@ def members(tok):
                 out.append({"id": m["id"], "status": a.get("patron_status"), "names": [a.get("full_name"), u.get("full_name"), u.get("vanity")],
                             "email": (a.get("email") or "").lower(), "tier": ent[-1]["title"].strip() if ent else "",
                             "start": (a.get("pledge_relationship_start") or "")[:7],
-                            "charge": (a.get("last_charge_date") or "")[:10], "charge_status": a.get("last_charge_status") or ""})
+                            "charge": (a.get("last_charge_date") or "")[:10], "charge_status": a.get("last_charge_status") or "",
+                            "cadence": a.get("pledge_cadence") or 1, "next": (a.get("next_charge_date") or "")[:10]})
             url = (d.get("links") or {}).get("next")
     return out
 
-def paying(m, month=None):
-    """Counts as a paying resident: an active patron whose latest charge was not declined. Patrons who pay yearly or on
-    their join date count too, even if their last charge was before this month. Cancelled or declined: not paying
-    (if a declined payment goes through later, the next sync shows the page and unlocks the login again)."""
-    return m["status"] == "active_patron" and m["charge_status"] != "Declined"
+def expiry(m):
+    """Day a membership runs out after a cancellation: the last paid charge plus one billing period (Patreon bills on the
+    join date, monthly or yearly, and members keep their benefits until the next billing date)."""
+    import datetime as dt
+    if m.get("next"):
+        return m["next"]
+    if m["charge_status"] != "Paid" or not re.match(r"^\d{4}-\d{2}-\d{2}$", m["charge"] or ""):
+        return ""
+    d = dt.date.fromisoformat(m["charge"]); n = int(m.get("cadence") or 1)
+    y, mo = divmod(d.month - 1 + n, 12)
+    y, mo = d.year + y, mo + 1
+    last = [31, 29 if y % 4 == 0 and (y % 100 or y % 400 == 0) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1]
+    return dt.date(y, mo, min(d.day, last)).isoformat()
 
 
-def lock_logins(res, ms, paying_ids, dry):
-    """Logins follow the residency: a resident whose page is now hidden (and new residents whose Patreon membership lapsed)
-    get access/{uid}.disabled = true with disabledBy "patreon"; once they pay again, those (and only those) are unlocked.
-    Logins ISR locked by hand on the admin page stay as they are."""
-    if not os.environ.get("GCP_SA_KEY"):
-        print("GCP_SA_KEY missing, logins not checked"); return [], []
-    from sync_calendar import session
-    from paypal_donations import FS
-    s, project = session(); fs = FS(s, project)
-    by_slug = {r["slug"]: r for r in res}
-    pay_mail = {m["email"] for m in ms if m["id"] in paying_ids and m["email"]}
-    lapsed_mail = {m["email"] for m in ms if m["id"] not in paying_ids and m["email"]} - pay_mail
-    lock, unlock, token = [], [], None
-    while True:
-        r = s.get(f"{fs.base}/access", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
-        j = r.json()
-        for d in j.get("documents", []):
-            f = {k: (v.get("stringValue") if "stringValue" in v else v.get("booleanValue")) for k, v in d.get("fields", {}).items()}
-            uid, slug, mail = d["name"].rsplit("/", 1)[1], f.get("slug"), (f.get("email") or "").lower()
-            page = by_slug.get(slug)
-            off = (not page["active"] and not page.get("alwaysActive")) if page else (mail in lapsed_mail)
-            if off and not f.get("disabled"):
-                lock.append(slug)
-                if not dry: fs.set(f"access/{uid}", {"disabled": True, "disabledBy": "patreon"})
-            elif not off and f.get("disabled") and f.get("disabledBy") == "patreon":
-                unlock.append(slug)
-                if not dry:
-                    fs.set(f"access/{uid}", {"disabled": False, "disabledBy": ""})
-        token = j.get("nextPageToken")
-        if not token:
-            break
-    print(f"logins {'to lock' if dry else 'locked'}: {len(lock)}, {'to unlock' if dry else 'unlocked'}: {len(unlock)}")
-    return lock, unlock
+def paying(m, today=None):
+    """The rule (Patreon decides): an active patron whose latest charge was not declined has access. Declined (by the bank or
+    the DJ): locked right away, unlocked again as soon as a charge goes through. Cancelled: access until the membership
+    runs out (expiry()), locked on that day."""
+    import datetime as dt
+    today = today or dt.date.today().isoformat()
+    if m["charge_status"] == "Declined" or m["status"] == "declined_patron":
+        return False
+    if m["status"] == "active_patron":
+        return True
+    return m["status"] == "former_patron" and expiry(m) > today
 
 
 def main():
@@ -88,10 +75,10 @@ def main():
         print("PATREON_TOKEN missing, nothing to do"); return
     ms = members(tok)
     import datetime as dt
-    month, dry = dt.date.today().strftime("%Y-%m"), os.environ.get("DRY") == "1"
-    active = [m for m in ms if paying(m, month)]
-    print(f"patreon members: {len(ms)}, paying: {len(active)} (active patrons with a declined charge left out: "
-          f"{sum(m['status'] == 'active_patron' and m['charge_status'] == 'Declined' for m in ms)}){' [dry run: nothing is changed]' if dry else ''}")
+    dry = os.environ.get("DRY") == "1"
+    active = [m for m in ms if paying(m)]
+    print(f"patreon members: {len(ms)}, paying: {len(active)} (cancelled, until their membership runs out: "
+          f"{sum(m['status'] == 'former_patron' for m in active)}){' [dry run: nothing is changed]' if dry else ''}")
     if not active:
         print("no active patrons returned, leaving residents unchanged"); return
     path = os.path.join(ROOT, "residents.json")
@@ -130,7 +117,12 @@ def main():
     hide = [r["slug"] for r in res if before.get(r["slug"]) and not r["active"]]
     show = [r["slug"] for r in res if not before.get(r["slug"]) and r["active"]]
     print(f"resident pages {'to hide' if dry else 'hidden'}: {len(hide)}, {'to show' if dry else 'shown'}: {len(show)}")
-    lock, unlock = lock_logins(res, ms, act_ids, dry)
+    try:  # logins follow Patreon too (also every few minutes in the calendar sync, patreon_logins.py)
+        import patreon_logins
+        print(patreon_logins.run(None, None, ms=ms, dry=dry))
+    except Exception as e:
+        print("patreon logins failed:", e)
+    lock = unlock = []
     # declined payments: Patreon only keeps the latest charge per member, so this lists who is declined right now,
     # by the month of that failed charge (counts only in the log, names only in the encrypted report)
     declined = [m for m in ms if m["status"] == "declined_patron" or m["charge_status"] == "Declined"]
@@ -141,9 +133,7 @@ def main():
     report = {"declined": [{"names": m["names"], "last_charge": m["charge"], "status": m["status"], "tier": m["tier"]} for m in declined],
               "unmatched_patrons": [{"id": m["id"], "names": m["names"], "email": m["email"]} for m in active if m["id"] not in matched],
               "inactive_residents": [r["slug"] for r in res if not r["active"]],
-              "active_not_charged_this_month": [{"names": m["names"], "last_charge": m["charge"], "charge_status": m["charge_status"], "start": m["start"]}
-                                                for m in ms if m["status"] == "active_patron" and not ((m["charge"] or "")[:7] == month and m["charge_status"] == "Paid")],
-              "pages_hidden_now": hide, "pages_shown_now": show, "logins_locked_now": lock, "logins_unlocked_now": unlock}
+              "pages_hidden_now": hide, "pages_shown_now": show, "cancelled_until": [{"names": m["names"], "until": expiry(m)} for m in ms if m["status"] == "former_patron" and paying(m)]}
     open("/tmp/report.json", "w").write(json.dumps(report, ensure_ascii=False, indent=1))
 
 if __name__ == "__main__":
