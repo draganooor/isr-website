@@ -55,7 +55,7 @@ NOT_SCENE = re.compile(r"(classic|classics|anthems|style) ibiza|ibiza[- ](classi
 # Only Ibiza and its house scene: the island, its clubs and venues
 IBIZA = re.compile(r"ibiza|eivissa|balearic|amnesia|pacha|ushua[iï]a|h[iï] ibiza|dc-?10|ibiza rocks|caf[eé] del mar|sant antoni|playa d.en bossa|cova santa|akasha|unvrs|circoloco|ant(?:ology)? ibiza", re.I)
 # stories about Ibiza brands abroad, or not in a Latin script (the site is read in English / European languages)
-ABROAD = re.compile(r"dub[aá]i|barcelona|shôko|world.s most exclusive|melbourne|sidney myer|music bowl|australia|sydney|brooklyn|new york|nyc|miami|tokyo|shibuya|dubai|london|k[öo]ln|cologne|berlin|paris|las vegas|mykonos|tulum|returns? to (?!ibiza)|world tour|u\.s\.|\busa?\b|america|canada|\btour\b", re.I)
+ABROAD = re.compile(r"dub[aá]i|barcelona|shôko|world.s most exclusive|melbourne|sidney myer|music bowl|australia|sydney|brooklyn|new york|nyc|miami|tokyo|shibuya|dubai|london|k[öo]ln|cologne|berlin|paris|las vegas|mykonos|tulum|return(s|ing)? to (?!ibiza)|phuket|thailand|bali\b|asia\b|india\b|china|singapore|hong kong|mexico|brazil|argentina|cape town|south africa|egypt|malta|croatia|greece|portugal|lisbon|amsterdam|madrid|milan|rome|world tour|u\.s\.|\busa?\b|america|canada|\btour\b", re.I)
 NON_LATIN = re.compile(r"[^\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F\u20AC\u2122\[\]]")
 BLOCK = set(json.load(open(os.path.join(ROOT, "news-block.json")))) if os.path.exists(os.path.join(ROOT, "news-block.json")) else set()
 # no politics and no dull local news, in Spanish, Catalan and English; checked on headline and teaser
