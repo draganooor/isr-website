@@ -225,7 +225,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .nextshows .small{font-size:13px;margin:8px 0 0}
 .nextshows .past{display:block;padding:11px 0}
 .nextshows .past .ph{display:flex;align-items:baseline;gap:12px}
-.nextshows .past iframe{display:block;width:100%;max-width:280px;height:60px;border:0;margin-top:8px;border-radius:10px;overflow:hidden}
+.nextshows .past iframe{display:block;width:100%;height:60px;border:0;margin-top:8px;border-radius:10px;overflow:hidden}
 .nextshows .more{all:unset;cursor:pointer;font-size:14px;margin-top:10px;text-decoration:underline}
 .nextshows.dark{margin-top:26px}
 .nextshows.dark li{border-color:rgba(255,255,255,.14)}
@@ -809,7 +809,7 @@ addEventListener("hashchange", route);
 let ARCH = null;
 const loadArchive = () => ARCH ||= getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/archive?key=${c.firebase.apiKey}`))
   .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
-// Every show gets its Mixcloud player (mini, light, with cover art) loaded right away, so one tap on its play button
+// Every show gets its Mixcloud player (mini, light, without cover art) loaded right away, so one tap on its play button
 // plays at once, also on iPhones (they block starting sound in a player that is only created after the tap).
 // Mixcloud's widget API (https://www.mixcloud.com/developers/widget/) keeps one sound at a time.
 let MCAPI = null, MCNOW = null;
@@ -827,7 +827,7 @@ function drawArchive(r, n = 8) {
     const all = (a[r.slug] || []).filter(x => /^\/[^?#]+\/$/.test(x.k || "")), list = all.slice(0, n);
     if (location.hash !== "#dj-" + r.slug || !list.length) return;
     const day = d => d ? new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) : "";
-    const src = k => "https://player-widget.mixcloud.com/widget/iframe/?" + new URLSearchParams({ feed: k, mini: "1", hide_cover: "1", light: "1" });
+    const src = k => "https://player-widget.mixcloud.com/widget/iframe/?" + new URLSearchParams({ feed: k, mini: "1", hide_cover: "1", hide_artwork: "1", light: "1" });
     box.innerHTML = `<h3>Past shows</h3><ul>${list.map(x => `<li class="past"><div class="ph"><time>${esc(day(x.d))}</time><span>${esc(x.t || "Show")}</span></div><iframe src="${esc(src(x.k))}" title="${esc(x.t || "Show")}" allow="autoplay; encrypted-media" loading="lazy"></iframe></li>`).join("")}</ul>` +
       (all.length > n ? `<button type="button" class="more" data-mcmore="${n + 12}">Show more</button>` : "");
     box.hidden = false;
