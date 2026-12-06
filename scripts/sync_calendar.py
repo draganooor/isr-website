@@ -12,6 +12,7 @@ Google Calendar (ibizastardustradio@gmail.com), run every 10 minutes by GitHub A
    in Koalendar with the e-mail they submitted their mix with.
 5. New show uploads are archived in ISR's Google Drive with a sheet row each (archive_drive.py).
 6. Residents' rotation tracks: every play is noted for "Your Tracks", out of the rotation when the residency ends (track_plays.py).
+7. Where residents' past shows were heard, as country shares in "Your reach" (show_reach.py).
 
 Needs the repository secret GCP_SA_KEY: the JSON key of a service account of the Firebase
 project, with the calendar shared to that account ("Make changes to events")."""
@@ -98,6 +99,13 @@ def run(s, project, full=True):
         token = j.get("nextPageToken")
         if not token:
             break
+
+    if full:  # where each resident's past shows were heard, country shares only (show_reach.py)
+        try:
+            import show_reach
+            print(show_reach.run(s, fs, allev, now))
+        except Exception as e:
+            print("show reach failed:", e)
 
     # accepted guest DJs: their Koalendar booking (matched by e-mail) becomes the air date of their mix
     booked_guests = book_guests(s, fs, events, now)

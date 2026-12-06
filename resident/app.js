@@ -483,7 +483,24 @@ document.addEventListener("click", async e => {
   }
 });
 
+// where the resident's shows were heard: country shares only, written onto access/<uid>.reach by show_reach.py
+const COUNTRY = (() => { try { return new Intl.DisplayNames(["en"], { type: "region" }); } catch { return null; } })();
+const flag = c => /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt(0))) : "";
+const cname = c => { try { return COUNTRY?.of(c) || c; } catch { return c; } };
+function reachLine(r, hours) {
+  const top = (r?.top || []).map(c => `<span class="rc">${flag(c)} ${esc(cname(c))}</span>`).join("");
+  return `${hours ? `<div class="rhours"><b>${+hours} ${+hours === 1 ? "hour" : "hours"}</b> listened in total</div>` : ""}
+    ${top ? `<div class="rtop">${top}</div><div class="mute small">Heard in ${+r.countries} ${+r.countries === 1 ? "country" : "countries"} on ${+r.continents} ${+r.continents === 1 ? "continent" : "continents"}</div>` : ""}`;
+}
+function drawReach(x) {
+  const shows = x?.shows || [];
+  $("#reachTotal").innerHTML = x?.total || x?.hours ? `<h3>All your shows</h3>${reachLine(x.total, x.hours)}` : "";
+  $("#reachList").innerHTML = shows.map(s => `<li><h3>${esc(fmtDate(s.date))} · ${esc(s.time)}</h3>
+    ${s.reach || s.hours ? reachLine(s.reach, s.hours) + (s.reach && s.kind === "day" ? '<div class="mute small">Countries: whole day at ISR, as Radio King has no hourly countries for older shows</div>' : "")
+      : '<div class="mute small">Your reach will appear shortly.</div>'}</li>`).join("") || '<li class="mute">Your past shows of the last 4 months will appear here.</li>';
+}
 function watchLists() {
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "access", me.uid), d => drawReach(d.exists() ? d.data().reach : null), () => {}));
   const mine = c => fsM.query(fsM.collection(db, c), fsM.where("uid", "==", me.uid));
   const sorted = s => s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.t?.seconds || 9e9) - (a.t?.seconds || 9e9));
   unsub.push(fsM.onSnapshot(mine("shows"), s => {
