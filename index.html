@@ -819,9 +819,9 @@ const loadArchive = () => ARCH ||= getJSON("chat-config.json").then(c => getJSON
 // plays at once, also on iPhones (they block starting sound in a player that is only created after the tap).
 // Mixcloud's widget API (https://www.mixcloud.com/developers/widget/) keeps one sound at a time.
 let MCAPI = null, MCNOW = null;
-// TEST ONLY (?layer=1 in the address): a like button with a counter (likes.js) over the right part of the player, where Mixcloud
-// shows its logo, so ISR can see how that looks. Covering Mixcloud's branding goes against Mixcloud's rules; it stays off unless the address asks for it.
-const MCLAYER = new URLSearchParams(location.search).has("layer");
+// Like button with a counter (likes.js) over the right part of the player, where Mixcloud shows its logo. On by default;
+// ?layer=0 in the address shows the plain Mixcloud player. Covering Mixcloud's branding goes against Mixcloud's rules (ISR's choice).
+const MCLAYER = new URLSearchParams(location.search).get("layer") !== "0";
 const mcApi = () => MCAPI ||= new Promise((ok, no) => {
   const s = document.createElement("script"); s.src = "https://widget.mixcloud.com/media/js/widgetApi.js";
   s.onload = () => ok(window.Mixcloud); s.onerror = no; document.head.append(s);
