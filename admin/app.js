@@ -393,3 +393,8 @@ $("#mcSave").addEventListener("click", async () => {
   try { await fsM.setDoc(fsM.doc(db, "config", "mixcloud"), { from }, { merge: true }); setMsg(msg, "Gespeichert ✓", "ok"); }
   catch (err) { setMsg(msg, niceError(err, true), "err"); }
 });
+$("#mcClear").addEventListener("click", async () => {
+  $("#mcFrom").value = "";
+  try { await fsM.setDoc(fsM.doc(db, "config", "mixcloud"), { from: "" }, { merge: true }); setMsg($("#mcMsg"), "Datum geleert ✓ Alle Shows seit Start der Website zählen.", "ok"); }
+  catch (err) { setMsg($("#mcMsg"), niceError(err, true), "err"); }
+});
