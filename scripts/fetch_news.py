@@ -41,8 +41,13 @@ FEEDS = [
      "Ibiza+Rocks", "Ibiza+sunset",
      "Ibiza+yacht", "Ibiza+superyacht", "Ibiza+villa+star", "Ibiza+celebrity", "Ibiza+Messi", "Ibiza+Rosberg",
      "Ibiza+footballer", "Ibiza+luxury")]
-FEEDS += [("Yahoo", f"https://news.search.yahoo.com/rss?p={q}") for q in
-          ("ibiza+club", "ibiza+dj", "ibiza+nightlife", "ibiza+beach+club", "ibiza+house+music", "ibiza+superclub", "ibiza+closing+party", "ibiza+residency")]
+# English market (mkt=en-US / en-GB): English-language sources, so more stories survive the English-only check
+FEEDS += [("Bing", f"https://www.bing.com/news/search?q={q}&format=rss&setlang=en&mkt={m}") for m in ("en-US", "en-GB") for q in
+          ("Ibiza+club", "Ibiza+DJ", "Ibiza+house+music", "Ibiza+residency", "Ibiza+party", "Ibiza+nightlife", "Ibiza+celebrity", "Ibiza+2027",
+           "Ushuaia+Ibiza", "Pacha+Ibiza", "Amnesia+Ibiza", "Hi+Ibiza", "UNVRS+Ibiza", "DC10+Ibiza", "Circoloco", "Ibiza+Rocks", "Cafe+del+Mar+Ibiza",
+           "Ibiza+Calvin+Harris", "Ibiza+David+Guetta", "Ibiza+Carl+Cox", "Ibiza+Black+Coffee", "Ibiza+Solomun", "Ibiza+Fisher+DJ",
+           "Ibiza+Glitterbox", "Ibiza+Defected", "Ibiza+elrow", "Ibiza+Ministry+of+Sound", "Ibiza+Music+On", "Ibiza+ANTS", "Ibiza+Paradise+Jamie+Jones",
+           "Ibiza+Swedish+House+Mafia", "Ibiza+Martin+Garrix", "Ibiza+yacht+star", "Ibiza+holiday+star")]
 KEEP = 21                 # stories on the site
 SEEN_FILE = "news-seen.json"   # every story link ever shown, so a dropped story never comes back
 SCENE = re.compile(r"\bdj|yacht|yate|superyacht|boat|barco|catamaran|villa|mansion|mansión|luxury|lujo|lujoso|celebrit|famos|stars?\b|estrellas?\b|footballer|futbolista|messi|rosberg|ronaldo|beckham|neymar|kardashian|gossip|cotilleo|honeymoon|luna de miel|vacaciones|holidays?\b|paparazz|influencer|supermodel|model\b|modelo|club|beach ?bar|chiringuito|nightlife|sunset|terrace|venue|dance|party|parties|house|techno|music|track|closing|opening|festival|residen|line-?up|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|balearic", re.I)
@@ -218,7 +223,7 @@ def main():
             if "bing.com/news/apiclick" in link:
                 from urllib.parse import urlparse, parse_qs
                 link = (parse_qs(urlparse(link).query).get("url") or [""])[0]
-            if time.time() - ts > 120 * 86400:
+            if time.time() - ts > 180 * 86400:
                 continue
             if not SCENE.search(title + " " + raw) or NOT_SCENE.search(title):
                 continue
