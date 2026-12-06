@@ -25,6 +25,7 @@ input[type=file]{background:none;border:1px dashed var(--line);padding:16px}
 @media(max-width:600px){.row{grid-template-columns:1fr}}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:99px;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:0 20px;font-weight:400;text-decoration:none;gap:8px}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+input.bad{border-color:var(--bad)}
 .btn.bad{background:transparent;color:var(--bad);border-color:currentColor}
 .btn:disabled{opacity:.5;cursor:default}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}

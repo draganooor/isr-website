@@ -162,12 +162,9 @@
         <img class="photo" id="curPhoto" alt="">
         <label for="eFile">New photo (optional, portrait works best)</label><input id="eFile" type="file" accept="image/*,.heic">
         <label for="eBio">Bio</label><textarea id="eBio" maxlength="3000" style="min-height:200px"></textarea>
-        <div class="row">
-          <div><label for="eIg">Instagram</label><input id="eIg" maxlength="200" placeholder="https://instagram.com/…"></div>
-          <div><label for="eSc">SoundCloud</label><input id="eSc" maxlength="200" placeholder="https://soundcloud.com/…"></div>
-          <div><label for="eMc">Mixcloud</label><input id="eMc" maxlength="200" placeholder="https://mixcloud.com/…"></div>
-          <div><label for="eWeb">Website</label><input id="eWeb" maxlength="200" placeholder="https://…"></div>
-        </div>
+        <h3 style="margin-top:22px">Your links</h3>
+        <p class="mute small">Fill in only what you use: each link shows up as an icon on your page. For Instagram, TikTok, YouTube, SoundCloud, Mixcloud, Twitch and Facebook your @name is enough.</p>
+        <div class="row" id="eLinks"></div>
         <progress id="eBar" max="1" hidden></progress>
         <div class="actions"><button class="btn" id="eBtn">Send for approval</button></div>
         <p class="msg" id="eMsg"></p>
@@ -175,6 +172,7 @@
     </div>
   </section>
 </main>
-<script type="module" src="app.js?v=7"></script>
+<script src="../social.js?v=1"></script>
+<script type="module" src="app.js?v=8"></script>
 </body>
 </html>

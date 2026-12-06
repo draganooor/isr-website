@@ -169,7 +169,9 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .pgrid .av{border-radius:20px;font-size:96px;aspect-ratio:4/5}
 .pgrid .av img{object-position:center 25%}
 .bio{white-space:pre-line;font-size:17px;max-width:66ch;margin-top:22px}
-.plinks{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-weight:400}
+.plinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.slink{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid currentColor;color:inherit;opacity:.75;transition:opacity .2s,transform .2s}
+.slink:hover,.slink:focus-visible{opacity:1;transform:translateY(-2px)}
 .back{border:0;background:none;font-weight:400;padding:10px 0;margin-bottom:16px;color:var(--mute)}
 /* on air spotlight: the resident whose show is running right now */
 .spot{display:none;position:relative;overflow:hidden;background:#151311;color:#fff}
@@ -195,8 +197,8 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .spot .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .spot .acts a,.spot .acts button{min-height:48px;border-radius:99px;padding:0 24px;display:inline-flex;align-items:center;gap:10px;font-weight:500;text-decoration:none;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff}
 .spot .acts .pri{background:#fff;color:var(--ink);border-color:#fff}
-.spot .sl{display:flex;flex-wrap:wrap;gap:18px;margin-top:20px;font-size:15px;font-weight:400}
-.spot .sl a{color:rgba(255,255,255,.8)}
+.spot .sl{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.spot .sl a{color:rgba(255,255,255,.85)}
 .spot .next{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);font-size:14px;color:rgba(255,255,255,.6)}
 .spot .next b{color:#fff;font-weight:400}
 .onpill{display:none;align-items:center;gap:10px;align-self:flex-start;margin-bottom:12px;padding:8px 16px 8px 8px;border-radius:99px;background:rgba(0,0,0,.4);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-size:14px;max-width:100%}
@@ -549,6 +551,7 @@ footer a{margin-right:18px;text-decoration:none}
   </g>
  </g>
 </g></svg></div></div>
+<script src="social.js?v=1"></script>
 <script>
 {
 const STREAM_URL = "https://play.radioking.io/ibiza-stardust-radio-1";
@@ -713,8 +716,7 @@ function drawSpot() {
   $("#spotBio").textContent = r && r.bio ? r.bio : `${name} is on air right now. Press play and dance along.`;
   $("#spotProf").hidden = !r; if (r) $("#spotProf").href = "#dj-" + r.slug;
   setFollow($("#spotFollow"), r); drawNext(r, $("#spotCal"), 3);
-  const LK = (r && r.links) || {}, LN = { instagram: "Instagram", soundcloud: "SoundCloud", mixcloud: "Mixcloud", website: "Website" };
-  $("#spotLinks").innerHTML = Object.keys(LN).filter(k => /^https:\/\//.test(LK[k] || "")).map(k => `<a href="${esc(LK[k])}" target="_blank" rel="noopener">${LN[k]}</a>`).join("");
+  $("#spotLinks").innerHTML = window.ISR_LINKS ? ISR_LINKS.html(r && r.links) : "";
   pill.innerHTML = (photo ? `<img src="${esc(photo)}" alt="">` : `<i class="ini">${esc(initials(name))}</i>`) + `<span><em>On air</em>${esc(name)}</span>`;
   sp.classList.add("on"); pill.classList.add("on");
 }
@@ -797,8 +799,7 @@ function route() {
     $("#pName").textContent = r.name;
     const a = $("#pAv"); a.style.setProperty("--h", hue(r.name)); a.innerHTML = avHTML(r);
     $("#pBio").textContent = r.bio || `${r.name} is a resident DJ on Ibiza Stardust Radio.`;
-    const L = r.links || {}, LN = { instagram: "Instagram", soundcloud: "SoundCloud", mixcloud: "Mixcloud", website: "Website" };
-    $("#pLinks").innerHTML = Object.keys(LN).filter(k => /^https:\/\//.test(L[k] || "")).map(k => `<a href="${esc(L[k])}" target="_blank" rel="noopener">${LN[k]}</a>`).join("");
+    $("#pLinks").innerHTML = window.ISR_LINKS ? ISR_LINKS.html(r.links) : "";
     setFollow($("#pFollow"), r); drawNext(r); drawArchive(r);
     document.title = r.name + " · Ibiza Stardust Radio"; scrollTo(0, 0);
   } else { document.body.classList.remove("prof"); document.title = "Ibiza Stardust Radio"; }

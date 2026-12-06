@@ -206,7 +206,7 @@ function start() {
       return `<li><h3>${esc(x.name)}</h3><div class="mute small">eingereicht ${esc(fmtTs(x.t))}</div>
       <div class="cmp"><div><b class="small">Jetzt</b>${curPh ? `<img class="photo" src="${esc(curPh)}" alt="">` : ""}<div class="pre">${esc(cur.bio || "(keine Bio)")}</div></div>
       <div><b class="small">Neu</b>${x.photoUrl ? `<img class="photo" src="${esc(fbPhoto(x.photoUrl))}" alt="">` : ""}<div class="pre">${esc(x.bio || "(keine Bio)")}</div>
-      ${links.length ? `<p class="small">${links.map(([k, v]) => `${esc(k)}: <a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`).join("<br>")}</p>` : ""}</div></div>
+      ${links.length ? `<p class="small">${links.map(([k, v]) => `${window.ISR_LINKS?.icon(k) || ""} ${esc(window.ISR_LINKS?.BY[k]?.label || k)}: <a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`).join("<br>")}</p>` : ""}</div></div>
       <div class="actions"><button class="btn" data-approve="${esc(x.id)}">Freigeben</button><button class="btn bad" data-reject="${esc(x.id)}">Ablehnen</button></div></li>`;
     }).join("") || '<li class="mute">Nichts zu prüfen.</li>';
   }));
