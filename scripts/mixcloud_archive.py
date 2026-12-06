@@ -29,6 +29,7 @@ MC_UPLOAD = os.environ.get("MIXCLOUD_UPLOAD", "https://upload-api.mixcloud.com/"
 RESIDENTS_URL = os.environ.get("RESIDENTS_URL", "https://raw.githubusercontent.com/draganooor/isr-website/main/residents.json")
 SHOW_HOURS = 3      # an upload waits until this long after the show started
 MAX_TRIES = 3       # failed uploads of one show before it is left alone (shown on the admin page)
+TRIES_ROUND = 2     # raise to give every show that was given up a fresh MAX_TRIES (after a fix)
 UPLOADS_PER_RUN = 3  # uploads per 5-minute run
 KEEP = 300          # shows listed per resident
 CHANNEL_MINUTES = 30  # how long the list of shows on ISR's channel is reused
@@ -118,9 +119,15 @@ class Mixcloud(archive_drive.Archive):
             finally:
                 if pic:
                     pic.close()
-        j = up.json() if up.headers.get("content-type", "").startswith("application/json") else {}
-        if not up.ok or not (j.get("result") or {}).get("success"):
-            raise RuntimeError(f"Mixcloud upload {up.status_code}: {json.dumps(j)[:300] or up.text[:300]}")
+        try:
+            j = up.json()
+        except ValueError:
+            j = None
+        if not up.ok or not isinstance(j, dict) or not (j.get("result") or {}).get("success"):
+            # the whole answer, also when it is empty JSON or an HTML page, so the admin page says why
+            body = json.dumps(j) if isinstance(j, dict) and j else " ".join((up.text or "").split())
+            ctype = up.headers.get("content-type", "?").split(";")[0]
+            raise RuntimeError(f"Mixcloud upload {up.status_code} ({ctype}): {body[:300] or 'leere Antwort'}")
         return j["result"].get("key") or "-"  # "-": uploaded, key unknown (never uploaded again, not listed)
 
     def drive_shows(self, res):
@@ -202,6 +209,8 @@ class Mixcloud(archive_drive.Archive):
                 continue
             if not sh.get("driveId"):
                 continue
+            if int(sh.get("mixcloudRound") or 1) < TRIES_ROUND:
+                sh["mixcloudTries"] = 0
             if uploaded >= UPLOADS_PER_RUN or int(sh.get("mixcloudTries") or 0) >= MAX_TRIES:
                 continue
             if not self.g.headers.get("Authorization") and not archive_drive.Archive.connect(self):
@@ -217,8 +226,8 @@ class Mixcloud(archive_drive.Archive):
                 tries = int(sh.get("mixcloudTries") or 0) + 1
                 msg = str(e) + (" " + e.response.text[:200] if getattr(e, "response", None) is not None else "")
                 print(f"mixcloud: upload of {sh.get('title')} ({sh.get('slug')}) failed, try {tries}: {msg[:300]}")
-                self.patch(sid, {"mixcloudTries": tries, "mixcloudError": msg[:300]})
-                self.patch("config/mixcloud", {"error": f"Upload von „{sh.get('title')}“ ({sh.get('name')}) klappt nicht{' (aufgegeben)' if tries >= MAX_TRIES else ''}: {msg[:200]}"})
+                self.patch(sid, {"mixcloudTries": tries, "mixcloudRound": TRIES_ROUND, "mixcloudError": msg[:300]})
+                self.patch("config/mixcloud", {"error": f"Upload von „{sh.get('title')}“ ({sh.get('name')}) klappt nicht{' (aufgegeben)' if tries >= MAX_TRIES else ''}: {msg[:300]}"})
                 uploaded += 1  # counts as an attempt, also when it failed
         listed = self.publish(res, ok, done)
         flagged = sum(1 for r in res.values() if r.get("archive"))
