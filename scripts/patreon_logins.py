@@ -130,6 +130,8 @@ def run(s, project, ms=None, dry=False):
     was = lambda k: old.get(k, by_slug.get(k, {}).get("active", True))
     hidden = sum(1 for k, v in vis.items() if not v and was(k))
     shown = sum(1 for k, v in vis.items() if v and not was(k))
+    if dry:  # resident page names are public anyway
+        print("pages that would change:", sorted(k for k, v in vis.items() if v != bool(was(k)) and k in by_slug))
     w = "would be " if dry else ""
     return (f"patreon logins: {len(pay)} paying, {w}created {len(created)}, {w}locked {len(locked)}, {w}unlocked {len(unlocked)}, pages {w}hidden {hidden}, {w}shown again {shown}"
             )
