@@ -7,6 +7,7 @@ The rule (sync_patreon.paying): every paying patron has a working login, nobody 
 - Declined (by the bank or the DJ): login locked right away (access/{uid}.disabled, disabledBy "patreon"),
   unlocked again by itself once a charge goes through.
 - Cancelled: login stays until the membership runs out (sync_patreon.expiry), locked on that day.
+- The resident page on the website is hidden and shown again together with the login (public/patreon, read by index.html).
 Logins ISR locked by hand on the admin page are never unlocked here, and logins that have nothing to do with Patreon
 (e.g. a test login, or a page marked alwaysActive) are left alone."""
 import datetime as dt, json, os, re, secrets, unicodedata
@@ -106,6 +107,21 @@ def run(s, project, ms=None, dry=False):
         elif ok and a.get("disabled") and a.get("disabledBy") == "patreon":
             unlocked.append(slug)
             if not dry: fs.set(f"access/{a['uid']}", {"disabled": False, "disabledBy": ""})
+    # 3. resident pages on the website follow the same rule within minutes: public/patreon = {slug: shown?}, applied by
+    # index.html over residents.json (which the daily Patreon sync updates as well). New residents appear only once ISR
+    # approved their profile; this only hides them again when they stop paying.
+    vis = {r["slug"]: (r["slug"] in pay_slugs) for r in res if not r.get("alwaysActive")}
+    for a in acc:
+        if a.get("slug") and a["slug"] not in by_slug:
+            vis[a["slug"]] = a["email"] in pay_mail
+    vis.update({slug: True for slug in created})
+    cur = (fs.get("public/patreon") or {}).get("data")
+    changed = cur != json.dumps(vis, sort_keys=True)
+    if changed and not dry:
+        fs.set("public/patreon", {"data": json.dumps(vis, sort_keys=True), "t": now}, merge=False)
+    old = json.loads(cur) if cur else {}
+    hidden = sum(1 for k, v in vis.items() if not v and old.get(k, True))
+    shown = sum(1 for k, v in vis.items() if v and old.get(k) is False)
     w = "would be " if dry else ""
-    return (f"patreon logins: {len(pay)} paying, {w}created {len(created)}, {w}locked {len(locked)}, {w}unlocked {len(unlocked)}"
+    return (f"patreon logins: {len(pay)} paying, {w}created {len(created)}, {w}locked {len(locked)}, {w}unlocked {len(unlocked)}, pages {w}hidden {hidden}, {w}shown again {shown}"
             )
