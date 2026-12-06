@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../portal/portal.css">
 </head>
 <body>
-<header><a class="home" href="../">Ibiza Stardust Radio</a><span class="who" id="who"></span><button class="btn ghost hidden" id="logout">Log out</button></header>
+<header><span class="home">Ibiza Stardust Radio</span><span class="who" id="who"></span><button class="btn ghost hidden" id="logout">Log out</button></header>
 <main>
   <p class="mute" id="loading">Loading…</p>
 
@@ -31,21 +31,45 @@
 
   <section id="login" class="hidden">
     <h1>Resident area</h1>
-    <p class="mute">Book your slots, upload your shows with your Instagram caption and keep your resident page up to date.</p>
+    <p class="mute">Book your slots, upload your shows with your Instagram caption, get your own tracks into our daily rotation, read your chats, keep your resident page up to date and much more.</p>
     <form class="card" id="loginForm">
       <label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email" required>
       <label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" required>
       <div class="actions"><button class="btn">Log in</button></div>
-      <button type="button" class="linkbtn" id="reset">First time here or forgot your password? Send me a link</button>
+      <button type="button" class="linkbtn" id="reset">First time or forgot your password? Send me a link</button>
       <p class="msg" id="lMsg"></p>
     </form>
-    <p class="mute small">Not a resident yet but want to be? Write to us on <a href="https://www.instagram.com/ibizastardustradio">Instagram</a>.</p>
+    <p class="mute small">Patreon resident? Your login is already set up: type the email of your Patreon membership above and tap "First time or forgot your password".</p>
+    <p class="mute small">No login yet? Create one with any email you like.</p>
+    <div class="actions"><button type="button" class="btn" id="toSignup">Create your login →</button></div>
+    <p class="mute small">Want a guest appearance on Ibiza Stardust Radio?</p>
+    <div class="actions"><a class="btn ghost" href="../guest/">Send your mix →</a></div>
   </section>
 
-  <!-- logged in but not linked -->
+  <!-- self sign-up: create a login and ask to link it to a resident page (also shown to a login without a page) -->
+  <section id="signup" class="hidden">
+    <h1>Create your login</h1>
+    <p class="mute">For residents of Ibiza Stardust Radio. Pick your resident page and use any email you like, it doesn't have to be the one from Patreon.</p>
+    <form class="card" id="signupForm">
+      <label for="uDj">Your DJ name</label><input id="uDj" placeholder="Start typing…" autocomplete="off" required>
+      <div class="thumbs" id="uDjs" style="gap:8px"></div>
+      <p class="mute small" id="uHint"></p>
+      <div id="uCreds">
+        <label for="uEmail">Email</label><input id="uEmail" type="email" autocomplete="email">
+        <label for="uPass">Choose a password</label><input id="uPass" type="password" autocomplete="new-password">
+        <label for="uPass2">Repeat the password</label><input id="uPass2" type="password" autocomplete="new-password">
+      </div>
+      <div class="actions"><button class="btn" id="uBtn">Create my login</button></div>
+      <button type="button" class="linkbtn" id="uBack">Back to log in</button>
+      <p class="msg" id="uMsg"></p>
+    </form>
+  </section>
+
+  <!-- logged in, waiting for the link to a resident page -->
   <section id="nolink" class="hidden">
     <h1>Almost there</h1>
-    <p>Your login works, but it isn't linked to a resident page yet. Please message ISR and we'll connect it.</p>
+    <div id="nlBody"></div>
+    <p class="msg" id="nlMsg"></p>
   </section>
 
   <!-- portal -->
@@ -59,7 +83,9 @@
         <button role="tab" data-tab="chat" aria-selected="false">Your Chat</button>
       </div>
       <button role="tab" data-tab="page" aria-selected="false">Your Page</button>
+      <button role="tab" data-tab="tracks" aria-selected="false">Your Tracks</button>
     </div>
+    <p class="mute small hidden" id="preNote">Our new website goes live soon. Until then you can get your page ready: bio, photo and links. Booking, shows, chat and tracks open on launch day.</p>
 
     <div data-panel="shows" class="hidden">
       <form class="card" id="showForm">
@@ -86,6 +112,7 @@
         <p class="msg" id="sMsg"></p>
       </form>
       <div class="card"><h2>Your uploads</h2><ul class="list" id="showList"><li class="mute">No shows uploaded yet.</li></ul></div>
+      <div class="card" id="archCard"><h2>Your show archive</h2><div id="archInfo"><p class="mute">Loading…</p></div></div>
     </div>
 
     <div data-panel="book">
@@ -109,10 +136,28 @@
       </div>
     </div>
 
+    <div data-panel="tracks" class="hidden">
+      <form class="card" id="trackForm">
+        <h2>Submit a track for our daily rotation</h2>
+        <p class="mute small">Send us a finished track of yours. If it fits our sound, ISR puts it into the daily rotation for as long as you are a resident. Below you see the date and time of every play.</p>
+        <label for="tCover">Cover (square, at least 1000 × 1000 px)</label>
+        <input id="tCover" type="file" accept="image/*,.heic" required>
+        <div id="tCoverBox" class="hidden" style="margin-top:10px"><img id="tCoverImg" alt="Your cover" style="width:160px;height:160px;border-radius:12px;object-fit:cover;display:block"><p class="mute small hint" id="tCoverMsg"></p></div>
+        <label for="tFile">Audio file (any format: WAV, AIFF, FLAC, MP3, M4A …)</label>
+        <input id="tFile" type="file" accept=".mp3,.wav,.aif,.aiff,.flac,.m4a,.aac,.ogg,.alac,audio/*" required>
+        <label for="tArtist">Artist Name</label><input id="tArtist" maxlength="120" required placeholder="e.g. Your DJ name feat. Someone">
+        <label for="tTitle">Track name</label><input id="tTitle" maxlength="120" required placeholder="e.g. Sunset Over Cala Llonga (Original Mix)">
+        <progress id="tBar" max="1" hidden></progress>
+        <div class="actions"><button class="btn" id="tBtn">Submit track</button></div>
+        <p class="msg" id="tMsg"></p>
+      </form>
+      <div class="card"><h2>Your tracks</h2><ul class="list" id="trackList"><li class="mute">No tracks submitted yet.</li></ul></div>
+    </div>
+
     <div data-panel="page" class="hidden">
       <form class="card" id="pageForm">
         <h2>Your resident page</h2>
-        <p class="mute small">Changes go live after a quick check by ISR. <a id="pageLink" href="../">See your page</a></p>
+        <p class="mute small">Changes go live after a quick check by ISR.<a id="pageLink" href="../" hidden>See your page</a></p>
         <p class="msg" id="pendingNote"></p>
         <img class="photo" id="curPhoto" alt="">
         <label for="eFile">New photo (optional, portrait works best)</label><input id="eFile" type="file" accept="image/*,.heic">
@@ -130,6 +175,6 @@
     </div>
   </section>
 </main>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>

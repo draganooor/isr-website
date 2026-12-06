@@ -61,6 +61,59 @@ Your upcoming show is going to be exclusively announced on our Instagram page.
 Big love,
 Ibiza Stardust Radio`,
   supporterLabel: "Book your Supporter slot",
+  residentSubject: "{name}, become a Resident DJ on Ibiza Stardust Radio",
+  residentLabel: "See the memberships on Patreon",
+  residentLink: "https://www.patreon.com/ibizastardustradio",
+  residentText: `Hey {name}!
+
+## Become Resident DJ by joining our Patreon program
+
+We would like to invite you to our Patreon program for Resident DJs. We offer this membership only to the DJs who we think would fit perfectly in our team.
+
+The reason why we started this program is based on our own experience as DJs and music producers. We know how important it is to play regularly, to get feedback and be able to show your work to the world. A DJ Residency at a radio station is the perfect setup that can help you to develop as a DJ, to get response from your fans, get followers, and most important - play on a regular basis!
+
+The residencies start at 10.- € a month, and you can of course cancel any time. The residency will provide you with a lot of benefits and possibilities to grow your fanbase and popularity, and it will help you get noticed by the labels and booking agencies.
+
+## The membership includes
+
+• Monthly, biweekly or weekly broadcasting slots for your show, broadcasted through our multiple streaming channels
+• Instagram posts for your shows
+• Collaboration on Instagram posts announcing every one of your shows, making it visible for our 72.000 followers
+• Reposting your original Instagram stories
+• Your own Resident-Page on our website
+• Participation in our special events, such as virtual and real-world festivals and parties such as residents-exclusive "ISR Resident Party 2026", coming this summer once again in Ibiza!
+• Residents-only access to Ibiza Stardust Radio private Instagram chat, where you can connect with other Residents, promote your tracks, collaborate and so much more
+• Ongoing promotion on our fast growing social media channels
+• Weekly SoundCloud and Mixcloud-Upload
+• Weekly SoundCloud-Repost
+• All the needed support and expertise
+
+## This is a (short) list of our broadcasting channels
+
+• Apple Music LIVE radio-stream
+• Deezer LIVE radio-stream
+• TuneIn LIVE radio-stream - Worldwide 75 million users
+• Ibiza Stardust Radio Desktop Website
+• Ibiza Stardust Radio Mobile Website
+• Twitch LIVE Video-stream
+• Mixcloud LIVE Video-stream
+• Simple Radio LIVE radio-stream
+• Radio Net LIVE radio-stream
+• Radio Garden LIVE radio-stream
+
+We have 250.000 unique monthly listeners, which makes us one of the most popular independent web radio stations for house music worldwide.
+
+Our Resident Team currently consists of more than 250 Resident DJs from Spain, Italy, UK, Ireland, Netherlands, Germany, Australia, Brazil, Canada, USA, Japan, India, Dubai, Czech Republic, South Korea, Chile, France and more.
+
+We only have a few free slots. If there are no spots available at the moment, we recommend checking our Patreon page regularly.
+
+You will find an overview over different memberships here:
+
+[resident-button]
+
+We hope to welcome you in our Resident Team soon!
+
+Ibiza Stardust Radio`,
   supporterLowLink: "https://koalendar.com/e/supporterxs",
   supporterHighLink: "https://koalendar.com/e/supporterx",
   declineSubject: "Thank you for your mix, {name}",
@@ -98,13 +151,24 @@ export function declineMail(cfg, { name, title, site }) {
   return render(fill(c.declineSubject, { name, title }), fill(c.declineText, { name, title }), site, {}, "Your submission", "Thank you for your mix");
 }
 
-// plain light layout; ACCENT is the only colour (headings, buttons, links)
-const ACCENT = "#5568AC", LOGO = "img/mail-logo.png"; // colours from the ISR logo (IBIZA blue; star #8391C3)
-function render(subject, body, site, buttons, kicker = "Guest show", headline = "") {
-  const S = esc(site), F = "Helvetica Neue,Helvetica,Arial,sans-serif";
+// 3 days after the acceptance: invitation to the Patreon resident program (sent by the calendar sync, scripts/resident_invites.py)
+export function residentMail(cfg, { name, title, site }) {
+  const c = merged(cfg);
+  return render(fill(c.residentSubject, { name, title }), fill(c.residentText, { name, title }), site, { resident: [c.residentLink, c.residentLabel, true] }, "Residency", "Become a Resident DJ");
+}
+
+// Two looks: guests get the plain light layout in the friendly IBIZA blue of the logo; Resident DJs (opts.theme "gold")
+// get the dark gold layout of the welcome mail (portal/welcome-mail.js).
+const THEMES = {
+  blue: { accent: "#5568AC", line: "#8391C3", page: "#f4f4f4", card: "#ffffff", border: "#e2e2e2", text: "#222222", small: "#777777", onAccent: "#ffffff", logo: "img/mail-logo.png", round: false, scheme: "light" },
+  gold: { accent: "#fbbe48", line: "#3a2f1c", page: "#0d0b09", card: "#16130f", border: "#3a2f1c", text: "#e8e2d8", small: "#8d857a", onAccent: "#16130f", logo: "img/logo-512.png", round: true, scheme: "dark" },
+};
+// opts.image: a picture (e.g. the track cover) under the headline; opts.footer: the last line of the small print; opts.theme: "gold" for residents
+export function render(subject, body, site, buttons, kicker = "Guest show", headline = "", opts = {}) {
+  const S = esc(site), F = "Helvetica Neue,Helvetica,Arial,sans-serif", T = THEMES[opts.theme] || THEMES.blue, ACCENT = T.accent, gold = T.round;
   const button = (href, label, solid) => href ? `<tr><td align="center" style="padding:8px 40px 24px 40px">
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" ${solid ? `bgcolor="${ACCENT}"` : ""} style="border-radius:6px;${solid ? "" : `border:1.5px solid ${ACCENT}`}">
-      <a href="${esc(href)}" style="display:inline-block;min-width:200px;padding:14px 30px;font:600 16px/20px ${F};color:${solid ? "#ffffff" : ACCENT};text-decoration:none;border-radius:6px">${esc(label)}</a>
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" ${solid ? `bgcolor="${ACCENT}"` : ""} style="border-radius:${gold ? 99 : 6}px;${solid ? "" : `border:1.5px solid ${ACCENT}`}">
+      <a href="${esc(href)}" style="display:inline-block;min-width:200px;padding:14px 30px;font:600 16px/20px ${F};color:${solid ? T.onAccent : ACCENT};text-decoration:none;border-radius:${gold ? 99 : 6}px">${esc(label)}</a>
     </td></tr></table></td></tr>` : "";
   const link = t => t.replace(/\b(https?:\/\/[^\s<]+[^\s<.,!?)])/g, (m, u) => `<a href="${u}" style="color:${ACCENT};text-decoration:underline">${u.replace(/^https?:\/\//, "")}</a>`);
   const used = new Set();
@@ -113,24 +177,26 @@ function render(subject, body, site, buttons, kicker = "Guest show", headline = 
     const m = p.trim().match(/^\[(\w+)-button\]$/);
     if (m) { used.add(m[1]); return buttons[m[1]] ? button(...buttons[m[1]]) : ""; }
     if (/^##\s/.test(p)) return `<tr><td style="padding:14px 40px 8px 40px;font:700 18px/25px ${F};color:${ACCENT}">${esc(p.replace(/^##\s*/, ""))}</td></tr>`;
-    return `<tr><td style="padding:0 40px 14px 40px;font:400 16px/25px ${F};color:#222222">${link(esc(p)).replace(/\n/g, "<br>")}</td></tr>`;
+    return `<tr><td style="padding:0 40px 14px 40px;font:400 16px/25px ${F};color:${T.text}">${link(esc(p)).replace(/\n/g, "<br>")}</td></tr>`;
   }).join("") + Object.entries(buttons).filter(([k]) => !used.has(k)).map(([, b]) => button(...b)).join("");
   const pre = esc((blocks.find((p, i) => i > 0 && !/^(##|\[)/.test(p)) || "").slice(0, 140));
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(subject)}</title></head>
-<body style="margin:0;padding:0;background:#f4f4f4;-webkit-text-size-adjust:100%">
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="${T.scheme}"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background:${T.page};-webkit-text-size-adjust:100%">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${pre}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f4f4" style="background:#f4f4f4"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="max-width:600px;background:#ffffff;border:1px solid #e2e2e2">
-  <tr><td align="center" style="padding:36px 32px 8px 32px"><img src="${S}${LOGO}" width="120" alt="Ibiza Stardust Radio" style="display:block;border:0;width:120px;height:auto"></td></tr>
-  ${headline ? `<tr><td align="center" style="padding:18px 40px 6px 40px;font:700 24px/31px ${F};color:${ACCENT}">${esc(headline)}</td></tr>` : ""}
-  <tr><td style="padding:18px 40px 26px 40px"><div style="height:1px;line-height:1px;background:#8391C3">&nbsp;</div></td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${T.page}" style="background:${T.page}"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${T.card}" style="max-width:600px;background:${T.card};border:1px solid ${T.border}${gold ? ";border-radius:20px" : ""}">
+  <tr><td align="center" style="padding:36px 32px 8px 32px">${gold ? `<img src="${S}${T.logo}" width="112" height="112" alt="Ibiza Stardust Radio" style="display:block;border:0;width:112px;height:112px;border-radius:56px;box-shadow:0 0 24px rgba(251,190,72,.45)">` : `<img src="${S}${T.logo}" width="120" alt="Ibiza Stardust Radio" style="display:block;border:0;width:120px;height:auto">`}</td></tr>
+  ${gold && kicker ? `<tr><td align="center" style="padding:20px 32px 0 32px;font:600 12px/16px ${F};letter-spacing:3px;text-transform:uppercase;color:${ACCENT}">${esc(kicker)}</td></tr>` : ""}
+  ${headline ? `<tr><td align="center" style="padding:18px 40px 6px 40px;${gold ? `font:300 28px/34px ${F};color:#ffffff` : `font:700 24px/31px ${F};color:${ACCENT}`}">${esc(headline)}</td></tr>` : ""}
+  ${opts.image ? `<tr><td align="center" style="padding:18px 40px 0 40px"><img src="${esc(opts.image)}" width="240" height="240" alt="" style="display:block;border:0;width:240px;height:240px;border-radius:8px;object-fit:cover"></td></tr>` : ""}
+  <tr><td style="padding:18px 40px 26px 40px"><div style="height:1px;line-height:1px;background:${T.line}">&nbsp;</div></td></tr>
   ${paras}
   <tr><td style="padding:0 0 18px 0">&nbsp;</td></tr>
 </table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px"><tr><td align="center" style="padding:20px 16px;font:400 12px/19px ${F};color:#777777">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px"><tr><td align="center" style="padding:20px 16px;font:400 12px/19px ${F};color:${T.small}">
   Ibiza Stardust Radio · Cala Llonga s.n., 07849 Ibiza<br>
-  <a href="https://www.instagram.com/ibizastardustradio" style="color:#5568AC">Instagram</a> &nbsp;·&nbsp; <a href="https://linktr.ee/ibizastardustradio" style="color:#5568AC">Listen live</a> &nbsp;·&nbsp; <a href="${S}" style="color:#5568AC">Website</a><br>
-  You got this email because you sent a mix to Ibiza Stardust Radio.
+  <a href="https://www.instagram.com/ibizastardustradio" style="color:${gold ? T.small : ACCENT}">Instagram</a> &nbsp;·&nbsp; <a href="https://linktr.ee/ibizastardustradio" style="color:${gold ? T.small : ACCENT}">Listen live</a>${opts.noSite ? "" : ` &nbsp;·&nbsp; <a href="${S}" style="color:${gold ? T.small : ACCENT}">Website</a>`}<br>
+  ${esc(opts.footer || "You got this email because you sent a mix to Ibiza Stardust Radio.")}
 </td></tr></table>
 </td></tr></table></body></html>`;
   const btext = ([href, label]) => href ? `${label}:\n${href}` : "";

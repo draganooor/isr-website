@@ -2,6 +2,8 @@ name: patreon sync
 on:
   schedule: [{cron: "40 4 * * *"}]
   workflow_dispatch:
+    inputs:
+      mode: {description: "live = apply, dry = only report", required: true, default: live, type: choice, options: [live, dry]}
 permissions:
   contents: write
 jobs:
@@ -9,10 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q requests
+      - run: pip install -q requests google-auth
       - run: python scripts/sync_patreon.py
         env:
           PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          DRY: ${{ inputs.mode == 'dry' && '1' || '' }}
       - name: encrypt match report
         run: |
           if [ -f /tmp/report.json ]; then
@@ -24,7 +28,8 @@ jobs:
           fi
       - uses: actions/upload-artifact@v4
         with: {name: patreon-report, path: "report.*enc", retention-days: 3, if-no-files-found: ignore}
-      - run: |
+      - if: inputs.mode != 'dry'
+        run: |
           git config user.name "isr-bot"; git config user.email "actions@users.noreply.github.com"
           git add residents.json
           git diff --cached --quiet || (git commit -qm "Patreon sync" && git pull --rebase -q && git push)

@@ -43,7 +43,8 @@
 "fx": 0.449,
 "fy": 0.251,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-08"
 },
 {
 "name": "Tuxo",
@@ -54,7 +55,8 @@
 "fx": 0.53,
 "fy": 0.23,
 "active": true,
-"tier": "2 weekend slots/month Fr-Su (2FR-SU1.2)"
+"tier": "2 weekend slots/month Fr-Su (2FR-SU1.2)",
+"since": "2026-11"
 },
 {
 "name": "Gregooz",
@@ -65,7 +67,8 @@
 "fx": 0.5,
 "fy": 0.2,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-11"
 },
 {
 "name": "DeeAfro",
@@ -76,7 +79,8 @@
 "fx": 0.518,
 "fy": 0.408,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-11"
 },
 {
 "name": "DJette MFK",
@@ -87,7 +91,8 @@
 "fx": 0.51,
 "fy": 0.21,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-11"
 },
 {
 "name": "Luminati",
@@ -96,7 +101,8 @@
 "featured": true,
 "photo": "photos/luminati.jpg",
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-11"
 },
 {
 "name": "St:rM",
@@ -107,7 +113,8 @@
 "fx": 0.487,
 "fy": 0.22,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-07"
 },
 {
 "name": "B.A.R.T. W",
@@ -118,7 +125,8 @@
 "fx": 0.759,
 "fy": 0.758,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-11"
 },
 {
 "name": "Deep K",
@@ -129,7 +137,8 @@
 "fx": 0.488,
 "fy": 0.438,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-11"
 },
 {
 "name": "DJ Pleasure",
@@ -140,7 +149,8 @@
 "fx": 0.45,
 "fy": 0.25,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-09"
 },
 {
 "name": "Gatto",
@@ -148,7 +158,8 @@
 "photo": "photos/gatto.jpg",
 "bio": "Gatto is a DJ and producer who has been a mainstay in the New York City arts and music scene for nearly two decades. Known for his versatile curation, he produces and spins music that spans internationally, with a footprint that extends across prominent record labels in both Europe and the United States. Deeply embedded in the local landscape, Gatto continues to showcase a signature electronic sound from his home base in NYC.",
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-11"
 },
 {
 "name": "DJ Scratch",
@@ -158,7 +169,8 @@
 "fx": 0.514,
 "fy": 0.27,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-10"
 },
 {
 "name": "DJ Du Jour",
@@ -168,7 +180,8 @@
 "fx": 0.459,
 "fy": 0.224,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-10"
 },
 {
 "name": "il_parlongo",
@@ -178,7 +191,8 @@
 "fx": 0.463,
 "fy": 0.507,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-10"
 },
 {
 "name": "Itchy Lemon",
@@ -188,7 +202,8 @@
 "fx": 0.567,
 "fy": 0.279,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-10"
 },
 {
 "name": "Monobosso",
@@ -198,7 +213,8 @@
 "fx": 0.536,
 "fy": 0.316,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-10"
 },
 {
 "name": "CIANELLI",
@@ -208,7 +224,8 @@
 "fx": 0.497,
 "fy": 0.377,
 "active": true,
-"tier": "2 slots/month Mo-Th (2MO-TH1.2)"
+"tier": "2 slots/month Mo-Th (2MO-TH1.2)",
+"since": "2025-09"
 },
 {
 "name": "eL-Ay-Kay",
@@ -217,7 +234,9 @@
 "bio": "The absolute value of LAK equals You and I, You and me, and You and we",
 "fx": 0.411,
 "fy": 0.487,
-"active": false
+"active": true,
+"tier": "1 slot per month Fr-Su (1FR-SU)",
+"since": "2024-07"
 },
 {
 "name": "Spee Deejay",
@@ -226,7 +245,9 @@
 "bio": "I started DJing with vinyl in the year 2000. After numerous performances in bars, pubs, and clubs in my hometown, I took a long break. However, my passion for electronic music and for playing vinyl never truly faded.\n\nIn 2022, I returned to my beloved Technics MK2 turntables and rediscovered my musical home in analog vinyl mixing. Since then, I have been fully dedicated to my warm, emotional, and deeply rooted sound.\n\nI live in a small community in Northern Italy and, for many years, had little opportunity to present myself to a wider audience. Through my residency at the international underground house radio station Ibiza Stardust Radio, this opportunity finally opened up for me — something I am truly grateful for.\n\nFor the past two years, I have also been working as a producer. My productions are created exclusively in an analog way, using real synthesizers, hardware effects, and the Maschine Plus. I consciously avoid purely digital workflows because I love the organic character, warmth, and authenticity of analog sound creation.\n\nIn 2026, I completed my first track SOLARIA — a warm House‑Sunset track featuring live‑played percussion elements, punchy kicks, and melodic accents. SOLARIA represents my personal entry into the world of releases, and I aim to publish it through a record label. The track combines my vinyl roots with my analog production style and marks an important step in my artistic journey.\n\nSince the beginning, I have played exclusively vinyl. For me, it is a unique feeling that fulfills me and makes me happy. My goal is to touch people emotionally, bring a smile to their faces, and contribute to keeping vinyl culture alive.\n\nInstagram: @spee_deejay_\n\nResident DJ: Ibiza Stardust Radio",
 "fx": 0.513,
 "fy": 0.597,
-"active": false
+"active": true,
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-09"
 },
 {
 "name": "Andreas Fischer",
@@ -236,7 +257,8 @@
 "fx": 0.584,
 "fy": 0.279,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-02"
 },
 {
 "name": "DJCJ",
@@ -246,7 +268,8 @@
 "fx": 0.518,
 "fy": 0.283,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-09"
 },
 {
 "name": "Amaro",
@@ -256,7 +279,8 @@
 "fx": 0.532,
 "fy": 0.269,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-10"
 },
 {
 "name": "David Serrano",
@@ -293,7 +317,8 @@
 "fx": 0.498,
 "fy": 0.245,
 "active": true,
-"tier": "2 weekend slots/month Fr-Su (2FR-SU1.2)"
+"tier": "2 weekend slots/month Fr-Su (2FR-SU1.2)",
+"since": "2026-10"
 },
 {
 "name": "PM2AM",
@@ -303,7 +328,8 @@
 "fx": 0.492,
 "fy": 0.279,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-03"
 },
 {
 "name": "Sir Phelentine",
@@ -313,7 +339,8 @@
 "fx": 0.48,
 "fy": 0.266,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-02"
 },
 {
 "name": "Kira Novak",
@@ -341,7 +368,8 @@
 "fx": 0.54,
 "fy": 0.137,
 "active": true,
-"tier": "RISING STAR - 4 slots/month on WEEKEND"
+"tier": "RISING STAR - 4 slots/month on WEEKEND",
+"since": "2026-09"
 },
 {
 "name": "DJ CUCCINO",
@@ -351,7 +379,8 @@
 "fx": 0.45,
 "fy": 0.388,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-09"
 },
 {
 "name": "Shane Kelly",
@@ -379,7 +408,8 @@
 "fx": 0.401,
 "fy": 0.195,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-05"
 },
 {
 "name": "DJ LUCA SEPPE",
@@ -415,7 +445,9 @@
 "bio": "Music has been my passion since I was 10. Now, at 40 — after years of mixing, with a few breaks along the way — that passion is still very much alive. By day, I work as an Automation Engineer, but music has always been where I express a different side of myself. Thanks to Ibiza Stardust Radio, I finally get to share that passion and broadcast the music I truly love. For me, being a DJ isn't just a title — it's about the energy, the connection, and seeing where a lifelong passion can take me.\n\nNo limits, just music.",
 "fx": 0.458,
 "fy": 0.394,
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-08"
 },
 {
 "name": "DJ G.I.O. GIOVANNI",
@@ -425,7 +457,8 @@
 "fx": 0.588,
 "fy": 0.091,
 "active": true,
-"tier": "2 weekend slots/month Fr-Su (2FR-SU1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-08"
 },
 {
 "name": "Chucks RSA",
@@ -444,7 +477,8 @@
 "fx": 0.5,
 "fy": 0.27,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-07"
 },
 {
 "name": "DJ DAY V",
@@ -454,14 +488,17 @@
 "fx": 0.47,
 "fy": 0.315,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-08"
 },
 {
 "name": "FRENCH BOY",
 "slug": "french-boy",
 "photo": "photos/french-boy.jpg",
 "bio": "FRENCH BOY is a French artist, DJ and producer building a universe at the crossroads of electronic music and international influences.\n\nAs a producer, he explores a deliberately wide spectrum, ranging from Electro and EDM to House, Hip-Hop and R&B, while drawing inspiration from Latin American and Brazilian sounds. A boundary-free approach designed to evolve without being confined to a single genre.\n\nBut FRENCH BOY is more than his music. Performance is at the heart of his identity. Energy, stage presence and visual identity shape his vision of live shows, with the ambition of turning every performance into a genuine experience.\n\nStill at the beginning of his story, FRENCH BOY prefers to let the music speak and reveal his universe step by step.\n\nThe story is only beginning.",
-"active": false
+"active": true,
+"tier": "2 weekend slots/month Fr-Su (2FR-SU1.2)",
+"since": "2026-07"
 },
 {
 "name": "Katø",
@@ -479,7 +516,9 @@
 "bio": "Green Mirror is an underground DJ, aesthete and fashion model based in Milan.\n\nBorn in Paris and raised in Italy, he learned the art of beatmixing at the Italian Academy of Disc Jockeys (AID) in Milan before starting electronic music production at the Pioneer DJ School (MEC Academy) in Naples.\n\nDriven by a refined musical taste, he delivers sets that can range from Deep, Tech House, Minimal, Dance to Lounge music. Very attuned to the crowd on the dancefloor, he has a flair for reading the room and creating smooth transitions and hypnotic grooves.\n\nOutside the booth, Green Mirror’s creative vision extends to high fashion, having been scouted by Major Model Management, one of the world’s leading modeling agencies.\n\nA modern polymath, he holds prestigious law degrees from Paris Sorbonne University and Nottingham Law School, and successfully passed the bar exam in Luxembourg. Before embracing music full-time, he also served as a court translator and interpreter. Today, he channels that same sharp focus straight into his track selection and meticulous mixing.\n\nFluent in French, Italian, and English, Green Mirror is available for international gigs, private parties, and corporate events.",
 "fx": 0.518,
 "fy": 0.387,
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-08"
 },
 {
 "name": "Naxok",
@@ -499,7 +538,8 @@
 "fx": 0.4,
 "fy": 0.66,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-08"
 },
 {
 "name": "MOSCA",
@@ -509,7 +549,8 @@
 "fx": 0.831,
 "fy": 0.282,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-08"
 },
 {
 "name": "Mr TAFFU dj",
@@ -519,7 +560,8 @@
 "fx": 0.739,
 "fy": 0.711,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-06"
 },
 {
 "name": "JOHN ALENCA",
@@ -529,7 +571,8 @@
 "fx": 0.49,
 "fy": 0.56,
 "active": true,
-"tier": "RISING STAR - 4 slots/month on WEEKEND"
+"tier": "RISING STAR - 4 slots/month on WEEKEND",
+"since": "2026-07"
 },
 {
 "name": "Bjorn Migdalski (Be.)",
@@ -555,7 +598,8 @@
 "fx": 0.432,
 "fy": 0.271,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-07"
 },
 {
 "name": "Juzzy Jones",
@@ -565,7 +609,8 @@
 "fx": 0.479,
 "fy": 0.391,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-03"
 },
 {
 "name": "xavidFunk",
@@ -583,7 +628,9 @@
 "bio": "Roberto Rivera, professionally known as DJ R Jay, is a Puerto Rican DJ and producer who has been shaping dance floors since 2015. With over a decade of experience, he has built an international presence through his energetic blend of Tech House, Latin House, and Groovy House.\n\nAs an official resident of Ibiza Stardust Radio (Ibiza, Spain), DJ R Jay delivers monthly mixes to a global audience while continuing to expand his career across Puerto Rico, New York City, and beyond. Throughout his journey, he has performed at renowned venues including OD Ocean Drive Ibiza, 230 Fifth Rooftop NYC, Rebecca’s Bar Brooklyn, Starr Bar Brooklyn, and has shared lineups with internationally recognized artists, including opening for James Hype.\n\nBeyond the club scene, he has collaborated on Netflix productions and entertainment events, further establishing himself as a versatile performer. Today, DJ R Jay is focused on delivering high-energy sets, producing original music, and representing Puerto Rico on international stages while continuing to grow his presence in the global electronic music industry.\n\nIG: @rjaymusicpr",
 "fx": 0.5,
 "fy": 0.27,
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2024-09"
 },
 {
 "name": "Maik",
@@ -593,7 +640,8 @@
 "fx": 0.696,
 "fy": 0.26,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-06"
 },
 {
 "name": "BΛHΛΛR",
@@ -630,7 +678,8 @@
 "fx": 0.536,
 "fy": 0.369,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-05"
 },
 {
 "name": "DWORAK",
@@ -640,7 +689,8 @@
 "fx": 0.462,
 "fy": 0.325,
 "active": true,
-"tier": "RISING STAR - 4 slots/month on WEEKEND"
+"tier": "RISING STAR - 4 slots/month on WEEKEND",
+"since": "2026-06"
 },
 {
 "name": "Scotty",
@@ -684,7 +734,8 @@
 "fx": 0.558,
 "fy": 0.248,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-05"
 },
 {
 "name": "Nova Sera",
@@ -711,7 +762,9 @@
 "bio": "I’m Klass, a Hungary-based DJ and music curator with a passion for electronic music dating back to the mid-90s.\n\nI’m currently a resident DJ on We Get Lifted Radio (UK) and Organic Deep House Radio (ODHR), where I deliver deep, atmospheric sets focused on flow, emotion and musical storytelling.\n\nMy sound moves between Deep, Organic, Afro and House, blending warm grooves, hypnotic rhythms and melodic textures into immersive journeys.\n\n✉️ klassvibesmusic@gmail.com",
 "fx": 0.535,
 "fy": 0.213,
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-05"
 },
 {
 "name": "David Cee",
@@ -721,7 +774,8 @@
 "fx": 0.501,
 "fy": 0.463,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-05"
 },
 {
 "name": "Husbeat",
@@ -731,7 +785,8 @@
 "fx": 0.592,
 "fy": 0.413,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-04"
 },
 {
 "name": "Dimitri Frost",
@@ -758,7 +813,9 @@
 "bio": "Dj G-Teo is an electronic music DJ hailing from Athens, Greece, based in Switzerland.. featuring melodic deep, ethnic and progressive house.. welcome to my world..\n\n´Music is life, music is a spiritual journey, music is medicine, music is everything.. djing is bless..lets dream together..´",
 "fx": 0.629,
 "fy": 0.437,
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-04"
 },
 {
 "name": "Claree P",
@@ -777,7 +834,8 @@
 "fx": 0.576,
 "fy": 0.269,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-04"
 },
 {
 "name": "HLN",
@@ -787,7 +845,8 @@
 "fx": 0.595,
 "fy": 0.291,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-12"
 },
 {
 "name": "5:46",
@@ -833,7 +892,8 @@
 "fx": 0.5,
 "fy": 0.15,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-01"
 },
 {
 "name": "John Gabriel",
@@ -861,7 +921,8 @@
 "fx": 0.728,
 "fy": 0.286,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-03"
 },
 {
 "name": "Natt Naville",
@@ -879,7 +940,9 @@
 "bio": "KELULU is known for her electrifying shows that seamlessly blend disco global and Balearic house music. With a passion for creating uplifting and euphoric soundscapes, KELULU curates a unique listening experience that transports audiences to sun-soaked beaches and vibrant dance floors.\n\nHer journey into the world of music began in the heart of the nightlife scene, where she developed a love of infectious rhythms and melodic grooves. KELULU’s shows are characterized by an eclectic mix of classic disco tracks, contemporary house anthems, and hidden gems from around the globe, all meticulously selected to inspire joy and connection among listeners.",
 "fx": 0.517,
 "fy": 0.3,
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-01"
 },
 {
 "name": "Ash Guest",
@@ -916,7 +979,8 @@
 "fx": 0.418,
 "fy": 0.556,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-01"
 },
 {
 "name": "Joven Peterson",
@@ -926,7 +990,8 @@
 "fx": 0.308,
 "fy": 0.36,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-01"
 },
 {
 "name": "Bixo",
@@ -935,7 +1000,9 @@
 "bio": "DJ Bixo is a multilingual Belgian-born, Málaga-based female DJ dedicated to make people move and smile through the universal language of music. With a deep love for meaningful, powerful beats and worldly rhythms, she moves effortlessly between house, 90s grooves, nu-disco, and melodic techno. Her sets are crafted to lift you up, fill the room with energy, and take every crowd on a vibrant journey.",
 "fx": 0.64,
 "fy": 0.586,
-"active": false
+"active": true,
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-12"
 },
 {
 "name": "Giosia",
@@ -953,7 +1020,9 @@
 "bio": "Garpox is an Amsterdam-based DJ and producer. His journey began in early 2018, when a deep passion for dance music led him to start mixing and producing his own tracks.\n\nOriginally from Denmark, Garpox quickly gained recognition through performances at events in Copenhagen and across the country, steadily building a strong personal brand in the local scene. His growing reputation and desire for broader artistic growth led him to move to London in 2022, where he immersed himself in the UK’s vibrant underground music culture.\n\nWhile in London, Garpox secured radio plays on Voice FM, showcasing his sound to a wider audience and further establishing his presence in the scene. He also collaborated with singer Sydneys Guard, and acclaimed London-based producer Danglo, known for releases on Anjunadeep and other respected labels—an experience that helped refine Garpox’s production style and expand his musical reach.\n\nNow based in Amsterdam, Garpox continues to evolve as an artist, blending his Scandinavian roots with international influences. With a growing catalogue of original music, international bookings, and a clear creative vision, Garpox is poised to leave his mark on Europe’s electronic music landscape.",
 "fx": 0.507,
 "fy": 0.823,
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-01"
 },
 {
 "name": "DJ Erikk Raphael",
@@ -972,7 +1041,8 @@
 "fx": 0.522,
 "fy": 0.354,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-12"
 },
 {
 "name": "AKOLA",
@@ -1007,7 +1077,8 @@
 "fx": 0.367,
 "fy": 0.4,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-12"
 },
 {
 "name": "Anhel",
@@ -1026,7 +1097,8 @@
 "fx": 0.398,
 "fy": 0.88,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-11"
 },
 {
 "name": "DENI'S",
@@ -1054,7 +1126,8 @@
 "fx": 0.473,
 "fy": 0.31,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-12"
 },
 {
 "name": "Bern V",
@@ -1064,7 +1137,8 @@
 "fx": 0.552,
 "fy": 0.305,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-12"
 },
 {
 "name": "Will J",
@@ -1074,7 +1148,11 @@
 "fx": 0.616,
 "fy": 0.38,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2024-06",
+"archive": true,
+"alwaysArchive": true,
+"archiveLast": 3
 },
 {
 "name": "Jay Livin",
@@ -1084,7 +1162,8 @@
 "fx": 0.675,
 "fy": 0.199,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-11"
 },
 {
 "name": "Drumtech",
@@ -1120,8 +1199,7 @@
 "bio": "LExG is a Brazilian DJ and producer based in Florida. His sound blends Minimal / Deep Tech and Tech House, driven by tight grooves, heavy basslines, and influences from artists like Viot and Brisotti.\n\nKnown for energetic, precise sets and a strong sonic identity, LExG continues to carve his space in the international underground scene.",
 "fx": 0.532,
 "fy": 0.362,
-"active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"active": false
 },
 {
 "name": "Captain Snake",
@@ -1149,7 +1227,8 @@
 "fx": 0.5,
 "fy": 0.28,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-08"
 },
 {
 "name": "Kevyn Knight",
@@ -1177,7 +1256,8 @@
 "fx": 0.509,
 "fy": 0.732,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-11"
 },
 {
 "name": "Ben Graham",
@@ -1232,7 +1312,8 @@
 "fx": 0.637,
 "fy": 0.403,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-10"
 },
 {
 "name": "STAS",
@@ -1242,7 +1323,8 @@
 "fx": 0.605,
 "fy": 0.195,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-09"
 },
 {
 "name": "Soulmates",
@@ -1252,7 +1334,8 @@
 "fx": 0.482,
 "fy": 0.374,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-10"
 },
 {
 "name": "Georgie B",
@@ -1262,7 +1345,8 @@
 "fx": 0.48,
 "fy": 0.231,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-07"
 },
 {
 "name": "Sour Sample",
@@ -1272,7 +1356,8 @@
 "fx": 0.51,
 "fy": 0.213,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-08"
 },
 {
 "name": "Vic Messie",
@@ -1291,7 +1376,8 @@
 "fx": 0.653,
 "fy": 0.332,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-09"
 },
 {
 "name": "ReNoir",
@@ -1300,7 +1386,9 @@
 "bio": "Born in Germany. Grown up especially with Depeche Mode and electronic music and the early Love Parades. DJ in the 90s. ReStart after 25 years. You‘re never too old :)))\n\nI‘m open for „good“ music, mainly Organic and Progressive House, but also with journeys into other areas, like Acid House, Tech House or Classics (Trance, Classics). Music is not about Genres, it‘s about feelings…\n\nAnd: Music can be the answer! Peace!",
 "fx": 0.201,
 "fy": 0.292,
-"active": false
+"active": true,
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-09"
 },
 {
 "name": "J.Leão",
@@ -1310,7 +1398,8 @@
 "fx": 0.234,
 "fy": 0.694,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-09"
 },
 {
 "name": "Teddy D",
@@ -1320,7 +1409,8 @@
 "fx": 0.305,
 "fy": 0.285,
 "active": true,
-"tier": "2 slots/month Mo-Th (2MO-TH1.2)"
+"tier": "2 slots/month Mo-Th (2MO-TH1.2)",
+"since": "2025-07"
 },
 {
 "name": "Keto van Harum",
@@ -1348,7 +1438,8 @@
 "fx": 0.529,
 "fy": 0.596,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-09"
 },
 {
 "name": "LP Remix",
@@ -1358,7 +1449,8 @@
 "fx": 0.42,
 "fy": 0.191,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-08"
 },
 {
 "name": "REMAYLI",
@@ -1376,7 +1468,9 @@
 "bio": "SMBeats.de\n\n\"Music creates emotions and emotions are the key to the soul.\"",
 "fx": 0.523,
 "fy": 0.199,
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-02"
 },
 {
 "name": "Heidi B",
@@ -1386,7 +1480,8 @@
 "fx": 0.423,
 "fy": 0.4,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-08"
 },
 {
 "name": "Sácha",
@@ -1432,7 +1527,8 @@
 "fx": 0.502,
 "fy": 0.108,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-08"
 },
 {
 "name": "PHNX",
@@ -1460,7 +1556,8 @@
 "fx": 0.527,
 "fy": 0.45,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-07"
 },
 {
 "name": "Flying Fat",
@@ -1542,7 +1639,8 @@
 "fx": 0.351,
 "fy": 0.526,
 "active": true,
-"tier": "2 slots/month Mo-Th (2MO-TH1.2)"
+"tier": "2 slots/month Mo-Th (2MO-TH1.2)",
+"since": "2025-06"
 },
 {
 "name": "ALEX MALAGOLI",
@@ -1552,7 +1650,8 @@
 "fx": 0.476,
 "fy": 0.282,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-07"
 },
 {
 "name": "DJ XX2",
@@ -1562,7 +1661,8 @@
 "fx": 0.651,
 "fy": 0.222,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-06"
 },
 {
 "name": "Tom Bristol",
@@ -1590,7 +1690,8 @@
 "fx": 0.699,
 "fy": 0.238,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-05"
 },
 {
 "name": "Peppe Prisco Dj",
@@ -1627,7 +1728,8 @@
 "fx": 0.323,
 "fy": 0.728,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-06"
 },
 {
 "name": "Mattee G",
@@ -1646,7 +1748,8 @@
 "fx": 0.532,
 "fy": 0.226,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-06"
 },
 {
 "name": "Dj Fede",
@@ -1656,7 +1759,8 @@
 "fx": 0.37,
 "fy": 0.328,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-06"
 },
 {
 "name": "Dj LeniWave",
@@ -1666,7 +1770,8 @@
 "fx": 0.406,
 "fy": 0.19,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-05"
 },
 {
 "name": "By Luigi",
@@ -1685,7 +1790,8 @@
 "fx": 0.641,
 "fy": 0.304,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-05"
 },
 {
 "name": "Andrea Zava",
@@ -1704,7 +1810,8 @@
 "fx": 0.479,
 "fy": 0.341,
 "active": true,
-"tier": "2 slots/month Mo-Th (2MO-TH1.2)"
+"tier": "2 slots/month Mo-Th (2MO-TH1.2)",
+"since": "2025-04"
 },
 {
 "name": "Gemstone James",
@@ -1714,7 +1821,8 @@
 "fx": 0.474,
 "fy": 0.215,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2025-05"
 },
 {
 "name": "WOBERMAD",
@@ -1732,7 +1840,9 @@
 "bio": "The life is all about music",
 "fx": 0.094,
 "fy": 0.686,
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-05"
 },
 {
 "name": "Kas Money",
@@ -1742,7 +1852,8 @@
 "fx": 0.45,
 "fy": 0.241,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-05"
 },
 {
 "name": "ERRE",
@@ -1761,7 +1872,8 @@
 "fx": 0.492,
 "fy": 0.371,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-04"
 },
 {
 "name": "Sunny & Clay",
@@ -1780,7 +1892,8 @@
 "fx": 0.723,
 "fy": 0.568,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-04"
 },
 {
 "name": "Radio Lina",
@@ -1835,7 +1948,8 @@
 "fx": 0.696,
 "fy": 0.591,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-01"
 },
 {
 "name": "GENИA DJ",
@@ -1845,7 +1959,8 @@
 "fx": 0.384,
 "fy": 0.509,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2025-01"
 },
 {
 "name": "Darl",
@@ -1891,7 +2006,8 @@
 "fx": 0.146,
 "fy": 0.463,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2026-10"
 },
 {
 "name": "USIF",
@@ -1910,7 +2026,8 @@
 "fx": 0.437,
 "fy": 0.507,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-12"
 },
 {
 "name": "Mr. Bold",
@@ -1929,7 +2046,8 @@
 "fx": 0.489,
 "fy": 0.53,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-02"
 },
 {
 "name": "Rick James",
@@ -1957,7 +2075,8 @@
 "fx": 0.43,
 "fy": 0.361,
 "active": true,
-"tier": "1 slot per month Fr-Su (1FR-SU)"
+"tier": "1 slot per month Fr-Su (1FR-SU)",
+"since": "2025-01"
 },
 {
 "name": "JayLu",
@@ -2001,7 +2120,8 @@
 "fx": 0.539,
 "fy": 0.198,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-04"
 },
 {
 "name": "Mr good cat",
@@ -2020,7 +2140,8 @@
 "fx": 0.395,
 "fy": 0.356,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2025-01"
 },
 {
 "name": "David Coyle",
@@ -2048,7 +2169,8 @@
 "fx": 0.586,
 "fy": 0.249,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2024-12"
 },
 {
 "name": "Luke Jay",
@@ -2067,7 +2189,8 @@
 "fx": 0.52,
 "fy": 0.215,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-11"
 },
 {
 "name": "DR.Gee",
@@ -2076,7 +2199,9 @@
 "bio": "DJ Dr. Gee a.k.a. Beppe Mazzone. Deejay since 1994, sound engineer. He has worked for years as a resident and guest in Italian nightclubs.\n\nContinuous researcher of unique sounds from all over the world, combining the sounds of ethnic and Latin cultures always in a chill, organic & deep-house key.",
 "fx": 0.502,
 "fy": 0.286,
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-11"
 },
 {
 "name": "DISCOVIBES COLLECTIVE",
@@ -2147,7 +2272,8 @@
 "fx": 0.553,
 "fy": 0.802,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-10"
 },
 {
 "name": "Wide Beats",
@@ -2166,7 +2292,8 @@
 "fx": 0.731,
 "fy": 0.521,
 "active": true,
-"tier": "1 slot per month Fr-Su (1FR-SU)"
+"tier": "1 slot per month Fr-Su (1FR-SU)",
+"since": "2024-10"
 },
 {
 "name": "Charles M.",
@@ -2185,7 +2312,8 @@
 "fx": 0.189,
 "fy": 0.799,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-10"
 },
 {
 "name": "Tonuhalan",
@@ -2204,7 +2332,8 @@
 "fx": 0.851,
 "fy": 0.729,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2024-10"
 },
 {
 "name": "yerik",
@@ -2367,7 +2496,8 @@
 "fx": 0.075,
 "fy": 0.378,
 "active": true,
-"tier": "Monthly Res. 2PM - 4PM Mo - Th (RMid1.2)"
+"tier": "Monthly Res. 2PM - 4PM Mo - Th (RMid1.2)",
+"since": "2022-01"
 },
 {
 "name": "DIALECT",
@@ -2402,7 +2532,8 @@
 "fx": 0.626,
 "fy": 0.407,
 "active": true,
-"tier": "1 slot/month 1AM - 11AM (BASIC)"
+"tier": "1 slot/month 1AM - 11AM (BASIC)",
+"since": "2024-03"
 },
 {
 "name": "Daft Kid",
@@ -2547,7 +2678,8 @@
 "fx": 0.407,
 "fy": 0.808,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-05"
 },
 {
 "name": "Mark Birdage",
@@ -2557,7 +2689,8 @@
 "fx": 0.517,
 "fy": 0.5,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-03"
 },
 {
 "name": "MrChic Dj",
@@ -2621,7 +2754,8 @@
 "fx": 0.519,
 "fy": 0.443,
 "active": true,
-"tier": "1 slot/month 1AM - 11AM (BASIC)"
+"tier": "1 slot/month 1AM - 11AM (BASIC)",
+"since": "2024-03"
 },
 {
 "name": "Scotty Bounce",
@@ -2631,7 +2765,8 @@
 "fx": 0.512,
 "fy": 0.156,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-03"
 },
 {
 "name": "Marco Rovere",
@@ -2650,7 +2785,8 @@
 "fx": 0.479,
 "fy": 0.328,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-03"
 },
 {
 "name": "MARC MOSCA",
@@ -2660,7 +2796,8 @@
 "fx": 0.249,
 "fy": 0.404,
 "active": true,
-"tier": "Monthly Residency 4PM - 6PM (R1.1)"
+"tier": "Monthly Residency 4PM - 6PM (R1.1)",
+"since": "2021-03"
 },
 {
 "name": "DIVENITTO",
@@ -2697,7 +2834,8 @@
 "fx": 0.294,
 "fy": 0.729,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-02"
 },
 {
 "name": "Viktor Callahan",
@@ -2750,7 +2888,8 @@
 "fx": 0.57,
 "fy": 0.514,
 "active": true,
-"tier": "1 slot per month Fr-Su (1FR-SU)"
+"tier": "1 slot per month Fr-Su (1FR-SU)",
+"since": "2024-01"
 },
 {
 "name": "Phonomoon",
@@ -2760,7 +2899,8 @@
 "fx": 0.432,
 "fy": 0.212,
 "active": true,
-"tier": "1 slot per month Fr-Su (1FR-SU)"
+"tier": "1 slot per month Fr-Su (1FR-SU)",
+"since": "2024-01"
 },
 {
 "name": "Santonio Echols",
@@ -2779,7 +2919,11 @@
 "fx": 0.509,
 "fy": 0.139,
 "active": true,
-"tier": "2 slots/month Mo-Th (2MO-TH)"
+"tier": "2 slots/month Mo-Th (2MO-TH)",
+"since": "2023-01",
+"archive": true,
+"alwaysArchive": true,
+"archiveLast": 3
 },
 {
 "name": "Mia Kostic",
@@ -2831,7 +2975,9 @@
 "bio": "DJ Speedy is a skilled and dynamic house DJ who has made a name for himself in the electronic dance music scene. With a keen ear for rhythm, a unique sense of style, and a deep understanding of what moves the dance floor, DJ Speedy has established himself as one of the most sought-after DJs in the world of house music. Whether playing at a packed club, a massive festival, or an intimate gathering, DJ Speedy always delivers high-energy performances that are guaranteed to get the crowd moving and grooving. Get ready to experience the raw power and soul of house music, as DJ Speedy takes you on a journey of sound and rhythm.He is an Artist at Worse Records",
 "fx": 0.35,
 "fy": 0.2,
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-11"
 },
 {
 "name": "DJ Akoj",
@@ -2839,7 +2985,8 @@
 "photo": "photos/dj-akoj.jpg",
 "bio": "Akoj, a renowned DJ and producer hailing from Celle, Germany, has been a significant force in the electronic music scene since 1992. As the Head of Worse Records, he has played a pivotal role in shaping the label's direction and sound. His expertise in House, Deep House, and Tech House genres has not only defined his DJ sets but also influenced the production style of Worse Records.\n\nAkoj's journey in the music industry began in the early 1990s. His passion for electronic music quickly translated into a flourishing DJ career. He became known for his dynamic sets, seamlessly blending rhythms and melodies to create immersive musical experiences. This talent for curation and mixing soon led him to establish Worse Records, a label that would become synonymous with quality House and Tech House music.\n\nAs the main producer for all Worse Records releases, Akoj's influence extends beyond his own performances. He has a keen ear for talent and a vision for the music that resonates with the label's ethos. His productions are characterized by their intricate beats, deep basslines, and an ability to evoke a range of emotions, from euphoria to introspection.\n\nLiving in Celle, Akoj remains deeply connected to his roots while also embracing the global nature of the electronic music scene. He continues to push boundaries, both as a DJ and a producer, ensuring that Worse Records remains at the forefront of the ever-evolving world of House music. His legacy is not only in the tracks he has produced or the sets he has played but also in the impact he has had on the electronic music community, inspiring a new generation of artists and fans alike.",
 "active": true,
-"tier": "2 slots/month Mo-Th (2MO-TH)"
+"tier": "2 slots/month Mo-Th (2MO-TH)",
+"since": "2023-11"
 },
 {
 "name": "Franz Dettori",
@@ -2858,7 +3005,8 @@
 "fx": 0.471,
 "fy": 0.233,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-11"
 },
 {
 "name": "BeatSec",
@@ -2886,7 +3034,8 @@
 "fx": 0.54,
 "fy": 0.457,
 "active": true,
-"tier": "1 slot/month 1AM - 11AM (BASIC)"
+"tier": "1 slot/month 1AM - 11AM (BASIC)",
+"since": "2023-08"
 },
 {
 "name": "Francesco Effe DeeJay",
@@ -2895,7 +3044,9 @@
 "bio": "Italian producer, sound designer/engineer and Dj.\n\nHe was born in 1979.\n\nHe has released with many record labels such as Trax Records, Cafe De Anatolia, Black Habitat, Array Music, Beat Circus Records, HardCutz Records, After Room Records, Sandy Records, Kleos Recordings, MisuMisu Records and more.\n\nHe starts producing electronic music and tech house, attending in 2014/2016 the Italian DJ Academy (AID) of Bologna.\n\nHe studied for two years Drum Percussion at “C. e G. Andreoli” music school in Mirandola (MO), where he also started a new course in Music Theory and Composition in 2019. Certified in the three years of Electronic Music and Sound Design at “AFM” Music Academy in Bologna and he attended a sound engineer course at NEUMA Music School of Reggio Emilia.\n\nIn 2023 he attended the course of \"Sound Design Virtual\" at the NUT Academy in Naples with the teaching of prof. E.Cosimi.\n\nHis slogan is “Don’t kill the after hours” !!!",
 "fx": 0.59,
 "fy": 0.55,
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-10"
 },
 {
 "name": "AvishekMusic",
@@ -2913,7 +3064,9 @@
 "bio": "Big Cola is a Physiotherapist-turned-DJ and aspiring Music Producer born in Singapore, but based in the vibe that is Manchester. No matter where you are, you can expect Big Cola to bring those Ibiza House vibes straight through your door and into them ears. You can be sure the music that Big Cola plays is carefully curated, and will have his own music out very soon!",
 "fx": 0.548,
 "fy": 0.339,
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2023-09"
 },
 {
 "name": "shyamasutra",
@@ -2923,7 +3076,8 @@
 "fx": 0.55,
 "fy": 0.17,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-09"
 },
 {
 "name": "Philoop 2.0",
@@ -2933,7 +3087,8 @@
 "fx": 0.631,
 "fy": 0.37,
 "active": true,
-"tier": "1 slot/month 1AM - 11AM (BASIC)"
+"tier": "1 slot/month 1AM - 11AM (BASIC)",
+"since": "2023-04"
 },
 {
 "name": "Belmontaine",
@@ -2975,7 +3130,8 @@
 "photo": "photos/raff.jpg",
 "bio": "Bright light put me in a trance, but house music makes me wanna dance. I wanted to capture the excitement of house music, almost like a four-four beat, and the best way to do that was to use a language that was rhythmic and performative.",
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-06"
 },
 {
 "name": "Toni Mesas DJ",
@@ -2985,7 +3141,8 @@
 "fx": 0.798,
 "fy": 0.479,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-08"
 },
 {
 "name": "El Phunkez",
@@ -3011,7 +3168,8 @@
 "fx": 0.408,
 "fy": 0.423,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-08"
 },
 {
 "name": "MARWOOD",
@@ -3021,7 +3179,8 @@
 "fx": 0.556,
 "fy": 0.116,
 "active": true,
-"tier": "1 slot/month Su-Thu Prime Time (SUTHP1)"
+"tier": "1 slot/month Su-Thu Prime Time (SUTHP1)",
+"since": "2022-08"
 },
 {
 "name": "Pkb",
@@ -3030,7 +3189,9 @@
 "bio": "Empece en los 80. mas de 36 años en las cabinas, entre Salamanca(ciudad natal), madrid, portugal, francia.... A parte estube con supermartxe tour y space ibiza con Revolution carl cox. Entre medias realice festivales y un FACYL.\n\nMusica de los 80, house y techno.\n\nI started in the 80s. More than 36 years in the booths, between Salamanca (hometown), Madrid, Portugal, France.... Besides, I was with supermartxe tour and space ibiza with Revolution carl cox. In between, hold festivals and a FACYL.\n\nMusic from the 80s, house and techno.",
 "fx": 0.75,
 "fy": 0.37,
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-07"
 },
 {
 "name": "DJ Caru",
@@ -3048,7 +3209,9 @@
 "bio": "DJ in clubs and bars for many years. Discovered the producing of music 2 years ago. and insatiable. Role models like Monky Safari and Oliver Koletzki inspired me in my work. I have loved music all my life and would like to do it every day. Because music is the answer. Minimal Tech and Deep House are my favorite genres. My first releases Moondewellers and Elsewhere are worth listening to.",
 "fx": 0.416,
 "fy": 0.325,
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-05"
 },
 {
 "name": "Baldstew",
@@ -3121,7 +3284,8 @@
 "fx": 0.476,
 "fy": 0.406,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH1.2)"
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2023-05"
 },
 {
 "name": "OneOfYou",
@@ -3131,7 +3295,8 @@
 "fx": 0.082,
 "fy": 0.44,
 "active": true,
-"tier": "1 slot per month Fr-Su (1FR-SU)"
+"tier": "1 slot per month Fr-Su (1FR-SU)",
+"since": "2023-05"
 },
 {
 "name": "Heikoon",
@@ -3159,7 +3324,8 @@
 "fx": 0.509,
 "fy": 0.738,
 "active": true,
-"tier": "1 slot per month Fr-Su (1FR-SU)"
+"tier": "1 slot per month Fr-Su (1FR-SU)",
+"since": "2022-11"
 },
 {
 "name": "Luka Digala",
@@ -3203,7 +3369,8 @@
 "photo": "photos/nyc-og-dj-bonds.jpg",
 "bio": "New York’s block parties beginning in the late ‘70s birthed many of NYC’s club legends, and DJ Bonds came up alongside these greats playing at events and clubs as the crossover between house, disco, electro, and hip hop gradually took different turns for different artists. Early experiences at Adam’s Apple, Baseline, and Copacabana led to bigger events featuring A-list hip hop talent like MC Lyte, KRS-One, Slick Rick, and many more, while hip hop and house music remained mutually relevant. After earning the respect of Grandmaster Flash, Red Alert, Professor X from X Clan, the great Bobby Davis of S.U.R.E. Record Pool, and others, Bonds went on to work with RuPaul and Larry Tee, Ralph McDaniels, David Bowie, Blondie, Public Enemy, Terence Trent D’Arby, and more and earned a residency at the legendary The World club. He became good friends with Larry Levan during these heady days, but the closure of the Paradise Garage in 1987, hip hop’s drift into hardcore away from its disco and funk roots, and the departure of friends like Levan and Robert Owens signalled changing times. Following the 1989 Happy Lands fire and the closure of The World and other clubs he played at the time, Bonds left for Detroit.Motown initially proved underwhelming after New York, then the unquestioned club music capital of the world with unparalleled infrastructure and technology. An early meeting with Al Ester led him to Ken Collier on Robert Owens’ recommendation: seeing Collier at Heaven finally compared to his NYC expectations. Ester introduced him to Norm Talley: the three have been friends ever since, but practical matters took precedence as he earned his audio engineering degree at the Recording Institute of Detroit, raised his family, and recovered from serious health issues that left him nearly blind for a time. In the 30 years he’s known Ester and Talley, they’ve produced their own parties and kept DJ Bonds abreast of new music through his semi-retirement. Since 2020, he has played alongside Norm at Motor City Wine in Detroit, rebuilt his studio and again began producing his own music, while remaining dedicated to the vinyl ethos he learned from his heroes Grandmaster Flash and Larry Levan. Combining four decades of DJing and studio experience from two of the most important cities for dance music, as an original house music influencer DJ Bonds is returning to his first love with veteran experience and undiminished passion looking towards the future.",
 "active": true,
-"tier": "2 weekend slots/month Fr-Su (2FR-SU)"
+"tier": "2 weekend slots/month Fr-Su (2FR-SU)",
+"since": "2021-05"
 },
 {
 "name": "M/ART",
@@ -3249,7 +3416,8 @@
 "fx": 0.452,
 "fy": 0.331,
 "active": true,
-"tier": "2 x Month Residency Mon-Thu 7-10PM (R2)"
+"tier": "2 x Month Residency Mon-Thu 7-10PM (R2)",
+"since": "2020-12"
 },
 {
 "name": "FRANK TYRA",
@@ -3259,7 +3427,8 @@
 "fx": 0.539,
 "fy": 0.288,
 "active": true,
-"tier": "1 Weekend slot/month Prime Time (WE1)"
+"tier": "1 Weekend slot/month Prime Time (WE1)",
+"since": "2022-02"
 },
 {
 "name": "Sal Corson",
@@ -3269,7 +3438,8 @@
 "fx": 0.49,
 "fy": 0.533,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-01"
 },
 {
 "name": "Cheeseman72",
@@ -3297,7 +3467,8 @@
 "fx": 0.272,
 "fy": 0.286,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2021-07"
 },
 {
 "name": "Andree Katić",
@@ -3325,7 +3496,8 @@
 "fx": 0.886,
 "fy": 0.154,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-01"
 },
 {
 "name": "J-KIND",
@@ -3344,7 +3516,8 @@
 "fx": 0.557,
 "fy": 0.377,
 "active": true,
-"tier": "1 slot/month 1AM - 11AM (BASIC)"
+"tier": "1 slot/month 1AM - 11AM (BASIC)",
+"since": "2023-01"
 },
 {
 "name": "MATTHEW MARES",
@@ -3354,7 +3527,8 @@
 "fx": 0.341,
 "fy": 0.62,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2023-01"
 },
 {
 "name": "MICHELE CARREA",
@@ -3364,7 +3538,8 @@
 "fx": 0.422,
 "fy": 0.532,
 "active": true,
-"tier": "Monthly Residency 4PM - 6PM (R1.1)"
+"tier": "Monthly Residency 4PM - 6PM (R1.1)",
+"since": "2021-03"
 },
 {
 "name": "MadSounds",
@@ -3383,7 +3558,8 @@
 "fx": 0.5,
 "fy": 0.12,
 "active": true,
-"tier": "1 slot per month Mo-Th (1MO-TH)"
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2022-12"
 },
 {
 "name": "DJ MAV R",
@@ -3402,7 +3578,8 @@
 "fx": 0.624,
 "fy": 0.637,
 "active": true,
-"tier": "1 slot/month 1AM - 11AM (BASIC)"
+"tier": "1 slot/month 1AM - 11AM (BASIC)",
+"since": "2021-01"
 },
 {
 "name": "ALĒ VIGNERI",
@@ -3430,7 +3607,8 @@
 "fx": 0.401,
 "fy": 0.201,
 "active": true,
-"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)"
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2022-09"
 },
 {
 "name": "JAN SYRE",
@@ -3440,7 +3618,8 @@
 "fx": 0.467,
 "fy": 0.198,
 "active": true,
-"tier": "2 slots/month Mo-Th (2MO-TH1.2)"
+"tier": "2 slots/month Mo-Th (2MO-TH1.2)",
+"since": "2022-09"
 },
 {
 "name": "DJ MAPJ",
@@ -3450,7 +3629,8 @@
 "fx": 0.517,
 "fy": 0.384,
 "active": true,
-"tier": "1 slot/month Su-Thu Prime Time (SUTHP1)"
+"tier": "1 slot/month Su-Thu Prime Time (SUTHP1)",
+"since": "2022-08"
 },
 {
 "name": "IM20",
@@ -3496,7 +3676,8 @@
 "fx": 0.537,
 "fy": 0.241,
 "active": true,
-"tier": "1 slot/month Su-Thu Prime Time (SUTHP1)"
+"tier": "1 slot/month Su-Thu Prime Time (SUTHP1)",
+"since": "2022-05"
 },
 {
 "name": "JAMES BIDWELL",
@@ -3506,7 +3687,8 @@
 "fx": 0.519,
 "fy": 0.136,
 "active": true,
-"tier": "1 Weekend slot/month Prime Time (WE1)"
+"tier": "1 Weekend slot/month Prime Time (WE1)",
+"since": "2022-06"
 },
 {
 "name": "ALEX MAC",
@@ -3516,7 +3698,11 @@
 "fx": 0.525,
 "fy": 0.313,
 "active": true,
-"tier": "1 slot/month 1AM - 11AM (BASIC)"
+"tier": "1 slot/month 1AM - 11AM (BASIC)",
+"since": "2021-03",
+"archive": true,
+"alwaysArchive": true,
+"archiveLast": 3
 },
 {
 "name": "LUCA PIGATTO",
@@ -3526,7 +3712,8 @@
 "fx": 0.393,
 "fy": 0.206,
 "active": true,
-"tier": "1 slot/month Mon-Thu 10am-6pm (MOTHB1)"
+"tier": "1 slot/month Mon-Thu 10am-6pm (MOTHB1)",
+"since": "2022-02"
 },
 {
 "name": "SOULJAN",
@@ -3536,7 +3723,8 @@
 "fx": 0.811,
 "fy": 0.204,
 "active": true,
-"tier": "2 x Month Residency Mon-Thu 7-10PM (R2)"
+"tier": "2 x Month Residency Mon-Thu 7-10PM (R2)",
+"since": "2021-01"
 },
 {
 "name": "DJ DIBBEN",
@@ -3572,7 +3760,9 @@
 "bio": "As a DJ I began in 1991. In 1993-94 I was a member of the legendary DMC (Disco Mix Club- Association of DJs based in the UK).In year 2007 I was the first Czech DJ posted my own mashup mixes to show Factory Bootleg Monopol, which was broadcasted on famous Evropa 2 radio station. In 2011 I released EDM track \"Left You Behind\", which was my first track officially released on Beatport and was played on\n\nlegendary radio MusicONE in Chris Lewis “Dance Evolution” radio show. During years 2019 - 2021 I released few tracks in house genre which some of them were in Top 100 chart on Beatport.My residency was also accepted by Czech music TV channel Óčko, where I became the official DJ of Party Ride Live projects with many Czech music stars.During my career I visited many prestigious clubs in the Czech Republic and also in the Slovak Republic, Poland, Ireland and Croatia. I was participated in many festivals and played with many leading Czech and foreign DJs. But at the peak of my career I considered the year 2017 when I got engaged on most known party island Ibiza. I played there in many leadings bars and clubs. I havebeen constantly engaged there since that year.www.djleemac.com\n\nwww.beatport.com/djleemac\n\nwww.traxsource.com/djleemac\n\nwww.facebook.com/djleemac\n\nwww.facebook.com/djleemacofficial\n\nwww.instagram.com/djleemacofficial\n\nwww.mixcloud.com/djleemac",
 "fx": 0.496,
 "fy": 0.206,
-"active": false
+"active": true,
+"tier": "1 slot/month 1AM - 11AM (BASIC)",
+"since": "2021-11"
 },
 {
 "name": "STU COLLINS",
@@ -3591,7 +3781,8 @@
 "fx": 0.637,
 "fy": 0.295,
 "active": true,
-"tier": "2 x Month Weekend Residency  R3.1"
+"tier": "2 x Month Weekend Residency  R3.1",
+"since": "2021-02"
 },
 {
 "name": "ANTONIO RODRÍGUEZ",
@@ -3601,7 +3792,8 @@
 "fx": 0.618,
 "fy": 0.418,
 "active": true,
-"tier": "Monthly Residency 4PM - 6PM (R1.1)"
+"tier": "Monthly Residency 4PM - 6PM (R1.1)",
+"since": "2021-04"
 },
 {
 "name": "ELFIGO",
@@ -3649,7 +3841,8 @@
 "fx": 0.5,
 "fy": 0.28,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2025-08"
 },
 {
 "name": "HЏΞSТЯΛ",
@@ -3677,6 +3870,7 @@
 "fx": 0.416,
 "fy": 0.339,
 "active": true,
-"tier": "1 slot per month Mo-Th 12PM-3PM (noon)"
+"tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
+"since": "2026-03"
 }
 ]

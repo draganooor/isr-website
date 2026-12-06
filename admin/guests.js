@@ -1,7 +1,7 @@
 // Admin tab "Gäste": guest DJ mixes from /guest. Listen, accept (sends the acceptance email with the booking links)
 // or decline. Once the guest books in Koalendar with the same email, the calendar sync fills in the air date.
 import { db, st, fsM, stM, $, esc, mb, setMsg, niceError } from "../portal/fb.js";
-import { GUEST_MAIL, guestMail, declineMail, supporterMail } from "../portal/guest-mail.js";
+import { GUEST_MAIL, guestMail, declineMail, supporterMail, residentMail } from "../portal/guest-mail.js";
 
 const SITE = new URL("../", location.href).href;
 const fmtDate = s => s ? new Date(s + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "";
@@ -11,7 +11,7 @@ const pad = n => String(n).padStart(2, "0");
 const insta = h => h ? `<a href="https://www.instagram.com/${esc(h.replace(/^@/, ""))}/" target="_blank" rel="noopener">${esc(h)}</a>` : "";
 let G = {}, MAILCFG = {};
 
-const FIELDS = ["subject", "text", "guestLink", "guestLabel", "donateLink", "donateLabel", "declineSubject", "declineText", "supporterSubject", "supporterText", "supporterLabel", "supporterLowLink", "supporterHighLink"];
+const FIELDS = ["subject", "text", "guestLink", "guestLabel", "donateLink", "donateLabel", "declineSubject", "declineText", "supporterSubject", "supporterText", "supporterLabel", "supporterLowLink", "supporterHighLink", "residentSubject", "residentText", "residentLabel", "residentLink"];
 function fillMailForm() {
   for (const k of FIELDS) { const el = $("#gm_" + k); if (el && document.activeElement !== el) el.value = MAILCFG[k] ?? GUEST_MAIL[k] ?? ""; }
 }
@@ -38,7 +38,7 @@ function item(x, actions, extra = "") {
     ${x.photoPath ? `<a data-gphoto="${esc(x.id)}" target="_blank" rel="noopener"><img class="photo" style="width:96px" alt="" data-gimg="${esc(x.id)}"></a>` : ""}
     <div style="flex:1 1 260px"><h3>${esc(x.name)} · ${esc(x.title)}</h3>
     <div class="mute small">${insta(x.instagram)} · ${esc(x.email)} · ${mb(x.size || 0)} · eingereicht ${esc(fmtTs(x.t))}</div>
-    ${x.genre || x.country || x.experience ? `<div class="mute small">${[x.genre, x.country, x.experience && "DJ seit " + x.experience.replace("under 1 year", "unter 1 Jahr").replace("1 - 5 years", "1–5 Jahren").replace("more than 5 years", "über 5 Jahren")].filter(Boolean).map(esc).join(" · ")}</div>` : ""}${extra}</div></div>
+    ${x.genre || x.country || x.experience ? `<div class="mute small">${[[x.firstName, x.lastName].filter(Boolean).join(" "), x.genre, x.country, x.experience && "DJ seit " + x.experience.replace("under 1 year", "unter 1 Jahr").replace("1 - 5 years", "1–5 Jahren").replace("more than 5 years", "über 5 Jahren")].filter(Boolean).map(esc).join(" · ")}</div>` : ""}${extra}</div></div>
     ${x.caption ? `<details><summary class="small">Caption</summary><div class="pre">${esc(x.caption)}</div></details>` : ""}
     <div data-gplayer="${esc(x.id)}"></div>
     <div class="actions">${actions}</div></li>`;
@@ -140,4 +140,5 @@ const preview = make => () => {
 };
 $("#gmPreview").addEventListener("click", preview(guestMail));
 $("#gmDeclinePreview").addEventListener("click", preview(declineMail));
+$("#gmResidentPreview").addEventListener("click", preview(residentMail));
 $("#gmSupporterPreview").addEventListener("click", preview((c, v) => supporterMail(c, { ...v, tier: "high" })));

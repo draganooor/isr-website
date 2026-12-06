@@ -35,10 +35,11 @@
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="shows" aria-selected="true">Shows<span class="n" id="nShows" hidden></span></button>
       <button role="tab" data-tab="guests" aria-selected="false">Gäste<span class="n" id="nGuests" hidden></span></button>
+      <button role="tab" data-tab="tracks" aria-selected="false">Tracks<span class="n" id="nTracks" hidden></span></button>
       <button role="tab" data-tab="promo" aria-selected="false">Promo<span class="n" id="nPromo" hidden></span></button>
       <button role="tab" data-tab="edits" aria-selected="false">Profil-Änderungen<span class="n" id="nEdits" hidden></span></button>
       <button role="tab" data-tab="slots" aria-selected="false">Slots</button>
-      <button role="tab" data-tab="people" aria-selected="false">Residents</button>
+      <button role="tab" data-tab="people" aria-selected="false">Residents<span class="n" id="nReqs" hidden></span></button>
     </div>
 
     <div data-panel="shows">
@@ -47,7 +48,9 @@
         <ul class="list" id="showsNew"></ul></div>
       <div class="card"><h2>Erledigt</h2><ul class="list" id="showsDone"></ul></div>
       <div class="card" id="driveCard"><h2>Archiv in Google Drive</h2>
-        <p class="mute small">Jeder neue Mix landet automatisch in deinem Drive-Ordner „RE MP3 File“ (Dateiname = Sendetermin), das Foto in „RE Mix-Cover“, und bekommt eine Zeile im Sheet „4. Resident Upload“, wie bisher beim Formular.</p>
+        <p class="mute small"><b>Residents:</b> Jeder hochgeladene Mix kommt in den Drive-Ordner „RE MP3 File“ (Dateiname mit Sendetermin und Uhrzeit), das Foto in „RE Mix-Cover“, und bekommt eine Zeile im Sheet „4. Resident Upload“.<br>
+        <b>Gäste:</b> Erst wenn du einen Gast annimmst, kommen Mix und Foto in „GS MP3“ und „GS Photo“ und er bekommt eine Zeile im Sheet „3. Guest Submissions“. Abgelehnte Gäste landen nirgends.<br>
+        <b>Tracks:</b> Angenommene Tracks kommen in die Ordner des alten „Releases“-Formulars und bekommen eine Zeile im Sheet „Releases“.</p>
         <p class="small" id="driveState">Noch nicht verbunden.</p>
         <div class="actions" id="driveLinks"></div>
         <details id="driveSetup"><summary class="small">Verbindung einrichten</summary>
@@ -55,6 +58,19 @@
           <div class="actions"><button class="btn" id="driveBtn" type="button">Mit Google Drive verbinden</button></div>
         </details>
         <p class="msg" id="driveMsg"></p>
+      </div>
+      <div class="card" id="mcCard"><h2>Show-Archiv (Zusatzangebot)</h2>
+        <p class="mute small">Residents, die auf Patreon mindestens 5 € mehr als ihren Stufenpreis zahlen, bekommen ihre vergangenen Shows als Player auf ihrer Resident-Seite. Der Patreon-Abgleich prüft das jede Nacht.<br>
+        Dafür wird jede gesendete Show dieser Residents <b>unlisted</b> auf Mixcloud geladen (nur als Speicher, wegen der Lizenzen): Sie erscheint <b>nicht</b> auf ISRs Kanal, Follower bekommen keine Nachricht. Ob eine Show öffentlich auf dem Kanal erscheint, entscheiden die DJs weiter selbst über das Upload-Formular, daran ändert sich nichts. Hat ein DJ eine Show schon öffentlich auf den Kanal gestellt, wird sie nur verknüpft.</p>
+        <p class="small" id="mcState">Noch nicht verbunden.</p>
+        <div id="mcOpts" class="hidden">
+          <label for="mcFrom">Nur Shows ab diesem Sendedatum (leer = alle seit Start der Website)</label><input id="mcFrom" type="date">
+          <div class="actions"><button class="btn" id="mcSave" type="button">Speichern</button></div>
+        </div>
+        <details id="mcSetup"><summary class="small">Verbindung einrichten</summary>
+          <p class="mute small">Einmalig: mit ISRs Mixcloud-Konto auf <a href="https://www.mixcloud.com/developers/" target="_blank" rel="noopener">mixcloud.com/developers</a> unter „Personal access tokens“ einen Token anlegen (Rechte „Read and write“, Ablauf „Never“). Den Token in GitHub als Repository-Secret <b>MIXCLOUD_TOKEN</b> speichern. Spätestens 5 Minuten danach steht hier „Verbunden“.</p>
+        </details>
+        <p class="msg" id="mcMsg"></p>
       </div>
     </div>
 
@@ -101,8 +117,39 @@
         <label for="gm_declineSubject">Betreff</label><input id="gm_declineSubject" maxlength="200">
         <label for="gm_declineText">Text</label><textarea id="gm_declineText" rows="10" maxlength="5000"></textarea>
         <div class="actions"><button type="button" class="btn ghost" id="gmDeclinePreview">Vorschau</button></div>
+        <h2 style="margin-top:28px">Resident-Einladung</h2>
+        <p class="mute small">Geht automatisch 3 Tage nach der Zusage raus (mit dem Patreon-Knopf). Auch hier gehen {name} und {title}, [resident-button] setzt den Knopf.</p>
+        <label for="gm_residentLink">Patreon-Link</label><input id="gm_residentLink" type="url" maxlength="300">
+        <label for="gm_residentLabel">Text auf dem Knopf</label><input id="gm_residentLabel" maxlength="60">
+        <label for="gm_residentSubject">Betreff</label><input id="gm_residentSubject" maxlength="200">
+        <label for="gm_residentText">Text</label><textarea id="gm_residentText" rows="12" maxlength="8000"></textarea>
+        <div class="actions"><button type="button" class="btn ghost" id="gmResidentPreview">Vorschau</button></div>
         <div class="actions"><button class="btn">Alle Mails speichern</button></div>
         <p class="msg" id="gmMsg"></p>
+      </form>
+    </div>
+
+    <div data-panel="tracks" class="hidden">
+      <div class="card"><h2>Neue Tracks</h2>
+        <p class="mute small">Von Residents eingereicht (Resident-Bereich → Your Tracks), schon im Radio-Format (MP3 192 kbps, Titel, DJ-Name und Cover in der Datei). Reinhören, dann „Annehmen“ (Zusage-Mail geht sofort raus) oder „Ablehnen“ (keine Mail, Track und Cover werden gelöscht).</p>
+        <ul class="list" id="tracksNew"></ul></div>
+      <div class="card"><h2>Angenommen: bei Radio King hochladen</h2>
+        <p class="mute small">Herunterladen, bei Radio King in den Ordner <b>Music</b> hochladen (nicht Recordings), dann „In Rotation ✓“ tippen. Jeder angenommene Track landet außerdem nach ein paar Minuten in den Ordnern deines alten „Releases“-Formulars im Drive und bekommt eine Zeile im Sheet „Releases“ (Spalte I zeigt den Status, J wie oft er lief).</p>
+        <ul class="list" id="tracksOk"></ul></div>
+      <div class="card" id="tracksGoneBox" hidden><h2>Bei Radio King löschen</h2>
+        <p class="mute small">Diese Tracks sind raus aus der Rotation, weil der Resident-Zugang beendet ist oder du sie herausgenommen hast. Bei Radio King im Ordner Music löschen, dann „Gelöscht ✓“ tippen.</p>
+        <ul class="list" id="tracksGone"></ul></div>
+      <div class="card"><h2>In der Rotation</h2>
+        <p class="mute small">Jedes Abspielen sieht der DJ mit Datum und Uhrzeit im Resident-Bereich unter seinem Track (keine Mails). Wird der Resident-Zugang gesperrt, fliegen seine Tracks automatisch hier raus.</p>
+        <ul class="list" id="tracksRot"></ul></div>
+      <form class="card" id="trackMailForm">
+        <h2>Zusage-Mail für Tracks</h2>
+        <p class="mute small">{name} wird durch den DJ-Namen ersetzt, {title} durch den Tracknamen. Ein Absatz mit „## “ davor wird zur Überschrift, Web-Adressen werden zu Links. Das Cover steht oben in der Mail.</p>
+        <label for="tm_acceptSubject">Betreff</label><input id="tm_acceptSubject" maxlength="200">
+        <label for="tm_acceptText">Text</label><textarea id="tm_acceptText" rows="10" maxlength="5000"></textarea>
+        <div class="actions"><button type="button" class="btn ghost" id="tmAcceptPreview">Vorschau</button></div>
+        <div class="actions"><button class="btn">Mail speichern</button></div>
+        <p class="msg" id="tmMsg"></p>
       </form>
     </div>
 
@@ -147,6 +194,11 @@
     </div>
 
     <div data-panel="people" class="hidden">
+      <div class="card hidden" id="reqCard">
+        <h2>Neue Anmeldungen</h2>
+        <p class="mute small">DJs, die sich selbst im Resident-Bereich angemeldet haben. Passt die E-Mail zu ihrer Patreon-Mitgliedschaft, werden sie automatisch freigeschaltet. Die übrigen landen hier.</p>
+        <ul class="list" id="reqs"></ul>
+      </div>
       <form class="card" id="invForm">
         <h2>Resident einladen</h2>
         <p class="mute small">Der Resident bekommt eine E-Mail mit einem Link, um sein Passwort zu setzen. Danach meldet er sich unter <a href="../resident/">…/resident</a> an.</p>
@@ -160,6 +212,6 @@
     </div>
   </section>
 </main>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>

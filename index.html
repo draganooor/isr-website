@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- pre-launch: until the official launch only browsers where an admin logged in (admin/) see this page; everyone else gets an empty page. Remove this script and the robots line at launch. -->
+<script>try { if (!localStorage.getItem("isrPreview")) { window.stop(); document.documentElement.innerHTML = ""; } } catch (e) {}</script>
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ibiza Stardust Radio</title>
 <meta name="description" content="Ibiza Stardust Radio: house, deep, afro and melodic sets from resident DJs around the world, live around the clock.">
@@ -218,6 +221,12 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .addcal .menu a{padding:11px 14px;border-radius:10px;text-decoration:none;color:var(--ink)}
 .addcal .menu a:hover{background:var(--bg2)}
 .nextshows .small{font-size:13px;margin:8px 0 0}
+.nextshows .past{display:block;padding:11px 0}
+.nextshows .past button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%}
+.nextshows .past button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.nextshows .past .pl{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:11px;flex:none}
+.nextshows .past iframe{display:block;width:100%;height:60px;border:0;margin-top:8px}
+.nextshows .more{all:unset;cursor:pointer;font-size:14px;margin-top:10px;text-decoration:underline}
 .nextshows.dark{margin-top:26px}
 .nextshows.dark li{border-color:rgba(255,255,255,.14)}
 .nextshows.dark .addcal summary{border-color:rgba(255,255,255,.3);color:#fff}
@@ -456,6 +465,7 @@ footer a{margin-right:18px;text-decoration:none}
         <div class="bio" id="pBio"></div>
         <div class="btns" style="margin-top:28px"><a href="#home" data-play-link>Listen live</a><button class="fol" id="pFollow" data-follow hidden></button></div>
         <div class="nextshows" id="pNext" hidden></div>
+        <div class="nextshows" id="pArch" hidden></div>
         <div class="plinks" id="pLinks"></div>
       </div>
     </div>
@@ -789,20 +799,49 @@ function route() {
     $("#pBio").textContent = r.bio || `${r.name} is a resident DJ on Ibiza Stardust Radio.`;
     const L = r.links || {}, LN = { instagram: "Instagram", soundcloud: "SoundCloud", mixcloud: "Mixcloud", website: "Website" };
     $("#pLinks").innerHTML = Object.keys(LN).filter(k => /^https:\/\//.test(L[k] || "")).map(k => `<a href="${esc(L[k])}" target="_blank" rel="noopener">${LN[k]}</a>`).join("");
-    setFollow($("#pFollow"), r); drawNext(r);
+    setFollow($("#pFollow"), r); drawNext(r); drawArchive(r);
     document.title = r.name + " · Ibiza Stardust Radio"; scrollTo(0, 0);
   } else { document.body.classList.remove("prof"); document.title = "Ibiza Stardust Radio"; }
   solid();
 }
 addEventListener("hashchange", route);
+// show archive: past shows as Mixcloud players, for residents with the archive add-on on Patreon ("archive": true in residents.json;
+// the list comes from Firestore public/archive, written by scripts/mixcloud_archive.py). A player only loads when tapped.
+let ARCH = null;
+const loadArchive = () => ARCH ||= getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/archive?key=${c.firebase.apiKey}`))
+  .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
+function drawArchive(r, n = 8) {
+  const box = $("#pArch"); box.hidden = true; box.innerHTML = "";
+  if (!r || !r.archive) return;
+  loadArchive().then(a => {
+    const all = (a[r.slug] || []).filter(x => /^\/[^?#]+\/$/.test(x.k || "")), list = all.slice(0, n);
+    if (location.hash !== "#dj-" + r.slug || !list.length) return;
+    const day = d => d ? new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) : "";
+    box.innerHTML = `<h3>Past shows</h3><ul>${list.map(x => `<li class="past"><button type="button" data-mc="${esc(x.k)}"><span class="pl" aria-hidden="true">▶</span><time>${esc(day(x.d))}</time><span>${esc(x.t || "Show")}</span></button></li>`).join("")}</ul>` +
+      (all.length > n ? `<button type="button" class="more" data-mcmore="${n + 12}">Show more</button>` : "");
+    box.hidden = false;
+  });
+}
+$("#pArch").addEventListener("click", e => {
+  const m = e.target.closest("[data-mcmore]"); if (m) { const r = ALL.find(x => "dj-" + x.slug === location.hash.slice(1)); return drawArchive(r, +m.dataset.mcmore); }
+  const b = e.target.closest("[data-mc]"); if (!b) return;
+  if (playing) toggle(); // one sound at a time: the live stream stops while a past show plays
+  const f = document.createElement("iframe");
+  f.src = "https://player-widget.mixcloud.com/widget/iframe/?" + new URLSearchParams({ feed: b.dataset.mc, mini: "1", hide_cover: "1", autoplay: "1" });
+  f.allow = "autoplay"; f.title = b.textContent.replace("▶", "").trim(); f.loading = "lazy";
+  b.parentNode.append(f); b.disabled = true;
+});
 // profile changes residents made in the resident area and ISR approved (Firestore, see firestore.rules)
 const residentEdits = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/residents?key=${c.firebase.apiKey}`))
   .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
-Promise.all([getJSON("residents.json"), residentEdits()]).then(([d, over]) => {
+// who is paying on Patreon right now (scripts/patreon_logins.py, every few minutes): hides and shows resident pages
+const patreonNow = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/patreon?key=${c.firebase.apiKey}`))
+  .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
+Promise.all([getJSON("residents.json"), residentEdits(), patreonNow()]).then(([d, over, pay]) => {
   const known = new Set(d.map(r => r.slug));
   d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], name: r.name, bio: over[r.slug].bio || r.bio } : r)
     .concat(Object.entries(over).filter(([k, o]) => !known.has(k) && o.name).map(([slug, o]) => ({ ...o, slug, featured: true, joinedAt: o.added || o.t }))); // residents added in the resident area
-  d.forEach(r => { r.new = isNew(r); });
+  d.forEach(r => { r.new = isNew(r); if (r.slug in pay && !r.alwaysActive) r.active = pay[r.slug]; });
   ALL = d.filter(r => r.active !== false).sort((a, b) => ((b.new ? 4 : 0) + (b.featured ? 2 : 0) + (b.photo ? 1 : 0)) - ((a.new ? 4 : 0) + (a.featured ? 2 : 0) + (a.photo ? 1 : 0)));
   render(); route(); drawSchedule(); drawUpcoming(); drawSpot();
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });

@@ -8,22 +8,6 @@ X-WR-CALDESC:Upcoming shows of DJ BK on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:dj-bk-20261203T1800@ibizastardustradio
-DTSTAMP:20261004T170000Z
-DTSTART:20261203T170000Z
-DTEND:20261203T180000Z
-SUMMARY:DJ BK on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
-URL:https://draganooor.github.io/isr-website/#dj-dj-bk
-LOCATION:https://draganooor.github.io/isr-website/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:DJ BK starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:dj-bk-20261217T1800@ibizastardustradio
 DTSTAMP:20261018T170000Z
 DTSTART:20261217T170000Z
@@ -198,6 +182,23 @@ UID:dj-bk-20270520T1800@ibizastardustradio
 DTSTAMP:20270321T160000Z
 DTSTART:20270520T160000Z
 DTEND:20270520T170000Z
+SUMMARY:DJ BK on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-dj-bk
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ BK starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-bk-20270603T1800@ibizastardustradio
+DTSTAMP:20270404T160000Z
+DTSTART:20270603T160000Z
+DTEND:20270603T170000Z
 SUMMARY:DJ BK on Ibiza Stardust Radio
 DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
  d. The show is confirmed on the Monday of its week.

@@ -14,7 +14,10 @@ service cloud.firestore {
     function resident() { return signedIn() && exists(/databases/$(db)/documents/access/$(request.auth.uid))
       && acc().get('disabled', false) != true; }
     function ownNew() { return resident() && request.resource.data.uid == request.auth.uid
-      && request.resource.data.slug == acc().slug && request.resource.data.status == 'new'; }
+      && request.resource.data.slug == acc().slug && request.resource.data.status == 'new' && capOk(); }
+    // Instagram's caption limit
+    function capOk() { return !('caption' in request.resource.data)
+      || (request.resource.data.caption is string && request.resource.data.caption.size() <= 2200); }
 
     // admins are added by hand in the console (document id = email, lower case)
     match /admins/{email} { allow read: if signedIn() && request.auth.token.email == email; }
@@ -27,10 +30,41 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invite']) && !('invite' in request.resource.data);
     }
     // one-time invite links from the welcome email; only readable by someone who has the link
+    // "Set your password" link request from resident/ (anyone, also before logging in); only the calendar sync reads and
+    // deletes it (scripts/password_links.py), and it sends nothing for emails without a login
+    match /pwreq/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['email', 't']) && request.resource.data.email is string
+        && request.resource.data.email.size() > 4 && request.resource.data.email.size() <= 120 && request.resource.data.t == request.time;
+    }
     match /invites/{token} {
       allow get: if resource.data.t > request.time - duration.value(30, 'd');
       allow create: if admin();
       allow delete: if admin() || (signedIn() && request.auth.uid == resource.data.uid);
+    }
+    // self sign-up (resident/app.js): a login asks to be linked to a resident page. The calendar sync emails a confirmation
+    // link from ISR's own address, marks the request "verified" once the link was opened, then links the page by itself when
+    // that email is the one of the resident's Patreon membership (scripts/access_requests.py); otherwise ISR confirms it on
+    // the admin page. Only the sync sets verified, check, checkedAt, notifiedAt and verifySentAt.
+    function reqFields(r) { return r.name is string && r.name.size() > 0 && r.name.size() <= 80
+      && r.slug is string && r.slug.matches('[a-z0-9-]{1,80}') && r.known is bool; }
+    match /requests/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid && request.auth.token.email is string
+        && !exists(/databases/$(db)/documents/access/$(request.auth.uid))
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'slug', 'known', 'status', 'verified', 't'])
+        && request.resource.data.uid == uid && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'pending' && request.resource.data.verified == false && reqFields(request.resource.data);
+      // the DJ may fix the picked page (the sync then checks it again) or ask for the confirmation email again
+      allow update: if admin() || (signedIn() && request.auth.uid == uid && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'slug', 'known', 'resend', 'check', 'checkedAt', 'notifiedAt'])
+        && !('check' in request.resource.data) && !('checkedAt' in request.resource.data) && !('notifiedAt' in request.resource.data)
+        && request.resource.data.get('resend', false) is bool && reqFields(request.resource.data));
+      allow delete: if admin() || (signedIn() && request.auth.uid == uid);
+    }
+    // the confirmation link from that email: opening it leaves verify/{token}; the sync compares it with the token it
+    // keeps in private/ (unreadable for everyone) and removes it again
+    match /verify/{token} {
+      allow create: if token.size() == 48 && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t == request.time;
     }
     // outgoing emails, sent by the "Trigger Email" extension
     match /mail/{id} {
@@ -56,7 +90,9 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'new' && request.resource.data.t == request.time
         && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'instagram', 'title', 'caption', 'path', 'fileName',
-             'size', 'converted', 'origName', 'photoPath', 'photoName', 'status', 't', 'genre', 'country', 'experience'])
+             'size', 'converted', 'origName', 'photoPath', 'photoName', 'status', 't', 'genre', 'country', 'experience', 'firstName', 'lastName'])
+        && (!('firstName' in request.resource.data) || (request.resource.data.firstName is string && request.resource.data.firstName.size() <= 60))
+        && (!('lastName' in request.resource.data) || (request.resource.data.lastName is string && request.resource.data.lastName.size() <= 60))
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
         && request.resource.data.email is string && request.resource.data.email.matches('[^@ ]+@[^@ ]+[.][^@ ]+') && request.resource.data.email.size() <= 120
         && request.resource.data.instagram is string && request.resource.data.instagram.size() <= 40
@@ -67,6 +103,18 @@ service cloud.firestore {
         && request.resource.data.experience in ['under 1 year', '1 - 5 years', 'more than 5 years']
         && request.resource.data.path.matches('guests/' + request.auth.uid + '/.+')
         && request.resource.data.photoPath.matches('guests/' + request.auth.uid + '/.+');
+      allow update, delete: if admin();
+    }
+    // tracks a resident sends for the daily rotation (tab "Your Tracks"); ISR accepts or declines them on the admin page,
+    // the calendar sync counts the plays and removes the tracks when the residency ends (scripts/track_plays.py)
+    match /tracks/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if ownNew() && request.resource.data.t == request.time && request.resource.data.name == acc().name
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'artist', 'title', 'path', 'fileName', 'size', 'coverPath', 'converted', 'origName', 'status', 't'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+        && (!('artist' in request.resource.data) || (request.resource.data.artist is string && request.resource.data.artist.size() > 0 && request.resource.data.artist.size() <= 120))
+        && request.resource.data.path.matches('tracks/' + request.auth.uid + '/.+')
+        && request.resource.data.coverPath.matches('tracks/' + request.auth.uid + '/.+');
       allow update, delete: if admin();
     }
     // PayPal donations seen by the calendar sync (paypal_donations.py); only ISR sees them

@@ -11,6 +11,8 @@ Google Form places, so everything is found where it always was:
 3. Guest DJs (from /guest) are copied once they have an air date (booked in Koalendar): mix and
    portrait into the old "Guest submissions" form folders, named the same way, and one row in
    "3. Guest Submissions" with the form's columns, plus air date, caption and status in Q–S.
+4. Residents' rotation tracks (tab "Your Tracks") are copied once ISR accepts them, into the folders and the sheet of the
+   old "Releases" Google Form (see Archive.tracks).
 The Firebase copy stays until the show is marked as aired (the admin page deletes it then).
 
 Google access: ISR connects its Google account once on the admin page ("Mit Google Drive
@@ -32,6 +34,10 @@ TOKEN_URL = os.environ.get("TOKEN_URL", "https://oauth2.googleapis.com/token")
 GUEST_SHEET_ID = "1SER3NP1XxMiv-U-8jNdrI9graD_1BOewIuEy2Y64Fw4"  # "3. Guest Submissions"
 GUEST_MP3_FOLDER = "0B-IaqS7I8imjflg2VGtpWnFMNVQzeThhTWpUbkxndWxkdXdZSlZvLVp3RTY2MVk3X2ptMzA"  # "GS MP3"
 GUEST_PHOTO_FOLDER = "0B-IaqS7I8imjfmxHVWNDdUk2QVdFUURFaTMzRDFBQ0xGN0l4YkdwS2ZFRmlCQ0dVOEJTcTg"  # "GS Photo"
+# residents' rotation tracks: the places of the old "Releases" Google Form
+RELEASE_SHEET_ID = "1b16ArX5u9X2S1AcnaXwpqeyPezieYm2Vgd9TyT8EPY0"  # "Releases"
+RELEASE_MP3_FOLDER = "14eFhkJZ36hto2oGqsGSJcnlQOApmzKa_fY_7ygc0zn3MAYOdfwJMGSanZwa4oM4vdBatkkDq"  # MP3 uploads of the form
+RELEASE_COVER_FOLDER = "1mHjViBVdDAcvHqDFoKnd0vCw0q7kMFnPl9QPl6ZptZRoS-H_fnHTiLLJMdPxdc6MLTeJpT9w"  # cover uploads of the form
 # ISR's existing places from the old resident Google Form (can be changed in config/drive)
 SHEET_ID = "1D7x5wbcreTAvV5OQy3Aos4t2BdkjGn4UIW4kqOwKVS8"  # "4. Resident Upload"
 SHEET_TAB = "Form Responses 1"
@@ -227,7 +233,8 @@ class Archive:
                 self.write(f"M{sh['sheetRow']}", [["Programmiert"]])
                 self.patch(f"shows/{sid_}", {"archive": "done"})
         g_copied, g_rows = self.guests(conf)
-        return f"drive: files copied {copied + g_copied}, sheet rows {rows + g_rows}"
+        t_copied, t_rows = self.tracks(conf)
+        return f"drive: files copied {copied + g_copied + t_copied}, sheet rows {rows + g_rows + t_rows}"
 
     def delete_row(self, n):
         """Removes sheet row n of the guest tab and moves the rows of later guests up by one."""
@@ -273,10 +280,10 @@ class Archive:
                     photo = OPEN + self.copy(g["photoPath"], f"{base}_Foto.{ext}", photo_dir, mime)[0]; copied += 1
                 fid, url = self.copy(g["path"], f"{base}_{slug(g.get('title'))}.mp3", mp3_dir, "audio/mpeg"); copied += 1
                 n = self.next_row("A")
-                # same columns as the old guest form: A time stamp, B e-mail, E Instagram, F DJ name, H set title,
-                # I e-mail, K genre, L country, N photo, O MP3, P experience; first/last name, bio and tracklist stay empty
-                self.write(f"A{n}:B{n}", [[up.strftime("%d.%m.%Y %H:%M:%S"), cell(g.get("email"))]])
-                self.write(f"E{n}:F{n}", [[cell(g.get("instagram")), cell(g.get("name"))]])
+                # same columns as the old guest form: A time stamp, B e-mail, C first name, D surname, E Instagram, F DJ name, H set title,
+                # C first name, D surname, I e-mail, K genre, L country, N photo, O MP3, P experience; bio and tracklist stay empty
+                self.write(f"A{n}:F{n}", [[up.strftime("%d.%m.%Y %H:%M:%S"), cell(g.get("email")), cell(g.get("firstName")),
+                                           cell(g.get("lastName")), cell(g.get("instagram")), cell(g.get("name"))]])
                 self.write(f"H{n}:I{n}", [[cell(g.get("title")), cell(g.get("email"))]])
                 self.write(f"K{n}:L{n}", [[cell(g.get("genre")), cell(g.get("country"))]])
                 self.write(f"N{n}:P{n}", [[photo, OPEN + fid, cell(g.get("experience"))]])
@@ -309,5 +316,72 @@ class Archive:
         return copied, rows
 
 
+    TRACK_LABEL = {"approved": "Angenommen, nach Music hochladen", "rotation": "In Rotation", "ended": "Bei Radio King löschen", "removed": "Gelöscht"}
+
+    def tracks(self, conf):
+        """Residents' tracks for the daily rotation, in the places of ISR's old "Releases" Google Form: once ISR accepts a track,
+        the finished MP3 (title, DJ and cover inside) goes into the form's MP3 folder, the cover into its cover folder, and the
+        track gets a row in the sheet "Releases" with the form's columns (time stamp, e-mail, artist, track name, MP3, cover),
+        plus status and play count in columns I and J. Column I follows the admin page, so anything that uploads to Radio King
+        (folder "Music") can read there what to add and what to delete. Once a track is deleted at Radio King ("Gelöscht"),
+        its Drive copies go to the bin. Declined tracks never reach Drive."""
+        res_sheet, res_tab = self.sheet, self.tab
+        self.sheet, self.tab = conf.get("releaseSheetId") or RELEASE_SHEET_ID, "'" + (conf.get("releaseSheetTab") or SHEET_TAB) + "'"
+        mp3_dir, cover_dir = conf.get("releaseMp3Folder") or RELEASE_MP3_FOLDER, conf.get("releaseCoverFolder") or RELEASE_COVER_FOLDER
+        copied = rows = 0
+        try:
+            if not conf.get("releaseSheetInit"):
+                self.write("I1:J1", [["Status (Website)", "Gespielt (Website)"]])
+                self.patch("config/drive", {"releaseSheetInit": True})
+            fresh = [x for st in ("approved", "rotation") for x in self.query("tracks", "status", st)]
+            for tid, t in sorted(fresh, key=lambda x: x[1].get("t") or ""):
+                if t.get("driveId") or not t.get("path"):
+                    continue
+                acc = self.get(f"access/{t.get('uid')}") or {} if t.get("uid") else {}
+                base = re.sub(r"[\\/:*?\"<>|]+", "", f"{t.get('artist') or t.get('name') or ''} - {t.get('title') or 'Track'}").strip(" -")[:150]
+                cover = OPEN + self.copy(t["coverPath"], f"{base} - COVER.jpg", cover_dir, "image/jpeg")[0] if t.get("coverPath") else ""
+                fid, url = self.copy(t["path"], base + ".mp3", mp3_dir, "audio/mpeg"); copied += 1 + bool(cover)
+                up = dt.datetime.fromisoformat((t.get("t") or dt.datetime.utcnow().isoformat() + "Z").replace("Z", "+00:00")).astimezone(ZoneInfo(TZ_NAME))
+                n = self.next_row("A")
+                plays = int(float(t.get("plays") or 0))
+                # same columns as the old form: A time stamp, B e-mail, C artist, D track name, E MP3, F cover (G/H release questions stay empty)
+                self.write(f"A{n}:F{n}", [[up.strftime("%m/%d/%Y %H:%M:%S"), cell(acc.get("email")), cell(t.get("artist") or t.get("name")), cell(t.get("title")), OPEN + fid, cover]])
+                self.write(f"I{n}:J{n}", [[self.TRACK_LABEL.get(t.get("status"), ""), plays]])
+                self.patch(f"tracks/{tid}", {"driveId": fid, "driveLink": url, "coverLink": cover, "sheetRow": n, "sheetStatus": t.get("status") or "", "sheetPlays": plays})
+                rows += 1
+            # status and plays in step with the admin page
+            for st in ("approved", "rotation", "ended", "removed"):
+                for tid, t in self.query("tracks", "status", st):
+                    n, plays = t.get("sheetRow"), int(float(t.get("plays") or 0))
+                    if not n or (t.get("sheetStatus") == st and int(float(t.get("sheetPlays") or 0)) == plays):
+                        continue
+                    self.write(f"I{n}:J{n}", [[self.TRACK_LABEL.get(st, st), plays]])
+                    if st == "removed":
+                        for fid in (t.get("driveId"), (t.get("coverLink") or "").replace(OPEN, "")):
+                            if fid:
+                                r = self.g.patch(f"{DRIVE}/drive/v3/files/{fid}", json={"trashed": True}, timeout=30)
+                                if r.status_code not in (200, 404):
+                                    r.raise_for_status()
+                    self.patch(f"tracks/{tid}", {"sheetStatus": st, "sheetPlays": plays})
+        finally:
+            self.sheet, self.tab = res_sheet, res_tab
+        return copied, rows
+
+
 def run(s, project):
-    return Archive(s, project).run()
+    # a failure shows up on the admin page (Archiv in Google Drive) instead of only in the job log
+    a = Archive(s, project)
+    try:
+        out = a.run()
+    except Exception as e:
+        msg = str(e)
+        if getattr(e, "response", None) is not None:
+            msg += " " + e.response.text[:200]
+        try:
+            a.patch("config/drive", {"error": "Archiv-Fehler: " + msg[:400]})
+        except Exception:
+            pass
+        raise
+    if out != "drive: not connected" and (a.get("config/drive") or {}).get("error", "").startswith("Archiv-Fehler"):
+        a.patch("config/drive", {"error": ""})
+    return out

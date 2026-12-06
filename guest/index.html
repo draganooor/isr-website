@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../portal/portal.css">
 </head>
 <body>
-<header><a class="home" href="../">Ibiza Stardust Radio</a><a class="small mute" href="../resident/">Resident login</a></header>
+<header><span class="home">Ibiza Stardust Radio</span><a class="small mute" href="../resident/">Resident login</a></header>
 <main>
   <span class="mute small">Ibiza Stardust Radio · Guest DJs</span>
   <h1>Play a guest show</h1>
@@ -29,6 +29,10 @@
     <p class="mute small hint">A photo of you, not a cover or artwork. Ideally a sharp, high-resolution portrait or a photo of you at the decks, with your face clearly visible.</p>
     <input id="gPhoto" type="file" accept="image/*,.heic" required>
 
+    <div class="row">
+      <div><label for="gFirst">First name</label><input id="gFirst" maxlength="60" required autocomplete="given-name"></div>
+      <div><label for="gLast">Surname</label><input id="gLast" maxlength="60" required autocomplete="family-name"></div>
+    </div>
     <label for="gName">DJ name</label>
     <p class="mute small hint">Exactly as it should appear on the radio and on Instagram.</p>
     <input id="gName" maxlength="80" required autocomplete="nickname">
@@ -40,7 +44,7 @@
     <p class="mute small hint" style="margin-top:6px">We send our answer to this email. Use the same email later when you book your slot.</p>
     <div class="row">
       <div><label for="gGenre">Genre of your mix</label><input id="gGenre" maxlength="80" required placeholder="e.g. Deep House, Melodic Techno"></div>
-      <div><label for="gCountry">Country you are based in</label><input id="gCountry" maxlength="60" required autocomplete="country-name"></div>
+      <div><label for="gCountry">Country you are based in</label><select id="gCountry" required autocomplete="country-name"><option value="">Choose your country</option></select></div>
     </div>
     <label for="gExp">Experience as a DJ</label>
     <select id="gExp" required>
@@ -66,6 +70,6 @@
     <p class="mute small">Every guest DJ plays one show with us. Afterwards you can apply to become a resident.</p>
   </div>
 </main>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>

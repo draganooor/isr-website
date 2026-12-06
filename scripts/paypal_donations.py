@@ -21,6 +21,8 @@ def _val(v):
             return v[k]
     if "mapValue" in v:
         return {k: _val(x) for k, x in v["mapValue"].get("fields", {}).items()}
+    if "arrayValue" in v:
+        return [_val(x) for x in v["arrayValue"].get("values", [])]
     return None
 
 
@@ -33,6 +35,8 @@ def _enc(x):
         return {"timestampValue": x.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
     if isinstance(x, dict):
         return {"mapValue": {"fields": {k: _enc(v) for k, v in x.items()}}}
+    if isinstance(x, (list, tuple)):
+        return {"arrayValue": {"values": [_enc(v) for v in x]}}
     return {"stringValue": str(x)}
 
 

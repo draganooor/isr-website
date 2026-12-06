@@ -1,7 +1,9 @@
 // Admin page for Dragan: new shows, promo material, profile approvals, resident invitations.
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
 import { welcomeMail } from "../portal/welcome-mail.js";
+import { requestDeclineMail } from "../portal/access-mail.js";
 import { startGuests } from "./guests.js";
+import { startTracks, endTracks } from "./tracks.js?v=3";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
@@ -44,6 +46,7 @@ authM.onAuthStateChanged(auth, async u => {
     return show("noadmin");
   }
   const ok = await fsM.getDoc(fsM.doc(db, "admins", u.email.toLowerCase())).then(d => d.exists()).catch(() => false);
+  if (ok) try { localStorage.setItem("isrPreview", "1"); } catch {} // pre-launch: this browser may see the homepage (index.html)
   if (!ok) {
     $("#noadminText").innerHTML = `<p>Dein Konto ist da, aber noch nicht als Admin eingetragen. Einmalig in der Firebase-Konsole:</p>
       <ol><li><b>Firestore Database</b> öffnen, <b>Sammlung starten</b></li><li>Sammlungs-ID: <b>admins</b></li><li>Dokument-ID: <b>${esc(u.email.toLowerCase())}</b></li><li>Feld: <b>name</b>, Wert: dein Name, <b>Speichern</b></li></ol>
@@ -132,6 +135,7 @@ $("#blockForm").addEventListener("submit", async e => {
 
 function start() {
   startGuests(unsub); // guest DJ mixes (admin/guests.js)
+  startTracks(unsub); // residents' tracks for the daily rotation (admin/tracks.js)
   // slots
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", ibizaNow().date), fsM.orderBy("date"), fsM.limit(300)), s => {
     const l = docs(s).sort((a, b) => a.id < b.id ? -1 : 1);
@@ -145,8 +149,20 @@ function start() {
     if (c.clientId && !$("#driveCid").value) $("#driveCid").value = c.clientId;
     const on = c.status === "connected";
     $("#driveState").textContent = c.error ? c.error : on ? (c.sheetUrl ? "Verbunden ✓ Neue Mixe werden alle 5 Minuten übertragen." : "Verbunden ✓ Die ersten Mixe kommen in den nächsten Minuten an.") : c.pending ? "Wird verbunden… das dauert bis zu 5 Minuten." : "Noch nicht verbunden.";
-    $("#driveLinks").innerHTML = (c.sheetUrl ? `<a class="btn" href="${esc(c.sheetUrl)}" target="_blank" rel="noopener">Sheet öffnen</a>` : "") + (c.folderUrl ? `<a class="btn ghost" href="${esc(c.folderUrl)}" target="_blank" rel="noopener">Ordner öffnen</a>` : "");
+    const link = (href, label, cls = "btn ghost") => `<a class="${cls}" href="${href}" target="_blank" rel="noopener">${label}</a>`;
+    $("#driveLinks").innerHTML = on ? link(esc(c.sheetUrl) || "https://docs.google.com/spreadsheets/d/1D7x5wbcreTAvV5OQy3Aos4t2BdkjGn4UIW4kqOwKVS8/edit", "Resident-Sheet", "btn")
+      + link("https://docs.google.com/spreadsheets/d/1SER3NP1XxMiv-U-8jNdrI9graD_1BOewIuEy2Y64Fw4/edit", "Gast-Sheet", "btn")
+      + link(esc(c.folderUrl) || "https://drive.google.com/drive/folders/0B-IaqS7I8imjfjNqVGlGM1lrcnhhTjVBQjFGOEl6WHBQSmRCM0U3QW9jeHRyOS1nSG5mMm8", "RE MP3 File")
+      + link("https://drive.google.com/drive/folders/0B-IaqS7I8imjflg2VGtpWnFMNVQzeThhTWpUbkxndWxkdXdZSlZvLVp3RTY2MVk3X2ptMzA", "GS MP3") : "";
     $("#driveSetup").open = !on && !c.pending;
+  }));
+  // show archive add-on (scripts/mixcloud_archive.py uploads unlisted to Mixcloud)
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "mixcloud"), d => {
+    const c = d.exists() ? d.data() : {}, on = c.status === "connected";
+    $("#mcState").textContent = c.error ? c.error : on ? `Verbunden mit Mixcloud${c.user ? " (" + c.user + ")" : ""} ✓` : "Noch nicht verbunden.";
+    $("#mcOpts").classList.toggle("hidden", !on);
+    if (on && document.activeElement !== $("#mcFrom")) $("#mcFrom").value = c.from || "";
+    $("#mcSetup").open = !on;
   }));
   // shows
   unsub.push(fsM.onSnapshot(recent("shows"), s => {
@@ -199,6 +215,16 @@ function start() {
     const l = docs(s).sort((a, b) => a.name.localeCompare(b.name));
     PEOPLE = l; drawGrid(); drawPeople();
   }));
+  // self sign-ups waiting for ISR (resident/app.js, scripts/access_requests.py)
+  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "requests"), fsM.where("status", "==", "pending")), s => {
+    const l = docs(s).sort((a, b) => (b.t?.seconds || 0) - (a.t?.seconds || 0));
+    badge("#nReqs", l.length); $("#reqCard").classList.toggle("hidden", !l.length);
+    const CHECK = { "unknown-page": "Name steht nicht als Resident auf der Website", taken: "Für diese Seite gibt es schon einen Login",
+      "no-patreon": "Patreon gerade nicht prüfbar", "no-patron": "Keine aktive Patreon-Mitgliedschaft gefunden", "other-email": "Patreon läuft über eine andere E-Mail" };
+    $("#reqs").innerHTML = l.map(x => `<li><b>${esc(x.name)}</b>${x.known ? "" : ' <span class="pill">nicht auf der Website</span>'} <span class="mute small">${esc(x.email)}</span>
+      <div class="mute small">${x.verified ? "E-Mail bestätigt ✓" : "E-Mail noch nicht bestätigt"}${x.check ? " · " + esc(CHECK[x.check] || x.check) : x.verified ? " · wird gerade mit Patreon abgeglichen" : ""} · ${esc(fmtTs(x.t))}</div>
+      <div class="actions"><button class="btn" data-reqok="${esc(x.id)}">Freischalten</button><button class="btn bad" data-reqno="${esc(x.id)}">Ablehnen</button></div></li>`).join("");
+  }, () => {}));
   fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(d => {
     DJS = d.filter(r => r.active !== false).sort((a, b) => a.name.localeCompare(b.name));
   });
@@ -271,6 +297,19 @@ document.addEventListener("click", async e => {
       });
     }
     if (d.reject) { if (confirm("Änderung ablehnen?")) await fsM.updateDoc(fsM.doc(db, "edits", d.reject), { status: "rejected", doneAt: fsM.serverTimestamp() }); }
+    if (d.reqok) {
+      t.disabled = true;
+      const ref = fsM.doc(db, "requests", d.reqok), x = (await fsM.getDoc(ref)).data();
+      const dj = DJS.find(r => r.slug === x.slug) || { name: x.name, slug: x.slug, isNew: true };
+      await fsM.setDoc(fsM.doc(db, "access", d.reqok), { slug: dj.slug, name: dj.name, email: x.email, isNew: !!dj.isNew, disabled: false, via: "request", t: fsM.serverTimestamp() });
+      await fsM.updateDoc(ref, { status: "approved", doneAt: fsM.serverTimestamp() });
+      await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: welcomeMail({ name: dj.name, link: SITE + "resident/", site: SITE, self: true }), kind: "welcome", t: fsM.serverTimestamp() });
+    }
+    if (d.reqno && confirm("Anmeldung ablehnen? Der DJ bekommt eine kurze Mail, dass er sich bei uns auf Instagram melden soll.")) {
+      const ref = fsM.doc(db, "requests", d.reqno), x = (await fsM.getDoc(ref)).data();
+      await fsM.updateDoc(ref, { status: "declined", doneAt: fsM.serverTimestamp() });
+      await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: requestDeclineMail({ name: x.name, site: SITE }), kind: "access-declined", t: fsM.serverTimestamp() });
+    }
     if (d.copylink) { await navigator.clipboard.writeText(d.copylink); t.textContent = "Kopiert ✓"; }
     if (d.resend) {
       const a = (await fsM.getDoc(fsM.doc(db, "access", d.resend))).data();
@@ -279,7 +318,12 @@ document.addEventListener("click", async e => {
       else { if (a.invite) await fsM.updateDoc(fsM.doc(db, "access", d.resend), { invite: fsM.deleteField() }); await authM.sendPasswordResetEmail(auth, a.email); }
       t.textContent = "Gesendet ✓";
     }
-    if (d.toggle) { const ref = fsM.doc(db, "access", d.toggle), cur = await fsM.getDoc(ref); await fsM.updateDoc(ref, { disabled: !cur.data().disabled }); }
+    if (d.toggle) {
+      const ref = fsM.doc(db, "access", d.toggle), cur = await fsM.getDoc(ref), off = !cur.data().disabled;
+      if (off && !confirm(`Zugang von ${cur.data().name} sperren? Seine Tracks fliegen dann aus der Daily Rotation und werden gelöscht.`)) return;
+      await fsM.updateDoc(ref, { disabled: off });
+      if (off) await endTracks(d.toggle); // residency over: tracks leave the rotation (admin/tracks.js)
+    }
   } catch (err) { alert(niceError(err, true)); t.disabled = false; }
 });
 
@@ -342,4 +386,10 @@ $("#driveBtn").addEventListener("click", () => {
     error_callback: e => setMsg(msg, e?.type === "popup_closed" ? "Fenster geschlossen, nichts passiert." : "Das Google-Fenster ging nicht auf. Bitte Pop-ups erlauben und nochmal tippen.", "err")
   }).requestCode();
   fsM.setDoc(fsM.doc(db, "config", "drive"), { clientId: cid }, { merge: true }).catch(() => {});
+});
+
+$("#mcSave").addEventListener("click", async () => {
+  const from = $("#mcFrom").value, msg = $("#mcMsg");
+  try { await fsM.setDoc(fsM.doc(db, "config", "mixcloud"), { from }, { merge: true }); setMsg(msg, "Gespeichert ✓", "ok"); }
+  catch (err) { setMsg(msg, niceError(err, true), "err"); }
 });

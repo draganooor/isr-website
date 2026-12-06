@@ -2,7 +2,7 @@
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg, upload, shrink, residents, niceError, typeOf } from "../portal/fb.js";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks } from "../portal/slots.js";
 
-const show = id => ["loading", "welcome", "login", "nolink", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
+const show = id => ["loading", "welcome", "login", "signup", "nolink", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
 let me = null, acc = null, unsub = [];
 const FREQ = { weekly: "weekly", biweekly: "every two weeks", monthly: "monthly", once: "one-off" };
 const STATUS = { new: ["Received", "new"], done: ["In the schedule", "done"] };
@@ -15,11 +15,111 @@ $("#loginForm").addEventListener("submit", async e => {
   try { await authM.signInWithEmailAndPassword(auth, $("#lEmail").value.trim(), $("#lPass").value); }
   catch (err) { setMsg($("#lMsg"), niceError(err), "err"); }
 });
+// password links come from ISR's own address: pwreq/{id} is picked up by the calendar sync (scripts/password_links.py)
+const askPasswordLink = email => fsM.addDoc(fsM.collection(db, "pwreq"), { email: email.trim().toLowerCase(), t: fsM.serverTimestamp() });
 $("#reset").addEventListener("click", async () => {
   const email = $("#lEmail").value.trim();
-  if (!email) { setMsg($("#lMsg"), "Type your email above first, then tap the link again.", "err"); $("#lEmail").focus(); return; }
-  try { await authM.sendPasswordResetEmail(auth, email, { url: location.href }); setMsg($("#lMsg"), "Done. Check your inbox (and spam) for a link to set your password.", "ok"); }
-  catch (err) { setMsg($("#lMsg"), err.code === "auth/user-not-found" ? "This email isn't registered as a resident. Please ask ISR to add you." : niceError(err), "err"); }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg($("#lMsg"), "Type your email above first, then tap the link again.", "err"); $("#lEmail").focus(); return; }
+  try { await askPasswordLink(email); setMsg($("#lMsg"), "If this email has a login, a link to set your password arrives within a few minutes (check spam too). No email after 10 minutes? Tap \"Create your login\" below.", "ok"); }
+  catch (err) { setMsg($("#lMsg"), niceError(err), "err"); }
+});
+$("#toSignup").addEventListener("click", () => openSignup());
+$("#uBack").addEventListener("click", () => me ? authM.signOut(auth) : show("login"));
+
+// self sign-up: the DJ creates a login with any email, picks their resident page and confirms the email.
+// requests/{uid} then waits for the calendar sync (scripts/access_requests.py): it links the page by itself when the
+// email is the one of that resident's Patreon membership, otherwise ISR confirms it with one tap on the admin page.
+let DJS = null, pick = null;
+async function openSignup() {
+  $("#uCreds").classList.toggle("hidden", !!me);
+  $("#uBack").textContent = me ? "Log out" : "Back to log in";
+  $("#uBtn").textContent = me ? "Send my request" : "Create my login";
+  if (!me && $("#lEmail").value) $("#uEmail").value = $("#lEmail").value.trim();
+  show("signup"); $("#uDj").focus();
+  if (!DJS) DJS = await fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(l => l.filter(r => r.active !== false).sort((a, b) => a.name.localeCompare(b.name))).catch(() => []);
+}
+const norm = s => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const slugify = s => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+$("#uDj").addEventListener("input", () => {
+  const q = norm($("#uDj").value);
+  pick = (DJS || []).find(r => norm(r.name) === q) || null;
+  const hits = q && !pick ? (DJS || []).filter(r => norm(r.name).includes(q)).slice(0, 8) : [];
+  $("#uDjs").innerHTML = hits.map(r => `<button type="button" class="btn ghost" data-pick="${esc(r.slug)}">${esc(r.name)}</button>`).join("");
+  $("#uHint").textContent = !q ? "" : pick ? "✓ That's your page." : hits.length ? "Tap your name." : "We can't find this name on our website. Send it anyway and ISR will check it.";
+});
+$("#uDjs").addEventListener("click", e => {
+  const r = (DJS || []).find(x => x.slug === e.target.dataset.pick);
+  if (r) { $("#uDj").value = r.name; $("#uDj").dispatchEvent(new Event("input")); }
+});
+$("#signupForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("#uMsg"), btn = $("#uBtn"), name = $("#uDj").value.trim();
+  if (!name) return setMsg(msg, "Please type your DJ name.", "err");
+  let u = me;
+  if (!u) {
+    const email = $("#uEmail").value.trim().toLowerCase(), p = $("#uPass").value;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setMsg(msg, "Please type your email.", "err");
+    if (p.length < 8) return setMsg(msg, "Please use at least 8 characters for the password.", "err");
+    if (p !== $("#uPass2").value) return setMsg(msg, "The two passwords don't match.", "err");
+    btn.disabled = true; setMsg(msg, "Creating your login…");
+    activating = true; // stay on this screen until the request is saved
+    try { u = (await authM.createUserWithEmailAndPassword(auth, email, p)).user; }
+    catch (err) {
+      activating = false; btn.disabled = false;
+      if (err.code === "auth/email-already-in-use") { await askPasswordLink(email).catch(() => {}); return setMsg(msg, "This email already has a login. We're sending you a link to set your password, it arrives within a few minutes (check spam too).", "ok"); }
+      return setMsg(msg, niceError(err), "err");
+    }
+  }
+  btn.disabled = true; setMsg(msg, "Sending…");
+  try {
+    const ref = fsM.doc(db, "requests", u.uid), page = { name: pick ? pick.name : name, slug: pick ? pick.slug : slugify(name), known: !!pick };
+    if (hasReq) await fsM.updateDoc(ref, { ...page, check: fsM.deleteField(), checkedAt: fsM.deleteField(), notifiedAt: fsM.deleteField() });
+    else await fsM.setDoc(ref, { uid: u.uid, email: u.email, ...page, status: "pending", verified: false, t: fsM.serverTimestamp() });
+    activating = false; btn.disabled = false; $("#signupForm").reset(); $("#uDjs").innerHTML = ""; $("#uHint").textContent = ""; setMsg(msg, "");
+    onAuth(u);
+  } catch (err) { activating = false; btn.disabled = false; setMsg(msg, niceError(err), "err"); }
+});
+
+// the confirmation link from our email (?verify=…): leave the token for the calendar sync, which marks the request
+// as confirmed within a minute (scripts/access_requests.py)
+const VERIFY = new URLSearchParams(location.search).get("verify");
+let confirmed = false;
+if (VERIFY) {
+  history.replaceState(null, "", location.pathname);
+  confirmed = true;
+  fsM.setDoc(fsM.doc(db, "verify", VERIFY), { t: fsM.serverTimestamp() }).catch(() => {});
+  setMsg($("#lMsg"), "Thanks, your email is confirmed ✓ Log in to see how far your request is.", "ok");
+}
+
+// logged in, no resident page yet: show where the request stands, and open the portal as soon as the page is linked
+let hasReq = false;
+function waiting(u) {
+  show("nolink"); setMsg($("#nlMsg"), "");
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "access", u.uid), d => { if (d.exists() && !d.data().disabled && !acc) onAuth(u); }, () => {}));
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "requests", u.uid), d => {
+    const r = d.exists() ? d.data() : null;
+    hasReq = !!r;
+    if (!r) return openSignup();
+    $("#nlBody").innerHTML = r.status === "declined"
+      ? `<p>We couldn't link this login to a resident page. If you're a resident, please message us on <a href="https://www.instagram.com/ibizastardustradio" target="_blank" rel="noopener">Instagram</a> and we'll sort it out.</p>`
+      : !r.verified && confirmed
+      ? `<p>Thanks for confirming your email! One moment, we're checking it…</p>`
+      : !r.verified
+      ? `<p>One last step: we're sending a link to <b>${esc(u.email)}</b> from residents@ibizastardustradio.com. Tap it to confirm your email, this page then moves on by itself.</p>
+         <p class="mute small">It can take a minute. Nothing there? Check your spam folder.</p>
+         <div class="actions"><button class="btn ghost" id="nlAgain"${r.resend ? " disabled" : ""}>${r.resend ? "New link on its way…" : "Send the link again"}</button></div>`
+      : `<p>Thanks, ${esc(r.name)}! We're linking your login to your resident page.</p>
+         <p class="mute">If this is the email of your Patreon membership, it happens by itself within a few minutes and this page opens on its own. Otherwise ISR confirms it by hand, usually within a day, and you get an email.</p>`;
+    if (r.status !== "declined") $("#nlBody").insertAdjacentHTML("beforeend", `<button type="button" class="linkbtn" id="nlFix">Wrong DJ name? Change it</button>`);
+  }, () => openSignup()));
+}
+$("#nolink").addEventListener("click", async e => {
+  const id = e.target.id;
+  if (id === "nlFix") return openSignup();
+  if (id === "nlAgain") {
+    try { await fsM.updateDoc(fsM.doc(db, "requests", me.uid), { resend: true }); }
+    catch (err) { setMsg($("#nlMsg"), niceError(err), "err"); }
+  }
 });
 $("#logout").addEventListener("click", () => authM.signOut(auth));
 
@@ -45,6 +145,12 @@ $("#welcomeForm").addEventListener("submit", async e => {
   if (p.length < 8) return setMsg(msg, "Please use at least 8 characters.", "err");
   if (p !== $("#wPass2").value) return setMsg(msg, "The two passwords don't match.", "err");
   btn.disabled = true; setMsg(msg, "Saving…");
+  if (RESET) try {
+    await authM.confirmPasswordReset(auth, RESET, p);
+    const c = await authM.signInWithEmailAndPassword(auth, resetEmail, p);
+    history.replaceState(null, "", location.pathname);
+    activating = false; return onAuth(c.user);
+  } catch (err) { btn.disabled = false; return setMsg(msg, niceError(err), "err"); }
   try {
     const c = await authM.signInWithEmailAndPassword(auth, invite.email, invite.pw);
     await authM.updatePassword(c.user, p);
@@ -54,6 +160,22 @@ $("#welcomeForm").addEventListener("submit", async e => {
     activating = false; onAuth(c.user);
   } catch (err) { setMsg(msg, niceError(err), "err"); btn.disabled = false; }
 });
+
+// password link from our email (?reset=…, scripts/password_links.py): a Firebase reset code, the DJ picks the password here
+const RESET = new URLSearchParams(location.search).get("reset");
+let resetEmail = null;
+if (RESET) {
+  activating = true;
+  authM.verifyPasswordResetCode(auth, RESET).then(email => {
+    resetEmail = email;
+    $("#wHello").textContent = "Set your password"; $("#wEmail").textContent = email;
+    show("welcome"); $("#wPass").focus();
+  }).catch(() => {
+    activating = false; history.replaceState(null, "", location.pathname);
+    setMsg($("#lMsg"), "This link was already used or has expired. Type your email below and tap the link to get a new one.", "err");
+    auth.authStateReady().then(() => onAuth(auth.currentUser));
+  });
+}
 
 authM.onAuthStateChanged(auth, u => { if (!activating) onAuth(u); });
 async function onAuth(u) {
@@ -67,11 +189,12 @@ async function onAuth(u) {
     const d = await fsM.getDoc(fsM.doc(db, "access", u.uid));
     acc = d.exists() && !d.data().disabled ? d.data() : null;
   } catch (e) { acc = null; }
-  if (!acc) return show("nolink");
+  if (!acc) return waiting(u);
   $("#hello").textContent = "Hi " + acc.name; watchFans();
   $("#sDate").min = ibizaDay(); checkDeadline();
-  show("portal"); watchLists(); loadPage(); startSlots();
+  show("portal"); watchLists(); loadPage(); startSlots(); startArchive();
   import("../portal/chat.js").then(m => m.watchChat(acc.slug)).catch(() => {});
+  import("./tracks.js?v=3").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
 }
 
 // listeners who follow this resident on the website (counted by the "Followers" GitHub Action)
@@ -88,6 +211,15 @@ document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click",
   document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
   document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== b.dataset.tab));
 }));
+
+// pre-launch: until the new website is public, residents can only prepare their page; the other tabs are greyed out.
+// At launch: set PRELAUNCH to false (or delete this block and the #preNote line in index.html).
+const PRELAUNCH = true;
+if (PRELAUNCH) {
+  document.querySelectorAll("[data-tab]").forEach(b => { if (b.dataset.tab !== "page") { b.disabled = true; b.title = "Opens when our new website goes live"; } });
+  document.querySelector('[data-tab="page"]').click();
+  $("#preNote").classList.remove("hidden");
+}
 
 // shows
 // Reads the first MP3 frame: returns { kbps, vbr } or null when the file is not an MP3.
@@ -119,7 +251,8 @@ async function mp3Info(f) {
 const countTags = t => ({ at: (t.match(/(^|\s)@[\w.]+/g) || []).length, hash: (t.match(/(^|\s)#[^\s#]+/g) || []).length });
 function updateCount() {
   const c = countTags($("#sCap").value), el = $("#sCount");
-  el.innerHTML = `Artists tagged: <b class="${c.at > 20 ? "warn" : ""}">${c.at} / 20</b> · Hashtags: <b class="${c.hash > 5 ? "warn" : ""}">${c.hash} / 5</b>`;
+  const n = $("#sCap").value.length;
+  el.innerHTML = `Characters: <b class="${n > 2200 ? "warn" : ""}">${n} / 2200</b> · Artists tagged: <b class="${c.at > 20 ? "warn" : ""}">${c.at} / 20</b> · Hashtags: <b class="${c.hash > 5 ? "warn" : ""}">${c.hash} / 5</b>`;
   return c;
 }
 $("#sCap").addEventListener("input", updateCount); updateCount();
@@ -246,6 +379,21 @@ $("#showForm").addEventListener("submit", async e => {
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });
+
+// show archive add-on: residents paying €5 more than their Patreon tier get their past shows as players on their resident page
+// ("archive": true in residents.json, set by the nightly Patreon sync)
+function startArchive() {
+  fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(l => {
+    const r = l.find(x => x.slug === acc.slug) || {}, page = `../#dj-${encodeURIComponent(acc.slug)}`;
+    $("#archInfo").innerHTML = r.archive
+      ? `<p>Your show archive is on ✓ Listeners can replay your past ISR shows right on your resident page. New shows appear there a few hours after they aired.</p>
+         <div class="actions"><a class="btn ghost" href="${page}" target="_blank" rel="noopener">Open your resident page</a></div>`
+      : `<p>Let listeners replay your past ISR shows right on your resident page, each one with its own player. All your shows since the new website started are there from day one.</p>
+         <p><b>How to add it:</b> pay €5 more per month on Patreon and keep your tier. On Patreon open <b>Your membership</b>, tap <b>Edit</b>, then <b>Edit</b> next to your payment amount, choose <b>Custom amount</b> and enter your current tier price plus €5. The archive switches on within a day.</p>
+         <p class="mute small">Joined through the Patreon iPhone app? There a custom amount isn't possible. Please write to residents@ibizastardustradio.com and we'll find a way.</p>
+         <div class="actions"><a class="btn" href="https://www.patreon.com/ibizastardustradio" target="_blank" rel="noopener">Open Patreon</a></div>`;
+  }).catch(() => { $("#archInfo").innerHTML = '<p class="mute">Could not load right now. Please try again later.</p>'; });
+}
 
 // book your slot
 let SLOTCFG = DEFAULT, BUSY = new Set(), MONTH = null, SEL = null, TAKEN = {}, weekUnsub = null, MINE = [], ALLMINE = [], TIER = "";

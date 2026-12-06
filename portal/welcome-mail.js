@@ -2,7 +2,8 @@
 // Table layout + inline styles so it looks right in Gmail, Apple Mail and Outlook.
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-export function welcomeMail({ name, link, site }) {
+// self: the DJ created the login themselves (resident/ sign-up), so the button just opens the resident area
+export function welcomeMail({ name, link, site, self = false }) {
   const n = esc(name), L = esc(link), S = esc(site);
   const subject = `Welcome to Ibiza Stardust Radio, ${name} ✨`;
   const row = (icon, title, text) => `<tr><td style="padding:0 0 18px 0"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
@@ -10,7 +11,7 @@ export function welcomeMail({ name, link, site }) {
     <td valign="top" style="font:400 15px/22px Helvetica,Arial,sans-serif;color:#e9e4dc"><b style="color:#ffffff;font-weight:600">${title}</b><br>${text}</td></tr></table></td></tr>`;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${esc(subject)}</title></head>
 <body style="margin:0;padding:0;background:#0c0b0a">
-<div style="display:none;max-height:0;overflow:hidden">Your resident area is ready. Set your password and upload your first show.</div>
+<div style="display:none;max-height:0;overflow:hidden">Your resident area is ready. ${self ? "Log in and book your first slot." : "Set your password and upload your first show."}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0c0b0a"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#16130f;border:1px solid #3a2f1c;border-radius:20px">
   <tr><td align="center" style="padding:40px 32px 8px 32px">
@@ -19,17 +20,19 @@ export function welcomeMail({ name, link, site }) {
   <tr><td align="center" style="padding:20px 32px 0 32px;font:600 12px/16px Helvetica,Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#fbbe48">Resident area</td></tr>
   <tr><td align="center" style="padding:10px 32px 0 32px;font:300 30px/36px Helvetica,Arial,sans-serif;color:#ffffff">Welcome to the family, ${n}</td></tr>
   <tr><td align="center" style="padding:16px 36px 0 36px;font:400 16px/25px Helvetica,Arial,sans-serif;color:#cfc8bd">
-    You're now a resident on Ibiza Stardust Radio. Your own resident area is ready: one place to book your slots, upload your shows and keep your page on our website up to date.
+    You're now a resident on Ibiza Stardust Radio. Your own resident area is ready: one place to book your slots, upload your shows and tracks, read your chats, keep your page on our website up to date and much more.
   </td></tr>
   <tr><td align="center" style="padding:30px 32px 6px 32px">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#fbbe48" style="border-radius:99px">
-      <a href="${L}" style="display:inline-block;padding:15px 34px;font:600 16px/20px Helvetica,Arial,sans-serif;color:#16130f;text-decoration:none;border-radius:99px">Set your password</a>
+      <a href="${L}" style="display:inline-block;padding:15px 34px;font:600 16px/20px Helvetica,Arial,sans-serif;color:#16130f;text-decoration:none;border-radius:99px">${self ? "Open your resident area" : "Set your password"}</a>
     </td></tr></table>
   </td></tr>
-  <tr><td align="center" style="padding:8px 32px 0 32px;font:400 13px/19px Helvetica,Arial,sans-serif;color:#8d857a">The button works once and stays valid for 30 days.</td></tr>
+  <tr><td align="center" style="padding:8px 32px 0 32px;font:400 13px/19px Helvetica,Arial,sans-serif;color:#8d857a">${self ? "Log in with the email and password you chose." : "The button works once and stays valid for 30 days."}</td></tr>
   <tr><td style="padding:34px 40px 8px 40px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #3a2f1c"><tr><td style="padding-top:26px"></td></tr>
     ${row("📅", "Book your slot", "Pick a day and a time in the calendar. That's always the first step.")}
     ${row("🎧", "Upload your shows", "MP3 or WAV, big files are fine. Add your Instagram caption and a portrait photo of you, we share it on @ibizastardustradio.")}
+    ${row("🎶", "Get your tracks on air", "Upload your own tracks for our daily rotation. In \"Your Tracks\" you see every time one is played.")}
+    ${row("💬", "Read your chats", "Everything listeners write in the live chat and under our #isrlive post during your show, collected for you.")}
     ${row("✨", "Keep your page fresh", "Update your bio, photo and links whenever you like. We give it a quick look, then it goes live.")}
   </table></td></tr>
   <tr><td align="center" style="padding:6px 36px 36px 36px;font:400 14px/22px Helvetica,Arial,sans-serif;color:#8d857a">
@@ -38,15 +41,15 @@ export function welcomeMail({ name, link, site }) {
 </table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px"><tr><td align="center" style="padding:22px 16px;font:400 12px/18px Helvetica,Arial,sans-serif;color:#6b645b">
   Ibiza Stardust Radio · House, deep, afro and melodic from residents around the world<br>
-  <a href="https://www.instagram.com/ibizastardustradio" style="color:#8d857a">Instagram</a> &nbsp;·&nbsp; <a href="${S}" style="color:#8d857a">Website</a><br><br>
-  You got this email because ISR added you as a resident. Not you? Just ignore it.
+  <a href="https://www.instagram.com/ibizastardustradio" style="color:#8d857a">Instagram</a><br><br>
+  ${self ? "You got this email because you created a login for the resident area." : "You got this email because ISR added you as a resident."} Not you? Just ignore it.
 </td></tr></table>
 </td></tr></table></body></html>`;
   const text = `Welcome to the family, ${name}!
 
-You're now a resident on Ibiza Stardust Radio. Your resident area is ready: book your slots, upload your shows with your Instagram caption and keep your page on our website up to date.
+You're now a resident on Ibiza Stardust Radio. Your resident area is ready: book your slots, upload your shows with your Instagram caption, get your tracks into our daily rotation, read your chats, keep your page on our website up to date and much more.
 
-Set your password (works once, valid for 30 days):
+${self ? "Open your resident area and log in with the email and password you chose:" : "Set your password (works once, valid for 30 days):"}
 ${link}
 
 Later you log in any time at ${site}resident/

@@ -11,6 +11,8 @@ Google Calendar (ibizastardustradio@gmail.com), run every 10 minutes by GitHub A
 4. Accepted guest DJs (Firestore "guests", status "approved") get their air date as soon as they book
    in Koalendar with the e-mail they submitted their mix with.
 5. New show uploads are archived in ISR's Google Drive with a sheet row each (archive_drive.py).
+6. Residents' rotation tracks: every play is noted for "Your Tracks", out of the rotation when the residency ends (track_plays.py).
+7. Show archive: aired shows go to ISR's Mixcloud channel, residents with the add-on get them on their page (mixcloud_archive.py).
 
 Needs the repository secret GCP_SA_KEY: the JSON key of a service account of the Firebase
 project, with the calendar shared to that account ("Make changes to events")."""
@@ -32,7 +34,8 @@ def session():
     info = json.loads(raw)
     creds = service_account.Credentials.from_service_account_info(info, scopes=[
         "https://www.googleapis.com/auth/calendar", "https://www.googleapis.com/auth/datastore",
-        "https://www.googleapis.com/auth/devstorage.read_only"])
+        "https://www.googleapis.com/auth/devstorage.read_write",
+        "https://www.googleapis.com/auth/cloud-platform"])
     creds.refresh(Request())
     s = requests.Session(); s.headers["Authorization"] = "Bearer " + creds.token
     return s, info["project_id"]
@@ -205,15 +208,63 @@ def main():
             print(archive_drive.run(s, project))
         except Exception as e:
             print("drive archive failed:", e)
+        try:  # aired shows to ISR's Mixcloud channel, show archive on resident pages (mixcloud_archive.py)
+            import mixcloud_archive
+            print(mixcloud_archive.run(s, project))
+        except Exception as e:
+            print("mixcloud archive failed:", e)
+        try:  # self sign-up: link new resident logins via Patreon, or ask ISR (access_requests.py)
+            import access_requests
+            print(access_requests.run(s, project))
+        except Exception as e:
+            print("access requests failed:", e)
+        try:  # resident logins follow Patreon: create, lock, unlock (patreon_logins.py)
+            import patreon_logins
+            print(patreon_logins.run(s, project))
+        except Exception as e:
+            print("patreon logins failed:", e)
+        try:  # 3 days after the acceptance: invitation to become a resident (resident_invites.py)
+            import resident_invites
+            print(resident_invites.run(s, project))
+        except Exception as e:
+            print("resident invites failed:", e)
         try:  # PayPal donations of accepted guests → supporter booking link (paypal_donations.py)
             import paypal_donations
             print(paypal_donations.run(s, project))
         except Exception as e:
             print("paypal check failed:", e)
+        try:  # residents' rotation tracks: take them out when the residency ends (track_plays.py)
+            import track_plays
+            print(track_plays.run(s, project))
+        except Exception as e:
+            print("rotation tracks failed:", e)
         i += 1
         if time.time() - t0 + 300 > limit:
             break
-        time.sleep(300)
+        # between two syncs: once a minute, note when a resident's rotation track is on air (shown in "Your Tracks")
+        for _ in range(5):
+            time.sleep(60)
+            try:
+                import track_plays
+                out = track_plays.poll(s, project)
+                if "nothing new" not in out and "none in rotation" not in out:
+                    print(out)
+            except Exception as e:
+                print("track plays failed:", e)
+            try:  # self sign-up: confirmation links go out within a minute (access_requests.py)
+                import access_requests
+                out = access_requests.run(s, project)
+                if "nothing new" not in out:
+                    print(out)
+            except Exception as e:
+                print("access requests failed:", e)
+            try:  # "Set your password" links from ISR's address (password_links.py)
+                import password_links
+                out = password_links.run(s, project)
+                if "nothing new" not in out:
+                    print(out)
+            except Exception as e:
+                print("password links failed:", e)
 
 
 if __name__ == "__main__":

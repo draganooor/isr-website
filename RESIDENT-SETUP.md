@@ -83,3 +83,30 @@ Einmalig:
 1. **Firestore → Regeln**: Inhalt von `firestore.rules` neu einfügen, **Veröffentlichen**.
 2. **Storage → Regeln**: Inhalt von `storage.rules` neu einfügen, **Veröffentlichen**.
 3. Admin → **Gäste** → **Zusage-Mail**: Koalendar-Link für Gäste (und optional den Spenden-Link) eintragen, Texte von Zusage- und Absage-Mail anpassen, **Speichern**.
+
+## Tracks für die Daily Rotation
+
+Residents reichen im Resident-Bereich, Tab **Your Tracks**, fertige Tracks ein: quadratisches Cover, Audiodatei (jedes Format) und Trackname.
+Die Datei wird schon im Browser ins Radio-Format umgewandelt (MP3, 192 kbps konstant), mit Titel, DJ-Name und Cover in der Datei.
+
+- Admin → **Tracks** → reinhören → **Annehmen** (Zusage-Mail geht sofort raus) oder **Ablehnen** (keine Mail, Track und Cover werden gelöscht).
+- Angenommen: **Herunterladen**, bei Radio King in den Ordner **Music** hochladen (Mixe weiter in **Recordings**), dann **In Rotation ✓** tippen.
+  Außerdem landet jeder angenommene Track in den Ordnern des alten „Releases“-Formulars im Drive, mit einer Zeile im Sheet „Releases“
+  (Spalte I: Status, J: wie oft er lief). Daran kann sich ein automatischer Radio-King-Upload orientieren.
+- Jedes Mal, wenn ein Track bei Radio King läuft, sieht der DJ im Tab **Your Tracks** unter dem Track Datum und Uhrzeit (Ibiza-Zeit).
+  Es gehen dafür keine Mails raus. Die Calendar-Sync fragt einmal pro Minute Radio Kings öffentliche „Now playing“-Abfrage ab und
+  vergleicht den Titel. Den Titel bei Radio King also nicht umbenennen.
+- **Zugang sperren** bei einem Resident (oder sein Login wird gelöscht): Seine Tracks fliegen sofort aus der Liste, die Dateien werden gelöscht,
+  und sie stehen unter **Bei Radio King löschen**, bis du sie dort gelöscht und **Gelöscht ✓** getippt hast.
+- Den Text der Zusage-Mail änderst du unten im Tab **Tracks**.
+
+Einmalig: nichts. Die Regeln werden beim Merge automatisch veröffentlicht.
+
+## Show-Archiv (Zusatzangebot, Patreon-Aufpreis)
+
+Residents, die auf Patreon ihre Stufe behalten und über „Custom amount“ mindestens 5 € mehr als den Stufenpreis zahlen, bekommen ihre vergangenen Shows als Mixcloud-Player auf ihrer Resident-Seite („Past shows“).
+
+- **Patreon-Abgleich** (`scripts/sync_patreon.py`, jede Nacht): setzt `"archive": true` in `residents.json`, wenn der gezahlte Betrag mindestens `ARCHIVE_EXTRA_CENTS` (500) über dem Stufenpreis liegt. Zahlt jemand in einer anderen Währung als die meisten, steht er im verschlüsselten Bericht unter `archive_unclear`. Von Hand freischalten: `"alwaysArchive": true` beim Resident in `residents.json`; mit `"archiveLast": 3` nur seine letzten 3 Shows.
+- **Upload** (`scripts/mixcloud_archive.py`, alle 5 Minuten im Calendar-Sync): Nur Shows von Residents mit Archiv. Jede als „Programmiert“ markierte Show wird 3 Stunden nach Sendebeginn aus Google Drive **unlisted** auf Mixcloud geladen (Mixcloud nur als Speicher wegen der Lizenzen; erscheint nicht auf ISRs Kanal), höchstens eine pro Durchlauf. Steht die Show schon öffentlich auf dem Kanal (vom DJ über das Upload-Formular gewünscht), wird sie nur verknüpft. Das Upload-Formular für den öffentlichen Kanal bleibt ein eigenes, kostenloses Angebot und wird nicht berührt.
+- **Einrichtung, einmalig:** auf mixcloud.com/developers mit ISRs Mixcloud-Konto unter „Personal access tokens“ einen Token anlegen (Rechte „Read and write“, Ablauf „Never“) und als Repository-Secret `MIXCLOUD_TOKEN` speichern. Der Admin zeigt danach „Verbunden“.
+- Die Liste für die Website steht in Firestore `public/archive` und enthält nur Residents mit Archiv.

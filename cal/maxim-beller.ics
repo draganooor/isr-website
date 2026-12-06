@@ -24,4 +24,38 @@ TRIGGER:-PT15M
 DESCRIPTION:Maxim Beller starts in 15 minutes
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:maxim-beller-20270128T2100@ibizastardustradio
+DTSTAMP:20261129T200000Z
+DTSTART:20270128T200000Z
+DTEND:20270128T210000Z
+SUMMARY:Maxim Beller on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-maxim-beller
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Maxim Beller starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:maxim-beller-20270225T2100@ibizastardustradio
+DTSTAMP:20261227T200000Z
+DTSTART:20270225T200000Z
+DTEND:20270225T210000Z
+SUMMARY:Maxim Beller on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-maxim-beller
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Maxim Beller starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

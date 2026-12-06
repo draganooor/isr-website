@@ -7,4 +7,21 @@ X-WR-CALNAME:Joven Peterson · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of Joven Peterson on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:joven-peterson-20261224T1200@ibizastardustradio
+DTSTAMP:20261025T110000Z
+DTSTART:20261224T110000Z
+DTEND:20261224T120000Z
+SUMMARY:Joven Peterson on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-joven-peterson
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Joven Peterson starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

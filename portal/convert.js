@@ -22,3 +22,30 @@ export async function toMp3(file, { onStage = () => {}, onProgress = () => {}, s
     ff.terminate();
   }
 }
+
+// Release tracks for the daily rotation: MP3, constant 192 kbps (the station's format), with title, artist and the
+// square cover written into the file (ID3), so Radio King shows them as soon as the file is uploaded there.
+// copy: the file is already MP3 192 kbps constant, so the sound is kept as it is and only the tags are added.
+export async function toTrack(file, { title, artist, cover, copy = false, onProgress = () => {}, signal } = {}) {
+  const { FFmpeg } = await import("./ffmpeg/index.js");
+  const ff = new FFmpeg();
+  signal?.addEventListener("abort", () => ff.terminate());
+  try {
+    await ff.load({ coreURL: CORE + "ffmpeg-core.js", wasmURL: CORE + "ffmpeg-core.wasm" });
+    ff.on("progress", ({ progress }) => onProgress(Math.min(1, Math.max(0, progress || 0))));
+    await ff.createDir("/in");
+    await ff.mount("WORKERFS", { files: [file] }, "/in");
+    const args = ["-i", "/in/" + file.name];
+    if (cover) { await ff.writeFile("cover.jpg", new Uint8Array(await cover.arrayBuffer())); args.push("-i", "cover.jpg"); }
+    args.push("-map", "0:a:0", ...(cover ? ["-map", "1:0", "-c:v", "copy", "-disposition:v", "attached_pic", "-metadata:s:v", "title=Album cover", "-metadata:s:v", "comment=Cover (front)"] : []),
+      "-map_metadata", "-1", ...(copy ? ["-c:a", "copy"] : ["-ar", "44100", "-ac", "2", "-c:a", "libmp3lame", "-b:a", "192k"]),
+      "-id3v2_version", "3", "-metadata", "title=" + title, "-metadata", "artist=" + artist, "-metadata", "album=Ibiza Stardust Radio", "out.mp3");
+    const code = await ff.exec(args);
+    if (code !== 0) throw new Error("convert-failed");
+    const data = await ff.readFile("out.mp3");
+    const base = `${artist} - ${title}`.normalize("NFKD").replace(/[^\w .()&-]+/g, "").replace(/\s+/g, " ").trim().slice(0, 100) || "track";
+    return new File([data], base + ".mp3", { type: "audio/mpeg" });
+  } finally {
+    ff.terminate();
+  }
+}
