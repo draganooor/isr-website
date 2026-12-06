@@ -534,16 +534,29 @@ async function loadPage() {
   const ed = await fsM.getDoc(fsM.doc(db, "edits", me.uid)).catch(() => null);
   pending = ed && ed.exists() && ed.data().status === "pending" ? ed.data() : null;
   const src = pending || r, links = src.links || {};
-  $("#eBio").value = src.bio || ""; $("#eIg").value = links.instagram || ""; $("#eSc").value = links.soundcloud || ""; $("#eMc").value = links.mixcloud || ""; $("#eWeb").value = links.website || "";
+  $("#eBio").value = src.bio || "";
+  for (const p of LINKS.LIST) $("#eL-" + p.key).value = links[p.key] || "";
   const ph = fbPhoto(src.photoUrl) || fbPhoto(r.photoUrl) || (r.photo ? "../" + r.photo : "");
   $("#curPhoto").src = ph; $("#curPhoto").classList.toggle("hidden", !ph);
   $("#pageLink").href = "../#dj-" + encodeURIComponent(acc.slug);
   setMsg($("#pendingNote"), pending ? "Your last changes are waiting for approval. You can still edit them." : (ed && ed.exists() && ed.data().status === "rejected" ? "ISR didn't publish your last change. Message us if you're unsure why." : ""));
 }
-const cleanUrl = v => { v = v.trim(); if (!v) return ""; if (!/^https?:\/\//i.test(v)) v = "https://" + v.replace(/^@/, "instagram.com/"); try { return new URL(v).href; } catch (e) { return ""; } };
+// link fields from social.js (Instagram, SoundCloud, … Website); each is checked against its platform before sending
+const LINKS = window.ISR_LINKS;
+$("#eLinks").innerHTML = LINKS.LIST.map(p => `<div><label for="eL-${p.key}">${p.label}</label><input id="eL-${p.key}" maxlength="300" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${p.domains.length ? "https://" + p.domains[0] + "/…" : "https://…"}"></div>`).join("");
 $("#pageForm").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("#eMsg"), btn = $("#eBtn"), f = $("#eFile").files[0];
+  const links = {}, bad = [];
+  for (const p of LINKS.LIST) {
+    const inp = $("#eL-" + p.key), v = LINKS.clean(p.key, inp.value);
+    inp.classList.toggle("bad", v === null); inp.setAttribute("aria-invalid", v === null);
+    if (v === null) bad.push(p); else if (v) links[p.key] = v;
+  }
+  if (bad.length) {
+    setMsg(msg, "Please check: " + bad.map(p => p.label + (p.domains.length ? ` (needs a ${p.domains[0]} link)` : " (not a web address)")).join(", "), "err");
+    $("#eL-" + bad[0].key).focus(); return;
+  }
   btn.disabled = true; setMsg(msg, "Saving…");
   try {
     let photoUrl = pending?.photoUrl || "", photoPath = pending?.photoPath || "";
@@ -552,10 +565,9 @@ $("#pageForm").addEventListener("submit", async e => {
       photoPath = await upload(`photos/${me.uid}/${Date.now()}.jpg`, blob, $("#eBar"), "image/jpeg");
       photoUrl = await stM.getDownloadURL(stM.ref(st, photoPath));
     }
-    const ig = $("#eIg").value.trim();
     await fsM.setDoc(fsM.doc(db, "edits", me.uid), {
       uid: me.uid, slug: acc.slug, name: acc.name, bio: $("#eBio").value.trim(), photoUrl, photoPath,
-      links: { instagram: ig && !/[/.]/.test(ig) ? "https://instagram.com/" + ig.replace(/^@/, "") : cleanUrl(ig), soundcloud: cleanUrl($("#eSc").value), mixcloud: cleanUrl($("#eMc").value), website: cleanUrl($("#eWeb").value) },
+      links,
       status: "pending", t: fsM.serverTimestamp()
     });
     setMsg(msg, "Sent! Your page updates as soon as ISR approves it.", "ok");
