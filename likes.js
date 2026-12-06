@@ -1,5 +1,5 @@
 // Likes for past shows (thumbs up with a counter, in the right part of each Mixcloud player on a resident page).
-// TEST: only shown with ?layer=1 in the address (index.html, MCLAYER). No account: Firebase anonymous sign-in, one like per
+// On by default (index.html, MCLAYER; ?layer=0 turns it off). No account: Firebase anonymous sign-in, one like per
 // browser and show. Firestore likes/{show} holds the count "n", likes/{show}/by/{uid} who liked (rules: firestore.rules).
 const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
 const KEY = "isr-likes";
