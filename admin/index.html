@@ -59,14 +59,12 @@
         </details>
         <p class="msg" id="driveMsg"></p>
       </div>
-      <div class="card" id="mcCard"><h2>Show-Archiv auf Mixcloud</h2>
-        <p class="mute small">Jede Show, die du als „Programmiert“ markiert hast, wird nach der Sendung automatisch auf ISRs Mixcloud-Kanal hochgeladen (Titel „Show-Titel - DJ-Name“, Foto des DJs, Caption), höchstens eine alle 5 Minuten. Shows, die schon auf dem Kanal sind, werden nur verknüpft, nicht doppelt hochgeladen.<br>
-        Residents, die auf Patreon mindestens 5 € mehr als ihren Stufenpreis zahlen, bekommen ihre vergangenen Shows als Player auf ihrer Resident-Seite. Der Patreon-Abgleich prüft das jede Nacht.</p>
+      <div class="card" id="mcCard"><h2>Show-Archiv (Zusatzangebot)</h2>
+        <p class="mute small">Residents, die auf Patreon mindestens 5 € mehr als ihren Stufenpreis zahlen, bekommen ihre vergangenen Shows als Player auf ihrer Resident-Seite. Der Patreon-Abgleich prüft das jede Nacht.<br>
+        Dafür wird jede gesendete Show dieser Residents <b>unlisted</b> auf Mixcloud geladen (nur als Speicher, wegen der Lizenzen): Sie erscheint <b>nicht</b> auf ISRs Kanal, Follower bekommen keine Nachricht. Ob eine Show öffentlich auf dem Kanal erscheint, entscheiden die DJs weiter selbst über das Upload-Formular, daran ändert sich nichts. Hat ein DJ eine Show schon öffentlich auf den Kanal gestellt, wird sie nur verknüpft.</p>
         <p class="small" id="mcState">Noch nicht verbunden.</p>
         <div id="mcOpts" class="hidden">
-          <label for="mcFrom">Hochladen ab Sendedatum (ältere Shows werden nur verknüpft, wenn sie schon auf Mixcloud sind)</label><input id="mcFrom" type="date">
-          <label for="mcScope">Welche Shows hochladen?</label>
-          <select id="mcScope"><option value="all">Alle Resident-Shows</option><option value="archive">Nur Shows von Residents mit Archiv</option></select>
+          <label for="mcFrom">Nur Shows ab diesem Sendedatum (leer = alle seit Start der Website)</label><input id="mcFrom" type="date">
           <div class="actions"><button class="btn" id="mcSave" type="button">Speichern</button></div>
         </div>
         <details id="mcSetup"><summary class="small">Verbindung einrichten</summary>

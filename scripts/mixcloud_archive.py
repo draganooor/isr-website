@@ -1,18 +1,18 @@
-"""Show archive: every aired resident show goes to ISR's Mixcloud channel, and residents with the archive add-on get their past
-shows as Mixcloud players on their resident page. Runs inside the calendar sync loop (every 5 minutes, see sync_calendar.py).
+"""Show archive (paid add-on): residents who pay the add-on on Patreon get their past shows as players on their resident page.
+Runs inside the calendar sync loop (every 5 minutes, see sync_calendar.py).
+
+This is separate from ISR's public Mixcloud channel: residents still decide themselves, with ISR's upload form, whether a show
+appears publicly on the channel, and nothing here changes that. Mixcloud is only the storage here (it holds the music licences):
+shows of add-on residents are uploaded *unlisted*, so they never appear on the channel, followers get no notice, and only the
+player on the resident page plays them.
 
 1. Mixcloud access: a personal access token of ISR's Mixcloud account ("Read and write", made on mixcloud.com/developers),
    kept as the repository secret MIXCLOUD_TOKEN. The admin page shows the connection state (config/mixcloud).
-2. Shows marked as aired on the admin page ("Programmiert", status "done") with a copy in Google Drive (archive_drive.py) are
-   uploaded to Mixcloud once their air time is over: name "Show title - DJ name", the DJ's photo, the caption.
-   At most one upload per run. A show that is already on the channel (uploaded by hand, same title and DJ) is only linked.
-   Shows that aired before config/mixcloud "from" (the day Mixcloud was connected, can be changed on the admin page)
-   are only linked, never uploaded, so the channel gets no flood of old shows.
-   With config/mixcloud "scope" = "archive" only shows of residents with the add-on are uploaded.
-   Residents with the add-on and a Mixcloud link on their page are tagged as host (Mixcloud Pro; ignored by Mixcloud
-   until the DJ accepted ISR's host invitation).
-3. public/archive (readable by everyone) lists the Mixcloud shows of each resident with "archive": true in residents.json
-   (set by the Patreon sync for residents paying the add-on). The resident page shows them as players."""
+2. Shows of residents with "archive": true in residents.json (set by the Patreon sync), marked as aired on the admin page
+   ("Programmiert", status "done") and copied to Google Drive (archive_drive.py), are uploaded unlisted once their air time
+   is over. At most one upload per run. A show the resident already put publicly on the channel (same title and DJ) is
+   only linked, not uploaded again. config/mixcloud "from" (admin page, optional): shows that aired earlier are left out.
+3. public/archive (readable by everyone) lists the shows of each resident with the add-on; the resident page shows them."""
 import datetime as dt, json, os, re, tempfile, unicodedata
 from zoneinfo import ZoneInfo
 import requests
@@ -40,12 +40,6 @@ def djkey(x):
     return re.sub(r"^dj", "", k) or k
 
 
-def mc_user(url):
-    """Mixcloud username from a profile link like https://www.mixcloud.com/name/ ("" when it isn't one)."""
-    m = re.match(r"^https?://(?:www\.|m\.)?mixcloud\.com/([^/?#]+)/?(?:[?#].*)?$", str(url or ""), re.I)
-    return m.group(1) if m and m.group(1).lower() not in ("live", "upload", "discover", "select", "pro") else ""
-
-
 class Mixcloud(archive_drive.Archive):
     def connect(self):
         """ISR's Mixcloud personal access token (repository secret MIXCLOUD_TOKEN, "Read and write"); notes the channel name once."""
@@ -58,10 +52,7 @@ class Mixcloud(archive_drive.Archive):
             if not me.ok or not me.json().get("username"):
                 self.patch("config/mixcloud", {"status": "error", "error": f"Mixcloud lehnt den Token ab ({me.status_code}). Bitte in GitHub einen neuen MIXCLOUD_TOKEN mit „Read and write“ hinterlegen."})
                 return None
-            upd = {"status": "connected", "error": "", "user": me.json()["username"]}
-            if not conf.get("from"):
-                upd["from"] = dt.datetime.now(TZ).date().isoformat()
-            self.patch("config/mixcloud", upd)
+            self.patch("config/mixcloud", {"status": "connected", "error": "", "user": me.json()["username"]})
         return tok
 
     def channel(self, user):
@@ -102,11 +93,9 @@ class Mixcloud(archive_drive.Archive):
         desc = f"{sh.get('name') or ''} on Ibiza Stardust Radio" + (f", {when}" if when else "") + "."
         if sh.get("caption"):
             desc += "\n\n" + sh["caption"]
-        data = {"name": name, "description": desc[:1000]}
+        # unlisted: not on ISR's channel, no notice to followers; only the player on the resident page plays it
+        data = {"name": name, "description": desc[:1000], "unlisted": "1"}
         r = res.get(sh.get("slug")) or {}
-        host = mc_user((r.get("links") or {}).get("mixcloud"))
-        if host and r.get("archive"):
-            data["hosts-0-username"] = host
         photo = os.path.join(ROOT, r.get("photo") or "") if r.get("photo") else ""
         src = self.g.get(f"{archive_drive.DRIVE}/drive/v3/files/{sh['driveId']}", params={"alt": "media", "supportsAllDrives": "true"},
                          stream=True, timeout=120)
@@ -136,12 +125,13 @@ class Mixcloud(archive_drive.Archive):
         conf = self.get("config/mixcloud") or {}
         res = self.residents()
         now = dt.datetime.now(TZ)
-        start = conf.get("from") or now.date().isoformat()
-        only_archive = conf.get("scope") == "archive"
+        start = conf.get("from") or ""
         todo, channel, uploaded, linked = [], None, 0, 0
         for sid, sh in self.query("shows", "status", "done"):
             if sh.get("mixcloudKey") or sh.get("mixcloudSkip") or not sh.get("airDate") or not sh.get("slug"):
                 continue
+            if not (res.get(sh["slug"]) or {}).get("archive") or sh["airDate"] < start:
+                continue  # only residents with the add-on
             try:
                 air = dt.datetime.fromisoformat(f"{sh['airDate']}T{sh.get('airTime') or '00:00'}").replace(tzinfo=TZ)
             except ValueError:
@@ -158,7 +148,7 @@ class Mixcloud(archive_drive.Archive):
             if hit:
                 self.patch(f"shows/{sid}", {"mixcloudKey": hit}); linked += 1
                 continue
-            if sh["airDate"] < start or not sh.get("driveId") or (only_archive and not (res.get(sh["slug"]) or {}).get("archive")):
+            if not sh.get("driveId"):
                 continue
             if uploaded or (sh.get("mixcloudTries") or 0) >= MAX_TRIES:
                 continue

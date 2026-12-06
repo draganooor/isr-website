@@ -156,13 +156,12 @@ function start() {
       + link("https://drive.google.com/drive/folders/0B-IaqS7I8imjflg2VGtpWnFMNVQzeThhTWpUbkxndWxkdXdZSlZvLVp3RTY2MVk3X2ptMzA", "GS MP3") : "";
     $("#driveSetup").open = !on && !c.pending;
   }));
-  // show archive on Mixcloud (scripts/mixcloud_archive.py does the uploading)
+  // show archive add-on (scripts/mixcloud_archive.py uploads unlisted to Mixcloud)
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "mixcloud"), d => {
     const c = d.exists() ? d.data() : {}, on = c.status === "connected";
     $("#mcState").textContent = c.error ? c.error : on ? `Verbunden mit Mixcloud${c.user ? " (" + c.user + ")" : ""} ✓` : "Noch nicht verbunden.";
     $("#mcOpts").classList.toggle("hidden", !on);
     if (on && document.activeElement !== $("#mcFrom")) $("#mcFrom").value = c.from || "";
-    if (on && document.activeElement !== $("#mcScope")) $("#mcScope").value = c.scope === "archive" ? "archive" : "all";
     $("#mcSetup").open = !on;
   }));
   // shows
@@ -390,8 +389,7 @@ $("#driveBtn").addEventListener("click", () => {
 });
 
 $("#mcSave").addEventListener("click", async () => {
-  const from = $("#mcFrom").value, scope = $("#mcScope").value, msg = $("#mcMsg");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return setMsg(msg, "Bitte ein Datum wählen.", "err");
-  try { await fsM.setDoc(fsM.doc(db, "config", "mixcloud"), { from, scope }, { merge: true }); setMsg(msg, "Gespeichert ✓", "ok"); }
+  const from = $("#mcFrom").value, msg = $("#mcMsg");
+  try { await fsM.setDoc(fsM.doc(db, "config", "mixcloud"), { from }, { merge: true }); setMsg(msg, "Gespeichert ✓", "ok"); }
   catch (err) { setMsg(msg, niceError(err, true), "err"); }
 });
