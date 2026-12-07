@@ -162,6 +162,8 @@ function start() {
     $("#mcState").textContent = c.error ? c.error : on ? `Verbunden mit Mixcloud${c.user ? " (" + c.user + ")" : ""} ✓` : "Noch nicht verbunden.";
     $("#mcOpts").classList.toggle("hidden", !on);
     if (on && document.activeElement !== $("#mcFrom")) $("#mcFrom").value = c.from || "";
+    if (on && document.activeElement !== $("#mcLaunch")) $("#mcLaunch").value = c.launch || "";
+    $("#mcFree").textContent = mcFreeText(c.launch);
     $("#mcSetup").open = !on;
   }));
   // shows
@@ -388,9 +390,17 @@ $("#driveBtn").addEventListener("click", () => {
   fsM.setDoc(fsM.doc(db, "config", "drive"), { clientId: cid }, { merge: true }).catch(() => {});
 });
 
+// free month of the show archive: launch date + 1 month, last day included (same as scripts/mixcloud_archive.py free_until)
+function mcFreeText(launch) {
+  if (!launch) return "Gratis-Monat: Uploads laufen schon, der Monat beginnt, sobald hier ein Launch-Datum steht.";
+  const [y, m, d] = launch.split("-").map(Number), days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const end = new Date(Date.UTC(y, m, Math.min(d, days)) - 864e5), endIso = end.toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+  return (today > endIso ? "Gratis-Monat vorbei seit " : "Gratis-Monat läuft bis einschließlich ") + fmtDate(endIso) + ".";
+}
 $("#mcSave").addEventListener("click", async () => {
-  const from = $("#mcFrom").value, msg = $("#mcMsg");
-  try { await fsM.setDoc(fsM.doc(db, "config", "mixcloud"), { from }, { merge: true }); setMsg(msg, "Gespeichert ✓", "ok"); }
+  const from = $("#mcFrom").value, launch = $("#mcLaunch").value, msg = $("#mcMsg");
+  try { await fsM.setDoc(fsM.doc(db, "config", "mixcloud"), { from, launch }, { merge: true }); setMsg(msg, "Gespeichert ✓", "ok"); }
   catch (err) { setMsg(msg, niceError(err, true), "err"); }
 });
 $("#mcClear").addEventListener("click", async () => {

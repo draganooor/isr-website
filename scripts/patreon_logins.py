@@ -99,6 +99,7 @@ def run(s, project, ms=None, dry=False):
             fs.set(f"access/{uid}", {"slug": slug, "name": name, "email": m["email"], "isNew": new, "disabled": False,
                                      "via": "patreon", "t": now}, merge=False)
         acc_mail.add(m["email"]); acc_slug.add(slug); created.append(slug)
+        acc.append({"email": m["email"], "slug": slug, "name": name})
 
     # 2. lock / unlock
     for a in acc:
@@ -114,6 +115,29 @@ def run(s, project, ms=None, dry=False):
         elif ok and a.get("disabled") and a.get("disabledBy") == "patreon":
             unlocked.append(slug)
             if not dry: fs.set(f"access/{a['uid']}", {"disabled": False, "disabledBy": ""})
+    # 2b. every paying resident, also those without a page yet, for basic offers that all paying residents get alike
+    # (the show archive's free month, mixcloud_archive.py). Kept in private/ (no rule lets anyone read it, only this
+    # server): {slug: {"n": name, "k": [name keys from Patreon and the page, to find their old shows in Drive]}}.
+    by_mail = {a["email"]: a for a in acc if a.get("slug")}
+    paid = {}
+    for m in pay:
+        p = page_of(m)
+        a = by_mail.get(m["email"]) or {}
+        slug = (p or {}).get("slug") or a.get("slug")
+        if not slug or (a.get("disabled") and a.get("disabledBy") != "patreon"):
+            continue  # locked by ISR by hand
+        e = paid.setdefault(slug, {"n": (p or {}).get("name") or a.get("name") or "", "k": []})
+        for n in list(m["names"]) + [e["n"]]:
+            k = nkey(n)
+            if len(k) >= 3 and k not in e["k"]:
+                e["k"].append(k)
+    for slug in pay_slugs:  # matched by the page name only (same rule as residents.json)
+        if slug not in paid and slug in by_slug:
+            paid[slug] = {"n": by_slug[slug]["name"], "k": [k for k in {nkey(by_slug[slug]["name"])} if len(k) >= 3]}
+    data = json.dumps(paid, sort_keys=True, ensure_ascii=False)
+    if not dry and (fs.get("private/paying") or {}).get("data") != data:
+        fs.set("private/paying", {"data": data, "n": len(paid)}, merge=False)
+
     # 3. resident pages on the website follow the same rule within minutes: public/patreon = {slug: shown?}, applied by
     # index.html over residents.json (which the daily Patreon sync updates as well). New residents appear only once ISR
     # approved their profile; this only hides them again when they stop paying.

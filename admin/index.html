@@ -60,10 +60,13 @@
         <p class="msg" id="driveMsg"></p>
       </div>
       <div class="card" id="mcCard"><h2>Show-Archiv (Zusatzangebot)</h2>
-        <p class="mute small">Residents, die auf Patreon mindestens 5 € mehr als ihren Stufenpreis zahlen, bekommen ihre vergangenen Shows als Player auf ihrer Resident-Seite. Der Patreon-Abgleich prüft das jede Nacht.<br>
+        <p class="mute small"><b>Gratis-Monat zum Launch:</b> Alle zahlenden Residents (auch die ohne eigene Seite) bekommen ihre letzten 5 Shows als Player auf ihrer Resident-Seite, einen Monat lang ab dem Launch-Datum unten. Die Uploads laufen schon vorher langsam im Hintergrund. Nach dem Monat bleiben die Player nur bei Residents mit Zusatzangebot.<br>
+        Zusatzangebot: Residents, die auf Patreon mindestens 5 € mehr als ihren Stufenpreis zahlen, bekommen ihre vergangenen Shows als Player auf ihrer Resident-Seite. Der Patreon-Abgleich prüft das jede Nacht.<br>
         Dafür wird jede gesendete Show dieser Residents <b>unlisted</b> auf Mixcloud geladen (nur als Speicher, wegen der Lizenzen): Sie erscheint <b>nicht</b> auf ISRs Kanal, Follower bekommen keine Nachricht. Ob eine Show öffentlich auf dem Kanal erscheint, entscheiden die DJs weiter selbst über das Upload-Formular, daran ändert sich nichts. Hat ein DJ eine Show schon öffentlich auf den Kanal gestellt, wird sie nur verknüpft.</p>
         <p class="small" id="mcState">Noch nicht verbunden.</p>
         <div id="mcOpts" class="hidden">
+          <label for="mcLaunch">Launch-Datum (ab hier läuft der Gratis-Monat, leer = noch kein Launch)</label><input id="mcLaunch" type="date">
+          <p class="small mute" id="mcFree"></p>
           <label for="mcFrom">Nur Shows ab diesem Sendedatum (leer = alle seit Start der Website)</label><input id="mcFrom" type="date">
           <div class="actions"><button class="btn" id="mcSave" type="button">Speichern</button><button class="btn ghost" id="mcClear" type="button">Datum leeren</button></div>
         </div>
