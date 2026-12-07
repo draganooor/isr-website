@@ -11,6 +11,15 @@
 <link rel="stylesheet" href="../portal/portal.css">
 </head>
 <body>
+<style>
+  .jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .jump a{padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.06);text-decoration:none;font-size:14px}
+  [id^="g"].card,#guestMailForm{scroll-margin-top:12px}
+  #toTop{position:fixed;right:16px;bottom:16px;z-index:50;width:44px;height:44px;border-radius:50%;border:0;
+    background:#222;color:#fff;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+</style>
+<button id="toTop" type="button" aria-label="Nach oben" hidden onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>addEventListener("scroll",()=>{document.getElementById("toTop").hidden=scrollY<600},{passive:true})</script>
 <header><a class="home" href="../">Ibiza Stardust Radio · Admin</a><span class="who" id="who"></span><button class="btn ghost hidden" id="logout">Abmelden</button></header>
 <main>
   <p class="mute" id="loading">Lädt…</p>
@@ -78,14 +87,17 @@
     </div>
 
     <div data-panel="guests" class="hidden">
-      <div class="card"><h2>Neue Gast-Mixe</h2>
+      <nav class="jump" aria-label="Springen zu">
+        <a href="#gOk">Angenommen</a><a href="#gBooked">Gebucht</a><a href="#gOld">Erledigt</a><a href="#guestMailForm">Mail-Texte</a>
+      </nav>
+      <div class="card" id="gNew"><h2>Neue Gast-Mixe</h2>
         <p class="mute small">Von der Seite <a href="../guest/" target="_blank">…/guest</a>. Reinhören, dann „Annehmen“ (die Zusage-Mail mit dem Buchungslink geht sofort raus) oder „Ablehnen“ (Mix und Foto werden gelöscht, keine Mail).</p>
         <ul class="list" id="guestsNew"></ul></div>
-      <div class="card"><h2>Angenommen, wartet auf Buchung</h2><ul class="list" id="guestsOk"></ul></div>
-      <div class="card"><h2>Gebucht</h2>
+      <div class="card" id="gOk"><h2>Angenommen, wartet auf Buchung</h2><ul class="list" id="guestsOk"></ul></div>
+      <div class="card" id="gBooked"><h2>Gebucht</h2>
         <p class="mute small">Herunterladen, bei Radio King hochladen, dann „Programmiert“ tippen.</p>
         <ul class="list" id="guestsBooked"></ul></div>
-      <div class="card"><h2>Erledigt</h2><ul class="list" id="guestsOld"></ul></div>
+      <div class="card" id="gOld"><h2>Erledigt</h2><ul class="list" id="guestsOld"></ul></div>
       <div class="card" id="donationsBox" hidden>
         <h2>Spenden ohne Zuordnung</h2>
         <p class="mute small">PayPal-Spenden, deren E-Mail zu keinem angenommenen Gast passt. Wenn du weißt, wer es war, tipp beim Gast oben auf „Hat gespendet“ und hier auf „Erledigt“.</p>
