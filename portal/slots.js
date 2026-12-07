@@ -80,7 +80,7 @@ export function calendarLinks(date, hour, title = "Ibiza Stardust Radio · my sh
 // Supporters (both tiers) can also book all of Wednesday, 01:00–24:00 (Dragan, 07.12.2026).
 // Days: 0 = Sunday … 6 = Saturday; hours: start hour, Ibiza time; notice in days; ahead in weeks.
 export const GUEST_KINDS = {
-  guest: { label: "Guest slot", hours: DAYS([1, 2], R(7, 11)), notice: 7, ahead: 26 },
+  guest: { label: "Guest slot", hours: DAYS([1, 2], R(7, 11)), notice: 7, ahead: 26, from: "2027-03-01" },  // blocked before 1 March 2027 (Dragan, 07.12.2026)
   "supporter-low": { label: "Supporters slot", hours: { ...DAYS([5, 6, 0], R(14, 18)), 3: R(1, 23) }, notice: 7, ahead: 12 },  // donation under 20 €
   "supporter-high": { label: "Supporter slot", hours: { ...DAYS([5, 6, 0], R(19, 23)), 3: R(1, 23) }, notice: 7, ahead: 12 }   // donation from 20 €: prime time
 };
