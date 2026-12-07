@@ -1,5 +1,5 @@
 // Admin tab "Gäste": guest DJ mixes from /guest. Listen, accept (sends the acceptance email with the booking links)
-// or decline. Once the guest books in Koalendar with the same email, the calendar sync fills in the air date.
+// or decline. The acceptance mail carries a personal booking link (guest/book.html); the calendar sync fills in the air date.
 import { db, st, fsM, stM, $, esc, mb, setMsg, niceError } from "../portal/fb.js";
 import { GUEST_MAIL, guestMail, declineMail, supporterMail, residentMail } from "../portal/guest-mail.js";
 
@@ -16,14 +16,28 @@ function fillMailForm() {
   for (const k of FIELDS) { const el = $("#gm_" + k); if (el && document.activeElement !== el) el.value = MAILCFG[k] ?? GUEST_MAIL[k] ?? ""; }
 }
 
+// Guests and supporters book their hour in the portal (guest/book.html) with a personal key: one guestBook/{key}
+// document per guest and kind, made here when the mail goes out (sending the mail again reuses the key).
+const BOOK_PAGE = "https://guest.ibizastardustradio.com/book/";
+const newKey = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, "-").replace(/\//g, "_");
+async function bookLink(x, kind) {
+  const field = kind === "guest" ? "bookKey" : "supporterKey";
+  let key = x[field];
+  if (!key || (kind !== "guest" && x.supporterKind !== kind)) {
+    key = newKey();
+    await fsM.setDoc(fsM.doc(db, "guestBook", key), { gid: x.id, name: x.name, title: x.title || "", email: x.email, kind, status: "open", t: fsM.serverTimestamp() });
+    await fsM.updateDoc(fsM.doc(db, "guests", x.id), { [field]: key, ...(kind !== "guest" ? { supporterKind: kind } : {}) });
+    x[field] = key; if (kind !== "guest") x.supporterKind = kind;
+  }
+  return BOOK_PAGE + "?k=" + key;
+}
 async function sendAccept(x) {
-  if (!MAILCFG.guestLink) throw new Error("Bitte zuerst unten bei „Zusage-Mail“ den Koalendar-Link für Gäste eintragen und speichern.");
-  await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: guestMail(MAILCFG, { name: x.name, title: x.title, site: SITE }), kind: "guest-accept", t: fsM.serverTimestamp() });
+  const link = await bookLink(x, "guest");
+  await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: guestMail({ ...MAILCFG, guestLink: link }, { name: x.name, title: x.title, site: SITE }), kind: "guest-accept", t: fsM.serverTimestamp() });
 }
 async function sendSupporter(x, tier) {
-  const link = tier === "high" ? MAILCFG.supporterHighLink || GUEST_MAIL.supporterHighLink : MAILCFG.supporterLowLink || GUEST_MAIL.supporterLowLink;
-  if (!link) throw new Error(`Bitte zuerst unten bei „Supporter-Mail“ den Koalendar-Link für Spenden ${tier === "high" ? "ab" : "unter"} 20 € eintragen und speichern.`);
-  await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: supporterMail(MAILCFG, { name: x.name, title: x.title, site: SITE, tier }), kind: "guest-supporter", t: fsM.serverTimestamp() });
+  const link = await bookLink(x, tier === "high" ? "supporter-high" : "supporter-low");
+  await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: supporterMail({ ...MAILCFG, supporterLowLink: link, supporterHighLink: link }, { name: x.name, title: x.title, site: SITE, tier }), kind: "guest-supporter", t: fsM.serverTimestamp() });
 }
 async function sendDecline(x) {
   await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: declineMail(MAILCFG, { name: x.name, title: x.title, site: SITE }), kind: "guest-decline", t: fsM.serverTimestamp() });
@@ -71,7 +85,7 @@ export function startGuests(unsub) {
     const hours = `<option value="">Stunde…</option>` + [...Array(24).keys()].map(h => `<option value="${pad(h)}:00">${pad(h)}:00</option>`).join("");
     $("#guestsOk").innerHTML = ok.map(x => item(x,
       `${listen(x)}<button class="btn ghost" data-gresend="${esc(x.id)}">Zusage-Mail erneut senden</button><button class="btn ghost" data-gsup="low" data-gid="${esc(x.id)}">Hat gespendet: unter 20 €</button><button class="btn ghost" data-gsup="high" data-gid="${esc(x.id)}">Hat gespendet: ab 20 €</button>`,
-      `<p class="small">Zusage geschickt ${esc(fmtTs(x.approvedAt))}.${x.supporter ? ` Supporter-Link (${x.supporter === "high" ? "ab" : "unter"} 20 €) geschickt ${esc(fmtTs(x.supporterAt))}.` : ""} Sobald er in Koalendar mit <b>${esc(x.email)}</b> bucht, erscheint der Termin hier automatisch.</p>
+      `<p class="small">Zusage geschickt ${esc(fmtTs(x.approvedAt))}.${x.supporter ? ` Supporter-Link (${x.supporter === "high" ? "ab" : "unter"} 20 €) geschickt ${esc(fmtTs(x.supporterAt))}.` : ""} Sobald er über seinen Link in der Mail bucht (bei älteren Zusagen: in Koalendar mit <b>${esc(x.email)}</b>), erscheint der Termin hier automatisch.</p>
       <details><summary class="small">Mit anderer E-Mail gebucht? Termin von Hand eintragen</summary>
         <div class="row"><div><input type="date" data-gdate="${esc(x.id)}"></div><div><select data-ghour="${esc(x.id)}">${hours}</select></div></div>
         <div class="actions"><button class="btn ghost" data-gsetdate="${esc(x.id)}">Termin speichern</button></div></details>`)).join("")
