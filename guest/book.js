@@ -49,9 +49,13 @@ async function start() {
   $("#bKind").textContent = sup ? "Supporters" : "Guest DJs";
   $("#bTitle").textContent = (sup ? "Book your Supporter slot, " : "Book your guest slot, ") + BOOK.name;
   if (BOOK.status === "booked") return done(BOOK.slot);
-  fsM.onSnapshot(fsM.doc(db, "config", "taken"), t => { TAKEN = new Set(t.exists() ? t.data().hours || [] : []); draw(); }, () => draw());
-  setMsg(msg, sup ? `Thank you for your support! Pick the hour for "${BOOK.title || "your show"}".` : `Congratulations! Pick the hour for "${BOOK.title || "your mix"}".`);
+  $("#bDays").innerHTML = '<p class="mute">Loading free hours…</p>';
   $("#bPick").classList.remove("hidden");
+  const show = t => { TAKEN = new Set(t && t.exists() ? t.data().hours || [] : []); try { draw(); } catch (err) { setMsg(msg, niceError(err), "err"); } };
+  // a one-off read first (the live listener alone stayed silent on some iPhones), then live updates
+  try { show(await fsM.getDoc(fsM.doc(db, "config", "taken"))); } catch { show(null); }
+  fsM.onSnapshot(fsM.doc(db, "config", "taken"), show, () => {});
+  setMsg(msg, sup ? `Thank you for your support! Pick the hour for "${BOOK.title || "your show"}".` : `Congratulations! Pick the hour for "${BOOK.title || "your mix"}".`);
 }
 
 document.addEventListener("click", async e => {
