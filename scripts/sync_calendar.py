@@ -137,6 +137,10 @@ def run(s, project, full=True):
                 json={"fields": {"calId": {"stringValue": r.json()["id"]}}}, timeout=30).raise_for_status()
         f["calId"] = r.json()["id"]
     booked_guests += guest_slots(s, fs, slots)
+    try:
+        print(f"show reminders: {show_reminders(s, fs, now)} sent")
+    except Exception as e:  # never let a mail problem stop the sync
+        print("show reminders failed:", e)
     for sid, e in ours.items():
         if sid not in slots and e["start"].get("dateTime", "") >= now.isoformat():
             s.delete(f"{ev_url}/{e['id']}", timeout=30); gone += 1
@@ -199,11 +203,56 @@ def guest_slots(s, fs, slots):
         date, hour = keep[1]["date"], f"{int(keep[1]['hour']):02d}:00"
         if g.get("status") not in ("approved", "booked") or (g.get("airDate"), g.get("airTime")) == (date, hour):
             continue
-        fields = {"status": "booked", "airDate": date, "airTime": hour, "calId": keep[1].get("calId") or "", "bookedBy": "portal"}
+        fields = {"status": "booked", "airDate": date, "airTime": hour, "calId": keep[1].get("calId") or "", "bookedBy": "portal",
+                  "bookedKind": keep[1].get("kind") or "guest"}
         s.patch(f"{fs}/guests/{gid}", params=[("updateMask.fieldPaths", k) for k in fields],
                 json={"fields": {k: {"stringValue": v} for k, v in fields.items()}}, timeout=30).raise_for_status()
         n += 1
+        if g.get("email"):
+            try:
+                booked_mail(s, fs, g, date, int(keep[1]["hour"]))
+            except Exception as e:  # never let a mail problem stop the sync
+                print("booking confirmation failed:", e)
     return n
+
+
+SLOT_LABEL = {"guest": "Guest slot", "supporter-low": "Supporters slot", "supporter-high": "Supporter slot"}
+
+
+def _when(date):
+    day = dt.date.fromisoformat(date)
+    return f"{day.strftime('%A')}, {day.day} {day.strftime('%B %Y')}"
+
+
+def show_reminders(s, fs, now):
+    """7 days (or less) before a show booked on the booking page: reminder with the push-message offer, once, from info@."""
+    import paypal_donations as pp
+    f = pp.FS(s, "x"); f.base = fs
+    cfg, n, today = None, 0, now.date()
+    for gid, g in f.query("guests", "status", "booked"):
+        if g.get("bookedBy") != "portal" or g.get("reminderFor") == g.get("airDate") or not g.get("email") or not g.get("airDate"):
+            continue
+        days = (dt.date.fromisoformat(g["airDate"]) - today).days
+        if not 0 < days <= 7:
+            continue
+        cfg = cfg if cfg is not None else (f.get("config/guestMail") or {})
+        f.set(f"guests/{gid}", {"reminderFor": g["airDate"]})  # mark first: never two reminders
+        hour = int(str(g.get("airTime") or "0")[:2])
+        msg = pp.render("reminder", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE, date=_when(g["airDate"]),
+                        time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", slot=SLOT_LABEL.get(g.get("bookedKind"), "Guest slot"))
+        f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-reminder", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
+        n += 1
+    return n
+
+
+def booked_mail(s, fs, g, date, hour):
+    """Booking confirmation for guests / supporters (texts on the admin page, config/guestMail), from info@."""
+    import paypal_donations as pp
+    f = pp.FS(s, "x"); f.base = fs
+    cfg = f.get("config/guestMail") or {}
+    msg = pp.render("booked", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE,
+                    date=_when(date), time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00")
+    f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-booked", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
 
 
 def book_guests(s, fs, events, now):
@@ -237,7 +286,51 @@ def book_guests(s, fs, events, now):
         s.patch(fs.split("/projects/")[0] + "/" + name, params=[("updateMask.fieldPaths", k) for k in fields],
                 json={"fields": {k: {"stringValue": v} for k, v in fields.items()}}, timeout=30).raise_for_status()
         n += 1
+        if g.get("email"):
+            try:
+                booked_mail(s, fs, g, date, int(keep[1]["hour"]))
+            except Exception as e:  # never let a mail problem stop the sync
+                print("booking confirmation failed:", e)
     return n
+
+
+SLOT_LABEL = {"guest": "Guest slot", "supporter-low": "Supporters slot", "supporter-high": "Supporter slot"}
+
+
+def _when(date):
+    day = dt.date.fromisoformat(date)
+    return f"{day.strftime('%A')}, {day.day} {day.strftime('%B %Y')}"
+
+
+def show_reminders(s, fs, now):
+    """7 days (or less) before a show booked on the booking page: reminder with the push-message offer, once, from info@."""
+    import paypal_donations as pp
+    f = pp.FS(s, "x"); f.base = fs
+    cfg, n, today = None, 0, now.date()
+    for gid, g in f.query("guests", "status", "booked"):
+        if g.get("bookedBy") != "portal" or g.get("reminderFor") == g.get("airDate") or not g.get("email") or not g.get("airDate"):
+            continue
+        days = (dt.date.fromisoformat(g["airDate"]) - today).days
+        if not 0 < days <= 7:
+            continue
+        cfg = cfg if cfg is not None else (f.get("config/guestMail") or {})
+        f.set(f"guests/{gid}", {"reminderFor": g["airDate"]})  # mark first: never two reminders
+        hour = int(str(g.get("airTime") or "0")[:2])
+        msg = pp.render("reminder", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE, date=_when(g["airDate"]),
+                        time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", slot=SLOT_LABEL.get(g.get("bookedKind"), "Guest slot"))
+        f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-reminder", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
+        n += 1
+    return n
+
+
+def booked_mail(s, fs, g, date, hour):
+    """Booking confirmation for guests / supporters (texts on the admin page, config/guestMail), from info@."""
+    import paypal_donations as pp
+    f = pp.FS(s, "x"); f.base = fs
+    cfg = f.get("config/guestMail") or {}
+    msg = pp.render("booked", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE,
+                    date=_when(date), time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00")
+    f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-booked", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
 
 
 def main():
