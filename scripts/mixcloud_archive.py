@@ -8,7 +8,11 @@ player on the resident page plays them.
 
 1. Mixcloud access: a personal access token of ISR's Mixcloud account ("Read and write", made on mixcloud.com/developers),
    kept as the repository secret MIXCLOUD_TOKEN. The admin page shows the connection state (config/mixcloud).
-2. Shows of residents with "archive": true in residents.json (set by the Patreon sync), marked as aired on the admin page
+   Who has the archive: residents with the paid add-on ("archive": true in residents.json, set by the Patreon sync), and
+   during the free month (FREE_MONTHS from the launch date on the admin page, config/mixcloud "launch"; already before it)
+   every paying resident alike, also those without a page yet (private/paying, see patreon_logins.py), with their
+   FREE_SHOWS latest shows. Old shows in Drive are found by the resident's names (page, Patreon, "archiveDrive").
+2. Shows of residents with the archive, marked as aired on the admin page
    ("Programmiert", status "done") and copied to Google Drive (archive_drive.py), are uploaded unlisted once their air time
    is over. At most one upload per run. A show the resident already put publicly on the channel (same title and DJ) is
    only linked, not uploaded again. config/mixcloud "from" (admin page, optional): shows that aired earlier are left out.
@@ -30,11 +34,15 @@ RESIDENTS_URL = os.environ.get("RESIDENTS_URL", "https://raw.githubusercontent.c
 SHOW_HOURS = 3      # an upload waits until this long after the show started
 MAX_TRIES = 3       # failed uploads of one show before it is left alone (shown on the admin page)
 TRIES_ROUND = 3     # raise to give every show that was given up a fresh MAX_TRIES (after a fix)
-UPLOADS_PER_RUN = 3  # uploads per 5-minute run
+UPLOADS_PER_RUN = 1  # uploads per 5-minute run (gently: at most 12 an hour, and Mixcloud's own limit on top)
+FREE_SHOWS = 5      # free month: latest shows per resident
+FREE_MONTHS = 1     # free month: from the launch date on the admin page (config/mixcloud "launch")
+DRIVE_MINUTES = 60  # how long the list of files in the Drive folder is reused
 KEEP = 300          # shows listed per resident
 CHANNEL_MINUTES = 30  # how long the list of shows on ISR's channel is reused
 LIMIT_NOTE = "Mixcloud-Upload-Limit"  # start of the admin card note while Mixcloud makes us wait (not an error)
 _cache = {"t": None, "user": None, "shows": {}}
+_drive = {"t": None, "files": []}
 
 
 def key(x):
@@ -58,6 +66,19 @@ def ratelimit(msg):
 
 def stamp(t):
     return t.astimezone(dt.timezone.utc).isoformat(timespec="seconds")
+
+
+def nkey(x):  # same as sync_patreon.nkey (name keys in private/paying)
+    return djkey(x)
+
+
+def free_until(launch):
+    """Last day of the free month: the launch date plus FREE_MONTHS months, minus a day (17.12. -> 16.01.)."""
+    d = dt.date.fromisoformat(launch)
+    y, m = divmod(d.month - 1 + FREE_MONTHS, 12)
+    y, m = d.year + y, m + 1
+    last = [31, 29 if y % 4 == 0 and (y % 100 or y % 400 == 0) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]
+    return dt.date(y, m, min(d.day, last)) - dt.timedelta(days=1)
 
 
 def djkey(x):
@@ -134,7 +155,36 @@ class Mixcloud(archive_drive.Archive):
             over = {}
         for r in res:
             r["links"] = {**(r.get("links") or {}), **((over.get(r["slug"]) or {}).get("links") or {})}
-        return {r["slug"]: r for r in res}
+        out = {r["slug"]: r for r in res}
+        # who has the archive ("on") and how many shows ("last"):
+        # - the paid add-on ("archive": true from the Patreon sync, or "alwaysArchive"): all shows, or "archiveLast"
+        # - the free month: every paying resident alike, also those without a page yet (private/paying, see
+        #   patreon_logins.py), with their FREE_SHOWS latest shows. Runs until FREE_MONTHS after the launch date on the
+        #   admin page; without a launch date it already runs (uploads start in the background before the launch).
+        try:
+            paying = json.loads((self.get("private/paying") or {}).get("data") or "{}")
+        except ValueError:
+            paying = {}
+        launch = (self.get("config/mixcloud") or {}).get("launch") or ""
+        try:
+            free = not launch or dt.datetime.now(TZ).date() <= free_until(launch)
+        except ValueError:
+            free = True
+        for slug, p in paying.items():
+            if slug not in out:
+                out[slug] = {"slug": slug, "name": p.get("n") or slug, "nopage": True}
+            out[slug]["keys"] = p.get("k") or []
+            out[slug]["paying"] = True
+        for r in out.values():
+            n = r.get("archiveLast") if isinstance(r.get("archiveLast"), int) and r["archiveLast"] > 0 else None
+            if r.get("archive"):
+                r["on"], r["last"] = True, n or KEEP
+            elif free and r.get("paying"):
+                r["on"], r["last"] = True, n or FREE_SHOWS
+            else:
+                r["on"], r["last"] = False, 0
+        self.free = free
+        return out
 
     def upload(self, tok, sh, res):
         """Downloads the show from Drive and uploads it to Mixcloud; returns the Mixcloud key."""
@@ -175,28 +225,51 @@ class Mixcloud(archive_drive.Archive):
             raise RuntimeError(f"Mixcloud upload {up.status_code} ({ctype}): {body[:300] or 'leere Antwort'}")
         return j["result"].get("key") or "-"  # "-": uploaded, key unknown (never uploaded again, not listed)
 
+    def drive_files(self):
+        """All mp3 files in the Drive folder of the old upload form (read again at most every DRIVE_MINUTES)."""
+        now = dt.datetime.now(TZ)
+        if _drive["t"] and now - _drive["t"] < dt.timedelta(minutes=DRIVE_MINUTES):
+            return _drive["files"]
+        folder = (self.get("config/drive") or {}).get("mp3Folder") or archive_drive.MP3_FOLDER
+        out, token = [], None
+        for _ in range(100):
+            j = self.g.get(f"{archive_drive.DRIVE}/drive/v3/files", params={
+                "q": f"'{folder}' in parents and trashed = false", "pageSize": 1000, "fields": "nextPageToken,files(id,name,createdTime)",
+                "supportsAllDrives": "true", "includeItemsFromAllDrives": "true", **({"pageToken": token} if token else {})}, timeout=60)
+            j.raise_for_status(); j = j.json()
+            out += [f for f in j.get("files", []) if f["name"].lower().endswith(".mp3") and " - " in f["name"]]
+            token = j.get("nextPageToken")
+            if not token:
+                break
+        _drive.update(t=now, files=out)
+        return out
+
     def drive_shows(self, res):
-        """Shows of the old upload form in the Drive folder, for residents with "archiveDrive" names: [(path, show)]."""
-        want = {slug: r for slug, r in res.items() if r.get("archive") and r.get("archiveDrive")}
+        """Shows of the old upload form in the Drive folder ("<show title> - <name>.mp3") of residents with the archive:
+        [(path, show)]. A file belongs to a resident when its name part is one of theirs: "archiveDrive" in residents.json,
+        their page name, or their names on Patreon (private/paying). A name that fits two residents is left out."""
+        want = {slug: r for slug, r in res.items() if r.get("on")}
         if not want:
             return []
         if not self.g.headers.get("Authorization") and not archive_drive.Archive.connect(self):
             return []
-        folder = (self.get("config/drive") or {}).get("mp3Folder") or archive_drive.MP3_FOLDER
-        have = {i: x for i, x in self.query("archiveDrive", "status", "done")}
-        out = []
+        owner = {}
         for slug, r in want.items():
-            n = r.get("archiveLast") if isinstance(r.get("archiveLast"), int) and r["archiveLast"] > 0 else KEEP
-            files = []
-            for nm in r["archiveDrive"]:
-                q = f"'{folder}' in parents and trashed = false and name contains '- {nm.replace(chr(39), chr(92) + chr(39))}'"
-                j = self.g.get(f"{archive_drive.DRIVE}/drive/v3/files", params={"q": q, "orderBy": "createdTime desc", "pageSize": 1000,
-                               "fields": "files(id,name,createdTime)", "supportsAllDrives": "true", "includeItemsFromAllDrives": "true"}, timeout=30)
-                j.raise_for_status()
-                suf = f" - {nm}.mp3".lower()
-                files += [(f, nm) for f in j.json().get("files", []) if f["name"].lower().endswith(suf)]
+            for k in set([nkey(n) for n in (r.get("archiveDrive") or []) + [r.get("name")]] + list(r.get("keys") or [])):
+                if len(k) >= 3:
+                    owner.setdefault(k, set()).add(slug)
+        have = {i: x for i, x in self.query("archiveDrive", "status", "done")}
+        by = {}
+        for f in self.drive_files():
+            nm = f["name"][:-4].rsplit(" - ", 1)[1].strip()
+            slugs = owner.get(nkey(nm)) or set()
+            if len(slugs) == 1:
+                by.setdefault(next(iter(slugs)), []).append((f, nm))
+        out = []
+        for slug, files in by.items():
+            r = want[slug]
             files.sort(key=lambda x: x[0]["createdTime"], reverse=True)
-            for f, nm in files[:n]:
+            for f, nm in files[:r["last"]]:
                 sh = have.get(f["id"])
                 if not sh:
                     title = re.sub(r"\s*\(online-audio-converter\.com\)|\s+wav\b", "", f["name"][:-len(f" - {nm}.mp3")]).strip(" -")
@@ -213,9 +286,8 @@ class Mixcloud(archive_drive.Archive):
             by.setdefault(sh.get("slug"), []).append((sh.get("airDate") or "", sh.get("airTime") or "", sid))
         ok = set()
         for slug, l in by.items():
-            n = (res.get(slug) or {}).get("archiveLast")
             l.sort(reverse=True)
-            ok |= {x[2] for x in (l[:int(n)] if isinstance(n, int) and n > 0 else l)}
+            ok |= {x[2] for x in l[:(res.get(slug) or {}).get("last") or 0]}
         return ok
 
     def run(self):
@@ -234,8 +306,8 @@ class Mixcloud(archive_drive.Archive):
                 continue
             if sh.get("mixcloudKey") or sh.get("mixcloudSkip") or not sh.get("airDate") or not sh.get("slug"):
                 continue
-            if not (res.get(sh["slug"]) or {}).get("archive") or sh["airDate"] < start:
-                continue  # only residents with the add-on
+            if not (res.get(sh["slug"]) or {}).get("on") or sh["airDate"] < start:
+                continue  # only residents with the archive (add-on or free month)
             try:
                 air = dt.datetime.fromisoformat(f"{sh['airDate']}T{sh.get('airTime') or '00:00'}").replace(tzinfo=TZ)
             except ValueError:
@@ -243,7 +315,12 @@ class Mixcloud(archive_drive.Archive):
             if air + dt.timedelta(hours=SHOW_HOURS) > now:
                 continue
             todo.append((air, sid, sh))
-        todo.sort(key=lambda x: x[0])
+        # every resident's latest show first, then everyone's second latest, and so on, so all pages fill up alike
+        todo.sort(key=lambda x: x[0], reverse=True)
+        rank, seen = {}, {}
+        for air, sid, sh in todo:
+            rank[sid] = seen[sh.get("slug")] = seen.get(sh.get("slug"), -1) + 1
+        todo.sort(key=lambda x: (rank[x[1]], -x[0].timestamp()))
         used = {str(x.get("mixcloudKey")) for _, x in done if x.get("mixcloudKey")}
         try:  # Mixcloud's upload limit: no upload until the time it named (see below)
             wait = dt.datetime.fromisoformat(conf.get("waitUntil") or "")
@@ -310,7 +387,8 @@ class Mixcloud(archive_drive.Archive):
                 uploaded += 1  # counts as an attempt, also when it failed
         listed = self.publish(res, ok, done)
         flagged = sum(1 for r in res.values() if r.get("archive"))
-        return f"mixcloud: residents with add-on {flagged}, shows to do {len(todo)}, upload attempts {uploaded}, linked {linked}, archive lists {listed}"
+        on = sum(1 for r in res.values() if r.get("on"))
+        return f"mixcloud: residents with archive {on} (add-on {flagged}, free month {'on' if self.free else 'over'}), shows to do {len(todo)}, upload attempts {uploaded}, linked {linked}, archive lists {listed}"
 
     def publish(self, res, ok, done):
         """public/archive: {slug: [{k: Mixcloud key, t: title, d: air date}]} for residents with the add-on."""
@@ -319,7 +397,7 @@ class Mixcloud(archive_drive.Archive):
         fresh.update({f"archiveDrive/{i}": x for i, x in self.query("archiveDrive", "status", "done")})
         for sid, sh in ((p, fresh.get(p.replace("shows/", ""), fresh.get(p, x))) for p, x in done):
             r = res.get(sh.get("slug")) or {}
-            if sid in ok and str(sh.get("mixcloudKey") or "").startswith("/") and r.get("archive"):
+            if sid in ok and str(sh.get("mixcloudKey") or "").startswith("/") and r.get("on"):
                 lists.setdefault(sh["slug"], []).append({"k": sh["mixcloudKey"], "t": sh.get("title") or "", "d": sh.get("airDate") or ""})
         for l in lists.values():
             l.sort(key=lambda x: x["d"], reverse=True); del l[KEEP:]
