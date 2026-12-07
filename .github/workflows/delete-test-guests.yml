@@ -1,0 +1,23 @@
+name: Delete test guests
+# Run by hand only: deletes test guest submissions completely (scripts/delete_test_guests.py). Try with dry_run first.
+on:
+  workflow_dispatch:
+    inputs:
+      names: {description: "Guest names, comma separated (exact)", required: true}
+      dry_run: {description: "1 = only list, 0 = delete", required: true, default: "1"}
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests google-auth
+      - run: python scripts/delete_test_guests.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          NAMES: ${{ inputs.names }}
+          DRY_RUN: ${{ inputs.dry_run }}
