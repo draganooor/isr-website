@@ -114,8 +114,8 @@ You will find an overview over different memberships here:
 We hope to welcome you in our Resident Team soon!
 
 Ibiza Stardust Radio`,
-  supporterLowLink: "https://koalendar.com/e/supporterxs",
-  supporterHighLink: "https://koalendar.com/e/supporterx",
+  supporterLowLink: "https://guest.ibizastardustradio.com/book/",
+  supporterHighLink: "https://guest.ibizastardustradio.com/book/",
   declineSubject: "Thank you for your mix, {name}",
   declineText: `Hi {name},
 
