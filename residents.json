@@ -192,7 +192,8 @@
 "fy": 0.507,
 "active": true,
 "tier": "1 slot per month Mo-Th (1MO-TH1.2)",
-"since": "2026-10"
+"since": "2026-10",
+"archive": true
 },
 {
 "name": "Itchy Lemon",
@@ -247,7 +248,8 @@
 "fy": 0.597,
 "active": true,
 "tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
-"since": "2025-09"
+"since": "2025-09",
+"archive": true
 },
 {
 "name": "Andreas Fischer",
@@ -498,7 +500,8 @@
 "bio": "FRENCH BOY is a French artist, DJ and producer building a universe at the crossroads of electronic music and international influences.\n\nAs a producer, he explores a deliberately wide spectrum, ranging from Electro and EDM to House, Hip-Hop and R&B, while drawing inspiration from Latin American and Brazilian sounds. A boundary-free approach designed to evolve without being confined to a single genre.\n\nBut FRENCH BOY is more than his music. Performance is at the heart of his identity. Energy, stage presence and visual identity shape his vision of live shows, with the ambition of turning every performance into a genuine experience.\n\nStill at the beginning of his story, FRENCH BOY prefers to let the music speak and reveal his universe step by step.\n\nThe story is only beginning.",
 "active": true,
 "tier": "2 weekend slots/month Fr-Su (2FR-SU1.2)",
-"since": "2026-07"
+"since": "2026-07",
+"archive": true
 },
 {
 "name": "Katø",
@@ -518,7 +521,8 @@
 "fy": 0.387,
 "active": true,
 "tier": "1 slot per month Mo-Th (1MO-TH1.2)",
-"since": "2026-08"
+"since": "2026-08",
+"archive": true
 },
 {
 "name": "Naxok",
@@ -539,7 +543,8 @@
 "fy": 0.66,
 "active": true,
 "tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
-"since": "2026-08"
+"since": "2026-08",
+"archive": true
 },
 {
 "name": "MOSCA",
@@ -599,7 +604,8 @@
 "fy": 0.271,
 "active": true,
 "tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
-"since": "2026-07"
+"since": "2026-07",
+"archive": true
 },
 {
 "name": "Juzzy Jones",
@@ -641,7 +647,8 @@
 "fy": 0.26,
 "active": true,
 "tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
-"since": "2026-06"
+"since": "2026-06",
+"archive": true
 },
 {
 "name": "BΛHΛΛR",
@@ -1002,7 +1009,8 @@
 "fy": 0.586,
 "active": true,
 "tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
-"since": "2025-12"
+"since": "2025-12",
+"archive": true
 },
 {
 "name": "Giosia",
@@ -1127,7 +1135,8 @@
 "fy": 0.31,
 "active": true,
 "tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
-"since": "2025-12"
+"since": "2025-12",
+"archive": true
 },
 {
 "name": "Bern V",
@@ -1314,7 +1323,8 @@
 "fy": 0.403,
 "active": true,
 "tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
-"since": "2025-10"
+"since": "2025-10",
+"archive": true
 },
 {
 "name": "STAS",
@@ -1336,7 +1346,8 @@
 "fy": 0.374,
 "active": true,
 "tier": "1 slot per month Mo-Th (1MO-TH1.2)",
-"since": "2025-10"
+"since": "2025-10",
+"archive": true
 },
 {
 "name": "Georgie B",
@@ -1378,7 +1389,8 @@
 "fy": 0.332,
 "active": true,
 "tier": "1 slot per month Mo-Th (1MO-TH1.2)",
-"since": "2025-09"
+"since": "2025-09",
+"archive": true
 },
 {
 "name": "ReNoir",
@@ -1411,7 +1423,8 @@
 "fy": 0.285,
 "active": true,
 "tier": "2 slots/month Mo-Th (2MO-TH1.2)",
-"since": "2025-07"
+"since": "2025-07",
+"archive": true
 },
 {
 "name": "Keto van Harum",
@@ -1874,7 +1887,8 @@
 "fy": 0.371,
 "active": true,
 "tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
-"since": "2025-04"
+"since": "2025-04",
+"archive": true
 },
 {
 "name": "Sunny & Clay",
@@ -3429,7 +3443,8 @@
 "fy": 0.288,
 "active": true,
 "tier": "1 Weekend slot/month Prime Time (WE1)",
-"since": "2022-02"
+"since": "2022-02",
+"archive": true
 },
 {
 "name": "Sal Corson",
@@ -3440,7 +3455,8 @@
 "fy": 0.533,
 "active": true,
 "tier": "1 slot per month Mo-Th (1MO-TH)",
-"since": "2023-01"
+"since": "2023-01",
+"archive": true
 },
 {
 "name": "Cheeseman72",
