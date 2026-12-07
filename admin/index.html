@@ -97,7 +97,7 @@
         <label for="gm_subject">Betreff</label><input id="gm_subject" maxlength="200">
         <label for="gm_text">Text</label><textarea id="gm_text" rows="14" maxlength="5000"></textarea>
         <div class="row">
-          <div><label for="gm_guestLink">Koalendar-Link für Gäste (Pflicht)</label><input id="gm_guestLink" type="url" placeholder="https://koalendar.com/e/…"></div>
+          <div><label for="gm_guestLink">Alter Koalendar-Link (wird nicht mehr benutzt: Gäste bekommen ihren persönlichen Buchungslink)</label><input id="gm_guestLink" type="url" disabled></div>
           <div><label for="gm_guestLabel">Text auf dem Knopf</label><input id="gm_guestLabel" maxlength="60"></div>
         </div>
         <div class="row">
@@ -108,8 +108,8 @@
         <h2 style="margin-top:28px">Supporter-Mail</h2>
         <p class="mute small">Geht automatisch raus, sobald eine PayPal-Spende von der E-Mail-Adresse eines angenommenen Gasts eingeht, oder wenn du beim Gast „Hat gespendet“ tippst. Je nach Betrag steckt der passende Koalendar-Link im Knopf ([supporter-button]); die Stufen werden in der Mail nicht erwähnt.</p>
         <div class="row">
-          <div><label for="gm_supporterLowLink">Koalendar-Link, Spende unter 20 €</label><input id="gm_supporterLowLink" type="url" placeholder="https://koalendar.com/e/…"></div>
-          <div><label for="gm_supporterHighLink">Koalendar-Link, Spende ab 20 €</label><input id="gm_supporterHighLink" type="url" placeholder="https://koalendar.com/e/…"></div>
+          <div><label for="gm_supporterLowLink">Alter Koalendar-Link unter 20 € (nicht mehr benutzt)</label><input id="gm_supporterLowLink" type="url" disabled></div>
+          <div><label for="gm_supporterHighLink">Alter Koalendar-Link ab 20 € (nicht mehr benutzt)</label><input id="gm_supporterHighLink" type="url" disabled></div>
         </div>
         <label for="gm_supporterLabel">Text auf dem Knopf</label><input id="gm_supporterLabel" maxlength="60">
         <label for="gm_supporterSubject">Betreff</label><input id="gm_supporterSubject" maxlength="200">
@@ -216,6 +216,6 @@
   </section>
 </main>
 <script src="../social.js?v=1"></script>
-<script type="module" src="app.js?v=10"></script>
+<script type="module" src="app.js?v=11"></script>
 </body>
 </html>

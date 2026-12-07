@@ -74,3 +74,12 @@ export function calendarLinks(date, hour, title = "Ibiza Stardust Radio · my sh
     "END:VEVENT", "END:VCALENDAR"].join("\r\n");
   return { google, ics: "data:text/calendar;charset=utf-8," + encodeURIComponent(ics) };
 }
+
+// Guest DJs and supporters book in the portal with a personal link from their acceptance / supporter mail
+// (guest/book.html). Same hours as their old Koalendar pages. Keep firestore.rules (guestHourOk) in step.
+// Days: 0 = Sunday … 6 = Saturday; hours: start hour, Ibiza time; notice in days; ahead in weeks.
+export const GUEST_KINDS = {
+  guest: { label: "Guest slot", hours: DAYS([1, 2], R(7, 11)), notice: 7, ahead: 26 },
+  "supporter-low": { label: "Supporters slot", hours: DAYS([5, 6, 0], R(14, 18)), notice: 7, ahead: 12 },  // donation under 20 €
+  "supporter-high": { label: "Supporter slot", hours: DAYS([5, 6, 0], R(19, 23)), notice: 7, ahead: 12 }   // donation from 20 €: prime time
+};

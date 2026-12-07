@@ -2,12 +2,12 @@
 
 Reads ISR's PayPal transactions (Transaction Search API; PayPal shows new payments there with up to ~3 hours delay).
 A donation from the e-mail address of an accepted guest (status approved or booked) who hasn't had a supporter link yet
-sends the supporter email with the Koalendar link for the donor's tier: under 20 → supporterLowLink, 20 or more →
+sends the supporter email with a personal booking link for the portal (guest/book.html; formerly Koalendar) for the donor's tier: under 20 → supporterLowLink, 20 or more →
 supporterHighLink (config/guestMail, set on the admin page). Every donation is kept in "donations"; the ones that match
 no guest show up on the admin page so ISR can send the link by hand.
 
 Needs the repository secrets PAYPAL_CLIENT_ID and PAYPAL_SECRET (a PayPal REST app with "Transaction search")."""
-import datetime as dt, json, os, subprocess
+import datetime as dt, json, os, subprocess, secrets
 import requests
 
 PP = os.environ.get("PAYPAL_API", "https://api-m.paypal.com")
@@ -64,6 +64,9 @@ class FS:
         r = self.s.post(self.base + ":runQuery", json=q, timeout=30); r.raise_for_status()
         return [(d["document"]["name"].rsplit("/", 1)[1], {k: _val(v) for k, v in d["document"].get("fields", {}).items()})
                 for d in r.json() if d.get("document")]
+
+
+BOOK_PAGE = "https://guest.ibizastardustradio.com/book/"
 
 
 def render(kind, **a):
@@ -123,9 +126,16 @@ def run(s, project):
         tier = "high" if amount >= HIGH else "low"
         if email in guests:  # the links come from config/guestMail, else the defaults in portal/guest-mail.js
             gid, g = guests.pop(email)
+            # personal booking link for the portal (guest/book.html), one key per guest and supporter tier
+            kind, key = "supporter-" + tier, secrets.token_urlsafe(18)
+            fs.set(f"guestBook/{key}", {"gid": gid, "name": g.get("name") or "", "title": g.get("title") or "", "email": g["email"],
+                                        "kind": kind, "status": "open", "t": now}, merge=False)
+            link = BOOK_PAGE + "?k=" + key
             fs.add("mail", {"to": g["email"], "kind": "guest-supporter", "t": now,
-                            "message": render("supporter", cfg=cfg, name=g.get("name"), title=g.get("title"), site=SITE, tier=tier)})
-            fs.set(f"guests/{gid}", {"supporter": tier, "supporterAt": now, "supporterBy": "paypal", "donation": amount})
+                            "message": render("supporter", cfg={**cfg, "supporterLowLink": link, "supporterHighLink": link},
+                                              name=g.get("name"), title=g.get("title"), site=SITE, tier=tier)})
+            fs.set(f"guests/{gid}", {"supporter": tier, "supporterAt": now, "supporterBy": "paypal", "donation": amount,
+                                     "supporterKey": key, "supporterKind": kind})
             rec.update(status="sent", guest=gid, tier=tier); sent += 1
         fs.set(f"donations/{tx}", rec, merge=False)
     fs.set("config/paypal", {"checkedUntil": now.strftime("%Y-%m-%dT%H:%M:%SZ")})

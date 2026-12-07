@@ -123,14 +123,20 @@ def run(s, project, full=True):
             continue
         h = int(f["hour"]); start = dt.datetime.fromisoformat(f["date"]).replace(hour=h, tzinfo=TZ)
         prof = profiles.get(f.get("uid")) or "resident"
+        desc = f"Event • {prof}\n\nBooked in the ISR resident area."
+        if f.get("guestKey"):  # guest DJ or supporter, booked on the guest page (guest/book.html)
+            gb = guest_book(s, fs, f["guestKey"])
+            desc = f"Event • {GUEST_LABEL.get(f.get('kind'), 'Guest slot')}\n\nGuest • {gb.get('name') or f.get('name')} ({gb.get('email') or '-'})\n\nBooked on the ISR guest page."
         body = {"summary": f.get("name") or f.get("slug") or "Resident",
-                "description": f"Event • {prof}\n\nBooked in the ISR resident area.",
+                "description": desc,
                 "start": {"dateTime": start.isoformat(), "timeZone": "Europe/Madrid"},
                 "end": {"dateTime": (start + dt.timedelta(hours=1)).isoformat(), "timeZone": "Europe/Madrid"},
                 "extendedProperties": {"private": {"isrSlot": sid}}}
         r = s.post(ev_url, json=body, timeout=30); r.raise_for_status(); made += 1
         s.patch(f"{fs}/slots/{sid}", params={"updateMask.fieldPaths": "calId"},
                 json={"fields": {"calId": {"stringValue": r.json()["id"]}}}, timeout=30).raise_for_status()
+        f["calId"] = r.json()["id"]
+    booked_guests += guest_slots(s, fs, slots)
     for sid, e in ours.items():
         if sid not in slots and e["start"].get("dateTime", "") >= now.isoformat():
             s.delete(f"{ev_url}/{e['id']}", timeout=30); gone += 1
@@ -152,7 +158,52 @@ def run(s, project, full=True):
     doc = {"fields": {"hours": {"arrayValue": {"values": [{"stringValue": x} for x in sorted(busy)]}},
                       "updated": {"timestampValue": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")}}}
     s.patch(f"{fs}/config/busy", json=doc, timeout=30).raise_for_status()
+    # everything taken (calendar + portal bookings), for the guest booking page, which can't read the slots
+    taken = {"fields": {"hours": {"arrayValue": {"values": [{"stringValue": x} for x in sorted(busy | set(slots))]}},
+                        "updated": doc["fields"]["updated"]}}
+    s.patch(f"{fs}/config/taken", json=taken, timeout=30).raise_for_status()
     print(f"guests booked: {booked_guests}, profiles assigned: {assigned}, bookings: {len(slots)}, new events: {made}, removed: {gone}, busy hours: {len(busy)}")
+
+
+GUEST_LABEL = {"guest": "Guest slot", "supporter-low": "Supporters slot", "supporter-high": "Supporter slot"}
+_GB = {}
+
+
+def guest_book(s, fs, key):
+    if key not in _GB:
+        r = s.get(f"{fs}/guestBook/{key}", timeout=30)
+        _GB[key] = {k: val(v) for k, v in r.json().get("fields", {}).items()} if r.ok else {}
+    return _GB[key]
+
+
+def guest_slots(s, fs, slots):
+    """Hours booked on the guest page become the guest's air date on the admin page. A supporter slot replaces the
+    same guest's earlier guest slot (that hour is freed again)."""
+    by = {}
+    for sid, f in slots.items():
+        if f.get("guestKey"):
+            gid = guest_book(s, fs, f["guestKey"]).get("gid")
+            if gid:
+                by.setdefault(gid, []).append((sid, f))
+    n = 0
+    for gid, lst in by.items():
+        sup = [x for x in lst if (x[1].get("kind") or "").startswith("supporter")]
+        keep = sorted(sup or lst)[0]
+        for sid, f in lst:
+            if sup and f.get("kind") == "guest":
+                s.delete(f"{fs}/slots/{sid}", timeout=30); del slots[sid]
+        r = s.get(f"{fs}/guests/{gid}", timeout=30)
+        if not r.ok:
+            continue
+        g = {k: val(v) for k, v in r.json().get("fields", {}).items()}
+        date, hour = keep[1]["date"], f"{int(keep[1]['hour']):02d}:00"
+        if g.get("status") not in ("approved", "booked") or (g.get("airDate"), g.get("airTime")) == (date, hour):
+            continue
+        fields = {"status": "booked", "airDate": date, "airTime": hour, "calId": keep[1].get("calId") or "", "bookedBy": "portal"}
+        s.patch(f"{fs}/guests/{gid}", params=[("updateMask.fieldPaths", k) for k in fields],
+                json={"fields": {k: {"stringValue": v} for k, v in fields.items()}}, timeout=30).raise_for_status()
+        n += 1
+    return n
 
 
 def book_guests(s, fs, events, now):

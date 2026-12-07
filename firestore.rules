@@ -134,9 +134,41 @@ service cloud.firestore {
       allow write: if admin();
     }
     // booked air slots; the id is date_hour (e.g. 2026-12-05_20), so each hour can only be booked once
+    // hours guests and supporters may book (same as portal/slots.js GUEST_KINDS): dayOfWeek 1 = Monday … 7 = Sunday
+    function guestHourOk(date, hour, kind) {
+      let d = timestamp.date(int(date[0:4]), int(date[5:7]), int(date[8:10]));
+      let h = int(hour);
+      let days = kind == 'guest' ? [1, 2] : [5, 6, 7];
+      let lo = kind == 'guest' ? 7 : (kind == 'supporter-high' ? 19 : 14);
+      let hi = kind == 'guest' ? 11 : (kind == 'supporter-high' ? 23 : 18);
+      let ahead = kind == 'guest' ? 183 : 85;
+      return d.dayOfWeek() in days && h >= lo && h <= hi
+        && d > request.time + duration.value(6, 'd') && d < request.time + duration.value(ahead, 'd');
+    }
+    // a guest or supporter books with the personal key from their mail (guestBook/{key}), together with marking the key used
+    function guestSlot(id) {
+      let k = request.resource.data.guestKey;
+      let gb = /databases/$(db)/documents/guestBook/$(k);
+      return signedIn() && k is string && k.size() >= 20 && exists(gb) && get(gb).data.status == 'open'
+        && getAfter(gb).data.status == 'booked' && getAfter(gb).data.slot == id
+        && request.resource.data.keys().hasOnly(['date', 'hour', 'name', 'guestKey', 'kind', 't'])
+        && request.resource.data.name == get(gb).data.name && request.resource.data.kind == get(gb).data.kind
+        && request.resource.data.t == request.time
+        && id == request.resource.data.date + '_' + request.resource.data.hour
+        && guestHourOk(request.resource.data.date, request.resource.data.hour, get(gb).data.kind);
+    }
+    // personal booking keys for accepted guests and supporters: readable only by whoever has the key (no listing)
+    match /guestBook/{key} {
+      allow get: if true;
+      allow list, create, delete: if admin();
+      allow update: if admin() || (signedIn() && resource.data.status == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'slot', 'bookedAt'])
+        && request.resource.data.status == 'booked' && request.resource.data.bookedAt == request.time
+        && getAfter(/databases/$(db)/documents/slots/$(request.resource.data.slot)).data.guestKey == key);
+    }
     match /slots/{id} {
       allow read: if admin() || resident();
-      allow create: if admin() || (resident() && request.resource.data.uid == request.auth.uid
+      allow create: if admin() || guestSlot(id) || (resident() && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && !('blocked' in request.resource.data)
         && id == request.resource.data.date + '_' + request.resource.data.hour);
       // residents can cancel until the submission deadline: Sunday midnight (Ibiza time) before the slot's week
