@@ -37,9 +37,12 @@ function item(x, actions, extra = "") {
   return `<li><div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
     ${x.photoPath ? `<a data-gphoto="${esc(x.id)}" target="_blank" rel="noopener"><img class="photo" style="width:96px" alt="" data-gimg="${esc(x.id)}"></a>` : ""}
     <div style="flex:1 1 260px"><h3>${esc(x.name)} · ${esc(x.title)}</h3>
-    <div class="mute small">${insta(x.instagram)} · ${esc(x.email)} · ${mb(x.size || 0)} · eingereicht ${esc(fmtTs(x.t))}</div>
+    <div class="mute small">${insta(x.instagram)} · ${esc(x.email)}${x.size ? " · " + mb(x.size) : ""} · eingereicht ${esc(fmtTs(x.t))}${x.imported ? ` · <b>aus dem alten Formular</b> (Zeile ${esc(String(x.importRow || ""))})` : ""}</div>
+    ${x.imported && !x.photoPath && x.photoLink ? `<div class="small"><a href="${esc(x.photoLink)}" target="_blank" rel="noopener">Foto in Drive</a></div>` : ""}
     ${x.genre || x.country || x.experience ? `<div class="mute small">${[[x.firstName, x.lastName].filter(Boolean).join(" "), x.genre, x.country, x.experience && "DJ seit " + x.experience.replace("under 1 year", "unter 1 Jahr").replace("1 - 5 years", "1–5 Jahren").replace("more than 5 years", "über 5 Jahren")].filter(Boolean).map(esc).join(" · ")}</div>` : ""}${extra}</div></div>
     ${x.caption ? `<details><summary class="small">Caption</summary><div class="pre">${esc(x.caption)}</div></details>` : ""}
+    ${x.bio ? `<details><summary class="small">Bio</summary><div class="pre">${esc(x.bio)}</div></details>` : ""}
+    ${x.tracklist ? `<details><summary class="small">Tracklist</summary><div class="pre">${esc(x.tracklist)}</div></details>` : ""}
     <div data-gplayer="${esc(x.id)}"></div>
     <div class="actions">${actions}</div></li>`;
 }
@@ -59,7 +62,8 @@ export function startGuests(unsub) {
     const nw = by("new"), ok = by("approved"), booked = by("booked").sort((a, b) => (a.airDate + a.airTime) < (b.airDate + b.airTime) ? -1 : 1);
     const old = l.filter(x => x.status === "done" || x.status === "declined").slice(0, 30);
     const b = $("#nGuests"); b.hidden = !nw.length; b.textContent = nw.length;
-    const listen = x => x.path ? `<button class="btn ghost" data-glisten="${esc(x.id)}">Anhören</button>` : "";
+    const listen = x => x.path ? `<button class="btn ghost" data-glisten="${esc(x.id)}">Anhören</button>`
+      : x.imported && x.driveLink ? `<span class="mute small">Mix wird gerade hierher kopiert…</span> <a class="btn ghost" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive anhören</a>` : "";
     $("#guestsNew").innerHTML = nw.map(x => item(x,
       `${listen(x)}<button class="btn" data-gaccept="${esc(x.id)}">Annehmen</button><button class="btn bad" data-gdecline="${esc(x.id)}">Ablehnen</button>`)).join("")
       || '<li class="mute">Keine neuen Gast-Mixe.</li>';
@@ -97,7 +101,7 @@ document.addEventListener("click", async e => {
       box.querySelector("audio").play().catch(() => {}); t.remove();
     }
     if (d.gaccept) {
-      if (!confirm(`${x.name} annehmen? Die Zusage-Mail mit dem Buchungslink geht an ${x.email}.`)) return;
+      if (!confirm(`${x.name} annehmen? Die Zusage-Mail mit dem Buchungslink geht an ${x.email}.` + (x.imported ? " Er steht schon im Sheet, es kommt keine zweite Zeile dazu." : ""))) return;
       t.disabled = true; await sendAccept(x);
       await fsM.updateDoc(fsM.doc(db, "guests", id), { status: "approved", approvedAt: fsM.serverTimestamp() });
     }
@@ -108,7 +112,8 @@ document.addEventListener("click", async e => {
     }
     if (d.gresend) { t.disabled = true; await sendAccept(x); t.textContent = "Gesendet ✓"; }
     if (d.gdecline) {
-      if (!confirm(`Mix von ${x.name} ablehnen? Die Absage-Mail geht an ${x.email}. Mix und Foto werden gelöscht, ins Sheet kommt nichts.`)) return;
+      if (!confirm(x.imported ? `Mix von ${x.name} ablehnen? Die Absage-Mail geht an ${x.email}. Nur die Kopie hier wird gelöscht, Drive und Sheet bleiben, wie sie sind.`
+        : `Mix von ${x.name} ablehnen? Die Absage-Mail geht an ${x.email}. Mix und Foto werden gelöscht, ins Sheet kommt nichts.`)) return;
       t.disabled = true; await sendDecline(x); await dropFiles(x);
       await fsM.updateDoc(fsM.doc(db, "guests", id), { status: "declined", path: "", photoPath: "", doneAt: fsM.serverTimestamp() });
     }
