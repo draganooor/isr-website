@@ -157,7 +157,9 @@ $("#guestMailForm").addEventListener("submit", async e => {
 });
 const preview = make => () => {
   const cfg = Object.fromEntries(FIELDS.map(k => [k, $("#gm_" + k).value.trim()]));
-  const m = make(cfg, { name: "DJ Example", title: "Sunset Grooves", site: SITE });
+  // the old Koalendar fields are no longer used: real mails carry a personal portal link, so the preview does too
+  const demo = BOOK_PAGE + "?k=preview";
+  const m = make({ ...cfg, guestLink: demo, supporterLowLink: demo, supporterHighLink: demo }, { name: "DJ Example", title: "Sunset Grooves", site: SITE });
   const w = open("", "_blank"); if (w) { w.document.write(m.html); w.document.close(); }
 };
 $("#gmPreview").addEventListener("click", preview(guestMail));
