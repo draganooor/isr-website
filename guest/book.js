@@ -15,22 +15,48 @@ function localTime(date, hour) {
   const ibz = +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", hourCycle: "h23" }).format(guess);
   const real = new Date(guess.getTime() - ((ibz - hour + 24) % 24) * 3600e3);
   const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  if (here === "Europe/Madrid") return "";
+  if (here === "Europe/Madrid" || real.getHours() === +hour) return "";  // same clock as Ibiza: no hint
   return real.toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" }) + " your time";
 }
 
-let BOOK = null, TAKEN = new Set();
+let BOOK = null, TAKEN = new Set(), MONTH = null, SEL = null;
+
+// month calendar (like the old Koalendar page): days with free hours highlighted, tap a day for its hours
+const monthEnd = m => addDays(addDays(m + "-01", 31).slice(0, 7) + "-01", -1);
+const kind = () => GUEST_KINDS[BOOK.kind] || GUEST_KINDS.guest;
+const firstDay = () => addDays(ibizaNow().date, kind().notice);
+const lastDay = () => addDays(ibizaNow().date, kind().ahead * 7 - 1);
+const freeHours = date => date < firstDay() || date > lastDay() ? [] : (kind().hours[weekday(date)] || []).filter(h => !TAKEN.has(slotId(date, h)));
 
 function draw() {
-  const k = GUEST_KINDS[BOOK.kind] || GUEST_KINDS.guest;
-  const now = ibizaNow(), out = [];
-  for (let i = k.notice; i < k.ahead * 7; i++) {
-    const date = addDays(now.date, i), hours = (k.hours[weekday(date)] || []).filter(h => !TAKEN.has(slotId(date, h)));
-    if (hours.length) out.push(`<div class="bday"><h3>${esc(dayLabel(date))}</h3><div class="actions">${hours.map(h =>
-      `<button class="btn ghost" data-slot="${esc(slotId(date, h))}" title="${esc(localTime(date, h))}">${esc(hourLabel(h))}</button>`).join("")}</div></div>`);
+  if (!MONTH) {  // start in the first month that has a free hour
+    MONTH = firstDay().slice(0, 7);
+    for (let d = firstDay(); d <= lastDay(); d = addDays(d, 1)) if (freeHours(d).length) { MONTH = d.slice(0, 7); break; }
   }
-  $("#bDays").innerHTML = out.join("") || '<p class="mute">Sorry, there are no free hours at the moment. Please reply to our email and we will find a slot for you.</p>';
+  const from = MONTH + "-01", to = monthEnd(MONTH), lead = (weekday(from) + 6) % 7;
+  let cal = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(d => `<div class="dow">${d}</div>`).join("") + "<div></div>".repeat(lead);
+  let any = false;
+  for (let date = from; date <= to; date = addDays(date, 1)) {
+    const open = freeHours(date).length > 0; any = any || open;
+    cal += `<button type="button" class="d${open ? " open" : ""}${date === SEL ? " sel" : ""}" ${open ? `data-day="${date}"` : "disabled"} aria-label="${esc(dayLabel(date))}${open ? "" : ", not bookable"}">${+date.slice(8)}</button>`;
+  }
+  const month = new Date(from + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" });
+  const prevOk = MONTH > firstDay().slice(0, 7), nextOk = to < lastDay();
+  let times;
+  if (SEL && SEL.slice(0, 7) === MONTH && freeHours(SEL).length) {
+    times = `<div class="day"><h3>${esc(dayLabel(SEL))}</h3><div class="slotpick">${freeHours(SEL).map(h => {
+      const lt = localTime(SEL, h);
+      return `<button type="button" class="slot" data-slot="${esc(slotId(SEL, h))}">${esc(hourLabel(h))}${lt ? `<br><span class="mute small">${esc(lt)}</span>` : ""}</button>`; }).join("")}</div></div>`;
+  } else times = `<p class="mute small">${any ? "Pick one of the highlighted days." : nextOk ? "No free days this month. Try the next month." : "Sorry, there are no free hours at the moment. Please reply to our email and we will find a slot for you."}</p>`;
+  $("#bDays").innerHTML = `<div class="weeknav"><button type="button" class="btn ghost" data-month="-1" aria-label="Previous month" ${prevOk ? "" : "disabled"}>‹</button><b>${esc(month)}</b><button type="button" class="btn ghost" data-month="1" aria-label="Next month" ${nextOk ? "" : "disabled"}>›</button></div>
+    <div class="cal" role="grid">${cal}</div><div>${times}</div>`;
 }
+
+document.addEventListener("click", e => {
+  const m = e.target.closest("[data-month]"), d = e.target.closest("[data-day]");
+  if (m) { MONTH = +m.dataset.month < 0 ? addDays(MONTH + "-01", -1).slice(0, 7) : addDays(monthEnd(MONTH), 1).slice(0, 7); SEL = null; draw(); }
+  else if (d) { SEL = d.dataset.day; draw(); }
+});
 
 function done(slot) {
   const [date, hour] = slot.split("_");
