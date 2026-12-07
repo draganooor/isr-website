@@ -59,7 +59,8 @@ export function startGuests(unsub) {
     const l = s.docs.map(d => ({ id: d.id, ...d.data() }));
     G = Object.fromEntries(l.map(x => [x.id, x]));
     const by = st => l.filter(x => x.status === st);
-    const nw = by("new"), ok = by("approved"), booked = by("booked").sort((a, b) => (a.airDate + a.airTime) < (b.airDate + b.airTime) ? -1 : 1);
+    const nw = by("new").reverse(),  // oldest first, so nobody waits longest
+      ok = by("approved"), booked = by("booked").sort((a, b) => (a.airDate + a.airTime) < (b.airDate + b.airTime) ? -1 : 1);
     const old = l.filter(x => x.status === "done" || x.status === "declined").slice(0, 30);
     const b = $("#nGuests"); b.hidden = !nw.length; b.textContent = nw.length;
     const listen = x => x.path ? `<button class="btn ghost" data-glisten="${esc(x.id)}">Anhören</button>`

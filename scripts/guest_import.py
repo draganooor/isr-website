@@ -112,7 +112,7 @@ class Importer:
         """Puts the Drive files of imported guests into Firebase Storage so the admin page can play them."""
         from archive_drive import DRIVE
         a, t0, done = self.a, time.time(), 0
-        for gid, g in sorted(a.query("guests", "copy", "pending"), key=lambda x: x[1].get("t") or "", reverse=True):
+        for gid, g in sorted(a.query("guests", "copy", "pending"), key=lambda x: x[1].get("t") or ""):  # oldest first, like the admin list
             if time.time() - t0 > COPY_SECONDS:
                 break
             if g.get("status") != "new":
