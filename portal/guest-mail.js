@@ -141,6 +141,19 @@ To book the service just click on the payment link:
 https://buy.stripe.com/3cIcN4dPygny5zN1jKg360g
 
 Ibiza Stardust Radio`,
+  reminderSubject: "Your show is coming up: {date}",
+  reminderText: `Hi {name},
+
+This event is coming up: {slot} @ {date}.
+
+Promote your show with Push Messages!
+
+If you want to give your show a real boost, you can book a push message that is going be pushed to more than 12,000 of users of our iOS and Android radio app when the show starts! The app users are going to see the message on their phone screen when the show starts and will just have to click on the message to tune in live!
+
+Unfortunately, we cannot offer this service for free because the sending of the push messages is pricey, one push message costs 0,1 cent. But we still want to give you the chance to promote your show the best way possible. That's why we are passing this to you at the cost price of €12!
+
+To book the service just click on the payment link:
+https://buy.stripe.com/3cIcN4dPygny5zN1jKg360g`,
   declineSubject: "Thank you for your mix, {name}",
   declineText: `Hi {name},
 
@@ -174,6 +187,12 @@ export function supporterMail(cfg, { name, title, site, tier }) {
 export function bookedMail(cfg, { name, title, site, date, time }) {
   const c = merged(cfg), v = { name, title, date, time };
   return render(fill(c.bookedSubject, v), fill(c.bookedText, v), site, {}, "Your show", "You're booked");
+}
+
+// one week before the show: reminder plus the push-message offer (sent by the calendar sync)
+export function reminderMail(cfg, { name, title, site, date, time, slot }) {
+  const c = merged(cfg), v = { name, title, date: time ? `${date}, ${time}` : date, slot };
+  return render(fill(c.reminderSubject, v), fill(c.reminderText, v), site, {}, "Your show", "Your show is coming up");
 }
 
 // "Thank you, but not this time" for declined mixes; no buttons
