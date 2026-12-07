@@ -115,6 +115,14 @@
    "ics": "cal/show/asiich-20261223T1400.ics"
   }
  ],
+ "b-a-r-t-w": [
+  {
+   "start": "2026-12-27T15:00:00+01:00",
+   "end": "2026-12-27T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/b-a-r-t-w-20261227T1400.ics"
+  }
+ ],
  "bixo": [
   {
    "start": "2026-12-27T17:00:00+01:00",
@@ -1325,6 +1333,14 @@
    "end": "2027-05-14T22:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/lp-remix-20270514T1900.ics"
+  }
+ ],
+ "luca-pigatto": [
+  {
+   "start": "2026-12-31T16:00:00+01:00",
+   "end": "2026-12-31T17:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/luca-pigatto-20261231T1500.ics"
   }
  ],
  "mani": [
