@@ -143,7 +143,8 @@ service cloud.firestore {
       let hi = kind == 'guest' ? 11 : (kind == 'supporter-high' ? 23 : 18);
       let ahead = kind == 'guest' ? 183 : 85;
       return (d.dayOfWeek() in days && h >= lo && h <= hi || kind != 'guest' && d.dayOfWeek() == 3 && h >= 1 && h <= 23)
-        && d > request.time + duration.value(6, 'd') && d < request.time + duration.value(ahead, 'd');
+        && d > request.time + duration.value(6, 'd') && d < request.time + duration.value(ahead, 'd')
+        && (kind != 'guest' || date >= '2027-03-01');  // guest slots blocked before 1 March 2027 (Dragan, 07.12.2026)
     }
     // a guest or supporter books with the personal key from their mail (guestBook/{key}), together with marking the key used
     function guestSlot(id) {
