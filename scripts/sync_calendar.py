@@ -203,7 +203,24 @@ def guest_slots(s, fs, slots):
         s.patch(f"{fs}/guests/{gid}", params=[("updateMask.fieldPaths", k) for k in fields],
                 json={"fields": {k: {"stringValue": v} for k, v in fields.items()}}, timeout=30).raise_for_status()
         n += 1
+        if g.get("email"):
+            try:
+                booked_mail(s, fs, g, date, int(keep[1]["hour"]))
+            except Exception as e:  # never let a mail problem stop the sync
+                print("booking confirmation failed:", e)
     return n
+
+
+def booked_mail(s, fs, g, date, hour):
+    """Booking confirmation for guests / supporters (texts on the admin page, config/guestMail), from info@."""
+    import paypal_donations as pp
+    f = pp.FS(s, "x"); f.base = fs
+    cfg = f.get("config/guestMail") or {}
+    day = dt.date.fromisoformat(date)
+    when = f"{day.strftime('%A')}, {day.day} {day.strftime('%B %Y')}"
+    msg = pp.render("booked", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE,
+                    date=when, time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00")
+    f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-booked", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
 
 
 def book_guests(s, fs, events, now):
@@ -237,7 +254,24 @@ def book_guests(s, fs, events, now):
         s.patch(fs.split("/projects/")[0] + "/" + name, params=[("updateMask.fieldPaths", k) for k in fields],
                 json={"fields": {k: {"stringValue": v} for k, v in fields.items()}}, timeout=30).raise_for_status()
         n += 1
+        if g.get("email"):
+            try:
+                booked_mail(s, fs, g, date, int(keep[1]["hour"]))
+            except Exception as e:  # never let a mail problem stop the sync
+                print("booking confirmation failed:", e)
     return n
+
+
+def booked_mail(s, fs, g, date, hour):
+    """Booking confirmation for guests / supporters (texts on the admin page, config/guestMail), from info@."""
+    import paypal_donations as pp
+    f = pp.FS(s, "x"); f.base = fs
+    cfg = f.get("config/guestMail") or {}
+    day = dt.date.fromisoformat(date)
+    when = f"{day.strftime('%A')}, {day.day} {day.strftime('%B %Y')}"
+    msg = pp.render("booked", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE,
+                    date=when, time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00")
+    f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-booked", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
 
 
 def main():

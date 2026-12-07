@@ -116,6 +116,31 @@ We hope to welcome you in our Resident Team soon!
 Ibiza Stardust Radio`,
   supporterLowLink: "https://guest.ibizastardustradio.com/book/",
   supporterHighLink: "https://guest.ibizastardustradio.com/book/",
+  bookedSubject: "{name}, your show is booked ✨ {date}",
+  bookedText: `Hi {name}!
+
+Thank you for booking your show "{title}" on Ibiza Stardust Radio.
+
+## Your date
+
+{date}, {time} (Ibiza time)
+
+There is nothing else you need to do now: your mix is already with us.
+
+## Your poster
+
+A few days before your show we will publish your poster on our Instagram page and invite you as a collaborator, so the post appears on your profile too. Just accept the invitation on Instagram.
+
+## Promote your show with Push Messages!
+
+If you want to give your show a real boost, you can book a push message that is going be pushed to more than 12,000 of users of our iOS and Android radio app when the show starts! The app users are going to see the message on their phone screen when the show starts and will just have to click on the message to tune in live!
+
+Unfortunately, we cannot offer this service for free because the sending of the push messages is pricey, one push message costs 0,1 cent. But we still want to give you the chance to promote your show the best way possible. That's why we are passing this to you at the cost price of €12!
+
+To book the service just click on the payment link:
+https://buy.stripe.com/3cIcN4dPygny5zN1jKg360g
+
+Ibiza Stardust Radio`,
   declineSubject: "Thank you for your mix, {name}",
   declineText: `Hi {name},
 
@@ -143,6 +168,12 @@ export function supporterMail(cfg, { name, title, site, tier }) {
   const c = merged(cfg);
   const link = tier === "high" ? c.supporterHighLink : c.supporterLowLink;
   return render(fill(c.supporterSubject, { name, title }), fill(c.supporterText, { name, title }), site, { supporter: [link, c.supporterLabel, true] }, "Supporter", "Thank you for your support");
+}
+
+// after the guest / supporter booked their hour on the booking page (sent by the calendar sync, scripts/sync_calendar.py)
+export function bookedMail(cfg, { name, title, site, date, time }) {
+  const c = merged(cfg), v = { name, title, date, time };
+  return render(fill(c.bookedSubject, v), fill(c.bookedText, v), site, {}, "Your show", "You're booked");
 }
 
 // "Thank you, but not this time" for declined mixes; no buttons
