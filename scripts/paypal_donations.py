@@ -67,6 +67,21 @@ class FS:
 
 
 BOOK_PAGE = "https://guest.ibizastardustradio.com/book/"
+# Mails to guests go out from info@ (Dragan, 07.12.2026); resident mails keep the extension's default sender (residents@).
+GUEST_FROM = {"from": "Ibiza Stardust Radio <info@ibizastardustradio.com>", "replyTo": "info@ibizastardustradio.com"}
+
+
+def retry_guest_from(fs):
+    """If the SMTP account may not send as info@, the extension marks the mail ERROR: send it once more from the
+    default sender (Reply-To stays info@), so no guest mail is lost."""
+    n = 0
+    for mid, m in fs.query("mail", "delivery.state", "ERROR"):
+        if not m.get("from") or m.get("fromRetried"):
+            continue
+        fs.set(f"mail/{mid}", {"fromRetried": True})
+        fs.add("mail", {k: v for k, v in m.items() if k not in ("from", "delivery", "fromRetried")} | {"retryOf": mid})
+        n += 1
+    return n
 
 
 def render(kind, **a):
@@ -131,7 +146,7 @@ def run(s, project):
             fs.set(f"guestBook/{key}", {"gid": gid, "name": g.get("name") or "", "title": g.get("title") or "", "email": g["email"],
                                         "kind": kind, "status": "open", "t": now}, merge=False)
             link = BOOK_PAGE + "?k=" + key
-            fs.add("mail", {"to": g["email"], "kind": "guest-supporter", "t": now,
+            fs.add("mail", {**GUEST_FROM, "to": g["email"], "kind": "guest-supporter", "t": now,
                             "message": render("supporter", cfg={**cfg, "supporterLowLink": link, "supporterHighLink": link},
                                               name=g.get("name"), title=g.get("title"), site=SITE, tier=tier)})
             fs.set(f"guests/{gid}", {"supporter": tier, "supporterAt": now, "supporterBy": "paypal", "donation": amount,
