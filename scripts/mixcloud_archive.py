@@ -29,16 +29,35 @@ MC_UPLOAD = os.environ.get("MIXCLOUD_UPLOAD", "https://upload-api.mixcloud.com/"
 RESIDENTS_URL = os.environ.get("RESIDENTS_URL", "https://raw.githubusercontent.com/draganooor/isr-website/main/residents.json")
 SHOW_HOURS = 3      # an upload waits until this long after the show started
 MAX_TRIES = 3       # failed uploads of one show before it is left alone (shown on the admin page)
-TRIES_ROUND = 2     # raise to give every show that was given up a fresh MAX_TRIES (after a fix)
+TRIES_ROUND = 3     # raise to give every show that was given up a fresh MAX_TRIES (after a fix)
 UPLOADS_PER_RUN = 3  # uploads per 5-minute run
 KEEP = 300          # shows listed per resident
 CHANNEL_MINUTES = 30  # how long the list of shows on ISR's channel is reused
+LIMIT_NOTE = "Mixcloud-Upload-Limit"  # start of the admin card note while Mixcloud makes us wait (not an error)
 _cache = {"t": None, "user": None, "shows": {}}
 
 
 def key(x):
     x = unicodedata.normalize("NFKD", str(x or "")).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]", "", x)
+
+
+def mcslug(x):
+    """The address Mixcloud makes from a show name ("Episode 11 (Afro) - Ben" -> "episode-11-afro-ben")."""
+    x = unicodedata.normalize("NFKD", str(x or "")).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", x).strip("-")
+
+
+def ratelimit(msg):
+    """Seconds Mixcloud asks us to wait when the answer is its upload limit (any status code), else None."""
+    if "ratelimit" not in key(msg):
+        return None
+    m = re.search(r"retry_after\D{0,5}(\d+)", msg)
+    return int(m.group(1)) if m else 15 * 60
+
+
+def stamp(t):
+    return t.astimezone(dt.timezone.utc).isoformat(timespec="seconds")
 
 
 def djkey(x):
@@ -76,6 +95,32 @@ class Mixcloud(archive_drive.Archive):
             url = (j.get("paging") or {}).get("next")
         _cache.update(t=now, user=user, shows=out)
         return out
+
+    def earlier_upload(self, tok, user, name, since, used):
+        """Retry safety: an earlier attempt of this show may have reached Mixcloud although we got no clear "done"
+        (e.g. a timeout or an odd answer). Looks for that upload (same name, made after the attempt started, not
+        used by another show) and returns its key, so the show is linked and not uploaded a second time."""
+        if not user:
+            return None
+        base = mcslug(name)
+        for slug in [base] + [f"{base}-{i}" for i in range(1, 10)]:
+            try:
+                r = requests.get(f"{MC_API}/{user}/{slug}/", headers={"Authorization": "Bearer " + tok}, timeout=30)
+            except requests.RequestException:
+                return None
+            if r.status_code == 404:
+                break  # Mixcloud numbers names in order, so there is nothing after a gap
+            if not r.ok:
+                return None
+            j = r.json() if "json" in r.headers.get("content-type", "") or "javascript" in r.headers.get("content-type", "") else {}
+            k, made = j.get("key"), j.get("created_time") or ""
+            if k and k not in used and made:
+                try:
+                    if dt.datetime.fromisoformat(made.replace("Z", "+00:00")) >= since - dt.timedelta(minutes=2):
+                        return k
+                except ValueError:
+                    pass
+        return None
 
     def residents(self):
         try:
@@ -199,6 +244,12 @@ class Mixcloud(archive_drive.Archive):
                 continue
             todo.append((air, sid, sh))
         todo.sort(key=lambda x: x[0])
+        used = {str(x.get("mixcloudKey")) for _, x in done if x.get("mixcloudKey")}
+        try:  # Mixcloud's upload limit: no upload until the time it named (see below)
+            wait = dt.datetime.fromisoformat(conf.get("waitUntil") or "")
+        except ValueError:
+            wait = None
+        waiting = bool(wait and wait > now)
         for air, sid, sh in todo:
             if channel is None:
                 channel = self.channel(conf.get("user") or "")
@@ -211,22 +262,44 @@ class Mixcloud(archive_drive.Archive):
                 continue
             if int(sh.get("mixcloudRound") or 1) < TRIES_ROUND:
                 sh["mixcloudTries"] = 0
-            if uploaded >= UPLOADS_PER_RUN or int(sh.get("mixcloudTries") or 0) >= MAX_TRIES:
+            if waiting or uploaded >= UPLOADS_PER_RUN or int(sh.get("mixcloudTries") or 0) >= MAX_TRIES:
                 continue
+            name = f"{(sh.get('title') or 'Show').strip()} - {(sh.get('name') or '').strip()}".strip(" -")[:100]
+            try:
+                since = dt.datetime.fromisoformat(sh.get("mixcloudAttempt") or "")
+            except ValueError:
+                since = None
+            if since:  # tried before: did that attempt reach Mixcloud after all? then link it, never upload twice
+                k = self.earlier_upload(tok, conf.get("user") or "", name, since, used)
+                if k:
+                    self.patch(sid, {"mixcloudKey": k, "mixcloudError": ""}); linked += 1
+                    used.add(k); channel[nm] = k; sh["mixcloudKey"] = k
+                    print(f"mixcloud: {sh.get('title')} ({sh.get('slug')}) was already on Mixcloud from an earlier try -> {k}")
+                    continue
             if not self.g.headers.get("Authorization") and not archive_drive.Archive.connect(self):
                 return "mixcloud: Google Drive not connected, nothing to upload from"
+            self.patch(sid, {"mixcloudAttempt": stamp(dt.datetime.now(TZ))})
             try:
                 k = self.upload(tok, sh, res)
                 self.patch(sid, {"mixcloudKey": k, "mixcloudError": ""}); uploaded += 1
-                channel[nm] = k
+                used.add(k); channel[nm] = k
                 sh["mixcloudKey"] = k
                 print(f"mixcloud: uploaded {sh.get('title')} ({sh.get('slug')}) -> {k}")
+                err = (self.get("config/mixcloud") or {}).get("error") or ""
+                if err.startswith(("Upload von", LIMIT_NOTE)):
+                    self.patch("config/mixcloud", {"error": ""})  # an old upload problem is over
                 self.publish(res, ok, done)  # shows up on the resident page right away
             except Exception as e:
                 msg = str(e) + (" " + e.response.text[:200] if getattr(e, "response", None) is not None else "")
-                if "rate limit" in msg.lower():  # Mixcloud's upload limit: try again next run, not counted as a failed try
-                    print(f"mixcloud: upload limit reached, waiting for the next run: {msg[:200]}")
-                    break
+                secs = ratelimit(msg)
+                if secs is not None:  # Mixcloud's upload limit (403 RateLimitException): wait as long as it says, not a failed try
+                    until = dt.datetime.now(TZ) + dt.timedelta(seconds=secs + 60)
+                    print(f"mixcloud: upload limit reached, no uploads until {until:%H:%M}: {msg[:200]}")
+                    self.patch(sid, {"mixcloudError": ""})
+                    self.patch("config/mixcloud", {"waitUntil": stamp(until), "error":
+                               f"{LIMIT_NOTE} erreicht (kein Fehler): Mixcloud lässt gerade keine Uploads zu. Es geht automatisch weiter ab {until:%H:%M} Uhr (spanische Zeit)."})
+                    waiting = True
+                    continue
                 tries = int(sh.get("mixcloudTries") or 0) + 1
                 print(f"mixcloud: upload of {sh.get('title')} ({sh.get('slug')}) failed, try {tries}: {msg[:300]}")
                 self.patch(sid, {"mixcloudTries": tries, "mixcloudRound": TRIES_ROUND, "mixcloudError": msg[:300]})
