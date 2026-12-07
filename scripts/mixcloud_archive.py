@@ -11,7 +11,7 @@ player on the resident page plays them.
    Who has the archive: residents with the paid add-on ("archive": true in residents.json, set by the Patreon sync), and
    during the free month (FREE_MONTHS from the launch date on the admin page, config/mixcloud "launch"; already before it)
    every paying resident alike, also those without a page yet (private/paying, see patreon_logins.py), with their
-   FREE_SHOWS latest shows. Old shows in Drive are found by the resident's names (page, Patreon, "archiveDrive").
+   SHOWS latest shows (the add-on too). Old shows in Drive are found by the resident's names (page, Patreon, "archiveDrive").
 2. Shows of residents with the archive, marked as aired on the admin page
    ("Programmiert", status "done") and copied to Google Drive (archive_drive.py), are uploaded unlisted once their air time
    is over. At most one upload per run. A show the resident already put publicly on the channel (same title and DJ) is
@@ -35,7 +35,10 @@ SHOW_HOURS = 3      # an upload waits until this long after the show started
 MAX_TRIES = 3       # failed uploads of one show before it is left alone (shown on the admin page)
 TRIES_ROUND = 3     # raise to give every show that was given up a fresh MAX_TRIES (after a fix)
 UPLOADS_PER_RUN = 1  # uploads per 5-minute run (gently: at most 12 an hour, and Mixcloud's own limit on top)
-FREE_SHOWS = 5      # free month: latest shows per resident
+SHOWS = 3           # latest shows per resident, for everyone alike (free month and add-on; "archiveLast" can only lower it)
+CLEANUP_ROUND = 1   # one-time cleanup (Dragan, 07.12.): unlisted archive uploads older than each resident's SHOWS latest are
+                    # deleted from Mixcloud; raise to run it again
+DELETES_PER_RUN = 5
 FREE_MONTHS = 1     # free month: from the launch date on the admin page (config/mixcloud "launch")
 DRIVE_MINUTES = 60  # how long the list of files in the Drive folder is reused
 KEEP = 300          # shows listed per resident
@@ -157,9 +160,9 @@ class Mixcloud(archive_drive.Archive):
             r["links"] = {**(r.get("links") or {}), **((over.get(r["slug"]) or {}).get("links") or {})}
         out = {r["slug"]: r for r in res}
         # who has the archive ("on") and how many shows ("last"):
-        # - the paid add-on ("archive": true from the Patreon sync, or "alwaysArchive"): all shows, or "archiveLast"
+        # - the paid add-on ("archive": true from the Patreon sync, or "alwaysArchive")
         # - the free month: every paying resident alike, also those without a page yet (private/paying, see
-        #   patreon_logins.py), with their FREE_SHOWS latest shows. Runs until FREE_MONTHS after the launch date on the
+        #   patreon_logins.py). Everyone gets their SHOWS latest shows. Runs until FREE_MONTHS after the launch date on the
         #   admin page; without a launch date it already runs (uploads start in the background before the launch).
         try:
             paying = json.loads((self.get("private/paying") or {}).get("data") or "{}")
@@ -176,11 +179,9 @@ class Mixcloud(archive_drive.Archive):
             out[slug]["keys"] = p.get("k") or []
             out[slug]["paying"] = True
         for r in out.values():
-            n = r.get("archiveLast") if isinstance(r.get("archiveLast"), int) and r["archiveLast"] > 0 else None
-            if r.get("archive"):
-                r["on"], r["last"] = True, n or KEEP
-            elif free and r.get("paying"):
-                r["on"], r["last"] = True, n or FREE_SHOWS
+            n = r.get("archiveLast") if isinstance(r.get("archiveLast"), int) and r["archiveLast"] > 0 else SHOWS
+            if r.get("archive") or (free and r.get("paying")):
+                r["on"], r["last"] = True, min(n, SHOWS)
             else:
                 r["on"], r["last"] = False, 0
         self.free = free
@@ -255,8 +256,11 @@ class Mixcloud(archive_drive.Archive):
             return []
         owner = {}
         for slug, r in want.items():
-            for k in set([nkey(n) for n in (r.get("archiveDrive") or []) + [r.get("name")]] + list(r.get("keys") or [])):
+            for k in set([nkey(n) for n in [r.get("name")]] + list(r.get("keys") or [])):
                 if len(k) >= 3:
+                    owner.setdefault(k, set()).add(slug)
+            for k in {nkey(n) for n in r.get("archiveDrive") or []}:  # set by hand: any length ("DJ BK")
+                if k:
                     owner.setdefault(k, set()).add(slug)
         have = {i: x for i, x in self.query("archiveDrive", "status", "done")}
         by = {}
@@ -386,9 +390,72 @@ class Mixcloud(archive_drive.Archive):
                 self.patch("config/mixcloud", {"error": f"Upload von „{sh.get('title')}“ ({sh.get('name')}) klappt nicht{' (aufgegeben)' if tries >= MAX_TRIES else ''}: {msg[:300]}"})
                 uploaded += 1  # counts as an attempt, also when it failed
         listed = self.publish(res, ok, done)
+        self.cleanup(tok, conf, res, ok, done)
         flagged = sum(1 for r in res.values() if r.get("archive"))
         on = sum(1 for r in res.values() if r.get("on"))
         return f"mixcloud: residents with archive {on} (add-on {flagged}, free month {'on' if self.free else 'over'}), shows to do {len(todo)}, upload attempts {uploaded}, linked {linked}, archive lists {listed}"
+
+    def ours(self, tok, k, sh):
+        """Safety check before a delete: the upload must be one the show archive made (its description starts the way
+        upload() writes it) and must not be public (if Mixcloud says so)."""
+        try:
+            r = requests.get(f"{MC_API}{k}", headers={"Authorization": "Bearer " + tok}, timeout=30)
+            j = r.json() if r.ok else {}
+        except (requests.RequestException, ValueError):
+            return False
+        for f in ("unlisted", "is_unlisted"):
+            if f in j and not j[f]:
+                return False
+        return str(j.get("description") or "").startswith(f"{sh.get('name') or ''} on Ibiza Stardust Radio")
+
+    def cleanup(self, tok, conf, res, ok, done):
+        """One-time cleanup (CLEANUP_ROUND): deletes the unlisted archive uploads that are older than each resident's
+        SHOWS latest shows. Never touches a show that is on ISR's public channel, nor a recording that one of the latest
+        shows still plays. A deleted show is uploaded again only if it ever counts among the latest shows again."""
+        if int(conf.get("cleanup") or 0) >= CLEANUP_ROUND:
+            return
+        try:
+            wait = dt.datetime.fromisoformat(conf.get("deleteWait") or "")
+            if wait > dt.datetime.now(TZ):
+                return
+        except ValueError:
+            pass
+        public = set(self.channel(conf.get("user") or "").values())
+        keep = {str(sh.get("mixcloudKey")) for sid, sh in done if sid in ok}
+        # all shows in Firestore, also old Drive shows that no longer count among the latest
+        every = {f"shows/{i}": x for i, x in self.query("shows", "status", "done")}
+        every.update({f"archiveDrive/{i}": x for i, x in self.query("archiveDrive", "status", "done")})
+        old = []
+        for sid, sh in every.items():
+            k = str(sh.get("mixcloudKey") or "")
+            if sid not in ok and k.startswith("/") and k not in public and k not in keep and (res.get(sh.get("slug")) or {}).get("on"):
+                old.append((sid, sh, k))
+        gone, skip, finished = set(), set(), True
+        for sid, sh, k in old:
+            if k in skip:
+                continue
+            if k not in gone:
+                if len(gone) >= DELETES_PER_RUN:
+                    finished = False
+                    break
+                if not self.ours(tok, k, sh):
+                    print(f"mixcloud: not deleting {k}: not an unlisted upload of the show archive")
+                    skip.add(k); continue
+                r = requests.delete(f"{MC_API}/upload/{k.strip('/')}/delete/", headers={"Authorization": "Bearer " + tok}, timeout=60)
+                secs = ratelimit(r.text) if r.status_code == 403 else None
+                if secs is not None:
+                    self.patch("config/mixcloud", {"deleteWait": stamp(dt.datetime.now(TZ) + dt.timedelta(seconds=secs + 60))})
+                    print(f"mixcloud: delete limit reached, waiting {secs}s")
+                    return
+                if not r.ok and r.status_code != 404:
+                    print(f"mixcloud: deleting {k} failed: {r.status_code} {r.text[:200]}")
+                    return
+                gone.add(k)
+            self.patch(sid, {"mixcloudKey": "", "mixcloudDeleted": k})
+            print(f"mixcloud: deleted old archive upload {sh.get('title')} ({sh.get('slug')}) {k}")
+        if finished:
+            self.patch("config/mixcloud", {"cleanup": CLEANUP_ROUND})
+            print(f"mixcloud: cleanup of old archive uploads done ({len(gone)} deleted in this run)")
 
     def publish(self, res, ok, done):
         """public/archive: {slug: [{k: Mixcloud key, t: title, d: air date}]} for residents with the add-on."""
