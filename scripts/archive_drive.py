@@ -105,6 +105,41 @@ class Archive:
         self.s.patch(f"{self.fs}/{path}", params=[("updateMask.fieldPaths", k) for k in data],
                      json={"fields": {k: _enc(v) for k, v in data.items()}}, timeout=30).raise_for_status()
 
+    def create(self, path, data, ts=None):
+        """New document only (never overwrites one that exists); ts: fields to store as Firestore timestamps."""
+        fields = {k: _enc(v) for k, v in data.items()}
+        for k, v in (ts or {}).items():
+            if v:
+                fields[k] = {"timestampValue": v.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+        r = self.s.patch(f"{self.fs}/{path}", params={"currentDocument.exists": "false"}, json={"fields": fields}, timeout=30)
+        if r.status_code not in (409, 412):  # already there
+            r.raise_for_status()
+
+    def gcs_obj(self, path):
+        return f"{GCS}/storage/v1/b/{BUCKET}/o/{requests.utils.quote(path, safe='')}"
+
+    def upload(self, path, it, size, mime):
+        """Streams bytes into Firebase Storage (resumable upload, so big mixes work)."""
+        up = self.s.post(f"{GCS}/upload/storage/v1/b/{BUCKET}/o", params={"uploadType": "resumable", "name": path},
+                         headers={"X-Upload-Content-Type": mime, **({"X-Upload-Content-Length": str(size)} if size else {})},
+                         json={"contentType": mime}, timeout=30); up.raise_for_status()
+        loc, sent, res = up.headers["Location"], 0, None
+        pieces = _chunks(it)
+        piece = next(pieces, b"")
+        while True:
+            nxt = next(pieces, None)
+            end = sent + len(piece)
+            total = str(end) if nxt is None else "*"
+            rng = f"bytes {sent}-{end - 1}/{total}" if piece else f"bytes */{total}"
+            res = requests.put(loc, data=piece, headers={"Content-Range": rng}, timeout=300)
+            if res.status_code in (200, 201):
+                return
+            if res.status_code != 308:
+                res.raise_for_status()
+            if nxt is None:
+                raise RuntimeError(f"upload of {path} ended early")
+            sent, piece = end, nxt
+
     def query(self, coll, field, value):
         q = {"structuredQuery": {"from": [{"collectionId": coll}], "where": {"fieldFilter": {
             "field": {"fieldPath": field}, "op": "EQUAL", "value": _enc(value)}}}}
@@ -234,6 +269,11 @@ class Archive:
                 self.patch(f"shows/{sid_}", {"archive": "done"})
         g_copied, g_rows = self.guests(conf)
         t_copied, t_rows = self.tracks(conf)
+        try:  # open submissions of the old guest form → admin page (guest_import.py)
+            import guest_import
+            print(guest_import.run(self, conf))
+        except Exception as e:
+            print("guest import failed:", e)
         return f"drive: files copied {copied + g_copied + t_copied}, sheet rows {rows + g_rows + t_rows}"
 
     def delete_row(self, n):
