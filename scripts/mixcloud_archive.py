@@ -254,9 +254,12 @@ class Mixcloud(archive_drive.Archive):
             if channel is None:
                 channel = self.channel(conf.get("user") or "")
             nm, dj, ti = key(f"{sh.get('title')} - {sh.get('name')}"), djkey(sh.get("name")), key(sh.get("title"))
-            hit = channel.get(nm) or next((k for n, k in channel.items() if ti and dj and ti in n and dj in n), None)
+            # a show already linked to another show of ours is not a match: DJs often reuse a title (weekly shows,
+            # "Episode 39" twice), and each show must get its own player, never the one of an earlier show
+            hit = channel.get(nm) if channel.get(nm) not in used else None
+            hit = hit or next((k for n, k in channel.items() if ti and dj and ti in n and dj in n and k not in used), None)
             if hit:
-                self.patch(sid, {"mixcloudKey": hit}); linked += 1
+                self.patch(sid, {"mixcloudKey": hit}); linked += 1; used.add(hit)
                 continue
             if not sh.get("driveId"):
                 continue
