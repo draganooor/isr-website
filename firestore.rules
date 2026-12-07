@@ -142,7 +142,7 @@ service cloud.firestore {
       let lo = kind == 'guest' ? 7 : (kind == 'supporter-high' ? 19 : 14);
       let hi = kind == 'guest' ? 11 : (kind == 'supporter-high' ? 23 : 18);
       let ahead = kind == 'guest' ? 183 : 85;
-      return d.dayOfWeek() in days && h >= lo && h <= hi
+      return (d.dayOfWeek() in days && h >= lo && h <= hi || kind != 'guest' && d.dayOfWeek() == 3 && h >= 1 && h <= 23)
         && d > request.time + duration.value(6, 'd') && d < request.time + duration.value(ahead, 'd');
     }
     // a guest or supporter books with the personal key from their mail (guestBook/{key}), together with marking the key used
