@@ -4,7 +4,7 @@ Every guest with an approvedAt older than 3 days (status approved, booked or don
 resident mail from portal/guest-mail.js (texts editable on the admin page, config/guestMail). Acceptances older than
 30 days are skipped, so guests accepted long before this feature get nothing."""
 import datetime as dt
-from paypal_donations import FS, render, SITE
+from paypal_donations import FS, render, SITE, GUEST_FROM, retry_guest_from
 
 DELAY, MAX_AGE = dt.timedelta(days=3), dt.timedelta(days=30)
 
@@ -22,7 +22,8 @@ def run(s, project):
                 continue
             cfg = cfg if cfg is not None else (fs.get("config/guestMail") or {})
             fs.set(f"guests/{gid}", {"residentInviteAt": now})  # mark first: never two invitations
-            fs.add("mail", {"to": g["email"], "kind": "guest-resident-invite", "t": now,
+            fs.add("mail", {**GUEST_FROM, "to": g["email"], "kind": "guest-resident-invite", "t": now,
                             "message": render("resident", cfg=cfg, name=g.get("name"), title=g.get("title"), site=SITE)})
             sent += 1
-    return f"resident invites: {sent} sent"
+    retried = retry_guest_from(fs)
+    return f"resident invites: {sent} sent, guest mails resent without info@ sender: {retried}"

@@ -18,6 +18,8 @@ function fillMailForm() {
 
 // Guests and supporters book their hour in the portal (guest/book.html) with a personal key: one guestBook/{key}
 // document per guest and kind, made here when the mail goes out (sending the mail again reuses the key).
+// Mails to guests go out from info@ (residents keep the default sender residents@)
+const GUEST_FROM = { from: "Ibiza Stardust Radio <info@ibizastardustradio.com>", replyTo: "info@ibizastardustradio.com" };
 const BOOK_PAGE = "https://guest.ibizastardustradio.com/book/";
 const newKey = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, "-").replace(/\//g, "_");
 async function bookLink(x, kind) {
@@ -33,14 +35,14 @@ async function bookLink(x, kind) {
 }
 async function sendAccept(x) {
   const link = await bookLink(x, "guest");
-  await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: guestMail({ ...MAILCFG, guestLink: link }, { name: x.name, title: x.title, site: SITE }), kind: "guest-accept", t: fsM.serverTimestamp() });
+  await fsM.addDoc(fsM.collection(db, "mail"), { ...GUEST_FROM, to: x.email, message: guestMail({ ...MAILCFG, guestLink: link }, { name: x.name, title: x.title, site: SITE }), kind: "guest-accept", t: fsM.serverTimestamp() });
 }
 async function sendSupporter(x, tier) {
   const link = await bookLink(x, tier === "high" ? "supporter-high" : "supporter-low");
-  await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: supporterMail({ ...MAILCFG, supporterLowLink: link, supporterHighLink: link }, { name: x.name, title: x.title, site: SITE, tier }), kind: "guest-supporter", t: fsM.serverTimestamp() });
+  await fsM.addDoc(fsM.collection(db, "mail"), { ...GUEST_FROM, to: x.email, message: supporterMail({ ...MAILCFG, supporterLowLink: link, supporterHighLink: link }, { name: x.name, title: x.title, site: SITE, tier }), kind: "guest-supporter", t: fsM.serverTimestamp() });
 }
 async function sendDecline(x) {
-  await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: declineMail(MAILCFG, { name: x.name, title: x.title, site: SITE }), kind: "guest-decline", t: fsM.serverTimestamp() });
+  await fsM.addDoc(fsM.collection(db, "mail"), { ...GUEST_FROM, to: x.email, message: declineMail(MAILCFG, { name: x.name, title: x.title, site: SITE }), kind: "guest-decline", t: fsM.serverTimestamp() });
 }
 async function dropFiles(x) {
   for (const p of [x.path, x.photoPath].filter(Boolean))
