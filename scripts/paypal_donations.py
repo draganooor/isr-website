@@ -107,6 +107,26 @@ def transactions(since, until):
         page += 1
 
 
+def _norm(s):
+    import unicodedata
+    s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
+    return " ".join("".join(c if c.isalnum() else " " for c in s).split())
+
+
+def match_by_name(everyone, donor, note):
+    """Strong: the payer's full name is the guest's first + last name, or the DJ name is in the PayPal note.
+    Weak (only suggested on the admin page): the DJ name or the guest's last name is part of the payer's name."""
+    d, n = _norm(donor), f" {_norm(note)} "
+    strong, weak = [], []
+    for gid, g in everyone:
+        real, dj, last = _norm(f"{g.get('firstName') or ''} {g.get('lastName') or ''}"), _norm(g.get("name")), _norm(g.get("lastName"))
+        if (d and len(real.split()) >= 2 and d == real) or (len(dj) >= 4 and f" {dj} " in n):
+            strong.append((gid, g))
+        elif d and ((len(dj) >= 4 and f" {dj} " in f" {d} ") or (len(last) >= 3 and last in d.split())):
+            weak.append((gid, g))
+    return strong, weak
+
+
 def run(s, project):
     if not os.environ.get("PAYPAL_CLIENT_ID") or not os.environ.get("PAYPAL_SECRET"):
         return "paypal: not configured"
@@ -118,11 +138,11 @@ def run(s, project):
     since = (dt.datetime.fromisoformat(last.replace("Z", "+00:00")) - dt.timedelta(days=1)) if last else now - dt.timedelta(days=3)
     since = max(since, now - dt.timedelta(days=30))
     cfg = fs.get("config/guestMail") or {}
-    guests = {}
+    guests, everyone = {}, []
     for st in ("approved", "booked"):
         for gid, g in fs.query("guests", "status", st):
             if g.get("email") and not g.get("supporter"):
-                guests.setdefault(g["email"].strip().lower(), (gid, g))
+                guests.setdefault(g["email"].strip().lower(), (gid, g)); everyone.append((gid, g))
     sent = new = 0
     for t in transactions(since, now):
         ti, pi = t.get("transaction_info", {}), t.get("payer_info", {})
@@ -139,8 +159,17 @@ def run(s, project):
                "at": dt.datetime.fromisoformat(when.replace("Z", "+00:00").replace("+0000", "+00:00")), "status": "unmatched"}
         new += 1
         tier = "high" if amount >= HIGH else "low"
-        if email in guests:  # the links come from config/guestMail, else the defaults in portal/guest-mail.js
-            gid, g = guests.pop(email)
+        hit, how = (guests.get(email), "paypal") if email in guests else (None, "")
+        if not hit:  # guests often donate with another e-mail address: try the name and the PayPal note
+            note = " ".join(x for x in (ti.get("transaction_note"), ti.get("transaction_subject")) if x)
+            strong, weak = match_by_name(everyone, donor, note)
+            if len(strong) == 1:
+                hit, how = strong[0], "paypal-name"
+            elif strong or weak:
+                rec["suggest"] = [{"gid": gid, "name": g.get("name") or ""} for gid, g in (strong or weak)[:3]]
+        if hit:  # the links come from config/guestMail, else the defaults in portal/guest-mail.js
+            gid, g = hit
+            guests.pop((g.get("email") or "").strip().lower(), None); everyone = [x for x in everyone if x[0] != gid]
             # personal booking link for the portal (guest/book.html), one key per guest and supporter tier
             kind, key = "supporter-" + tier, secrets.token_urlsafe(18)
             fs.set(f"guestBook/{key}", {"gid": gid, "name": g.get("name") or "", "title": g.get("title") or "", "email": g["email"],
@@ -149,7 +178,7 @@ def run(s, project):
             fs.add("mail", {**GUEST_FROM, "to": g["email"], "kind": "guest-supporter", "t": now,
                             "message": render("supporter", cfg={**cfg, "supporterLowLink": link, "supporterHighLink": link},
                                               name=g.get("name"), title=g.get("title"), site=SITE, tier=tier)})
-            fs.set(f"guests/{gid}", {"supporter": tier, "supporterAt": now, "supporterBy": "paypal", "donation": amount,
+            fs.set(f"guests/{gid}", {"supporter": tier, "supporterAt": now, "supporterBy": how, "donation": amount,
                                      "supporterKey": key, "supporterKind": kind})
             rec.update(status="sent", guest=gid, tier=tier); sent += 1
         fs.set(f"donations/{tx}", rec, merge=False)

@@ -18,7 +18,7 @@
   #toTop{position:fixed;right:16px;bottom:16px;z-index:50;width:44px;height:44px;border-radius:50%;border:0;
     background:#222;color:#fff;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
 </style>
-<button id="toTop" type="button" aria-label="Nach oben" hidden onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<button id="toTop" type="button" aria-label="Nach oben" hidden onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 <script>addEventListener("scroll",()=>{document.getElementById("toTop").hidden=scrollY<600},{passive:true})</script>
 <header><a class="home" href="../">Ibiza Stardust Radio · Admin</a><span class="who" id="who"></span><button class="btn ghost hidden" id="logout">Abmelden</button></header>
 <main>
@@ -100,7 +100,7 @@
       <div class="card" id="gOld"><h2>Erledigt</h2><ul class="list" id="guestsOld"></ul></div>
       <div class="card" id="donationsBox" hidden>
         <h2>Spenden ohne Zuordnung</h2>
-        <p class="mute small">PayPal-Spenden, deren E-Mail zu keinem angenommenen Gast passt. Wenn du weißt, wer es war, tipp beim Gast oben auf „Hat gespendet“ und hier auf „Erledigt“.</p>
+        <p class="mute small">PayPal-Spenden, die keinem angenommenen Gast sicher zugeordnet werden konnten (weder über die E-Mail noch über Namen oder PayPal-Notiz). Passt ein Gast vom Namen her, steht ein Knopf „Ist …?“ dabei. Sonst tipp beim Gast oben auf „Hat gespendet“ und hier auf „Erledigt“.</p>
         <ul class="list" id="donations"></ul>
       </div>
       <form class="card" id="guestMailForm">
@@ -238,6 +238,6 @@
   </section>
 </main>
 <script src="../social.js?v=1"></script>
-<script type="module" src="app.js?v=15"></script>
+<script type="module" src="app.js?v=16"></script>
 </body>
 </html>
