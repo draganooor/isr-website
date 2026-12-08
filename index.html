@@ -252,6 +252,20 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .fhelp h3{margin:0 0 10px;font-size:22px;font-weight:400}
 .fhelp ol{padding-left:20px;line-height:1.6}
 .fhelp button{margin-top:8px;min-height:46px;width:100%;border:0;border-radius:99px;background:var(--ink);color:#fff;font-weight:500}
+.fhelp button.fsec{background:transparent;color:var(--ink)}
+.fhelp .ii{vertical-align:-3px}
+.fhelp:has(.fpic){font-size:15px;line-height:1.45;margin-top:12px;max-height:calc(100dvh - 90px)}
+.fhelp:has(.fpic) h3{font-size:20px}
+.fhelp ol li{margin-bottom:8px}
+.fpic{margin:8px 0 4px;border-radius:12px;background:#f2f2f7;overflow:hidden;font-size:15px;color:#1c1c1e}
+.frow{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid rgba(0,0,0,.08)}
+.frow:first-child{border-top:0;opacity:.45}
+.frow.hi{background:#fff;box-shadow:inset 0 0 0 2px #0a84ff;border-radius:12px}
+.fbar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:14px}
+.fbar span{color:#0a84ff}.fbar .hi{font-weight:700;border:2px solid #0a84ff;border-radius:99px;padding:2px 10px}
+.farrow{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:#0a84ff;font-size:28px;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:fbob 1.2s ease-in-out infinite;pointer-events:none}
+.farrow.r{left:auto;right:22px;transform:none;animation-name:fbobr}
+@keyframes fbob{50%{transform:translate(-50%,8px)}}@keyframes fbobr{50%{transform:translateY(8px)}}
 .ponair{display:none;margin-left:10px}body.live-prof .ponair{display:inline-block}
 @media(max-width:900px){.spot .wrap{grid-template-columns:minmax(0,1fr)}.spot .ph2{max-width:440px;width:100%;aspect-ratio:1;justify-self:center}}
 @media(max-width:600px){.spot .ph2{aspect-ratio:1}.spot h2{margin-top:16px}.spot .when{display:block;margin:10px 0 0}.spot .sbio{-webkit-line-clamp:4;font-size:16px}.spot .acts a,.spot .acts button{flex:1 1 auto;justify-content:center}}
@@ -1029,7 +1043,7 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow()]).then(([d
 })();
 </script>
 <script src="chat.js?v=3" defer></script>
-<script type="module" src="follow.js?v=1"></script>
+<script type="module" src="follow.js?v=2"></script>
 <script type="module" src="likes.js?v=1"></script>
 </body>
 </html>
