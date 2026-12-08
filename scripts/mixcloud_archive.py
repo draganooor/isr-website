@@ -47,7 +47,7 @@ LIMIT_NOTE = "Mixcloud-Upload-Limit"  # start of the admin card note while Mixcl
 _cache = {"t": None, "user": None, "shows": {}}
 _drive = {"t": None, "files": []}
 _covers = {"t": None, "map": {}}
-COVER_EDITS_PER_RUN = 2  # uploads that get their show cover afterwards (shows uploaded before covers were sent)
+COVER_EDITS_PER_RUN = 3  # uploads that get their show cover afterwards (shows uploaded before covers were sent)
 
 
 def key(x):
@@ -75,6 +75,11 @@ def stamp(t):
 
 def nkey(x):  # same as sync_patreon.nkey (name keys in private/paying)
     return djkey(x)
+
+
+def mcname(sh):
+    """The show's name on Mixcloud: "DJ name - show title" (as ISR's other Mixcloud uploads), both as the DJ wrote them."""
+    return f"{(sh.get('name') or '').strip()} - {(sh.get('title') or 'Show').strip()}".strip(" -")[:100]
 
 
 def free_until(launch):
@@ -191,7 +196,7 @@ class Mixcloud(archive_drive.Archive):
 
     def upload(self, tok, sh, res):
         """Downloads the show from Drive and uploads it to Mixcloud; returns the Mixcloud key."""
-        name = f"{(sh.get('title') or 'Show').strip()} - {(sh.get('name') or '').strip()}".strip(" -")[:100]
+        name = mcname(sh)
         day = sh.get("airDate") or ""
         when = dt.date.fromisoformat(day).strftime("%-d %B %Y") if day else ""
         desc = f"{sh.get('name') or ''} on Ibiza Stardust Radio" + (f", {when}" if when else "") + "."
@@ -222,9 +227,10 @@ class Mixcloud(archive_drive.Archive):
             raise RuntimeError(f"Mixcloud upload {up.status_code} ({ctype}): {body[:300] or 'leere Antwort'}")
         return j["result"].get("key") or "-"  # "-": uploaded, key unknown (never uploaded again, not listed)
 
-    def covers(self):
-        """{Drive id of a show's MP3: Drive id of its cover}, from the sheet "4. Resident Upload" (column G = MP3 link,
-        H = cover link, as the old form and archive_drive.py fill them). Read again at most every DRIVE_MINUTES."""
+    def sheet(self):
+        """{Drive id of a show's MP3: {"dj", "title", "day", "time", "cover"}} from the sheet "4. Resident Upload", the row
+        the old form and archive_drive.py wrote for each show: B DJ name, D name of the mix, E broadcasting day (dd.mm.yyyy),
+        F broadcasting time, G MP3 link, H cover link. Read again at most every DRIVE_MINUTES."""
         now = dt.datetime.now(TZ)
         if _covers["t"] and now - _covers["t"] < dt.timedelta(minutes=DRIVE_MINUTES):
             return _covers["map"]
@@ -232,16 +238,27 @@ class Mixcloud(archive_drive.Archive):
         sheet, tab = conf.get("sheetId") or archive_drive.SHEET_ID, "'" + (conf.get("sheetTab") or archive_drive.SHEET_TAB) + "'"
         out = {}
         try:
-            r = self.g.get(f"{archive_drive.SHEETS}/v4/spreadsheets/{sheet}/values/{tab}!G:H", timeout=60); r.raise_for_status()
+            r = self.g.get(f"{archive_drive.SHEETS}/v4/spreadsheets/{sheet}/values/{tab}!A:H", timeout=60); r.raise_for_status()
             fid = lambda x: (re.search(r"(?:id=|/d/)([\w-]{20,})", x or "") or [None, None])[1]
             for row in r.json().get("values", []):
-                if len(row) >= 2 and fid(row[0]) and fid(row[1]):
-                    out[fid(row[0])] = fid(row[1])
+                row = (row + [""] * 8)[:8]
+                mp3 = fid(row[6])
+                if not mp3:
+                    continue
+                m = re.match(r"^\s*(\d{1,2})\.(\d{1,2})\.(\d{4})", row[4])
+                day = f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}" if m else ""
+                t = re.match(r"^\s*(\d{1,2}):(\d{2})", row[5])
+                out[mp3] = {"dj": row[1].strip(), "title": row[3].strip(), "day": day,
+                            "time": f"{int(t.group(1)):02d}:{t.group(2)}" if t else "", "cover": fid(row[7]) or ""}
         except Exception as e:
-            print("mixcloud: covers from the sheet not readable:", e)
+            print("mixcloud: the sheet is not readable:", e)
             return _covers["map"]
         _covers.update(t=now, map=out)
         return out
+
+    def covers(self):
+        """{Drive id of a show's MP3: Drive id of its cover} (from sheet())."""
+        return {k: v["cover"] for k, v in self.sheet().items() if v.get("cover")}
 
     def picture(self, sh, res):
         """The show's own cover (the image uploaded with it, see covers()), else the photo of the resident page:
@@ -264,24 +281,39 @@ class Mixcloud(archive_drive.Archive):
         return None
 
     def recover(self, tok, conf, res, ok, done):
-        """Shows uploaded before the show covers were sent along get their own cover afterwards (Mixcloud's edit API),
-        COVER_EDITS_PER_RUN per run. Done once per show (mixcloudCover)."""
+        """Shows uploaded earlier get fixed on Mixcloud afterwards (Mixcloud's edit API), COVER_EDITS_PER_RUN per run:
+        their own show cover (mixcloudCover) and the name "DJ name - show title" (mixcloudName). Nothing is deleted."""
         try:
             if dt.datetime.fromisoformat(conf.get("editWait") or "") > dt.datetime.now(TZ):
                 return
         except ValueError:
             pass
-        n = 0
+        n, public = 0, None
         for sid, sh in done:
             k = str(sh.get("mixcloudKey") or "")
             if n >= COVER_EDITS_PER_RUN:
                 break
-            if sid not in ok or not k.startswith("/") or sh.get("mixcloudCover") or not self.covers().get(sh.get("driveId") or ""):
+            if sid not in ok or not k.startswith("/"):
                 continue
-            pic = self.picture(sh, res)
-            if not pic:
+            cover = self.covers().get(sh.get("driveId") or "")
+            need_pic = bool(cover) and not sh.get("mixcloudCover")
+            need_name = sh.get("mixcloudName") != mcname(sh)
+            if not need_pic and not need_name:
                 continue
-            r = requests.post(f"{MC_API}/upload/{k.strip('/')}/edit/", headers={"Authorization": "Bearer " + tok}, files={"picture": pic}, timeout=120)
+            if public is None:
+                public = set(self.channel(conf.get("user") or "").values())
+            if k in public or not self.ours(tok, k, sh):  # never edit a DJ's own (public) upload
+                self.patch(sid, {"mixcloudCover": "not ours", "mixcloudName": mcname(sh)})
+                sh.update(mixcloudCover="not ours", mixcloudName=mcname(sh)); continue
+            files = {}
+            if need_pic:
+                pic = self.picture(sh, res)
+                if pic:
+                    files["picture"] = pic
+            if not files and not need_name:
+                self.patch(sid, {"mixcloudCover": "none"}); sh["mixcloudCover"] = "none"; continue
+            r = requests.post(f"{MC_API}/upload/{k.strip('/')}/edit/", headers={"Authorization": "Bearer " + tok},
+                              data={"name": mcname(sh)} if need_name else None, files=files or None, timeout=120)
             secs = ratelimit(r.text) if r.status_code == 403 else None
             if secs is not None:
                 self.patch("config/mixcloud", {"editWait": stamp(dt.datetime.now(TZ) + dt.timedelta(seconds=secs + 60))})
@@ -289,11 +321,23 @@ class Mixcloud(archive_drive.Archive):
                 return
             n += 1
             if r.ok:
-                self.patch(sid, {"mixcloudCover": self.covers()[sh["driveId"]]}); sh["mixcloudCover"] = "1"
-                print(f"mixcloud: show cover added to {sh.get('title')} ({sh.get('slug')})")
+                upd = {}
+                if need_name:
+                    upd["mixcloudName"] = mcname(sh)
+                if need_pic:
+                    upd["mixcloudCover"] = cover
+                try:
+                    nk = ((r.json() or {}).get("result") or {}).get("key")
+                except ValueError:
+                    nk = None
+                if nk and str(nk).startswith("/") and nk != k:
+                    upd["mixcloudKey"] = nk  # in case Mixcloud gave the show a new address with its new name
+                self.patch(sid, upd); sh.update(upd)
+                print(f"mixcloud: fixed {mcname(sh)} ({sh.get('slug')}){' name' if need_name else ''}{' cover' if need_pic else ''}")
             else:
-                print(f"mixcloud: show cover for {k} failed: {r.status_code} {r.text[:200]}")
-                self.patch(sid, {"mixcloudCover": "failed"}); sh["mixcloudCover"] = "failed"
+                print(f"mixcloud: fixing {k} failed: {r.status_code} {r.text[:200]}")
+                upd = {"mixcloudCover": sh.get("mixcloudCover") or "failed", "mixcloudName": mcname(sh)}
+                self.patch(sid, upd); sh.update(upd)
 
     def drive_files(self):
         """All mp3 files in the Drive folder of the old upload form (read again at most every DRIVE_MINUTES)."""
@@ -338,17 +382,33 @@ class Mixcloud(archive_drive.Archive):
             slugs = owner.get(nkey(nm)) or set()
             if len(slugs) == 1:
                 by.setdefault(next(iter(slugs)), []).append((f, nm))
+        rows = self.sheet()
         out = []
         for slug, files in by.items():
             r = want[slug]
-            files.sort(key=lambda x: x[0]["createdTime"], reverse=True)
-            for f, nm in files[:r["last"]]:
+            shows = []
+            for f, nm in files:
+                # title, DJ name and air date as the DJ wrote them in the form (sheet), else from the file name
+                info = rows.get(f["id"]) or {}
+                title = info.get("title") or re.sub(r"\s*\(online-audio-converter\.com\)|\s+wav\b", "", f["name"][:-len(f" - {nm}.mp3")]).strip(" -")
+                fresh = {"name": info.get("dj") or r.get("name") or nm, "title": title or "Show",
+                         "airDate": info.get("day") or f["createdTime"][:10], "airTime": info.get("time") or "00:00"}
+                shows.append((f, fresh))
+            shows.sort(key=lambda x: (x[1]["airDate"], x[1]["airTime"], x[0]["createdTime"]), reverse=True)
+            seen = set()
+            for f, fresh in shows:
+                if len(seen) >= r["last"]:
+                    break
+                twin = (key(fresh["title"]), fresh["airDate"])
+                if twin in seen:
+                    continue  # the same show sent twice: only one counts
+                seen.add(twin)
                 sh = have.get(f["id"])
                 if not sh:
-                    title = re.sub(r"\s*\(online-audio-converter\.com\)|\s+wav\b", "", f["name"][:-len(f" - {nm}.mp3")]).strip(" -")
-                    sh = {"status": "done", "slug": slug, "name": r.get("name") or nm, "title": title or "Show",
-                          "airDate": f["createdTime"][:10], "airTime": "00:00", "driveId": f["id"]}
+                    sh = {"status": "done", "slug": slug, "driveId": f["id"], **fresh}
                     self.patch(f"archiveDrive/{f['id']}", sh)
+                elif any(sh.get(k) != v for k, v in fresh.items()):
+                    self.patch(f"archiveDrive/{f['id']}", fresh); sh.update(fresh)
                 out.append((f"archiveDrive/{f['id']}", sh))
         return out
 
@@ -417,7 +477,7 @@ class Mixcloud(archive_drive.Archive):
                 sh["mixcloudTries"] = 0
             if waiting or uploaded >= UPLOADS_PER_RUN or int(sh.get("mixcloudTries") or 0) >= MAX_TRIES:
                 continue
-            name = f"{(sh.get('title') or 'Show').strip()} - {(sh.get('name') or '').strip()}".strip(" -")[:100]
+            name = mcname(sh)
             try:
                 since = dt.datetime.fromisoformat(sh.get("mixcloudAttempt") or "")
             except ValueError:
@@ -434,8 +494,9 @@ class Mixcloud(archive_drive.Archive):
             self.patch(sid, {"mixcloudAttempt": stamp(dt.datetime.now(TZ))})
             try:
                 k = self.upload(tok, sh, res)
-                self.patch(sid, {"mixcloudKey": k, "mixcloudError": "", "mixcloudCover": self.covers().get(sh.get("driveId") or "") or "photo"}); uploaded += 1
-                sh["mixcloudCover"] = "1"
+                self.patch(sid, {"mixcloudKey": k, "mixcloudError": "", "mixcloudName": name,
+                                 "mixcloudCover": self.covers().get(sh.get("driveId") or "") or "photo"}); uploaded += 1
+                sh["mixcloudCover"], sh["mixcloudName"] = "1", name
                 used.add(k); channel[nm] = k
                 sh["mixcloudKey"] = k
                 print(f"mixcloud: uploaded {sh.get('title')} ({sh.get('slug')}) -> {k}")
@@ -477,7 +538,8 @@ class Mixcloud(archive_drive.Archive):
         for f in ("unlisted", "is_unlisted"):
             if f in j and not j[f]:
                 return False
-        return str(j.get("description") or "").startswith(f"{sh.get('name') or ''} on Ibiza Stardust Radio")
+        first = str(j.get("description") or "").split("\n", 1)[0]
+        return bool(re.match(r"^.{0,120} on Ibiza Stardust Radio(, \d{1,2} \w+ \d{4})?\.$", first))
 
     def cleanup(self, tok, conf, res, ok, done):
         """One-time cleanup (CLEANUP_ROUND): deletes the unlisted archive uploads that are older than each resident's
