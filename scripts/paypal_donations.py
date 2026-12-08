@@ -149,6 +149,8 @@ def run(s, project):
         tx, amount = ti.get("transaction_id"), float(ti.get("transaction_amount", {}).get("value") or 0)
         if not tx or amount <= 0 or ti.get("transaction_status") not in (None, "S"):
             continue  # only money that came in
+        if (ti.get("transaction_event_code") or "").startswith("T0002"):
+            continue  # subscription payments (e.g. a resident's monthly PayPal plan) are not donations
         if fs.get(f"donations/{tx}"):
             continue
         email = (pi.get("email_address") or "").strip().lower()
