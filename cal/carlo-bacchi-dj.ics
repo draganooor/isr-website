@@ -7,4 +7,21 @@ X-WR-CALNAME:Carlo Bacchi Dj · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of Carlo Bacchi Dj on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:carlo-bacchi-dj-20261229T1300@ibizastardustradio
+DTSTAMP:20261030T120000Z
+DTSTART:20261229T120000Z
+DTEND:20261229T130000Z
+SUMMARY:Carlo Bacchi Dj on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
+ d. The show is confirmed on the Monday of its week.
+URL:https://draganooor.github.io/isr-website/#dj-carlo-bacchi-dj
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Carlo Bacchi Dj starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR
