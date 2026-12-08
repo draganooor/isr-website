@@ -1,0 +1,27 @@
+name: PayPal report
+# Manual: lists incoming PayPal payments and what the supporter automation did with each one
+# (no e-mail addresses, payer initials only, because this repository's logs are public).
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "How many days back"
+        default: "30"
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/paypal_report.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          PAYPAL_CLIENT_ID: ${{ secrets.PAYPAL_CLIENT_ID }}
+          PAYPAL_SECRET: ${{ secrets.PAYPAL_SECRET }}
+          DAYS: ${{ inputs.days }}
