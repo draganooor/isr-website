@@ -27,7 +27,7 @@ def main():
         rows += pp.transactions(start, end)
         start = end
     print(f"PayPal payments in, last {days} days (times UTC). Note: PayPal can list a payment up to ~3 hours late.\n")
-    print(f"{'date':16}  {'amount':>9}  {'status':6}  {'payer':8}  automation")
+    print(f"{'date':16}  {'amount':>9}  {'status':6}  {'code':5}  {'payer':8}  automation")
     n, seen = 0, set()
     for t in sorted(rows, key=lambda t: t.get("transaction_info", {}).get("transaction_initiation_date", "")):
         ti, pi = t.get("transaction_info", {}), t.get("payer_info", {})
@@ -40,7 +40,9 @@ def main():
         donor = nm.get("alternate_full_name") or " ".join(x for x in (nm.get("given_name"), nm.get("surname")) if x)
         rec = fs.get(f"donations/{ti.get('transaction_id')}") or {}
         sub = (ti.get("transaction_event_code") or "").startswith("T0002")
-        if sub and not pp.first_payment(fs, ti):
+        if not pp.is_payment(ti):
+            what = "not a payment from a person (bank transfer, payout, conversion or hold), ignored"
+        elif sub and not pp.first_payment(fs, ti):
             what = "subscription follow-up payment (not a donation, ignored)"
         elif not rec:
             what = "not seen yet" if ti.get("transaction_status") in (None, "S") else "skipped (not completed)"
@@ -53,7 +55,7 @@ def main():
             what = "first subscription payment (counts as donation): " + what
         when = (ti.get("transaction_initiation_date") or "")[:16].replace("T", " ")
         cur = ti.get("transaction_amount", {}).get("currency_code", "")
-        print(f"{when:16}  {amt:>6.2f} {cur:3}  {ti.get('transaction_status') or '-':6}  {initials(donor):8}  {what}")
+        print(f"{when:16}  {amt:>6.2f} {cur:3}  {ti.get('transaction_status') or '-':6}  {(ti.get('transaction_event_code') or '-'):5}  {initials(donor):8}  {what}")
     print(f"\n{n} payments.")
 
 

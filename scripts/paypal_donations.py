@@ -127,6 +127,16 @@ def match_by_name(everyone, donor, note):
     return strong, weak
 
 
+# PayPal event codes for money a person sent: general/mobile payment, checkout, donation button, subscription.
+# Everything else (T0001 payouts, T0300 bank deposits, T0200 currency conversion, T08xx rewards, T11xx/T5xxx holds
+# and reversals) was counted as a "donation" before and showed up unmatched on the admin page.
+PAYMENT_CODES = ("T0000", "T0002", "T0006", "T0011", "T0013")
+
+
+def is_payment(ti):
+    return (ti.get("transaction_event_code") or "").startswith(PAYMENT_CODES)
+
+
 def first_payment(fs, ti):
     """True for a one-off payment and for the very first payment of a PayPal subscription (that one counts as a
     donation); False for the follow-up payments of a subscription. A subscription we haven't seen yet is checked
@@ -171,6 +181,8 @@ def run(s, project):
         tx, amount = ti.get("transaction_id"), float(ti.get("transaction_amount", {}).get("value") or 0)
         if not tx or amount <= 0 or ti.get("transaction_status") not in (None, "S"):
             continue  # only money that came in
+        if not is_payment(ti):
+            continue  # bank transfers, payouts, currency conversions, holds: not money someone sent us
         if not first_payment(fs, ti):
             continue  # follow-up payments of a PayPal subscription are not donations (Dragan, 08.12.2026)
         if fs.get(f"donations/{tx}"):
