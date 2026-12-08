@@ -20,7 +20,15 @@ player on the resident page plays them.
    "RE MP3 File": "archiveDrive": ["Name as in the file names"] on a resident in residents.json; the old form named the files
    "<show title> - <name>.mp3". Those are kept in Firestore "archiveDrive" (one document per Drive file).
    "archiveLast": N on a resident in residents.json (set by hand, e.g. for a test) limits the archive to their N latest shows.
-3. public/archive (readable by everyone) lists the shows of each resident with the add-on; the resident page shows them."""
+3. public/archive (readable by everyone) lists the shows of each resident with the add-on; the resident page shows them.
+4. Public channel (Dragan, 08.12.2026): every aired show from the website's resident upload of a PAYING resident goes
+   publicly on ISR's Mixcloud channel, for everyone, no opt-out: name "DJ name - show title", the description the DJ
+   filled in (starts as a copy of the caption), the genre as tags. Only shows that aired on or after config/mixcloud
+   "publicFrom" (else the launch date) count; with neither date set nothing is published. Such a show is linked to the
+   archive like any other, so it is never uploaded twice.
+5. Membership coupled (Dragan, 08.12.2026): nothing is ever deleted. When a resident stops paying (membership ended or
+   payment declined, see private/paying), their public uploads are set to unlisted; when they pay again, public again
+   (visibility())."""
 import datetime as dt, json, os, re, tempfile, unicodedata
 from zoneinfo import ZoneInfo
 import requests
@@ -47,6 +55,8 @@ LIMIT_NOTE = "Mixcloud-Upload-Limit"  # start of the admin card note while Mixcl
 _cache = {"t": None, "user": None, "shows": {}}
 _drive = {"t": None, "files": []}
 _covers = {"t": None, "map": {}}
+VIS_EDITS_PER_RUN = 4  # public/unlisted switches per run (membership ended or back), gently because of Mixcloud's limits
+MIN_PAYING = 50       # safety: with fewer paying residents in private/paying the list is taken as broken, nothing is hidden
 COVER_EDITS_PER_RUN = 3  # uploads that get their show cover afterwards (shows uploaded before covers were sent)
 
 
@@ -94,6 +104,11 @@ def free_until(launch):
 def djkey(x):
     k = key(x)
     return re.sub(r"^dj", "", k) or k
+
+
+def genres(sh):
+    """Up to 5 genre tags from the show's genre field ("Afro House, Deep House")."""
+    return [t.strip()[:50] for t in str(sh.get("genre") or "").split(",") if t.strip()][:5]
 
 
 class Mixcloud(archive_drive.Archive):
@@ -195,15 +210,21 @@ class Mixcloud(archive_drive.Archive):
         return out
 
     def upload(self, tok, sh, res):
-        """Downloads the show from Drive and uploads it to Mixcloud; returns the Mixcloud key."""
+        """Downloads the show from Drive and uploads it to Mixcloud; returns the Mixcloud key. Public shows (see
+        run()) go on the channel with the DJ's own description and genre tags, the others unlisted."""
         name = mcname(sh)
-        day = sh.get("airDate") or ""
-        when = dt.date.fromisoformat(day).strftime("%-d %B %Y") if day else ""
-        desc = f"{sh.get('name') or ''} on Ibiza Stardust Radio" + (f", {when}" if when else "") + "."
-        if sh.get("caption"):
-            desc += "\n\n" + sh["caption"]
-        # unlisted: not on ISR's channel, no notice to followers; only the player on the resident page plays it
-        data = {"name": name, "description": desc[:1000], "unlisted": "1"}
+        if sh.get("_public"):
+            data = {"name": name, "description": (sh.get("description") or sh.get("caption") or "")[:1000]}
+            for i, t in enumerate(genres(sh)):
+                data[f"tags-{i}-tag"] = t
+        else:
+            day = sh.get("airDate") or ""
+            when = dt.date.fromisoformat(day).strftime("%-d %B %Y") if day else ""
+            desc = f"{sh.get('name') or ''} on Ibiza Stardust Radio" + (f", {when}" if when else "") + "."
+            if sh.get("caption"):
+                desc += "\n\n" + sh["caption"]
+            # unlisted: not on ISR's channel, no notice to followers; only the player on the resident page plays it
+            data = {"name": name, "description": desc[:1000], "unlisted": "1"}
         pic = self.picture(sh, res)
         src = self.g.get(f"{archive_drive.DRIVE}/drive/v3/files/{sh['driveId']}", params={"alt": "media", "supportsAllDrives": "true"},
                          stream=True, timeout=120)
@@ -437,13 +458,18 @@ class Mixcloud(archive_drive.Archive):
         todo, channel, uploaded, linked = [], None, 0, 0
         done = [(f"shows/{i}", x) for i, x in self.query("shows", "status", "done")] + self.drive_shows(res)
         ok = self.latest(done, res)
+        pub_from = conf.get("publicFrom") or conf.get("launch") or ""
         for sid, sh in done:
-            if sid not in ok:
-                continue
             if sh.get("mixcloudKey") or sh.get("mixcloudSkip") or not sh.get("airDate") or not sh.get("slug"):
                 continue
-            if not (res.get(sh["slug"]) or {}).get("on") or sh["airDate"] < start:
-                continue  # only residents with the archive (add-on or free month)
+            # public channel: every aired website upload of a paying resident from pub_from on (see 4. above)
+            sh["_public"] = bool(pub_from and sid.startswith("shows/") and sh["airDate"] >= pub_from
+                                 and (res.get(sh["slug"]) or {}).get("paying"))
+            if not sh["_public"]:
+                if sid not in ok:
+                    continue
+                if not (res.get(sh["slug"]) or {}).get("on") or sh["airDate"] < start:
+                    continue  # only residents with the archive (add-on or free month)
             try:
                 air = dt.datetime.fromisoformat(f"{sh['airDate']}T{sh.get('airTime') or '00:00'}").replace(tzinfo=TZ)
             except ValueError:
@@ -472,7 +498,7 @@ class Mixcloud(archive_drive.Archive):
             hit = channel.get(nm) if channel.get(nm) not in used else None
             hit = hit or next((k for n, k in channel.items() if ti and dj and ti in n and dj in n and k not in used), None)
             if hit:
-                self.patch(sid, {"mixcloudKey": hit}); linked += 1; used.add(hit)
+                self.patch(sid, {"mixcloudKey": hit, **({"mixcloudPublic": True} if sh.get("_public") else {})}); linked += 1; used.add(hit)
                 continue
             if not sh.get("driveId"):
                 continue
@@ -497,9 +523,9 @@ class Mixcloud(archive_drive.Archive):
             self.patch(sid, {"mixcloudAttempt": stamp(dt.datetime.now(TZ))})
             try:
                 k = self.upload(tok, sh, res)
-                self.patch(sid, {"mixcloudKey": k, "mixcloudError": "", "mixcloudName": name,
-                                 "mixcloudCover": self.covers().get(sh.get("driveId") or "") or "photo"}); uploaded += 1
-                sh["mixcloudCover"], sh["mixcloudName"] = "1", name
+                self.patch(sid, {"mixcloudKey": k, "mixcloudError": "", "mixcloudCover": self.covers().get(sh.get("driveId") or "") or "photo",
+                                 **({"mixcloudPublic": True} if sh.get("_public") else {})}); uploaded += 1
+                sh["mixcloudCover"] = "1"
                 used.add(k); channel[nm] = k
                 sh["mixcloudKey"] = k
                 print(f"mixcloud: uploaded {sh.get('title')} ({sh.get('slug')}) -> {k}")
@@ -525,10 +551,50 @@ class Mixcloud(archive_drive.Archive):
                 uploaded += 1  # counts as an attempt, also when it failed
         listed = self.publish(res, ok, done)
         self.cleanup(tok, conf, res, ok, done)
+        vis = self.visibility(tok, conf, res, done)
         self.recover(tok, conf, res, ok, done)
         flagged = sum(1 for r in res.values() if r.get("archive"))
         on = sum(1 for r in res.values() if r.get("on"))
-        return f"mixcloud: residents with archive {on} (add-on {flagged}, free month {'on' if self.free else 'over'}), shows to do {len(todo)}, upload attempts {uploaded}, linked {linked}, archive lists {listed}"
+        return f"mixcloud: residents with archive {on} (add-on {flagged}, free month {'on' if self.free else 'over'}), shows to do {len(todo)}, upload attempts {uploaded}, linked {linked}, archive lists {listed}, {vis}"
+
+    def visibility(self, tok, conf, res, done):
+        """Membership coupled (see 5. above): public uploads of residents who no longer pay are set to unlisted, and back
+        to public when they pay again. Never deletes. "mixcloudHidden" on the show notes the current state."""
+        paying = {slug for slug, r in res.items() if r.get("paying")}
+        if len(paying) < MIN_PAYING:
+            return f"visibility: skipped (only {len(paying)} paying residents found)"
+        try:
+            if dt.datetime.fromisoformat(conf.get("editWait") or "") > dt.datetime.now(TZ):
+                return "visibility: waiting for Mixcloud's edit limit"
+        except ValueError:
+            pass
+        edits, hidden, shown = 0, 0, 0
+        for sid, sh in done:
+            k = sh.get("mixcloudKey")
+            if not sh.get("mixcloudPublic") or not k or k == "-" or not sh.get("slug"):
+                continue
+            hide = sh["slug"] not in paying
+            if bool(sh.get("mixcloudHidden")) == hide:
+                continue
+            if edits >= VIS_EDITS_PER_RUN:
+                break
+            edits += 1
+            try:
+                r = requests.post(f"{MC_API}/upload/{k.strip('/')}/edit/", headers={"Authorization": "Bearer " + tok},
+                                  data={"unlisted": "1" if hide else "0"}, timeout=60)
+                body = r.text or ""
+                secs = ratelimit(body)
+                if secs is not None:
+                    self.patch("config/mixcloud", {"editWait": stamp(dt.datetime.now(TZ) + dt.timedelta(seconds=secs + 60))})
+                    print(f"mixcloud: edit limit reached while switching visibility, waiting {secs}s")
+                    break
+                r.raise_for_status()
+                self.patch(sid, {"mixcloudHidden": hide})
+                hidden += hide; shown += not hide
+                print(f"mixcloud: {sh.get('title')} ({sh['slug']}) {'unlisted (no longer paying)' if hide else 'public again (paying again)'}")
+            except Exception as e:
+                print(f"mixcloud: visibility switch of {sh.get('title')} ({sh['slug']}) failed: {e}")
+        return f"visibility: hidden {hidden}, public again {shown}"
 
     def ours(self, tok, k, sh):
         """Safety check before a delete: the upload must be one the show archive made (its description starts the way

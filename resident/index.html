@@ -108,6 +108,13 @@
         <p class="mute small hint">Write something personal about the mix and say hi to your fans. Tag up to 20 artists whose music you play: when they find out their track is in your set, they often tune in and comment on Instagram, which is great for the algorithm, and sometimes they follow you back. Use up to 5 hashtags.</p>
         <textarea id="sCap" maxlength="2200" required rows="7" placeholder="Hey family! This week's mix is…&#10;&#10;@artist1 @artist2 @artist3&#10;&#10;#ibizastardustradio #deephouse"></textarea>
         <p class="mute small" id="sCount"></p>
+        <label for="sDesc">Description for Mixcloud and SoundCloud</label>
+        <p class="mute small hint">After it airs, your show goes on our Mixcloud and SoundCloud channels with this text. It starts as a copy of your caption, change it if you like.</p>
+        <textarea id="sDesc" maxlength="1000" required rows="5"></textarea>
+        <label for="sGenre">Genre</label>
+        <p class="mute small hint">The main genre of your show, used as a tag on Mixcloud and SoundCloud. Up to 5, separated by commas.</p>
+        <input id="sGenre" maxlength="120" required list="genreList" placeholder="e.g. Afro House, Deep House">
+        <datalist id="genreList"><option value="Afro House"><option value="Deep House"><option value="Melodic House"><option value="Melodic Techno"><option value="Organic House"><option value="Progressive House"><option value="Tech House"><option value="Techno"><option value="House"><option value="Nu Disco"><option value="Indie Dance"><option value="Soulful House"><option value="Funky House"><option value="Balearic"><option value="Downtempo"><option value="Chill Out"><option value="Lounge"><option value="Electronica"></datalist>
         <div class="actions"><button class="btn" id="sBtn" disabled>Submit</button></div>
         <p class="msg" id="sMsg"></p>
       </form>
