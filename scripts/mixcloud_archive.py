@@ -46,6 +46,8 @@ CHANNEL_MINUTES = 30  # how long the list of shows on ISR's channel is reused
 LIMIT_NOTE = "Mixcloud-Upload-Limit"  # start of the admin card note while Mixcloud makes us wait (not an error)
 _cache = {"t": None, "user": None, "shows": {}}
 _drive = {"t": None, "files": []}
+_covers = {"t": None, "map": {}}
+COVER_EDITS_PER_RUN = 2  # uploads that get their show cover afterwards (shows uploaded before covers were sent)
 
 
 def key(x):
@@ -197,8 +199,7 @@ class Mixcloud(archive_drive.Archive):
             desc += "\n\n" + sh["caption"]
         # unlisted: not on ISR's channel, no notice to followers; only the player on the resident page plays it
         data = {"name": name, "description": desc[:1000], "unlisted": "1"}
-        r = res.get(sh.get("slug")) or {}
-        photo = os.path.join(ROOT, r.get("photo") or "") if r.get("photo") else ""
+        pic = self.picture(sh, res)
         src = self.g.get(f"{archive_drive.DRIVE}/drive/v3/files/{sh['driveId']}", params={"alt": "media", "supportsAllDrives": "true"},
                          stream=True, timeout=120)
         src.raise_for_status()
@@ -207,14 +208,9 @@ class Mixcloud(archive_drive.Archive):
                 f.write(part)
             f.seek(0)
             files = {"mp3": (archive_drive.slug(name) + ".mp3", f, "audio/mpeg")}
-            pic = open(photo, "rb") if photo and os.path.isfile(photo) else None
             if pic:
-                files["picture"] = (os.path.basename(photo), pic, "image/jpeg")
-            try:
-                up = requests.post(MC_UPLOAD, headers={"Authorization": "Bearer " + tok}, data=data, files=files, timeout=1800)
-            finally:
-                if pic:
-                    pic.close()
+                files["picture"] = pic
+            up = requests.post(MC_UPLOAD, headers={"Authorization": "Bearer " + tok}, data=data, files=files, timeout=1800)
         try:
             j = up.json()
         except ValueError:
@@ -225,6 +221,79 @@ class Mixcloud(archive_drive.Archive):
             ctype = up.headers.get("content-type", "?").split(";")[0]
             raise RuntimeError(f"Mixcloud upload {up.status_code} ({ctype}): {body[:300] or 'leere Antwort'}")
         return j["result"].get("key") or "-"  # "-": uploaded, key unknown (never uploaded again, not listed)
+
+    def covers(self):
+        """{Drive id of a show's MP3: Drive id of its cover}, from the sheet "4. Resident Upload" (column G = MP3 link,
+        H = cover link, as the old form and archive_drive.py fill them). Read again at most every DRIVE_MINUTES."""
+        now = dt.datetime.now(TZ)
+        if _covers["t"] and now - _covers["t"] < dt.timedelta(minutes=DRIVE_MINUTES):
+            return _covers["map"]
+        conf = self.get("config/drive") or {}
+        sheet, tab = conf.get("sheetId") or archive_drive.SHEET_ID, "'" + (conf.get("sheetTab") or archive_drive.SHEET_TAB) + "'"
+        out = {}
+        try:
+            r = self.g.get(f"{archive_drive.SHEETS}/v4/spreadsheets/{sheet}/values/{tab}!G:H", timeout=60); r.raise_for_status()
+            fid = lambda x: (re.search(r"(?:id=|/d/)([\w-]{20,})", x or "") or [None, None])[1]
+            for row in r.json().get("values", []):
+                if len(row) >= 2 and fid(row[0]) and fid(row[1]):
+                    out[fid(row[0])] = fid(row[1])
+        except Exception as e:
+            print("mixcloud: covers from the sheet not readable:", e)
+            return _covers["map"]
+        _covers.update(t=now, map=out)
+        return out
+
+    def picture(self, sh, res):
+        """The show's own cover (the image uploaded with it, see covers()), else the photo of the resident page:
+        (file name, bytes, type) for Mixcloud's "picture", or None."""
+        cid = self.covers().get(sh.get("driveId") or "")
+        if cid:
+            try:
+                m = self.g.get(f"{archive_drive.DRIVE}/drive/v3/files/{cid}", params={"fields": "name,mimeType,size", "supportsAllDrives": "true"}, timeout=30)
+                m.raise_for_status(); m = m.json()
+                if m.get("mimeType", "").startswith("image/") and int(m.get("size") or 0) <= 10 * 1024 * 1024:
+                    b = self.g.get(f"{archive_drive.DRIVE}/drive/v3/files/{cid}", params={"alt": "media", "supportsAllDrives": "true"}, timeout=60)
+                    b.raise_for_status()
+                    return (m.get("name") or "cover.jpg", b.content, m["mimeType"])
+            except Exception as e:
+                print(f"mixcloud: cover of {sh.get('title')} not readable: {e}")
+        r = res.get(sh.get("slug")) or {}
+        photo = os.path.join(ROOT, r.get("photo") or "") if r.get("photo") else ""
+        if photo and os.path.isfile(photo):
+            return (os.path.basename(photo), open(photo, "rb").read(), "image/jpeg")
+        return None
+
+    def recover(self, tok, conf, res, ok, done):
+        """Shows uploaded before the show covers were sent along get their own cover afterwards (Mixcloud's edit API),
+        COVER_EDITS_PER_RUN per run. Done once per show (mixcloudCover)."""
+        try:
+            if dt.datetime.fromisoformat(conf.get("editWait") or "") > dt.datetime.now(TZ):
+                return
+        except ValueError:
+            pass
+        n = 0
+        for sid, sh in done:
+            k = str(sh.get("mixcloudKey") or "")
+            if n >= COVER_EDITS_PER_RUN:
+                break
+            if sid not in ok or not k.startswith("/") or sh.get("mixcloudCover") or not self.covers().get(sh.get("driveId") or ""):
+                continue
+            pic = self.picture(sh, res)
+            if not pic:
+                continue
+            r = requests.post(f"{MC_API}/upload/{k.strip('/')}/edit/", headers={"Authorization": "Bearer " + tok}, files={"picture": pic}, timeout=120)
+            secs = ratelimit(r.text) if r.status_code == 403 else None
+            if secs is not None:
+                self.patch("config/mixcloud", {"editWait": stamp(dt.datetime.now(TZ) + dt.timedelta(seconds=secs + 60))})
+                print(f"mixcloud: edit limit reached, waiting {secs}s")
+                return
+            n += 1
+            if r.ok:
+                self.patch(sid, {"mixcloudCover": self.covers()[sh["driveId"]]}); sh["mixcloudCover"] = "1"
+                print(f"mixcloud: show cover added to {sh.get('title')} ({sh.get('slug')})")
+            else:
+                print(f"mixcloud: show cover for {k} failed: {r.status_code} {r.text[:200]}")
+                self.patch(sid, {"mixcloudCover": "failed"}); sh["mixcloudCover"] = "failed"
 
     def drive_files(self):
         """All mp3 files in the Drive folder of the old upload form (read again at most every DRIVE_MINUTES)."""
@@ -365,7 +434,8 @@ class Mixcloud(archive_drive.Archive):
             self.patch(sid, {"mixcloudAttempt": stamp(dt.datetime.now(TZ))})
             try:
                 k = self.upload(tok, sh, res)
-                self.patch(sid, {"mixcloudKey": k, "mixcloudError": ""}); uploaded += 1
+                self.patch(sid, {"mixcloudKey": k, "mixcloudError": "", "mixcloudCover": self.covers().get(sh.get("driveId") or "") or "photo"}); uploaded += 1
+                sh["mixcloudCover"] = "1"
                 used.add(k); channel[nm] = k
                 sh["mixcloudKey"] = k
                 print(f"mixcloud: uploaded {sh.get('title')} ({sh.get('slug')}) -> {k}")
@@ -391,6 +461,7 @@ class Mixcloud(archive_drive.Archive):
                 uploaded += 1  # counts as an attempt, also when it failed
         listed = self.publish(res, ok, done)
         self.cleanup(tok, conf, res, ok, done)
+        self.recover(tok, conf, res, ok, done)
         flagged = sum(1 for r in res.values() if r.get("archive"))
         on = sum(1 for r in res.values() if r.get("on"))
         return f"mixcloud: residents with archive {on} (add-on {flagged}, free month {'on' if self.free else 'over'}), shows to do {len(todo)}, upload attempts {uploaded}, linked {linked}, archive lists {listed}"
