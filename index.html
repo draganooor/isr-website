@@ -243,6 +243,8 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 /* follow button (follow.js) */
 .fol{display:inline-flex;align-items:center;gap:8px;min-height:46px;border-radius:99px;padding:0 22px;font-weight:400;border:1px solid rgba(28,28,30,.25);background:transparent;color:inherit;cursor:pointer}
 .fol[hidden]{display:none}
+.btns a.ig{background:transparent;color:inherit;padding:0 22px;text-decoration:none}
+@media (max-width:520px){.btns a.ig{width:46px;padding:0;justify-content:center}.btns a.ig span{display:none}.profile .btns{gap:10px}.profile .btns>a,.profile .btns>.fol{padding-left:18px;padding-right:18px}.profile .btns>a.ig{padding:0}}
 .fol.on{background:var(--sage);border-color:var(--sage);color:var(--ink)}
 .spot .acts .fol.on{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5);color:#fff}
 .fhelp{max-width:min(440px,calc(100vw - 32px));border:0;border-radius:20px;padding:24px;color:var(--ink);background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.35)}
@@ -470,7 +472,7 @@ footer a{margin-right:18px;text-decoration:none}
         <span class="eyebrow">Resident DJ · Ibiza Stardust Radio<span class="onair ponair">On air now</span></span>
         <h1 id="pName"></h1>
         <div class="bio" id="pBio"></div>
-        <div class="btns" style="margin-top:28px"><a href="#home" data-play-link>Listen live</a><button class="fol" id="pFollow" data-follow hidden></button></div>
+        <div class="btns" style="margin-top:28px"><a href="#home" data-play-link>Listen live</a><button class="fol" id="pFollow" data-follow hidden></button><a class="fol ig" id="pIg" target="_blank" rel="noopener" hidden></a></div>
         <div class="nextshows" id="pNext" hidden></div>
         <div class="nextshows" id="pArch" hidden></div>
         <div class="plinks" id="pLinks"></div>
@@ -738,6 +740,19 @@ getJSON("news.json").then(list => {
 
 // "Follow" buttons (follow.js): listeners get a push message when this DJ has the next show
 const setFollow = (b, r) => { b.dataset.slug = r ? r.slug : ""; b.dataset.name = r ? r.name : ""; dispatchEvent(new Event("isr:follow-ui")); };
+// Instagram button on the resident page: the handle from the DJ's newest calendar booking (residents-instagram.json, made hourly
+// by the "DJ calendars" GitHub Action), otherwise the Instagram link the DJ added to their page. On phones the link opens the Instagram app.
+let IGH = {};
+const igLink = r => IGH[r.slug] ? "https://www.instagram.com/" + encodeURIComponent(IGH[r.slug]) + "/"
+  : (/^https:\/\/(www\.)?instagram\.com\/[^\s"'<>]+$/i.test((r.links || {}).instagram || "") ? r.links.instagram : "");
+function drawIg(r) {
+  const ig = igLink(r), links = { ...(r.links || {}) }, b = $("#pIg");
+  if (ig) delete links.instagram; // shown as the button instead of a round icon
+  $("#pLinks").innerHTML = window.ISR_LINKS ? ISR_LINKS.html(links) : "";
+  b.hidden = !ig;
+  if (ig) { b.href = ig; b.innerHTML = (window.ISR_LINKS ? ISR_LINKS.icon("instagram") : "") + "<span>Instagram</span>"; b.setAttribute("aria-label", `${r.name} on Instagram`); }
+}
+getJSON("residents-instagram.json").then(d => { IGH = d || {}; const r = ALL.find(x => location.hash === "#dj-" + x.slug); if (r) drawIg(r); }).catch(() => {});
 // next shows on the resident page (upcoming.json and cal/<slug>.ics, made hourly by the "DJ calendars" GitHub Action)
 let UPCOMING = null;
 getJSON("upcoming.json").then(d => { UPCOMING = d; const r = ALL.find(x => location.hash === "#dj-" + x.slug); if (r) drawNext(r); spotKey = ""; drawSpot(); }).catch(() => {});
@@ -804,8 +819,7 @@ function route() {
     $("#pName").textContent = r.name;
     const a = $("#pAv"); a.style.setProperty("--h", hue(r.name)); a.innerHTML = avHTML(r);
     $("#pBio").textContent = r.bio || `${r.name} is a resident DJ on Ibiza Stardust Radio.`;
-    $("#pLinks").innerHTML = window.ISR_LINKS ? ISR_LINKS.html(r.links) : "";
-    setFollow($("#pFollow"), r); drawNext(r); drawArchive(r);
+    drawIg(r); setFollow($("#pFollow"), r); drawNext(r); drawArchive(r);
     document.title = r.name + " · Ibiza Stardust Radio"; scrollTo(0, 0);
   } else { document.body.classList.remove("prof"); document.title = "Ibiza Stardust Radio"; }
   solid();
