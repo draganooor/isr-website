@@ -83,6 +83,14 @@
    "ics": "cal/show/alex-manzo-the-dj-20261231T1000.ics"
   }
  ],
+ "amaro": [
+  {
+   "start": "2026-12-23T22:00:00+01:00",
+   "end": "2026-12-23T23:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/amaro-20261223T2100.ics"
+  }
+ ],
  "andreas-fischer": [
   {
    "start": "2026-12-24T10:00:00+01:00",
