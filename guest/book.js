@@ -81,7 +81,7 @@ async function start() {
   // a one-off read first (the live listener alone stayed silent on some iPhones), then live updates
   try { show(await fsM.getDoc(fsM.doc(db, "config", "taken"))); } catch { show(null); }
   fsM.onSnapshot(fsM.doc(db, "config", "taken"), show, () => {});
-  setMsg(msg, sup ? `Thank you for your support! Pick the hour for "${BOOK.title || "your show"}".` : `Congratulations! Pick the hour for "${BOOK.title || "your mix"}".`);
+  setMsg(msg, sup ? `Thank you for your support! Pick the hour for "${BOOK.title || "your show"}". If you have already booked a guest slot, your new Supporter slot replaces it.` : `Congratulations! Pick the hour for "${BOOK.title || "your mix"}".`);
 }
 
 document.addEventListener("click", async e => {
