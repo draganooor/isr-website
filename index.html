@@ -811,8 +811,8 @@ function route() {
   solid();
 }
 addEventListener("hashchange", route);
-// show archive: past shows as Mixcloud players, for residents with the archive add-on on Patreon ("archive": true in residents.json;
-// the list comes from Firestore public/archive, written by scripts/mixcloud_archive.py). A player only loads when tapped.
+// show archive: past shows as Mixcloud players. Who has it (add-on, or every paying resident during the free launch month)
+// is decided by scripts/mixcloud_archive.py, which lists their shows in Firestore public/archive; a resident listed there gets the players.
 let ARCH = null;
 const loadArchive = () => ARCH ||= getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/archive?key=${c.firebase.apiKey}`))
   .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
@@ -832,7 +832,7 @@ const mcHook = f => mcApi().then(M => { const w = M.PlayerWidget(f); return w.re
 }); }).catch(() => {}); // without the API each player still works on its own
 function drawArchive(r, n = 5) {
   const box = $("#pArch"); box.hidden = true; box.innerHTML = "";
-  if (!r || !r.archive) return;
+  if (!r) return;
   loadArchive().then(a => {
     const all = (a[r.slug] || []).filter(x => /^\/[^?#]+\/$/.test(x.k || "")), list = all.slice(0, n);
     if (location.hash !== "#dj-" + r.slug || !list.length) return;
