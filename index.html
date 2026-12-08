@@ -264,7 +264,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .fbar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:14px}
 .fbar span{color:#0a84ff}.fbar .hi{font-weight:700;border:2px solid #0a84ff;border-radius:99px;padding:2px 10px}
 .farrow{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:#0a84ff;font-size:28px;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:fbob 1.2s ease-in-out infinite;pointer-events:none}
-.farrow.r{left:auto;right:22px;transform:none;animation-name:fbobr}
+.farrow.r{left:26%;animation-name:fbob}
 @keyframes fbob{50%{transform:translate(-50%,8px)}}@keyframes fbobr{50%{transform:translateY(8px)}}
 .ponair{display:none;margin-left:10px}body.live-prof .ponair{display:inline-block}
 @media(max-width:900px){.spot .wrap{grid-template-columns:minmax(0,1fr)}.spot .ph2{max-width:440px;width:100%;aspect-ratio:1;justify-self:center}}
@@ -1043,7 +1043,7 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow()]).then(([d
 })();
 </script>
 <script src="chat.js?v=3" defer></script>
-<script type="module" src="follow.js?v=2"></script>
+<script type="module" src="follow.js?v=3"></script>
 <script type="module" src="likes.js?v=1"></script>
 </body>
 </html>

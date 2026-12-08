@@ -71,6 +71,7 @@ function iosInfo() {
   return { app, old: v && v < 16.4, major, ipad: /iPad/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) };
 }
 const SHARE_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const MENU_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" class="ii" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const ADD_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 function dialog() {
   let d = document.getElementById("followHelp");
@@ -94,7 +95,7 @@ function iosHelp(slug, name) {
     try { const u = new URL(location.href); u.searchParams.set("follow", slug); history.replaceState(history.state, "", u); } catch (e) {}
     try { localStorage.setItem(PENDING, JSON.stringify({ slug, name, t: Date.now() })); } catch (e) {}
     const first = i.app === "safari" && i.major >= 26
-      ? `<li>Tap <b>•••</b> ${i.ipad ? "next to the address bar" : "at the bottom right"}, then <b>Share</b>.</li>`
+      ? `<li>Tap the menu button ${MENU_ICON} in the address bar${i.ipad ? "" : " (or <b>•••</b>)"}, then <b>Share</b>.</li>`
       : i.app === "safari"
         ? `<li>Tap the <b>Share</b> button ${SHARE_ICON.replace('width="20" height="20"', 'width="16" height="16" class="ii"')} ${i.ipad ? "at the top" : "at the bottom of Safari"}.</li>`
         : `<li>Tap the <b>Share</b> button ${SHARE_ICON.replace('width="20" height="20"', 'width="16" height="16" class="ii"')} next to the address bar.</li>`;
