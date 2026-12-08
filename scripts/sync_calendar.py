@@ -203,6 +203,9 @@ def guest_slots(s, fs, slots):
         date, hour = keep[1]["date"], f"{int(keep[1]['hour']):02d}:00"
         if g.get("status") not in ("approved", "booked") or (g.get("airDate"), g.get("airTime")) == (date, hour):
             continue
+        if sup and g.get("bookedBy") == "koalendar" and g.get("calId"):
+            # donated after booking the guest slot in Koalendar: the supporter slot replaces that calendar entry
+            s.delete(f"https://www.googleapis.com/calendar/v3/calendars/{requests.utils.quote(CAL)}/events/{g['calId']}", timeout=30)
         fields = {"status": "booked", "airDate": date, "airTime": hour, "calId": keep[1].get("calId") or "", "bookedBy": "portal",
                   "bookedKind": keep[1].get("kind") or "guest"}
         s.patch(f"{fs}/guests/{gid}", params=[("updateMask.fieldPaths", k) for k in fields],
