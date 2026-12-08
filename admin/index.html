@@ -18,7 +18,7 @@
   #toTop{position:fixed;right:16px;bottom:16px;z-index:50;width:44px;height:44px;border-radius:50%;border:0;
     background:#222;color:#fff;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
 </style>
-<button id="toTop" type="button" aria-label="Nach oben" hidden onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<button id="toTop" type="button" aria-label="Nach oben" hidden onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 <script>addEventListener("scroll",()=>{document.getElementById("toTop").hidden=scrollY<600},{passive:true})</script>
 <header><a class="home" href="../">Ibiza Stardust Radio · Admin</a><span class="who" id="who"></span><button class="btn ghost hidden" id="logout">Abmelden</button></header>
 <main>
