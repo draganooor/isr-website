@@ -205,7 +205,7 @@ function start() {
     $("#editList").innerHTML = l.map(x => {
       const cur = site[x.slug] || {}, links = Object.entries(x.links || {}).filter(([, v]) => v);
       const curPh = fbPhoto(cur.photoUrl) || (cur.photo ? "../" + cur.photo : "");
-      return `<li><h3>${esc(x.name)}</h3><div class="mute small">eingereicht ${esc(fmtTs(x.t))}</div>
+      return `<li><h3>${esc(x.name)}</h3><div class="mute small">eingereicht ${esc(fmtTs(x.t))}</div>${x.flag ? `<p class="small" style="color:var(--bad)">Zur Prüfung, weil: ${esc(x.flag)}</p>` : ""}
       <div class="cmp"><div><b class="small">Jetzt</b>${curPh ? `<img class="photo" src="${esc(curPh)}" alt="">` : ""}<div class="pre">${esc(cur.bio || "(keine Bio)")}</div></div>
       <div><b class="small">Neu</b>${x.photoUrl ? `<img class="photo" src="${esc(fbPhoto(x.photoUrl))}" alt="">` : ""}<div class="pre">${esc(x.bio || "(keine Bio)")}</div>
       ${links.length ? `<p class="small">${links.map(([k, v]) => `${window.ISR_LINKS?.icon(k) || ""} ${esc(window.ISR_LINKS?.BY[k]?.label || k)}: <a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`).join("<br>")}</p>` : ""}</div></div>
@@ -252,7 +252,12 @@ async function siteData() {
   return m;
 }
 const OVER = fsM.doc(db, "public", "residents");
-const readOverrides = () => fsM.getDoc(OVER).then(d => d.exists() ? JSON.parse(d.data().data || "{}") : {}).catch(() => ({}));
+const readOverrides = async () => {
+  const over = await fsM.getDoc(OVER).then(d => d.exists() ? JSON.parse(d.data().data || "{}") : {}).catch(() => ({}));
+  // pages the residents published themselves win
+  await fsM.getDocs(fsM.collection(db, "pages")).then(s => s.forEach(d => { const p = d.data(); over[d.id] = { ...(over[d.id] || {}), name: p.name, bio: p.bio, links: p.links || {}, ...(p.photoUrl ? { photoUrl: p.photoUrl } : {}) }; })).catch(() => {});
+  return over;
+};
 
 document.addEventListener("change", async e => {
   const sel = e.target.closest("[data-profile]");
@@ -288,15 +293,11 @@ document.addEventListener("click", async e => {
       await fsM.deleteDoc(fsM.doc(db, "promo", d.delpromo));
     }
     if (d.approve) {
+      // goes live like a change the resident published themselves (pages/{slug})
       const x = EDITS[d.approve]; t.disabled = true;
-      await fsM.runTransaction(db, async tr => {
-        const cur = await tr.get(OVER), all = cur.exists() ? JSON.parse(cur.data().data || "{}") : {};
-        const prev = all[x.slug] || {};
-        all[x.slug] = { name: x.name, bio: x.bio, links: x.links || {}, photoUrl: x.photoUrl || prev.photoUrl || "", t: Date.now(), added: prev.added || prev.t || Date.now() };
-        if (!all[x.slug].photoUrl) delete all[x.slug].photoUrl;
-        tr.set(OVER, { data: JSON.stringify(all), t: fsM.serverTimestamp() });
-        tr.update(fsM.doc(db, "edits", d.approve), { status: "approved", doneAt: fsM.serverTimestamp() });
-      });
+      const ref = fsM.doc(db, "pages", x.slug), prev = await fsM.getDoc(ref).then(p => p.exists() ? p.data() : {}).catch(() => ({}));
+      await fsM.setDoc(ref, { uid: x.uid || d.approve, slug: x.slug, name: x.name, bio: x.bio || "", links: x.links || {}, photoUrl: x.photoUrl || prev.photoUrl || "", t: fsM.serverTimestamp() });
+      await fsM.updateDoc(fsM.doc(db, "edits", d.approve), { status: "approved", doneAt: fsM.serverTimestamp() });
     }
     if (d.reject) { if (confirm("Änderung ablehnen?")) await fsM.updateDoc(fsM.doc(db, "edits", d.reject), { status: "rejected", doneAt: fsM.serverTimestamp() }); }
     if (d.reqok) {

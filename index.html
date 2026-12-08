@@ -875,8 +875,21 @@ $("#pArch").addEventListener("click", e => {
 });
 audio.addEventListener("play", () => { if (MCNOW) MCNOW.pause(); }); // the live stream pauses a past show
 // profile changes residents made in the resident area and ISR approved (Firestore, see firestore.rules)
-const residentEdits = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/residents?key=${c.firebase.apiKey}`))
-  .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
+const residentEdits = () => getJSON("chat-config.json").then(c => Promise.all([
+  getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/residents?key=${c.firebase.apiKey}`)
+    .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({})),
+  // pages residents publish themselves in the resident area (pages/{slug}), newest wins over older approved changes
+  getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/pages?pageSize=500&key=${c.firebase.apiKey}`)
+    .then(d => d.documents || []).catch(() => [])
+])).then(([over, pages]) => {
+  const v = x => x == null ? null : "stringValue" in x ? x.stringValue : "mapValue" in x ? Object.fromEntries(Object.entries(x.mapValue.fields || {}).map(([k, y]) => [k, v(y)])) : null;
+  for (const d of pages) {
+    const f = d.fields || {}, slug = d.name.split("/").pop(), p = { name: v(f.name), bio: v(f.bio) || "", links: v(f.links) || {}, photoUrl: v(f.photoUrl) || "" };
+    over[slug] = { ...(over[slug] || {}), ...p, t: (over[slug] || {}).t || Date.parse(d.createTime) };
+    if (!p.photoUrl) { if ((over[slug] || {}).photoUrl === "") delete over[slug].photoUrl; }
+  }
+  return over;
+}).catch(() => ({}));
 // who is paying on Patreon right now (scripts/patreon_logins.py, every few minutes): hides and shows resident pages
 const patreonNow = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/patreon?key=${c.firebase.apiKey}`))
   .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));

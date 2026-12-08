@@ -204,6 +204,22 @@ service cloud.firestore {
         allow delete: if signedIn() && request.auth.uid == uid && getAfter(showDoc()).data.n == get(showDoc()).data.n - 1;
       }
     }
+    // a resident's own page text, photo and links, published straight away (no approval, Dragan 08.12.2026; sentences that
+    // break the house rules are left out when saving, see resident/app.js cleanBio);
+    // the public site reads it, the resident can only write the page of their own login
+    match /pages/{slug} {
+      allow read: if true;
+      allow create, update: if resident() && slug == acc().slug
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'bio', 'links', 'photoUrl', 'removed', 't'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.slug == slug
+        && request.resource.data.name == acc().name
+        && request.resource.data.bio is string && request.resource.data.bio.size() <= 3000
+        && request.resource.data.links is map && request.resource.data.links.size() <= 20
+        && request.resource.data.photoUrl is string && request.resource.data.photoUrl.size() <= 600
+        && (request.resource.data.photoUrl == '' || request.resource.data.photoUrl.matches('https://firebasestorage[.]googleapis[.]com/.+'))
+        && request.resource.data.t == request.time;
+      allow write: if admin();
+    }
     // approved profile changes the public site reads
     match /public/{doc} {
       allow read: if true;

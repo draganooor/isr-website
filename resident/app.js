@@ -1,4 +1,4 @@
-// Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (goes to ISR for approval).
+// Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg, upload, shrink, residents, niceError, typeOf } from "../portal/fb.js";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks } from "../portal/slots.js";
 
@@ -533,15 +533,44 @@ let pending = null;
 async function loadPage() {
   const all = await residents().catch(() => []);
   const r = all.find(x => x.slug === acc.slug) || { name: acc.name };
-  const ed = await fsM.getDoc(fsM.doc(db, "edits", me.uid)).catch(() => null);
-  pending = ed && ed.exists() && ed.data().status === "pending" ? ed.data() : null;
+  // a change waiting for ISR's check (edits/{uid}), otherwise the page as published (pages/{slug})
+  const pg = await fsM.getDoc(fsM.doc(db, "pages", acc.slug)).catch(() => null);
+  const ed = await fsM.getDoc(fsM.doc(db, "edits", me.uid)).catch(() => null), waiting = ed && ed.exists() && ed.data().status === "pending"
+    && !(pg && pg.exists() && (pg.data().t?.toMillis?.() || 0) >= (ed.data().t?.toMillis?.() || 0)) ? ed.data() : null;
+  pending = waiting || (pg && pg.exists() ? pg.data() : null);
   const src = pending || r, links = src.links || {};
   $("#eBio").value = src.bio || "";
   for (const p of LINKS.LIST) $("#eL-" + p.key).value = links[p.key] || "";
   const ph = fbPhoto(src.photoUrl) || fbPhoto(r.photoUrl) || (r.photo ? "../" + r.photo : "");
   $("#curPhoto").src = ph; $("#curPhoto").classList.toggle("hidden", !ph);
   $("#pageLink").href = "../#dj-" + encodeURIComponent(acc.slug);
-  setMsg($("#pendingNote"), pending ? "Your last changes are waiting for approval. You can still edit them." : (ed && ed.exists() && ed.data().status === "rejected" ? "ISR didn't publish your last change. Message us if you're unsure why." : ""));
+  setMsg($("#pendingNote"), waiting ? "Your last changes are waiting for a quick check by ISR. You can still edit them." : "");
+}
+// house rules (Dragan 08.12.2026): no other radio stations or radio residencies, nothing negative about ISR,
+// nothing sexual or insulting. Pages go live without approval; sentences that break a rule are simply left out
+// (Dragan 08.12.2026), the rest goes live. The left-out sentences are kept in pages/{slug}.removed for ISR.
+function cleanBio(text) {
+  const removed = [];
+  const bio = String(text || "").trim().split(/(\n+)/).map(par => /^\n+$/.test(par) ? par
+    : (par.match(/[\s\S]+?(?:[.!?]+["'”’)]*(?=\s|$)\s*|$)/g) || []).filter(x => {
+      if (!x.trim() || !pageRuleHit(x)) return true;
+      removed.push(x.trim()); return false;
+    }).join("").trim()).join("").replace(/\n{3,}/g, "\n\n").trim();
+  return { bio, removed };
+}
+function pageRuleHit(text) {
+  const raw = String(text || "");
+  const isr = /(?:ibiza\s*)?stardust\s*(?:ibiza\s*)?radio|\bISR\b/i.test(raw);
+  const t = raw.replace(/(?:ibiza\s*)?stardust\s*(?:ibiza\s*)?radio/gi, " ").replace(/\bISR\b/g, " ");
+  // a named station ("Select Radio", "Radio Kosmos", "Voice FM", "98.7 FM") always; "radio stations" or "radio networks"
+  // only when the sentence isn't about ISR. A plain "radio shows" or "radio audiences" stays.
+  const named = t.match(/\b[A-Z][\w'&.-]*\s+(?:Radio|RADIO|FM|Fm)\b|\b(?:Radio|RADIO)\s+[A-Z][\w'&.-]*|\b\w+\.?fm\b|\b\w*radio\w*\.(?:com|net|org|it|de|es|fr|uk|co|fm|nl|be|ch|at)\b|\b\d{2,3}[.,]\d\s?(?:fm|mhz)\b|\bFM\b/);
+  const plain = !isr && t.match(/\b(?:webradio|radiostations?|radio\s*stations?|radio\s*networks?)\b/i);
+  const radio = named || plain;
+  if (radio) return `Anderes Radio erwähnt? („${radio[0].trim()}“)`;
+  const bad = t.match(/\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|dick|pussy|porn\w*|nude\w*|sex|nigg\w*|fag\w*|whore\w*|slut\w*|retard\w*|scheiss\w*|scheiß\w*|fick\w*|hure\w*|wichs\w*|puta\w*|mierda|cazzo|stronz\w*|merde|putain)\b/i);
+  if (bad) return `Anstößiges Wort? („${bad[0]}“)`;
+  return "";
 }
 // link fields from social.js (Instagram, SoundCloud, … Website); each is checked against its platform before sending
 const LINKS = window.ISR_LINKS;
@@ -559,20 +588,17 @@ $("#pageForm").addEventListener("submit", async e => {
     setMsg(msg, "Please check: " + bad.map(p => p.label + (p.domains.length ? ` (needs a ${p.domains[0]} link)` : " (not a web address)")).join(", "), "err");
     $("#eL-" + bad[0].key).focus(); return;
   }
+  const { bio, removed } = cleanBio($("#eBio").value); // sentences that break the house rules are left out
   btn.disabled = true; setMsg(msg, "Saving…");
   try {
-    let photoUrl = pending?.photoUrl || "", photoPath = pending?.photoPath || "";
+    let photoUrl = pending?.photoUrl || "";
     if (f) {
       const blob = await shrink(f);
-      photoPath = await upload(`photos/${me.uid}/${Date.now()}.jpg`, blob, $("#eBar"), "image/jpeg");
+      const photoPath = await upload(`photos/${me.uid}/${Date.now()}.jpg`, blob, $("#eBar"), "image/jpeg");
       photoUrl = await stM.getDownloadURL(stM.ref(st, photoPath));
     }
-    await fsM.setDoc(fsM.doc(db, "edits", me.uid), {
-      uid: me.uid, slug: acc.slug, name: acc.name, bio: $("#eBio").value.trim(), photoUrl, photoPath,
-      links,
-      status: "pending", t: fsM.serverTimestamp()
-    });
-    setMsg(msg, "Sent! Your page updates as soon as ISR approves it.", "ok");
+    await fsM.setDoc(fsM.doc(db, "pages", acc.slug), { uid: me.uid, slug: acc.slug, name: acc.name, bio, links, photoUrl, removed: removed.join("\n").slice(0, 3000), t: fsM.serverTimestamp() });
+    setMsg(msg, removed.length ? `Saved! Your page is updated. We left out ${removed.length === 1 ? "one sentence" : removed.length + " sentences"} that can't be on your ISR page (other radio stations, or words we don't allow).` : "Saved! Your page is updated.", "ok");
     $("#eFile").value = ""; $("#eBar").hidden = true; loadPage();
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;

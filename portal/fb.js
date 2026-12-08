@@ -54,10 +54,16 @@ export async function residents() {
     .concat(Object.entries(over).filter(([k]) => !known.has(k)).map(([slug, o]) => ({ slug, new: true, ...o })));
 }
 export async function overrides() {
+  let over = {};
   try {
     const d = await fsM.getDoc(fsM.doc(db, "public", "residents"));
-    return d.exists() ? JSON.parse(d.data().data || "{}") : {};
-  } catch (e) { return {}; }
+    over = d.exists() ? JSON.parse(d.data().data || "{}") : {};
+  } catch (e) {}
+  // pages the residents published themselves (pages/{slug}) win over older approved changes
+  try {
+    (await fsM.getDocs(fsM.collection(db, "pages"))).forEach(d => { const p = d.data(); over[d.id] = { ...(over[d.id] || {}), name: p.name, bio: p.bio, links: p.links || {}, ...(p.photoUrl ? { photoUrl: p.photoUrl } : {}) }; });
+  } catch (e) {}
+  return over;
 }
 
 // plain-language error messages
