@@ -5,6 +5,7 @@ on:
     inputs:
       names: {description: "Guest names, comma separated (exact)", required: true}
       dry_run: {description: "1 = only list, 0 = delete", required: true, default: "1"}
+      include_imported: {description: "1 = also guests imported from the old sheet (color their rows first)", required: false, default: "0"}
 permissions:
   contents: read
 jobs:
@@ -21,3 +22,4 @@ jobs:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
           NAMES: ${{ inputs.names }}
           DRY_RUN: ${{ inputs.dry_run }}
+          INCLUDE_IMPORTED: ${{ inputs.include_imported }}

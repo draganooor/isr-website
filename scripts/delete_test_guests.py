@@ -1,7 +1,7 @@
 """Deletes test guest submissions completely (run by hand: Actions → "Delete test guests").
 
 For every guest whose name matches one of NAMES exactly (case ignored) and that was NOT imported from the old Google
-sheet: the guests/ document, its uploaded mix and photo in Firebase Storage, its booking links (guestBook/), the hours
+sheet (imported ones too with INCLUDE_IMPORTED=1, once their sheet rows are colored, else the import brings them back): the guests/ document, its uploaded mix and photo in Firebase Storage, its booking links (guestBook/), the hours
 booked with them (slots/), the station-calendar events of those bookings and the mails to that address (mail/).
 Google Drive copies are never touched. DRY_RUN=1 only lists what would be deleted."""
 import os, sys, urllib.parse
@@ -10,6 +10,7 @@ from sync_calendar import session, val, CAL
 
 NAMES = {n.strip().lower() for n in os.environ.get("NAMES", "").split(",") if n.strip()}
 DRY = os.environ.get("DRY_RUN", "1") != "0"
+IMPORTED = os.environ.get("INCLUDE_IMPORTED", "0") == "1"  # only after their sheet rows were colored (else they come back)
 BUCKET = os.environ.get("BUCKET", "isr-chat.firebasestorage.app")
 
 
@@ -35,7 +36,7 @@ def main():
             continue
         gid = d["document"]["name"].rsplit("/", 1)[1]
         g = {k: val(v) for k, v in d["document"].get("fields", {}).items()}
-        if (g.get("name") or "").strip().lower() not in NAMES or g.get("imported"):
+        if (g.get("name") or "").strip().lower() not in NAMES or (g.get("imported") and not IMPORTED):
             continue
         found.add(g["name"].strip().lower())
         print(f"guest {gid}: {g.get('name')} / {g.get('title')} / status {g.get('status')}")
