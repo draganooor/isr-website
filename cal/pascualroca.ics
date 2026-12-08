@@ -7,21 +7,4 @@ X-WR-CALNAME:PascualRoca · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of PascualRoca on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
-BEGIN:VEVENT
-UID:pascualroca-20261221T0900@ibizastardustradio
-DTSTAMP:20261022T080000Z
-DTSTART:20261221T080000Z
-DTEND:20261221T090000Z
-SUMMARY:PascualRoca on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
- d. The show is confirmed on the Monday of its week.
-URL:https://draganooor.github.io/isr-website/#dj-pascualroca
-LOCATION:https://draganooor.github.io/isr-website/
-STATUS:TENTATIVE
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:PascualRoca starts in 15 minutes
-END:VALARM
-END:VEVENT
 END:VCALENDAR
