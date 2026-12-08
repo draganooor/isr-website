@@ -545,7 +545,7 @@ async function loadPage() {
 }
 // link fields from social.js (Instagram, SoundCloud, … Website); each is checked against its platform before sending
 const LINKS = window.ISR_LINKS;
-$("#eLinks").innerHTML = LINKS.LIST.map(p => `<div><label for="eL-${p.key}">${p.label}</label><input id="eL-${p.key}" maxlength="300" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${p.domains.length ? "https://" + p.domains[0] + "/…" : "https://…"}"></div>`).join("");
+$("#eLinks").innerHTML = LINKS.LIST.map(p => `<div><label for="eL-${p.key}">${p.label}</label><input id="eL-${p.key}" maxlength="300"${p.handle ? "" : ' inputmode="url"'} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${p.handle ? "@" : p.key === "website" ? "yourwebsite.com" : "Paste your " + p.label + " link"}"></div>`).join("");
 $("#pageForm").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("#eMsg"), btn = $("#eBtn"), f = $("#eFile").files[0];
