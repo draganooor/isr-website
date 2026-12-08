@@ -39,8 +39,9 @@ def main():
         nm = pi.get("payer_name", {})
         donor = nm.get("alternate_full_name") or " ".join(x for x in (nm.get("given_name"), nm.get("surname")) if x)
         rec = fs.get(f"donations/{ti.get('transaction_id')}") or {}
-        if (ti.get("transaction_event_code") or "").startswith("T0002"):
-            what = "subscription payment (not a donation, ignored)"
+        sub = (ti.get("transaction_event_code") or "").startswith("T0002")
+        if sub and not pp.first_payment(fs, ti):
+            what = "subscription follow-up payment (not a donation, ignored)"
         elif not rec:
             what = "not seen yet" if ti.get("transaction_status") in (None, "S") else "skipped (not completed)"
         elif rec.get("status") == "sent":
@@ -48,6 +49,8 @@ def main():
             what = f"supporter link sent to {g.get('name') or rec.get('guest')}"
         else:
             what = "no guest matched (admin page)" + (f", suggested: {', '.join(x.get('name', '') for x in rec['suggest'])}" if rec.get("suggest") else "")
+        if sub and "follow-up" not in what:
+            what = "first subscription payment (counts as donation): " + what
         when = (ti.get("transaction_initiation_date") or "")[:16].replace("T", " ")
         cur = ti.get("transaction_amount", {}).get("currency_code", "")
         print(f"{when:16}  {amt:>6.2f} {cur:3}  {ti.get('transaction_status') or '-':6}  {initials(donor):8}  {what}")
