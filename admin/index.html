@@ -15,6 +15,15 @@
   .jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
   .jump a{padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.06);text-decoration:none;font-size:14px}
   [id^="g"].card,#guestMailForm{scroll-margin-top:12px}
+  .ghead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .ghead h2{margin:0}.gsort{padding:6px 12px;font-size:14px}
+  .list>li.gdone{background:rgba(0,0,0,.05);border-radius:12px;padding:10px 12px;margin:6px 0;border-top:0;color:#555}
+  .gdone summary{cursor:pointer;list-style-position:inside;line-height:1.6}
+  .gdone details[open] summary{margin-bottom:10px}
+  .gdone details[open]{color:inherit}
+  .gbadge{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;white-space:nowrap;vertical-align:1px}
+  .gbadge.ok{background:#d9f2df;color:#1d6b33}.gbadge.no{background:#f6dcdc;color:#8a2323}
+  .gbadge.book{background:#dde7fb;color:#24458f}.gbadge.sup{background:#f3e6c8;color:#7a5410}
   #toTop{position:fixed;right:16px;bottom:16px;z-index:50;width:44px;height:44px;border-radius:50%;border:0;
     background:#222;color:#fff;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
 </style>
@@ -113,11 +122,11 @@
       <nav class="jump" aria-label="Springen zu">
         <a href="#gOk">Angenommen</a><a href="#gBooked">Gebucht</a><a href="#gOld">Erledigt</a><a href="#guestMailForm">Mail-Texte</a>
       </nav>
-      <div class="card" id="gNew"><h2>Neue Gast-Mixe</h2>
+      <div class="card" id="gNew"><div class="ghead"><h2>Neue Gast-Mixe</h2><button type="button" class="btn ghost gsort" id="gSort">Älteste zuerst ↑</button></div>
         <p class="mute small">Von der Seite <a href="../guest/" target="_blank">…/guest</a>. Reinhören, dann „Annehmen“ (die Zusage-Mail mit dem Buchungslink geht sofort raus) oder „Ablehnen“ (Mix und Foto werden gelöscht, keine Mail).</p>
         <ul class="list" id="guestsNew"></ul></div>
-      <div class="card" id="gOk"><h2>Angenommen, wartet auf Buchung</h2><ul class="list" id="guestsOk"></ul></div>
-      <div class="card" id="gBooked"><h2>Gebucht</h2>
+      <div class="card" id="gOk"><h2>Angenommen, wartet auf Buchung <span class="mute" id="nOk"></span></h2><ul class="list" id="guestsOk"></ul></div>
+      <div class="card" id="gBooked"><h2>Gebucht <span class="mute" id="nBooked"></span></h2>
         <p class="mute small">Herunterladen, bei Radio King hochladen, dann „Programmiert“ tippen.</p>
         <ul class="list" id="guestsBooked"></ul></div>
       <div class="card" id="gOld"><h2>Erledigt</h2><ul class="list" id="guestsOld"></ul></div>
@@ -261,6 +270,6 @@
   </section>
 </main>
 <script src="../social.js?v=3"></script>
-<script type="module" src="app.js?v=17"></script>
+<script type="module" src="app.js?v=18"></script>
 </body>
 </html>
