@@ -4,6 +4,9 @@ Run hourly by GitHub Actions (.github/workflows/dj-calendars.yml); commits only 
 Writes
 - upcoming.json: { "<slug>": [ { "start": ISO, "end": ISO, "fixed": true|false }, … ] } for the next 26 weeks.
   "fixed" = the cancel deadline (Sunday midnight, Ibiza time, before the show's week) has passed.
+- residents-instagram.json: { "<slug>": "<handle>" } for the Instagram button on the resident pages. The handle comes
+  from the DJ's own entry in their newest calendar booking ("Instagram handle" / "Link to your Instagram account"),
+  taken as written (only "@" and the link around it are removed); entries that aren't a valid handle are skipped.
 - cal/<slug>.ics: a calendar listeners can subscribe to. Calendar apps re-read it every few hours,
   so new bookings appear and cancelled shows disappear on their own. Shows that are not fixed yet are marked
   "tentative".
@@ -11,7 +14,7 @@ Writes
 Shows come from the station's Google Calendar (bookings from the resident area, Koalendar, manual entries),
 matched to residents like the website does it. Only the DJ name and the time are published, never descriptions
 or e-mail addresses. Needs the repository secret GCP_SA_KEY (the service account of the calendar sync)."""
-import datetime as dt, json, os, sys
+import datetime as dt, json, os, re, sys
 from zoneinfo import ZoneInfo
 import requests
 from google.oauth2 import service_account
@@ -84,6 +87,26 @@ def ics(res, shows, feed=True):
     return "\r\n".join(fold(l) for l in lines) + "\r\n"
 
 
+IG_LINE = re.compile(r"^(?:Instagram handle|Link to your Instagram account[^\n]*)\s*\n\s*(\S[^\n]*)", re.I | re.M)
+IG_OK = re.compile(r"^[A-Za-z0-9._]{1,30}$")
+IG_NOT = {"p", "reel", "reels", "stories", "explore", "accounts", "tv", "share", "s"}
+
+
+def ig_handle(desc):
+    """The Instagram handle a DJ entered in a booking, exactly as written; None if it isn't one."""
+    m = IG_LINE.search(desc or "")
+    if not m:
+        return None
+    v = m.group(1).strip()
+    u = re.search(r"instagram\.com/([^/?#\s]+)", v, re.I)
+    if u:
+        v = u.group(1)
+    elif "/" in v or " " in v:
+        return None
+    v = v.lstrip("@").rstrip(".")
+    return v if IG_OK.match(v) and v.lower() not in IG_NOT else None
+
+
 def main():
     s, project = session()
     fs = os.environ.get("FS_BASE", "https://firestore.googleapis.com/v1") + f"/projects/{project}/databases/(default)/documents"
@@ -100,13 +123,14 @@ def main():
 
     items, token = [], None
     while True:
-        r = s.get(ev_url, params={"timeMin": now.isoformat(), "timeMax": (now + dt.timedelta(weeks=WEEKS)).isoformat(), "singleEvents": "true",
+        # one year back as well: older bookings still carry the DJ's Instagram handle
+        r = s.get(ev_url, params={"timeMin": (now - dt.timedelta(days=365)).isoformat(), "timeMax": (now + dt.timedelta(weeks=WEEKS)).isoformat(), "singleEvents": "true",
                                   "orderBy": "startTime", "maxResults": 2500, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
         j = r.json(); items += j.get("items", []); token = j.get("nextPageToken")
         if not token:
             break
 
-    up, slot_slug = {}, {}
+    up, slot_slug, ig = {}, {}, {}
     for e in items:
         if e.get("status") == "cancelled" or e.get("transparency") == "transparent" or "dateTime" not in e.get("start", {}):
             continue
@@ -120,7 +144,10 @@ def main():
                 slot_slug[sid] = val(d.json().get("fields", {}).get("slug", {})) if d.ok else None
             res = by.get(slot_slug[sid] or "")
         res = res or find(" ".join(str(e.get("summary", "")).split()))
-        if res:
+        h = res and ig_handle(e.get("description"))
+        if h and e.get("created", "") >= ig.get(res["slug"], ("",))[0]:  # the newest booking wins
+            ig[res["slug"]] = (e.get("created", ""), h)
+        if res and b > now:
             up.setdefault(res["slug"], []).append({"start": a.isoformat(), "end": b.isoformat(), "fixed": now >= lock_time(a)})
 
     for lst in up.values():
@@ -145,13 +172,14 @@ def main():
         if fn not in keep:
             os.remove(os.path.join(show_dir, fn))
 
+    json.dump({k: v[1] for k, v in sorted(ig.items())}, open(os.path.join(ROOT, "residents-instagram.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump(dict(sorted(up.items())), open(os.path.join(ROOT, "upcoming.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     cal = os.path.join(ROOT, "cal"); os.makedirs(cal, exist_ok=True)
     # every resident gets a calendar file, so a subscription keeps working while there's nothing booked
     for res in residents:
         with open(os.path.join(cal, res["slug"] + ".ics"), "w", encoding="utf-8", newline="") as f:
             f.write(ics(res, up.get(res["slug"], [])))
-    print(f"residents with upcoming shows: {len(up)}, shows: {sum(len(v) for v in up.values())}")
+    print(f"residents with upcoming shows: {len(up)}, shows: {sum(len(v) for v in up.values())}, Instagram handles: {len(ig)}")
 
 
 if __name__ == "__main__":
