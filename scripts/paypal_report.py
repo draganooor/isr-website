@@ -40,7 +40,9 @@ def main():
         donor = nm.get("alternate_full_name") or " ".join(x for x in (nm.get("given_name"), nm.get("surname")) if x)
         rec = fs.get(f"donations/{ti.get('transaction_id')}") or {}
         sub = (ti.get("transaction_event_code") or "").startswith("T0002")
-        if sub and not pp.first_payment(fs, ti):
+        if not pp.is_payment(ti):
+            what = "not a payment from a person (bank transfer, payout, conversion or hold), ignored"
+        elif sub and not pp.first_payment(fs, ti):
             what = "subscription follow-up payment (not a donation, ignored)"
         elif not rec:
             what = "not seen yet" if ti.get("transaction_status") in (None, "S") else "skipped (not completed)"
