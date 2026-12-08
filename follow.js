@@ -54,25 +54,101 @@ async function sync() {
   store.set(TOKEN, token); store.set(SYNCED, Date.now());
 }
 
-// iPhone / iPad: push only works for websites added to the home screen (iOS 16.4 or newer)
-function iosHelp(name) {
+// iPhone / iPad: push only works for websites added to the home screen (iOS 16.4 or newer).
+// A website can't add itself and the share sheet a page can open (navigator.share) has no "Add to Home Screen",
+// so a tap on Follow shows a short picture guide to Safari's own menu. The DJ is kept in the address (?follow=slug),
+// which the home screen icon opens, and the first start from there asks for notifications with one tap.
+const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+const PENDING = "isr-follow-pending", ASKED = "isr-follow-asked";
+const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function iosInfo() {
+  const ua = navigator.userAgent, os = ua.match(/OS (\d+)[_.](\d+)/), saf = ua.match(/Version\/(\d+)/);
+  const v = os ? +os[1] + os[2] / 100 : 0;
+  const app = /CriOS/.test(ua) ? "chrome" : /FxiOS/.test(ua) ? "firefox" : /EdgiOS/.test(ua) ? "edge"
+    : /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|GSA\//.test(ua) ? "inapp" : "safari";
+  // Safari 26 freezes "OS 18_6" in its user agent, its "Version/26" tells the real version
+  const major = app === "safari" && saf ? Math.max(+saf[1], Math.floor(v)) : Math.floor(v);
+  return { app, old: v && v < 16.4, major, ipad: /iPad/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) };
+}
+const SHARE_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ADD_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+function dialog() {
   let d = document.getElementById("followHelp");
   if (!d) {
     d = document.createElement("dialog"); d.id = "followHelp"; d.className = "fhelp";
     document.body.appendChild(d);
     d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
   }
-  d.innerHTML = `<h3>Follow ${name ? name.replace(/[&<>"']/g, "") : "your DJ"} on iPhone</h3>
-    <p>On iPhone, push messages only work when Ibiza Stardust Radio is on your home screen. It takes 10 seconds:</p>
-    <ol><li>Tap the <b>Share</b> button <span aria-hidden="true">(the square with the arrow)</span> in Safari.</li>
-    <li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li>
-    <li>Open Ibiza Stardust Radio from your home screen and tap <b>Follow</b> again.</li></ol>
+  return d;
+}
+function iosHelp(slug, name) {
+  const d = dialog(), i = iosInfo(), who = esc(name || "your DJ");
+  const row = (icon, text, hi) => `<div class="frow${hi ? " hi" : ""}"><span>${text}</span>${icon}</div>`;
+  let body;
+  if (i.old) {
+    body = `<p>On iPhone and iPad, push messages need iOS 16.4 or newer. Please update your ${i.ipad ? "iPad" : "iPhone"} under <b>Settings → General → Software Update</b>, then tap <b>Follow</b> again.</p>`;
+  } else if (i.app === "inapp" || i.app === "firefox") {
+    body = `<p>This browser can't add websites to your home screen. Please open this page in <b>Safari</b>${i.app === "inapp" ? " (tap <b>•••</b> and <b>Open in browser</b>)" : ""} and tap <b>Follow</b> there.</p>`;
+  } else {
+    // remember the DJ in the address the home screen icon will open
+    try { const u = new URL(location.href); u.searchParams.set("follow", slug); history.replaceState(history.state, "", u); } catch (e) {}
+    try { localStorage.setItem(PENDING, JSON.stringify({ slug, name, t: Date.now() })); } catch (e) {}
+    const first = i.app === "safari" && i.major >= 26
+      ? `<li>Tap <b>•••</b> ${i.ipad ? "next to the address bar" : "at the bottom right"}, then <b>Share</b>.</li>`
+      : i.app === "safari"
+        ? `<li>Tap the <b>Share</b> button ${SHARE_ICON.replace('width="20" height="20"', 'width="16" height="16" class="ii"')} ${i.ipad ? "at the top" : "at the bottom of Safari"}.</li>`
+        : `<li>Tap the <b>Share</b> button ${SHARE_ICON.replace('width="20" height="20"', 'width="16" height="16" class="ii"')} next to the address bar.</li>`;
+    body = `<p>On ${i.ipad ? "iPad" : "iPhone"}, push messages only work when Ibiza Stardust Radio is on your home screen. It takes 10 seconds:</p>
+    <ol>${first}
+    <li>Scroll down a little${i.major >= 26 ? " (or tap <b>View More</b>)" : ""} and choose <b>Add to Home Screen</b>.
+      <div class="fpic">${row(SHARE_ICON, "Copy", 0)}${row(ADD_ICON, "Add to Home Screen", 1)}</div></li>
+    <li>Tap <b>Add</b>${i.major >= 26 ? " (leave <b>Open as Web App</b> switched on)" : ""}.
+      <div class="fpic fbar"><span>Cancel</span><b>Add to Home Screen</b><span class="hi">Add</span></div></li>
+    <li>Open <b>ISR</b> from your home screen and tap <b>Allow</b>. Done: you follow ${who}.</li></ol>
+    ${i.app === "safari" && !i.ipad ? `<div class="farrow${i.major >= 26 ? " r" : ""}" aria-hidden="true">↓</div>` : ""}`;
+  }
+  d.innerHTML = `<h3>Follow ${who} on ${i.ipad ? "iPad" : "iPhone"}</h3>${body}
     <p class="mute">No account, no email. You can stop any time.</p>
     <button type="button" data-close>Got it</button>`;
+  d.showModal(); d.scrollTop = 0;
+}
+
+// first start from the home screen: one tap allows notifications and finishes the follow
+function finishPending() {
+  if (!standalone || !supported || Notification.permission === "denied") return;
+  let p = null;
+  try { const q = new URL(location.href).searchParams.get("follow"); if (q) p = { slug: q }; } catch (e) {}
+  if (!p) p = store.get(PENDING);
+  if (!p || !p.slug || follows.has(p.slug)) return;
+  const asked = store.get(ASKED) || [];
+  if (asked.includes(p.slug)) return; // asked once already: the Follow button still works
+  store.set(ASKED, asked.concat(p.slug));
+  const btn = document.querySelector(`[data-follow][data-slug="${CSS.escape(p.slug)}"]`);
+  const name = (btn && btn.dataset.name) || (store.get(PENDING) || {}).name || "your DJ";
+  const d = dialog();
+  d.innerHTML = `<h3>Almost done</h3><p>Allow notifications and we'll tell you when <b>${esc(name)}</b> has the next show.</p>
+    <button type="button" id="fAllow">Allow notifications</button><button type="button" class="fsec" data-close>Not now</button>`;
+  d.querySelector("#fAllow").addEventListener("click", () => { d.close(); follow(p.slug, name, btn); });
   d.showModal();
 }
 
-document.addEventListener("click", async e => {
+async function follow(slug, name, b) {
+  if (b) b.disabled = true;
+  try {
+    const perm = await Notification.requestPermission(); // first, while the tap still counts
+    if (perm !== "granted") return toast(perm === "denied" ? "Notifications are blocked for this site. Allow them in your browser settings, then tap Follow again." : "Please allow notifications so we can tell you when the next show is on.");
+    follows.add(slug); save(); paint();
+    try { localStorage.removeItem(PENDING); } catch (e) {}
+    await sync();
+    toast(`Done! We'll send you a message when ${name} has the next show.`);
+  } catch (err) {
+    console.warn("follow", err);
+    follows.delete(slug); save(); paint();
+    toast("That didn't work. Please try again in a moment.");
+  } finally { if (b) b.disabled = false; }
+}
+
+document.addEventListener("click", e => {
   const b = e.target.closest("[data-follow]");
   if (!b || !b.dataset.slug || !cfg) return;
   const slug = b.dataset.slug, name = b.dataset.name || "this DJ";
@@ -81,23 +157,13 @@ document.addEventListener("click", async e => {
     sync().catch(() => {});
     return toast(`You no longer follow ${name}.`);
   }
-  if (!supported) return ios ? iosHelp(name) : toast("Sorry, this browser can't show push messages. Try Chrome, Edge, Firefox or Safari.");
-  b.disabled = true;
-  try {
-    const perm = await Notification.requestPermission(); // first, while the tap still counts
-    if (perm !== "granted") return toast(perm === "denied" ? "Notifications are blocked for this site. Allow them in your browser settings, then tap Follow again." : "Please allow notifications so we can tell you when the next show is on.");
-    follows.add(slug); save(); paint();
-    await sync();
-    toast(`Done! We'll send you a message when ${name} has the next show.`);
-  } catch (err) {
-    console.warn("follow", err);
-    follows.delete(slug); save(); paint();
-    toast("That didn't work. Please try again in a moment.");
-  } finally { b.disabled = false; }
+  if (!supported) return ios ? iosHelp(slug, name) : toast("Sorry, this browser can't show push messages. Try Chrome, Edge, Firefox or Safari.");
+  follow(slug, name, b);
 });
 
 fetch("chat-config.json", { cache: "no-store" }).then(r => r.json()).then(c => {
   cfg = c; paint();
+  if (cfg.vapidKey) setTimeout(finishPending, 600); // after the page has filled in the DJ's name
   if (!cfg.vapidKey || !follows.size || !supported) return;
   if (Notification.permission === "denied") { follows.clear(); save(); paint(); return; }
   // keep the push token fresh (browsers renew it now and then)
