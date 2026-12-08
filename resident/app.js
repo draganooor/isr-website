@@ -342,7 +342,7 @@ $("#sCancel").addEventListener("click", () => {
   setMsg($("#sFileMsg"), "Upload cancelled. Choose the right file above."); setMsg($("#sMsg"), "");
 });
 addEventListener("beforeunload", e => { if (job && !job.done && !job.cancelled) { e.preventDefault(); e.returnValue = ""; } });
-// the Mixcloud/SoundCloud description follows the caption until the DJ changes it (Mixcloud allows 1000 characters)
+// the Mixcloud description follows the caption until the DJ changes it (Mixcloud allows 1000 characters)
 $("#sCap").addEventListener("input", () => { if (!$("#sDesc").dataset.edited) $("#sDesc").value = $("#sCap").value.slice(0, 1000); });
 $("#sDesc").addEventListener("input", () => { $("#sDesc").dataset.edited = "1"; });
 $("#showForm").addEventListener("submit", async e => {
