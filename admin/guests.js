@@ -68,7 +68,7 @@ export function startGuests(unsub) {
     const l = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at?.seconds || 0) - (a.at?.seconds || 0));
     $("#donationsBox").hidden = !l.length;
     $("#donations").innerHTML = l.map(x => `<li><b>${esc(x.name || x.email)}</b> · ${esc(String(x.amount))} ${esc(x.currency || "")} <span class="mute small">· ${esc(x.email)} · ${esc(fmtTs(x.at))}</span>
-      <div class="actions"><button class="btn ghost" data-gdon="${esc(x.id)}">Erledigt</button></div></li>`).join("");
+      <div class="actions">${(x.suggest || []).filter(s => G[s.gid]).map(s => `<button class="btn ghost" data-gdonfor="${esc(x.id)}" data-gdongid="${esc(s.gid)}" data-gdontier="${x.amount >= 20 ? "high" : "low"}">Ist ${esc(s.name)}? Supporter-Link senden</button>`).join("")}<button class="btn ghost" data-gdon="${esc(x.id)}">Erledigt</button></div></li>`).join("");
   }));
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "guestMail"), d => { MAILCFG = d.exists() ? d.data() : {}; fillMailForm(); }));
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "guests"), fsM.orderBy("t", "desc"), fsM.limit(300)), async s => {
@@ -107,6 +107,17 @@ export function startGuests(unsub) {
 
 document.addEventListener("click", async e => {
   const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.gdonfor) {  // donation matched by name: one tap sends the supporter link and closes the donation
+    const x = G[t.dataset.gdongid], tier = t.dataset.gdontier;
+    if (!x || !confirm(`Spende ${x.name} zuordnen? Der Supporter-Link (${tier === "high" ? "ab" : "unter"} 20 €) geht an ${x.email}.`)) return;
+    t.disabled = true;
+    try {
+      await sendSupporter(x, tier);
+      await fsM.updateDoc(fsM.doc(db, "guests", x.id), { supporter: tier, supporterAt: fsM.serverTimestamp(), supporterBy: "admin" });
+      await fsM.updateDoc(fsM.doc(db, "donations", t.dataset.gdonfor), { status: "sent", guest: x.id, tier });
+    } catch (err) { t.disabled = false; alert(niceError(err, true)); }
+    return;
+  }
   if (t.dataset.gdon) { t.disabled = true; await fsM.updateDoc(fsM.doc(db, "donations", t.dataset.gdon), { status: "done" }).catch(err => alert(niceError(err, true))); return; }
   const d = t.dataset, id = d.glisten || d.gaccept || d.gdecline || d.gresend || d.gsetdate || d.gdl || d.gcopy || d.gaired || (d.gsup && d.gid);
   if (!id) return;
