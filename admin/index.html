@@ -18,6 +18,27 @@
   #toTop{position:fixed;right:16px;bottom:16px;z-index:50;width:44px;height:44px;border-radius:50%;border:0;
     background:#222;color:#fff;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
 </style>
+<style>.search{margin:0 0 14px}.search input{width:100%;box-sizing:border-box;padding:10px 14px;border-radius:999px;border:1px solid rgba(0,0,0,.15);font:inherit;font-size:16px}
+  .search-hide{display:none!important}</style>
+<script>
+// search: hides every list entry in the open tab that doesn't contain the words typed (also after the lists refresh)
+(() => {
+  const norm = s => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  let busy = false;
+  const apply = () => {
+    if (busy) return; busy = true;
+    const el = document.getElementById("adminSearch"), q = el ? norm(el.value.trim()).split(/\s+/).filter(Boolean) : [];
+    document.querySelectorAll("[data-panel] .list > li").forEach(li => {
+      const hit = !q.length || q.every(w => norm(li.textContent + " " + (li.dataset.search || "")).includes(w));
+      li.classList.toggle("search-hide", !hit);
+    });
+    busy = false;
+  };
+  addEventListener("input", e => { if (e.target.id === "adminSearch") apply(); });
+  addEventListener("DOMContentLoaded", () => new MutationObserver(m => { if (m.some(r => r.type === "childList")) apply(); })
+    .observe(document.body, { childList: true, subtree: true }));
+})();
+</script>
 <button id="toTop" type="button" aria-label="Nach oben" hidden onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 <script>addEventListener("scroll",()=>{document.getElementById("toTop").hidden=scrollY<600},{passive:true})</script>
 <header><a class="home" href="../">Ibiza Stardust Radio · Admin</a><span class="who" id="who"></span><button class="btn ghost hidden" id="logout">Abmelden</button></header>
@@ -50,6 +71,8 @@
       <button role="tab" data-tab="slots" aria-selected="false">Slots</button>
       <button role="tab" data-tab="people" aria-selected="false">Residents<span class="n" id="nReqs" hidden></span></button>
     </div>
+
+    <div class="search"><input type="search" id="adminSearch" placeholder="Suchen: DJ-Name, Name, E-Mail, Instagram, Titel …" autocomplete="off"></div>
 
     <div data-panel="shows">
       <div class="card"><h2>Neue Shows</h2>
