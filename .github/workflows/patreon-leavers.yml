@@ -10,10 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q requests
-      - run: python -u scripts/patreon_leavers.py
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/leavers_names.py
         env:
-          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          GOOGLE_OAUTH_SECRET: ${{ secrets.GOOGLE_OAUTH_SECRET }}
+      - run: mv /tmp/names.json /tmp/report.json
       - name: encrypt (only the key behind scripts/cleanup-pub.pem reads it)
         run: |
           openssl rand -out /tmp/k.bin 32
