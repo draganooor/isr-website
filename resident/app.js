@@ -1,6 +1,6 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg, upload, shrink, residents, niceError, typeOf } from "../portal/fb.js";
-import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, firstBookable, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks } from "../portal/slots.js?v=5";
+import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks } from "../portal/slots.js";
 
 const show = id => ["loading", "welcome", "login", "signup", "nolink", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
 let me = null, acc = null, unsub = [];
@@ -433,7 +433,7 @@ function startSlots() {
 // month calendar like Koalendar: bookable days highlighted, everything else greyed out
 const monthEnd = m => addDays(addDays(m + "-01", 31).slice(0, 7) + "-01", -1);
 const lastBookable = () => addDays(ibizaNow().date, 7 * tierAhead(SLOTCFG, PLAN()));
-const dayHours = date => date > lastBookable() || date < firstBookable() || isPast(date, 23) ? [] : hoursFor(SLOTCFG, date, PLAN()).filter(h => !tooSoon(date, h));
+const dayHours = date => date > lastBookable() || isPast(date, 23) ? [] : hoursFor(SLOTCFG, date, PLAN()).filter(h => !tooSoon(date, h));
 const freeHours = date => dayHours(date).filter(h => !TAKEN[slotId(date, h)] && !BUSY.has(slotId(date, h)));
 function watchWeek() {
   if (weekUnsub) weekUnsub();
@@ -473,7 +473,8 @@ function drawTimes() {
 $("#bCal").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { SEL = b.dataset.day; drawCal(); } });
 function tierInfo() {
   const max = tierMax(SLOTCFG, PLAN()), month = ibizaNow().date.slice(0, 7), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
-  $("#bTier").textContent = (max ? `You can book ${max} slot${max > 1 ? "s" : ""} per month (${used} booked this month). ` : "") + "Slots can be booked from Tuesday of next week on (Mondays are reserved).";
+  const notice = tierNotice(SLOTCFG, PLAN());
+  $("#bTier").textContent = (max ? `You can book ${max} slot${max > 1 ? "s" : ""} per month (${used} booked this month). ` : "") + (notice ? `Book at least ${notice === 7 ? "one week" : notice + " days"} ahead.` : "");
 }
 $("#bPrev").addEventListener("click", () => { MONTH = addDays(MONTH + "-01", -1).slice(0, 7); SEL = null; watchWeek(); });
 $("#bNext").addEventListener("click", () => { MONTH = addDays(monthEnd(MONTH), 1).slice(0, 7); SEL = null; watchWeek(); });

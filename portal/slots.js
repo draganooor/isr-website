@@ -15,10 +15,6 @@ export function ibizaNow() {
 export const addDays = (date, n) => { const d = new Date(date + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 export const weekday = date => new Date(date + "T12:00:00Z").getUTCDay(); // 0 = Sunday
 export const mondayOf = date => addDays(date, -((weekday(date) + 6) % 7));
-// Booking window for everyone (residents, guests, supporters): never in the current week. The earliest bookable day is
-// Tuesday of next week, because Monday is kept for the guest-DJ slots and the radio programming (Dragan, 09.12.2026).
-// Keep firestore.rules (bookableDate) in step.
-export const firstBookable = () => addDays(mondayOf(ibizaNow().date), 8);
 export const isPast = (date, hour) => { const n = ibizaNow(); return date < n.date || (date === n.date && +hour <= n.hour); };
 // A "profile" (stored under config.tiers) is either a Patreon tier name or a booking profile the admin assigns
 // to a resident (access/{uid}.profile, wins over the tier). Each has hours, max per month, min notice, weeks ahead.

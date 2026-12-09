@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- 09.12.2026: back to the homepage as it was before the on-air landing page (Dragan); same as index-backup.html, but public and indexed -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ibiza Stardust Radio</title>
 <meta name="description" content="Ibiza Stardust Radio: house, deep, afro and melodic sets from resident DJs around the world, live around the clock.">
@@ -54,7 +55,7 @@ nav .wrap{display:flex;align-items:center;gap:26px;padding:14px max(5vw,16px);fl
 @keyframes flicker{50%{opacity:.55}}
 @keyframes spark{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
 .hero .side{display:flex;flex-direction:column;grid-column:2}
-.logo .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.logo>span:not(.glow){font-weight:200}
 nav a.l{text-decoration:none;opacity:.75;font-weight:400;font-size:15px;padding:10px 0}
 nav a.l:hover{opacity:1}
 .live{margin-right:auto;display:inline-flex;align-items:center;gap:7px;background:currentColor;border:0;border-radius:99px;padding:0 14px;min-height:42px;font-weight:500;font-size:15px}
@@ -62,9 +63,9 @@ nav a.l:hover{opacity:1}
 .rlogin{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border:1px solid currentColor;border-radius:99px;text-decoration:none;font-weight:400;font-size:15px;opacity:.9}
 .rlogin:hover{opacity:1}
 @media(max-width:600px){.rlogin span{display:none}.rlogin{padding:0;width:42px;justify-content:center}}
-@media(max-width:720px){.rlogin span{display:none}.rlogin{padding:0;width:42px;justify-content:center}nav .wrap{gap:10px;flex-wrap:nowrap}.logo{gap:10px;font-size:18px;min-width:0;white-space:nowrap}.logo .glow{width:50px;height:50px}.rlogin,.live{flex:none}.live{display:none}.rlogin{margin-left:auto}} /* phones: no "Listen live" in the nav (Dragan 09.12.), play sits in the bottom player */
+@media(max-width:720px){.rlogin span{display:none}.rlogin{padding:0;width:42px;justify-content:center}nav .wrap{gap:10px;flex-wrap:nowrap}.logo{gap:10px;font-size:18px;min-width:0;white-space:nowrap}.logo .glow{width:50px;height:50px}.rlogin,.live{flex:none}.live{margin-left:auto;padding:0 11px;gap:6px;font-size:14px;white-space:nowrap}}
 @media(max-width:480px){.logo{font-size:17px;gap:8px}.logo .glow{width:46px;height:46px}nav .wrap{gap:8px}}
-@media(max-width:420px){.logo .nm>span{display:none}}
+@media(max-width:420px){.logo>span:not(.glow){display:none}}
 @media(max-width:380px){.logo{font-size:15px}}
 @media(max-width:350px){.logo{font-size:0}}
 @media(min-width:721px) and (max-width:1180px){nav .wrap{gap:18px}.rlogin span{display:none}.rlogin{padding:0;width:42px;justify-content:center}}
@@ -172,7 +173,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .back{border:0;background:none;font-weight:400;padding:10px 0;margin-bottom:16px;color:var(--mute)}
 /* on air spotlight: the resident whose show is running right now */
 .spot{display:none;position:relative;overflow:hidden;background:#151311;color:#fff}
-.spot.on{display:block;padding-top:calc(clamp(48px,7vw,104px) + 84px)} /* landing page: while a show is on air this view comes first, under the nav */
+.spot.on{display:block}
 .spot .bgp{position:absolute;inset:-40px;background:center/cover no-repeat;filter:blur(48px) saturate(1.3);opacity:.45;transform:scale(1.1)}
 .spot::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 20% 30%,rgba(21,19,17,.2),rgba(21,19,17,.85))}
 .spot .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
@@ -196,20 +197,10 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .spot .acts .pri{background:#fff;color:var(--ink);border-color:#fff}
 .spot .sl{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .spot .sl a{color:rgba(255,255,255,.85)}
-.spot .next{margin-top:14px;font-size:14px;color:rgba(255,255,255,.6)} /* right under the progress bar, so it is visible without scrolling */
+.spot .next{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);font-size:14px;color:rgba(255,255,255,.6)}
 .spot .next b{color:#fff;font-weight:400}
-/* no DJ show running: the track RadioKing is playing, with its cover, time and progress */
-.spot.trk .ph2{aspect-ratio:1}.spot.trk .ph2 img{object-position:center}.spot.trk h2{font-size:clamp(36px,5.5vw,76px)}.spot.trk .sbio{display:none}
-@media(max-width:600px){.spot h2{font-size:26px;line-height:1.15}.spot.trk h2{font-size:22px;line-height:1.2}}
-.spot .acts [hidden]{display:none}.spot.trk .acts{display:none}
-.spot:not(.on)+#schedule{padding-top:calc(clamp(48px,7vw,104px) + 84px)} /* schedule first under the nav when nothing is on air */
-.spot .player .bar{margin:12px 0 0;max-width:none}.spot.trk h2,.spot.trk .role{display:none} /* no DJ show: title and artist are in the player */
-.spot .player{margin-top:18px;max-width:520px;padding:0;background:none;border:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none} /* no frame: floats freely under the cover */.spot .np{gap:10px}.spot .np .cv{display:none}
-.spot .np b{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spot .np small{display:none}.spot .np .ar{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spot .pbtn{width:44px;height:44px}
-.spot .recent{margin-top:16px;padding-top:0;border-top:0}.spot .sbio+.recent{margin-top:22px;max-width:520px}
-.spot.hasplayer .next{display:none} /* "Coming up" in the player already lists the next shows */
-@media(max-width:600px){.spot .recent li:nth-child(n+4){display:none}}
 .onpill{display:none;align-items:center;gap:10px;align-self:flex-start;margin-bottom:12px;padding:8px 16px 8px 8px;border-radius:99px;background:rgba(0,0,0,.4);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-size:14px;max-width:100%}
+.onpill.on{display:inline-flex}
 .onpill img,.onpill .ini{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:#e8604c;display:grid;place-items:center;font-size:12px;font-weight:500}
 .onpill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .onpill em{font-style:normal;color:#ffb3a6;font-weight:500;margin-right:4px}
@@ -275,8 +266,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 @keyframes fbob{50%{transform:translate(-50%,8px)}}@keyframes fbobr{50%{transform:translateY(8px)}}
 .ponair{display:none;margin-left:10px}body.live-prof .ponair{display:inline-block}
 @media(max-width:900px){.spot .wrap{grid-template-columns:minmax(0,1fr)}.spot .ph2{max-width:440px;width:100%;aspect-ratio:1;justify-self:center}}
-/* phone: photo shrinks with the screen height so title, progress bar and "up next" fit above the mini player without scrolling */
-@media(max-width:600px){.spot.on{padding-top:calc(48px + 56px)}.spot .wrap{gap:34px}.spot .ph2{aspect-ratio:1;width:min(100%,max(180px,100svh - 440px))}.spot h2{margin:12px 0 4px}.spot .role{font-size:15px}.spot .bar{margin-top:14px}.spot .when{display:inline-block;margin-left:10px;font-size:14px;white-space:nowrap}.spot .sbio{-webkit-line-clamp:4;font-size:16px}.spot .acts a,.spot .acts button{flex:1 1 auto;justify-content:center}}
+@media(max-width:600px){.spot .ph2{aspect-ratio:1}.spot h2{margin-top:16px}.spot .when{display:block;margin:10px 0 0}.spot .sbio{-webkit-line-clamp:4;font-size:16px}.spot .acts a,.spot .acts button{flex:1 1 auto;justify-content:center}}
 /* app + footer */
 .app{background:var(--sage)}
 .app .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
@@ -324,7 +314,7 @@ footer a{margin-right:18px;text-decoration:none}
 </head>
 <body>
 <nav id="nav"><div class="wrap">
-  <a class="logo" href="#"><span class="glow" role="img" aria-label="Ibiza Stardust Radio logo">
+  <a class="logo" href="#home"><span class="glow" role="img" aria-label="Ibiza Stardust Radio logo">
       <img class="l-ring" src="img/logo-ring.png" alt="">
       <img class="l-text" src="img/logo-text.png" alt="">
       <img class="l-star" src="img/logo-star.png" alt="">
@@ -336,7 +326,7 @@ footer a{margin-right:18px;text-decoration:none}
       <i class="sp" style="--x:20%;--y:92%;--s:16px;--d:3.4s;--t:1.1s"></i>
       <i class="sp" style="--x:78%;--y:88%;--s:12px;--d:2.5s;--t:2.2s"></i>
       <i class="sp" style="--x:34%;--y:4%;--s:9px;--d:2s;--t:1.6s"></i>
-</span><span class="nm">Ibiza Stardust <span>Radio</span></span></a>
+</span>Ibiza Stardust <span>Radio</span></a>
   <button class="live" data-play><i>Listen live</i></button>
   <a class="l" href="#schedule">Schedule</a>
   <a class="l" href="#residents">Residents</a>
@@ -347,38 +337,6 @@ footer a{margin-right:18px;text-decoration:none}
 </div></nav>
 
 <main>
-<section class="band spot" id="onair" aria-labelledby="spotName" aria-live="polite">
-  <div class="bgp" id="spotBg"></div>
-  <div class="wrap">
-    <a class="ph2" id="spotAv" href="#residents"></a>
-    <div>
-      <span class="badge" id="spotBadge">On air now</span><span class="when" id="spotWhen"></span>
-      <h2 id="spotName"></h2>
-      <div class="role" id="spotRole"></div>
-      <div class="bar" aria-hidden="true"><i id="spotBar"></i></div>
-      <div class="next" id="spotNext" hidden></div>
-      <p class="sbio" id="spotBio"></p>
-      <div class="acts">
-        <a id="spotProf" href="#residents">Full profile</a>
-        <button class="fol" id="spotFollow" data-follow hidden></button>
-      </div>
-      <div class="nextshows dark" id="spotCal" hidden></div>
-      <div class="sl" id="spotLinks"></div>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="schedule">
-  <div class="wrap">
-    <div class="head">
-      <div><span class="eyebrow" id="weekLabel">Today to next Monday</span><h2>Schedule</h2></div>
-      <p class="mute" style="margin:0;max-width:40ch">All times in Ibiza time (CET).</p>
-    </div>
-    <div class="days" id="days" role="tablist" aria-label="Day"></div>
-    <ul class="slots" id="slots"><li><span class="mute">Loading schedule…</span></li></ul>
-  </div>
-</section>
-
 <section class="hero" id="home">
   <div class="slides" id="slides" aria-hidden="true"></div>
   <div class="wrap">
@@ -402,6 +360,39 @@ footer a{margin-right:18px;text-decoration:none}
     </div>
     <div id="chat" hidden></div>
     </div>
+  </div>
+</section>
+
+<section class="band spot" id="onair" aria-labelledby="spotName" aria-live="polite">
+  <div class="bgp" id="spotBg"></div>
+  <div class="wrap">
+    <a class="ph2" id="spotAv" href="#residents"></a>
+    <div>
+      <span class="badge">On air now</span><span class="when" id="spotWhen"></span>
+      <h2 id="spotName"></h2>
+      <div class="role" id="spotRole"></div>
+      <div class="bar" aria-hidden="true"><i id="spotBar"></i></div>
+      <p class="sbio" id="spotBio"></p>
+      <div class="acts">
+        <button class="pri" data-play><svg viewBox="0 0 24 24" width="16" height="16" id="spotIcon"><path d="M7 4l13 8-13 8z" fill="#1c1c1e"/></svg><span id="spotPlay">Listen live</span></button>
+        <a id="spotProf" href="#residents">Full profile</a>
+        <button class="fol" id="spotFollow" data-follow hidden></button>
+      </div>
+      <div class="nextshows dark" id="spotCal" hidden></div>
+      <div class="sl" id="spotLinks"></div>
+      <div class="next" id="spotNext" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="schedule">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow" id="weekLabel">Today to next Monday</span><h2>Schedule</h2></div>
+      <p class="mute" style="margin:0;max-width:40ch">All times in Ibiza time (CET).</p>
+    </div>
+    <div class="days" id="days" role="tablist" aria-label="Day"></div>
+    <ul class="slots" id="slots"><li><span class="mute">Loading schedule…</span></li></ul>
   </div>
 </section>
 
@@ -595,8 +586,7 @@ const getJSON = async u => { const r = await fetch(u, { cache: "no-store" }); if
 
 // nav turns solid after the hero
 const nav = $("#nav");
-// the schedule (light band) now comes right after the on-air view: without the dark on-air view on top the nav needs its solid look
-const solid = () => nav.classList.toggle("solid", document.body.classList.contains("prof") || scrollY > innerHeight * 0.6 || !document.getElementById("onair").classList.contains("on"));
+const solid = () => nav.classList.toggle("solid", document.body.classList.contains("prof") || scrollY > innerHeight * 0.6);
 addEventListener("scroll", solid, { passive: true }); solid();
 
 // hero slideshow
@@ -621,7 +611,7 @@ document.querySelectorAll(".gal").forEach(g => g.addEventListener("keydown", e =
 // player
 const audio = $("#audio"); let playing = false;
 const icon = (p, c) => p ? `<rect x="6" y="4" width="4" height="16" fill="${c}"/><rect x="14" y="4" width="4" height="16" fill="${c}"/>` : `<path d="M7 4l13 8-13 8z" fill="${c}"/>`;
-const setUI = p => { playing = p; $("#heroIcon").innerHTML = icon(p, "#1c1c1e"); $("#miniIcon").innerHTML = icon(p, "#fff"); document.querySelectorAll(".live i").forEach(x => x.textContent = p ? "Pause" : "Listen live"); };
+const setUI = p => { playing = p; $("#heroIcon").innerHTML = icon(p, "#1c1c1e"); $("#miniIcon").innerHTML = icon(p, "#fff"); $("#spotIcon").innerHTML = icon(p, "#1c1c1e"); $("#spotPlay").textContent = p ? "Pause" : "Listen live"; document.querySelectorAll(".live i").forEach(x => x.textContent = p ? "Pause" : "Listen live"); };
 async function toggle() {
   if (playing) { audio.pause(); audio.removeAttribute("src"); audio.load(); setUI(false); return; }
   audio.src = STREAM_URL + "?t=" + Date.now();
@@ -634,14 +624,12 @@ if ("mediaSession" in navigator) { navigator.mediaSession.setActionHandler("play
 
 // now playing
 let npTimer, RK_NOW = null;
-// resident/guest shows show the DJ's profile photo instead of the submitted cover (Dragan, 09.12.2026); absolute URL, also for the lock screen
-const djPhoto = a => { if (!/resident|guest/i.test(a || "")) return ""; try { const r = findDJ(showName(a)), p = r && (fbUrl(r.photoUrl) || localUrl(r.photo)); return p ? new URL(p, location.href).href : ""; } catch (e) { return ""; } }; // before the residents load: the cover
 async function nowPlaying() {
   clearTimeout(npTimer); let wait = 20000;
   try {
     const t = await getJSON(API + "current");
     RK_NOW = t; drawSpot();
-    const title = t.title || "Ibiza Stardust Radio", artist = clean(t.artist) || "Live", cover = djPhoto(t.artist) || safeUrl(t.cover);
+    const title = t.title || "Ibiza Stardust Radio", artist = clean(t.artist) || "Live", cover = safeUrl(t.cover);
     $("#npTitle").textContent = title; $("#npArtist").textContent = artist;
     $("#miniTitle").textContent = title; $("#miniArtist").textContent = "· " + artist;
     const bg = cover ? `url("${cover.replace(/["\\]/g, "")}")` : "url(img/logo-512.png)";
@@ -699,14 +687,14 @@ function drawUpcoming() {
   const list = RK_NEXT.filter(t => new Date(t.started_at) > now - 5 * 60000);
   $("#recent").hidden = !list.length;
   $("#recent").innerHTML = list.length ? '<li class="cap">Coming up</li>' + list.map(t => {
-    const s = new Date(Math.round(new Date(t.started_at) / 300000) * 300000), who = showName(t.artist), r = findDJ(who), c = djPhoto(t.artist) || safeUrl(t.cover_url);
+    const s = new Date(Math.round(new Date(t.started_at) / 300000) * 300000), who = showName(t.artist), r = findDJ(who), c = safeUrl(t.cover_url);
     const day = dayKey(s) === today ? "Today" : new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(s);
     const name = r ? `<a href="#dj-${esc(r.slug)}"><b>${esc(who)}</b></a>` : `<b>${esc(who)}</b>`;
     return `<li>${c ? `<img src="${esc(c)}" alt="" loading="lazy">` : '<i class="nc"></i>'}<span>${name}${t.title ? ` · ${esc(t.title)}` : ""}</span><time>${esc(day + " " + fmtT(s))}</time></li>`;
   }).join("") : "";
 }
 // on air spotlight: while a show runs (weekly schedule, or a DJ show RadioKing is playing right now) the DJ's resident page is featured
-// as the landing page at the top, above the hero (backup of the old homepage: index-backup.html). Preview any DJ with ?onair=<slug>.
+// right under the hero, with a pill in the hero that jumps to it. Preview any DJ with ?onair=<slug>.
 const PREVIEW = new URLSearchParams(location.search).get("onair");
 let spotKey = "";
 function liveShow() {
@@ -720,23 +708,15 @@ function liveShow() {
   }
   return null;
 }
-// time and progress bar of whatever is on air (DJ show or track); ticks every second so the bar never stands still
-let spotT = null;
-function tickSpot() {
-  const T = spotT; if (!T) return;
-  const now = Date.now(), ms = T.end ? Math.max(0, T.end - now) : 0, left = Math.round(ms / 60000);
-  $("#spotWhen").textContent = T.end ? (T.start ? fmtT(new Date(T.start)) + "–" : "until ") + fmtT(new Date(T.end)) + (ms ? ` · ${left ? left + " min" : "<1 min"} left` : "") : "";
-  $("#spotBar").style.width = T.start && T.end > T.start ? Math.min(100, Math.max(2, (now - T.start) / (T.end - T.start) * 100)).toFixed(1) + "%" : "0";
-}
-setInterval(tickSpot, 1000);
 function drawSpot() {
   const sp = $("#onair"), pill = $("#onPill"), L = liveShow();
   dispatchEvent(new CustomEvent("isr:live", { detail: L && { name: L.r ? L.r.name : L.name, slug: L.r ? L.r.slug : "", start: L.start, end: L.end, preview: !!PREVIEW } })); // chat.js follows the running show
   document.body.classList.toggle("live-prof", !!(L && L.r && location.hash === "#dj-" + L.r.slug));
-  if (!L) return drawTrack(sp);
-  sp.classList.remove("trk"); $("#spotBadge").textContent = "On air now";
-  const r = L.r, name = r ? r.name : L.name;
-  spotT = { start: L.start, end: L.end }; tickSpot();
+  if (!L) { sp.classList.remove("on"); pill.classList.remove("on"); spotKey = ""; return; }
+  const r = L.r, now = Date.now(), name = r ? r.name : L.name;
+  const left = L.end ? Math.max(0, Math.round((L.end - now) / 60000)) : 0;
+  $("#spotWhen").textContent = L.end ? (L.start ? fmtT(new Date(L.start)) + "–" : "until ") + fmtT(new Date(L.end)) + (left ? ` · ${left} min left` : "") : "";
+  $("#spotBar").style.width = L.start && L.end > L.start ? Math.min(100, Math.max(2, (now - L.start) / (L.end - L.start) * 100)).toFixed(1) + "%" : "0";
   // the next show after this one, so listeners know what follows
   const nx = SCHED && L.end && SCHED.slots.find(x => new Date(x.start) >= L.end - 60000 && new Date(x.start) - L.end < 3 * 3600000);
   $("#spotNext").hidden = !nx; if (nx) $("#spotNext").innerHTML = `Up next at ${esc(fmtT(new Date(nx.start)))}: <b>${esc(nx.name)}</b>`;
@@ -758,61 +738,10 @@ function drawSpot() {
   pill.innerHTML = (photo ? `<img src="${esc(photo)}" alt="">` : `<i class="ini">${esc(initials(name))}</i>`) + `<span><em>On air</em>${esc(name)}</span>`;
   sp.classList.add("on"); pill.classList.add("on");
 }
-// no DJ show on air: the same place shows the track that is playing (cover, title, artist, exact start and end, progress bar)
-function drawTrack(sp) {
-  const t = RK_NOW;
-  if (!t || !t.title) { sp.classList.remove("on", "trk"); $("#onPill").classList.remove("on"); spotKey = ""; spotT = null; return; }
-  spotT = { start: t.started_at ? +new Date(t.started_at) : 0, end: t.end_at ? +new Date(t.end_at) : 0 }; tickSpot();
-  const now = Date.now(), nx = SCHED && SCHED.slots.find(x => new Date(x.start) > now && new Date(x.start) - now < 12 * 3600000);
-  $("#spotNext").hidden = !nx; if (nx) $("#spotNext").innerHTML = `Next show at ${esc(fmtT(new Date(nx.start)))}: <b>${esc(nx.name)}</b>`;
-  const artist = clean(t.artist), photo = safeUrl(t.cover) || "img/logo-512.png", key = "trk|" + t.title + "|" + artist + "|" + photo;
-  if (key === spotKey) return;
-  spotKey = key;
-  $("#spotBadge").textContent = "Now playing";
-  const av = $("#spotAv"); av.style.setProperty("--h", hue(t.title)); av.href = "#schedule";
-  av.innerHTML = `<img src="${esc(photo)}" alt="" onerror="this.onerror=null;this.src='img/logo-512.png'"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
-  $("#spotBg").style.backgroundImage = `url("${photo.replace(/["\\]/g, "")}")`;
-  $("#spotName").textContent = t.title;
-  $("#spotRole").textContent = artist; // "live on Ibiza Stardust Radio" only for DJ shows
-  $("#spotBio").textContent = ""; $("#spotProf").hidden = true;
-  setFollow($("#spotFollow"), null); drawNext(null, $("#spotCal"), 3); $("#spotLinks").innerHTML = "";
-  $("#onPill").classList.remove("on");
-  sp.classList.add("on", "trk");
-}
-// while the on-air view is shown, the player ("Now playing" + "Coming up") sits right under the title there,
-// with a small cover like the "Coming up" covers (Dragan, 09.12.2026); otherwise it stays in the hero
-const SPOTBAR = document.querySelector("#onair .bar"), PLAYER = document.querySelector(".player"), PLAYER_HOME = PLAYER.parentNode, PLAYER_NEXT = PLAYER.nextSibling;
-function placePlayer() {
-  const sp = $("#onair"), on = sp.classList.contains("on");
-  sp.classList.toggle("hasplayer", on);
-  solid();
-  // under the title the player, and the progress bar inside the player right under the "Now playing" row (Dragan, 09.12.2026)
-  if (on && !sp.contains(PLAYER)) { $("#spotRole").after(PLAYER); PLAYER.querySelector(".np").after(SPOTBAR); }
-  else if (!on && PLAYER.parentNode !== PLAYER_HOME) { $("#spotRole").after(SPOTBAR); PLAYER_HOME.insertBefore(PLAYER, PLAYER_NEXT); }
-  // during a DJ show "Coming up" moves under the DJ's bio; for tracks and in the hero it stays in the player (Dragan, 09.12.2026)
-  const RECENT = $("#recent"), dj = on && !sp.classList.contains("trk");
-  if (dj && RECENT.parentNode === PLAYER) $("#spotBio").after(RECENT);
-  else if (!dj && RECENT.parentNode !== PLAYER) PLAYER.appendChild(RECENT);
-}
-new MutationObserver(placePlayer).observe($("#onair"), { attributes: true, attributeFilter: ["class"] });
-placePlayer();
 setInterval(drawSpot, 30000);
 addEventListener("hashchange", drawSpot);
 $("#days").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { selDay = b.dataset.day; drawSchedule(); } });
-// the calendar sync writes the schedule to Firestore public/schedule every 5 minutes (a show deleted in the calendar is gone
-// within minutes); schedule.json from GitHub is only rebuilt every few hours and is the fallback if that copy is missing or stale
-const loadSched = () => getJSON("chat-config.json")
-  .then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/schedule?key=${c.firebase.apiKey}`))
-  .then(d => { const f = d.fields || {}, t = Date.parse(f.updated && f.updated.timestampValue || 0); if (!f.json || !(Date.now() - t < 30 * 60000)) throw 0; return JSON.parse(f.json.stringValue); })
-  .catch(() => getJSON("schedule.json?t=" + Math.floor(Date.now() / 300000)));
-let schedTimer = 0;
-const refreshSched = () => loadSched().then(d => {
-  SCHED = d; drawSchedule(); drawSpot(); drawUpcoming();
-  if (!schedTimer) schedTimer = setInterval(() => { drawSchedule(); drawUpcoming(); }, 60000);
-});
-refreshSched().catch(() => { if (!SCHED) $("#slots").innerHTML = '<li><span class="mute">The weekly schedule will appear here soon.</span></li>'; });
-setInterval(() => refreshSched().catch(() => {}), 120000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshSched().catch(() => {}); });
+getJSON("schedule.json").then(d => { SCHED = d; drawSchedule(); drawSpot(); setInterval(() => { drawSchedule(); drawUpcoming(); }, 60000); }).catch(() => { $("#slots").innerHTML = '<li><span class="mute">The weekly schedule will appear here soon.</span></li>'; });
 
 // news
 const ago = ts => { const m = Math.round((Date.now() / 1000 - ts) / 60); if (m < 60) return m + " min ago"; const h = Math.round(m / 60); if (h < 36) return h + " h ago"; return Math.round(h / 24) + " days ago"; };
@@ -968,7 +897,7 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow()]).then(([d
     .concat(Object.entries(over).filter(([k, o]) => !known.has(k) && o.name).map(([slug, o]) => ({ ...o, slug, featured: true, joinedAt: o.added || o.t }))); // residents added in the resident area
   d.forEach(r => { r.new = isNew(r); if (r.slug in pay && !r.alwaysActive) r.active = pay[r.slug]; });
   ALL = d.filter(r => r.active !== false).sort((a, b) => ((b.new ? 4 : 0) + (b.featured ? 2 : 0) + (b.photo ? 1 : 0)) - ((a.new ? 4 : 0) + (a.featured ? 2 : 0) + (a.photo ? 1 : 0)));
-  render(); route(); drawSchedule(); drawUpcoming(); drawSpot(); nowPlaying();
+  render(); route(); drawSchedule(); drawUpcoming(); drawSpot();
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });
 }
 
