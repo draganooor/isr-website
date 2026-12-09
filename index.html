@@ -634,12 +634,14 @@ if ("mediaSession" in navigator) { navigator.mediaSession.setActionHandler("play
 
 // now playing
 let npTimer, RK_NOW = null;
+// resident/guest shows show the DJ's profile photo instead of the submitted cover (Dragan, 09.12.2026); absolute URL, also for the lock screen
+const djPhoto = a => { if (!/resident|guest/i.test(a || "")) return ""; try { const r = findDJ(showName(a)), p = r && (fbUrl(r.photoUrl) || localUrl(r.photo)); return p ? new URL(p, location.href).href : ""; } catch (e) { return ""; } }; // before the residents load: the cover
 async function nowPlaying() {
   clearTimeout(npTimer); let wait = 20000;
   try {
     const t = await getJSON(API + "current");
     RK_NOW = t; drawSpot();
-    const title = t.title || "Ibiza Stardust Radio", artist = clean(t.artist) || "Live", cover = safeUrl(t.cover);
+    const title = t.title || "Ibiza Stardust Radio", artist = clean(t.artist) || "Live", cover = djPhoto(t.artist) || safeUrl(t.cover);
     $("#npTitle").textContent = title; $("#npArtist").textContent = artist;
     $("#miniTitle").textContent = title; $("#miniArtist").textContent = "· " + artist;
     const bg = cover ? `url("${cover.replace(/["\\]/g, "")}")` : "url(img/logo-512.png)";
@@ -697,7 +699,7 @@ function drawUpcoming() {
   const list = RK_NEXT.filter(t => new Date(t.started_at) > now - 5 * 60000);
   $("#recent").hidden = !list.length;
   $("#recent").innerHTML = list.length ? '<li class="cap">Coming up</li>' + list.map(t => {
-    const s = new Date(Math.round(new Date(t.started_at) / 300000) * 300000), who = showName(t.artist), r = findDJ(who), c = safeUrl(t.cover_url);
+    const s = new Date(Math.round(new Date(t.started_at) / 300000) * 300000), who = showName(t.artist), r = findDJ(who), c = djPhoto(t.artist) || safeUrl(t.cover_url);
     const day = dayKey(s) === today ? "Today" : new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(s);
     const name = r ? `<a href="#dj-${esc(r.slug)}"><b>${esc(who)}</b></a>` : `<b>${esc(who)}</b>`;
     return `<li>${c ? `<img src="${esc(c)}" alt="" loading="lazy">` : '<i class="nc"></i>'}<span>${name}${t.title ? ` · ${esc(t.title)}` : ""}</span><time>${esc(day + " " + fmtT(s))}</time></li>`;
@@ -966,7 +968,7 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow()]).then(([d
     .concat(Object.entries(over).filter(([k, o]) => !known.has(k) && o.name).map(([slug, o]) => ({ ...o, slug, featured: true, joinedAt: o.added || o.t }))); // residents added in the resident area
   d.forEach(r => { r.new = isNew(r); if (r.slug in pay && !r.alwaysActive) r.active = pay[r.slug]; });
   ALL = d.filter(r => r.active !== false).sort((a, b) => ((b.new ? 4 : 0) + (b.featured ? 2 : 0) + (b.photo ? 1 : 0)) - ((a.new ? 4 : 0) + (a.featured ? 2 : 0) + (a.photo ? 1 : 0)));
-  render(); route(); drawSchedule(); drawUpcoming(); drawSpot();
+  render(); route(); drawSchedule(); drawUpcoming(); drawSpot(); nowPlaying();
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });
 }
 
