@@ -596,7 +596,10 @@ addEventListener("scroll", solid, { passive: true }); solid();
 getJSON("img/hero/hero.json").then(list => {
   const box = $("#slides"); const imgs = list.filter(x => x.w >= 1600 && x.w > x.h).map(x => localUrl(x.src)).filter(Boolean);
   if (!imgs.length) return;
-  box.innerHTML = imgs.map((s, i) => `<img src="${esc(s)}" alt="" ${i ? 'loading="lazy"' : ""}>`).join("");
+  // the landscape photos of the 2024 party join the slideshow, taking turns with the 2023 ones (Dragan, 09.12.2026)
+  const p24 = [...document.querySelectorAll("#gal24 figure.w img")].map(i => localUrl(i.getAttribute("src"))).filter(Boolean);
+  const mix = []; for (let i = 0; i < Math.max(imgs.length, p24.length); i++) { if (p24[i]) mix.push(p24[i]); if (imgs[i]) mix.push(imgs[i]); }
+  box.innerHTML = mix.map((s, i) => `<img src="${esc(s)}" alt="" ${i ? 'loading="lazy"' : ""}>`).join("");
   const els = [...box.children]; let i = 0; els[0].classList.add("on");
   if (els.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { els[i].classList.remove("on"); i = (i + 1) % els.length; els[i].classList.add("on"); }, 7000);
   // party gallery: photos from the 2023 Resident Party
