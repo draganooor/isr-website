@@ -137,6 +137,17 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if admin();
     }
+    // booking window for residents, guests and supporters (same as portal/slots.js firstBookable): never in the current
+    // week, at the earliest Tuesday of next week (Dragan 09.12.2026). Mondays are for the guest-DJ slots and the radio
+    // programming, so only the guest-slot kind may take a Monday (monday = true), and never next week's Monday.
+    // "now" is shifted by 2 hours so the Ibiza week (UTC+1/+2) has always begun; the admin can still book anything.
+    function bookableDate(date, monday) {
+      let d = timestamp.date(int(date[0:4]), int(date[5:7]), int(date[8:10]));
+      let n = request.time + duration.value(2, 'h');
+      let today = timestamp.date(n.year(), n.month(), n.day());
+      let earliest = today + duration.value(9 - today.dayOfWeek(), 'd');  // Tuesday of next week
+      return date is string && date.size() == 10 && d >= earliest && (monday || d.dayOfWeek() != 1);
+    }
     // booked air slots; the id is date_hour (e.g. 2026-12-05_20), so each hour can only be booked once
     // hours guests and supporters may book (same as portal/slots.js GUEST_KINDS): dayOfWeek 1 = Monday … 7 = Sunday
     function guestHourOk(date, hour, kind) {
@@ -147,7 +158,7 @@ service cloud.firestore {
       let hi = kind == 'guest' ? 11 : (kind == 'supporter-high' ? 23 : 18);
       let ahead = kind == 'guest' ? 183 : 85;
       return (d.dayOfWeek() in days && h >= lo && h <= hi || kind != 'guest' && d.dayOfWeek() == 3 && h >= 1 && h <= 23)
-        && d > request.time + duration.value(6, 'd') && d < request.time + duration.value(ahead, 'd')
+        && d > request.time + duration.value(6, 'd') && d < request.time + duration.value(ahead, 'd') && bookableDate(date, kind == 'guest')
         && (kind != 'guest' || date >= '2027-03-01');  // guest slots blocked before 1 March 2027 (Dragan, 07.12.2026)
     }
     // a guest or supporter books with the personal key from their mail (guestBook/{key}), together with marking the key used
@@ -175,7 +186,8 @@ service cloud.firestore {
       allow read: if admin() || resident();
       allow create: if admin() || guestSlot(id) || (resident() && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && !('blocked' in request.resource.data)
-        && id == request.resource.data.date + '_' + request.resource.data.hour);
+        && id == request.resource.data.date + '_' + request.resource.data.hour
+        && bookableDate(request.resource.data.date, false));
       // residents can cancel until the submission deadline: Sunday midnight (Ibiza time) before the slot's week
       allow delete: if admin() || (resident() && resource.data.uid == request.auth.uid && request.time < cancelDeadline(resource.data.date));
       allow update: if admin();
