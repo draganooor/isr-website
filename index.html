@@ -709,7 +709,8 @@ function drawUpcoming() {
     const s = x.start, r = findDJ(x.who), c = x.cover;
     const day = dayKey(s) === today ? "Today" : new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(s);
     const name = r ? `<a href="#dj-${esc(r.slug)}"><b>${esc(x.who)}</b></a>` : `<b>${esc(x.who)}</b>`;
-    return `<li>${c ? `<img src="${esc(c)}" alt="" loading="lazy">` : '<i class="nc"></i>'}<span>${name}${x.title ? ` · ${esc(x.title)}` : ""}</span><time>${esc(day + " " + fmtT(s))}</time></li>`;
+    // no resident page with a photo (e.g. paying residents without their own page) and no cover yet: the station logo (Dragan, 09.12.2026)
+    return `<li><img src="${esc(c || "img/logo-128.png")}" alt="" loading="lazy"><span>${name}${x.title ? ` · ${esc(x.title)}` : ""}</span><time>${esc(day + " " + fmtT(s))}</time></li>`;
   }).join("") : "";
 }
 // on air spotlight: while a show runs (weekly schedule, or a DJ show RadioKing is playing right now) the DJ's resident page is featured
