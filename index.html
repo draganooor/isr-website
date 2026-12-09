@@ -814,8 +814,7 @@ function drawNext(r, box = $("#pNext"), max = 6) {
       `<details class="addcal"><summary>Add to calendar</summary><div class="menu">` +
       `<a href="${esc(L.google)}" target="_blank" rel="noopener">Google Calendar</a>` +
       (L.apple ? `<a href="${esc(L.apple)}">Apple Calendar</a>` : "") +
-      `<a href="${esc(L.outlook)}" target="_blank" rel="noopener">Outlook</a></div></details></li>`; }).join("")}</ul>` +
-    `<p class="mute small">Times in your time zone.</p>`;
+      `<a href="${esc(L.outlook)}" target="_blank" rel="noopener">Outlook</a></div></details></li>`; }).join("")}</ul>`; // no "Times in your time zone" note: confusing and too much (Dragan, 09.12.2026)
   box.hidden = false;
 }
 // residents
