@@ -205,7 +205,6 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .spot .player{margin-top:18px;max-width:520px;padding:14px}.spot .np{gap:10px}.spot .np .cv{width:34px;border-radius:7px;box-shadow:none}
 .spot .np b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spot .np small{font-size:12px}.spot .np .ar{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spot .pbtn{width:44px;height:44px}
 .spot .recent{margin-top:12px;padding-top:10px}
-.spot.trk .player .np{display:none}.spot.trk .player .recent{margin-top:0;border-top:0;padding-top:0}.spot.trk .player:has(.recent[hidden]){display:none} /* no DJ show: the view itself shows the track, so only "Coming up" */
 .spot.hasplayer .next{display:none} /* "Coming up" in the player already lists the next shows */
 @media(max-width:600px){.spot .recent li:nth-child(n+4){display:none}}
 .onpill{display:none;align-items:center;gap:10px;align-self:flex-start;margin-bottom:12px;padding:8px 16px 8px 8px;border-radius:99px;background:rgba(0,0,0,.4);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-size:14px;max-width:100%}
@@ -275,7 +274,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .ponair{display:none;margin-left:10px}body.live-prof .ponair{display:inline-block}
 @media(max-width:900px){.spot .wrap{grid-template-columns:minmax(0,1fr)}.spot .ph2{max-width:440px;width:100%;aspect-ratio:1;justify-self:center}}
 /* phone: photo shrinks with the screen height so title, progress bar and "up next" fit above the mini player without scrolling */
-@media(max-width:600px){.spot.on{padding-top:calc(48px + 56px)}.spot .wrap{gap:20px}.spot .ph2{aspect-ratio:1;width:min(100%,max(180px,100svh - 440px))}.spot.hasplayer .ph2{width:min(100%,max(150px,100svh - 600px))}.spot h2{margin:12px 0 4px}.spot .role{font-size:15px}.spot .bar{margin-top:14px}.spot .when{display:block;margin:8px 0 0}.spot .sbio{-webkit-line-clamp:4;font-size:16px}.spot .acts a,.spot .acts button{flex:1 1 auto;justify-content:center}}
+@media(max-width:600px){.spot.on{padding-top:calc(48px + 56px)}.spot .wrap{gap:20px}.spot .ph2{aspect-ratio:1;width:min(100%,max(180px,100svh - 440px))}.spot h2{margin:12px 0 4px}.spot .role{font-size:15px}.spot .bar{margin-top:14px}.spot .when{display:block;margin:8px 0 0}.spot .sbio{-webkit-line-clamp:4;font-size:16px}.spot .acts a,.spot .acts button{flex:1 1 auto;justify-content:center}}
 /* app + footer */
 .app{background:var(--sage)}
 .app .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
