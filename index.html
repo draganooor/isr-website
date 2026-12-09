@@ -689,7 +689,11 @@ const findDJ = name => {
 };
 // player card: only DJ shows that RadioKing already has queued, with the cover the DJ submitted. Nothing from RadioKing, nothing shown.
 const showName = a => clean(a).split(/\t|\s+-\s+(?=resident|guest)/i)[0].trim();
-let RK_NEXT = [];
+let RK_NEXT = [], COVERS = {};
+// the cover each resident uploaded with the show, by Ibiza start time "YYYY-MM-DDTHH:MM" (scripts/show_covers.py, every 5 minutes)
+const loadCovers = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/covers?key=${c.firebase.apiKey}`))
+  .then(d => { COVERS = JSON.parse(((d.fields || {}).json || {}).stringValue || "{}"); drawUpcoming(); }).catch(() => {});
+loadCovers(); setInterval(loadCovers, 10 * 60000);
 async function loadUpcoming() {
   try { RK_NEXT = (await getJSON(API + "next?limit=30")).filter(t => /resident|guest/i.test(t.artist || "")).slice(0, 4); } catch (e) { RK_NEXT = []; }
   drawUpcoming();
@@ -702,7 +706,7 @@ function drawUpcoming() {
   // RadioKing only looks about 2 hours ahead, so during the daily rotation the next shows come from the calendar schedule (Dragan, 09.12.2026)
   const seen = new Set(rk.map(x => nkey(x.who) + "|" + Math.round(x.start / 3600000)));
   const cal = SCHED ? SCHED.slots.filter(x => new Date(x.start) > now && !seen.has(nkey(x.name) + "|" + Math.round(new Date(x.start) / 3600000)))
-    .map(x => { const r = findDJ(x.name); return { start: new Date(x.start), who: x.name, title: "", cover: r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : "" }; }) : [];
+    .map(x => { const r = findDJ(x.name), k = String(x.start).slice(0, 16); return { start: new Date(x.start), who: x.name, title: "", cover: fbUrl(COVERS[k]) || (r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : "") }; }) : [];
   const list = rk.concat(cal).sort((a, b) => a.start - b.start).slice(0, 4);
   $("#recent").hidden = !list.length;
   $("#recent").innerHTML = list.length ? '<li class="cap">Coming up</li>' + list.map(x => {

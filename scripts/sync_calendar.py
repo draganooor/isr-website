@@ -400,6 +400,11 @@ def main():
             print(mixcloud_archive.run(s, project))
         except Exception as e:
             print("mixcloud archive failed:", e)
+        try:  # covers of the coming resident shows for "Coming up" on the homepage (show_covers.py)
+            import show_covers
+            print(show_covers.run(s, project))
+        except Exception as e:
+            print("show covers failed:", e)
         try:  # self sign-up: link new resident logins via Patreon, or ask ISR (access_requests.py)
             import access_requests
             print(access_requests.run(s, project))
