@@ -743,11 +743,13 @@ function drawSpot() {
 // while a resident set runs, "Coming up" sits under the DJ's social buttons; otherwise it stays in the player (Dragan, 09.12.2026)
 const RECENT = $("#recent"), RECENT_HOME = RECENT.parentNode;
 // and the DJ's section becomes the landing page: it moves to the very top, above the hero (Dragan, 09.12.2026)
-const SPOT = $("#onair"), HERO = $("#home");
+const SPOT = $("#onair"), HERO = $("#home"), SCHED_SEC = $("#schedule");
 const placeRecent = () => {
   const on = SPOT.classList.contains("on");
   if (on && RECENT.parentNode === RECENT_HOME) $("#spotLinks").after(RECENT); else if (!on && RECENT.parentNode !== RECENT_HOME) RECENT_HOME.appendChild(RECENT);
-  if (on && SPOT.nextElementSibling !== HERO) HERO.before(SPOT); else if (!on && HERO.nextElementSibling !== SPOT) HERO.after(SPOT);
+  // the party photos with the player even slide below the schedule (Dragan, 09.12.2026)
+  if (on && SCHED_SEC.nextElementSibling !== HERO) { SCHED_SEC.before(SPOT); SCHED_SEC.after(HERO); }
+  else if (!on && SCHED_SEC.previousElementSibling !== SPOT) { SCHED_SEC.before(HERO); SCHED_SEC.before(SPOT); }
 };
 new MutationObserver(placeRecent).observe($("#onair"), { attributes: true, attributeFilter: ["class"] }); placeRecent();
 setInterval(drawSpot, 30000);
