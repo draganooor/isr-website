@@ -54,7 +54,7 @@ nav .wrap{display:flex;align-items:center;gap:26px;padding:14px max(5vw,16px);fl
 @keyframes flicker{50%{opacity:.55}}
 @keyframes spark{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
 .hero .side{display:flex;flex-direction:column;grid-column:2}
-.logo>span:not(.glow){font-weight:200}
+.logo>span:not(.glow){font-weight:inherit;margin-left:-7px}
 nav a.l{text-decoration:none;opacity:.75;font-weight:400;font-size:15px;padding:10px 0}
 nav a.l:hover{opacity:1}
 .live{margin-right:auto;display:inline-flex;align-items:center;gap:7px;background:currentColor;border:0;border-radius:99px;padding:0 14px;min-height:42px;font-weight:500;font-size:15px}
@@ -200,6 +200,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .spot .next b{color:#fff;font-weight:400}
 /* no DJ show running: the track RadioKing is playing, with its cover, time and progress */
 .spot.trk .ph2{aspect-ratio:1}.spot.trk .ph2 img{object-position:center}.spot.trk h2{font-size:clamp(36px,5.5vw,76px)}.spot.trk .sbio{display:none}
+@media(max-width:600px){.spot h2{font-size:34px}.spot.trk h2{font-size:26px;line-height:1.2}}
 .spot .acts [hidden]{display:none}.spot.trk .acts{display:none}
 .onpill{display:none;align-items:center;gap:10px;align-self:flex-start;margin-bottom:12px;padding:8px 16px 8px 8px;border-radius:99px;background:rgba(0,0,0,.4);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-size:14px;max-width:100%}
 .onpill img,.onpill .ini{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:#e8604c;display:grid;place-items:center;font-size:12px;font-weight:500}
@@ -761,7 +762,7 @@ function drawTrack(sp) {
   av.innerHTML = `<img src="${esc(photo)}" alt="" onerror="this.onerror=null;this.src='img/logo-512.png'"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
   $("#spotBg").style.backgroundImage = `url("${photo.replace(/["\\]/g, "")}")`;
   $("#spotName").textContent = t.title;
-  $("#spotRole").textContent = (artist ? artist + " · " : "") + "live on Ibiza Stardust Radio";
+  $("#spotRole").textContent = artist; // "live on Ibiza Stardust Radio" only for DJ shows
   $("#spotBio").textContent = ""; $("#spotProf").hidden = true;
   setFollow($("#spotFollow"), null); drawNext(null, $("#spotCal"), 3); $("#spotLinks").innerHTML = "";
   $("#onPill").classList.remove("on");
