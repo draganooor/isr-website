@@ -166,47 +166,7 @@ def run(s, project, full=True):
     taken = {"fields": {"hours": {"arrayValue": {"values": [{"stringValue": x} for x in sorted(busy | set(slots))]}},
                         "updated": doc["fields"]["updated"]}}
     s.patch(f"{fs}/config/taken", json=taken, timeout=30).raise_for_status()
-    # 3. the public weekly schedule for the website's on-air view and schedule (public/schedule), every 5 minutes, so a show
-    #    deleted or moved in the calendar disappears from the site within minutes (schedule.json is only rebuilt every few hours)
-    try:
-        public_schedule(s, fs, events, slots, now)
-    except Exception as e:  # never let this stop the sync
-        print("public schedule failed:", e)
     print(f"guests booked: {booked_guests}, profiles assigned: {assigned}, bookings: {len(slots)}, new events: {made}, removed: {gone}, busy hours: {len(busy)}")
-
-
-_PUB = {}
-
-
-def public_schedule(s, fs, events, slots, now):
-    """Same content as schedule.json (scripts/fetch_schedule.py): today up to and including next Monday, Ibiza time,
-    only DJ name, start, end and slot type. Descriptions, e-mails and other private details are never written out."""
-    today = now.date(); next_monday = today + dt.timedelta(days=7 - today.weekday())
-    days = [(today + dt.timedelta(days=i)).isoformat() for i in range((next_monday - today).days + 1)]
-    lo = dt.datetime.combine(today, dt.time(0), TZ); hi = dt.datetime.combine(next_monday + dt.timedelta(days=1), dt.time(0), TZ)
-    out = []
-    for e in events:
-        if e.get("status") == "cancelled" or "dateTime" not in e.get("start", {}):
-            continue
-        sid = e.get("extendedProperties", {}).get("private", {}).get("isrSlot")
-        if sid and sid not in slots:
-            continue  # booking cancelled, its event was just removed
-        a = dt.datetime.fromisoformat(e["start"]["dateTime"]).astimezone(TZ)
-        b = dt.datetime.fromisoformat(e["end"]["dateTime"]).astimezone(TZ) if "dateTime" in e.get("end", {}) else a + dt.timedelta(hours=1)
-        name = " ".join(str(e.get("summary", "")).split())
-        if not name or b <= lo or a >= hi:
-            continue
-        desc = e.get("description", "") or ""
-        kind = "Resident" if re.search(r"resident", desc, re.I) else ("Guest" if re.search(r"guest", desc, re.I) else "")
-        out.append({"name": name[:80], "start": a.isoformat(), "end": b.isoformat(), "type": kind})
-    out.sort(key=lambda x: x["start"])
-    data = json.dumps({"days": days, "tz": "Europe/Madrid", "slots": out}, ensure_ascii=False)
-    stamp = now.strftime("%Y-%m-%dT%H")  # rewrite at least once an hour, so the site can tell the copy is fresh
-    if _PUB.get("data") == data and _PUB.get("stamp") == stamp:
-        return
-    s.patch(f"{fs}/public/schedule", json={"fields": {"json": {"stringValue": data},
-            "updated": {"timestampValue": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")}}}, timeout=30).raise_for_status()
-    _PUB.update(data=data, stamp=stamp)
 
 
 GUEST_LABEL = {"guest": "Guest slot", "supporter-low": "Supporters slot", "supporter-high": "Supporter slot"}

@@ -4,7 +4,7 @@
 // as booked, in one batch; firestore.rules checks the key, the hours and that the hour is still free.
 // The calendar sync then puts the show into the station calendar and the guest's air date on the admin page.
 import { auth, db, authM, fsM, $, esc, setMsg, niceError } from "../portal/fb.js?v=4";
-import { GUEST_KINDS, pad, slotId, hourLabel, ibizaNow, addDays, weekday, firstBookable } from "../portal/slots.js?v=5";
+import { GUEST_KINDS, pad, slotId, hourLabel, ibizaNow, addDays, weekday } from "../portal/slots.js?v=4";
 
 const key = new URLSearchParams(location.search).get("k") || "";
 const msg = $("#bMsg");
@@ -24,8 +24,7 @@ let BOOK = null, TAKEN = new Set(), MONTH = null, SEL = null;
 // month calendar (like the old Koalendar page): days with free hours highlighted, tap a day for its hours
 const monthEnd = m => addDays(addDays(m + "-01", 31).slice(0, 7) + "-01", -1);
 const kind = () => GUEST_KINDS[BOOK.kind] || GUEST_KINDS.guest;
-// never in the current week: at the earliest Tuesday of next week (portal/slots.js firstBookable)
-const firstDay = () => { const d = [addDays(ibizaNow().date, kind().notice), firstBookable(), kind().from || ""].sort().pop(); return d; };
+const firstDay = () => { const d = addDays(ibizaNow().date, kind().notice); return kind().from && kind().from > d ? kind().from : d; };
 const lastDay = () => addDays(ibizaNow().date, kind().ahead * 7 - 1);
 const freeHours = date => date < firstDay() || date > lastDay() ? [] : (kind().hours[weekday(date)] || []).filter(h => !TAKEN.has(slotId(date, h)));
 

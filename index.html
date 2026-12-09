@@ -741,20 +741,7 @@ function drawSpot() {
 setInterval(drawSpot, 30000);
 addEventListener("hashchange", drawSpot);
 $("#days").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { selDay = b.dataset.day; drawSchedule(); } });
-// the calendar sync writes the schedule to Firestore public/schedule every 5 minutes (a show deleted in the calendar is gone
-// within minutes); schedule.json from GitHub is only rebuilt every few hours and is the fallback if that copy is missing or stale
-const loadSched = () => getJSON("chat-config.json")
-  .then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/schedule?key=${c.firebase.apiKey}`))
-  .then(d => { const f = d.fields || {}, t = Date.parse(f.updated && f.updated.timestampValue || 0); if (!f.json || !(Date.now() - t < 30 * 60000)) throw 0; return JSON.parse(f.json.stringValue); })
-  .catch(() => getJSON("schedule.json?t=" + Math.floor(Date.now() / 300000)));
-let schedTimer = 0;
-const refreshSched = () => loadSched().then(d => {
-  SCHED = d; drawSchedule(); drawSpot(); drawUpcoming();
-  if (!schedTimer) schedTimer = setInterval(() => { drawSchedule(); drawUpcoming(); }, 60000);
-});
-refreshSched().catch(() => { if (!SCHED) $("#slots").innerHTML = '<li><span class="mute">The weekly schedule will appear here soon.</span></li>'; });
-setInterval(() => refreshSched().catch(() => {}), 120000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshSched().catch(() => {}); });
+getJSON("schedule.json").then(d => { SCHED = d; drawSchedule(); drawSpot(); setInterval(() => { drawSchedule(); drawUpcoming(); }, 60000); }).catch(() => { $("#slots").innerHTML = '<li><span class="mute">The weekly schedule will appear here soon.</span></li>'; });
 
 // news
 const ago = ts => { const m = Math.round((Date.now() / 1000 - ts) / 60); if (m < 60) return m + " min ago"; const h = Math.round(m / 60); if (h < 36) return h + " h ago"; return Math.round(h / 24) + " days ago"; };
