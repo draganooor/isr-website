@@ -19,12 +19,6 @@ $("#loginForm").addEventListener("submit", async e => {
   try { await authM.signInWithEmailAndPassword(auth, $("#lEmail").value.trim(), $("#lPass").value); }
   catch (err) { setMsg($("#lMsg"), niceError(err, true), "err"); }
 });
-$("#signup").addEventListener("click", async () => {
-  const email = $("#lEmail").value.trim(), pw = $("#lPass").value;
-  if (!email || pw.length < 6) return setMsg($("#lMsg"), "Oben E-Mail und ein Passwort (mind. 6 Zeichen) eintragen, dann nochmal tippen.", "err");
-  try { const c = await authM.createUserWithEmailAndPassword(auth, email, pw); await authM.sendEmailVerification(c.user); }
-  catch (err) { setMsg($("#lMsg"), niceError(err, true), "err"); }
-});
 $("#reset").addEventListener("click", async () => {
   const email = $("#lEmail").value.trim();
   if (!email) return setMsg($("#lMsg"), "Oben die E-Mail eintragen, dann nochmal tippen.", "err");
@@ -48,9 +42,9 @@ authM.onAuthStateChanged(auth, async u => {
   const ok = await fsM.getDoc(fsM.doc(db, "admins", u.email.toLowerCase())).then(d => d.exists()).catch(() => false);
   try { ok ? localStorage.setItem("isrPreview", "1") : localStorage.removeItem("isrPreview"); } catch {} // pre-launch: only a logged-in admin sees the homepage (index.html)
   if (!ok) {
-    $("#noadminText").innerHTML = `<p>Dein Konto ist da, aber noch nicht als Admin eingetragen. Einmalig in der Firebase-Konsole:</p>
-      <ol><li><b>Firestore Database</b> öffnen, <b>Sammlung starten</b></li><li>Sammlungs-ID: <b>admins</b></li><li>Dokument-ID: <b>${esc(u.email.toLowerCase())}</b></li><li>Feld: <b>name</b>, Wert: dein Name, <b>Speichern</b></li></ol>
-      <div class="actions"><button class="btn" onclick="location.reload()">Neu laden</button></div>`;
+    $("#noadminText").innerHTML = `<p>Dieses Konto hat keinen Admin-Zugang.</p>
+      <div class="actions"><button class="btn ghost" id="logout2">Abmelden</button></div>`;
+    $("#logout2").onclick = () => authM.signOut(auth);
     return show("noadmin");
   }
   show("portal"); start();

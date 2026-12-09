@@ -19,8 +19,12 @@ service cloud.firestore {
     function capOk() { return !('caption' in request.resource.data)
       || (request.resource.data.caption is string && request.resource.data.caption.size() <= 2200); }
 
-    // admins are added by hand in the console (document id = email, lower case)
-    match /admins/{email} { allow read: if signedIn() && request.auth.token.email == email; }
+    // admins (document id = email, lower case) can only be added by ISR itself in the Firebase console:
+    // nobody can create, change or delete an admin from a website, not even another admin
+    match /admins/{email} {
+      allow read: if signedIn() && request.auth.token.email == email;
+      allow write: if false;
+    }
     // which login belongs to which resident page (written by the admin page)
     match /access/{uid} {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
