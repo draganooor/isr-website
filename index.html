@@ -199,6 +199,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .spot .sl a{color:rgba(255,255,255,.85)}
 .spot .next{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);font-size:14px;color:rgba(255,255,255,.6)}
 .spot .next b{color:#fff;font-weight:400}
+.spot .recent{max-width:520px;margin-top:26px}
 .onpill{display:none;align-items:center;gap:10px;align-self:flex-start;margin-bottom:12px;padding:8px 16px 8px 8px;border-radius:99px;background:rgba(0,0,0,.4);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-size:14px;max-width:100%}
 .onpill.on{display:inline-flex}
 .onpill img,.onpill .ini{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:#e8604c;display:grid;place-items:center;font-size:12px;font-weight:500}
@@ -738,6 +739,10 @@ function drawSpot() {
   pill.innerHTML = (photo ? `<img src="${esc(photo)}" alt="">` : `<i class="ini">${esc(initials(name))}</i>`) + `<span><em>On air</em>${esc(name)}</span>`;
   sp.classList.add("on"); pill.classList.add("on");
 }
+// while a resident set runs, "Coming up" sits under the DJ's social buttons; otherwise it stays in the player (Dragan, 09.12.2026)
+const RECENT = $("#recent"), RECENT_HOME = RECENT.parentNode;
+const placeRecent = () => { const on = $("#onair").classList.contains("on"); if (on && RECENT.parentNode === RECENT_HOME) $("#spotLinks").after(RECENT); else if (!on && RECENT.parentNode !== RECENT_HOME) RECENT_HOME.appendChild(RECENT); };
+new MutationObserver(placeRecent).observe($("#onair"), { attributes: true, attributeFilter: ["class"] }); placeRecent();
 setInterval(drawSpot, 30000);
 addEventListener("hashchange", drawSpot);
 $("#days").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { selDay = b.dataset.day; drawSchedule(); } });
