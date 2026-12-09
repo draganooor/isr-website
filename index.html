@@ -206,7 +206,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .spot .player .bar{margin:12px 0 0;max-width:none}.spot.trk h2,.spot.trk .role{display:none} /* no DJ show: title and artist are in the player */
 .spot .player{margin-top:18px;max-width:520px;padding:0;background:none;border:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none} /* no frame: floats freely under the cover */.spot .np{gap:10px}.spot .np .cv{display:none}
 .spot .np b{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spot .np small{display:none}.spot .np .ar{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spot .pbtn{width:44px;height:44px}
-.spot .recent{margin-top:16px;padding-top:0;border-top:0}
+.spot .recent{margin-top:16px;padding-top:0;border-top:0}.spot .sbio+.recent{margin-top:22px;max-width:520px}
 .spot.hasplayer .next{display:none} /* "Coming up" in the player already lists the next shows */
 @media(max-width:600px){.spot .recent li:nth-child(n+4){display:none}}
 .onpill{display:none;align-items:center;gap:10px;align-self:flex-start;margin-bottom:12px;padding:8px 16px 8px 8px;border-radius:99px;background:rgba(0,0,0,.4);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-size:14px;max-width:100%}
@@ -787,6 +787,10 @@ function placePlayer() {
   // under the title the player, and the progress bar inside the player right under the "Now playing" row (Dragan, 09.12.2026)
   if (on && !sp.contains(PLAYER)) { $("#spotRole").after(PLAYER); PLAYER.querySelector(".np").after(SPOTBAR); }
   else if (!on && PLAYER.parentNode !== PLAYER_HOME) { $("#spotRole").after(SPOTBAR); PLAYER_HOME.insertBefore(PLAYER, PLAYER_NEXT); }
+  // during a DJ show "Coming up" moves under the DJ's bio; for tracks and in the hero it stays in the player (Dragan, 09.12.2026)
+  const RECENT = $("#recent"), dj = on && !sp.classList.contains("trk");
+  if (dj && RECENT.parentNode === PLAYER) $("#spotBio").after(RECENT);
+  else if (!dj && RECENT.parentNode !== PLAYER) PLAYER.appendChild(RECENT);
 }
 new MutationObserver(placePlayer).observe($("#onair"), { attributes: true, attributeFilter: ["class"] });
 placePlayer();
