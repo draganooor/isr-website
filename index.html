@@ -175,7 +175,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .back{border:0;background:none;font-weight:400;padding:10px 0;margin-bottom:16px;color:var(--mute)}
 /* on air spotlight: the resident whose show is running right now */
 .spot{display:none;position:relative;overflow:hidden;background:#151311;color:#fff}
-.spot.on{display:block}
+.spot.on{display:block;padding-top:calc(clamp(48px,7vw,104px) + 84px)} /* landing page: while a show is on air this view comes first, under the nav */
 .spot .bgp{position:absolute;inset:-40px;background:center/cover no-repeat;filter:blur(48px) saturate(1.3);opacity:.45;transform:scale(1.1)}
 .spot::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 20% 30%,rgba(21,19,17,.2),rgba(21,19,17,.85))}
 .spot .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
@@ -201,8 +201,10 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .spot .sl a{color:rgba(255,255,255,.85)}
 .spot .next{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);font-size:14px;color:rgba(255,255,255,.6)}
 .spot .next b{color:#fff;font-weight:400}
+/* no DJ show running: the track RadioKing is playing, with its cover, time and progress */
+.spot.trk .ph2{aspect-ratio:1}.spot.trk .ph2 img{object-position:center}.spot.trk h2{font-size:clamp(36px,5.5vw,76px)}.spot.trk .sbio{display:none}
+.spot .acts [hidden]{display:none}
 .onpill{display:none;align-items:center;gap:10px;align-self:flex-start;margin-bottom:12px;padding:8px 16px 8px 8px;border-radius:99px;background:rgba(0,0,0,.4);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-size:14px;max-width:100%}
-.onpill.on{display:inline-flex}
 .onpill img,.onpill .ini{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:#e8604c;display:grid;place-items:center;font-size:12px;font-weight:500}
 .onpill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .onpill em{font-style:normal;color:#ffb3a6;font-weight:500;margin-right:4px}
@@ -316,7 +318,7 @@ footer a{margin-right:18px;text-decoration:none}
 </head>
 <body>
 <nav id="nav"><div class="wrap">
-  <a class="logo" href="#home"><span class="glow" role="img" aria-label="Ibiza Stardust Radio logo">
+  <a class="logo" href="#"><span class="glow" role="img" aria-label="Ibiza Stardust Radio logo">
       <img class="l-ring" src="img/logo-ring.png" alt="">
       <img class="l-text" src="img/logo-text.png" alt="">
       <img class="l-star" src="img/logo-star.png" alt="">
@@ -339,6 +341,28 @@ footer a{margin-right:18px;text-decoration:none}
 </div></nav>
 
 <main>
+<section class="band spot" id="onair" aria-labelledby="spotName" aria-live="polite">
+  <div class="bgp" id="spotBg"></div>
+  <div class="wrap">
+    <a class="ph2" id="spotAv" href="#residents"></a>
+    <div>
+      <span class="badge" id="spotBadge">On air now</span><span class="when" id="spotWhen"></span>
+      <h2 id="spotName"></h2>
+      <div class="role" id="spotRole"></div>
+      <div class="bar" aria-hidden="true"><i id="spotBar"></i></div>
+      <p class="sbio" id="spotBio"></p>
+      <div class="acts">
+        <button class="pri" data-play><svg viewBox="0 0 24 24" width="16" height="16" id="spotIcon"><path d="M7 4l13 8-13 8z" fill="#1c1c1e"/></svg><span id="spotPlay">Listen live</span></button>
+        <a id="spotProf" href="#residents">Full profile</a>
+        <button class="fol" id="spotFollow" data-follow hidden></button>
+      </div>
+      <div class="nextshows dark" id="spotCal" hidden></div>
+      <div class="sl" id="spotLinks"></div>
+      <div class="next" id="spotNext" hidden></div>
+    </div>
+  </div>
+</section>
+
 <section class="hero" id="home">
   <div class="slides" id="slides" aria-hidden="true"></div>
   <div class="wrap">
@@ -361,28 +385,6 @@ footer a{margin-right:18px;text-decoration:none}
       <ul class="recent" id="recent" aria-label="Upcoming shows"></ul>
     </div>
     <div id="chat" hidden></div>
-    </div>
-  </div>
-</section>
-
-<section class="band spot" id="onair" aria-labelledby="spotName" aria-live="polite">
-  <div class="bgp" id="spotBg"></div>
-  <div class="wrap">
-    <a class="ph2" id="spotAv" href="#residents"></a>
-    <div>
-      <span class="badge">On air now</span><span class="when" id="spotWhen"></span>
-      <h2 id="spotName"></h2>
-      <div class="role" id="spotRole"></div>
-      <div class="bar" aria-hidden="true"><i id="spotBar"></i></div>
-      <p class="sbio" id="spotBio"></p>
-      <div class="acts">
-        <button class="pri" data-play><svg viewBox="0 0 24 24" width="16" height="16" id="spotIcon"><path d="M7 4l13 8-13 8z" fill="#1c1c1e"/></svg><span id="spotPlay">Listen live</span></button>
-        <a id="spotProf" href="#residents">Full profile</a>
-        <button class="fol" id="spotFollow" data-follow hidden></button>
-      </div>
-      <div class="nextshows dark" id="spotCal" hidden></div>
-      <div class="sl" id="spotLinks"></div>
-      <div class="next" id="spotNext" hidden></div>
     </div>
   </div>
 </section>
@@ -696,7 +698,7 @@ function drawUpcoming() {
   }).join("") : "";
 }
 // on air spotlight: while a show runs (weekly schedule, or a DJ show RadioKing is playing right now) the DJ's resident page is featured
-// right under the hero, with a pill in the hero that jumps to it. Preview any DJ with ?onair=<slug>.
+// as the landing page at the top, above the hero (backup of the old homepage: index-backup.html). Preview any DJ with ?onair=<slug>.
 const PREVIEW = new URLSearchParams(location.search).get("onair");
 let spotKey = "";
 function liveShow() {
@@ -710,15 +712,23 @@ function liveShow() {
   }
   return null;
 }
+// time and progress bar of whatever is on air (DJ show or track); ticks every second so the bar never stands still
+let spotT = null;
+function tickSpot() {
+  const T = spotT; if (!T) return;
+  const now = Date.now(), ms = T.end ? Math.max(0, T.end - now) : 0, left = Math.round(ms / 60000);
+  $("#spotWhen").textContent = T.end ? (T.start ? fmtT(new Date(T.start)) + "–" : "until ") + fmtT(new Date(T.end)) + (ms ? ` · ${left ? left + " min" : "<1 min"} left` : "") : "";
+  $("#spotBar").style.width = T.start && T.end > T.start ? Math.min(100, Math.max(2, (now - T.start) / (T.end - T.start) * 100)).toFixed(1) + "%" : "0";
+}
+setInterval(tickSpot, 1000);
 function drawSpot() {
   const sp = $("#onair"), pill = $("#onPill"), L = liveShow();
   dispatchEvent(new CustomEvent("isr:live", { detail: L && { name: L.r ? L.r.name : L.name, slug: L.r ? L.r.slug : "", start: L.start, end: L.end, preview: !!PREVIEW } })); // chat.js follows the running show
   document.body.classList.toggle("live-prof", !!(L && L.r && location.hash === "#dj-" + L.r.slug));
-  if (!L) { sp.classList.remove("on"); pill.classList.remove("on"); spotKey = ""; return; }
-  const r = L.r, now = Date.now(), name = r ? r.name : L.name;
-  const left = L.end ? Math.max(0, Math.round((L.end - now) / 60000)) : 0;
-  $("#spotWhen").textContent = L.end ? (L.start ? fmtT(new Date(L.start)) + "–" : "until ") + fmtT(new Date(L.end)) + (left ? ` · ${left} min left` : "") : "";
-  $("#spotBar").style.width = L.start && L.end > L.start ? Math.min(100, Math.max(2, (now - L.start) / (L.end - L.start) * 100)).toFixed(1) + "%" : "0";
+  if (!L) return drawTrack(sp);
+  sp.classList.remove("trk"); $("#spotBadge").textContent = "On air now";
+  const r = L.r, name = r ? r.name : L.name;
+  spotT = { start: L.start, end: L.end }; tickSpot();
   // the next show after this one, so listeners know what follows
   const nx = SCHED && L.end && SCHED.slots.find(x => new Date(x.start) >= L.end - 60000 && new Date(x.start) - L.end < 3 * 3600000);
   $("#spotNext").hidden = !nx; if (nx) $("#spotNext").innerHTML = `Up next at ${esc(fmtT(new Date(nx.start)))}: <b>${esc(nx.name)}</b>`;
@@ -739,6 +749,27 @@ function drawSpot() {
   $("#spotLinks").innerHTML = window.ISR_LINKS ? ISR_LINKS.html(r && r.links) : "";
   pill.innerHTML = (photo ? `<img src="${esc(photo)}" alt="">` : `<i class="ini">${esc(initials(name))}</i>`) + `<span><em>On air</em>${esc(name)}</span>`;
   sp.classList.add("on"); pill.classList.add("on");
+}
+// no DJ show on air: the same place shows the track that is playing (cover, title, artist, exact start and end, progress bar)
+function drawTrack(sp) {
+  const t = RK_NOW;
+  if (!t || !t.title) { sp.classList.remove("on", "trk"); $("#onPill").classList.remove("on"); spotKey = ""; spotT = null; return; }
+  spotT = { start: t.started_at ? +new Date(t.started_at) : 0, end: t.end_at ? +new Date(t.end_at) : 0 }; tickSpot();
+  const now = Date.now(), nx = SCHED && SCHED.slots.find(x => new Date(x.start) > now && new Date(x.start) - now < 12 * 3600000);
+  $("#spotNext").hidden = !nx; if (nx) $("#spotNext").innerHTML = `Next show at ${esc(fmtT(new Date(nx.start)))}: <b>${esc(nx.name)}</b>`;
+  const artist = clean(t.artist), photo = safeUrl(t.cover) || "img/logo-512.png", key = "trk|" + t.title + "|" + artist + "|" + photo;
+  if (key === spotKey) return;
+  spotKey = key;
+  $("#spotBadge").textContent = "Now playing";
+  const av = $("#spotAv"); av.style.setProperty("--h", hue(t.title)); av.href = "#schedule";
+  av.innerHTML = `<img src="${esc(photo)}" alt="" onerror="this.onerror=null;this.src='img/logo-512.png'"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
+  $("#spotBg").style.backgroundImage = `url("${photo.replace(/["\\]/g, "")}")`;
+  $("#spotName").textContent = t.title;
+  $("#spotRole").textContent = (artist ? artist + " · " : "") + "live on Ibiza Stardust Radio";
+  $("#spotBio").textContent = ""; $("#spotProf").hidden = true;
+  setFollow($("#spotFollow"), null); drawNext(null, $("#spotCal"), 3); $("#spotLinks").innerHTML = "";
+  $("#onPill").classList.remove("on");
+  sp.classList.add("on", "trk");
 }
 setInterval(drawSpot, 30000);
 addEventListener("hashchange", drawSpot);

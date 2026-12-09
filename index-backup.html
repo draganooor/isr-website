@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- BACKUP of the homepage as of 09.12.2026 (before the on-air view became the landing page). Same as commit d145ed1 on main. -->
+<!-- pre-launch: until the official launch only browsers where an admin logged in (admin/) see this page; everyone else gets an empty page. Remove this script and the robots line at launch. -->
+<script>try { if (!localStorage.getItem("isrPreview")) { window.stop(); document.documentElement.innerHTML = ""; } } catch (e) {}</script>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ibiza Stardust Radio</title>
+<meta name="description" content="Ibiza Stardust Radio: house, deep, afro and melodic sets from resident DJs around the world, live around the clock.">
+<link rel="icon" type="image/png" href="img/favicon-64.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:image" content="img/logo-512.png">
+<meta name="theme-color" content="#222222">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chat.css?v=3">
+<style>
+/* VOICE: calm, modern island radio. Few words, lots of air
+   IDEA: a magazine cover: one big party photo, the live player laid on top like a cover line
+   PICTURE: full-bleed crossfading photos from the residents' parties in Ibiza, live cover art in the player
+   COLOUR and TYPE: warm white #f8f6f2, ink #1c1c1e, pastel peach #f2c4b0, sage #cfdcd3 / Inter 200-500, thin headlines
+   LAYOUT: sticky nav, photo hero with player, news, party, residents, app, footer, mini player */
+:root{color-scheme:light;--bg:#f8f6f2;--bg2:#efebe5;--card:#fff;--ink:#1c1c1e;--mute:#6e6a66;--peach:#f2c4b0;--sage:#cfdcd3;--line:rgba(28,28,30,.1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.05;margin:0;text-wrap:balance;font-weight:200;letter-spacing:-.035em}
+h1{font-size:clamp(40px,7vw,88px)}
+h2{font-size:clamp(32px,4.6vw,56px)}
+h3{font-size:18px;font-weight:400;letter-spacing:-.01em;line-height:1.3}
+b,strong{font-weight:500}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px)}
+.mute{color:var(--mute)}
+.eyebrow{font-size:14px;font-weight:400;color:var(--mute);margin-bottom:14px;display:block}
+/* nav */
+nav{position:fixed;inset:0 0 auto;z-index:20;transition:background .25s,color .25s}
+nav.solid{background:rgba(248,246,242,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav:not(.solid){color:#fff}
+nav .wrap{display:flex;align-items:center;gap:26px;padding:14px max(5vw,16px);flex-wrap:wrap}
+.logo{text-decoration:none;font-weight:500;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:12px}
+.logo .glow{position:relative;display:block;flex:none;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle,#1d1a17 0,#0c0b0a 70%);box-shadow:0 0 0 1px rgba(251,190,72,.35),0 0 18px rgba(251,190,72,.45),0 4px 14px rgba(0,0,0,.35);--k:.42}
+.glow img{position:absolute;inset:0;width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){.glow *{animation:none!important}.glow i{opacity:.8}}
+.glow .l-text{animation:breathe 3.2s ease-in-out infinite}
+.glow .l-star{transform-origin:50% 23%;animation:twinkle 2.4s ease-in-out infinite}
+.glow .l-ring{animation:spin 40s linear infinite,flicker 1.6s steps(2) infinite}
+.glow i{position:absolute;width:calc(var(--s)*var(--k,1));height:calc(var(--s)*var(--k,1));left:var(--x);top:var(--y);background:#fff6d8;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);opacity:0;animation:spark var(--d) ease-in-out infinite;animation-delay:var(--t);filter:drop-shadow(0 0 6px #fbbe48)}
+@keyframes breathe{0%,100%{filter:drop-shadow(0 0 4px rgba(251,190,72,.5))}50%{filter:drop-shadow(0 0 16px rgba(251,190,72,.95)) drop-shadow(0 0 30px rgba(251,190,72,.5))}}
+@keyframes twinkle{0%,100%{transform:scale(1);filter:drop-shadow(0 0 6px rgba(255,214,120,.6))}50%{transform:scale(1.08);filter:drop-shadow(0 0 22px rgba(255,230,160,1)) drop-shadow(0 0 40px rgba(251,190,72,.7))}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flicker{50%{opacity:.55}}
+@keyframes spark{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+.hero .side{display:flex;flex-direction:column;grid-column:2}
+.logo>span:not(.glow){font-weight:200}
+nav a.l{text-decoration:none;opacity:.75;font-weight:400;font-size:15px;padding:10px 0}
+nav a.l:hover{opacity:1}
+.live{margin-right:auto;display:inline-flex;align-items:center;gap:7px;background:currentColor;border:0;border-radius:99px;padding:0 14px;min-height:42px;font-weight:500;font-size:15px}
+.live i{font-style:normal;color:var(--bg)}
+.rlogin{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border:1px solid currentColor;border-radius:99px;text-decoration:none;font-weight:400;font-size:15px;opacity:.9}
+.rlogin:hover{opacity:1}
+@media(max-width:600px){.rlogin span{display:none}.rlogin{padding:0;width:42px;justify-content:center}}
+@media(max-width:720px){.rlogin span{display:none}.rlogin{padding:0;width:42px;justify-content:center}nav .wrap{gap:10px;flex-wrap:nowrap}.logo{gap:10px;font-size:18px;min-width:0;white-space:nowrap}.logo .glow{width:50px;height:50px}.rlogin,.live{flex:none}.live{margin-left:auto;padding:0 11px;gap:6px;font-size:14px;white-space:nowrap}}
+@media(max-width:480px){.logo{font-size:17px;gap:8px}.logo .glow{width:46px;height:46px}nav .wrap{gap:8px}}
+@media(max-width:420px){.logo>span:not(.glow){display:none}}
+@media(max-width:380px){.logo{font-size:15px}}
+@media(max-width:350px){.logo{font-size:0}}
+@media(min-width:721px) and (max-width:1180px){nav .wrap{gap:18px}.rlogin span{display:none}.rlogin{padding:0;width:42px;justify-content:center}}
+nav:not(.solid) .live i{color:var(--ink)}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#e8604c;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+/* hero */
+.hero{position:relative;min-height:min(100svh,920px);display:flex;align-items:flex-end;color:#fff;background:#2a2622;overflow:hidden}
+.slides{position:absolute;inset:0}
+.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease;transform:scale(1.04)}
+.slides img.on{opacity:1;animation:drift 12s linear forwards}
+@keyframes drift{to{transform:scale(1)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 30%,rgba(0,0,0,.15) 55%,rgba(0,0,0,.72))}
+.hero .wrap{position:relative;z-index:1;width:100%;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:end;padding:120px max(5vw,16px) clamp(32px,5vw,64px)}
+.hero p.lead{font-size:19px;max-width:40ch;margin:20px 0 0;color:rgba(255,255,255,.85)}
+.player{background:rgba(255,255,255,.12);backdrop-filter:blur(22px) saturate(1.2);border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:18px}
+.np{display:flex;gap:16px;align-items:center}
+.np .cv{width:clamp(96px,11vw,132px);aspect-ratio:1;border-radius:14px;flex:none;background:#222 url(img/logo-512.png) center/cover no-repeat;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.np small{display:block;font-size:13px;opacity:.75}
+.np b{display:block;font-size:20px;font-weight:500;letter-spacing:-.02em;line-height:1.25;margin:2px 0}
+.np .ar{opacity:.85}
+.pbtn{width:56px;height:56px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;flex:none;margin-left:auto;transition:transform .15s}
+.pbtn:hover{transform:scale(1.06)}
+.recent{list-style:none;padding:14px 0 0;margin:16px 0 0;border-top:1px solid rgba(255,255,255,.18);display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.recent li{display:flex;gap:10px;align-items:center;min-width:0;font-size:14px;color:rgba(255,255,255,.75)}
+.recent img{width:34px;height:34px;border-radius:7px;object-fit:cover;flex:none;background:rgba(255,255,255,.15)}
+.recent span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent b{color:#fff;font-weight:400}
+.recent .nc{width:34px;height:34px;border-radius:7px;flex:none;border:1px solid rgba(255,255,255,.18)}
+.recent[hidden]{display:none}
+.recent .cap{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.recent a{color:inherit;text-decoration:none}
+.recent time{flex:none;margin-left:auto;padding-left:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* schedule */
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:22px}
+.days button{flex:none;min-height:44px;border-radius:99px;border:1px solid var(--line);background:transparent;padding:0 18px;font-weight:400}
+.days button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.slots{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.slots li{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.slots time{font-size:20px;font-weight:200;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.slots .who{font-size:18px;font-weight:400;text-decoration:none}
+.slots a.who:hover{text-decoration:underline;text-underline-offset:3px}
+.slots .k{font-size:13px;color:var(--mute)}
+.slots li.now{background:linear-gradient(90deg,rgba(242,196,176,.35),transparent)}
+.onair{font-size:12px;font-weight:500;background:#e8604c;color:#fff;border-radius:99px;padding:3px 9px;margin-left:8px;vertical-align:middle}
+@media(max-width:600px){.slots li{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 0}.slots time{grid-column:1/-1;font-size:15px;font-weight:300;color:var(--mute)}.slots .who{font-size:17px}.slots .k{font-size:12px}}
+/* news */
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:32px}
+.news{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
+.news a{text-decoration:none;display:flex;flex-direction:column;gap:10px}
+.news .im{aspect-ratio:16/9;border-radius:14px;background:#17140f url(img/logo-128.png) center/64px no-repeat}
+.news .im[style]{background-size:cover,64px;background-position:center}
+.news a:first-child{grid-column:span 2}
+.news a:first-child .im{aspect-ratio:1.91}
+.news a:first-child h3{font-size:26px;font-weight:300;letter-spacing:-.025em}
+.news small{font-size:13px;color:var(--mute)}
+.news p{margin:0;font-size:15px;color:var(--mute)}
+.news a:hover h3{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+/* party */
+.party,#residents{background:var(--bg2)}
+#schedule+.band,#residents+.band{border-top:1px solid var(--line)}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:end;margin-bottom:30px}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
+.gal figure{flex:0 0 min(78vw,380px);scroll-snap-align:start;margin:0;aspect-ratio:4/5;border-radius:16px;position:relative;overflow:hidden;background:linear-gradient(160deg,var(--c1),var(--c2))}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal figure.w{flex-basis:min(90vw,712px);aspect-ratio:3/2;align-self:center}
+.gal figcaption{position:absolute;left:14px;bottom:12px;font-size:13px}
+.ctl{display:flex;gap:10px;margin-top:12px}
+.chip,.ctl button{min-height:44px;min-width:44px;border-radius:99px;border:1px solid var(--line);background:transparent;padding:0 18px;font-weight:400}
+.lineup{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.lineup span{border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:14px;font-weight:400}
+/* residents */
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.tools{align-items:center}
+#residents .tools{flex:1 1 auto}
+#residents .head>div:first-child{margin-right:clamp(0px,3vw,32px)}
+#residents .tools .guestbtn{margin-left:auto}
+.tools .rl{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;height:44px;white-space:nowrap}
+.tools input[type=search]{height:44px}
+.tools .guestbtn{background:#2f6b45;color:#fff;border-color:#2f6b45;font-weight:500}
+.tools .guestbtn:hover{background:#25573a;border-color:#25573a}
+/* phones: search on top, then the two buttons below each other */
+@media(max-width:719px){.tools{flex-direction:column;align-items:flex-start}#residents .tools{margin-left:0}#residents .tools .guestbtn{margin-left:0}.tools input[type=search]{order:-1}.tools .rl{min-width:min(260px,80vw)}}
+input[type=search]{font:400 16px Inter,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:0 18px;min-height:44px;width:min(320px,80vw)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+.card{text-decoration:none;display:block}
+.av{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;display:grid;place-items:center;font-size:40px;font-weight:200;color:rgba(28,28,30,.5);background:hsl(var(--h) 30% 86%)}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block;transition:transform .4s}
+.card:hover .av img{transform:scale(1.04)}
+.card .t{padding:10px 2px 0}
+.card h3{font-size:16px;overflow-wrap:anywhere}
+.tag{font-size:12px;color:var(--mute);font-weight:400}
+.more{display:block;margin:32px auto 0}
+/* profile */
+.profile{display:none;padding-top:120px}
+body.prof .profile{display:block}body.prof main>section:not(.profile){display:none}
+.pgrid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:56px;align-items:start}
+.pgrid .av{border-radius:20px;font-size:96px;aspect-ratio:4/5}
+.pgrid .av img{object-position:center 25%}
+.bio{white-space:pre-line;font-size:17px;max-width:66ch;margin-top:22px}
+.plinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.slink{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid currentColor;color:inherit;opacity:.75;transition:opacity .2s,transform .2s}
+.slink:hover,.slink:focus-visible{opacity:1;transform:translateY(-2px)}
+.back{border:0;background:none;font-weight:400;padding:10px 0;margin-bottom:16px;color:var(--mute)}
+/* on air spotlight: the resident whose show is running right now */
+.spot{display:none;position:relative;overflow:hidden;background:#151311;color:#fff}
+.spot.on{display:block}
+.spot .bgp{position:absolute;inset:-40px;background:center/cover no-repeat;filter:blur(48px) saturate(1.3);opacity:.45;transform:scale(1.1)}
+.spot::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 20% 30%,rgba(21,19,17,.2),rgba(21,19,17,.85))}
+.spot .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.spot .ph2{position:relative;aspect-ratio:4/5;border-radius:22px;overflow:hidden;background:hsl(var(--h) 30% 40%);display:grid;place-items:center;font-size:96px;font-weight:200;color:rgba(255,255,255,.6);box-shadow:0 30px 70px rgba(0,0,0,.45);text-decoration:none}
+.spot .ph2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%}
+.spot .ph2::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);z-index:1}
+.spot .eq{position:absolute;right:16px;bottom:16px;z-index:2;display:flex;gap:3px;align-items:flex-end;height:26px;padding:8px 10px;box-sizing:content-box;border-radius:12px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+.spot .eq i{width:4px;border-radius:2px;background:#fff;animation:eq 1s ease-in-out infinite alternate}
+.spot .eq i:nth-child(2){animation-delay:-.4s}.spot .eq i:nth-child(3){animation-delay:-.7s}.spot .eq i:nth-child(4){animation-delay:-.2s}
+@keyframes eq{from{height:20%}to{height:100%}}
+.spot .badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;background:#e8604c;border-radius:99px;padding:6px 14px}
+.spot .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+.spot .when{font-size:15px;color:rgba(255,255,255,.75);margin-left:12px;font-variant-numeric:tabular-nums}
+.spot h2{font-size:clamp(44px,7vw,96px);margin:22px 0 6px;overflow-wrap:anywhere}
+.spot .role{font-size:16px;color:rgba(255,255,255,.7)}
+.spot .bar{height:3px;border-radius:2px;background:rgba(255,255,255,.18);margin:22px 0 0;max-width:520px;overflow:hidden}
+.spot .bar i{display:block;height:100%;background:linear-gradient(90deg,#f2c4b0,#e8604c);border-radius:inherit;transition:width 1s}
+.spot .sbio{font-size:17px;line-height:1.65;color:rgba(255,255,255,.85);max-width:62ch;margin:22px 0 0;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.spot .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.spot .acts a,.spot .acts button{min-height:48px;border-radius:99px;padding:0 24px;display:inline-flex;align-items:center;gap:10px;font-weight:500;text-decoration:none;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff}
+.spot .acts .pri{background:#fff;color:var(--ink);border-color:#fff}
+.spot .sl{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.spot .sl a{color:rgba(255,255,255,.85)}
+.spot .next{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);font-size:14px;color:rgba(255,255,255,.6)}
+.spot .next b{color:#fff;font-weight:400}
+.onpill{display:none;align-items:center;gap:10px;align-self:flex-start;margin-bottom:12px;padding:8px 16px 8px 8px;border-radius:99px;background:rgba(0,0,0,.4);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-size:14px;max-width:100%}
+.onpill.on{display:inline-flex}
+.onpill img,.onpill .ini{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:#e8604c;display:grid;place-items:center;font-size:12px;font-weight:500}
+.onpill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.onpill em{font-style:normal;color:#ffb3a6;font-weight:500;margin-right:4px}
+/* next shows on the resident page */
+.nextshows{margin-top:30px;max-width:560px}
+.nextshows h3{font-size:20px;font-weight:400;margin:0 0 10px}
+.nextshows ul{list-style:none;margin:0;padding:0}
+.nextshows li{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.nextshows li:last-child{border-bottom:1px solid var(--line)}
+.nextshows time{min-width:150px}
+.nextshows .st{font-size:12px;border-radius:99px;padding:3px 10px;background:var(--bg2);color:var(--mute)}
+.nextshows .st.ok{background:var(--sage);color:var(--ink)}
+.addcal{margin-left:auto;position:relative}
+.addcal summary{list-style:none;cursor:pointer;font-size:14px;border:1px solid rgba(28,28,30,.25);border-radius:99px;padding:7px 14px;white-space:nowrap}
+.addcal summary::-webkit-details-marker{display:none}
+.addcal[open] summary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.addcal .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:190px;background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column}
+.addcal .menu a{padding:11px 14px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.addcal .menu a:hover{background:var(--bg2)}
+.nextshows .small{font-size:13px;margin:8px 0 0}
+.nextshows .past{display:block;padding:8px 0}
+.nextshows .past .ph{font-size:13px;color:var(--mute);line-height:1.3}
+.nextshows .past .ph time{min-width:0}
+.nextshows .past iframe{display:block;width:100%;height:60px;border:0;margin-top:4px;border-radius:10px;overflow:hidden}
+.nextshows .past .mcw{position:relative}
+.nextshows .past .mclayer{position:absolute;right:1px;bottom:1px;width:130px;height:58px;background:#fff;border-radius:0 10px 10px 0;display:flex;align-items:center;justify-content:flex-end;padding-right:16px;box-sizing:border-box}
+.nextshows .past .mclike{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:15px;color:var(--ink);padding:6px 10px;border-radius:99px;font-variant-numeric:tabular-nums}
+.nextshows .past .mclike:focus-visible{outline:2px solid currentColor}
+.nextshows .past .mclike.on{color:#d2502f}
+.nextshows .past .mclike.on path{fill:currentColor}
+.nextshows .more{all:unset;cursor:pointer;font-size:14px;margin-top:10px;text-decoration:underline}
+.nextshows.dark{margin-top:26px}
+.nextshows.dark li{border-color:rgba(255,255,255,.14)}
+.nextshows.dark .addcal summary{border-color:rgba(255,255,255,.3);color:#fff}
+.nextshows.dark .addcal[open] summary{background:#fff;color:var(--ink)}
+.nextshows.dark .st{background:rgba(255,255,255,.12);color:rgba(255,255,255,.8)}
+.nextshows.dark .st.ok{background:rgba(207,220,211,.25);color:#fff}
+/* follow button (follow.js) */
+.fol{display:inline-flex;align-items:center;gap:8px;min-height:46px;border-radius:99px;padding:0 22px;font-weight:400;border:1px solid rgba(28,28,30,.25);background:transparent;color:inherit;cursor:pointer}
+.fol[hidden]{display:none}
+.pbtns{align-items:center}.pbtns .plinks{display:contents}
+.pbtns .slink{width:46px;height:46px;padding:0;background:transparent;border-color:rgba(28,28,30,.25);opacity:1;color:inherit}
+.fol.on{background:var(--sage);border-color:var(--sage);color:var(--ink)}
+.spot .acts .fol.on{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5);color:#fff}
+.fhelp{max-width:min(440px,calc(100vw - 32px));border:0;border-radius:20px;padding:24px;color:var(--ink);background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.fhelp::backdrop{background:rgba(0,0,0,.45)}
+.fhelp h3{margin:0 0 10px;font-size:22px;font-weight:400}
+.fhelp ol{padding-left:20px;line-height:1.6}
+.fhelp button{margin-top:8px;min-height:46px;width:100%;border:0;border-radius:99px;background:var(--ink);color:#fff;font-weight:500}
+.fhelp button.fsec{background:transparent;color:var(--ink)}
+.fhelp .ii{vertical-align:-3px}
+.fhelp:has(.fpic){font-size:15px;line-height:1.45;margin-top:12px;max-height:calc(100dvh - 90px)}
+.fhelp:has(.fpic) h3{font-size:20px}
+.fhelp ol li{margin-bottom:8px}
+.fpic{margin:8px 0 4px;border-radius:12px;background:#f2f2f7;overflow:hidden;font-size:15px;color:#1c1c1e}
+.frow{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid rgba(0,0,0,.08)}
+.frow:first-child{border-top:0;opacity:.45}
+.frow.hi{background:#fff;box-shadow:inset 0 0 0 2px #0a84ff;border-radius:12px}
+.fbar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:14px}
+.fbar span{color:#0a84ff}.fbar .hi{font-weight:700;border:2px solid #0a84ff;border-radius:99px;padding:2px 10px}
+.farrow{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:#0a84ff;font-size:28px;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:fbob 1.2s ease-in-out infinite;pointer-events:none}
+.farrow.r{left:26%;animation-name:fbob}
+@keyframes fbob{50%{transform:translate(-50%,8px)}}@keyframes fbobr{50%{transform:translateY(8px)}}
+.ponair{display:none;margin-left:10px}body.live-prof .ponair{display:inline-block}
+@media(max-width:900px){.spot .wrap{grid-template-columns:minmax(0,1fr)}.spot .ph2{max-width:440px;width:100%;aspect-ratio:1;justify-self:center}}
+@media(max-width:600px){.spot .ph2{aspect-ratio:1}.spot h2{margin-top:16px}.spot .when{display:block;margin:10px 0 0}.spot .sbio{-webkit-line-clamp:4;font-size:16px}.spot .acts a,.spot .acts button{flex:1 1 auto;justify-content:center}}
+/* app + footer */
+.app{background:var(--sage)}
+.app .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btns a{background:var(--ink);color:#fff;text-decoration:none;border-radius:99px;padding:12px 22px;font-weight:400}
+footer{padding:36px max(5vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between}
+footer a{margin-right:18px;text-decoration:none}
+/* mini player */
+.mini{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px)}
+.mini .pb{width:46px;height:46px;border-radius:50%;border:0;background:var(--ink);display:grid;place-items:center;flex:none}
+.mini .th{width:42px;height:42px;border-radius:8px;flex:none;background:#222 url(img/logo-128.png) center/cover no-repeat}
+.mini .info{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px}
+.mini input{width:110px;accent-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+@media(max-width:900px){.hero .side{grid-column:auto}.hero .wrap,.ph,.pgrid{grid-template-columns:minmax(0,1fr)}nav a.l{display:none}.news a:first-child{grid-column:auto}}
+@media(max-width:600px){.mini input{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recent li:nth-child(n+5){display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* christmas: Santa glides in arcs across the screen and dances to the beat of the stream */
+.xmas{--w:130px;position:fixed;left:0;top:0;width:var(--w);z-index:40;pointer-events:none;animation:flyx 30s linear infinite alternate}
+.xmas .fy{animation:flyy 8s ease-in-out infinite alternate}
+.xmas svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
+@keyframes flyx{from{transform:translateX(4px)}to{transform:translateX(calc(100vw - var(--w) - 4px))}}
+@keyframes flyy{0%{transform:translateY(10vh)}30%{transform:translateY(44vh)}60%{transform:translateY(20vh)}100%{transform:translateY(min(62vh,calc(100vh - 290px)))}}
+.xmas .fy{position:relative}
+.xmas .elf{opacity:0;transform:translateY(-60px) scale(.4) rotate(-20deg);transition:opacity 1s,transform 1.2s cubic-bezier(.2,1.6,.4,1)}
+.duo .xmas .elf{opacity:1;transform:none}
+.xmas.santa{visibility:hidden;animation:none}
+.santa-on .xmas.santa{visibility:visible;animation:flyx 30s linear infinite alternate}
+.santa-on .xmas.santa .fy{animation-delay:-2.4s}
+.santa-on .xmas.santa.glide,.santa-on .xmas.santa.glide .fy,.xmas.elfbox.glide,.xmas.elfbox.glide .fy{animation:none}
+.duo .xmas.elfbox.glide .elf{transition:none}
+.xmas.elfbox{--w:112px;animation:flyx 41s linear infinite alternate-reverse;animation-delay:-17s}
+.xmas.elfbox .fy{animation:flyy2 11s ease-in-out infinite alternate;animation-delay:-5s}
+@keyframes flyy2{0%{transform:translateY(min(58vh,calc(100vh - 270px)))}35%{transform:translateY(14vh)}70%{transform:translateY(40vh)}100%{transform:translateY(6vh)}}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:39;overflow:hidden}
+.fx i{position:absolute;left:0;top:0;width:8px;height:8px;background:#ffe9a8;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 2px rgba(120,60,0,.55)) drop-shadow(0 0 6px rgba(255,190,40,.95))}
+.fx .sleigh{position:absolute;left:0;top:0;width:clamp(150px,18vw,240px);filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+.fx svg{position:absolute;left:0;top:0;width:24px;height:24px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+@media(max-width:600px){.xmas{--w:92px}.xmas.elfbox{--w:80px}}
+@media(prefers-reduced-motion:reduce){.xmas{display:none}}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<nav id="nav"><div class="wrap">
+  <a class="logo" href="#home"><span class="glow" role="img" aria-label="Ibiza Stardust Radio logo">
+      <img class="l-ring" src="img/logo-ring.png" alt="">
+      <img class="l-text" src="img/logo-text.png" alt="">
+      <img class="l-star" src="img/logo-star.png" alt="">
+      <i class="sp" style="--x:8%;--y:14%;--s:18px;--d:2.6s;--t:0s"></i>
+      <i class="sp" style="--x:86%;--y:10%;--s:14px;--d:3.1s;--t:.7s"></i>
+      <i class="sp" style="--x:92%;--y:62%;--s:20px;--d:2.2s;--t:1.3s"></i>
+      <i class="sp" style="--x:2%;--y:70%;--s:12px;--d:2.8s;--t:1.9s"></i>
+      <i class="sp" style="--x:70%;--y:2%;--s:10px;--d:2.4s;--t:.4s"></i>
+      <i class="sp" style="--x:20%;--y:92%;--s:16px;--d:3.4s;--t:1.1s"></i>
+      <i class="sp" style="--x:78%;--y:88%;--s:12px;--d:2.5s;--t:2.2s"></i>
+      <i class="sp" style="--x:34%;--y:4%;--s:9px;--d:2s;--t:1.6s"></i>
+</span>Ibiza Stardust <span>Radio</span></a>
+  <button class="live" data-play><i>Listen live</i></button>
+  <a class="l" href="#schedule">Schedule</a>
+  <a class="l" href="#residents">Residents</a>
+  <a class="l" href="#news">News</a>
+  <a class="l" href="#party">Resident Party</a>
+  <a class="l" href="#app">App</a>
+  <a class="rlogin" href="resident/" aria-label="Resident login"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Resident login</span></a>
+</div></nav>
+
+<main>
+<section class="hero" id="home">
+  <div class="slides" id="slides" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="sr-only">
+      <h1>The sound of Ibiza, live around the clock.</h1>
+      <p class="lead">House, deep, afro and melodic sets from our resident DJs all over the world.</p>
+    </div>
+    <div class="side">
+    <a class="onpill" id="onPill" href="#onair"></a>
+    <div class="player" aria-live="polite">
+      <div class="np">
+        <div class="cv" id="npCover"></div>
+        <div style="min-width:0">
+          <small>Now playing</small>
+          <b id="npTitle">Ibiza Stardust Radio</b>
+          <span class="ar" id="npArtist">Live stream</span>
+        </div>
+        <button class="pbtn" data-play aria-label="Play live stream"><svg viewBox="0 0 24 24" width="22" height="22" id="heroIcon"><path d="M7 4l13 8-13 8z" fill="#1c1c1e"/></svg></button>
+      </div>
+      <ul class="recent" id="recent" aria-label="Upcoming shows"></ul>
+    </div>
+    <div id="chat" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section class="band spot" id="onair" aria-labelledby="spotName" aria-live="polite">
+  <div class="bgp" id="spotBg"></div>
+  <div class="wrap">
+    <a class="ph2" id="spotAv" href="#residents"></a>
+    <div>
+      <span class="badge">On air now</span><span class="when" id="spotWhen"></span>
+      <h2 id="spotName"></h2>
+      <div class="role" id="spotRole"></div>
+      <div class="bar" aria-hidden="true"><i id="spotBar"></i></div>
+      <p class="sbio" id="spotBio"></p>
+      <div class="acts">
+        <button class="pri" data-play><svg viewBox="0 0 24 24" width="16" height="16" id="spotIcon"><path d="M7 4l13 8-13 8z" fill="#1c1c1e"/></svg><span id="spotPlay">Listen live</span></button>
+        <a id="spotProf" href="#residents">Full profile</a>
+        <button class="fol" id="spotFollow" data-follow hidden></button>
+      </div>
+      <div class="nextshows dark" id="spotCal" hidden></div>
+      <div class="sl" id="spotLinks"></div>
+      <div class="next" id="spotNext" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="schedule">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow" id="weekLabel">Today to next Monday</span><h2>Schedule</h2></div>
+      <p class="mute" style="margin:0;max-width:40ch">All times in Ibiza time (CET).</p>
+    </div>
+    <div class="days" id="days" role="tablist" aria-label="Day"></div>
+    <ul class="slots" id="slots"><li><span class="mute">Loading schedule…</span></li></ul>
+  </div>
+</section>
+
+<section class="band" id="residents">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow" id="rcount">Our DJs</span><h2>Residents</h2></div>
+      <div class="tools">
+        <input type="search" id="q" placeholder="Search a DJ" aria-label="Search residents">
+        <a class="chip rl guestbtn" href="guest/">Guest appearance? Send your mix →</a>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <button class="chip more" id="more">Show more</button>
+  </div>
+</section>
+
+<section class="band" id="news">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow">From the scene</span><h2>News</h2></div>
+      <p class="mute" style="margin:0;max-width:44ch">DJs, clubs, festivals and Ibiza. Updated automatically several times a day.</p>
+    </div>
+    <div class="news" id="newsGrid"><p class="mute">Loading news…</p></div>
+  </div>
+</section>
+
+<section class="band party" id="party">
+  <div class="wrap">
+    <div class="days" role="tablist" aria-label="Resident Party albums">
+      <button role="tab" id="tab24" aria-selected="true" aria-controls="album24" data-album="album24">2024</button>
+      <button role="tab" id="tab23" aria-selected="false" aria-controls="album23" data-album="album23" tabindex="-1">2023</button>
+    </div>
+    <div class="album" id="album24" role="tabpanel" aria-labelledby="tab24">
+    <div class="ph">
+      <div><span class="eyebrow">2024 · Ibiza</span><h2>Resident Party Ibiza 2024</h2></div>
+      <p class="mute" style="margin:0">Once again our residents came together on the island and played back to back from the afternoon until late into the night, high above the harbour of Ibiza. A few impressions from 2024. <span style="white-space:nowrap">Photos: Ekatarina Siewer</span></p>
+    </div>
+    <div class="gal" id="gal24" tabindex="0" aria-label="Party photos 2024">
+      <figure class="w"><img src="img/party-2024/01.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1068" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/party-2024/02.jpg" alt="Resident Party Ibiza 2024" width="960" height="1439" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/03.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1050" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/party-2024/04.jpg" alt="Resident Party Ibiza 2024" width="960" height="1386" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/05.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1026" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/06.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1068" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/07.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1054" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/party-2024/08.jpg" alt="Resident Party Ibiza 2024" width="960" height="1401" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/09.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1066" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/10.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1067" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/11.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1068" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/party-2024/12.jpg" alt="Resident Party Ibiza 2024" width="960" height="1428" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/13.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1029" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/14.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1068" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/party-2024/15.jpg" alt="Resident Party Ibiza 2024" width="960" height="1438" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/16.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1068" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/17.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1021" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/18.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1068" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/party-2024/19.jpg" alt="Resident Party Ibiza 2024" width="960" height="1439" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/20.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1068" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/party-2024/21.jpg" alt="Resident Party Ibiza 2024" width="960" height="1439" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/22.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1062" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/23.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1060" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/party-2024/24.jpg" alt="Resident Party Ibiza 2024" width="960" height="1443" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/25.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1044" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/26.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1070" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/party-2024/27.jpg" alt="Resident Party Ibiza 2024" width="960" height="1439" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/28.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1101" loading="lazy" decoding="async"></figure>
+      <figure class="w"><img src="img/party-2024/29.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1054" loading="lazy" decoding="async"></figure>
+    </div>
+    <div class="ctl"><button data-g="-1" aria-label="Previous photo">←</button><button data-g="1" aria-label="Next photo">→</button></div>
+    </div>
+    <div class="album" id="album23" role="tabpanel" aria-labelledby="tab23" hidden>
+    <div class="ph">
+      <div><span class="eyebrow">2023 · Ibiza</span><h2>Resident Party Ibiza 2023</h2></div>
+      <p class="mute" style="margin:0">Once a year our residents leave the studio and meet on the island. Our residents from all over the world played back to back at the Resident Party in Ibiza. A few impressions from 2023.</p>
+    </div>
+    <div class="gal" id="gal" tabindex="0" aria-label="Party photos 2023"></div>
+    <div class="ctl"><button data-g="-1" aria-label="Previous photo">←</button><button data-g="1" aria-label="Next photo">→</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="band profile" id="profile">
+  <div class="wrap">
+    <button class="back" id="back">← All residents</button>
+    <div class="pgrid">
+      <div class="av" id="pAv"></div>
+      <div>
+        <span class="eyebrow">Resident DJ · Ibiza Stardust Radio<span class="onair ponair">On air now</span></span>
+        <h1 id="pName"></h1>
+        <div class="bio" id="pBio"></div>
+        <div class="btns pbtns" style="margin-top:28px"><button class="fol" id="pFollow" data-follow hidden></button><span class="plinks" id="pLinks"></span></div>
+        <div class="nextshows" id="pNext" hidden></div>
+        <div class="nextshows" id="pArch" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<section class="band app" id="app">
+  <div class="wrap">
+    <div><h2>Take the island with you</h2><p style="margin:12px 0 0">Ibiza Stardust Radio for iPhone and Android.</p></div>
+    <div class="btns">
+      <a href="https://apps.apple.com/app/ibiza-stardust-radio/id6444895307">App Store</a>
+      <a href="https://play.google.com/store/apps/details?id=com.icreo.ibizastardustradio1">Google Play</a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <div><a href="https://www.instagram.com/ibizastardustradio">Instagram</a><a href="https://www.facebook.com/ibizastardustradio">Facebook</a><a href="https://www.youtube.com/ibizastardustradio">YouTube</a><a href="https://ibizastardustradio.myspreadshop.net/">Shop</a></div>
+  <div><a href="guest/">Guest DJs</a><a href="resident/">Resident login</a><a href="legal/">Legal notice &amp; privacy</a>© 2026 Ibiza Stardust Radio</div>
+</div></footer>
+
+<div class="mini">
+  <button class="pb" data-play aria-label="Play or pause"><svg viewBox="0 0 24 24" width="18" height="18" id="miniIcon"><path d="M7 4l13 8-13 8z" fill="#fff"/></svg></button>
+  <div class="th" id="miniCover"></div>
+  <div class="info"><b id="miniTitle">Ibiza Stardust Radio</b> <span class="mute" id="miniArtist">· Live</span></div>
+  <input type="range" id="vol" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
+</div>
+<div class="toast" id="toast" role="status"></div>
+<audio id="audio" preload="none" crossorigin="anonymous"></audio>
+
+<div class="fx" aria-hidden="true"></div>
+<div class="xmas elfbox" aria-hidden="true"><div class="fy"><div class="elf"><svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="stripe" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="5" fill="#e0342b"/><rect y="5" width="12" height="5" fill="#fff"/></pattern></defs><g id="eAll">
+ <g id="eLegL"><rect x="80" y="184" width="13" height="44" rx="5" fill="url(#stripe)"/><path d="M76 226 h20 q8 0 12 -10 q2 8 -6 14 h-26z" fill="#2f8f4e"/><circle cx="108" cy="215" r="3" fill="#fbc94a"/></g>
+ <g id="eLegR"><rect x="107" y="184" width="13" height="44" rx="5" fill="url(#stripe)"/><path d="M124 226 h-20 q-8 0 -12 -10 q-2 8 6 14 h26z" fill="#2f8f4e"/><circle cx="92" cy="215" r="3" fill="#fbc94a"/></g>
+ <g id="eHip">
+  <g id="eArmL"><path d="M66 132 Q50 150 52 172" stroke="#2f8f4e" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="52" cy="176" r="7" fill="#f6c9a8"/></g>
+  <g id="eArmR"><path d="M134 132 Q150 150 148 172" stroke="#2f8f4e" stroke-width="13" stroke-linecap="round" fill="none"/><line x1="146" y1="170" x2="160" y2="214" stroke="#5a3a1a" stroke-width="3.5" stroke-linecap="round"/><circle id="eHand" cx="148" cy="176" r="7" fill="#f6c9a8"/><polygon id="eWand" points="161,206 164,214 172,214 166,219 168,227 161,222 154,227 156,219 150,214 158,214" fill="#ffd84d" stroke="#f4a81b" stroke-width="1.2"/></g>
+  <path d="M80 124 h40 l18 66 h-76z" fill="#2f8f4e"/>
+  <path d="M62 190 l8 -8 l8 8 l8 -8 l8 8 l8 -8 l8 8 l8 -8 l8 8 l8 -8 l8 8 v6 h-76z" fill="#e0342b"/>
+  <rect x="76" y="148" width="48" height="8" fill="#2b2b2b"/><rect x="94" y="146" width="12" height="12" rx="2" fill="#fbc94a"/>
+  <path d="M84 124 q16 12 32 0 l-4 -6 h-24z" fill="#fff"/>
+  <g id="eHead">
+   <path d="M64 96 q-14 22 -6 40 q10 -10 12 -30z" fill="#b5532a"/><path d="M136 96 q14 22 6 40 q-10 -10 -12 -30z" fill="#b5532a"/>
+   <polygon points="72,90 52,74 76,100" fill="#f6c9a8"/><polygon points="128,90 148,74 124,100" fill="#f6c9a8"/>
+   <circle cx="100" cy="94" r="27" fill="#f6c9a8"/>
+   <path d="M73 88 q6 -22 27 -20 q21 -2 27 20 q-12 -8 -27 -6 q-15 -2 -27 6z" fill="#b5532a"/>
+   <ellipse cx="90" cy="94" rx="3.2" ry="4" fill="#2b2b2b"/><ellipse cx="110" cy="94" rx="3.2" ry="4" fill="#2b2b2b"/>
+   <path d="M85 89 l-3 -3 M115 89 l3 -3" stroke="#2b2b2b" stroke-width="1.6" stroke-linecap="round"/>
+   <circle cx="83" cy="104" r="4.5" fill="#f7a59a" opacity=".8"/><circle cx="117" cy="104" r="4.5" fill="#f7a59a" opacity=".8"/>
+   <path d="M92 106 q8 8 16 0" stroke="#c0574b" stroke-width="2.6" fill="#e86a6a" stroke-linecap="round"/>
+   <path d="M72 74 q4 -10 28 -12 q24 2 28 12 l-8 2 q-20 -6 -40 0z" fill="#e0342b"/>
+   <path d="M76 72 q10 -46 64 -54 q-14 20 -16 52z" fill="#2f8f4e"/>
+   <circle cx="141" cy="18" r="7" fill="#fbc94a"/><circle cx="141" cy="20" r="2" fill="#b58a1e"/>
+   <path d="M68 96 q0 -46 32 -46 q32 0 32 46" stroke="#1d1d1f" stroke-width="7" fill="none" stroke-linecap="round"/>
+   <rect x="58" y="86" width="16" height="24" rx="7" fill="#1d1d1f"/><rect x="126" y="86" width="16" height="24" rx="7" fill="#1d1d1f"/>
+   <rect x="61" y="90" width="5" height="16" rx="2.5" fill="#e8463a"/><rect x="134" y="90" width="5" height="16" rx="2.5" fill="#e8463a"/>
+  </g>
+ </g>
+</g></svg></div></div></div>
+<div class="xmas santa" aria-hidden="true"><div class="fy"><svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg"><g id="sAll">
+ <g id="sLegL"><rect x="74" y="188" width="20" height="42" rx="6" fill="#e0342b"/><ellipse cx="82" cy="234" rx="16" ry="9" fill="#2b2b2b"/></g>
+ <g id="sLegR"><rect x="106" y="188" width="20" height="42" rx="6" fill="#e0342b"/><ellipse cx="118" cy="234" rx="16" ry="9" fill="#2b2b2b"/></g>
+ <g id="sHip">
+  <g id="sArmL"><path d="M64 132 Q44 150 46 176" stroke="#e0342b" stroke-width="18" stroke-linecap="round" fill="none"/><circle cx="46" cy="180" r="9" fill="#fff"/><circle cx="46" cy="183" r="7" fill="#2b2b2b"/></g>
+  <g id="sArmR"><path d="M136 132 Q156 150 154 176" stroke="#e0342b" stroke-width="18" stroke-linecap="round" fill="none"/><circle cx="154" cy="180" r="9" fill="#fff"/><circle id="sHand" cx="154" cy="183" r="7" fill="#2b2b2b"/></g>
+  <ellipse cx="100" cy="156" rx="46" ry="42" fill="#e0342b"/>
+  <rect x="98" y="118" width="4" height="70" fill="#fff" opacity=".9"/>
+  <rect x="54" y="160" width="92" height="11" fill="#2b2b2b"/><rect x="91" y="157" width="18" height="17" rx="3" fill="#fbc94a"/><rect x="96" y="161" width="8" height="9" fill="#2b2b2b"/>
+  <g id="sHead">
+   <circle cx="100" cy="88" r="30" fill="#f6c9a8"/>
+   <path d="M70 90 q30 58 60 0 q-4 34 -30 38 q-26 -4 -30 -38z" fill="#fff"/>
+   <ellipse cx="100" cy="98" rx="13" ry="6" fill="#fff"/>
+   <circle cx="90" cy="82" r="3.4" fill="#2b2b2b"/><circle cx="110" cy="82" r="3.4" fill="#2b2b2b"/>
+   <circle cx="100" cy="91" r="5" fill="#f08b7b"/>
+   <circle cx="82" cy="92" r="4.5" fill="#f7a59a" opacity=".7"/><circle cx="118" cy="92" r="4.5" fill="#f7a59a" opacity=".7"/>
+   <path d="M92 104 q8 6 16 0" stroke="#c0574b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+   <path d="M68 72 q8 -44 52 -32 q20 8 26 38 l-9 0 q-8 -14 -20 -14 z" fill="#e0342b"/>
+   <rect x="66" y="64" width="70" height="13" rx="6.5" fill="#fff"/>
+   <circle cx="146" cy="78" r="9" fill="#fff"/>
+  </g>
+ </g>
+</g></svg></div></div>
+<script src="social.js?v=3"></script>
+<script>
+{
+const STREAM_URL = "https://play.radioking.io/ibiza-stardust-radio-1";
+const API = "https://api.radioking.io/widget/radio/ibiza-stardust-radio-1/track/";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => typeof u === "string" && /^https:\/\//.test(u) ? u : "";
+const localUrl = u => typeof u === "string" && /^[a-z0-9/_.-]+$/i.test(u) ? u : "";
+const hue = s => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) % 360; return h; };
+const initials = n => { const w = n.replace(/[^\p{L}\p{N} ]/gu, " ").trim().split(/\s+/).filter(x => !/^dj$/i.test(x)); return ((w[0] || n)[0] + (w[1] ? w[1][0] : "")).toUpperCase(); };
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 3200); };
+const clean = a => String(a || "").split("\u0000").filter(Boolean).join(", ");
+const getJSON = async u => { const r = await fetch(u, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); return r.json(); };
+
+// nav turns solid after the hero
+const nav = $("#nav");
+const solid = () => nav.classList.toggle("solid", document.body.classList.contains("prof") || scrollY > innerHeight * 0.6);
+addEventListener("scroll", solid, { passive: true }); solid();
+
+// hero slideshow
+getJSON("img/hero/hero.json").then(list => {
+  const box = $("#slides"); const imgs = list.filter(x => x.w >= 1600 && x.w > x.h).map(x => localUrl(x.src)).filter(Boolean);
+  if (!imgs.length) return;
+  box.innerHTML = imgs.map((s, i) => `<img src="${esc(s)}" alt="" ${i ? 'loading="lazy"' : ""}>`).join("");
+  const els = [...box.children]; let i = 0; els[0].classList.add("on");
+  if (els.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { els[i].classList.remove("on"); i = (i + 1) % els.length; els[i].classList.add("on"); }, 7000);
+  // party gallery: photos from the 2023 Resident Party
+  $("#gal").innerHTML = imgs.slice(0, 12).map(s => `<figure><img src="${esc(s)}" alt="Resident Party Ibiza" loading="lazy"></figure>`).join("");
+}).catch(() => {});
+const pal = [["#f2c4b0","#d5e2ec"],["#cfdcd3","#f2c4b0"],["#d5e2ec","#cfdcd3"],["#efe3d3","#f2c4b0"]];
+$("#gal").innerHTML = pal.map(c => `<figure style="--c1:${c[0]};--c2:${c[1]}"></figure>`).join("");
+document.querySelectorAll("[data-g]").forEach(b => b.addEventListener("click", () => { const g = b.closest(".album").querySelector(".gal"); g.scrollBy({ left: +b.dataset.g * (g.firstElementChild.offsetWidth + 14), behavior: "smooth" }); }));
+// party albums: one tab per year
+const atabs = [...document.querySelectorAll("[data-album]")];
+const showAlbum = t => atabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; document.getElementById(x.dataset.album).hidden = !on; });
+atabs.forEach((t, i) => { t.addEventListener("click", () => showAlbum(t)); t.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); const n = atabs[(i + (e.key === "ArrowRight" ? 1 : atabs.length - 1)) % atabs.length]; showAlbum(n); n.focus(); } }); });
+document.querySelectorAll(".gal").forEach(g => g.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); g.closest(".album").querySelector("[data-g='" + (e.key === "ArrowRight" ? 1 : -1) + "']").click(); } }));
+
+// player
+const audio = $("#audio"); let playing = false;
+const icon = (p, c) => p ? `<rect x="6" y="4" width="4" height="16" fill="${c}"/><rect x="14" y="4" width="4" height="16" fill="${c}"/>` : `<path d="M7 4l13 8-13 8z" fill="${c}"/>`;
+const setUI = p => { playing = p; $("#heroIcon").innerHTML = icon(p, "#1c1c1e"); $("#miniIcon").innerHTML = icon(p, "#fff"); $("#spotIcon").innerHTML = icon(p, "#1c1c1e"); $("#spotPlay").textContent = p ? "Pause" : "Listen live"; document.querySelectorAll(".live i").forEach(x => x.textContent = p ? "Pause" : "Listen live"); };
+async function toggle() {
+  if (playing) { audio.pause(); audio.removeAttribute("src"); audio.load(); setUI(false); return; }
+  audio.src = STREAM_URL + "?t=" + Date.now();
+  try { await audio.play(); setUI(true); } catch (e) { setUI(false); toast("The stream could not start. Please try again."); }
+}
+document.querySelectorAll("[data-play]").forEach(b => b.addEventListener("click", toggle));
+$("#vol").addEventListener("input", e => audio.volume = +e.target.value);
+document.querySelectorAll("[data-play-link]").forEach(a => a.addEventListener("click", () => { if (!playing) toggle(); }));
+if ("mediaSession" in navigator) { navigator.mediaSession.setActionHandler("play", () => { if (!playing) toggle(); }); navigator.mediaSession.setActionHandler("pause", () => { if (playing) toggle(); }); }
+
+// now playing
+let npTimer, RK_NOW = null;
+async function nowPlaying() {
+  clearTimeout(npTimer); let wait = 20000;
+  try {
+    const t = await getJSON(API + "current");
+    RK_NOW = t; drawSpot();
+    const title = t.title || "Ibiza Stardust Radio", artist = clean(t.artist) || "Live", cover = safeUrl(t.cover);
+    $("#npTitle").textContent = title; $("#npArtist").textContent = artist;
+    $("#miniTitle").textContent = title; $("#miniArtist").textContent = "· " + artist;
+    const bg = cover ? `url("${cover.replace(/["\\]/g, "")}")` : "url(img/logo-512.png)";
+    $("#npCover").style.backgroundImage = bg; $("#miniCover").style.backgroundImage = bg;
+    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album: "Ibiza Stardust Radio", artwork: [{ src: cover || new URL("img/logo-512.png", location.href).href, sizes: "512x512", type: cover ? "image/jpeg" : "image/png" }] });
+    if (t.end_at) wait = Math.min(60000, Math.max(8000, new Date(t.end_at) - Date.now() + 3000));
+  } catch (e) {}
+  npTimer = setTimeout(nowPlaying, wait);
+}
+nowPlaying();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) nowPlaying(); });
+
+// schedule (today up to and including next Monday, Ibiza time)
+const TZ = "Europe/Madrid";
+const fmtT = d => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(d);
+const dayKey = d => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d).map(x => [x.type, x.value])); return `${p.year}-${p.month}-${p.day}`; };
+let SCHED = null, selDay = null;
+function drawSchedule() {
+  if (!SCHED) return;
+  const today = dayKey(new Date());
+  const days = (SCHED.days || []).filter(k => k >= today).map(k => new Date(k + "T12:00:00Z"));
+  if (!days.length) days.push(new Date(today + "T12:00:00Z"));
+  if (!selDay || selDay < today) selDay = dayKey(days[0]);
+  $("#days").innerHTML = days.map(d => { const k = dayKey(d); const lbl = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(d); return `<button role="tab" data-day="${k}" aria-selected="${k === selDay}">${k === today ? "Today" : esc(lbl)}</button>`; }).join("");
+  const now = Date.now();
+  const rows = SCHED.slots.filter(x => dayKey(new Date(x.start)) === selDay);
+  $("#slots").innerHTML = rows.map(x => {
+    const s = new Date(x.start), e = new Date(x.end), live = now >= s && now < e;
+    const r = findDJ(x.name);
+    const who = r ? `<a class="who" href="#dj-${esc(r.slug)}">${esc(x.name)}</a>` : `<span class="who">${esc(x.name)}</span>`;
+    return `<li class="${live ? "now" : ""}"><time>${fmtT(s)}–${fmtT(e)}</time><div>${who}${live ? '<span class="onair">On air</span>' : ""}</div><span class="k">${esc(x.type ? x.type + " slot" : "")}</span></li>`;
+  }).join("") || '<li><span class="mute">No shows planned for this day yet. Our non-stop mix plays all day.</span></li>';
+}
+// match a calendar name to a resident: ignore case, accents, dots, spaces and a leading "DJ"
+const nkey = x => { const k = String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); return k.replace(/^dj/, "") || k; };
+const ALIAS = { gio: "dj-g-i-o-giovanni" }; // calendar name -> resident slug, for spellings that differ
+const findDJ = name => {
+  const k = nkey(name); if (!k) return null;
+  if (ALIAS[k]) return ALL.find(a => a.slug === ALIAS[k]) || null;
+  const hit = ALL.find(a => nkey(a.name) === k || nkey(a.slug) === k); if (hit) return hit;
+  if (k.length < 3) return null;
+  const pre = ALL.filter(a => nkey(a.name).startsWith(k)); return pre.length === 1 ? pre[0] : null;
+};
+// player card: only DJ shows that RadioKing already has queued, with the cover the DJ submitted. Nothing from RadioKing, nothing shown.
+const showName = a => clean(a).split(/\t|\s+-\s+(?=resident|guest)/i)[0].trim();
+let RK_NEXT = [];
+async function loadUpcoming() {
+  try { RK_NEXT = (await getJSON(API + "next?limit=30")).filter(t => /resident|guest/i.test(t.artist || "")).slice(0, 4); } catch (e) { RK_NEXT = []; }
+  drawUpcoming();
+}
+loadUpcoming(); setInterval(loadUpcoming, 5 * 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) loadUpcoming(); });
+function drawUpcoming() {
+  const now = Date.now(), today = dayKey(new Date());
+  const list = RK_NEXT.filter(t => new Date(t.started_at) > now - 5 * 60000);
+  $("#recent").hidden = !list.length;
+  $("#recent").innerHTML = list.length ? '<li class="cap">Coming up</li>' + list.map(t => {
+    const s = new Date(Math.round(new Date(t.started_at) / 300000) * 300000), who = showName(t.artist), r = findDJ(who), c = safeUrl(t.cover_url);
+    const day = dayKey(s) === today ? "Today" : new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(s);
+    const name = r ? `<a href="#dj-${esc(r.slug)}"><b>${esc(who)}</b></a>` : `<b>${esc(who)}</b>`;
+    return `<li>${c ? `<img src="${esc(c)}" alt="" loading="lazy">` : '<i class="nc"></i>'}<span>${name}${t.title ? ` · ${esc(t.title)}` : ""}</span><time>${esc(day + " " + fmtT(s))}</time></li>`;
+  }).join("") : "";
+}
+// on air spotlight: while a show runs (weekly schedule, or a DJ show RadioKing is playing right now) the DJ's resident page is featured
+// right under the hero, with a pill in the hero that jumps to it. Preview any DJ with ?onair=<slug>.
+const PREVIEW = new URLSearchParams(location.search).get("onair");
+let spotKey = "";
+function liveShow() {
+  const now = Date.now();
+  if (PREVIEW) { const r = ALL.find(a => a.slug === PREVIEW); if (r) return { name: r.name, r, start: now - 20 * 60000, end: now + 40 * 60000, type: "Resident" }; }
+  const x = SCHED && SCHED.slots.find(x => now >= new Date(x.start) && now < new Date(x.end));
+  if (x) return { name: x.name, r: findDJ(x.name), start: +new Date(x.start), end: +new Date(x.end), type: x.type };
+  if (RK_NOW && /resident|guest/i.test(RK_NOW.artist || "")) { // a DJ show that is not (yet) in the calendar
+    const name = showName(RK_NOW.artist), r = findDJ(name);
+    if (name) return { name, r, start: RK_NOW.started_at ? +new Date(RK_NOW.started_at) : 0, end: RK_NOW.end_at ? +new Date(RK_NOW.end_at) : 0, type: /guest/i.test(RK_NOW.artist) ? "Guest" : "Resident" };
+  }
+  return null;
+}
+function drawSpot() {
+  const sp = $("#onair"), pill = $("#onPill"), L = liveShow();
+  dispatchEvent(new CustomEvent("isr:live", { detail: L && { name: L.r ? L.r.name : L.name, slug: L.r ? L.r.slug : "", start: L.start, end: L.end, preview: !!PREVIEW } })); // chat.js follows the running show
+  document.body.classList.toggle("live-prof", !!(L && L.r && location.hash === "#dj-" + L.r.slug));
+  if (!L) { sp.classList.remove("on"); pill.classList.remove("on"); spotKey = ""; return; }
+  const r = L.r, now = Date.now(), name = r ? r.name : L.name;
+  const left = L.end ? Math.max(0, Math.round((L.end - now) / 60000)) : 0;
+  $("#spotWhen").textContent = L.end ? (L.start ? fmtT(new Date(L.start)) + "–" : "until ") + fmtT(new Date(L.end)) + (left ? ` · ${left} min left` : "") : "";
+  $("#spotBar").style.width = L.start && L.end > L.start ? Math.min(100, Math.max(2, (now - L.start) / (L.end - L.start) * 100)).toFixed(1) + "%" : "0";
+  // the next show after this one, so listeners know what follows
+  const nx = SCHED && L.end && SCHED.slots.find(x => new Date(x.start) >= L.end - 60000 && new Date(x.start) - L.end < 3 * 3600000);
+  $("#spotNext").hidden = !nx; if (nx) $("#spotNext").innerHTML = `Up next at ${esc(fmtT(new Date(nx.start)))}: <b>${esc(nx.name)}</b>`;
+  const key = name + "|" + (r ? r.slug : "") + "|" + (RK_NOW && RK_NOW.cover || "");
+  if (key === spotKey) return; // the rest only changes with the DJ
+  spotKey = key;
+  const cover = !r && RK_NOW && /resident|guest/i.test(RK_NOW.artist || "") ? safeUrl(RK_NOW.cover) : "";
+  const photo = r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : cover;
+  const av = $("#spotAv"); av.style.setProperty("--h", hue(name));
+  av.innerHTML = (photo ? `<img src="${esc(photo)}" alt="${esc(name)}"${r && !fbUrl(r.photoUrl) && typeof r.fy === "number" ? ` data-fx="${+r.fx}" data-fy="${+r.fy}"` : ""}>` : esc(initials(name))) + '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  av.href = r ? "#dj-" + r.slug : "#schedule";
+  $("#spotBg").style.backgroundImage = photo ? `url("${photo.replace(/["\\]/g, "")}")` : "none";
+  $("#spotName").textContent = name;
+  $("#spotRole").textContent = (/guest/i.test(L.type || "") ? "Guest DJ" : "Resident DJ") + " · live on Ibiza Stardust Radio";
+  $("#spotBio").textContent = r && r.bio ? r.bio : `${name} is on air right now. Press play and dance along.`;
+  $("#spotProf").hidden = !r; if (r) $("#spotProf").href = "#dj-" + r.slug;
+  setFollow($("#spotFollow"), r); drawNext(r, $("#spotCal"), 3);
+  $("#spotLinks").innerHTML = window.ISR_LINKS ? ISR_LINKS.html(r && r.links) : "";
+  pill.innerHTML = (photo ? `<img src="${esc(photo)}" alt="">` : `<i class="ini">${esc(initials(name))}</i>`) + `<span><em>On air</em>${esc(name)}</span>`;
+  sp.classList.add("on"); pill.classList.add("on");
+}
+setInterval(drawSpot, 30000);
+addEventListener("hashchange", drawSpot);
+$("#days").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { selDay = b.dataset.day; drawSchedule(); } });
+getJSON("schedule.json").then(d => { SCHED = d; drawSchedule(); drawSpot(); setInterval(() => { drawSchedule(); drawUpcoming(); }, 60000); }).catch(() => { $("#slots").innerHTML = '<li><span class="mute">The weekly schedule will appear here soon.</span></li>'; });
+
+// news
+const ago = ts => { const m = Math.round((Date.now() / 1000 - ts) / 60); if (m < 60) return m + " min ago"; const h = Math.round(m / 60); if (h < 36) return h + " h ago"; return Math.round(h / 24) + " days ago"; };
+getJSON("news.json").then(list => {
+  $("#newsGrid").innerHTML = list.slice(0, 21).map(n => { const u = safeUrl(n.url), im = safeUrl(n.image); if (!u) return ""; return `<a href="${esc(u)}" target="_blank" rel="noopener"><div class="im" style="${im ? `background-image:url('${esc(im.replace(/&amp;/g, "&")).replace(/'/g, "")}'),url(img/logo-128.png)` : ""}"></div><small>${esc(n.source)} · ${esc(ago(n.ts))}</small><h3>${esc(n.title)}</h3>${n.teaser ? `<p>${esc(n.teaser)}</p>` : ""}</a>`; }).join("") || '<p class="mute">No news right now.</p>';
+}).catch(() => { $("#newsGrid").innerHTML = '<p class="mute">News will appear here shortly.</p>'; });
+
+// "Follow" buttons (follow.js): listeners get a push message when this DJ has the next show
+const setFollow = (b, r) => { b.dataset.slug = r ? r.slug : ""; b.dataset.name = r ? r.name : ""; dispatchEvent(new Event("isr:follow-ui")); };
+// Instagram button on the resident page: the handle from the DJ's newest calendar booking (residents-instagram.json, made hourly
+// by the "DJ calendars" GitHub Action), otherwise the Instagram link the DJ added to their page. On phones the link opens the Instagram app.
+let IGH = {};
+const igLink = r => IGH[r.slug] ? "https://www.instagram.com/" + encodeURIComponent(IGH[r.slug]) + "/"
+  : (/^https:\/\/(www\.)?instagram\.com\/[^\s"'<>]+$/i.test((r.links || {}).instagram || "") ? r.links.instagram : "");
+// round buttons next to "Follow" for every platform the DJ added to their page (social.js), Instagram from the calendar first
+function drawIg(r) {
+  const ig = igLink(r), links = { ...(r.links || {}) };
+  if (ig) links.instagram = ig;
+  $("#pLinks").innerHTML = window.ISR_LINKS ? ISR_LINKS.html(links) : "";
+}
+getJSON("residents-instagram.json").then(d => { IGH = d || {}; const r = ALL.find(x => location.hash === "#dj-" + x.slug); if (r) drawIg(r); }).catch(() => {});
+// next shows on the resident page (upcoming.json and cal/<slug>.ics, made hourly by the "DJ calendars" GitHub Action)
+let UPCOMING = null;
+getJSON("upcoming.json").then(d => { UPCOMING = d; const r = ALL.find(x => location.hash === "#dj-" + x.slug); if (r) drawNext(r); spotKey = ""; drawSpot(); }).catch(() => {});
+// "Add to calendar" for one show: Google and Outlook open their own pre-filled "new event" page,
+// Apple opens the show's calendar file (cal/show/…, served as text/calendar) straight in the Calendar app
+const gStamp = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+function calLinks(r, x) {
+  const site = new URL("./", location.href).href, title = `${r.name} on Ibiza Stardust Radio`, details = `Listen live: ${site}`;
+  const s = new Date(x.start), e = new Date(x.end), q = encodeURIComponent;
+  return {
+    google: `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${q(title)}&dates=${gStamp(s)}/${gStamp(e)}&details=${q(details)}&location=${q(site)}`,
+    outlook: `https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=${q(title)}&startdt=${q(s.toISOString())}&enddt=${q(e.toISOString())}&body=${q(details)}&location=${q(site)}`,
+    apple: x.ics && /^cal\/show\/[\w.-]+\.ics$/.test(x.ics) ? new URL(x.ics, location.href).href : "",
+  };
+}
+document.addEventListener("click", e => { document.querySelectorAll("details.addcal[open]").forEach(d => { if (!d.contains(e.target) || e.target.closest(".menu a")) d.open = false; }); });
+function drawNext(r, box = $("#pNext"), max = 6) {
+  const now = Date.now(), list = UPCOMING && r ? (UPCOMING[r.slug] || []).filter(x => new Date(x.start) > now).slice(0, max) : [];
+  if (!list.length) { box.hidden = true; box.innerHTML = ""; return; }
+  const when = d => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d);
+  box.innerHTML = `<h3>Next shows</h3><ul>${list.map(x => { const L = calLinks(r, x);
+    return `<li><time>${esc(when(new Date(x.start)))}</time><span class="st${x.fixed ? " ok" : ""}">${x.fixed ? "Confirmed" : "Planned"}</span>` +
+      `<details class="addcal"><summary>Add to calendar</summary><div class="menu">` +
+      `<a href="${esc(L.google)}" target="_blank" rel="noopener">Google Calendar</a>` +
+      (L.apple ? `<a href="${esc(L.apple)}">Apple Calendar</a>` : "") +
+      `<a href="${esc(L.outlook)}" target="_blank" rel="noopener">Outlook</a></div></details></li>`; }).join("")}</ul>` +
+    `<p class="mute small">Times in your time zone.</p>`;
+  box.hidden = false;
+}
+// residents
+let ALL = [], shown = 48, onlyNew = false;
+const fbUrl = u => typeof u === "string" && u.startsWith("https://firebasestorage.googleapis.com/") ? u : "";
+const avHTML = r => { const p = fbUrl(r.photoUrl) || localUrl(r.photo), f = !fbUrl(r.photoUrl) && typeof r.fy === "number" ? ` data-fx="${+r.fx}" data-fy="${+r.fy}"` : ""; return p ? `<img src="${esc(p)}" alt="" loading="lazy"${f}>` : esc(initials(r.name)); };
+// keep each resident's face in frame: turn the stored face point into an object-position for the box the photo sits in
+const focus = img => {
+  const fx = +img.dataset.fx, fy = +img.dataset.fy, W = img.naturalWidth, H = img.naturalHeight, cw = img.clientWidth, ch = img.clientHeight;
+  if (!W || !H || !cw || !ch) return;
+  const k = Math.max(cw / W, ch / H), vw = cw / k, vh = ch / k;
+  const pos = (c, full, vis, at) => full - vis < 1 ? 50 : Math.min(Math.max(c * full - at * vis, 0), full - vis) / (full - vis) * 100;
+  img.style.objectPosition = `${pos(fx, W, vw, .5).toFixed(1)}% ${pos(fy, H, vh, .42).toFixed(1)}%`;
+};
+document.addEventListener("load", e => { if (e.target.dataset && e.target.dataset.fy) focus(e.target); }, true);
+// search ignores spaces, dots, hyphens and accents, so "djpurple" finds "DJ Purple" and "el figo" finds "ELFIGO"
+const sKey = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+// "New resident" only for residents who joined last month or this month (since: "YYYY-MM" in residents.json, or the date ISR first approved them in the resident area)
+const NEW_FROM = (d => new Date(d.getFullYear(), d.getMonth() - 1, 1))(new Date());
+const joined = r => r.since ? new Date(+r.since.slice(0, 4), +r.since.slice(5, 7) - 1, 1) : r.joinedAt ? new Date(r.joinedAt) : null;
+const isNew = r => { const j = joined(r); return !!j && j >= NEW_FROM; };
+const list = () => { const q = sKey($("#q").value); return ALL.filter(r => (!onlyNew || r.new || r.featured) && (!q || sKey(r.name).includes(q) || sKey(r.slug).includes(q))); };
+function render() {
+  const l = list();
+  $("#rcount").textContent = `${ALL.length} DJs from around the world` + (l.length !== ALL.length ? ` · ${l.length} shown` : "");
+  $("#grid").innerHTML = l.slice(0, shown).map(r => `<a class="card" href="#dj-${esc(r.slug)}"><div class="av" style="--h:${hue(r.name)}">${avHTML(r)}</div><div class="t"><h3>${esc(r.name)}</h3>${r.new ? '<span class="tag">New resident</span>' : ""}</div></a>`).join("") || '<p class="mute">No DJ found under that name.</p>';
+  $("#more").style.display = l.length > shown ? "block" : "none";
+}
+$("#q").addEventListener("input", () => { shown = 48; render(); });
+$("#more").addEventListener("click", () => { shown += 48; render(); });
+$("#back").addEventListener("click", () => { location.hash = "residents"; });
+function route() {
+  const h = location.hash.slice(1);
+  const r = h.startsWith("dj-") && ALL.find(x => "dj-" + x.slug === h);
+  if (r) {
+    document.body.classList.add("prof");
+    $("#pName").textContent = r.name;
+    const a = $("#pAv"); a.style.setProperty("--h", hue(r.name)); a.innerHTML = avHTML(r);
+    $("#pBio").textContent = r.bio || `${r.name} is a resident DJ on Ibiza Stardust Radio.`;
+    drawIg(r); setFollow($("#pFollow"), r); drawNext(r); drawArchive(r);
+    document.title = r.name + " · Ibiza Stardust Radio"; scrollTo(0, 0);
+  } else { document.body.classList.remove("prof"); document.title = "Ibiza Stardust Radio"; }
+  solid();
+}
+addEventListener("hashchange", route);
+// show archive: past shows as Mixcloud players. Who has it (add-on, or every paying resident during the free launch month)
+// is decided by scripts/mixcloud_archive.py, which lists their shows in Firestore public/archive; a resident listed there gets the players.
+let ARCH = null;
+const loadArchive = () => ARCH ||= getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/archive?key=${c.firebase.apiKey}`))
+  .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
+// Every show gets its Mixcloud player (mini, light, without cover art) loaded right away, so one tap on its play button
+// plays at once, also on iPhones (they block starting sound in a player that is only created after the tap).
+// Mixcloud's widget API (https://www.mixcloud.com/developers/widget/) keeps one sound at a time.
+let MCAPI = null, MCNOW = null;
+// Like button with a counter (likes.js) over the right part of the player, where Mixcloud shows its logo. On by default;
+// ?layer=0 in the address shows the plain Mixcloud player. Covering Mixcloud's branding goes against Mixcloud's rules (ISR's choice).
+const MCLAYER = new URLSearchParams(location.search).get("layer") !== "0";
+const mcApi = () => MCAPI ||= new Promise((ok, no) => {
+  const s = document.createElement("script"); s.src = "https://widget.mixcloud.com/media/js/widgetApi.js";
+  s.onload = () => ok(window.Mixcloud); s.onerror = no; document.head.append(s);
+});
+const mcHook = f => mcApi().then(M => { const w = M.PlayerWidget(f); return w.ready.then(() => {
+  w.events.play.on(() => { if (MCNOW && MCNOW !== w) MCNOW.pause(); MCNOW = w; if (playing) toggle(); }); // the live stream stops while a past show plays
+}); }).catch(() => {}); // without the API each player still works on its own
+function drawArchive(r, n = 5) {
+  const box = $("#pArch"); box.hidden = true; box.innerHTML = "";
+  if (!r) return;
+  loadArchive().then(a => {
+    const all = (a[r.slug] || []).filter(x => /^\/[^?#]+\/$/.test(x.k || "")), list = all.slice(0, n);
+    if (location.hash !== "#dj-" + r.slug || !list.length) return;
+    const day = d => d ? new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) : "";
+    const src = k => "https://player-widget.mixcloud.com/widget/iframe/?" + new URLSearchParams({ feed: k, mini: "1", light: "1" });
+    box.innerHTML = `<h3>Past shows</h3><ul>${list.map(x => `<li class="past"><div class="ph"><time>${esc(day(x.d))}</time></div><div class="mcw"><iframe src="${esc(src(x.k))}" title="${esc(x.t || "Show")}" allow="autoplay; encrypted-media" loading="lazy"></iframe>${MCLAYER ? `<span class="mclayer"><button type="button" class="mclike" data-like="${esc(x.k)}" aria-label="Like this show"></button></span>` : ""}</div></li>`).join("")}</ul>` +
+      (all.length > n ? `<button type="button" class="more" data-mcmore="${n + 5}">Show 5 more</button>` : "");
+    box.hidden = false;
+    MCNOW = null; box.querySelectorAll("iframe").forEach(mcHook); dispatchEvent(new Event("isr:likes-ui"));
+  });
+}
+$("#pArch").addEventListener("click", e => {
+  const m = e.target.closest("[data-mcmore]"); if (m) { const r = ALL.find(x => "dj-" + x.slug === location.hash.slice(1)); return drawArchive(r, +m.dataset.mcmore); }
+});
+audio.addEventListener("play", () => { if (MCNOW) MCNOW.pause(); }); // the live stream pauses a past show
+// profile changes residents made in the resident area and ISR approved (Firestore, see firestore.rules)
+const residentEdits = () => getJSON("chat-config.json").then(c => Promise.all([
+  getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/residents?key=${c.firebase.apiKey}`)
+    .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({})),
+  // pages residents publish themselves in the resident area (pages/{slug}), newest wins over older approved changes
+  getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/pages?pageSize=500&key=${c.firebase.apiKey}`)
+    .then(d => d.documents || []).catch(() => [])
+])).then(([over, pages]) => {
+  const v = x => x == null ? null : "stringValue" in x ? x.stringValue : "mapValue" in x ? Object.fromEntries(Object.entries(x.mapValue.fields || {}).map(([k, y]) => [k, v(y)])) : null;
+  for (const d of pages) {
+    const f = d.fields || {}, slug = d.name.split("/").pop(), p = { name: v(f.name), bio: v(f.bio) || "", links: v(f.links) || {}, photoUrl: v(f.photoUrl) || "" };
+    over[slug] = { ...(over[slug] || {}), ...p, t: (over[slug] || {}).t || Date.parse(d.createTime) };
+    if (!p.photoUrl) { if ((over[slug] || {}).photoUrl === "") delete over[slug].photoUrl; }
+  }
+  return over;
+}).catch(() => ({}));
+// who is paying on Patreon right now (scripts/patreon_logins.py, every few minutes): hides and shows resident pages
+const patreonNow = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/patreon?key=${c.firebase.apiKey}`))
+  .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
+Promise.all([getJSON("residents.json"), residentEdits(), patreonNow()]).then(([d, over, pay]) => {
+  const known = new Set(d.map(r => r.slug));
+  d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], name: r.name, bio: over[r.slug].bio || r.bio } : r)
+    .concat(Object.entries(over).filter(([k, o]) => !known.has(k) && o.name).map(([slug, o]) => ({ ...o, slug, featured: true, joinedAt: o.added || o.t }))); // residents added in the resident area
+  d.forEach(r => { r.new = isNew(r); if (r.slug in pay && !r.alwaysActive) r.active = pay[r.slug]; });
+  ALL = d.filter(r => r.active !== false).sort((a, b) => ((b.new ? 4 : 0) + (b.featured ? 2 : 0) + (b.photo ? 1 : 0)) - ((a.new ? 4 : 0) + (a.featured ? 2 : 0) + (a.photo ? 1 : 0)));
+  render(); route(); drawSchedule(); drawUpcoming(); drawSpot();
+}).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });
+}
+
+// dancing Santa (and his DJ elf, who joins once the music runs): dancing on the beat. With Web Audio we listen to the bass of the stream
+// (RadioKing allows CORS); on iPhone/iPad, where analysing a live stream can mute it, he dances at a steady house tempo.
+(() => {
+  const $id = id => document.getElementById(id);
+  if (!document.getElementById("sHip") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let ctx = null, an = null, buf = null, avg = 0, lastBeat = 0, ivs = [], beatLen = 60 / 124, phase = 0, prev = performance.now() / 1000;
+  const setup = () => {
+    if (ctx || iOS) return;
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ctx.createMediaElementSource(audio); an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = .6;
+      src.connect(an); an.connect(ctx.destination); buf = new Uint8Array(an.frequencyBinCount);
+    } catch (e) { ctx = null; an = null; }
+  };
+  audio.addEventListener("play", () => { setup(); if (ctx && ctx.state === "suspended") ctx.resume(); });
+  const T = (el, ox, oy, r, dx = 0, dy = 0) => el.setAttribute("transform", `translate(${dx} ${dy}) rotate(${r} ${ox} ${oy})`);
+  const parts = p => ({ all: $id(p + "All"), hip: $id(p + "Hip"), al: $id(p + "ArmL"), ar: $id(p + "ArmR"), hd: $id(p + "Head"), ll: $id(p + "LegL"), lr: $id(p + "LegR") });
+  const S = parts("s"), E = parts("e"), box = document.body;
+  let playSince = 0;
+  function dance(P, ph, playing, elf) {
+    if (!P.all) return;
+    const m = elf ? -1 : 1, q = elf ? ph + 1 : ph;                    // the elf mirrors Santa, one beat apart
+    const b = q % 2, s = Math.sin(Math.PI * ph), up = Math.abs(s), sway = m * Math.sin(Math.PI * ph / 2);
+    if (playing) {
+      const f = (ph + (elf ? 8 : 0)) % 16, spin = f >= 15 ? Math.cos(2 * Math.PI * (f - 15)) : 1;   // a little turn every 16 beats; the elf turns 8 beats after Santa
+      const k = b < 1 ? Math.sin(Math.PI * b) : 0, k2 = b >= 1 ? Math.sin(Math.PI * (b - 1)) : 0;
+      P.all.setAttribute("transform", `translate(${100 + sway * 10} ${-up * 14 + 240}) rotate(${sway * 9}) scale(${spin} ${1 - (1 - up) * .07}) translate(-100 -240)`);
+      T(P.hip, 100, 200, -sway * 6);
+      if (elf) { T(P.al, 66, 132, 150 + s * 6); T(P.ar, 134, 132, -120 - s * 30); }   // DJ: one hand on the headphones, one waving
+      else { T(P.al, 64, 132, 125 + s * 28); T(P.ar, 136, 132, -125 + s * 28); }     // both hands up, waving with the beat
+      T(P.hd, 100, 118, -sway * 10, 0, -up * 3);
+      T(P.ll, 84, 190, k * 22, 0, -k * 8); T(P.lr, 116, 190, -k2 * 22, 0, -k2 * 8);   // alternating kicks
+    } else {
+      P.all.setAttribute("transform", `translate(0 ${-up * 4})`);
+      T(P.hip, 100, 200, s * 3); T(P.al, 64, 132, 10); T(P.ar, 136, 132, -60 - up * 40); T(P.hd, 100, 118, -s * 3); T(P.ll, 84, 190, 0); T(P.lr, 116, 190, 0);
+    }
+  }
+
+  // elf sprinkles fairy dust on the beat, Santa now and then throws a little present that falls off the screen
+  const fx = document.querySelector(".fx"), eHand = $id("eWand"), sHand = $id("sHand");
+  const GIFT_COLORS = [["#e0342b", "#ffe08a"], ["#d42a22", "#fff"], ["#e8463a", "#ffd84d"]];
+  const giftSVG = ([box, rib]) => `<svg viewBox="0 0 30 30"><rect x="4" y="11" width="22" height="17" rx="2" fill="${box}"/><rect x="2" y="7" width="26" height="6" rx="1.5" fill="${box}"/><rect x="13" y="7" width="4" height="21" fill="${rib}"/><path d="M15 7 c-7 -8 -12 -1 -4 0 M15 7 c7 -8 12 -1 4 0" fill="none" stroke="${rib}" stroke-width="2"/></svg>`;
+  const at = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  let lastDust = -1, nextGift = 0;
+  function sparkle(now) {
+    if (!fx || !box.classList.contains("duo")) return;
+    const beat = Math.floor(phase);
+    if (beat !== lastDust) {
+      lastDust = beat;
+      const [x, y] = at(eHand);
+      for (let i = 0; i < 10; i++) {
+        const d = document.createElement("i"), sz = 10 + Math.random() * 10, dx = (Math.random() - .5) * 120, dy = 60 + Math.random() * 140;
+        d.style.width = d.style.height = sz + "px"; d.style.background = ["#ffc21a", "#ffd84d", "#ff6fbf", "#b98cff", "#fff4c2"][Math.floor(Math.random() * 5)];
+        fx.appendChild(d);
+        d.animate([{ transform: `translate(${x}px,${y}px) scale(.7) rotate(0)`, opacity: 1 }, { transform: `translate(${x + dx * .6}px,${y + dy * .5}px) scale(1.1) rotate(120deg)`, opacity: 1, offset: .55 }, { transform: `translate(${x + dx}px,${y + dy}px) scale(.8) rotate(${200 + Math.random() * 160}deg)`, opacity: 0 }],
+          { duration: 1400 + Math.random() * 900, easing: "cubic-bezier(.2,.6,.4,1)" }).onfinish = () => d.remove();
+      }
+    }
+  }
+  function gift(now) {
+    if (!fx) return;
+    if (!nextGift) nextGift = now + 2 + Math.random() * 2;
+    if (now < nextGift) return;
+    nextGift = now + 2.5 + Math.random() * 3;
+    const [x, y] = at(sHand); if (x < 0 || x > innerWidth) return;
+    const g = document.createElement("div"); g.innerHTML = giftSVG(GIFT_COLORS[Math.floor(Math.random() * GIFT_COLORS.length)]);
+    const el = g.firstChild; fx.appendChild(el);
+    const dir = Math.random() < .5 ? -1 : 1, vx = dir * (120 + Math.random() * 260), H = innerHeight - y + 80, steps = 24, kf = [];
+    for (let i = 0; i <= steps; i++) {                                   // a little throw upwards, then gravity takes it below the screen
+      const t = i / steps, px = x - 12 + vx * t * 2.2, py = y - 12 - 160 * t + (160 + H) * t * t * 1.0;
+      kf.push({ transform: `translate(${px}px,${py}px) rotate(${dir * 540 * t}deg) scale(${.8 + .4 * Math.min(1, t * 3)})` });
+    }
+    el.animate(kf, { duration: 2200, easing: "linear" }).onfinish = () => el.remove();
+  }
+
+  // now and then Rudolph pulls an empty sleigh across the sky, each time on another route
+  const ROUTES = [[[-0.25, 0.85], [1.05, 0.05]], [[1.05, 0.05], [-0.25, 0.85]], [[-0.25, 0.3], [1.05, 0.25]], [[1.05, 0.45], [-0.25, 0.4]]];
+  let nextSleigh = performance.now() / 1000 + 12 + Math.random() * 10, ri = Math.floor(Math.random() * 4);
+  function sleigh(now) {
+    if (!fx || now < nextSleigh) return;
+    nextSleigh = now + 25 + Math.random() * 25;
+    const [[x0, y0], [x1, y1]] = ROUTES[ri++ % ROUTES.length], W = innerWidth, H = innerHeight;
+    const el = document.createElement("img"); el.src = "img/sleigh.svg?v=3"; el.alt = ""; el.className = "sleigh"; fx.appendChild(el);
+    const ax = x0 * W, ay = y0 * H, bx = x1 * W, by = y1 * H, left = bx < ax, ang = Math.atan2(by - ay, Math.abs(bx - ax)) * 180 / Math.PI, kf = [];
+    for (let i = 0; i <= 20; i++) {
+      const t = i / 20, x = ax + (bx - ax) * t, y = ay + (by - ay) * t - Math.sin(Math.PI * t) * H * .08 + Math.sin(t * 18) * 6;
+      kf.push({ transform: `translate(${x}px,${y}px) scaleX(${left ? -1 : 1}) rotate(${ang}deg)` });
+    }
+    el.animate(kf, { duration: 7500, easing: "linear" }).onfinish = () => el.remove();
+  }
+  // first time the music starts: Santa slides in from the left on his heels, side-on, to the middle of the screen,
+  // turns to the audience and only then starts dancing and gliding around as before
+  // the elf does the same when she joins about 8 seconds later
+  const glide = { s: false, e: false };
+  function glidePose(P, elf) {
+    if (!P.all) return;
+    const ax = elf ? 66 : 64, bx = elf ? 134 : 136;
+    P.all.setAttribute("transform", "rotate(-7 100 240)");               // leaning back into the slide
+    T(P.hip, 100, 200, 0); T(P.hd, 100, 118, 6);
+    T(P.al, ax, 132, 38); T(P.ar, bx, 132, -20);                           // arms swung back
+    T(P.ll, 84, 190, -30, -4, 0); T(P.lr, 116, 190, 28, 4, 0);             // legs wide apart, sliding side-on
+  }
+  // dx/dy: animation delays at which the normal flight passes the middle of the screen at height yFrac
+  function entrance(el, key, yFrac, dx, dy) {
+    const fy = el && el.querySelector(".fy"), svg = el && el.querySelector("svg");
+    if (!el || !el.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    glide[key] = true; el.classList.add("glide");
+    const w = el.offsetWidth, cx = (innerWidth - w) / 2;
+    fy.style.transform = `translateY(${innerHeight * yFrac}px)`;
+    el.animate([{ transform: `translateX(${-w - 20}px)` }, { transform: `translateX(${cx}px)` }],
+      { duration: 1700, easing: "cubic-bezier(.12,.75,.3,1)", fill: "forwards" });
+    svg.animate([{ transform: "perspective(700px) rotateY(62deg)" }, { transform: "perspective(700px) rotateY(62deg)", offset: .7 },
+      { transform: "perspective(700px) rotateY(0deg) translateY(-10px)", offset: .88 }, { transform: "none" }],
+      { duration: 2500, easing: "ease-in-out" }).onfinish = () => {
+        glide[key] = false; fy.style.transform = "";
+        el.getAnimations().forEach(a => a.cancel()); el.classList.remove("glide");   // hand over to the normal flight
+        el.style.animationDelay = dx; fy.style.animationDelay = dy;
+      };
+  }
+  const santaBox = document.querySelector(".xmas.santa"), elfBox = document.querySelector(".xmas.elfbox");
+  function santaEntrance() { box.classList.add("santa-on"); entrance(santaBox, "s", .44, "-15s", "-2.4s"); }
+  function frame() {
+    const now = performance.now() / 1000, dt = Math.min(.1, now - prev); prev = now;
+    const playing = !audio.paused && !audio.ended && audio.currentTime > 0;
+    if (playing && an) {
+      an.getByteFrequencyData(buf);
+      let e = 0; for (let i = 1; i < 8; i++) e += buf[i]; e /= 7;   // roughly 40-330 Hz: kick drum
+      avg = avg ? avg * .94 + e * .06 : e;
+      if (e > avg * 1.18 && e > 60 && now - lastBeat > .3) {
+        const iv = now - lastBeat; lastBeat = now;
+        if (iv > .3 && iv < 1) { ivs.push(iv); if (ivs.length > 12) ivs.shift(); const m = [...ivs].sort((a, b) => a - b)[ivs.length >> 1]; beatLen = beatLen * .7 + m * .3; }
+        phase = Math.round(phase);                                   // snap to the kick
+      }
+    }
+    if (playing) phase += dt / beatLen; else phase += dt / 1.6;     // idle: slow sway when the radio is off
+    if (playing) { if (!playSince) playSince = now; } else playSince = 0;
+    if (playing && !box.classList.contains("santa-on")) santaEntrance();
+    const duo = !!playSince && now - playSince > 8;
+    if (duo && !box.classList.contains("duo")) entrance(elfBox, "e", .40, "-20.5s", "-7.7s");
+    box.classList.toggle("duo", duo);   // the elf joins about 8 seconds after the music starts
+    if (glide.s) glidePose(S, false); else dance(S, phase, playing, false);
+    if (glide.e) glidePose(E, true); else dance(E, phase, playing, true);
+    if (playing) { sparkle(now); gift(now); } else nextGift = 0;
+    sleigh(now);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="chat.js?v=3" defer></script>
+<script type="module" src="follow.js?v=3"></script>
+<script type="module" src="likes.js?v=1"></script>
+</body>
+</html>
