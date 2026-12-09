@@ -274,7 +274,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .farrow.r{left:26%;animation-name:fbob}
 @keyframes fbob{50%{transform:translate(-50%,8px)}}@keyframes fbobr{50%{transform:translateY(8px)}}
 .ponair{display:none;margin-left:10px}body.live-prof .ponair{display:inline-block}
-@media(max-width:900px){.spot .wrap{grid-template-columns:minmax(0,1fr)}.spot .ph2{max-width:440px;width:100%;aspect-ratio:1;justify-self:center}}
+@media(max-width:900px){.spot .brow{text-align:center} /* badge + time centred under the cover */.spot .wrap{grid-template-columns:minmax(0,1fr)}.spot .ph2{max-width:440px;width:100%;aspect-ratio:1;justify-self:center}}
 /* phone: photo shrinks with the screen height so title, progress bar and "up next" fit above the mini player without scrolling */
 @media(max-width:600px){.spot.on{padding-top:calc(48px + 56px)}.spot .wrap{gap:34px}.spot .ph2{aspect-ratio:1;width:min(100%,max(180px,100svh - 440px))}.spot h2{margin:12px 0 4px}.spot .role{font-size:15px}.spot .bar{margin-top:14px}.spot .when{display:inline-block;margin-left:10px;font-size:14px;white-space:nowrap}.spot .sbio{-webkit-line-clamp:4;font-size:16px}.spot .acts a,.spot .acts button{flex:1 1 auto;justify-content:center}}
 /* app + footer */
@@ -352,7 +352,7 @@ footer a{margin-right:18px;text-decoration:none}
   <div class="wrap">
     <a class="ph2" id="spotAv" href="#residents"></a>
     <div>
-      <span class="badge" id="spotBadge">On air now</span><span class="when" id="spotWhen"></span>
+      <div class="brow"><span class="badge" id="spotBadge">On air now</span><span class="when" id="spotWhen"></span></div>
       <h2 id="spotName"></h2>
       <div class="role" id="spotRole"></div>
       <div class="bar" aria-hidden="true"><i id="spotBar"></i></div>
