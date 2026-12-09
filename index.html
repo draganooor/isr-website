@@ -204,7 +204,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .spot .acts [hidden]{display:none}.spot.trk .acts{display:none}
 .spot:not(.on)+#schedule{padding-top:calc(clamp(48px,7vw,104px) + 84px)} /* schedule first under the nav when nothing is on air */
 .spot .player .bar{margin:12px 0 0;max-width:none}.spot.trk h2,.spot.trk .role{display:none} /* no DJ show: title and artist are in the player */
-.spot .player{margin-top:18px;max-width:520px;padding:14px}.spot .np{gap:10px}.spot .np .cv{width:34px;border-radius:7px;box-shadow:none}
+.spot .player{margin-top:18px;max-width:520px;padding:0;background:none;border:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none} /* no frame: floats freely under the cover */.spot .np{gap:10px}.spot .np .cv{width:34px;border-radius:7px;box-shadow:none}
 .spot .np b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spot .np small{font-size:12px}.spot .np .ar{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spot .pbtn{width:44px;height:44px}
 .spot .recent{margin-top:12px;padding-top:10px}
 .spot.hasplayer .next{display:none} /* "Coming up" in the player already lists the next shows */
