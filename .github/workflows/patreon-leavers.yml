@@ -1,0 +1,25 @@
+name: Patreon leavers (read-only)
+# One-off (Dragan, 09.12.2026): runs only on pushes to this branch, reads Patreon, changes nothing.
+on:
+  push:
+    branches: [claude/project-thread-ndi0hk]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests
+      - run: python -u scripts/patreon_leavers.py
+        env:
+          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
+      - name: encrypt (only the key behind scripts/cleanup-pub.pem reads it)
+        run: |
+          openssl rand -out /tmp/k.bin 32
+          gzip -9 -c /tmp/report.json > /tmp/report.gz
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/report.gz -out list.enc -pass file:/tmp/k.bin
+          openssl pkeyutl -encrypt -pubin -inkey scripts/cleanup-pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k.bin -out list.key.enc
+          rm -f /tmp/report.json /tmp/report.gz /tmp/k.bin
+      - uses: actions/upload-artifact@v4
+        with: {name: patreon-leavers, path: "list*.enc", retention-days: 1}
