@@ -196,11 +196,11 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .spot .acts .pri{background:#fff;color:var(--ink);border-color:#fff}
 .spot .sl{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .spot .sl a{color:rgba(255,255,255,.85)}
-.spot .next{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);font-size:14px;color:rgba(255,255,255,.6)}
+.spot .next{margin-top:14px;font-size:14px;color:rgba(255,255,255,.6)} /* right under the progress bar, so it is visible without scrolling */
 .spot .next b{color:#fff;font-weight:400}
 /* no DJ show running: the track RadioKing is playing, with its cover, time and progress */
 .spot.trk .ph2{aspect-ratio:1}.spot.trk .ph2 img{object-position:center}.spot.trk h2{font-size:clamp(36px,5.5vw,76px)}.spot.trk .sbio,.spot.trk .when{display:none}
-@media(max-width:600px){.spot h2{font-size:34px}.spot.trk h2{font-size:26px;line-height:1.2}}
+@media(max-width:600px){.spot h2{font-size:26px;line-height:1.15}.spot.trk h2{font-size:22px;line-height:1.2}}
 .spot .acts [hidden]{display:none}.spot.trk .acts{display:none}
 .onpill{display:none;align-items:center;gap:10px;align-self:flex-start;margin-bottom:12px;padding:8px 16px 8px 8px;border-radius:99px;background:rgba(0,0,0,.4);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-size:14px;max-width:100%}
 .onpill img,.onpill .ini{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:#e8604c;display:grid;place-items:center;font-size:12px;font-weight:500}
@@ -268,7 +268,8 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 @keyframes fbob{50%{transform:translate(-50%,8px)}}@keyframes fbobr{50%{transform:translateY(8px)}}
 .ponair{display:none;margin-left:10px}body.live-prof .ponair{display:inline-block}
 @media(max-width:900px){.spot .wrap{grid-template-columns:minmax(0,1fr)}.spot .ph2{max-width:440px;width:100%;aspect-ratio:1;justify-self:center}}
-@media(max-width:600px){.spot .ph2{aspect-ratio:1}.spot h2{margin-top:16px}.spot .when{display:block;margin:10px 0 0}.spot .sbio{-webkit-line-clamp:4;font-size:16px}.spot .acts a,.spot .acts button{flex:1 1 auto;justify-content:center}}
+/* phone: photo shrinks with the screen height so title, progress bar and "up next" fit above the mini player without scrolling */
+@media(max-width:600px){.spot.on{padding-top:calc(48px + 56px)}.spot .wrap{gap:20px}.spot .ph2{aspect-ratio:1;width:min(100%,max(180px,100svh - 440px))}.spot h2{margin:12px 0 4px}.spot .role{font-size:15px}.spot .bar{margin-top:14px}.spot .when{display:block;margin:8px 0 0}.spot .sbio{-webkit-line-clamp:4;font-size:16px}.spot .acts a,.spot .acts button{flex:1 1 auto;justify-content:center}}
 /* app + footer */
 .app{background:var(--sage)}
 .app .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
@@ -348,6 +349,7 @@ footer a{margin-right:18px;text-decoration:none}
       <h2 id="spotName"></h2>
       <div class="role" id="spotRole"></div>
       <div class="bar" aria-hidden="true"><i id="spotBar"></i></div>
+      <div class="next" id="spotNext" hidden></div>
       <p class="sbio" id="spotBio"></p>
       <div class="acts">
         <a id="spotProf" href="#residents">Full profile</a>
@@ -355,7 +357,6 @@ footer a{margin-right:18px;text-decoration:none}
       </div>
       <div class="nextshows dark" id="spotCal" hidden></div>
       <div class="sl" id="spotLinks"></div>
-      <div class="next" id="spotNext" hidden></div>
     </div>
   </div>
 </section>
@@ -771,7 +772,20 @@ function drawTrack(sp) {
 setInterval(drawSpot, 30000);
 addEventListener("hashchange", drawSpot);
 $("#days").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { selDay = b.dataset.day; drawSchedule(); } });
-getJSON("schedule.json").then(d => { SCHED = d; drawSchedule(); drawSpot(); setInterval(() => { drawSchedule(); drawUpcoming(); }, 60000); }).catch(() => { $("#slots").innerHTML = '<li><span class="mute">The weekly schedule will appear here soon.</span></li>'; });
+// the calendar sync writes the schedule to Firestore public/schedule every 5 minutes (a show deleted in the calendar is gone
+// within minutes); schedule.json from GitHub is only rebuilt every few hours and is the fallback if that copy is missing or stale
+const loadSched = () => getJSON("chat-config.json")
+  .then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/schedule?key=${c.firebase.apiKey}`))
+  .then(d => { const f = d.fields || {}, t = Date.parse(f.updated && f.updated.timestampValue || 0); if (!f.json || !(Date.now() - t < 30 * 60000)) throw 0; return JSON.parse(f.json.stringValue); })
+  .catch(() => getJSON("schedule.json?t=" + Math.floor(Date.now() / 300000)));
+let schedTimer = 0;
+const refreshSched = () => loadSched().then(d => {
+  SCHED = d; drawSchedule(); drawSpot(); drawUpcoming();
+  if (!schedTimer) schedTimer = setInterval(() => { drawSchedule(); drawUpcoming(); }, 60000);
+});
+refreshSched().catch(() => { if (!SCHED) $("#slots").innerHTML = '<li><span class="mute">The weekly schedule will appear here soon.</span></li>'; });
+setInterval(() => refreshSched().catch(() => {}), 120000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshSched().catch(() => {}); });
 
 // news
 const ago = ts => { const m = Math.round((Date.now() / 1000 - ts) / 60); if (m < 60) return m + " min ago"; const h = Math.round(m / 60); if (h < 36) return h + " h ago"; return Math.round(h / 24) + " days ago"; };
