@@ -19,12 +19,6 @@ $("#loginForm").addEventListener("submit", async e => {
   try { await authM.signInWithEmailAndPassword(auth, $("#lEmail").value.trim(), $("#lPass").value); }
   catch (err) { setMsg($("#lMsg"), niceError(err, true), "err"); }
 });
-$("#reset").addEventListener("click", async () => {
-  const email = $("#lEmail").value.trim();
-  if (!email) return setMsg($("#lMsg"), "Oben die E-Mail eintragen, dann nochmal tippen.", "err");
-  try { await authM.sendPasswordResetEmail(auth, email); setMsg($("#lMsg"), "Link ist unterwegs, bitte Postfach prüfen.", "ok"); }
-  catch (err) { setMsg($("#lMsg"), niceError(err, true), "err"); }
-});
 $("#logout").addEventListener("click", () => authM.signOut(auth));
 
 authM.onAuthStateChanged(auth, async u => {
