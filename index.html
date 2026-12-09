@@ -199,7 +199,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .spot .next{margin-top:14px;font-size:14px;color:rgba(255,255,255,.6)} /* right under the progress bar, so it is visible without scrolling */
 .spot .next b{color:#fff;font-weight:400}
 /* no DJ show running: the track RadioKing is playing, with its cover, time and progress */
-.spot.trk .ph2{aspect-ratio:1}.spot.trk .ph2 img{object-position:center}.spot.trk h2{font-size:clamp(36px,5.5vw,76px)}.spot.trk .sbio,.spot.trk .when{display:none}
+.spot.trk .ph2{aspect-ratio:1}.spot.trk .ph2 img{object-position:center}.spot.trk h2{font-size:clamp(36px,5.5vw,76px)}.spot.trk .sbio{display:none}
 @media(max-width:600px){.spot h2{font-size:26px;line-height:1.15}.spot.trk h2{font-size:22px;line-height:1.2}}
 .spot .acts [hidden]{display:none}.spot.trk .acts{display:none}
 .spot:not(.on)+#schedule{padding-top:calc(clamp(48px,7vw,104px) + 84px)} /* schedule first under the nav when nothing is on air */
@@ -276,7 +276,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .ponair{display:none;margin-left:10px}body.live-prof .ponair{display:inline-block}
 @media(max-width:900px){.spot .wrap{grid-template-columns:minmax(0,1fr)}.spot .ph2{max-width:440px;width:100%;aspect-ratio:1;justify-self:center}}
 /* phone: photo shrinks with the screen height so title, progress bar and "up next" fit above the mini player without scrolling */
-@media(max-width:600px){.spot.on{padding-top:calc(48px + 56px)}.spot .wrap{gap:20px}.spot .ph2{aspect-ratio:1;width:min(100%,max(180px,100svh - 440px))}.spot h2{margin:12px 0 4px}.spot .role{font-size:15px}.spot .bar{margin-top:14px}.spot .when{display:block;margin:8px 0 0}.spot .sbio{-webkit-line-clamp:4;font-size:16px}.spot .acts a,.spot .acts button{flex:1 1 auto;justify-content:center}}
+@media(max-width:600px){.spot.on{padding-top:calc(48px + 56px)}.spot .wrap{gap:20px}.spot .ph2{aspect-ratio:1;width:min(100%,max(180px,100svh - 440px))}.spot h2{margin:12px 0 4px}.spot .role{font-size:15px}.spot .bar{margin-top:14px}.spot .when{display:inline-block;margin-left:10px;font-size:14px;white-space:nowrap}.spot .sbio{-webkit-line-clamp:4;font-size:16px}.spot .acts a,.spot .acts button{flex:1 1 auto;justify-content:center}}
 /* app + footer */
 .app{background:var(--sage)}
 .app .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
