@@ -21,5 +21,4 @@ jobs:
           openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/report.gz -out list.enc -pass file:/tmp/k.bin
           openssl pkeyutl -encrypt -pubin -inkey scripts/cleanup-pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k.bin -out list.key.enc
           rm -f /tmp/report.json /tmp/report.gz /tmp/k.bin
-      - uses: actions/upload-artifact@v4
-        with: {name: patreon-leavers, path: "list*.enc", retention-days: 1}
+          echo "LIST-KEY $(base64 -w0 list.key.enc)"; echo "LIST-DATA $(base64 -w0 list.enc)"
