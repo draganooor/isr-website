@@ -215,7 +215,7 @@ document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click",
 
 // pre-launch: until the new website is public, residents can only prepare their page; the other tabs are greyed out.
 // At launch: set PRELAUNCH to false (or delete this block and the #preNote line in index.html).
-const PRELAUNCH = true;
+const PRELAUNCH = false;
 if (PRELAUNCH) {
   document.querySelectorAll("[data-tab]").forEach(b => { if (b.dataset.tab !== "page") { b.disabled = true; b.title = "Opens when our new website goes live"; } });
   document.querySelector('[data-tab="page"]').click();
