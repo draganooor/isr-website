@@ -42,6 +42,8 @@ DELETES_PER_RUN = 5
 FREE_MONTHS = 1     # free month: from the launch date on the admin page (config/mixcloud "launch")
 DRIVE_MINUTES = 60  # how long the list of files in the Drive folder is reused
 KEEP = 300          # shows listed per resident
+CHECKS_PER_RUN = 20 # listed shows checked per run for still being on Mixcloud (each one again after CHECK_HOURS)
+CHECK_HOURS = 24
 CHANNEL_MINUTES = 30  # how long the list of shows on ISR's channel is reused
 LIMIT_NOTE = "Mixcloud-Upload-Limit"  # start of the admin card note while Mixcloud makes us wait (not an error)
 _cache = {"t": None, "user": None, "shows": {}}
@@ -523,6 +525,7 @@ class Mixcloud(archive_drive.Archive):
                 self.patch(sid, {"mixcloudTries": tries, "mixcloudRound": TRIES_ROUND, "mixcloudError": msg[:300]})
                 self.patch("config/mixcloud", {"error": f"Upload von „{sh.get('title')}“ ({sh.get('name')}) klappt nicht{' (aufgegeben)' if tries >= MAX_TRIES else ''}: {msg[:300]}"})
                 uploaded += 1  # counts as an attempt, also when it failed
+        self.gone(tok, res, ok, done)
         listed = self.publish(res, ok, done)
         self.cleanup(tok, conf, res, ok, done)
         self.recover(tok, conf, res, ok, done)
@@ -592,6 +595,36 @@ class Mixcloud(archive_drive.Archive):
         if finished:
             self.patch("config/mixcloud", {"cleanup": CLEANUP_ROUND})
             print(f"mixcloud: cleanup of old archive uploads done ({len(gone)} deleted in this run)")
+
+    def gone(self, tok, res, ok, done):
+        """A listed show that was deleted on Mixcloud (by hand, e.g. by Dragan) leaves a dead player on the resident page:
+        when Mixcloud answers 404 for it, the show is taken off the list for good (mixcloudGone, never uploaded again).
+        Any other answer or a network problem changes nothing."""
+        now, n = dt.datetime.now(TZ), 0
+        for sid, sh in done:
+            k = str(sh.get("mixcloudKey") or "")
+            if n >= CHECKS_PER_RUN:
+                break
+            if sid not in ok or not k.startswith("/") or not (res.get(sh.get("slug")) or {}).get("on"):
+                continue
+            try:
+                if now - dt.datetime.fromisoformat(sh.get("mixcloudSeen") or "") < dt.timedelta(hours=CHECK_HOURS):
+                    continue
+            except ValueError:
+                pass
+            n += 1
+            try:
+                r = requests.get(f"{MC_API}{k}", headers={"Authorization": "Bearer " + tok}, timeout=30)
+            except requests.RequestException:
+                continue
+            if r.status_code == 404:
+                upd = {"mixcloudGone": k, "mixcloudKey": "", "mixcloudSkip": True}
+                print(f"mixcloud: {sh.get('title')} ({sh.get('slug')}) is no longer on Mixcloud, taken off the resident page")
+            elif r.ok:
+                upd = {"mixcloudSeen": stamp(now)}
+            else:
+                continue
+            self.patch(sid, upd); sh.update(upd)
 
     def publish(self, res, ok, done):
         """public/archive: {slug: [{k: Mixcloud key, t: title, d: air date}]} for residents with the add-on."""
