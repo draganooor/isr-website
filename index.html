@@ -808,7 +808,7 @@ document.addEventListener("click", e => { document.querySelectorAll("details.add
 function drawNext(r, box = $("#pNext"), max = 6) {
   const now = Date.now(), list = UPCOMING && r ? (UPCOMING[r.slug] || []).filter(x => new Date(x.start) > now).slice(0, max) : [];
   if (!list.length) { box.hidden = true; box.innerHTML = ""; return; }
-  const when = d => new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d);
+  const when = d => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d); // always Ibiza time (Dragan, 09.12.2026)
   box.innerHTML = `<h3>Next shows</h3><ul>${list.map(x => { const L = calLinks(r, x);
     return `<li><time>${esc(when(new Date(x.start)))}</time><span class="st${x.fixed ? " ok" : ""}">${x.fixed ? "Confirmed" : "Planned"}</span>` +
       `<details class="addcal"><summary>Add to calendar</summary><div class="menu">` +
