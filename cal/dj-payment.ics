@@ -7,4 +7,20 @@ X-WR-CALNAME:DJ Payment · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of DJ Payment on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:dj-payment-20261209T1800@ibizastardustradio
+DTSTAMP:20261010T170000Z
+DTSTART:20261209T170000Z
+DTEND:20261209T180000Z
+SUMMARY:DJ Payment on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
+URL:https://draganooor.github.io/isr-website/#dj-dj-payment
+LOCATION:https://draganooor.github.io/isr-website/
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Payment starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR
