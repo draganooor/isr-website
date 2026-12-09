@@ -62,6 +62,12 @@ MUSIC = re.compile(r"\bdj|music|house|techno|trance|electronic|party|parties|fes
 def not_abroad(t):
     return not ABROAD.search(t) or MUSIC.search(t)
 NON_LATIN = re.compile(r"[^\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F\u20AC\u2122\[\]]")
+# sources never taken over, by name or by domain (Dragan, 09.12.2026: no news from The Sun)
+BLOCK_SOURCES = {"the sun"}
+BLOCK_DOMAINS = ("thesun.co.uk", "thesun.ie", "the-sun.com")
+def blocked_source(item):
+    host = re.sub(r"^www\.", "", (item.get("url") or "").split("/")[2] if "//" in (item.get("url") or "") else "")
+    return (item.get("source") or "").strip().lower() in BLOCK_SOURCES or any(host == d or host.endswith("." + d) for d in BLOCK_DOMAINS)
 BLOCK = set(json.load(open(os.path.join(ROOT, "news-block.json")))) if os.path.exists(os.path.join(ROOT, "news-block.json")) else set()
 # no politics and no dull local news, in Spanish, Catalan and English; checked on headline and teaser
 POLITICS = re.compile(r"pol[ií]tic|psoe|\bpp\b|vox\b|podemos|sumar\b|s[aá]nchez|armengol|prohens|feij[oó]o|govern|gobierno|consell|ayuntamiento|ajuntament|council|mayor\b|alcald|minist|parlament|elecci|election|senad|diputad|congreso|partido|ley\b|law\b|decree|decreto|protest|manifestaci|huelga|strike|vivienda|housing|immigra|inmigra|pateras?|migrant|okupa|tribunal|juzgado|fiscal|sentencia|impuesto|ecotasa|tourist tax", re.I)
@@ -258,11 +264,11 @@ def main():
     for o in load("news.json", []):                                # re-check what is on the site, drop repeats of the same story
         if not clean_story(o["title"], o.get("teaser", "")) or o.get("lang") != "en":
             continue
-        if (ok_story(o["title"]) or o.get("local_ok") and not_abroad(o["title"] + " " + o.get("teaser", ""))) and o["url"] not in BLOCK and not any(same_story(o, x) for x in shown):
+        if (ok_story(o["title"]) or o.get("local_ok") and not_abroad(o["title"] + " " + o.get("teaser", ""))) and o["url"] not in BLOCK and not blocked_source(o) and not any(same_story(o, x) for x in shown):
             shown.append(o)
     seen_urls = set(load(SEEN_FILE, [])) | {o["url"] for o in shown}
     seen_titles = {o["title"].lower() for o in shown}
-    fresh = [i for i in items if i["url"] not in BLOCK and i["url"] not in seen_urls and i["title"].lower() not in seen_titles]
+    fresh = [i for i in items if i["url"] not in BLOCK and not blocked_source(i) and i["url"] not in seen_urls and i["title"].lower() not in seen_titles]
     fresh.sort(key=lambda x: (time.time() - x["ts"] > 7 * 86400, -x["ts"]))   # this week first, newest first
     now = int(time.time())
     rotate = os.environ.get("GITHUB_EVENT_NAME") == "schedule"     # manual runs only fill up, scheduled runs rotate
