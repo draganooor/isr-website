@@ -9,7 +9,11 @@ const fmtTs = t => t?.toDate ? t.toDate().toLocaleString("de-DE", { day: "numeri
 const url = path => stM.getDownloadURL(stM.ref(st, path));
 const pad = n => String(n).padStart(2, "0");
 const insta = h => h ? `<a href="https://www.instagram.com/${esc(h.replace(/^@/, ""))}/" target="_blank" rel="noopener">${esc(h)}</a>` : "";
-let G = {}, MAILCFG = {};
+let G = {}, MAILCFG = {}, LAST = null;
+// processed guests are shown folded; remember which ones are open so a live refresh doesn't snap them shut
+const OPEN = new Set();
+let NEWEST_FIRST = localStorage.getItem("gNewSort") === "newest";
+const badge = (txt, cls) => `<span class="gbadge ${cls}">${txt}</span>`;
 
 const FIELDS = ["subject", "text", "guestLink", "guestLabel", "donateLink", "donateLabel", "declineSubject", "declineText", "supporterSubject", "supporterText", "supporterLabel", "supporterLowLink", "supporterHighLink", "residentSubject", "residentText", "residentLabel", "residentLink", "bookedSubject", "bookedText", "reminderSubject", "reminderText"];
 function fillMailForm() {
@@ -49,8 +53,8 @@ async function dropFiles(x) {
     await stM.deleteObject(stM.ref(st, p)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
 }
 
-function item(x, actions, extra = "") {
-  return `<li><div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+function item(x, actions, extra = "", fold = "") {
+  const body = `<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
     ${x.photoPath ? `<a data-gphoto="${esc(x.id)}" target="_blank" rel="noopener"><img class="photo" style="width:96px" alt="" data-gimg="${esc(x.id)}"></a>` : ""}
     <div style="flex:1 1 260px"><h3>${esc(x.name)} · ${esc(x.title)}</h3>
     <div class="mute small">${insta(x.instagram)} · ${esc(x.email)}${x.size ? " · " + mb(x.size) : ""} · eingereicht ${esc(fmtTs(x.t))}${x.imported ? ` · <b>aus dem alten Formular</b> (Zeile ${esc(String(x.importRow || ""))})` : ""}</div>
@@ -60,7 +64,8 @@ function item(x, actions, extra = "") {
     ${x.bio ? `<details><summary class="small">Bio</summary><div class="pre">${esc(x.bio)}</div></details>` : ""}
     ${x.tracklist ? `<details><summary class="small">Tracklist</summary><div class="pre">${esc(x.tracklist)}</div></details>` : ""}
     <div data-gplayer="${esc(x.id)}"></div>
-    <div class="actions">${actions}</div></li>`;
+    <div class="actions">${actions}</div>`;
+  return fold ? `<li class="gdone"><details data-gfold="${esc(x.id)}"${OPEN.has(x.id) ? " open" : ""}><summary><b>${esc(x.name)}</b> · ${esc(x.title)} ${fold}</summary>${body}</details></li>` : `<li>${body}</li>`;
 }
 
 export function startGuests(unsub) {
@@ -71,13 +76,24 @@ export function startGuests(unsub) {
       <div class="actions">${(x.suggest || []).filter(s => G[s.gid]).map(s => `<button class="btn ghost" data-gdonfor="${esc(x.id)}" data-gdongid="${esc(s.gid)}" data-gdontier="${x.amount >= 20 ? "high" : "low"}">Ist ${esc(s.name)}? Supporter-Link senden</button>`).join("")}<button class="btn ghost" data-gdon="${esc(x.id)}">Erledigt</button></div></li>`).join("");
   }));
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "guestMail"), d => { MAILCFG = d.exists() ? d.data() : {}; fillMailForm(); }));
-  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "guests"), fsM.orderBy("t", "desc"), fsM.limit(300)), async s => {
-    const l = s.docs.map(d => ({ id: d.id, ...d.data() }));
-    G = Object.fromEntries(l.map(x => [x.id, x]));
+  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "guests"), fsM.orderBy("t", "desc"), fsM.limit(300)), s => {
+    LAST = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    G = Object.fromEntries(LAST.map(x => [x.id, x]));
+    render();
+  }));
+}
+
+async function render() {
+  const l = LAST || [];
+  {
     const by = st => l.filter(x => x.status === st);
-    const nw = by("new").reverse(),  // oldest first, so nobody waits longest
+    const nw = NEWEST_FIRST ? by("new") : by("new").reverse(),  // default oldest first, so nobody waits longest
       ok = by("approved"), booked = by("booked").sort((a, b) => (a.airDate + a.airTime) < (b.airDate + b.airTime) ? -1 : 1);
-    const old = l.filter(x => x.status === "done" || x.status === "declined").slice(0, 30);
+    // done (aired) first, then declined, each group newest first
+    const old = l.filter(x => x.status === "done" || x.status === "declined").slice(0, 30).sort((a, b) => (a.status === "done" ? 0 : 1) - (b.status === "done" ? 0 : 1));
+    $("#gSort").textContent = NEWEST_FIRST ? "Neueste zuerst ↓" : "Älteste zuerst ↑";
+    $("#nOk").textContent = ok.length ? `(${ok.length})` : "";
+    $("#nBooked").textContent = booked.length ? `(${booked.length})` : "";
     const b = $("#nGuests"); b.hidden = !nw.length; b.textContent = nw.length;
     const listen = x => x.path ? `<button class="btn ghost" data-glisten="${esc(x.id)}">Anhören</button>`
       : x.imported && x.driveLink ? `<span class="mute small">Mix wird gerade hierher kopiert…</span> <a class="btn ghost" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive anhören</a>` : "";
@@ -90,20 +106,32 @@ export function startGuests(unsub) {
       `<p class="small">Zusage geschickt ${esc(fmtTs(x.approvedAt))}.${x.supporter ? ` Supporter-Link (${x.supporter === "high" ? "ab" : "unter"} 20 €) geschickt ${esc(fmtTs(x.supporterAt))}.` : ""} Sobald er über seinen Link in der Mail bucht (bei älteren Zusagen: in Koalendar mit <b>${esc(x.email)}</b>), erscheint der Termin hier automatisch.</p>
       <details><summary class="small">Mit anderer E-Mail gebucht? Termin von Hand eintragen</summary>
         <div class="row"><div><input type="date" data-gdate="${esc(x.id)}"></div><div><select data-ghour="${esc(x.id)}">${hours}</select></div></div>
-        <div class="actions"><button class="btn ghost" data-gsetdate="${esc(x.id)}">Termin speichern</button></div></details>`)).join("")
+        <div class="actions"><button class="btn ghost" data-gsetdate="${esc(x.id)}">Termin speichern</button></div></details>`,
+      badge("Angenommen", "ok") + (x.supporter ? " " + badge("Supporter-Link", "sup") : ""))).join("")
       || '<li class="mute">Niemand wartet auf eine Buchung.</li>';
     $("#guestsBooked").innerHTML = booked.map(x => item(x,
       `<button class="btn" data-gdl="${esc(x.id)}">Herunterladen</button>${x.caption ? `<button class="btn ghost" data-gcopy="${esc(x.id)}">Caption kopieren</button>` : ""}${x.driveLink ? `<a class="btn ghost" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}<button class="btn ghost" data-gaired="${esc(x.id)}">Programmiert ✓</button>${x.supporterKind ? "" : `<button class="btn ghost" data-gsup="low" data-gid="${esc(x.id)}">Hat gespendet: unter 20 €</button><button class="btn ghost" data-gsup="high" data-gid="${esc(x.id)}">Hat gespendet: ab 20 €</button>`}`,
-      `<p class="small">Sendetermin <b>${esc(fmtDate(x.airDate))} · ${esc(x.airTime)} Uhr</b> (Ibiza-Zeit)</p>`)).join("")
+      `<p class="small">Sendetermin <b>${esc(fmtDate(x.airDate))} · ${esc(x.airTime)} Uhr</b> (Ibiza-Zeit)</p>`,
+      badge(`Gebucht · ${esc(fmtDate(x.airDate))} ${esc(x.airTime)}`, "book"))).join("")
       || '<li class="mute">Noch keine gebuchten Gast-Shows.</li>';
-    $("#guestsOld").innerHTML = old.map(x => `<li><b>${esc(x.name)}</b> · ${esc(x.title)} <span class="mute small">· ${x.status === "declined" ? "abgelehnt" : "gesendet " + esc(fmtDate(x.airDate))}</span>${x.driveLink ? ` <a class="small" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}</li>`).join("")
+    $("#guestsOld").innerHTML = old.map(x => `<li class="gdone"><b>${esc(x.name)}</b> · ${esc(x.title)} ${x.status === "declined" ? badge("Abgelehnt", "no") : badge("Gesendet " + esc(fmtDate(x.airDate)), "ok")}${x.driveLink ? ` <a class="small" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}</li>`).join("")
       || '<li class="mute">Noch nichts.</li>';
     for (const img of document.querySelectorAll("[data-gimg]")) {
       const u = await url(G[img.dataset.gimg].photoPath).catch(() => "");
       if (u) { img.src = u; img.parentElement.href = u; }
     }
-  }));
+  }
 }
+
+document.addEventListener("toggle", e => {
+  const id = e.target.dataset?.gfold; if (!id) return;
+  e.target.open ? OPEN.add(id) : OPEN.delete(id);
+}, true);
+$("#gSort").addEventListener("click", () => {
+  NEWEST_FIRST = !NEWEST_FIRST;
+  localStorage.setItem("gNewSort", NEWEST_FIRST ? "newest" : "oldest");
+  render();
+});
 
 document.addEventListener("click", async e => {
   const t = e.target.closest("button"); if (!t) return;

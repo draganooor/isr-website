@@ -1,0 +1,33 @@
+name: Mixcloud cleanup
+# One-off (Dragan, 08.12.2026): public shows of residents who no longer pay, see scripts/mixcloud_public_cleanup.py.
+# "list" changes nothing; "delete" deletes the shows of the last list and can't be undone.
+on:
+  workflow_dispatch:
+    inputs:
+      mode: {description: "list = only make the list, delete = delete the listed shows", required: true, default: list, type: choice, options: [list, delete]}
+concurrency: {group: mixcloud-cleanup, cancel-in-progress: false}
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/mixcloud_public_cleanup.py
+        env:
+          MODE: ${{ inputs.mode }}
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          MIXCLOUD_TOKEN: ${{ secrets.MIXCLOUD_TOKEN }}
+      - name: encrypt the list (only the key behind scripts/cleanup-pub.pem reads it)
+        run: |
+          if [ -f /tmp/report.json ]; then
+            openssl rand -out /tmp/k.bin 32
+            openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/report.json -out list.enc -pass file:/tmp/k.bin
+            openssl pkeyutl -encrypt -pubin -inkey scripts/cleanup-pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k.bin -out list.key.enc
+            echo "LIST-KEY $(base64 -w0 list.key.enc)"; echo "LIST-DATA $(base64 -w0 list.enc)"
+            rm -f /tmp/report.json /tmp/k.bin
+          fi

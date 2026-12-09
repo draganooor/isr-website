@@ -127,6 +127,28 @@ def match_by_name(everyone, donor, note):
     return strong, weak
 
 
+def first_payment(fs, ti):
+    """True for a one-off payment and for the very first payment of a PayPal subscription (that one counts as a
+    donation); False for the follow-up payments of a subscription. A subscription we haven't seen yet is checked
+    against the 62 days before this payment, so a monthly plan that started before this check existed still counts as
+    a follow-up."""
+    if not (ti.get("transaction_event_code") or "").startswith("T0002"):
+        return True
+    sub, tx = ti.get("paypal_reference_id"), ti.get("transaction_id")
+    if not sub:
+        return True  # PayPal didn't say which subscription: treat it like a donation, it shows on the admin page if unmatched
+    known = fs.get(f"paypalSubs/{sub}")
+    if known:
+        return known.get("firstTx") == tx
+    at = dt.datetime.fromisoformat((ti.get("transaction_initiation_date") or "").replace("Z", "+00:00").replace("+0000", "+00:00"))
+    earlier = [t for start in (at - dt.timedelta(days=62), at - dt.timedelta(days=31))
+               for t in transactions(start, min(start + dt.timedelta(days=31), at - dt.timedelta(seconds=1)))
+               if t.get("transaction_info", {}).get("paypal_reference_id") == sub
+               and t.get("transaction_info", {}).get("transaction_id") != tx]
+    fs.set(f"paypalSubs/{sub}", {"firstTx": "before " + at.strftime("%Y-%m-%d") if earlier else tx, "t": at}, merge=False)
+    return not earlier
+
+
 def run(s, project):
     if not os.environ.get("PAYPAL_CLIENT_ID") or not os.environ.get("PAYPAL_SECRET"):
         return "paypal: not configured"
@@ -149,6 +171,8 @@ def run(s, project):
         tx, amount = ti.get("transaction_id"), float(ti.get("transaction_amount", {}).get("value") or 0)
         if not tx or amount <= 0 or ti.get("transaction_status") not in (None, "S"):
             continue  # only money that came in
+        if not first_payment(fs, ti):
+            continue  # follow-up payments of a PayPal subscription are not donations (Dragan, 08.12.2026)
         if fs.get(f"donations/{tx}"):
             continue
         email = (pi.get("email_address") or "").strip().lower()
