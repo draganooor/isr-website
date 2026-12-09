@@ -62,7 +62,7 @@ nav a.l:hover{opacity:1}
 .rlogin{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border:1px solid currentColor;border-radius:99px;text-decoration:none;font-weight:400;font-size:15px;opacity:.9}
 .rlogin:hover{opacity:1}
 @media(max-width:600px){.rlogin span{display:none}.rlogin{padding:0;width:42px;justify-content:center}}
-@media(max-width:720px){.rlogin span{display:none}.rlogin{padding:0;width:42px;justify-content:center}nav .wrap{gap:10px;flex-wrap:nowrap}.logo{gap:10px;font-size:18px;min-width:0;white-space:nowrap}.logo .glow{width:50px;height:50px}.rlogin,.live{flex:none}.live{margin-left:auto;padding:0 11px;gap:6px;font-size:14px;white-space:nowrap}}
+@media(max-width:720px){.rlogin span{display:none}.rlogin{padding:0;width:42px;justify-content:center}nav .wrap{gap:10px;flex-wrap:nowrap}.logo{gap:10px;font-size:18px;min-width:0;white-space:nowrap}.logo .glow{width:50px;height:50px}.rlogin,.live{flex:none}.live{display:none}.rlogin{margin-left:auto}} /* phones: no "Listen live" in the nav (Dragan 09.12.), play sits in the bottom player */
 @media(max-width:480px){.logo{font-size:17px;gap:8px}.logo .glow{width:46px;height:46px}nav .wrap{gap:8px}}
 @media(max-width:420px){.logo>span:not(.glow){display:none}}
 @media(max-width:380px){.logo{font-size:15px}}
@@ -200,7 +200,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .spot .next b{color:#fff;font-weight:400}
 /* no DJ show running: the track RadioKing is playing, with its cover, time and progress */
 .spot.trk .ph2{aspect-ratio:1}.spot.trk .ph2 img{object-position:center}.spot.trk h2{font-size:clamp(36px,5.5vw,76px)}.spot.trk .sbio{display:none}
-.spot .acts [hidden]{display:none}
+.spot .acts [hidden]{display:none}.spot.trk .acts{display:none}
 .onpill{display:none;align-items:center;gap:10px;align-self:flex-start;margin-bottom:12px;padding:8px 16px 8px 8px;border-radius:99px;background:rgba(0,0,0,.4);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-size:14px;max-width:100%}
 .onpill img,.onpill .ini{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:#e8604c;display:grid;place-items:center;font-size:12px;font-weight:500}
 .onpill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -349,7 +349,6 @@ footer a{margin-right:18px;text-decoration:none}
       <div class="bar" aria-hidden="true"><i id="spotBar"></i></div>
       <p class="sbio" id="spotBio"></p>
       <div class="acts">
-        <button class="pri" data-play><svg viewBox="0 0 24 24" width="16" height="16" id="spotIcon"><path d="M7 4l13 8-13 8z" fill="#1c1c1e"/></svg><span id="spotPlay">Listen live</span></button>
         <a id="spotProf" href="#residents">Full profile</a>
         <button class="fol" id="spotFollow" data-follow hidden></button>
       </div>
@@ -612,7 +611,7 @@ document.querySelectorAll(".gal").forEach(g => g.addEventListener("keydown", e =
 // player
 const audio = $("#audio"); let playing = false;
 const icon = (p, c) => p ? `<rect x="6" y="4" width="4" height="16" fill="${c}"/><rect x="14" y="4" width="4" height="16" fill="${c}"/>` : `<path d="M7 4l13 8-13 8z" fill="${c}"/>`;
-const setUI = p => { playing = p; $("#heroIcon").innerHTML = icon(p, "#1c1c1e"); $("#miniIcon").innerHTML = icon(p, "#fff"); $("#spotIcon").innerHTML = icon(p, "#1c1c1e"); $("#spotPlay").textContent = p ? "Pause" : "Listen live"; document.querySelectorAll(".live i").forEach(x => x.textContent = p ? "Pause" : "Listen live"); };
+const setUI = p => { playing = p; $("#heroIcon").innerHTML = icon(p, "#1c1c1e"); $("#miniIcon").innerHTML = icon(p, "#fff"); document.querySelectorAll(".live i").forEach(x => x.textContent = p ? "Pause" : "Listen live"); };
 async function toggle() {
   if (playing) { audio.pause(); audio.removeAttribute("src"); audio.load(); setUI(false); return; }
   audio.src = STREAM_URL + "?t=" + Date.now();
