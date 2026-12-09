@@ -202,6 +202,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .spot.trk .ph2{aspect-ratio:1}.spot.trk .ph2 img{object-position:center}.spot.trk h2{font-size:clamp(36px,5.5vw,76px)}.spot.trk .sbio,.spot.trk .when{display:none}
 @media(max-width:600px){.spot h2{font-size:26px;line-height:1.15}.spot.trk h2{font-size:22px;line-height:1.2}}
 .spot .acts [hidden]{display:none}.spot.trk .acts{display:none}
+.spot:not(.on)+#schedule{padding-top:calc(clamp(48px,7vw,104px) + 84px)} /* schedule first under the nav when nothing is on air */
 .spot .player .bar{margin:12px 0 0;max-width:none}.spot.trk h2,.spot.trk .role{display:none} /* no DJ show: title and artist are in the player */
 .spot .player{margin-top:18px;max-width:520px;padding:14px}.spot .np{gap:10px}.spot .np .cv{width:34px;border-radius:7px;box-shadow:none}
 .spot .np b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spot .np small{font-size:12px}.spot .np .ar{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spot .pbtn{width:44px;height:44px}
@@ -367,6 +368,17 @@ footer a{margin-right:18px;text-decoration:none}
   </div>
 </section>
 
+<section class="band" id="schedule">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="eyebrow" id="weekLabel">Today to next Monday</span><h2>Schedule</h2></div>
+      <p class="mute" style="margin:0;max-width:40ch">All times in Ibiza time (CET).</p>
+    </div>
+    <div class="days" id="days" role="tablist" aria-label="Day"></div>
+    <ul class="slots" id="slots"><li><span class="mute">Loading schedule…</span></li></ul>
+  </div>
+</section>
+
 <section class="hero" id="home">
   <div class="slides" id="slides" aria-hidden="true"></div>
   <div class="wrap">
@@ -390,17 +402,6 @@ footer a{margin-right:18px;text-decoration:none}
     </div>
     <div id="chat" hidden></div>
     </div>
-  </div>
-</section>
-
-<section class="band" id="schedule">
-  <div class="wrap">
-    <div class="head">
-      <div><span class="eyebrow" id="weekLabel">Today to next Monday</span><h2>Schedule</h2></div>
-      <p class="mute" style="margin:0;max-width:40ch">All times in Ibiza time (CET).</p>
-    </div>
-    <div class="days" id="days" role="tablist" aria-label="Day"></div>
-    <ul class="slots" id="slots"><li><span class="mute">Loading schedule…</span></li></ul>
   </div>
 </section>
 
@@ -594,7 +595,8 @@ const getJSON = async u => { const r = await fetch(u, { cache: "no-store" }); if
 
 // nav turns solid after the hero
 const nav = $("#nav");
-const solid = () => nav.classList.toggle("solid", document.body.classList.contains("prof") || scrollY > innerHeight * 0.6);
+// the schedule (light band) now comes right after the on-air view: without the dark on-air view on top the nav needs its solid look
+const solid = () => nav.classList.toggle("solid", document.body.classList.contains("prof") || scrollY > innerHeight * 0.6 || !document.getElementById("onair").classList.contains("on"));
 addEventListener("scroll", solid, { passive: true }); solid();
 
 // hero slideshow
@@ -781,6 +783,7 @@ const SPOTBAR = document.querySelector("#onair .bar"), PLAYER = document.querySe
 function placePlayer() {
   const sp = $("#onair"), on = sp.classList.contains("on");
   sp.classList.toggle("hasplayer", on);
+  solid();
   // under the title the player, and the progress bar inside the player right under the "Now playing" row (Dragan, 09.12.2026)
   if (on && !sp.contains(PLAYER)) { $("#spotRole").after(PLAYER); PLAYER.querySelector(".np").after(SPOTBAR); }
   else if (!on && PLAYER.parentNode !== PLAYER_HOME) { $("#spotRole").after(SPOTBAR); PLAYER_HOME.insertBefore(PLAYER, PLAYER_NEXT); }
