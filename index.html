@@ -202,6 +202,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .spot.trk .ph2{aspect-ratio:1}.spot.trk .ph2 img{object-position:center}.spot.trk h2{font-size:clamp(36px,5.5vw,76px)}.spot.trk .sbio,.spot.trk .when{display:none}
 @media(max-width:600px){.spot h2{font-size:26px;line-height:1.15}.spot.trk h2{font-size:22px;line-height:1.2}}
 .spot .acts [hidden]{display:none}.spot.trk .acts{display:none}
+.spot .player .bar{margin:12px 0 0;max-width:none}.spot.trk h2,.spot.trk .role{display:none} /* no DJ show: title and artist are in the player */
 .spot .player{margin-top:18px;max-width:520px;padding:14px}.spot .np{gap:10px}.spot .np .cv{width:34px;border-radius:7px;box-shadow:none}
 .spot .np b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spot .np small{font-size:12px}.spot .np .ar{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spot .pbtn{width:44px;height:44px}
 .spot .recent{margin-top:12px;padding-top:10px}
@@ -776,12 +777,13 @@ function drawTrack(sp) {
 }
 // while the on-air view is shown, the player ("Now playing" + "Coming up") sits right under the title there,
 // with a small cover like the "Coming up" covers (Dragan, 09.12.2026); otherwise it stays in the hero
-const PLAYER = document.querySelector(".player"), PLAYER_HOME = PLAYER.parentNode, PLAYER_NEXT = PLAYER.nextSibling;
+const SPOTBAR = document.querySelector("#onair .bar"), PLAYER = document.querySelector(".player"), PLAYER_HOME = PLAYER.parentNode, PLAYER_NEXT = PLAYER.nextSibling;
 function placePlayer() {
   const sp = $("#onair"), on = sp.classList.contains("on");
   sp.classList.toggle("hasplayer", on);
-  if (on && !sp.contains(PLAYER)) sp.querySelector(".bar").after(PLAYER);  // title, role, progress bar, then the player
-  else if (!on && PLAYER.parentNode !== PLAYER_HOME) PLAYER_HOME.insertBefore(PLAYER, PLAYER_NEXT);
+  // under the title the player, and the progress bar inside the player right under the "Now playing" row (Dragan, 09.12.2026)
+  if (on && !sp.contains(PLAYER)) { $("#spotRole").after(PLAYER); PLAYER.querySelector(".np").after(SPOTBAR); }
+  else if (!on && PLAYER.parentNode !== PLAYER_HOME) { $("#spotRole").after(SPOTBAR); PLAYER_HOME.insertBefore(PLAYER, PLAYER_NEXT); }
 }
 new MutationObserver(placePlayer).observe($("#onair"), { attributes: true, attributeFilter: ["class"] });
 placePlayer();
