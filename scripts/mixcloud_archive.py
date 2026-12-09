@@ -296,7 +296,8 @@ class Mixcloud(archive_drive.Archive):
             if sid not in ok or not k.startswith("/"):
                 continue
             cover = self.covers().get(sh.get("driveId") or "")
-            need_pic = bool(cover) and not sh.get("mixcloudCover")
+            # "failed" = an earlier cover edit without a name (Mixcloud refused those): one more try, then "failed2"
+            need_pic = bool(cover) and sh.get("mixcloudCover") in (None, "", "failed")
             need_name = sh.get("mixcloudName") != mcname(sh)
             if not need_pic and not need_name:
                 continue
@@ -313,7 +314,7 @@ class Mixcloud(archive_drive.Archive):
             if not files and not need_name:
                 self.patch(sid, {"mixcloudCover": "none"}); sh["mixcloudCover"] = "none"; continue
             r = requests.post(f"{MC_API}/upload/{k.strip('/')}/edit/", headers={"Authorization": "Bearer " + tok},
-                              data={"name": mcname(sh)} if need_name else None, files=files or None, timeout=120)
+                              data={"name": mcname(sh)}, files=files or None, timeout=120)  # always with the name
             secs = ratelimit(r.text) if r.status_code == 403 else None
             if secs is not None:
                 self.patch("config/mixcloud", {"editWait": stamp(dt.datetime.now(TZ) + dt.timedelta(seconds=secs + 60))})
@@ -335,8 +336,10 @@ class Mixcloud(archive_drive.Archive):
                 self.patch(sid, upd); sh.update(upd)
                 print(f"mixcloud: fixed {mcname(sh)} ({sh.get('slug')}){' name' if need_name else ''}{' cover' if need_pic else ''}")
             else:
-                print(f"mixcloud: fixing {k} failed: {r.status_code} {r.text[:200]}")
-                upd = {"mixcloudCover": sh.get("mixcloudCover") or "failed", "mixcloudName": mcname(sh)}
+                print(f"mixcloud: fixing {k} failed: {r.status_code} " + r.text[:1500].replace("{", "(").replace("}", ")"))
+                was = sh.get("mixcloudCover")
+                upd = {"mixcloudCover": ("failed2" if was == "failed" else "failed") if need_pic else (was or "failed"),
+                       "mixcloudName": mcname(sh)}
                 self.patch(sid, upd); sh.update(upd)
 
     def drive_files(self):
