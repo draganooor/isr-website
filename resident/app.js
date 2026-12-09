@@ -410,6 +410,15 @@ const PLAN = () => acc?.profile || TIER;
 const tooSoon = (date, h) => { const n = ibizaNow(), d = tierNotice(SLOTCFG, PLAN()); return `${date}_${pad(h)}` <= `${addDays(n.date, d)}_${pad(n.hour)}`; };
 const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
 const shortDay = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+// the resident's own clock time for an Ibiza hour, only as a hint for DJs abroad (Dragan, 09.12.2026: bold times stay Ibiza time)
+function localTime(date, hour) {
+  const guess = new Date(`${date}T${pad(hour)}:00:00Z`);
+  const ibz = +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", hourCycle: "h23" }).format(guess);
+  const real = new Date(guess.getTime() - ((ibz - hour + 24) % 24) * 3600e3);
+  if (Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Madrid" || real.getHours() === +hour) return "";
+  return "= " + real.toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" }) + " your time";
+}
+const ltHTML = (date, hour) => { const lt = localTime(date, +hour); return lt ? `<br><span class="mute small">${esc(lt)}</span>` : ""; };
 function startSlots() {
   MONTH = ibizaNow().date.slice(0, 7);
   // the Patreon tier (from the nightly sync) decides which hours this resident can book
@@ -422,7 +431,7 @@ function startSlots() {
     MINE = ALLMINE.filter(x => !isPast(x.date, x.hour)).sort((a, b) => a.id < b.id ? -1 : 1);
     tierInfo();
     $("#bMine").innerHTML = MINE.map(x => { const c = calendarLinks(x.date, x.hour);
-      return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))}
+      return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} (Ibiza time)${ltHTML(x.date, x.hour)}
       <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">Add to Google Calendar</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">Apple / Outlook calendar</a>${isLate(x.date) ? `<span class="mute small">Fixed, the cancel deadline has passed</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">Cancel</button>`}</div></li>`; }).join("") || '<li class="mute">No slots booked yet.</li>';
     if (MONTH && $("#bCal").childElementCount) drawCal();
     $("#sBooked").classList.toggle("hidden", !MINE.length);
@@ -465,9 +474,9 @@ function drawTimes() {
   const hours = [...new Set([...dayHours(SEL), ...ALLMINE.filter(m => m.date === SEL && !isPast(m.date, m.hour)).map(m => +m.hour)])].sort((a, b) => a - b);
   $("#bTimes").innerHTML = `<div class="day"><h3>${esc(dayLabel(SEL))}</h3><div class="slotpick">${hours.map(h => {
     const id = slotId(SEL, h), t = TAKEN[id];
-    if (t && t.uid === me.uid) return isLate(SEL) ? `<button type="button" class="slot mine" disabled>${pad(h)}:00 · yours ✓</button>` : `<button type="button" class="slot mine" data-unbook="${id}">${pad(h)}:00 · yours ✓</button>`;
-    if (t || BUSY.has(id)) return `<button type="button" class="slot" disabled>${pad(h)}:00</button>`;
-    return `<button type="button" class="slot" data-book="${id}">${pad(h)}:00</button>`;
+    if (t && t.uid === me.uid) return isLate(SEL) ? `<button type="button" class="slot mine" disabled>${pad(h)}:00 · yours ✓${ltHTML(SEL, h)}</button>` : `<button type="button" class="slot mine" data-unbook="${id}">${pad(h)}:00 · yours ✓${ltHTML(SEL, h)}</button>`;
+    if (t || BUSY.has(id)) return `<button type="button" class="slot" disabled>${pad(h)}:00${ltHTML(SEL, h)}</button>`;
+    return `<button type="button" class="slot" data-book="${id}">${pad(h)}:00${ltHTML(SEL, h)}</button>`;
   }).join("")}</div></div>`;
 }
 $("#bCal").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { SEL = b.dataset.day; drawCal(); } });

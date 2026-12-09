@@ -213,6 +213,8 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .nextshows li{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .nextshows li:last-child{border-bottom:1px solid var(--line)}
 .nextshows time{min-width:150px}
+.nextshows time b{font-weight:500}.nextshows .tzl{font-size:12px;opacity:.65;margin-left:4px}
+.yt{display:block;font-size:12px;opacity:.6;font-weight:300;letter-spacing:0;white-space:normal}
 .nextshows .st{font-size:12px;border-radius:99px;padding:3px 10px;background:var(--bg2);color:var(--mute)}
 .nextshows .st.ok{background:var(--sage);color:var(--ink)}
 .addcal{margin-left:auto;position:relative}
@@ -646,6 +648,13 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) nowP
 // schedule (today up to and including next Monday, Ibiza time)
 const TZ = "Europe/Madrid";
 const fmtT = d => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(d);
+// bold times are always Ibiza time; for visitors in another time zone a small hint with their own date and time (Dragan, 09.12.2026)
+const yourTime = (d, end) => {
+  const o = { weekday: "short", day: "numeric", month: "short" }, h = { hour: "2-digit", minute: "2-digit" }, f = (x, opt) => new Intl.DateTimeFormat("en-GB", opt).format(x);
+  const day = f(d, o), hm = f(d, h);
+  if (day === f(d, { ...o, timeZone: TZ }) && hm === fmtT(d)) return "";
+  return "= " + (end ? "" : day + ", ") + hm + (end ? "–" + f(end, h) : "") + (end && day !== f(d, { ...o, timeZone: TZ }) ? " (" + day + ")" : "") + " your time";
+};
 const dayKey = d => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d).map(x => [x.type, x.value])); return `${p.year}-${p.month}-${p.day}`; };
 let SCHED = null, selDay = null;
 function drawSchedule() {
@@ -661,7 +670,8 @@ function drawSchedule() {
     const s = new Date(x.start), e = new Date(x.end), live = now >= s && now < e;
     const r = findDJ(x.name);
     const who = r ? `<a class="who" href="#dj-${esc(r.slug)}">${esc(x.name)}</a>` : `<span class="who">${esc(x.name)}</span>`;
-    return `<li class="${live ? "now" : ""}"><time>${fmtT(s)}–${fmtT(e)}</time><div>${who}${live ? '<span class="onair">On air</span>' : ""}</div><span class="k">${esc(x.type ? x.type + " slot" : "")}</span></li>`;
+    const yt = yourTime(s, e);
+    return `<li class="${live ? "now" : ""}"><time>${fmtT(s)}–${fmtT(e)}${yt ? `<small class="yt">${esc(yt)}</small>` : ""}</time><div>${who}${live ? '<span class="onair">On air</span>' : ""}</div><span class="k">${esc(x.type ? x.type + " slot" : "")}</span></li>`;
   }).join("") || '<li><span class="mute">No shows planned for this day yet. Our non-stop mix plays all day.</span></li>';
 }
 // match a calendar name to a resident: ignore case, accents, dots, spaces and a leading "DJ"
@@ -808,9 +818,10 @@ document.addEventListener("click", e => { document.querySelectorAll("details.add
 function drawNext(r, box = $("#pNext"), max = 6) {
   const now = Date.now(), list = UPCOMING && r ? (UPCOMING[r.slug] || []).filter(x => new Date(x.start) > now).slice(0, max) : [];
   if (!list.length) { box.hidden = true; box.innerHTML = ""; return; }
-  const when = d => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d); // always Ibiza time (Dragan, 09.12.2026)
+  const when = d => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d);
   box.innerHTML = `<h3>Next shows</h3><ul>${list.map(x => { const L = calLinks(r, x);
-    return `<li><time>${esc(when(new Date(x.start)))}</time><span class="st${x.fixed ? " ok" : ""}">${x.fixed ? "Confirmed" : "Planned"}</span>` +
+    const yt = yourTime(new Date(x.start));
+    return `<li><time><b>${esc(when(new Date(x.start)))}</b> <span class="tzl">Ibiza time</span>${yt ? `<small class="yt">${esc(yt)}</small>` : ""}</time><span class="st${x.fixed ? " ok" : ""}">${x.fixed ? "Confirmed" : "Planned"}</span>` +
       `<details class="addcal"><summary>Add to calendar</summary><div class="menu">` +
       `<a href="${esc(L.google)}" target="_blank" rel="noopener">Google Calendar</a>` +
       (L.apple ? `<a href="${esc(L.apple)}">Apple Calendar</a>` : "") +
