@@ -74,7 +74,10 @@ nav:not(.solid) .live i{color:var(--ink)}
 /* hero */
 .hero{position:relative;min-height:min(100svh - 68px,920px);display:flex;align-items:flex-end;color:#fff;background:#2a2622;overflow:hidden}
 .slides{position:absolute;inset:0}
-.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease;transform:scale(1.04)}
+.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.6s ease;transform:scale(1.04)}
+/* photos zoomed out so faces aren't cut off; a blurred copy of the photo fills the edges (Dragan, 10.12.2026) */
+.slides .bd{position:absolute;inset:-60px;background:#2a2622 center/cover no-repeat;filter:blur(30px) brightness(.75);transition:background-image 1.6s ease}
+@media(max-aspect-ratio:1/1){.slides img{top:70px;height:56%;object-fit:cover;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}}
 .slides img.on{opacity:1;animation:drift 12s linear forwards}
 @keyframes drift{to{transform:scale(1)}}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 30%,rgba(0,0,0,.15) 55%,rgba(0,0,0,.72))}
@@ -599,9 +602,10 @@ getJSON("img/hero/hero.json").then(list => {
   // the landscape photos of the 2024 party join the slideshow, taking turns with the 2023 ones (Dragan, 09.12.2026)
   const p24 = [...document.querySelectorAll("#gal24 figure.w img")].map(i => localUrl(i.getAttribute("src"))).filter(Boolean);
   const mix = []; for (let i = 0; i < Math.max(imgs.length, p24.length); i++) { if (p24[i]) mix.push(p24[i]); if (imgs[i]) mix.push(imgs[i]); }
-  box.innerHTML = mix.map((s, i) => `<img src="${esc(s)}" alt="" ${i ? 'loading="lazy"' : ""}>`).join("");
-  const els = [...box.children]; let i = 0; els[0].classList.add("on");
-  if (els.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { els[i].classList.remove("on"); i = (i + 1) % els.length; els[i].classList.add("on"); }, 7000);
+  box.innerHTML = '<div class="bd"></div>' + mix.map((s, i) => `<img src="${esc(s)}" alt="" ${i ? 'loading="lazy"' : ""}>`).join("");
+  const bd = box.firstElementChild, els = [...box.querySelectorAll("img")]; let i = 0;
+  const show = n => { els[n].classList.add("on"); bd.style.backgroundImage = `url("${encodeURI(mix[n])}")`; }; show(0);
+  if (els.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { els[i].classList.remove("on"); i = (i + 1) % els.length; show(i); }, 7000);
   // party gallery: photos from the 2023 Resident Party
   $("#gal").innerHTML = imgs.slice(0, 12).map(s => `<figure><img src="${esc(s)}" alt="Resident Party Ibiza" loading="lazy"></figure>`).join("");
 }).catch(() => {});
