@@ -423,6 +423,27 @@ class Archive:
             self.sheet, self.tab = res_sheet, res_tab
         return copied, rows
 
+    def host(self, rid, url, user):
+        """Tags the DJ as host on the Mixcloud upload ISR's uploader just made ("hosts-0-username", Mixcloud Pro; Mixcloud
+        sends the DJ an invite). ISR's uploader doesn't know the field, so this job sets it afterwards with an edit.
+        Mixcloud wants the show's name with every edit, so the current name is read first."""
+        tok = os.environ.get("MIXCLOUD_TOKEN", "").strip()
+        key = "/" + url.split("mixcloud.com/", 1)[-1].strip("/") + "/"
+        if not tok or key == "//":
+            self.patch(f"publish/{rid}", {"hostError": "no Mixcloud access"}); return
+        try:
+            api = os.environ.get("MIXCLOUD_API", "https://api.mixcloud.com")
+            info = requests.get(f"{api}{key}", timeout=30); info.raise_for_status()
+            r = requests.post(f"{api}/upload{key}edit/", headers={"Authorization": "Bearer " + tok},
+                              data={"name": info.json().get("name") or "", "hosts-0-username": user}, timeout=60)
+            r.raise_for_status()
+            self.patch(f"publish/{rid}", {"hostTagged": True})
+            print(f"publish: {user} tagged as host on {key}")
+        except Exception as e:
+            body = getattr(getattr(e, "response", None), "text", "") or ""
+            self.patch(f"publish/{rid}", {"hostError": (str(e) + " " + body)[:300]})
+            print(f"publish: host tag {user} on {key} failed: {e} {body[:200]}")
+
     PUBLISH_LABEL = {"mixcloud": "Mixcloud", "soundcloud": "SoundCloud", "repost": "Repost"}
 
     def publish(self, conf):
@@ -461,6 +482,10 @@ class Archive:
                 self.write(f"A{n}:B{n}", [[up.strftime(place["ts"]), cell(q.get("name"))]])
                 self.write(f"D{n}:I{n}", [[cell(q.get("title")), cell(q.get("genre")), cell(q.get("description")),
                                            OPEN + mp3, OPEN + cover if cover else "", cell(acc.get("email"))]])
+                if kind == "mixcloud" and q.get("host"):  # host tag (set by this job once the uploader is done, see host())
+                    if not conf.get("publishHostCol"):
+                        self.write("K1", [["Host (Website)"]]); self.patch("config/drive", {"publishHostCol": True}); conf["publishHostCol"] = True
+                    self.write(f"K{n}", [[cell(q.get("host"))]])
                 self.patch(f"publish/{rid}", {"status": "sent", "sheetRow": n}); rows += 1
                 for path in (q.get("path"), q.get("coverPath")):  # the Drive copies are the ones the uploader reads
                     if path:
@@ -479,6 +504,8 @@ class Archive:
                 url = next((w for w in bot.split() if w.startswith("https://")), "")
                 if bot.upper().startswith("OK") and url:
                     self.patch(f"publish/{rid}", {"status": "done", "url": url})
+                    if q.get("kind") == "mixcloud" and q.get("host"):
+                        self.host(rid, url, q["host"])
                 elif q.get("bot") != bot:
                     self.patch(f"publish/{rid}", {"bot": bot[:300]})  # an error: ISR sees it in the sheet (orange) and retries
         finally:

@@ -537,7 +537,7 @@ function watchLists() {
       const st = x.status === "done" ? [`Online ✓`, "done"] : x.status === "error" ? ["Please send it again", ""] : ["Received", "new"];
       const what = x.kind === "repost" ? "Repost on SoundCloud" : `Upload to ${PUBKIND[x.kind] || x.kind}`;
       return `<li><h3>${esc(x.kind === "repost" ? (x.link || "").replace(/^https:\/\/(www\.|m\.)?/, "").split("?")[0] : x.title)} <span class="pill ${st[1]}">${esc(st[0])}</span></h3>
-        <div class="mute small">${esc(what)}${x.t ? " · " + esc(new Date(x.t.seconds * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })) : ""}</div>
+        <div class="mute small">${esc(what)}${x.host ? ` · host: ${esc(x.host)}${x.hostTagged ? " ✓ (accept the invite on Mixcloud)" : ""}` : ""}${x.t ? " · " + esc(new Date(x.t.seconds * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })) : ""}</div>
         ${x.url ? `<a class="linkbtn" href="${esc(x.url)}" target="_blank" rel="noopener">Open on ${x.kind === "mixcloud" ? "Mixcloud" : "SoundCloud"}</a>` : ""}
         ${x.status === "new" && !x.sheetRow ? `<button class="linkbtn" data-del-pub="${esc(x.id)}">Delete this request</button>` : ""}</li>`;
     }).join("") || '<li class="mute">Nothing sent yet.</li>';
@@ -553,7 +553,11 @@ function fillPub() {
   const kind = $("#pKind").value;
   $("#pUp").classList.toggle("hidden", kind === "repost"); $("#pRe").classList.toggle("hidden", kind !== "repost");
   $("#pDesc").maxLength = kind === "soundcloud" ? 4000 : 1000;
+  $("#pHostBox").classList.toggle("hidden", kind !== "mixcloud");
 }
+fillPub();
+// "mixcloud.com/name", "https://www.mixcloud.com/name/" or "@name" → "name"
+const mcUser = v => v.trim().replace(/^https?:\/\/(www\.|m\.)?/i, "").replace(/^mixcloud\.com\//i, "").replace(/^@/, "").split(/[/?#]/)[0];
 $("#pKind").addEventListener("change", fillPub);
 $("#pubForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -574,15 +578,17 @@ $("#pubForm").addEventListener("submit", async e => {
   if (!genre) return setMsg(msg, "Please add the genre.", "err");
   if (!description) return setMsg(msg, "Please write a description.", "err");
   if (!cover || !/^image\//.test(typeOf(cover))) return setMsg(msg, cover ? `"${cover.name}" is not a picture. Please choose a JPG or PNG.` : "Please add a cover picture.", "err");
+  const host = kind === "mixcloud" ? mcUser($("#pHost").value) : "";
+  if (host && !/^[\w.-]{1,60}$/.test(host)) return setMsg(msg, "Please enter only your Mixcloud username, as in mixcloud.com/your-name.", "err");
   btn.disabled = true;
   try {
-    const doc = { ...base, title, genre, description: description.slice(0, $("#pDesc").maxLength), fileName: file.name };
+    const doc = { ...base, title, genre, description: description.slice(0, $("#pDesc").maxLength), fileName: file.name, ...(host ? { host } : {}) };
     setMsg(msg, "Uploading your mix… 0%");
     doc.path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(file.name)}`, file, $("#pBar"), typeOf(file), p => setMsg(msg, `Uploading your mix… ${Math.round(p * 100)}%`));
     doc.coverPath = await upload(`promo/${me.uid}/${Date.now()}-cover.jpg`, await shrink(cover, 3000), null, "image/jpeg");
     await fsM.addDoc(fsM.collection(db, "publish"), doc);
     setMsg(msg, `Thanks! Your mix goes on ${PUBKIND[kind]} within a few hours. You'll find the link below.`, "ok");
-    for (const id of ["pFile", "pCover", "pTitle", "pGenre", "pDesc"]) $("#" + id).value = "";
+    for (const id of ["pFile", "pCover", "pTitle", "pGenre", "pDesc", "pHost"]) $("#" + id).value = "";
     $("#pBar").hidden = true;
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;

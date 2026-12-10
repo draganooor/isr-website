@@ -86,7 +86,7 @@ service cloud.firestore {
     match /publish/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if ownNew() && request.resource.data.t == request.time && request.resource.data.name == acc().name
-        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'kind', 'title', 'genre', 'description', 'path', 'fileName', 'coverPath', 'link', 'status', 't'])
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'kind', 'title', 'genre', 'description', 'path', 'fileName', 'coverPath', 'link', 'host', 'status', 't'])
         && request.resource.data.kind in ['mixcloud', 'soundcloud', 'repost']
         && ((request.resource.data.kind == 'repost'
                && request.resource.data.link is string && request.resource.data.link.size() <= 500
@@ -96,7 +96,9 @@ service cloud.firestore {
                && request.resource.data.get('genre', '') is string && request.resource.data.get('genre', '').size() <= 120
                && 'path' in request.resource.data && 'coverPath' in request.resource.data))
         && (!('path' in request.resource.data) || request.resource.data.path.matches('shows/' + request.auth.uid + '/.+'))
-        && (!('coverPath' in request.resource.data) || request.resource.data.coverPath.matches('promo/' + request.auth.uid + '/.+'));
+        && (!('coverPath' in request.resource.data) || request.resource.data.coverPath.matches('promo/' + request.auth.uid + '/.+'))
+        && (!('host' in request.resource.data) || (request.resource.data.kind == 'mixcloud' && request.resource.data.host is string
+            && request.resource.data.host.matches('[A-Za-z0-9_.-]{1,60}')));
       allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new');
       allow update: if admin();
     }
