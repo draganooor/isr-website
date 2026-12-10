@@ -707,7 +707,7 @@ function drawUpcoming() {
   const seen = new Set(rk.map(x => nkey(x.who) + "|" + Math.round(x.start / 3600000)));
   const cal = SCHED ? SCHED.slots.filter(x => new Date(x.start) > now && !seen.has(nkey(x.name) + "|" + Math.round(new Date(x.start) / 3600000)))
     .map(x => { const r = findDJ(x.name), k = String(x.start).slice(0, 16); return { start: new Date(x.start), who: x.name, title: "", cover: fbUrl(COVERS[k]) || (r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : "") }; }) : [];
-  const list = rk.concat(cal).sort((a, b) => a.start - b.start).slice(0, 4);
+  const list = rk.concat(cal).sort((a, b) => a.start - b.start).slice(0, 2); // only the next 2 shows (Dragan, 10.12.2026)
   $("#recent").hidden = !list.length;
   $("#recent").innerHTML = list.length ? '<li class="cap">Coming up</li>' + list.map(x => {
     const s = x.start, r = findDJ(x.who), c = x.cover;
