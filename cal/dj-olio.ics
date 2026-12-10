@@ -7,20 +7,4 @@ X-WR-CALNAME:DJ Olio · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of DJ Olio on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
-BEGIN:VEVENT
-UID:dj-olio-20261210T2300@ibizastardustradio
-DTSTAMP:20261011T220000Z
-DTSTART:20261210T220000Z
-DTEND:20261210T230000Z
-SUMMARY:DJ Olio on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-dj-olio
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:DJ Olio starts in 15 minutes
-END:VALARM
-END:VEVENT
 END:VCALENDAR
