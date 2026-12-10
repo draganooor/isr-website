@@ -1,0 +1,28 @@
+name: Reserve slot
+# Run by hand (or by Claude after Dragan's OK): holds one hour on the booking calendar for someone, like "Slot sperren"
+# on the admin page, or frees such a reservation again (scripts/reserve_slot.py). Date and hour are Ibiza time.
+on:
+  workflow_dispatch:
+    inputs:
+      date: {description: "Date, yyyy-mm-dd (Ibiza time)", required: true}
+      hour: {description: "Hour 0-23 (Ibiza time)", required: true}
+      name: {description: "Reserved for (shown on the admin page)", required: false, default: ""}
+      action: {description: "reserve or release", required: true, default: "reserve"}
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests google-auth
+      - run: python scripts/reserve_slot.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          DATE: ${{ inputs.date }}
+          HOUR: ${{ inputs.hour }}
+          NAME: ${{ inputs.name }}
+          ACTION: ${{ inputs.action }}
