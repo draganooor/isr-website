@@ -319,12 +319,13 @@ footer a{margin-right:18px;text-decoration:none}
 .santa-on .xmas.santa .fy{animation-delay:-2.4s}
 .santa-on .xmas.santa.glide,.santa-on .xmas.santa.glide .fy,.xmas.elfbox.glide,.xmas.elfbox.glide .fy{animation:none}
 .duo .xmas.elfbox.glide .elf{transition:none}
+/* parked on the play button: no more flying, they dance on the spot (Dragan, 10.12.2026) */
+.xmas.park,.xmas.park .fy{animation:none!important}
 .xmas.elfbox{--w:112px;animation:flyx 41s linear infinite alternate-reverse;animation-delay:-17s}
 .xmas.elfbox .fy{animation:flyy2 11s ease-in-out infinite alternate;animation-delay:-5s}
 @keyframes flyy2{0%{transform:translateY(min(58vh,calc(100vh - 270px)))}35%{transform:translateY(14vh)}70%{transform:translateY(40vh)}100%{transform:translateY(6vh)}}
 .fx{position:fixed;inset:0;pointer-events:none;z-index:39;overflow:hidden}
 .fx i{position:absolute;left:0;top:0;width:8px;height:8px;background:#ffe9a8;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 2px rgba(120,60,0,.55)) drop-shadow(0 0 6px rgba(255,190,40,.95))}
-.fx .sleigh{position:absolute;left:0;top:0;width:clamp(150px,18vw,240px);filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
 .fx svg{position:absolute;left:0;top:0;width:24px;height:24px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 @media(max-width:600px){.xmas{--w:92px}.xmas.elfbox{--w:80px}}
 @media(prefers-reduced-motion:reduce){.xmas{display:none}}
@@ -987,6 +988,8 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow()]).then(([d
 // (RadioKing allows CORS); on iPhone/iPad, where analysing a live stream can mute it, he dances at a steady house tempo.
 (() => {
   const $id = id => document.getElementById(id);
+  // the christmas animation only runs in December, every year (Ibiza time): gone on 1 January, back on 1 December (Dragan, 10.12.2026)
+  if (new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", month: "numeric" }).format(new Date()) !== "12") { document.querySelectorAll(".xmas,.fx").forEach(e => e.remove()); return; }
   if (!document.getElementById("sHip") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   let ctx = null, an = null, buf = null, avg = 0, lastBeat = 0, ivs = [], beatLen = 60 / 124, phase = 0, prev = performance.now() / 1000;
@@ -1059,24 +1062,7 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow()]).then(([d
     el.animate(kf, { duration: 2200, easing: "linear" }).onfinish = () => el.remove();
   }
 
-  // now and then Rudolph pulls an empty sleigh across the sky, each time on another route
-  const ROUTES = [[[-0.25, 0.85], [1.05, 0.05]], [[1.05, 0.05], [-0.25, 0.85]], [[-0.25, 0.3], [1.05, 0.25]], [[1.05, 0.45], [-0.25, 0.4]]];
-  let nextSleigh = performance.now() / 1000 + 12 + Math.random() * 10, ri = Math.floor(Math.random() * 4);
-  function sleigh(now) {
-    if (!fx || now < nextSleigh) return;
-    nextSleigh = now + 25 + Math.random() * 25;
-    const [[x0, y0], [x1, y1]] = ROUTES[ri++ % ROUTES.length], W = innerWidth, H = innerHeight;
-    const el = document.createElement("img"); el.src = "img/sleigh.svg?v=3"; el.alt = ""; el.className = "sleigh"; fx.appendChild(el);
-    const ax = x0 * W, ay = y0 * H, bx = x1 * W, by = y1 * H, left = bx < ax, ang = Math.atan2(by - ay, Math.abs(bx - ax)) * 180 / Math.PI, kf = [];
-    for (let i = 0; i <= 20; i++) {
-      const t = i / 20, x = ax + (bx - ax) * t, y = ay + (by - ay) * t - Math.sin(Math.PI * t) * H * .08 + Math.sin(t * 18) * 6;
-      kf.push({ transform: `translate(${x}px,${y}px) scaleX(${left ? -1 : 1}) rotate(${ang}deg)` });
-    }
-    el.animate(kf, { duration: 7500, easing: "linear" }).onfinish = () => el.remove();
-  }
-  // first time the music starts: Santa slides in from the left on his heels, side-on, to the middle of the screen,
-  // turns to the audience and only then starts dancing and gliding around as before
-  // the elf does the same when she joins about 8 seconds later
+  // first time the music starts: Santa slides in from the left on his heels, side-on, then turns to the audience
   const glide = { s: false, e: false };
   function glidePose(P, elf) {
     if (!P.all) return;
@@ -1086,25 +1072,32 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow()]).then(([d
     T(P.al, ax, 132, 38); T(P.ar, bx, 132, -20);                           // arms swung back
     T(P.ll, 84, 190, -30, -4, 0); T(P.lr, 116, 190, 28, 4, 0);             // legs wide apart, sliding side-on
   }
-  // dx/dy: animation delays at which the normal flight passes the middle of the screen at height yFrac
-  function entrance(el, key, yFrac, dx, dy) {
+  // Santa slides in right above the player and stops standing on its play button, then dances on the spot;
+  // the elf does the same 5 seconds later and stands next to him (Dragan, 10.12.2026)
+  const santaBox = document.querySelector(".xmas.santa"), elfBox = document.querySelector(".xmas.elfbox");
+  const PBTN = document.querySelector(".player .pbtn"), park = { s: false, e: false };
+  function spot(key) {   // where Santa / the elf stand, in viewport pixels
+    const b = PBTN.getBoundingClientRect(), sw = santaBox.offsetWidth, sh = sw * 1.25, sx = b.left + b.width / 2 - sw / 2, sy = b.top - sh * .95;
+    if (key === "s") return { x: sx, y: sy };
+    const ew = elfBox.offsetWidth; return { x: sx - ew * .8, y: b.top - ew * 1.25 * .95 };
+  }
+  function place(el, key) { const p = spot(key); el.style.transform = `translateX(${p.x}px)`; el.querySelector(".fy").style.transform = `translateY(${p.y}px)`; }
+  function entrance(el, key) {
     const fy = el && el.querySelector(".fy"), svg = el && el.querySelector("svg");
-    if (!el || !el.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    glide[key] = true; el.classList.add("glide");
-    const w = el.offsetWidth, cx = (innerWidth - w) / 2;
-    fy.style.transform = `translateY(${innerHeight * yFrac}px)`;
-    el.animate([{ transform: `translateX(${-w - 20}px)` }, { transform: `translateX(${cx}px)` }],
+    if (!el || !el.animate || !PBTN) return;
+    glide[key] = true; el.classList.add("glide", "park");
+    const w = el.offsetWidth, p = spot(key);
+    fy.style.transform = `translateY(${p.y}px)`;
+    el.animate([{ transform: `translateX(${-w - 20}px)` }, { transform: `translateX(${p.x}px)` }],
       { duration: 1700, easing: "cubic-bezier(.12,.75,.3,1)", fill: "forwards" });
     svg.animate([{ transform: "perspective(700px) rotateY(62deg)" }, { transform: "perspective(700px) rotateY(62deg)", offset: .7 },
       { transform: "perspective(700px) rotateY(0deg) translateY(-10px)", offset: .88 }, { transform: "none" }],
       { duration: 2500, easing: "ease-in-out" }).onfinish = () => {
-        glide[key] = false; fy.style.transform = "";
-        el.getAnimations().forEach(a => a.cancel()); el.classList.remove("glide");   // hand over to the normal flight
-        el.style.animationDelay = dx; fy.style.animationDelay = dy;
+        glide[key] = false; park[key] = true;
+        el.getAnimations().forEach(a => a.cancel()); el.classList.remove("glide"); place(el, key);   // from now on: stays on the button
       };
   }
-  const santaBox = document.querySelector(".xmas.santa"), elfBox = document.querySelector(".xmas.elfbox");
-  function santaEntrance() { box.classList.add("santa-on"); entrance(santaBox, "s", .44, "-15s", "-2.4s"); }
+  function santaEntrance() { box.classList.add("santa-on"); entrance(santaBox, "s"); }
   function frame() {
     const now = performance.now() / 1000, dt = Math.min(.1, now - prev); prev = now;
     const playing = !audio.paused && !audio.ended && audio.currentTime > 0;
@@ -1121,13 +1114,13 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow()]).then(([d
     if (playing) phase += dt / beatLen; else phase += dt / 1.6;     // idle: slow sway when the radio is off
     if (playing) { if (!playSince) playSince = now; } else playSince = 0;
     if (playing && !box.classList.contains("santa-on")) santaEntrance();
-    const duo = !!playSince && now - playSince > 8;
-    if (duo && !box.classList.contains("duo")) entrance(elfBox, "e", .40, "-20.5s", "-7.7s");
-    box.classList.toggle("duo", duo);   // the elf joins about 8 seconds after the music starts
+    const duo = box.classList.contains("duo") || (!!playSince && now - playSince > 5);
+    if (duo && !box.classList.contains("duo")) entrance(elfBox, "e");
+    box.classList.toggle("duo", duo);   // the elf joins 5 seconds after the music starts and stays
+    if (park.s) place(santaBox, "s"); if (park.e) place(elfBox, "e");   // follow the play button when the page scrolls
     if (glide.s) glidePose(S, false); else dance(S, phase, playing, false);
     if (glide.e) glidePose(E, true); else dance(E, phase, playing, true);
     if (playing) { sparkle(now); gift(now); } else nextGift = 0;
-    sleigh(now);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
