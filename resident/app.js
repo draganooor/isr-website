@@ -532,15 +532,7 @@ function watchLists() {
       ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">Delete this upload</button>` : ""}</li>`).join("") || '<li class="mute">No shows uploaded yet.</li>';
   }));
   unsub.push(fsM.onSnapshot(mine("publish"), s => {
-    PUBS = sorted(s);
-    $("#pubList").innerHTML = PUBS.map(x => {
-      const st = x.status === "done" ? [`Online ✓`, "done"] : x.status === "error" ? ["Please send it again", ""] : ["Received", "new"];
-      const what = x.kind === "repost" ? "Repost on SoundCloud" : `Upload to ${PUBKIND[x.kind] || x.kind}`;
-      return `<li><h3>${esc(x.kind === "repost" ? (x.link || "").replace(/^https:\/\/(www\.|m\.)?/, "").split("?")[0] : x.title)} <span class="pill ${st[1]}">${esc(st[0])}</span></h3>
-        <div class="mute small">${esc(what)}${x.host ? ` · host: ${esc(x.host)}${x.hostTagged ? " ✓ (accept the invite on Mixcloud)" : ""}` : ""}${x.t ? " · " + esc(new Date(x.t.seconds * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })) : ""}</div>
-        ${x.url ? `<a class="linkbtn" href="${esc(x.url)}" target="_blank" rel="noopener">Open on ${x.kind === "mixcloud" ? "Mixcloud" : "SoundCloud"}</a>` : ""}
-        ${x.status === "new" && !x.sheetRow ? `<button class="linkbtn" data-del-pub="${esc(x.id)}">Delete this request</button>` : ""}</li>`;
-    }).join("") || '<li class="mute">Nothing sent yet.</li>';
+    PUBS = sorted(s); drawPubs();
   }));
 }
 
@@ -549,19 +541,44 @@ function watchLists() {
 // uploader picks it up. The automatic archive uploads (scripts/mixcloud_archive.py) stay unlisted and are separate from this.
 const PUBKIND = { mixcloud: "Mixcloud", soundcloud: "SoundCloud", repost: "SoundCloud" };
 let PUBS = [];
+// two tabs, one form: Mixcloud (upload) and SoundCloud (upload or repost, menu)
+let PUBTAB = "mixcloud";
+const kindNow = () => PUBTAB === "mixcloud" ? "mixcloud" : $("#pKind").value;
+const PUBTEXT = {
+  mixcloud: ["Mixcloud", "Would you like a mix on our Mixcloud channel? Send it here and we'll put it online within a few hours. Your DJ name is added to the title for you.", "Your Mixcloud uploads"],
+  soundcloud: ["SoundCloud", "Would you like a mix on our SoundCloud channel, or your own SoundCloud set reposted by us? Send it here and we'll take care of it within a few hours. Your DJ name is added to the title for you.", "Your SoundCloud uploads and reposts"] };
+function drawPubs() {
+    $("#pubList").innerHTML = PUBS.filter(x => (x.kind === "mixcloud") === (PUBTAB === "mixcloud")).map(x => {
+      const st = x.status === "done" ? [`Online ✓`, "done"] : x.status === "error" ? ["Please send it again", ""] : ["Received", "new"];
+      const what = x.kind === "repost" ? "Repost on SoundCloud" : `Upload to ${PUBKIND[x.kind] || x.kind}`;
+      return `<li><h3>${esc(x.kind === "repost" ? (x.link || "").replace(/^https:\/\/(www\.|m\.)?/, "").split("?")[0] : x.title)} <span class="pill ${st[1]}">${esc(st[0])}</span></h3>
+        <div class="mute small">${esc(what)}${x.host ? ` · host: ${esc(x.host)}${x.hostTagged ? " ✓ (accept the invite on Mixcloud)" : ""}` : ""}${x.t ? " · " + esc(new Date(x.t.seconds * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })) : ""}</div>
+        ${x.url ? `<a class="linkbtn" href="${esc(x.url)}" target="_blank" rel="noopener">Open on ${x.kind === "mixcloud" ? "Mixcloud" : "SoundCloud"}</a>` : ""}
+        ${x.status === "new" && !x.sheetRow ? `<button class="linkbtn" data-del-pub="${esc(x.id)}">Delete this request</button>` : ""}</li>`;
+    }).join("") || '<li class="mute">Nothing sent yet.</li>';
+}
+document.querySelectorAll('[data-tab="mixcloud"], [data-tab="soundcloud"]').forEach(b => b.addEventListener("click", () => {
+  PUBTAB = b.dataset.tab;
+  const panel = document.querySelector(`[data-panel="${PUBTAB}"]`), list = $("#pubList").closest(".card");
+  if ($("#pubForm").parentElement !== panel) { panel.append($("#pubForm"), list); setMsg($("#pMsg"), ""); }
+  const [h, intro, lh] = PUBTEXT[PUBTAB];
+  $("#pHead").textContent = h; $("#pIntro").textContent = intro; $("#pListHead").textContent = lh;
+  $("#pKindBox").classList.toggle("hidden", PUBTAB !== "soundcloud");
+  fillPub(); drawPubs();
+}));
 function fillPub() {
-  const kind = $("#pKind").value;
+  const kind = kindNow();
   $("#pUp").classList.toggle("hidden", kind === "repost"); $("#pRe").classList.toggle("hidden", kind !== "repost");
   $("#pDesc").maxLength = kind === "soundcloud" ? 4000 : 1000;
   $("#pHostBox").classList.toggle("hidden", kind !== "mixcloud");
 }
-fillPub();
+$("#pIntro").textContent = PUBTEXT.mixcloud[1]; fillPub();
 // "mixcloud.com/name", "https://www.mixcloud.com/name/" or "@name" → "name"
 const mcUser = v => v.trim().replace(/^https?:\/\/(www\.|m\.)?/i, "").replace(/^mixcloud\.com\//i, "").replace(/^@/, "").split(/[/?#]/)[0];
 $("#pKind").addEventListener("change", fillPub);
 $("#pubForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const msg = $("#pMsg"), btn = $("#pBtn"), kind = $("#pKind").value, base = { uid: me.uid, slug: acc.slug, name: acc.name, kind, status: "new", t: fsM.serverTimestamp() };
+  const msg = $("#pMsg"), btn = $("#pBtn"), kind = kindNow(), base = { uid: me.uid, slug: acc.slug, name: acc.name, kind, status: "new", t: fsM.serverTimestamp() };
   if (!$("#pAired").checked) return setMsg(msg, "We can only present mixes that already aired on Ibiza Stardust Radio. Please tick the box once your show has aired.", "err");
   if (kind === "repost") {
     const link = $("#pLink").value.trim();
