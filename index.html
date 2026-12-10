@@ -679,7 +679,7 @@ const yourTime = (d, end) => {
   const o = { weekday: "short", day: "numeric", month: "short" }, h = { hour: "2-digit", minute: "2-digit" }, f = (x, opt) => new Intl.DateTimeFormat("en-GB", opt).format(x);
   const day = f(d, o), hm = f(d, h);
   if (day === f(d, { ...o, timeZone: TZ }) && hm === fmtT(d)) return "";
-  return "= " + (end ? "" : day + ", ") + hm + (end ? "–" + f(end, h) : "") + (end && day !== f(d, { ...o, timeZone: TZ }) ? " (" + day + ")" : "") + " your time";
+  return (end ? "" : day + ", ") + hm + (end ? "–" + f(end, h) : "") + (end && day !== f(d, { ...o, timeZone: TZ }) ? " (" + day + ")" : "") + " your time";
 };
 // grey hint under an Ibiza time range: the visitor's own local time, only if it differs (Dragan, 10.12.2026)
 const yourRange = (a, b) => { const h = { hour: "2-digit", minute: "2-digit" }, f = (x, o) => new Intl.DateTimeFormat("en-GB", o).format(x), o = { weekday: "short" };
