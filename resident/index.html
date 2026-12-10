@@ -84,6 +84,7 @@
       </div>
       <button role="tab" data-tab="page" aria-selected="false">Your Page</button>
       <button role="tab" data-tab="tracks" aria-selected="false">Your Tracks</button>
+      <button role="tab" data-tab="cloud" aria-selected="false">Mixcloud &amp; SoundCloud</button>
     </div>
     <p class="mute small hidden" id="preNote">Our new website goes live soon. Until then you can get your page ready: bio, photo and links. Booking, shows, chat and tracks open on launch day.</p>
 
@@ -119,6 +120,10 @@
         <p class="msg" id="sMsg"></p>
       </form>
       <div class="card"><h2>Your uploads</h2><ul class="list" id="showList"><li class="mute">No shows uploaded yet.</li></ul></div>
+      <div class="card" id="archCard"><h2>Your show archive</h2><div id="archInfo"><p class="mute">Loading…</p></div></div>
+    </div>
+
+    <div data-panel="cloud" class="hidden">
       <form class="card" id="pubForm">
         <h2>Mixcloud &amp; SoundCloud</h2>
         <p class="mute small hint">Would you like a mix on our Mixcloud or SoundCloud channel, or your own SoundCloud set reposted by us? Send it here and we'll put it online within a few hours. Your DJ name is added to the title for you.</p>
@@ -148,7 +153,6 @@
         <p class="msg" id="pMsg"></p>
       </form>
       <div class="card"><h2>Your Mixcloud &amp; SoundCloud requests</h2><ul class="list" id="pubList"><li class="mute">Nothing sent yet.</li></ul></div>
-      <div class="card" id="archCard"><h2>Your show archive</h2><div id="archInfo"><p class="mute">Loading…</p></div></div>
     </div>
 
     <div data-panel="book">
@@ -210,6 +214,6 @@
 <p class="mute small" style="text-align:center;margin:32px 0"><a href="../legal/">Legal notice &amp; privacy</a></p>
 </main>
 <script src="../social.js?v=3"></script>
-<script type="module" src="app.js?v=17"></script>
+<script type="module" src="app.js?v=18"></script>
 </body>
 </html>
