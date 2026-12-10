@@ -127,7 +127,7 @@ function start() {
   // slots
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", ibizaNow().date), fsM.orderBy("date"), fsM.limit(300)), s => {
     const l = docs(s).sort((a, b) => a.id < b.id ? -1 : 1);
-    $("#slotList").innerHTML = l.map(x => `<li><b>${esc(fmtDate(x.date))}</b> · ${esc(hourLabel(x.hour))} · ${x.blocked ? '<span class="pill">gesperrt</span>' : esc(x.name)}
+    $("#slotList").innerHTML = l.map(x => `<li><b>${esc(fmtDate(x.date))}</b> · ${esc(hourLabel(x.hour))} · ${x.blocked ? '<span class="pill">gesperrt</span>' + (x.reservedFor ? ` für ${esc(x.reservedFor)}` : "") : esc(x.name)}
       <button class="linkbtn" data-freeslot="${esc(x.id)}">${x.blocked ? "Entsperren" : "Freigeben"}</button></li>`).join("") || '<li class="mute">Noch keine Buchungen.</li>';
   }));
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "slots"), d => drawHours(d.exists() ? { ...DEFAULT, ...d.data() } : DEFAULT)));
