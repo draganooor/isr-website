@@ -7,20 +7,4 @@ X-WR-CALNAME:NoLimit_DJ · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of NoLimit_DJ on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
-BEGIN:VEVENT
-UID:nolimit-dj-20261210T1700@ibizastardustradio
-DTSTAMP:20261011T160000Z
-DTSTART:20261210T160000Z
-DTEND:20261210T170000Z
-SUMMARY:NoLimit_DJ on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-nolimit-dj
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:NoLimit_DJ starts in 15 minutes
-END:VALARM
-END:VEVENT
 END:VCALENDAR
