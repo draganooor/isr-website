@@ -11,7 +11,7 @@ import datetime as dt, json, os, subprocess, secrets
 import requests
 
 PP = os.environ.get("PAYPAL_API", "https://api-m.paypal.com")
-SITE = "https://draganooor.github.io/isr-website/"
+SITE = "https://beta.ibizastardustradio.com/"  # new site on the beta subdomain since 10.12.2026 (Dragan)
 HIGH = 20.0
 
 
