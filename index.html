@@ -93,8 +93,6 @@ nav:not(.solid) .live i{color:var(--ink)}
 .npb{display:inline-flex;flex:none;white-space:nowrap;align-items:center;gap:6px;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;background:#e8604c;color:#fff;border-radius:99px;padding:3px 9px}
 .nprow{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .npt{font-size:12px;opacity:.75;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.25}
-.np small.npy{display:block;margin:-3px 0 4px;font-size:10.5px;opacity:.55;letter-spacing:0;font-variant-numeric:tabular-nums}
-.npy[hidden]{display:none!important}
 .recent time small{display:block;font-size:10.5px;opacity:.7;letter-spacing:0;font-variant-numeric:tabular-nums}
 .recent time{text-align:right;line-height:1.3}
 .npb::before{content:"";width:5px;height:5px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
@@ -372,7 +370,6 @@ footer a{margin-right:18px;text-decoration:none}
         <div class="cv" id="npCover"></div>
         <div style="min-width:0">
           <div class="nprow"><span class="npb">Now playing</span><span class="npt" id="npTime"></span></div>
-          <small class="npy" id="npYt" hidden></small>
           <b id="npTitle">Ibiza Stardust Radio</b>
           <span class="ar" id="npArtist">Live stream</span>
         </div>
@@ -668,11 +665,10 @@ async function nowPlaying() {
 nowPlaying();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) nowPlaying(); });
 const drawBar = () => { const s = RK_NOW && RK_NOW.started_at ? +new Date(RK_NOW.started_at) : 0, e = RK_NOW && RK_NOW.end_at ? +new Date(RK_NOW.end_at) : 0, b = $("#npBar");
-  if (!(s && e > s)) { b.hidden = true; $("#npTime").textContent = ""; $("#npYt").hidden = true; return; } b.hidden = false; b.firstElementChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (Date.now() - s) / (e - s)))})`;
-  // clock time of the current track next to the badge: Ibiza time, below it in grey the visitor's own time (Dragan, 10.12.2026)
-  const t = `${fmtT(new Date(s))}–${fmtT(new Date(e))}`, y = yourRange(new Date(s), new Date(e));
-  if ($("#npTime").textContent !== t) $("#npTime").textContent = t;
-  if ($("#npYt").textContent !== y) { $("#npYt").textContent = y; $("#npYt").hidden = !y; } };
+  if (!(s && e > s)) { b.hidden = true; $("#npTime").textContent = ""; return; } b.hidden = false; b.firstElementChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (Date.now() - s) / (e - s)))})`;
+  // clock time of the current track next to the badge, directly in the visitor's own local time (Dragan, 10.12.2026)
+  const lt = d => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(d), t = `${lt(new Date(s))}–${lt(new Date(e))}`;
+  if ($("#npTime").textContent !== t) $("#npTime").textContent = t; };
 setInterval(drawBar, 1000);
 
 // schedule (today up to and including next Monday, Ibiza time)
