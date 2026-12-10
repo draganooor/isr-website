@@ -255,6 +255,9 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .nextshows.dark li{border-color:rgba(255,255,255,.14)}
 .nextshows.dark .addcal summary{border-color:rgba(255,255,255,.3);color:#fff}
 .nextshows.dark .addcal[open] summary{background:#fff;color:var(--ink)}
+/* phones: time, status and "Add to calendar" on one line (Dragan, 10.12.2026) */
+@media (max-width:430px){.nextshows li{gap:8px}.nextshows time{min-width:0}.nextshows .st{padding:3px 8px}.addcal summary{font-size:13px;padding:6px 11px}}
+@media (max-width:380px){.nextshows time{font-size:14px}.nextshows .st{font-size:11px;padding:3px 7px}}
 .nextshows.dark .st{background:rgba(255,255,255,.12);color:rgba(255,255,255,.8)}
 .nextshows.dark .st.ok{background:rgba(207,220,211,.25);color:#fff}
 /* follow button (follow.js) */
@@ -398,8 +401,8 @@ footer a{margin-right:18px;text-decoration:none}
         <a id="spotProf" href="#residents">Full profile</a>
         <button class="fol" id="spotFollow" data-follow hidden></button>
       </div>
-      <div class="nextshows dark" id="spotCal" hidden></div>
       <div class="sl" id="spotLinks"></div>
+      <div class="nextshows dark" id="spotCal" hidden></div>
       <div class="next" id="spotNext" hidden></div>
     </div>
   </div>
@@ -800,7 +803,7 @@ const RECENT = $("#recent"), RECENT_HOME = RECENT.parentNode;
 const SPOT = $("#onair"), HERO = $("#home"), SCHED_SEC = $("#schedule");
 const placeRecent = () => {
   const on = SPOT.classList.contains("on");
-  if (on && RECENT.parentNode === RECENT_HOME) $("#spotLinks").after(RECENT); else if (!on && RECENT.parentNode !== RECENT_HOME) RECENT_HOME.appendChild(RECENT);
+  if (on && RECENT.parentNode === RECENT_HOME) $("#spotCal").after(RECENT); else if (!on && RECENT.parentNode !== RECENT_HOME) RECENT_HOME.appendChild(RECENT);
   // the party photos with the player even slide below the schedule (Dragan, 09.12.2026)
   if (on && SCHED_SEC.nextElementSibling !== HERO) { SCHED_SEC.before(SPOT); SCHED_SEC.after(HERO); }
   else if (!on && SCHED_SEC.previousElementSibling !== SPOT) { SCHED_SEC.before(HERO); SCHED_SEC.before(SPOT); }
@@ -864,9 +867,10 @@ function drawNext(r, box = $("#pNext"), max = 6) {
   const now = Date.now(), list = UPCOMING && r ? (UPCOMING[r.slug] || []).filter(x => new Date(x.start) > now).slice(0, max) : [];
   if (!list.length) { box.hidden = true; box.innerHTML = ""; return; }
   const when = d => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d);
-  box.innerHTML = `<h3>Next shows</h3><ul>${list.map(x => { const L = calLinks(r, x);
+  // "Ibiza time" once in the heading, not after every time, so "Add to calendar" stays on the same line on phones (Dragan, 10.12.2026)
+  box.innerHTML = `<h3>Next shows <span class="tzl">Ibiza time</span></h3><ul>${list.map(x => { const L = calLinks(r, x);
     const yt = yourTime(new Date(x.start));
-    return `<li><time><b>${esc(when(new Date(x.start)))}</b> <span class="tzl">Ibiza time</span>${yt ? `<small class="yt">${esc(yt)}</small>` : ""}</time><span class="st${x.fixed ? " ok" : ""}">${x.fixed ? "Confirmed" : "Planned"}</span>` +
+    return `<li><time><b>${esc(when(new Date(x.start)))}</b>${yt ? `<small class="yt">${esc(yt)}</small>` : ""}</time><span class="st${x.fixed ? " ok" : ""}">${x.fixed ? "Confirmed" : "Planned"}</span>` +
       `<details class="addcal"><summary>Add to calendar</summary><div class="menu">` +
       `<a href="${esc(L.google)}" target="_blank" rel="noopener">Google Calendar</a>` +
       (L.apple ? `<a href="${esc(L.apple)}">Apple Calendar</a>` : "") +

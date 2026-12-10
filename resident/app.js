@@ -342,9 +342,6 @@ $("#sCancel").addEventListener("click", () => {
   setMsg($("#sFileMsg"), "Upload cancelled. Choose the right file above."); setMsg($("#sMsg"), "");
 });
 addEventListener("beforeunload", e => { if (job && !job.done && !job.cancelled) { e.preventDefault(); e.returnValue = ""; } });
-// the Mixcloud description follows the caption until the DJ changes it (Mixcloud allows 1000 characters)
-$("#sCap").addEventListener("input", () => { if (!$("#sDesc").dataset.edited) $("#sDesc").value = $("#sCap").value.slice(0, 1000); });
-$("#sDesc").addEventListener("input", () => { $("#sDesc").dataset.edited = "1"; });
 $("#showForm").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("#sMsg"), btn = $("#sBtn");
@@ -360,8 +357,6 @@ $("#showForm").addEventListener("submit", async e => {
     try { await j.promise; } catch (err) { return setMsg(msg, "The audio upload didn't work. Please choose the file again.", "err"); }
     if (j !== job) { btn.disabled = false; return; }
     const caption = $("#sCap").value.trim();
-    const description = ($("#sDesc").value.trim() || caption).slice(0, 1000);
-    const genre = $("#sGenre").value.split(",").map(x => x.trim()).filter(Boolean).slice(0, 5).join(", ");
     // the promo photo goes to ISR's promo list (with the caption), so the Instagram post can be prepared from there
     if (photo) {
       setMsg(msg, "Uploading your photo… 0%");
@@ -372,14 +367,14 @@ $("#showForm").addEventListener("submit", async e => {
       });
     }
     await fsM.addDoc(fsM.collection(db, "shows"), {
-      uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), caption, description, genre, airDate: $("#sDate").value, airTime: $("#sTime").value, ...(isLate($("#sDate").value) ? { late: true } : {}),
+      uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), caption, airDate: $("#sDate").value, airTime: $("#sTime").value, ...(isLate($("#sDate").value) ? { late: true } : {}),
       path: j.path, fileName: j.out.name, ...(j.converted ? { converted: true, origName: j.orig } : {}),
       size: j.out.size, status: "new", t: fsM.serverTimestamp()
     });
     job = null;
     setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
     $("#sLate").classList.add("hidden"); $("#sDate").value = "";
-    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; $("#sDesc").value = ""; delete $("#sDesc").dataset.edited; $("#sGenre").value = ""; $("#pFiles").value = ""; updateCount();
+    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; $("#pFiles").value = ""; updateCount();
     $("#sBar").hidden = true; setMsg($("#sFileMsg"), ""); $("#sCancel").classList.add("hidden");
     return; // stays disabled until the next file is uploaded
   } catch (err) { setMsg(msg, niceError(err), "err"); }
