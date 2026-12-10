@@ -7,20 +7,4 @@ X-WR-CALNAME:Juzzy Jones · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of Juzzy Jones on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
-BEGIN:VEVENT
-UID:juzzy-jones-20261210T1400@ibizastardustradio
-DTSTAMP:20261011T130000Z
-DTSTART:20261210T130000Z
-DTEND:20261210T140000Z
-SUMMARY:Juzzy Jones on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-juzzy-jones
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:Juzzy Jones starts in 15 minutes
-END:VALARM
-END:VEVENT
 END:VCALENDAR
