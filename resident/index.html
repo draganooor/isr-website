@@ -85,7 +85,8 @@
       </div>
       <button role="tab" data-tab="page" aria-selected="false">Your Page</button>
       <button role="tab" data-tab="tracks" aria-selected="false">Your Tracks</button>
-      <button role="tab" data-tab="cloud" aria-selected="false">Mixcloud &amp; SoundCloud</button>
+      <button role="tab" data-tab="mixcloud" aria-selected="false">Mixcloud</button>
+      <button role="tab" data-tab="soundcloud" aria-selected="false">SoundCloud</button>
     </div>
     <p class="mute small hidden" id="preNote">Our new website goes live soon. Until then you can get your page ready: bio, photo and links. Booking, shows, chat and tracks open on launch day.</p>
 
@@ -124,16 +125,20 @@
       <div class="card" id="archCard"><h2>Your show archive</h2><div id="archInfo"><p class="mute">Loading…</p></div></div>
     </div>
 
-    <div data-panel="cloud" class="hidden">
+    <!-- one form for both tabs: app.js moves it into the open tab (Mixcloud upload, or SoundCloud upload / repost) -->
+    <div data-panel="mixcloud" class="hidden">
       <form class="card" id="pubForm">
-        <h2>Mixcloud &amp; SoundCloud</h2>
-        <p class="mute small hint">Would you like a mix on our Mixcloud or SoundCloud channel, or your own SoundCloud set reposted by us? Send it here and we'll put it online within a few hours. Your DJ name is added to the title for you.</p>
-        <p class="latebox"><b>Only mixes that already aired on Ibiza Stardust Radio.</b> We can only present mixes on our Mixcloud and SoundCloud, and repost sets, that were broadcast on ISR before. Please send a mix here only after your show has aired.</p>
-        <label for="pKind">What would you like?</label>
-        <select id="pKind"><option value="mixcloud">Upload to Mixcloud</option><option value="soundcloud">Upload to SoundCloud</option><option value="repost">Repost my set on SoundCloud</option></select>
+        <h2 id="pHead">Mixcloud</h2>
+        <p class="mute small hint" id="pIntro"></p>
+        <p class="latebox"><b>Only mixes that already aired on Ibiza Stardust Radio.</b> We can only present mixes on our channels, and repost sets, that were broadcast on ISR before. Please send a mix here only after your show has aired.</p>
+        <div id="pKindBox" class="hidden"><label for="pKind">What would you like?</label>
+        <select id="pKind"><option value="soundcloud">Upload to SoundCloud</option><option value="repost">Repost my set on SoundCloud</option></select></div>
         <div id="pUp">
           <label for="pFile">Audio file (MP3, WAV, AIFF or FLAC, up to 1.5 GB)</label>
           <input id="pFile" type="file" accept=".mp3,.wav,.aif,.aiff,.flac,.m4a,audio/*"><progress id="pBar" max="1" hidden></progress>
+          <label for="pCover">Mix cover</label>
+          <p class="mute small hint">A square picture works best.</p>
+          <input id="pCover" type="file" accept="image/*,.heic">
           <label for="pTitle">Name of the mix</label><input id="pTitle" maxlength="120">
           <label for="pGenre">Genre</label>
           <p class="mute small hint">Used as a tag. Up to 5, separated by commas.</p>
@@ -142,9 +147,6 @@
           <div id="pHostBox"><label for="pHost">Tag yourself as host on Mixcloud (optional)</label>
           <p class="mute small hint">Your Mixcloud username, as in mixcloud.com/<b>your-name</b>. Mixcloud then sends you an invite: accept it and the show also appears on your own Mixcloud profile.</p>
           <input id="pHost" maxlength="100" placeholder="your-name" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
-          <label for="pCover">Mix cover</label>
-          <p class="mute small hint">A square picture works best.</p>
-          <input id="pCover" type="file" accept="image/*,.heic">
         </div>
         <div id="pRe" class="hidden">
           <label for="pLink">Link to your set on SoundCloud</label>
@@ -155,7 +157,9 @@
         <div class="actions"><button class="btn" id="pBtn">Send</button></div>
         <p class="msg" id="pMsg"></p>
       </form>
-      <div class="card"><h2>Your Mixcloud &amp; SoundCloud requests</h2><ul class="list" id="pubList"><li class="mute">Nothing sent yet.</li></ul></div>
+      <div class="card"><h2 id="pListHead">Your Mixcloud uploads</h2><ul class="list" id="pubList"><li class="mute">Nothing sent yet.</li></ul></div>
+    </div>
+    <div data-panel="soundcloud" class="hidden">
     </div>
 
     <div data-panel="book">
@@ -217,6 +221,6 @@
 <p class="mute small" style="text-align:center;margin:32px 0"><a href="../legal/">Legal notice &amp; privacy</a></p>
 </main>
 <script src="../social.js?v=3"></script>
-<script type="module" src="app.js?v=19"></script>
+<script type="module" src="app.js?v=20"></script>
 </body>
 </html>
