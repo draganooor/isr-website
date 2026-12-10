@@ -531,7 +531,70 @@ function watchLists() {
       <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.origName || x.fileName)}</div>
       ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">Delete this upload</button>` : ""}</li>`).join("") || '<li class="mute">No shows uploaded yet.</li>';
   }));
+  unsub.push(fsM.onSnapshot(mine("publish"), s => {
+    PUBS = sorted(s);
+    $("#pubList").innerHTML = PUBS.map(x => {
+      const st = x.status === "done" ? [`Online ✓`, "done"] : x.status === "error" ? ["Please send it again", ""] : ["Received", "new"];
+      const what = x.kind === "repost" ? "Repost on SoundCloud" : `Upload to ${PUBKIND[x.kind] || x.kind}`;
+      return `<li><h3>${esc(x.kind === "repost" ? (x.link || "").replace(/^https:\/\/(www\.|m\.)?/, "").split("?")[0] : x.title)} <span class="pill ${st[1]}">${esc(st[0])}</span></h3>
+        <div class="mute small">${esc(what)}${x.t ? " · " + esc(new Date(x.t.seconds * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })) : ""}</div>
+        ${x.url ? `<a class="linkbtn" href="${esc(x.url)}" target="_blank" rel="noopener">Open on ${x.kind === "mixcloud" ? "Mixcloud" : "SoundCloud"}</a>` : ""}
+        ${x.status === "new" && !x.sheetRow ? `<button class="linkbtn" data-del-pub="${esc(x.id)}">Delete this request</button>` : ""}</li>`;
+    }).join("") || '<li class="mute">Nothing sent yet.</li>';
+  }));
 }
+
+// Mixcloud & SoundCloud (Dragan, 10.12.2026): like ISR's old Google Forms, residents ask for a Mixcloud upload, a SoundCloud
+// upload or a SoundCloud repost; scripts/archive_drive.py (publish) puts each request into the old form's sheet, where ISR's
+// uploader picks it up. The automatic archive uploads (scripts/mixcloud_archive.py) stay unlisted and are separate from this.
+const PUBKIND = { mixcloud: "Mixcloud", soundcloud: "SoundCloud", repost: "SoundCloud" };
+let PUBS = [];
+function fillPub() {
+  const kind = $("#pKind").value;
+  $("#pUp").classList.toggle("hidden", kind === "repost"); $("#pRe").classList.toggle("hidden", kind !== "repost");
+  $("#pDesc").maxLength = kind === "soundcloud" ? 4000 : 1000;
+}
+$("#pKind").addEventListener("change", fillPub);
+$("#pubForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("#pMsg"), btn = $("#pBtn"), kind = $("#pKind").value, base = { uid: me.uid, slug: acc.slug, name: acc.name, kind, status: "new", t: fsM.serverTimestamp() };
+  if (kind === "repost") {
+    const link = $("#pLink").value.trim();
+    if (!/^https:\/\/(on\.|m\.|www\.)?soundcloud\.com\/.+/.test(link)) return setMsg(msg, "Please paste the link to your set on SoundCloud (https://soundcloud.com/…).", "err");
+    btn.disabled = true;
+    try { await fsM.addDoc(fsM.collection(db, "publish"), { ...base, link }); $("#pLink").value = ""; setMsg(msg, "Thanks! We'll repost your set within a few hours.", "ok"); }
+    catch (err) { setMsg(msg, niceError(err), "err"); }
+    btn.disabled = false; return;
+  }
+  const file = $("#pFile").files[0], cover = $("#pCover").files[0];
+  const title = $("#pTitle").value.trim(), genre = $("#pGenre").value.split(",").map(x => x.trim()).filter(Boolean).slice(0, 5).join(", "), description = $("#pDesc").value.trim();
+  if (!file) return setMsg(msg, "Please choose the audio file of your mix.", "err");
+  if (!/^audio\//.test(typeOf(file)) || file.size > 1.6e9) return setMsg(msg, `"${file.name}" is not an audio file we can take. Please choose an MP3, WAV, AIFF or FLAC up to 1.5 GB.`, "err");
+  if (!title) return setMsg(msg, "Please give your mix a name.", "err");
+  if (!genre) return setMsg(msg, "Please add the genre.", "err");
+  if (!description) return setMsg(msg, "Please write a description.", "err");
+  if (!cover || !/^image\//.test(typeOf(cover))) return setMsg(msg, cover ? `"${cover.name}" is not a picture. Please choose a JPG or PNG.` : "Please add a cover picture.", "err");
+  btn.disabled = true;
+  try {
+    const doc = { ...base, title, genre, description: description.slice(0, $("#pDesc").maxLength), fileName: file.name };
+    setMsg(msg, "Uploading your mix… 0%");
+    doc.path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(file.name)}`, file, $("#pBar"), typeOf(file), p => setMsg(msg, `Uploading your mix… ${Math.round(p * 100)}%`));
+    doc.coverPath = await upload(`promo/${me.uid}/${Date.now()}-cover.jpg`, await shrink(cover, 3000), null, "image/jpeg");
+    await fsM.addDoc(fsM.collection(db, "publish"), doc);
+    setMsg(msg, `Thanks! Your mix goes on ${PUBKIND[kind]} within a few hours. You'll find the link below.`, "ok");
+    for (const id of ["pFile", "pCover", "pTitle", "pGenre", "pDesc"]) $("#" + id).value = "";
+    $("#pBar").hidden = true;
+  } catch (err) { setMsg(msg, niceError(err), "err"); }
+  btn.disabled = false;
+});
+$("#pubList").addEventListener("click", async e => {
+  const id = e.target.dataset.delPub; if (!id || !confirm("Delete this request?")) return;
+  const x = PUBS.find(p => p.id === id) || {};
+  try {
+    for (const path of [x.path, x.coverPath]) if (path) await stM.deleteObject(stM.ref(st, path)).catch(() => {});
+    await fsM.deleteDoc(fsM.doc(db, "publish", id));
+  } catch (err) { alert(niceError(err)); }
+});
 $("#showList").addEventListener("click", async e => {
   const id = e.target.dataset.delShow; if (!id || !confirm("Delete this upload?")) return;
   try {

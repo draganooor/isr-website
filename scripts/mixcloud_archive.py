@@ -21,7 +21,7 @@ player on the resident page plays them.
    "<show title> - <name>.mp3". Those are kept in Firestore "archiveDrive" (one document per Drive file).
    "archiveLast": N on a resident in residents.json (set by hand, e.g. for a test) limits the archive to their N latest shows.
 3. public/archive (readable by everyone) lists the shows of each resident with the add-on; the resident page shows them.
-4. Public channel (Dragan, 08.12.2026): every aired show from the website's resident upload of a PAYING resident goes
+4. Public channel (Dragan, 08.12.2026; switched off 10.12.2026, AUTO_PUBLIC): every aired show from the website's resident upload of a PAYING resident goes
    publicly on ISR's Mixcloud channel, for everyone, no opt-out: name "DJ name - show title", the description the DJ
    filled in (starts as a copy of the caption), the genre as tags. Only shows that aired on or after config/mixcloud
    "publicFrom" (else the launch date) count; with neither date set nothing is published. Such a show is linked to the
@@ -55,6 +55,9 @@ LIMIT_NOTE = "Mixcloud-Upload-Limit"  # start of the admin card note while Mixcl
 _cache = {"t": None, "user": None, "shows": {}}
 _drive = {"t": None, "files": []}
 _covers = {"t": None, "map": {}}
+# Dragan, 10.12.2026: automatic uploads are for the show archive only and stay unlisted; a resident who wants a show
+# publicly on the channel asks for it in the resident area (archive_drive.publish → ISR's uploader), as with the old form
+AUTO_PUBLIC = False
 VIS_EDITS_PER_RUN = 4  # public/unlisted switches per run (membership ended or back), gently because of Mixcloud's limits
 MIN_PAYING = 50       # safety: with fewer paying residents in private/paying the list is taken as broken, nothing is hidden
 COVER_EDITS_PER_RUN = 3  # uploads that get their show cover afterwards (shows uploaded before covers were sent)
@@ -463,7 +466,7 @@ class Mixcloud(archive_drive.Archive):
             if sh.get("mixcloudKey") or sh.get("mixcloudSkip") or not sh.get("airDate") or not sh.get("slug"):
                 continue
             # public channel: every aired website upload of a paying resident from pub_from on (see 4. above)
-            sh["_public"] = bool(pub_from and sid.startswith("shows/") and sh["airDate"] >= pub_from
+            sh["_public"] = bool(AUTO_PUBLIC and pub_from and sid.startswith("shows/") and sh["airDate"] >= pub_from
                                  and (res.get(sh["slug"]) or {}).get("paying"))
             if not sh["_public"]:
                 if sid not in ok:

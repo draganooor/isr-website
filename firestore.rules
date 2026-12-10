@@ -81,6 +81,25 @@ service cloud.firestore {
       allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new');
       allow update: if admin();
     }
+    // Mixcloud upload, SoundCloud upload and SoundCloud repost requests (resident area → archive_drive.publish → the
+    // old forms' sheets, read by ISR's uploader): the DJ uploads mix (path) and cover (coverPath) and writes title, genre, text
+    match /publish/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if ownNew() && request.resource.data.t == request.time && request.resource.data.name == acc().name
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'kind', 'title', 'genre', 'description', 'path', 'fileName', 'coverPath', 'link', 'status', 't'])
+        && request.resource.data.kind in ['mixcloud', 'soundcloud', 'repost']
+        && ((request.resource.data.kind == 'repost'
+               && request.resource.data.link is string && request.resource.data.link.size() <= 500
+               && request.resource.data.link.matches('https://(on[.]|m[.]|www[.])?soundcloud[.]com/.+'))
+            || (request.resource.data.kind != 'repost' && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+               && request.resource.data.get('description', '') is string && request.resource.data.get('description', '').size() <= 4000
+               && request.resource.data.get('genre', '') is string && request.resource.data.get('genre', '').size() <= 120
+               && 'path' in request.resource.data && 'coverPath' in request.resource.data))
+        && (!('path' in request.resource.data) || request.resource.data.path.matches('shows/' + request.auth.uid + '/.+'))
+        && (!('coverPath' in request.resource.data) || request.resource.data.coverPath.matches('promo/' + request.auth.uid + '/.+'));
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new');
+      allow update: if admin();
+    }
     match /promo/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if ownNew() && request.resource.data.files.size() <= 30;
