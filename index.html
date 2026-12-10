@@ -664,8 +664,8 @@ nowPlaying();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) nowPlaying(); });
 const drawBar = () => { const s = RK_NOW && RK_NOW.started_at ? +new Date(RK_NOW.started_at) : 0, e = RK_NOW && RK_NOW.end_at ? +new Date(RK_NOW.end_at) : 0, b = $("#npBar");
   if (!(s && e > s)) { b.hidden = true; $("#npTime").textContent = ""; return; } b.hidden = false; b.firstElementChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (Date.now() - s) / (e - s)))})`;
-  // clock time of the current track next to the badge, Ibiza time, e.g. 08:58 – 09:06 (Dragan, 10.12.2026)
-  const t = `${fmtT(new Date(s))}–${fmtT(new Date(e))}`; if ($("#npTime").textContent !== t) $("#npTime").textContent = t; };
+  // clock time of the current track next to the badge, in the visitor's own local time, e.g. 08:58–09:06 (Dragan, 10.12.2026)
+  const lt = d => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(d), t = `${lt(new Date(s))}–${lt(new Date(e))}`; if ($("#npTime").textContent !== t) $("#npTime").textContent = t; };
 setInterval(drawBar, 1000);
 
 // schedule (today up to and including next Monday, Ibiza time)
