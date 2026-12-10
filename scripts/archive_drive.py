@@ -38,6 +38,17 @@ GUEST_PHOTO_FOLDER = "0B-IaqS7I8imjfmxHVWNDdUk2QVdFUURFaTMzRDFBQ0xGN0l4YkdwS2ZFR
 RELEASE_SHEET_ID = "1b16ArX5u9X2S1AcnaXwpqeyPezieYm2Vgd9TyT8EPY0"  # "Releases"
 RELEASE_MP3_FOLDER = "14eFhkJZ36hto2oGqsGSJcnlQOApmzKa_fY_7ygc0zn3MAYOdfwJMGSanZwa4oM4vdBatkkDq"  # MP3 uploads of the form
 RELEASE_COVER_FOLDER = "1mHjViBVdDAcvHqDFoKnd0vCw0q7kMFnPl9QPl6ZptZRoS-H_fnHTiLLJMdPxdc6MLTeJpT9w"  # cover uploads of the form
+# Mixcloud upload, SoundCloud upload and SoundCloud repost: the places of the old Google Forms, read by ISR's uploader
+# on the server (C:\ISR-Uploader, hourly), which uploads every white row and writes the link into "Bot-Status"
+PUBLISH = {
+    "mixcloud": {"sheet": "1ZUdHO1kimQwDRGLt_1mJN5AfsCs8Eudajhwj1p3uNxI", "ts": "%d.%m.%Y %H:%M:%S", "bot": "J",
+                 "mp3": "0B-IaqS7I8imjfmZJcnZsVHpNMWxRdlFUd1IydUFNbFdWeGUxbWIzZ1ZsR3h2aEN3RkxUd2M",
+                 "cover": "0B-IaqS7I8imjfjFEdGxWQl9kaE1wcFMwUWhJLWdpNkZyRENTcFM1aE9LOHF0V202Y0ZnRFE"},
+    "soundcloud": {"sheet": "1y9xNimH6BIngXRyhYCHV70KYijssA_SrY-hgtxxcWwo", "ts": "%m/%d/%Y %H:%M:%S", "bot": "J",
+                   "mp3": "1EZ8ol7_xrsxUFxD_ddiZ9lCJhcO5rih0LrWG-dNTb9C6RbNvVE2CFyFNHBdfmoQ4kdeBb67u",
+                   "cover": "1kjdm2NpVOSs4EHbYndK0cDd77eRyjqsV57acPDySE7cXxViX8iyxh4FIqUdYqTcWDXA-Gq5w"},
+    "repost": {"sheet": "1iVLKrW4NoLuF1Xh90h5UOeGeXJHoyxPKPWMham8ogrw", "ts": "%m/%d/%Y %H:%M:%S", "bot": "H"},
+}
 # ISR's existing places from the old resident Google Form (can be changed in config/drive)
 SHEET_ID = "1D7x5wbcreTAvV5OQy3Aos4t2BdkjGn4UIW4kqOwKVS8"  # "4. Resident Upload"
 SHEET_TAB = "Form Responses 1"
@@ -83,7 +94,7 @@ def slug(x, n=60):
 
 def cell(x):
     x = str(x or "")
-    return "'" + x if x[:1] in "=+-@" else x  # keep captions like "@artist …" as text
+    return "'" + x if x[:1] and x[:1] in "=+-@" else x  # keep captions like "@artist …" as text
 
 
 class Archive:
@@ -269,6 +280,11 @@ class Archive:
                 self.patch(f"shows/{sid_}", {"archive": "done"})
         g_copied, g_rows = self.guests(conf)
         t_copied, t_rows = self.tracks(conf)
+        try:
+            p_copied, p_rows = self.publish(conf)
+            t_copied, t_rows = t_copied + p_copied, t_rows + p_rows
+        except Exception as e:
+            print("publish requests failed:", e)
         try:  # open submissions of the old guest form → admin page (guest_import.py)
             import guest_import
             print(guest_import.run(self, conf))
@@ -403,6 +419,86 @@ class Archive:
                                 if r.status_code not in (200, 404):
                                     r.raise_for_status()
                     self.patch(f"tracks/{tid}", {"sheetStatus": st, "sheetPlays": plays})
+        finally:
+            self.sheet, self.tab = res_sheet, res_tab
+        return copied, rows
+
+    def drive_copy(self, fid, name, parent):
+        """Copies a file that is already in ISR's Drive into another folder (server side, nothing is downloaded)."""
+        q = name.replace(chr(92), "").replace(chr(39), chr(92) + chr(39))
+        r = self.g.get(f"{DRIVE}/drive/v3/files", params={"q": f"name = '{q}' and '{parent}' in parents and trashed = false",
+                                                          "fields": "files(id)"}, timeout=30); r.raise_for_status()
+        if r.json().get("files"):
+            return r.json()["files"][0]["id"]
+        r = self.g.post(f"{DRIVE}/drive/v3/files/{fid}/copy", params={"fields": "id"}, json={"name": name, "parents": [parent]}, timeout=120)
+        r.raise_for_status(); return r.json()["id"]
+
+    PUBLISH_LABEL = {"mixcloud": "Mixcloud", "soundcloud": "SoundCloud", "repost": "Repost"}
+
+    def publish(self, conf):
+        """Residents' requests from the resident area (tab Your Shows, "Mixcloud & SoundCloud"), in the places of ISR's old
+        Google Forms (PUBLISH above): the mix and cover go into the form's folders, the request gets a row with the form's
+        columns, and ISR's uploader on the server does the rest exactly as before. Its "Bot-Status" (link or error) is
+        read back, so the resident sees the link. A mix is either one of the resident's aired shows (already in Drive,
+        copied there) or a new MP3 they uploaded for this request (Firebase copy deleted once it is in Drive)."""
+        res_sheet, res_tab = self.sheet, self.tab
+        copied = rows = 0
+        try:
+            for rid, q in sorted(self.query("publish", "status", "new"), key=lambda x: x[1].get("t") or ""):
+                kind = q.get("kind"); place = PUBLISH.get(kind)
+                if not place or q.get("sheetRow"):
+                    continue
+                self.sheet, self.tab = place["sheet"], "'Form Responses 1'"
+                acc = self.get(f"access/{q.get('uid')}") or {} if q.get("uid") else {}
+                up = dt.datetime.fromisoformat((q.get("t") or dt.datetime.utcnow().isoformat() + "Z").replace("Z", "+00:00")).astimezone(ZoneInfo(TZ_NAME))
+                if kind == "repost":
+                    n = self.next_row("A")
+                    self.write(f"A{n}:B{n}", [[up.strftime(place["ts"]), cell(q.get("link"))]])
+                    self.patch(f"publish/{rid}", {"status": "sent", "sheetRow": n}); rows += 1
+                    continue
+                base = re.sub(r"[\\/:*?\"<>|]+", "", f"{q.get('title') or 'Mix'} - {q.get('name') or ''}").strip(" -")[:150]
+                mp3 = cover = ""
+                if q.get("showId"):
+                    sh = self.get(f"shows/{q['showId']}") or {}
+                    if sh.get("uid") != q.get("uid") or not sh.get("driveId"):
+                        self.patch(f"publish/{rid}", {"status": "error", "error": "show not found"}); continue
+                    mp3 = self.drive_copy(sh["driveId"], base + ".mp3", place["mp3"]); copied += 1
+                    if not q.get("coverPath"):  # the portrait photo uploaded with that show
+                        photo = next((p.get("driveLink") for _, p in self.query("promo", "uid", q.get("uid"))
+                                      if p.get("showDate") == sh.get("airDate") and p.get("driveLink")), "")
+                        if photo:
+                            cover = self.drive_copy(photo.replace(OPEN, ""), base + " - COVER.jpg", place["cover"]); copied += 1
+                elif q.get("path"):
+                    mp3 = self.copy(q["path"], base + ".mp3", place["mp3"], "audio/mpeg")[0]; copied += 1
+                else:
+                    self.patch(f"publish/{rid}", {"status": "error", "error": "no mix"}); continue
+                if q.get("coverPath"):
+                    cover = self.copy(q["coverPath"], base + " - COVER.jpg", place["cover"], "image/jpeg")[0]; copied += 1
+                n = self.next_row("A")
+                # same columns as the old forms: A time stamp, B DJ name, (C stays), D mix name, E genres, F description, G MP3, H cover, I e-mail
+                self.write(f"A{n}:B{n}", [[up.strftime(place["ts"]), cell(q.get("name"))]])
+                self.write(f"D{n}:I{n}", [[cell(q.get("title")), cell(q.get("genre")), cell(q.get("description")),
+                                           OPEN + mp3, OPEN + cover if cover else "", cell(acc.get("email"))]])
+                self.patch(f"publish/{rid}", {"status": "sent", "sheetRow": n}); rows += 1
+                for path in (q.get("path"), q.get("coverPath")):  # the Drive copies are the ones the uploader reads
+                    if path:
+                        self.s.delete(self.gcs_obj(path), timeout=30)
+            # the uploader's answer: "OK <date> <link>" or an error, written into Bot-Status
+            for rid, q in self.query("publish", "status", "sent"):
+                place = PUBLISH.get(q.get("kind"))
+                if not place or not q.get("sheetRow"):
+                    continue
+                self.sheet, self.tab = place["sheet"], "'Form Responses 1'"
+                r = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!{place['bot']}{q['sheetRow']}", timeout=30)
+                r.raise_for_status()
+                bot = ((r.json().get("values") or [[""]])[0] or [""])[0].strip()
+                if not bot:
+                    continue
+                url = next((w for w in bot.split() if w.startswith("https://")), "")
+                if bot.upper().startswith("OK") and url:
+                    self.patch(f"publish/{rid}", {"status": "done", "url": url})
+                elif q.get("bot") != bot:
+                    self.patch(f"publish/{rid}", {"bot": bot[:300]})  # an error: ISR sees it in the sheet (orange) and retries
         finally:
             self.sheet, self.tab = res_sheet, res_tab
         return copied, rows
