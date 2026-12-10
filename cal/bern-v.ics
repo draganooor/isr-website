@@ -7,4 +7,21 @@ X-WR-CALNAME:Bern V · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of Bern V on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:bern-v-20261229T1400@ibizastardustradio
+DTSTAMP:20261030T130000Z
+DTSTART:20261229T130000Z
+DTEND:20261229T140000Z
+SUMMARY:Bern V on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-bern-v
+LOCATION:https://beta.ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Bern V starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

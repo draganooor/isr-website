@@ -9,10 +9,10 @@ DTSTAMP:20270126T200000Z
 DTSTART:20270327T200000Z
 DTEND:20270327T210000Z
 SUMMARY:NYC OG DJ BONDS on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
- d. The show is confirmed on the Monday of its week.
-URL:https://draganooor.github.io/isr-website/#dj-nyc-og-dj-bonds
-LOCATION:https://draganooor.github.io/isr-website/
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-nyc-og-dj-bonds
+LOCATION:https://beta.ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY

@@ -13,10 +13,10 @@ DTSTAMP:20261023T130000Z
 DTSTART:20261222T130000Z
 DTEND:20261222T140000Z
 SUMMARY:MOSCA on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
- d. The show is confirmed on the Monday of its week.
-URL:https://draganooor.github.io/isr-website/#dj-mosca
-LOCATION:https://draganooor.github.io/isr-website/
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-mosca
+LOCATION:https://beta.ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY

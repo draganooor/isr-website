@@ -9,10 +9,10 @@ DTSTAMP:20261024T210000Z
 DTSTART:20261223T210000Z
 DTEND:20261223T220000Z
 SUMMARY:Amaro on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
- d. The show is confirmed on the Monday of its week.
-URL:https://draganooor.github.io/isr-website/#dj-amaro
-LOCATION:https://draganooor.github.io/isr-website/
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-amaro
+LOCATION:https://beta.ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY

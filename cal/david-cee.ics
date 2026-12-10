@@ -13,10 +13,10 @@ DTSTAMP:20261018T210000Z
 DTSTART:20261217T210000Z
 DTEND:20261217T220000Z
 SUMMARY:David Cee on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
- d. The show is confirmed on the Monday of its week.
-URL:https://draganooor.github.io/isr-website/#dj-david-cee
-LOCATION:https://draganooor.github.io/isr-website/
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-david-cee
+LOCATION:https://beta.ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -30,10 +30,10 @@ DTSTAMP:20261115T210000Z
 DTSTART:20270114T210000Z
 DTEND:20270114T220000Z
 SUMMARY:David Cee on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
- d. The show is confirmed on the Monday of its week.
-URL:https://draganooor.github.io/isr-website/#dj-david-cee
-LOCATION:https://draganooor.github.io/isr-website/
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-david-cee
+LOCATION:https://beta.ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY

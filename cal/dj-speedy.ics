@@ -13,10 +13,10 @@ DTSTAMP:20261108T160000Z
 DTSTART:20270107T160000Z
 DTEND:20270107T170000Z
 SUMMARY:DJ Speedy on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
- d. The show is confirmed on the Monday of its week.
-URL:https://draganooor.github.io/isr-website/#dj-dj-speedy
-LOCATION:https://draganooor.github.io/isr-website/
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-dj-speedy
+LOCATION:https://beta.ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -30,10 +30,10 @@ DTSTAMP:20261206T180000Z
 DTSTART:20270204T180000Z
 DTEND:20270204T190000Z
 SUMMARY:DJ Speedy on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
- d. The show is confirmed on the Monday of its week.
-URL:https://draganooor.github.io/isr-website/#dj-dj-speedy
-LOCATION:https://draganooor.github.io/isr-website/
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-dj-speedy
+LOCATION:https://beta.ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -47,10 +47,10 @@ DTSTAMP:20270101T200000Z
 DTSTART:20270302T200000Z
 DTEND:20270302T210000Z
 SUMMARY:DJ Speedy on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
- d. The show is confirmed on the Monday of its week.
-URL:https://draganooor.github.io/isr-website/#dj-dj-speedy
-LOCATION:https://draganooor.github.io/isr-website/
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-dj-speedy
+LOCATION:https://beta.ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY

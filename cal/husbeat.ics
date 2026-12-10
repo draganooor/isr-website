@@ -13,9 +13,9 @@ DTSTAMP:20261011T200000Z
 DTSTART:20261210T200000Z
 DTEND:20261210T210000Z
 SUMMARY:Husbeat on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
-URL:https://draganooor.github.io/isr-website/#dj-husbeat
-LOCATION:https://draganooor.github.io/isr-website/
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
+URL:https://beta.ibizastardustradio.com/#dj-husbeat
+LOCATION:https://beta.ibizastardustradio.com/
 STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -29,10 +29,10 @@ DTSTAMP:20261122T190000Z
 DTSTART:20270121T190000Z
 DTEND:20270121T200000Z
 SUMMARY:Husbeat on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
- d. The show is confirmed on the Monday of its week.
-URL:https://draganooor.github.io/isr-website/#dj-husbeat
-LOCATION:https://draganooor.github.io/isr-website/
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-husbeat
+LOCATION:https://beta.ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -46,10 +46,10 @@ DTSTAMP:20261220T180000Z
 DTSTART:20270218T180000Z
 DTEND:20270218T190000Z
 SUMMARY:Husbeat on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/\nPlanne
- d. The show is confirmed on the Monday of its week.
-URL:https://draganooor.github.io/isr-website/#dj-husbeat
-LOCATION:https://draganooor.github.io/isr-website/
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-husbeat
+LOCATION:https://beta.ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY

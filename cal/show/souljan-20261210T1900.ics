@@ -9,9 +9,9 @@ DTSTAMP:20261011T190000Z
 DTSTART:20261210T190000Z
 DTEND:20261210T200000Z
 SUMMARY:SOULJAN on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://draganooor.github.io/isr-website/
-URL:https://draganooor.github.io/isr-website/#dj-souljan
-LOCATION:https://draganooor.github.io/isr-website/
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
+URL:https://beta.ibizastardustradio.com/#dj-souljan
+LOCATION:https://beta.ibizastardustradio.com/
 STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
