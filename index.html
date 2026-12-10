@@ -976,7 +976,9 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow()]).then(([d
   d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], name: r.name, bio: over[r.slug].bio || r.bio } : r)
     .concat(Object.entries(over).filter(([k, o]) => !known.has(k) && o.name).map(([slug, o]) => ({ ...o, slug, featured: true, joinedAt: o.added || o.t }))); // residents added in the resident area
   d.forEach(r => { r.new = isNew(r); if (r.slug in pay && !r.alwaysActive) r.active = pay[r.slug]; });
-  ALL = d.filter(r => r.active !== false).sort((a, b) => ((b.new ? 4 : 0) + (b.featured ? 2 : 0) + (b.photo ? 1 : 0)) - ((a.new ? 4 : 0) + (a.featured ? 2 : 0) + (a.photo ? 1 : 0)));
+  // test accounts never show on the site, e.g. Dragan's resident test login "DJ Payment" (Dragan, 10.12.2026)
+  const TEST = new Set(["dj-payment"]);
+  ALL = d.filter(r => r.active !== false && !TEST.has(r.slug)).sort((a, b) => ((b.new ? 4 : 0) + (b.featured ? 2 : 0) + (b.photo ? 1 : 0)) - ((a.new ? 4 : 0) + (a.featured ? 2 : 0) + (a.photo ? 1 : 0)));
   render(); route(); drawSchedule(); drawUpcoming(); drawSpot();
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });
 }
