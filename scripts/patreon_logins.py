@@ -72,12 +72,34 @@ def run(s, project, ms=None, dry=False):
             break
     acc_mail, acc_slug = {a["email"] for a in acc}, {a.get("slug") for a in acc}
     now = dt.datetime.now(dt.timezone.utc)
+    # logins remember their Patreon member id ("pid"), so a DJ who changes the email on Patreon (e.g. takes over an account
+    # someone else made for them as a gift) keeps the same login instead of getting a second one. Older logins get it
+    # filled in from the email they were made with.
+    mid_of_mail = {m["email"]: m["id"] for m in ms if m["email"]}
+    for a in acc:
+        if not a.get("pid") and mid_of_mail.get(a["email"]):
+            a["pid"] = mid_of_mail[a["email"]]
+            if not dry: fs.set(f"access/{a['uid']}", {"pid": a["pid"]})
+    acc_pid = {a["pid"]: a for a in acc if a.get("pid")}
+    pay_pid = {m["id"] for m in pay}
+    gone_pid = {m["id"] for m in gone}
+    # email changed on Patreon: the login moves to the new email (same login, same page), so the DJ signs in with it
+    moved = []
+    for m in pay:
+        a = acc_pid.get(m["id"])
+        if a and a.get("uid") and a["email"] != m["email"] and m["email"] not in acc_mail:
+            if not dry:
+                u = s.post(f"{idt}/accounts:update", json={"localId": a["uid"], "email": m["email"], "emailVerified": True}, timeout=30)
+                if not u.ok:  # e.g. the new email already has another login: ISR sorts that out by hand
+                    print("patreon logins: could not move a login to its new email:", a.get("slug"), u.status_code); continue
+                fs.set(f"access/{a['uid']}", {"email": m["email"]})
+            acc_mail.discard(a["email"]); acc_mail.add(m["email"]); a["email"] = m["email"]; moved.append(a.get("slug"))
     created, locked, unlocked = [], [], []
 
     # 1. every paying patron has a login
     for m in pay:
         p = page_of(m)
-        if m["email"] in acc_mail or (p and p["slug"] in acc_slug):
+        if m["email"] in acc_mail or (p and p["slug"] in acc_slug) or m["id"] in acc_pid:
             continue
         if p:
             slug, name, new = p["slug"], p["name"], False
@@ -97,9 +119,9 @@ def run(s, project, ms=None, dry=False):
                                                    "emailVerified": True, "displayName": name}, timeout=30); c.raise_for_status()
                 uid = c.json()["localId"]
             fs.set(f"access/{uid}", {"slug": slug, "name": name, "email": m["email"], "isNew": new, "disabled": False,
-                                     "via": "patreon", "t": now}, merge=False)
+                                     "via": "patreon", "pid": m["id"], "t": now}, merge=False)
         acc_mail.add(m["email"]); acc_slug.add(slug); created.append(slug)
-        acc.append({"email": m["email"], "slug": slug, "name": name})
+        acc.append({"email": m["email"], "slug": slug, "name": name, "pid": m["id"]})
 
     # 2. lock / unlock
     for a in acc:
@@ -107,8 +129,9 @@ def run(s, project, ms=None, dry=False):
         page = by_slug.get(slug) or {}
         if page.get("alwaysActive"):
             continue
-        ok = mail in pay_mail or slug in pay_slugs
-        off = not ok and (mail in gone_mail or slug in gone_slugs)
+        pid = a.get("pid")
+        ok = mail in pay_mail or slug in pay_slugs or (pid in pay_pid)
+        off = not ok and (mail in gone_mail or slug in gone_slugs or (pid in gone_pid))
         if off and not a.get("disabled"):
             locked.append(slug)
             if not dry: fs.set(f"access/{a['uid']}", {"disabled": True, "disabledBy": "patreon"})
@@ -122,7 +145,7 @@ def run(s, project, ms=None, dry=False):
     paid = {}
     for m in pay:
         p = page_of(m)
-        a = by_mail.get(m["email"]) or {}
+        a = by_mail.get(m["email"]) or acc_pid.get(m["id"]) or {}
         slug = (p or {}).get("slug") or a.get("slug")
         if not slug or (a.get("disabled") and a.get("disabledBy") != "patreon"):
             continue  # locked by ISR by hand
@@ -143,8 +166,9 @@ def run(s, project, ms=None, dry=False):
     # approved their profile; this only hides them again when they stop paying.
     vis = {r["slug"]: (r["slug"] in pay_slugs) for r in res if not r.get("alwaysActive")}
     for a in acc:
-        if a.get("slug") and a["slug"] not in by_slug and (a["email"] in pay_mail or a["email"] in gone_mail):
-            vis[a["slug"]] = a["email"] in pay_mail  # logins without anything to do with Patreon (tests) stay untouched
+        pid = a.get("pid")
+        if a.get("slug") and a["slug"] not in by_slug and (a["email"] in pay_mail or a["email"] in gone_mail or pid in pay_pid or pid in gone_pid):
+            vis[a["slug"]] = a["email"] in pay_mail or pid in pay_pid  # logins without anything to do with Patreon (tests) stay untouched
     vis.update({slug: True for slug in created})
     cur = (fs.get("public/patreon") or {}).get("data")
     changed = cur != json.dumps(vis, sort_keys=True)
@@ -157,5 +181,5 @@ def run(s, project, ms=None, dry=False):
     if dry:  # resident page names are public anyway
         print("pages that would change:", sorted(k for k, v in vis.items() if v != bool(was(k)) and k in by_slug))
     w = "would be " if dry else ""
-    return (f"patreon logins: {len(pay)} paying, {w}created {len(created)}, {w}locked {len(locked)}, {w}unlocked {len(unlocked)}, pages {w}hidden {hidden}, {w}shown again {shown}"
+    return (f"patreon logins: {len(pay)} paying, {w}created {len(created)}, {w}moved to a new email {len(moved)}, {w}locked {len(locked)}, {w}unlocked {len(unlocked)}, pages {w}hidden {hidden}, {w}shown again {shown}"
             )
