@@ -929,6 +929,14 @@
    "ics": "cal/show/frank-tyra-20270521T1700.ics"
   }
  ],
+ "garpox": [
+  {
+   "start": "2026-12-31T12:00:00+01:00",
+   "end": "2026-12-31T13:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/garpox-20261231T1100.ics"
+  }
+ ],
  "gatto": [
   {
    "start": "2026-12-19T01:00:00+01:00",
