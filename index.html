@@ -74,27 +74,30 @@ nav:not(.solid) .live i{color:var(--ink)}
 /* hero */
 .hero{position:relative;min-height:min(100svh - 68px,920px);display:flex;align-items:flex-end;color:#fff;background:#2a2622;overflow:hidden}
 .slides{position:absolute;inset:0}
-.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.6s ease;transform:scale(1.14)}
+.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.6s ease;transform:scale(1.14);will-change:transform,opacity;backface-visibility:hidden}
 /* photos zoomed out so faces aren't cut off; a blurred copy of the photo fills the edges (Dragan, 10.12.2026) */
-.slides .bd{position:absolute;inset:-60px;background:#2a2622 center/cover no-repeat;filter:blur(30px) brightness(.75);transition:background-image 1.6s ease}
-@media(max-aspect-ratio:1/1){.slides img{top:70px;height:56%;object-fit:cover;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}}
+.slides .bd{position:absolute;inset:-60px;background:#2a2622 center/cover no-repeat;filter:blur(30px) brightness(.75);transform:translateZ(0);will-change:transform}
+@media(max-aspect-ratio:1/1){.slides img{top:70px;height:56%;object-fit:cover;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}.slides img.on{animation:none;transform:scale(1.1)}}
 .slides img.on{opacity:1;animation:drift 12s linear forwards}
 @keyframes drift{to{transform:scale(1.1)}} /* 10% zoomed back in (Dragan, 10.12.2026) */
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 30%,rgba(0,0,0,.15) 55%,rgba(0,0,0,.72))}
 .hero .wrap{position:relative;z-index:1;width:100%;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:end;padding:120px max(5vw,16px) clamp(32px,5vw,64px)}
 .hero p.lead{font-size:19px;max-width:40ch;margin:20px 0 0;color:rgba(255,255,255,.85)}
-.player{background:rgba(255,255,255,.12);backdrop-filter:blur(22px) saturate(1.2);border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:18px}
+.player{background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);isolation:isolate;border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:18px}
 .np{display:flex;gap:16px;align-items:center}
 .np .cv{width:clamp(96px,11vw,132px);aspect-ratio:1;border-radius:14px;flex:none;background:#222 url(img/logo-512.png) center/cover no-repeat;box-shadow:0 12px 30px rgba(0,0,0,.3)}
 .np small{display:block;font-size:13px;opacity:.75}
 .np b{display:block;font-size:20px;font-weight:500;letter-spacing:-.02em;line-height:1.25;margin:2px 0}
 .np .ar{opacity:.85}
 /* red "Now playing" badge (not a button) and a progress bar for the current track instead of the plain line (Dragan, 10.12.2026) */
-.npb{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;background:#e8604c;color:#fff;border-radius:99px;padding:4px 11px;margin-bottom:6px}
-.npb::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+.npb{display:inline-flex;flex:none;white-space:nowrap;align-items:center;gap:6px;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;background:#e8604c;color:#fff;border-radius:99px;padding:3px 9px}
+.nprow{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.npt{font-size:12px;opacity:.75;font-variant-numeric:tabular-nums;white-space:nowrap}
+.npb::before{content:"";width:5px;height:5px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
 .pbar{height:3px;border-radius:2px;background:rgba(255,255,255,.18);margin:16px 0 0;overflow:hidden}
 .pbar[hidden]{display:none}
-.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f2c4b0,#e8604c);border-radius:inherit;transition:width 1s linear}
+/* moves by transform only, so the blurred backdrop behind the glass player is not repainted every second (flicker, Dragan 10.12.2026) */
+.pbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f2c4b0,#e8604c);border-radius:inherit;transform-origin:0 50%;transform:scaleX(0);transition:transform 1s linear;will-change:transform}
 .player .pbar:not([hidden])+.recent{border-top:0;margin-top:0}
 .pbtn{width:56px;height:56px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;flex:none;margin-left:auto;transition:transform .15s}
 .pbtn:hover{transform:scale(1.06)}
@@ -364,7 +367,7 @@ footer a{margin-right:18px;text-decoration:none}
       <div class="np">
         <div class="cv" id="npCover"></div>
         <div style="min-width:0">
-          <span class="npb">Now playing</span>
+          <div class="nprow"><span class="npb">Now playing</span><span class="npt" id="npTime"></span></div>
           <b id="npTitle">Ibiza Stardust Radio</b>
           <span class="ar" id="npArtist">Live stream</span>
         </div>
@@ -660,7 +663,10 @@ async function nowPlaying() {
 nowPlaying();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) nowPlaying(); });
 const drawBar = () => { const s = RK_NOW && RK_NOW.started_at ? +new Date(RK_NOW.started_at) : 0, e = RK_NOW && RK_NOW.end_at ? +new Date(RK_NOW.end_at) : 0, b = $("#npBar");
-  if (!(s && e > s)) { b.hidden = true; return; } b.hidden = false; b.firstElementChild.style.width = Math.max(0, Math.min(100, (Date.now() - s) / (e - s) * 100)) + "%"; };
+  if (!(s && e > s)) { b.hidden = true; $("#npTime").textContent = ""; return; } b.hidden = false; b.firstElementChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (Date.now() - s) / (e - s)))})`;
+  // elapsed / length of the current track next to the badge (Dragan, 10.12.2026)
+  const mm = ms => { const x = Math.max(0, Math.round(ms / 1000)), h = Math.floor(x / 3600), m = Math.floor(x / 60) % 60, sec = String(x % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`; };
+  $("#npTime").textContent = `${mm(Math.min(Date.now(), e) - s)} / ${mm(e - s)}`; };
 setInterval(drawBar, 1000);
 
 // schedule (today up to and including next Monday, Ibiza time)
