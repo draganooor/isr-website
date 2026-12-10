@@ -210,4 +210,21 @@ TRIGGER:-PT15M
 DESCRIPTION:SOULJAN starts in 15 minutes
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:souljan-20270610T2000@ibizastardustradio
+DTSTAMP:20270411T180000Z
+DTSTART:20270610T180000Z
+DTEND:20270610T190000Z
+SUMMARY:SOULJAN on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-souljan
+LOCATION:https://beta.ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:SOULJAN starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

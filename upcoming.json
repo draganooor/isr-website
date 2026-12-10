@@ -1289,6 +1289,12 @@
    "end": "2026-12-22T16:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/mani-20261222T1400.ics"
+  },
+  {
+   "start": "2027-01-12T15:00:00+01:00",
+   "end": "2027-01-12T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/mani-20270112T1400.ics"
   }
  ],
  "mark-birdage": [
@@ -1793,6 +1799,12 @@
    "end": "2027-05-27T21:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/souljan-20270527T1800.ics"
+  },
+  {
+   "start": "2027-06-10T20:00:00+02:00",
+   "end": "2027-06-10T21:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/souljan-20270610T1800.ics"
   }
  ],
  "soulmates": [

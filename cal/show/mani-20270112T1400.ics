@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:mani-20270112T1500@ibizastardustradio
+DTSTAMP:20261113T140000Z
+DTSTART:20270112T140000Z
+DTEND:20270112T150000Z
+SUMMARY:Mani on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-mani
+LOCATION:https://beta.ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Mani starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR
