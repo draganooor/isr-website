@@ -562,11 +562,12 @@ $("#pKind").addEventListener("change", fillPub);
 $("#pubForm").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("#pMsg"), btn = $("#pBtn"), kind = $("#pKind").value, base = { uid: me.uid, slug: acc.slug, name: acc.name, kind, status: "new", t: fsM.serverTimestamp() };
+  if (!$("#pAired").checked) return setMsg(msg, "We can only present mixes that already aired on Ibiza Stardust Radio. Please tick the box once your show has aired.", "err");
   if (kind === "repost") {
     const link = $("#pLink").value.trim();
     if (!/^https:\/\/(on\.|m\.|www\.)?soundcloud\.com\/.+/.test(link)) return setMsg(msg, "Please paste the link to your set on SoundCloud (https://soundcloud.com/…).", "err");
     btn.disabled = true;
-    try { await fsM.addDoc(fsM.collection(db, "publish"), { ...base, link }); $("#pLink").value = ""; setMsg(msg, "Thanks! We'll repost your set within a few hours.", "ok"); }
+    try { await fsM.addDoc(fsM.collection(db, "publish"), { ...base, link }); $("#pLink").value = ""; $("#pAired").checked = false; setMsg(msg, "Thanks! We'll repost your set within a few hours.", "ok"); }
     catch (err) { setMsg(msg, niceError(err), "err"); }
     btn.disabled = false; return;
   }
@@ -589,6 +590,7 @@ $("#pubForm").addEventListener("submit", async e => {
     await fsM.addDoc(fsM.collection(db, "publish"), doc);
     setMsg(msg, `Thanks! Your mix goes on ${PUBKIND[kind]} within a few hours. You'll find the link below.`, "ok");
     for (const id of ["pFile", "pCover", "pTitle", "pGenre", "pDesc", "pHost"]) $("#" + id).value = "";
+    $("#pAired").checked = false;
     $("#pBar").hidden = true;
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
