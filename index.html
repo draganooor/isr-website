@@ -74,12 +74,12 @@ nav:not(.solid) .live i{color:var(--ink)}
 /* hero */
 .hero{position:relative;min-height:min(100svh - 68px,920px);display:flex;align-items:flex-end;color:#fff;background:#2a2622;overflow:hidden}
 .slides{position:absolute;inset:0}
-.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.6s ease;transform:scale(1.04)}
+.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.6s ease;transform:scale(1.14)}
 /* photos zoomed out so faces aren't cut off; a blurred copy of the photo fills the edges (Dragan, 10.12.2026) */
 .slides .bd{position:absolute;inset:-60px;background:#2a2622 center/cover no-repeat;filter:blur(30px) brightness(.75);transition:background-image 1.6s ease}
 @media(max-aspect-ratio:1/1){.slides img{top:70px;height:56%;object-fit:cover;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}}
 .slides img.on{opacity:1;animation:drift 12s linear forwards}
-@keyframes drift{to{transform:scale(1)}}
+@keyframes drift{to{transform:scale(1.1)}} /* 10% zoomed back in (Dragan, 10.12.2026) */
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 30%,rgba(0,0,0,.15) 55%,rgba(0,0,0,.72))}
 .hero .wrap{position:relative;z-index:1;width:100%;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:end;padding:120px max(5vw,16px) clamp(32px,5vw,64px)}
 .hero p.lead{font-size:19px;max-width:40ch;margin:20px 0 0;color:rgba(255,255,255,.85)}
