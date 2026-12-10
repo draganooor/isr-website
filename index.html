@@ -664,9 +664,8 @@ nowPlaying();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) nowPlaying(); });
 const drawBar = () => { const s = RK_NOW && RK_NOW.started_at ? +new Date(RK_NOW.started_at) : 0, e = RK_NOW && RK_NOW.end_at ? +new Date(RK_NOW.end_at) : 0, b = $("#npBar");
   if (!(s && e > s)) { b.hidden = true; $("#npTime").textContent = ""; return; } b.hidden = false; b.firstElementChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (Date.now() - s) / (e - s)))})`;
-  // elapsed / length of the current track next to the badge (Dragan, 10.12.2026)
-  const mm = ms => { const x = Math.max(0, Math.round(ms / 1000)), h = Math.floor(x / 3600), m = Math.floor(x / 60) % 60, sec = String(x % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`; };
-  $("#npTime").textContent = `${mm(Math.min(Date.now(), e) - s)} / ${mm(e - s)}`; };
+  // clock time of the current track next to the badge, Ibiza time, e.g. 08:58 – 09:06 (Dragan, 10.12.2026)
+  const t = `${fmtT(new Date(s))} – ${fmtT(new Date(e))}`; if ($("#npTime").textContent !== t) $("#npTime").textContent = t; };
 setInterval(drawBar, 1000);
 
 // schedule (today up to and including next Monday, Ibiza time)
