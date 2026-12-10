@@ -121,20 +121,19 @@
       <div class="card"><h2>Your uploads</h2><ul class="list" id="showList"><li class="mute">No shows uploaded yet.</li></ul></div>
       <form class="card" id="pubForm">
         <h2>Mixcloud &amp; SoundCloud</h2>
-        <p class="mute small hint">Would you like a show on our Mixcloud or SoundCloud channel, or your own SoundCloud set reposted by us? Send it here and we'll put it online within a few hours.</p>
+        <p class="mute small hint">Would you like a mix on our Mixcloud or SoundCloud channel, or your own SoundCloud set reposted by us? Send it here and we'll put it online within a few hours. Your DJ name is added to the title for you.</p>
         <label for="pKind">What would you like?</label>
         <select id="pKind"><option value="mixcloud">Upload to Mixcloud</option><option value="soundcloud">Upload to SoundCloud</option><option value="repost">Repost my set on SoundCloud</option></select>
         <div id="pUp">
-          <label for="pShow">Which show?</label>
-          <select id="pShow"><option value="">Another mix (upload an MP3)</option></select>
-          <div id="pFileBox"><label for="pFile">MP3 file</label><input id="pFile" type="file" accept=".mp3,audio/mpeg"><progress id="pBar" max="1" hidden></progress></div>
+          <label for="pFile">Audio file (MP3, WAV, AIFF or FLAC, up to 1.5 GB)</label>
+          <input id="pFile" type="file" accept=".mp3,.wav,.aif,.aiff,.flac,.m4a,audio/*"><progress id="pBar" max="1" hidden></progress>
           <label for="pTitle">Name of the mix</label><input id="pTitle" maxlength="120">
-          <label for="pGenre">Genres</label>
-          <p class="mute small hint">Up to 5, separated by commas. The first one is the main genre.</p>
+          <label for="pGenre">Genre</label>
+          <p class="mute small hint">Used as a tag. Up to 5, separated by commas.</p>
           <input id="pGenre" maxlength="120" list="genreList" placeholder="e.g. Afro House, Deep House">
           <label for="pDesc">Mix description</label><textarea id="pDesc" maxlength="1000" rows="5"></textarea>
-          <label for="pCover">Mix cover (optional)</label>
-          <p class="mute small hint" id="pCoverHint">A square picture works best. Without one we use the portrait photo you sent with the show.</p>
+          <label for="pCover">Mix cover</label>
+          <p class="mute small hint">A square picture works best.</p>
           <input id="pCover" type="file" accept="image/*,.heic">
         </div>
         <div id="pRe" class="hidden">

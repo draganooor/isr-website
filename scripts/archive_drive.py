@@ -423,24 +423,15 @@ class Archive:
             self.sheet, self.tab = res_sheet, res_tab
         return copied, rows
 
-    def drive_copy(self, fid, name, parent):
-        """Copies a file that is already in ISR's Drive into another folder (server side, nothing is downloaded)."""
-        q = name.replace(chr(92), "").replace(chr(39), chr(92) + chr(39))
-        r = self.g.get(f"{DRIVE}/drive/v3/files", params={"q": f"name = '{q}' and '{parent}' in parents and trashed = false",
-                                                          "fields": "files(id)"}, timeout=30); r.raise_for_status()
-        if r.json().get("files"):
-            return r.json()["files"][0]["id"]
-        r = self.g.post(f"{DRIVE}/drive/v3/files/{fid}/copy", params={"fields": "id"}, json={"name": name, "parents": [parent]}, timeout=120)
-        r.raise_for_status(); return r.json()["id"]
-
     PUBLISH_LABEL = {"mixcloud": "Mixcloud", "soundcloud": "SoundCloud", "repost": "Repost"}
 
     def publish(self, conf):
         """Residents' requests from the resident area (tab Your Shows, "Mixcloud & SoundCloud"), in the places of ISR's old
         Google Forms (PUBLISH above): the mix and cover go into the form's folders, the request gets a row with the form's
         columns, and ISR's uploader on the server does the rest exactly as before. Its "Bot-Status" (link or error) is
-        read back, so the resident sees the link. A mix is either one of the resident's aired shows (already in Drive,
-        copied there) or a new MP3 they uploaded for this request (Firebase copy deleted once it is in Drive)."""
+        read back, so the resident sees the link. Everything is the DJ's own (Dragan, 10.12.2026): title, genre (tag),
+        description, the audio file (MP3 or WAV etc.) and the cover; only the DJ name comes from their login. The Firebase
+        copies are deleted once they are in Drive."""
         res_sheet, res_tab = self.sheet, self.tab
         copied = rows = 0
         try:
@@ -457,21 +448,12 @@ class Archive:
                     self.patch(f"publish/{rid}", {"status": "sent", "sheetRow": n}); rows += 1
                     continue
                 base = re.sub(r"[\\/:*?\"<>|]+", "", f"{q.get('title') or 'Mix'} - {q.get('name') or ''}").strip(" -")[:150]
-                mp3 = cover = ""
-                if q.get("showId"):
-                    sh = self.get(f"shows/{q['showId']}") or {}
-                    if sh.get("uid") != q.get("uid") or not sh.get("driveId"):
-                        self.patch(f"publish/{rid}", {"status": "error", "error": "show not found"}); continue
-                    mp3 = self.drive_copy(sh["driveId"], base + ".mp3", place["mp3"]); copied += 1
-                    if not q.get("coverPath"):  # the portrait photo uploaded with that show
-                        photo = next((p.get("driveLink") for _, p in self.query("promo", "uid", q.get("uid"))
-                                      if p.get("showDate") == sh.get("airDate") and p.get("driveLink")), "")
-                        if photo:
-                            cover = self.drive_copy(photo.replace(OPEN, ""), base + " - COVER.jpg", place["cover"]); copied += 1
-                elif q.get("path"):
-                    mp3 = self.copy(q["path"], base + ".mp3", place["mp3"], "audio/mpeg")[0]; copied += 1
-                else:
+                if not q.get("path"):
                     self.patch(f"publish/{rid}", {"status": "error", "error": "no mix"}); continue
+                # the DJ's own file as uploaded (MP3, or WAV/AIFF/FLAC for the better quality), name keeps its type
+                ext = (q.get("fileName") or "").rsplit(".", 1)[-1].lower() if "." in (q.get("fileName") or "") else "mp3"
+                mime = {"mp3": "audio/mpeg", "wav": "audio/wav", "aif": "audio/aiff", "aiff": "audio/aiff", "flac": "audio/flac", "m4a": "audio/mp4"}.get(ext, "audio/mpeg")
+                mp3, cover = self.copy(q["path"], f"{base}.{ext}", place["mp3"], mime)[0], ""; copied += 1
                 if q.get("coverPath"):
                     cover = self.copy(q["coverPath"], base + " - COVER.jpg", place["cover"], "image/jpeg")[0]; copied += 1
                 n = self.next_row("A")

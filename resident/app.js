@@ -530,7 +530,6 @@ function watchLists() {
     $("#showList").innerHTML = l.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(STATUS[x.status]?.[0] || x.status)}</span></h3>
       <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.origName || x.fileName)}</div>
       ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">Delete this upload</button>` : ""}</li>`).join("") || '<li class="mute">No shows uploaded yet.</li>';
-    AIRED = l.filter(x => x.status === "done" && x.driveId); drawShowPick();
   }));
   unsub.push(fsM.onSnapshot(mine("publish"), s => {
     PUBS = sorted(s);
@@ -549,27 +548,13 @@ function watchLists() {
 // upload or a SoundCloud repost; scripts/archive_drive.py (publish) puts each request into the old form's sheet, where ISR's
 // uploader picks it up. The automatic archive uploads (scripts/mixcloud_archive.py) stay unlisted and are separate from this.
 const PUBKIND = { mixcloud: "Mixcloud", soundcloud: "SoundCloud", repost: "SoundCloud" };
-let AIRED = [], PUBS = [];
-function drawShowPick() {
-  const sel = $("#pShow"), keep = sel.value;
-  sel.innerHTML = AIRED.map(x => `<option value="${esc(x.id)}">${esc(x.title)} · ${esc(fmtDate(x.airDate))}</option>`).join("") + '<option value="">Another mix (upload an MP3)</option>';
-  if (sel.dataset.touched && [...sel.options].some(o => o.value === keep)) sel.value = keep;
-  fillPub();
-}
+let PUBS = [];
 function fillPub() {
-  const kind = $("#pKind").value, x = AIRED.find(s => s.id === $("#pShow").value);
+  const kind = $("#pKind").value;
   $("#pUp").classList.toggle("hidden", kind === "repost"); $("#pRe").classList.toggle("hidden", kind !== "repost");
-  $("#pFileBox").classList.toggle("hidden", !!x);
-  $("#pCoverHint").textContent = x ? "A square picture works best. Without one we use the portrait photo you sent with the show." : "A square picture works best.";
   $("#pDesc").maxLength = kind === "soundcloud" ? 4000 : 1000;
-  if (!x && $("#pShow").dataset.filled) { delete $("#pShow").dataset.filled; $("#pTitle").value = $("#pGenre").value = $("#pDesc").value = ""; }
-  if (x && $("#pShow").dataset.filled !== x.id) {
-    $("#pShow").dataset.filled = x.id;
-    $("#pTitle").value = x.title || ""; $("#pGenre").value = x.genre || ""; $("#pDesc").value = (x.description || x.caption || "").slice(0, $("#pDesc").maxLength);
-  }
 }
 $("#pKind").addEventListener("change", fillPub);
-$("#pShow").addEventListener("change", () => { $("#pShow").dataset.touched = "1"; fillPub(); });
 $("#pubForm").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("#pMsg"), btn = $("#pBtn"), kind = $("#pKind").value, base = { uid: me.uid, slug: acc.slug, name: acc.name, kind, status: "new", t: fsM.serverTimestamp() };
@@ -581,26 +566,24 @@ $("#pubForm").addEventListener("submit", async e => {
     catch (err) { setMsg(msg, niceError(err), "err"); }
     btn.disabled = false; return;
   }
-  const show = AIRED.find(s => s.id === $("#pShow").value), file = $("#pFile").files[0], cover = $("#pCover").files[0];
-  const title = $("#pTitle").value.trim();
+  const file = $("#pFile").files[0], cover = $("#pCover").files[0];
+  const title = $("#pTitle").value.trim(), genre = $("#pGenre").value.split(",").map(x => x.trim()).filter(Boolean).slice(0, 5).join(", "), description = $("#pDesc").value.trim();
+  if (!file) return setMsg(msg, "Please choose the audio file of your mix.", "err");
+  if (!/^audio\//.test(typeOf(file)) || file.size > 1.6e9) return setMsg(msg, `"${file.name}" is not an audio file we can take. Please choose an MP3, WAV, AIFF or FLAC up to 1.5 GB.`, "err");
   if (!title) return setMsg(msg, "Please give your mix a name.", "err");
-  if (!show && !file) return setMsg(msg, "Please choose the MP3 file of your mix.", "err");
-  if (!show && (typeOf(file) !== "audio/mpeg" || file.size > 1.6e9)) return setMsg(msg, `"${file.name}" is not an MP3 file. Please choose an MP3.`, "err");
-  if (cover && !/^image\//.test(typeOf(cover))) return setMsg(msg, `"${cover.name}" is not a picture. Please choose a JPG or PNG.`, "err");
+  if (!genre) return setMsg(msg, "Please add the genre.", "err");
+  if (!description) return setMsg(msg, "Please write a description.", "err");
+  if (!cover || !/^image\//.test(typeOf(cover))) return setMsg(msg, cover ? `"${cover.name}" is not a picture. Please choose a JPG or PNG.` : "Please add a cover picture.", "err");
   btn.disabled = true;
   try {
-    const doc = { ...base, title, genre: $("#pGenre").value.split(",").map(x => x.trim()).filter(Boolean).slice(0, 5).join(", "),
-                  description: $("#pDesc").value.trim().slice(0, $("#pDesc").maxLength) };
-    if (show) doc.showId = show.id;
-    else {
-      setMsg(msg, "Uploading your mix… 0%");
-      doc.path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(file.name)}`, file, $("#pBar"), "audio/mpeg", p => setMsg(msg, `Uploading your mix… ${Math.round(p * 100)}%`));
-      doc.fileName = file.name;
-    }
-    if (cover) doc.coverPath = await upload(`promo/${me.uid}/${Date.now()}-cover.jpg`, await shrink(cover, 3000), null, "image/jpeg");
+    const doc = { ...base, title, genre, description: description.slice(0, $("#pDesc").maxLength), fileName: file.name };
+    setMsg(msg, "Uploading your mix… 0%");
+    doc.path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(file.name)}`, file, $("#pBar"), typeOf(file), p => setMsg(msg, `Uploading your mix… ${Math.round(p * 100)}%`));
+    doc.coverPath = await upload(`promo/${me.uid}/${Date.now()}-cover.jpg`, await shrink(cover, 3000), null, "image/jpeg");
     await fsM.addDoc(fsM.collection(db, "publish"), doc);
     setMsg(msg, `Thanks! Your mix goes on ${PUBKIND[kind]} within a few hours. You'll find the link below.`, "ok");
-    $("#pFile").value = ""; $("#pCover").value = ""; $("#pBar").hidden = true;
+    for (const id of ["pFile", "pCover", "pTitle", "pGenre", "pDesc"]) $("#" + id).value = "";
+    $("#pBar").hidden = true;
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });
