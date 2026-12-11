@@ -1391,6 +1391,18 @@
    "end": "2026-12-13T00:00:00+01:00",
    "fixed": true,
    "ics": "cal/show/newman-20261212T2200.ics"
+  },
+  {
+   "start": "2027-01-08T20:00:00+01:00",
+   "end": "2027-01-08T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/newman-20270108T1900.ics"
+  },
+  {
+   "start": "2027-01-29T22:00:00+01:00",
+   "end": "2027-01-29T23:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/newman-20270129T2100.ics"
   }
  ],
  "nick-sancilio": [

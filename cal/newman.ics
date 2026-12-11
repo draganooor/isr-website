@@ -23,4 +23,38 @@ TRIGGER:-PT15M
 DESCRIPTION:Newman starts in 15 minutes
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:newman-20270108T2000@ibizastardustradio
+DTSTAMP:20261109T190000Z
+DTSTART:20270108T190000Z
+DTEND:20270108T200000Z
+SUMMARY:Newman on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-newman
+LOCATION:https://beta.ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Newman starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:newman-20270129T2200@ibizastardustradio
+DTSTAMP:20261130T210000Z
+DTSTART:20270129T210000Z
+DTEND:20270129T220000Z
+SUMMARY:Newman on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-newman
+LOCATION:https://beta.ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Newman starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR
