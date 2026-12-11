@@ -11,20 +11,20 @@ export function welcomeMail({ name, link, site, self = false }) {
     <td valign="top" style="font:400 15px/22px Helvetica,Arial,sans-serif;color:#e9e4dc"><b style="color:#ffffff;font-weight:600">${title}</b><br>${text}</td></tr></table></td></tr>`;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${esc(subject)}</title></head>
 <body style="margin:0;padding:0;background:#0c0b0a">
-<div style="display:none;max-height:0;overflow:hidden">Your resident area is ready. ${self ? "Log in and book your first slot." : "Set your password and upload your first show."}</div>
+<div style="display:none;max-height:0;overflow:hidden">Your Mission Control is ready. ${self ? "Log in and book your first slot." : "Set your password and upload your first show."}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0c0b0a"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#16130f;border:1px solid #3a2f1c;border-radius:20px">
   <tr><td align="center" style="padding:40px 32px 8px 32px">
     <img src="${S}img/logo-512.png" width="112" height="112" alt="Ibiza Stardust Radio" style="display:block;border:0;width:112px;height:112px;border-radius:56px;box-shadow:0 0 24px rgba(251,190,72,.45)">
   </td></tr>
-  <tr><td align="center" style="padding:20px 32px 0 32px;font:600 12px/16px Helvetica,Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#fbbe48">Resident area</td></tr>
+  <tr><td align="center" style="padding:20px 32px 0 32px;font:600 12px/16px Helvetica,Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#fbbe48">Mission Control</td></tr>
   <tr><td align="center" style="padding:10px 32px 0 32px;font:300 30px/36px Helvetica,Arial,sans-serif;color:#ffffff">Welcome to the family, ${n}</td></tr>
   <tr><td align="center" style="padding:16px 36px 0 36px;font:400 16px/25px Helvetica,Arial,sans-serif;color:#cfc8bd">
-    You're now a resident on Ibiza Stardust Radio. Your own resident area is ready: one place to book your slots, upload your shows and tracks, read your chats, keep your page on our website up to date and much more.
+    You're now a resident on Ibiza Stardust Radio. Your own Mission Control is ready: one place to book your slots, upload your shows and tracks, read your chats, keep your page on our website up to date and much more.
   </td></tr>
   <tr><td align="center" style="padding:30px 32px 6px 32px">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#fbbe48" style="border-radius:99px">
-      <a href="${L}" style="display:inline-block;padding:15px 34px;font:600 16px/20px Helvetica,Arial,sans-serif;color:#16130f;text-decoration:none;border-radius:99px">${self ? "Open your resident area" : "Set your password"}</a>
+      <a href="${L}" style="display:inline-block;padding:15px 34px;font:600 16px/20px Helvetica,Arial,sans-serif;color:#16130f;text-decoration:none;border-radius:99px">${self ? "Open Mission Control" : "Set your password"}</a>
     </td></tr></table>
   </td></tr>
   <tr><td align="center" style="padding:8px 32px 0 32px;font:400 13px/19px Helvetica,Arial,sans-serif;color:#8d857a">${self ? "Log in with the email and password you chose." : "The button works once and stays valid for 30 days."}</td></tr>
@@ -42,14 +42,14 @@ export function welcomeMail({ name, link, site, self = false }) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px"><tr><td align="center" style="padding:22px 16px;font:400 12px/18px Helvetica,Arial,sans-serif;color:#6b645b">
   Ibiza Stardust Radio · House, deep, afro and melodic from residents around the world<br>
   <a href="https://www.instagram.com/ibizastardustradio" style="color:#8d857a">Instagram</a><br><br>
-  ${self ? "You got this email because you created a login for the resident area." : "You got this email because ISR added you as a resident."} Not you? Just ignore it.
+  ${self ? "You got this email because you created a login for Mission Control." : "You got this email because ISR added you as a resident."} Not you? Just ignore it.
 </td></tr></table>
 </td></tr></table></body></html>`;
   const text = `Welcome to the family, ${name}!
 
-You're now a resident on Ibiza Stardust Radio. Your resident area is ready: book your slots, upload your shows with your Instagram caption, get your tracks into our daily rotation, read your chats, keep your page on our website up to date and much more.
+You're now a resident on Ibiza Stardust Radio. Your Mission Control is ready: book your slots, upload your shows with your Instagram caption, get your tracks into our daily rotation, read your chats, keep your page on our website up to date and much more.
 
-${self ? "Open your resident area and log in with the email and password you chose:" : "Set your password (works once, valid for 30 days):"}
+${self ? "Open Mission Control and log in with the email and password you chose:" : "Set your password (works once, valid for 30 days):"}
 ${link}
 
 Later you log in any time at ${site}resident/

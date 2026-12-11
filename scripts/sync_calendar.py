@@ -123,7 +123,7 @@ def run(s, project, full=True):
             continue
         h = int(f["hour"]); start = dt.datetime.fromisoformat(f["date"]).replace(hour=h, tzinfo=TZ)
         prof = profiles.get(f.get("uid")) or "resident"
-        desc = f"Event • {prof}\n\nBooked in the ISR resident area."
+        desc = f"Event • {prof}\n\nBooked in ISR Mission Control."
         if f.get("guestKey"):  # guest DJ or supporter, booked on the guest page (guest/book.html)
             gb = guest_book(s, fs, f["guestKey"])
             desc = f"Event • {GUEST_LABEL.get(f.get('kind'), 'Guest slot')}\n\nGuest • {gb.get('name') or f.get('name')} ({gb.get('email') or '-'})\n\nBooked on the ISR guest page."
