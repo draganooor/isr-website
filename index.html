@@ -699,14 +699,18 @@ function drawSchedule() {
   if (!selDay || selDay < today) selDay = dayKey(days[0]);
   $("#days").innerHTML = days.map(d => { const k = dayKey(d); const lbl = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(d); return `<button role="tab" data-day="${k}" aria-selected="${k === selDay}">${k === today ? "Today" : esc(lbl)}</button>`; }).join("");
   const now = Date.now();
-  const rows = SCHED.slots.filter(x => dayKey(new Date(x.start)) === selDay);
+  // on "Today" only shows still to come: a show disappears once it has ended, the running one stays (Dragan, 11.12.2026)
+  const isToday = selDay === today;
+  const rows = SCHED.slots.filter(x => dayKey(new Date(x.start)) === selDay && (!isToday || new Date(x.end).getTime() > now));
   $("#slots").innerHTML = rows.map(x => {
     const s = new Date(x.start), e = new Date(x.end), live = now >= s && now < e;
     const r = findDJ(x.name);
     const who = r ? `<a class="who" href="#dj-${esc(r.slug)}">${esc(x.name)}</a>` : `<span class="who">${esc(x.name)}</span>`;
     const yt = yourTime(s, e);
     return `<li class="${live ? "now" : ""}"><time>${fmtT(s)}–${fmtT(e)}${yt ? `<small class="yt">${esc(yt)}</small>` : ""}</time><div>${who}${live ? '<span class="onair">On air</span>' : ""}</div><span class="k">${esc(x.type ? x.type + " slot" : "")}</span></li>`;
-  }).join("") || '<li><span class="mute">No shows planned for this day yet. Our non-stop mix plays all day.</span></li>';
+  }).join("") || (isToday && SCHED.slots.some(x => dayKey(new Date(x.start)) === today)
+    ? '<li><span class="mute">No more shows today. Our non-stop mix plays on.</span></li>'
+    : '<li><span class="mute">No shows planned for this day yet. Our non-stop mix plays all day.</span></li>');
 }
 // match a calendar name to a resident: ignore case, accents, dots, spaces and a leading "DJ"
 const nkey = x => { const k = String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); return k.replace(/^dj/, "") || k; };
