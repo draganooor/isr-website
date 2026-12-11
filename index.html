@@ -723,11 +723,12 @@ function drawSchedule() {
 // match a calendar name to a resident: ignore case, accents, dots, spaces and a leading "DJ"
 const nkey = x => { const k = String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); return k.replace(/^dj/, "") || k; };
 const ALIAS = { gio: "dj-g-i-o-giovanni" }; // calendar name -> resident slug, for spellings that differ
+const NO_PREFIX = new Set(["dave"]); // other DJs that must not match a longer resident name by prefix ("Dj Dave" is not "Dj Dave Foxx")
 const findDJ = name => {
   const k = nkey(name); if (!k) return null;
   if (ALIAS[k]) return ALL.find(a => a.slug === ALIAS[k]) || null;
   const hit = ALL.find(a => nkey(a.name) === k || nkey(a.slug) === k); if (hit) return hit;
-  if (k.length < 3) return null;
+  if (k.length < 3 || NO_PREFIX.has(k)) return null;
   const pre = ALL.filter(a => nkey(a.name).startsWith(k)); return pre.length === 1 ? pre[0] : null;
 };
 // player card: only DJ shows that RadioKing already has queued, with the cover the DJ submitted. Nothing from RadioKing, nothing shown.
