@@ -1,0 +1,21 @@
+name: Guest import check
+# Read-only: lists all guest documents so the import of the old guest form can be checked against the sheet.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-vllmdh]
+    paths: [scripts/guest_import_check.py, .github/workflows/guest-import-check.yml]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests google-auth
+      - run: python scripts/guest_import_check.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
