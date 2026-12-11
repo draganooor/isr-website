@@ -69,7 +69,7 @@ const stamp = dt => dt.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
 // "Add to calendar": Google Calendar link and an .ics file (data URL) for Apple / Outlook
 export function calendarLinks(date, hour, title = "Ibiza Stardust Radio · my show") {
   const s = slotStart(date, hour), e = new Date(s.getTime() + 3600e3);
-  const details = "Your show on Ibiza Stardust Radio. Please upload it in the resident area before the deadline: Sunday midnight (Ibiza time) the week before.";
+  const details = "Your show on Ibiza Stardust Radio. Please upload it in Mission Control before the deadline: Sunday midnight (Ibiza time) the week before.";
   const google = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) +
     `&dates=${stamp(s)}/${stamp(e)}&details=` + encodeURIComponent(details) + "&location=" + encodeURIComponent("https://ibizastardustradio.com");
   const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ibiza Stardust Radio//Slots//EN", "BEGIN:VEVENT",
