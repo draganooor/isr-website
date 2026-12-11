@@ -34,7 +34,7 @@ Der Link in der Mail funktioniert einmal und 30 Tage lang. Der Resident wählt d
 - **Resident einladen**: Admin → Residents → Name wählen, E-Mail eintragen → er bekommt einen Link zum Passwort-Setzen.
 - **Shows**: Admin → Shows → Herunterladen → bei Radio King hochladen → „Programmiert ✓“. Die Datei wird danach gelöscht (spart Speicher).
 - **Promo**: Admin → Promo → Bilder antippen zum Speichern, „Text kopieren“, auf Instagram posten, „Gepostet ✓“.
-- **Profil-Änderungen**: Admin → Profil-Änderungen → Freigeben. Die Website zeigt die neue Bio/Foto/Links sofort.
+- **Profil-Änderungen**: keine Freigabe (Dragan 08.12.2026). Was ein Resident unter „Your page“ speichert, steht sofort auf der Website, auch bei neuen Residents ohne bisherige Seite.
 
 Speicher: 5 GB sind im Blaze-Tarif gratis (bei US-Standort des Speichers), darüber ca. 2–3 Cent pro GB und Monat.
 
