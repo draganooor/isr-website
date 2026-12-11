@@ -1,0 +1,77 @@
+{
+ "currency": "EUR",
+ "tiers": [
+  {
+   "id": "6939365",
+   "title": "1 slot/month 1AM - 11AM (BASIC)",
+   "cents": 1000,
+   "description": "",
+   "url": "https://www.patreon.com/checkout/ibizastardustradio?rid=6939365",
+   "image": "",
+   "soldOut": true
+  },
+  {
+   "id": "25119235",
+   "title": "1 slot per month Mo-Th 12PM-3PM (noon)",
+   "cents": 1990,
+   "description": "",
+   "url": "https://www.patreon.com/checkout/ibizastardustradio?rid=25119235",
+   "image": "",
+   "soldOut": false
+  },
+  {
+   "id": "25119134",
+   "title": "1 slot per month Mo-Th (1MO-TH1.2)",
+   "cents": 2490,
+   "description": "",
+   "url": "https://www.patreon.com/checkout/ibizastardustradio?rid=25119134",
+   "image": "",
+   "soldOut": false
+  },
+  {
+   "id": "25119167",
+   "title": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+   "cents": 3490,
+   "description": "",
+   "url": "https://www.patreon.com/checkout/ibizastardustradio?rid=25119167",
+   "image": "",
+   "soldOut": false
+  },
+  {
+   "id": "25119177",
+   "title": "2 slots/month Mo-Th (2MO-TH1.2)",
+   "cents": 4490,
+   "description": "",
+   "url": "https://www.patreon.com/checkout/ibizastardustradio?rid=25119177",
+   "image": "",
+   "soldOut": false
+  },
+  {
+   "id": "25119190",
+   "title": "2 weekend slots/month Fr-Su (2FR-SU1.2)",
+   "cents": 5990,
+   "description": "",
+   "url": "https://www.patreon.com/checkout/ibizastardustradio?rid=25119190",
+   "image": "",
+   "soldOut": false
+  },
+  {
+   "id": "23610160",
+   "title": "EMERGING TALENT - 4 slots/month Mo-Th",
+   "cents": 7980,
+   "description": "",
+   "url": "https://www.patreon.com/checkout/ibizastardustradio?rid=23610160",
+   "image": "",
+   "soldOut": false
+  },
+  {
+   "id": "23610185",
+   "title": "RISING STAR - 4 slots/month on WEEKEND",
+   "cents": 9980,
+   "description": "",
+   "url": "https://www.patreon.com/checkout/ibizastardustradio?rid=23610185",
+   "image": "",
+   "soldOut": false
+  }
+ ]
+}
