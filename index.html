@@ -882,7 +882,7 @@ function drawNext(r, box = $("#pNext"), max = 6) {
   box.hidden = false;
 }
 // residents
-let ALL = [], shown = 18, onlyNew = false; // first 18 residents, each "Show more" adds 36 (Dragan, 11.12.2026)
+let ALL = [], shown = 18, onlyNew = false; // first 18 residents, "Show more" shows all the rest (Dragan, 11.12.2026)
 const fbUrl = u => typeof u === "string" && u.startsWith("https://firebasestorage.googleapis.com/") ? u : "";
 const avHTML = r => { const p = fbUrl(r.photoUrl) || localUrl(r.photo), f = !fbUrl(r.photoUrl) && typeof r.fy === "number" ? ` data-fx="${+r.fx}" data-fy="${+r.fy}"` : ""; return p ? `<img src="${esc(p)}" alt="" loading="lazy"${f}>` : esc(initials(r.name)); };
 // keep each resident's face in frame: turn the stored face point into an object-position for the box the photo sits in
@@ -908,7 +908,7 @@ function render() {
   $("#more").style.display = l.length > shown ? "block" : "none";
 }
 $("#q").addEventListener("input", () => { shown = 18; render(); });
-$("#more").addEventListener("click", () => { shown += 36; render(); });
+$("#more").addEventListener("click", () => { shown = Infinity; render(); });
 $("#back").addEventListener("click", () => { location.hash = "residents"; });
 function route() {
   const h = location.hash.slice(1);
