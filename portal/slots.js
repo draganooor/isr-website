@@ -22,8 +22,8 @@ export const firstBookable = () => addDays(mondayOf(ibizaNow().date), 8);
 export const isPast = (date, hour) => { const n = ibizaNow(); return date < n.date || (date === n.date && +hour <= n.hour); };
 // A "profile" (stored under config.tiers) is either a Patreon tier name or a booking profile the admin assigns
 // to a resident (access/{uid}.profile, wins over the tier). Each has hours, max per month, min notice, weeks ahead.
-export const tierNotice = (cfg, tier) => +((tier && cfg?.tiers?.[tier]?.notice) ?? cfg?.notice ?? 0) || 0;     // days
-export const tierAhead = (cfg, tier) => +((tier && cfg?.tiers?.[tier]?.ahead) ?? cfg?.weeksAhead ?? 8) || 8;  // weeks
+export const tierNotice = (cfg, tier) => +((tier && (cfg?.tiers?.[tier] || BUILTIN[tier])?.notice) ?? cfg?.notice ?? 0) || 0;     // days
+export const tierAhead = (cfg, tier) => +((tier && (cfg?.tiers?.[tier] || BUILTIN[tier])?.ahead) ?? cfg?.weeksAhead ?? 8) || 8;  // weeks
 // the booking pages from Koalendar (1-hour slots, Ibiza time, break 00:00–01:00, 1 week notice, 3 months ahead)
 const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const DAYS = (days, hours) => Object.fromEntries(days.map(d => [d, hours]));
@@ -64,17 +64,33 @@ const TIER_PROFILE = [
   [/\(WE1\)/i, "resident-we1"],
   [/\(MOTHB1\)/i, "resident-MOTHB"],
 ];
+// profiles for tiers that had none in Koalendar, with the times in the tier's name (Dragan, 11.12.2026); used when
+// config/slots has no entry of that name (the admin page can still override them by creating one)
+export const BUILTIN = {
+  "tier-BASIC": { hours: DAYS([0, 2, 3, 4, 5, 6], R(1, 10)), max: 1, notice: 7, ahead: 26 },      // 1AM - 11AM
+  "tier-R1": { hours: DAYS([0, 2, 3, 4, 5, 6], R(16, 17)), max: 1, notice: 7, ahead: 26 },         // 4PM - 6PM
+  "tier-R2": { hours: DAYS([2, 3, 4], R(19, 21)), max: 2, notice: 7, ahead: 26 },                  // 2x Mon-Thu 7-10PM
+  "tier-RMid": { hours: DAYS([2, 3, 4], R(14, 15)), max: 1, notice: 7, ahead: 26 },                // Mo-Th 2PM - 4PM
+};
+TIER_PROFILE.push(
+  [/\(BASIC\)/i, "tier-BASIC"],
+  [/\(R1\.\d\)/i, "tier-R1"],
+  [/\(R2\)/i, "tier-R2"],
+  [/Weekend Residency\s+R3/i, "resident-2weekend"],
+  [/\(RMid1\.\d\)/i, "tier-RMid"],
+);
+const prof = (cfg, t) => (t && (cfg?.tiers?.[t] || BUILTIN[t])) || null;
 // the profile whose hours/limits apply: ISR's choice on the admin page, else the tier's own entry in config/slots,
 // else the matching profile for the Patreon tier
 export function planFor(cfg, profile, tier) {
   if (profile) return profile;
   if (!tier || cfg?.tiers?.[tier]) return tier || "";
-  const m = TIER_PROFILE.find(([re, p]) => re.test(tier) && cfg?.tiers?.[p]);
+  const m = TIER_PROFILE.find(([re, p]) => re.test(tier) && prof(cfg, p));
   return m ? m[1] : tier;
 }
 // max bookings per calendar month for a tier (0 = no limit)
-export const tierMax = (cfg, tier) => +((tier && cfg?.tiers?.[tier]?.max) ?? cfg?.max ?? 0) || 0;
-export const tierHours = (cfg, tier) => (tier && cfg?.tiers?.[tier]?.hours) || cfg?.hours || DEFAULT.hours;
+export const tierMax = (cfg, tier) => +((tier && (cfg?.tiers?.[tier] || BUILTIN[tier])?.max) ?? cfg?.max ?? 0) || 0;
+export const tierHours = (cfg, tier) => (tier && (cfg?.tiers?.[tier] || BUILTIN[tier])?.hours) || cfg?.hours || DEFAULT.hours;
 // station-wide: never bookable, whatever the profile says (Monday all day, Tuesday 07:00–12:00)
 export const CLOSED = { 1: Array.from({ length: 24 }, (_, i) => i), 2: [7, 8, 9, 10, 11] };
 export const hoursFor = (cfg, date, tier) => (tierHours(cfg, tier)[weekday(date)] || []).map(Number).filter(h => !(CLOSED[weekday(date)] || []).includes(h)).sort((a, b) => a - b);
