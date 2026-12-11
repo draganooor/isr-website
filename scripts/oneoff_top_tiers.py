@@ -35,9 +35,9 @@ for r in res:
 top = [tt for tt in tiers if tt.get("title")]
 out = {"tiers": [{k: tt.get(k) for k in ("title", "amount_cents", "published", "patron_count")} for tt in tiers], "people": []}
 want = set()
-prices = sorted({tt["amount_cents"] for tt in top if tt.get("amount_cents")}, reverse=True)[:2]
+prices = [9980, 5990, 5490]
 for m in ms:
-    if m["tier_cents"] in prices and m["status"] == "active_patron":
+    if m["tier_cents"] in prices and (m["status"] == "active_patron" or m["tier_cents"] == 9980):
         slugs = slug_of.get(m["id"], [])
         a = [x for x in acc if str(x.get("email", "")).lower() == m["email"] or x.get("slug") in slugs]
         u = s.post(f"{idt}/accounts:lookup", json={"email": sorted({m["email"]} | {str(x.get("email", "")).lower() for x in a})}).json().get("users", [])
