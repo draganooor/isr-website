@@ -797,7 +797,7 @@ function drawSpot() {
   const cover = !r && RK_NOW && /resident|guest/i.test(RK_NOW.artist || "") ? safeUrl(RK_NOW.cover) : "";
   const photo = r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : cover;
   const av = $("#spotAv"); av.style.setProperty("--h", hue(name));
-  av.innerHTML = (photo ? `<img src="${esc(photo)}" alt="${esc(name)}"${r && !fbUrl(r.photoUrl) && typeof r.fy === "number" ? ` data-fx="${+r.fx}" data-fy="${+r.fy}"` : ""}>` : esc(initials(name))) + '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  av.innerHTML = (photo ? `<img src="${esc(photo)}" alt="${esc(name)}"${r ? faceAttr(photo) : ""}>` : esc(initials(name))) + '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
   av.href = r ? "#dj-" + r.slug : "#schedule";
   $("#spotBg").style.backgroundImage = photo ? `url("${photo.replace(/["\\]/g, "")}")` : "none";
   $("#spotName").textContent = name;
@@ -892,16 +892,26 @@ function drawNext(r, box = $("#pNext"), max = 6) {
 // residents
 let ALL = [], shown = 18, onlyNew = false; // first 18 residents, "Show more" shows all the rest (Dragan, 11.12.2026)
 const fbUrl = u => typeof u === "string" && u.startsWith("https://firebasestorage.googleapis.com/") ? u : "";
-const avHTML = r => { const p = fbUrl(r.photoUrl) || localUrl(r.photo), f = !fbUrl(r.photoUrl) && typeof r.fy === "number" ? ` data-fx="${+r.fx}" data-fy="${+r.fy}"` : ""; return p ? `<img src="${esc(p)}" alt="" loading="lazy"${f}>` : esc(initials(r.name)); };
-// keep each resident's face in frame: turn the stored face point into an object-position for the box the photo sits in
+// where the face is in each resident photo, found by scripts/face_focus.py (also for photos residents upload themselves)
+let FACES = {};
+const faceAttr = src => { const b = FACES[src]; return Array.isArray(b) && b.length === 4 ? ` data-face="${b.map(Number).join(",")}"` : ""; };
+const avHTML = r => { const p = fbUrl(r.photoUrl) || localUrl(r.photo); return p ? `<img src="${esc(p)}" alt="" loading="lazy"${faceAttr(p)}>` : esc(initials(r.name)); };
+// keep each resident's head in frame (Dragan, 11.12.2026: heads were cut off at the top or sat too low): the photo is never
+// changed, only the visible part moves. Whole head visible with a little room above it, face a bit above the middle.
 const focus = img => {
-  const fx = +img.dataset.fx, fy = +img.dataset.fy, W = img.naturalWidth, H = img.naturalHeight, cw = img.clientWidth, ch = img.clientHeight;
+  const [x0, y0, x1, y1] = img.dataset.face.split(",").map(Number), W = img.naturalWidth, H = img.naturalHeight, cw = img.clientWidth, ch = img.clientHeight;
   if (!W || !H || !cw || !ch) return;
-  const k = Math.max(cw / W, ch / H), vw = cw / k, vh = ch / k;
-  const pos = (c, full, vis, at) => full - vis < 1 ? 50 : Math.min(Math.max(c * full - at * vis, 0), full - vis) / (full - vis) * 100;
-  img.style.objectPosition = `${pos(fx, W, vw, .5).toFixed(1)}% ${pos(fy, H, vh, .42).toFixed(1)}%`;
+  const k = Math.max(cw / W, ch / H), vw = cw / k / W, vh = ch / k / H; // visible part, as a share of the photo
+  const fh = y1 - y0, top = y0 - .45 * fh, chin = y1 + .12 * fh, m = .05 * vh; // hair above the face box, chin below it
+  let oy = (y0 + y1) / 2 - .42 * vh; // face a bit above the middle
+  if (chin - top + 2 * m <= vh) oy = Math.min(Math.max(oy, chin + m - vh), top - m); // whole head fits: show all of it
+  else oy = y0 - .2 * fh - m; // a very close face: keep eyes and forehead, cut the hair rather than the face
+  const ox = (x0 + x1) / 2 - vw / 2;
+  const pct = (o, vis) => 1 - vis < .001 ? 50 : Math.min(Math.max(o, 0), 1 - vis) / (1 - vis) * 100;
+  img.style.objectPosition = `${pct(ox, vw).toFixed(1)}% ${pct(oy, vh).toFixed(1)}%`;
 };
-document.addEventListener("load", e => { if (e.target.dataset && e.target.dataset.fy) focus(e.target); }, true);
+document.addEventListener("load", e => { if (e.target.dataset && e.target.dataset.face) focus(e.target); }, true);
+let focusT; addEventListener("resize", () => { clearTimeout(focusT); focusT = setTimeout(() => document.querySelectorAll("img[data-face]").forEach(i => i.complete && focus(i)), 150); });
 // search ignores spaces, dots, hyphens and accents, so "djpurple" finds "DJ Purple" and "el figo" finds "ELFIGO"
 const sKey = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 // "New resident" only for residents who joined last month or this month (since: "YYYY-MM" in residents.json, or the date ISR first approved them in the resident area)
@@ -988,7 +998,8 @@ const residentEdits = () => getJSON("chat-config.json").then(c => Promise.all([
 // who is paying on Patreon right now (scripts/patreon_logins.py, every few minutes): hides and shows resident pages
 const patreonNow = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/patreon?key=${c.firebase.apiKey}`))
   .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
-Promise.all([getJSON("residents.json"), residentEdits(), patreonNow()]).then(([d, over, pay]) => {
+Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("faces.json").catch(() => ({}))]).then(([d, over, pay, faces]) => {
+  FACES = faces;
   const known = new Set(d.map(r => r.slug));
   d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], name: r.name, bio: over[r.slug].bio || r.bio } : r)
     .concat(Object.entries(over).filter(([k, o]) => !known.has(k) && o.name).map(([slug, o]) => ({ ...o, slug, featured: true, joinedAt: o.added || o.t }))); // residents added in the resident area
