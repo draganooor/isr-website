@@ -751,10 +751,15 @@ function drawUpcoming() {
   const rk = RK_NEXT.filter(t => new Date(t.started_at) > now - 5 * 60000).map(t => { const start = r5(new Date(t.started_at)), who = showName(t.artist);
     return { start, end: calEnd(who, start) || (t.end_at ? r5(new Date(t.end_at)) : new Date(+start + 3600000)), who, title: t.title, cover: safeUrl(t.cover_url) }; });
   // RadioKing only looks about 2 hours ahead, so during the daily rotation the next shows come from the calendar schedule (Dragan, 09.12.2026)
-  const seen = new Set(rk.map(x => nkey(x.who) + "|" + Math.round(x.start / 3600000)));
-  const cal = SCHED ? SCHED.slots.filter(x => new Date(x.start) > now && !seen.has(nkey(x.name) + "|" + Math.round(new Date(x.start) / 3600000)))
-    .map(x => { const r = findDJ(x.name), k = String(x.start).slice(0, 16); return { start: new Date(x.start), end: x.end ? new Date(x.end) : new Date(new Date(x.start).getTime() + 3600000), who: x.name, title: "", cover: fbUrl(COVERS[k]) || (r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : "") }; }) : [];
-  const list = rk.concat(cal).sort((a, b) => a.start - b.start).slice(0, 2); // only the next 2 shows (Dragan, 10.12.2026)
+  // one show per time slot: RadioKing's artist tag often differs from the calendar name (e.g. "KHAERIS" vs "KHAERIS feat. by St:rM"),
+  // so a calendar show that starts within 30 minutes of a RadioKing show is the same show. The calendar is the law for name and time
+  // (Dragan, 11.12.2026); RadioKing only adds the cover if there is no uploaded one.
+  const slots = SCHED ? SCHED.slots.filter(x => new Date(x.end || x.start) > now) : [];
+  const rkCover = new Map();
+  rk.forEach(x => { const c = slots.find(y => Math.abs(new Date(y.start) - x.start) < 30 * 60000); if (!c) return; rkCover.set(c, x.cover); x.dup = true; });
+  const cal = slots.filter(x => new Date(x.start) > now || (rkCover.has(x) && new Date(x.start) > now - 5 * 60000))
+    .map(x => { const r = findDJ(x.name), k = String(x.start).slice(0, 16); return { start: new Date(x.start), end: x.end ? new Date(x.end) : new Date(new Date(x.start).getTime() + 3600000), who: x.name, title: "", cover: fbUrl(COVERS[k]) || rkCover.get(x) || (r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : "") }; });
+  const list = rk.filter(x => !x.dup).concat(cal).sort((a, b) => a.start - b.start).slice(0, 2); // only the next 2 shows (Dragan, 10.12.2026)
   $("#recent").hidden = !list.length;
   $("#recent").innerHTML = list.length ? '<li class="cap">Coming up</li>' + list.map(x => {
     const s = x.start, r = findDJ(x.who), c = x.cover;
