@@ -66,12 +66,18 @@ NON_LATIN = re.compile(r"[^\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F\u20AC\u2122\[
 # sources never taken over, by name or by domain (Dragan, 09.12.2026: no news from The Sun)
 BLOCK_SOURCES = {"the sun"}
 BLOCK_DOMAINS = ("thesun.co.uk", "thesun.ie", "the-sun.com")
+# exception (Dragan, 11.12.2026): personal stories of the very big sports stars with a home or life on Ibiza (Messi, Zidane, ...) may stay
+STARS = re.compile(r"messi|zidane|ronaldo|beckham|neymar|rosberg|ibrahimovi|benzema|mbapp[eé]|guardiola", re.I)
+PERSONAL = re.compile(r"villa|house|home|mansion|mansión|casa|yacht|yate|holiday|vacation|vacaciones|family|familia|wife|girlfriend|kids|children|"
+                      r"birthday|wedding|honeymoon|party|parties|dinner|beach|summer", re.I)
+def star_story(t):
+    return bool(STARS.search(t) and IBIZA.search(t) and PERSONAL.search(t))
 def blocked_source(item):
+    t = (item.get("title") or "") + " " + (item.get("teaser") or "")
     host = re.sub(r"^www\.", "", (item.get("url") or "").split("/")[2] if "//" in (item.get("url") or "") else "")
     return (item.get("source") or "").strip().lower() in BLOCK_SOURCES or any(host == d or host.endswith("." + d) for d in BLOCK_DOMAINS) \
         or bool(BLOCK_TOPICS.search((item.get("title") or "") + " " + (item.get("teaser") or ""))) \
-        or "sport" in (item.get("source") or "").lower() or "sport" in host \
-        or bool(SPORT.search((item.get("title") or "") + " " + (item.get("teaser") or "")))
+        or (("sport" in (item.get("source") or "").lower() or "sport" in host or bool(SPORT.search(t))) and not star_story(t))
 # topics never taken over, checked on headline and teaser (Dragan, 11.12.2026: no news about the video game GTA)
 # no sports news at all (Dragan, 11.12.2026), also from sports sections such as Yahoo Sports
 SPORT = re.compile(r"\bsports?\b|tennis|alcaraz|nadal|djokovic|\batp\b|\bwta\b|golf|formula ?1|\bf1\b|grand prix|motogp|\bnba\b|\bnfl\b|\bufc\b|"
