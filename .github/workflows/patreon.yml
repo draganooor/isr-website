@@ -31,5 +31,5 @@ jobs:
       - if: inputs.mode != 'dry'
         run: |
           git config user.name "isr-bot"; git config user.email "actions@users.noreply.github.com"
-          git add residents.json
+          git add residents.json tiers.json 2>/dev/null; git add residents.json
           git diff --cached --quiet || (git commit -qm "Patreon sync" && git pull --rebase -q && git push)

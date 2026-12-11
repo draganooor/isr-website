@@ -86,10 +86,36 @@ def paying(m, today=None):
     return m["status"] == "former_patron" and expiry(m) > today
 
 
+def public_tiers(tok):
+    """Published Patreon tiers for the public "Become a resident" page (join/): title, price, description, join link.
+    Only what Patreon itself shows publicly on the campaign page; free tiers are left out. Written to tiers.json."""
+    out = []
+    for c in get(f"{API}/campaigns", tok)["data"]:
+        d = get(f"{API}/campaigns/{c['id']}", tok, {"include": "tiers", "fields[campaign]": "vanity,url",
+                 "fields[tier]": "title,amount_cents,description,published,url,image_url,remaining,user_limit"})
+        for t in d.get("included", []):
+            a = t.get("attributes", {})
+            if t["type"] != "tier" or not a.get("published") or not a.get("amount_cents") or not (a.get("title") or "").strip():
+                continue
+            url = a.get("url") or ""
+            if url.startswith("/"): url = "https://www.patreon.com" + url
+            out.append({"id": t["id"], "title": a["title"].strip(), "cents": a["amount_cents"], "description": a.get("description") or "",
+                        "url": url or f"https://www.patreon.com/checkout/{(d['data'].get('attributes') or {}).get('vanity') or 'ibizastardustradio'}?rid={t['id']}",
+                        "image": a.get("image_url") or "", "soldOut": a.get("user_limit") is not None and a.get("remaining") == 0})
+    return sorted(out, key=lambda t: t["cents"])
+
+
 def main():
     tok = os.environ.get("PATREON_TOKEN")
     if not tok:
         print("PATREON_TOKEN missing, nothing to do"); return
+    try:
+        tiers = public_tiers(tok)
+        print(f"public tiers: {len(tiers)}"); print(json.dumps([{k: t[k] for k in ("title", "cents", "soldOut", "url")} for t in tiers], ensure_ascii=False))
+        if tiers and os.environ.get("DRY") != "1":
+            json.dump({"currency": os.environ.get("PATREON_CURRENCY", "EUR"), "tiers": tiers}, open(os.path.join(ROOT, "tiers.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    except requests.HTTPError as e:
+        print("tiers not available:", e)
     ms = members(tok)
     import datetime as dt
     dry = os.environ.get("DRY") == "1"
