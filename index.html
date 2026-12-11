@@ -13,6 +13,7 @@
 <meta name="theme-color" content="#222222">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chat.css?v=4">
 <style>
 /* VOICE: calm, modern island radio. Few words, lots of air
    IDEA: a magazine cover: one big party photo, the live player laid on top like a cover line
@@ -211,6 +212,11 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .spot .acts .pri{background:#fff;color:var(--ink);border-color:#fff}
 .spot .sl{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .spot .sl a{color:rgba(255,255,255,.85)}
+#onair .chat{margin-top:20px;max-width:560px}
+#onair .chat:not(.shown),#onair .chat .bar{display:none}
+#onair .chat .pn{border-top:0}
+.spot .acts .chatbtn .cdot{width:7px;height:7px;border-radius:50%;background:#e8604c;animation:pulse 1.6s infinite}
+.spot .acts .chatbtn[aria-expanded="true"] .cdot{display:none}
 .spot .next{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);font-size:14px;color:rgba(255,255,255,.6)}
 .spot .next b{color:#fff;font-weight:400}
 .spot .recent{max-width:520px;margin-top:26px}
@@ -397,10 +403,12 @@ footer a{margin-right:18px;text-decoration:none}
       <div class="bar" aria-hidden="true"><i id="spotBar"></i></div>
       <p class="sbio" id="spotBio"></p>
       <div class="acts">
-        <button class="pri" data-play><svg viewBox="0 0 24 24" width="16" height="16" id="spotIcon"><path d="M7 4l13 8-13 8z" fill="#1c1c1e"/></svg><span id="spotPlay">Listen live</span></button>
+        <!-- the chat button took the place of Listen live (Dragan, 11.12.2026); playing stays in the player bar -->
+        <button class="chatbtn pri" id="spotChat" aria-expanded="false" aria-controls="chat" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Live chat</span><i class="cdot"></i></button>
         <a id="spotProf" href="#residents">Full profile</a>
         <button class="fol" id="spotFollow" data-follow hidden></button>
       </div>
+      <div id="chat" hidden></div><!-- live chat: only a button where Listen live was, the chat opens below the buttons on tap (Dragan, 11.12.2026) -->
       <div class="sl" id="spotLinks"></div>
       <div class="nextshows dark" id="spotCal" hidden></div>
       <div class="next" id="spotNext" hidden></div>
@@ -528,7 +536,7 @@ footer a{margin-right:18px;text-decoration:none}
 
 <footer><div class="wrap">
   <div><a href="https://www.instagram.com/ibizastardustradio">Instagram</a><a href="https://www.facebook.com/ibizastardustradio">Facebook</a><a href="https://www.youtube.com/ibizastardustradio">YouTube</a><a href="https://ibizastardustradio.myspreadshop.net/">Shop</a></div>
-  <div><a href="guest/">Guest DJs</a><a href="resident/">Mission Control</a><a href="legal/">Legal notice &amp; privacy</a>© 2026 Ibiza Stardust Radio</div>
+  <div><a href="guest/">Guest DJs</a><a href="join/">Become a resident</a><a href="resident/">Mission Control</a><a href="legal/">Legal notice &amp; privacy</a>© 2026 Ibiza Stardust Radio</div>
 </div></footer>
 
 <div class="mini">
@@ -638,7 +646,7 @@ document.querySelectorAll(".gal").forEach(g => g.addEventListener("keydown", e =
 // player
 const audio = $("#audio"); let playing = false;
 const icon = (p, c) => p ? `<rect x="6" y="4" width="4" height="16" fill="${c}"/><rect x="14" y="4" width="4" height="16" fill="${c}"/>` : `<path d="M7 4l13 8-13 8z" fill="${c}"/>`;
-const setUI = p => { playing = p; $("#heroIcon").innerHTML = icon(p, "#1c1c1e"); $("#miniIcon").innerHTML = icon(p, "#fff"); $("#spotIcon").innerHTML = icon(p, "#1c1c1e"); $("#spotPlay").textContent = p ? "Pause" : "Listen live"; document.querySelectorAll(".live i").forEach(x => x.textContent = p ? "Pause" : "Listen live"); };
+const setUI = p => { playing = p; $("#heroIcon").innerHTML = icon(p, "#1c1c1e"); $("#miniIcon").innerHTML = icon(p, "#fff"); document.querySelectorAll(".live i").forEach(x => x.textContent = p ? "Pause" : "Listen live"); };
 async function toggle() {
   if (playing) { audio.pause(); audio.removeAttribute("src"); audio.load(); setUI(false); return; }
   audio.src = STREAM_URL + "?t=" + Date.now();
@@ -699,14 +707,18 @@ function drawSchedule() {
   if (!selDay || selDay < today) selDay = dayKey(days[0]);
   $("#days").innerHTML = days.map(d => { const k = dayKey(d); const lbl = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(d); return `<button role="tab" data-day="${k}" aria-selected="${k === selDay}">${k === today ? "Today" : esc(lbl)}</button>`; }).join("");
   const now = Date.now();
-  const rows = SCHED.slots.filter(x => dayKey(new Date(x.start)) === selDay);
+  // on "Today" only shows still to come: a show disappears once it has ended, the running one stays (Dragan, 11.12.2026)
+  const isToday = selDay === today;
+  const rows = SCHED.slots.filter(x => dayKey(new Date(x.start)) === selDay && (!isToday || new Date(x.end).getTime() > now));
   $("#slots").innerHTML = rows.map(x => {
     const s = new Date(x.start), e = new Date(x.end), live = now >= s && now < e;
     const r = findDJ(x.name);
     const who = r ? `<a class="who" href="#dj-${esc(r.slug)}">${esc(x.name)}</a>` : `<span class="who">${esc(x.name)}</span>`;
     const yt = yourTime(s, e);
     return `<li class="${live ? "now" : ""}"><time>${fmtT(s)}–${fmtT(e)}${yt ? `<small class="yt">${esc(yt)}</small>` : ""}</time><div>${who}${live ? '<span class="onair">On air</span>' : ""}</div><span class="k">${esc(x.type ? x.type + " slot" : "")}</span></li>`;
-  }).join("") || '<li><span class="mute">No shows planned for this day yet. Our non-stop mix plays all day.</span></li>';
+  }).join("") || (isToday && SCHED.slots.some(x => dayKey(new Date(x.start)) === today)
+    ? '<li><span class="mute">No more shows today. Our non-stop mix plays on.</span></li>'
+    : '<li><span class="mute">No shows planned for this day yet. Our non-stop mix plays all day.</span></li>');
 }
 // match a calendar name to a resident: ignore case, accents, dots, spaces and a leading "DJ"
 const nkey = x => { const k = String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); return k.replace(/^dj/, "") || k; };
@@ -785,7 +797,7 @@ function drawSpot() {
   const cover = !r && RK_NOW && /resident|guest/i.test(RK_NOW.artist || "") ? safeUrl(RK_NOW.cover) : "";
   const photo = r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : cover;
   const av = $("#spotAv"); av.style.setProperty("--h", hue(name));
-  av.innerHTML = (photo ? `<img src="${esc(photo)}" alt="${esc(name)}"${r && !fbUrl(r.photoUrl) && typeof r.fy === "number" ? ` data-fx="${+r.fx}" data-fy="${+r.fy}"` : ""}>` : esc(initials(name))) + '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  av.innerHTML = (photo ? `<img src="${esc(photo)}" alt="${esc(name)}"${r ? faceAttr(photo) : ""}>` : esc(initials(name))) + '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
   av.href = r ? "#dj-" + r.slug : "#schedule";
   $("#spotBg").style.backgroundImage = photo ? `url("${photo.replace(/["\\]/g, "")}")` : "none";
   $("#spotName").textContent = name;
@@ -878,18 +890,28 @@ function drawNext(r, box = $("#pNext"), max = 6) {
   box.hidden = false;
 }
 // residents
-let ALL = [], shown = 24, onlyNew = false; // residents in blocks of at most 24 (Dragan, 10.12.2026)
+let ALL = [], shown = 18, onlyNew = false; // first 18 residents, "Show more" shows all the rest (Dragan, 11.12.2026)
 const fbUrl = u => typeof u === "string" && u.startsWith("https://firebasestorage.googleapis.com/") ? u : "";
-const avHTML = r => { const p = fbUrl(r.photoUrl) || localUrl(r.photo), f = !fbUrl(r.photoUrl) && typeof r.fy === "number" ? ` data-fx="${+r.fx}" data-fy="${+r.fy}"` : ""; return p ? `<img src="${esc(p)}" alt="" loading="lazy"${f}>` : esc(initials(r.name)); };
-// keep each resident's face in frame: turn the stored face point into an object-position for the box the photo sits in
+// where the face is in each resident photo, found by scripts/face_focus.py (also for photos residents upload themselves)
+let FACES = {};
+const faceAttr = src => { const b = FACES[src]; return Array.isArray(b) && b.length === 4 ? ` data-face="${b.map(Number).join(",")}"` : ""; };
+const avHTML = r => { const p = fbUrl(r.photoUrl) || localUrl(r.photo); return p ? `<img src="${esc(p)}" alt="" loading="lazy"${faceAttr(p)}>` : esc(initials(r.name)); };
+// keep each resident's head in frame (Dragan, 11.12.2026: heads were cut off at the top or sat too low): the photo is never
+// changed, only the visible part moves. Whole head visible with a little room above it, face a bit above the middle.
 const focus = img => {
-  const fx = +img.dataset.fx, fy = +img.dataset.fy, W = img.naturalWidth, H = img.naturalHeight, cw = img.clientWidth, ch = img.clientHeight;
+  const [x0, y0, x1, y1] = img.dataset.face.split(",").map(Number), W = img.naturalWidth, H = img.naturalHeight, cw = img.clientWidth, ch = img.clientHeight;
   if (!W || !H || !cw || !ch) return;
-  const k = Math.max(cw / W, ch / H), vw = cw / k, vh = ch / k;
-  const pos = (c, full, vis, at) => full - vis < 1 ? 50 : Math.min(Math.max(c * full - at * vis, 0), full - vis) / (full - vis) * 100;
-  img.style.objectPosition = `${pos(fx, W, vw, .5).toFixed(1)}% ${pos(fy, H, vh, .42).toFixed(1)}%`;
+  const k = Math.max(cw / W, ch / H), vw = cw / k / W, vh = ch / k / H; // visible part, as a share of the photo
+  const fh = y1 - y0, top = y0 - .45 * fh, chin = y1 + .12 * fh, m = .05 * vh; // hair above the face box, chin below it
+  let oy = (y0 + y1) / 2 - .42 * vh; // face a bit above the middle
+  if (chin - top + 2 * m <= vh) oy = Math.min(Math.max(oy, chin + m - vh), top - m); // whole head fits: show all of it
+  else oy = y0 - .2 * fh - m; // a very close face: keep eyes and forehead, cut the hair rather than the face
+  const ox = (x0 + x1) / 2 - vw / 2;
+  const pct = (o, vis) => 1 - vis < .001 ? 50 : Math.min(Math.max(o, 0), 1 - vis) / (1 - vis) * 100;
+  img.style.objectPosition = `${pct(ox, vw).toFixed(1)}% ${pct(oy, vh).toFixed(1)}%`;
 };
-document.addEventListener("load", e => { if (e.target.dataset && e.target.dataset.fy) focus(e.target); }, true);
+document.addEventListener("load", e => { if (e.target.dataset && e.target.dataset.face) focus(e.target); }, true);
+let focusT; addEventListener("resize", () => { clearTimeout(focusT); focusT = setTimeout(() => document.querySelectorAll("img[data-face]").forEach(i => i.complete && focus(i)), 150); });
 // search ignores spaces, dots, hyphens and accents, so "djpurple" finds "DJ Purple" and "el figo" finds "ELFIGO"
 const sKey = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 // "New resident" only for residents who joined last month or this month (since: "YYYY-MM" in residents.json, or the date ISR first approved them in the resident area)
@@ -903,8 +925,8 @@ function render() {
   $("#grid").innerHTML = l.slice(0, shown).map(r => `<a class="card" href="#dj-${esc(r.slug)}"><div class="av" style="--h:${hue(r.name)}">${avHTML(r)}</div><div class="t"><h3>${esc(r.name)}</h3>${r.new ? '<span class="tag">New resident</span>' : ""}</div></a>`).join("") || '<p class="mute">No DJ found under that name.</p>';
   $("#more").style.display = l.length > shown ? "block" : "none";
 }
-$("#q").addEventListener("input", () => { shown = 24; render(); });
-$("#more").addEventListener("click", () => { shown += 24; render(); });
+$("#q").addEventListener("input", () => { shown = 18; render(); });
+$("#more").addEventListener("click", () => { shown = Infinity; render(); });
 $("#back").addEventListener("click", () => { location.hash = "residents"; });
 function route() {
   const h = location.hash.slice(1);
@@ -976,7 +998,8 @@ const residentEdits = () => getJSON("chat-config.json").then(c => Promise.all([
 // who is paying on Patreon right now (scripts/patreon_logins.py, every few minutes): hides and shows resident pages
 const patreonNow = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/patreon?key=${c.firebase.apiKey}`))
   .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
-Promise.all([getJSON("residents.json"), residentEdits(), patreonNow()]).then(([d, over, pay]) => {
+Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("faces.json").catch(() => ({}))]).then(([d, over, pay, faces]) => {
+  FACES = faces;
   const known = new Set(d.map(r => r.slug));
   d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], name: r.name, bio: over[r.slug].bio || r.bio } : r)
     .concat(Object.entries(over).filter(([k, o]) => !known.has(k) && o.name).map(([slug, o]) => ({ ...o, slug, featured: true, joinedAt: o.added || o.t }))); // residents added in the resident area
@@ -1130,7 +1153,16 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow()]).then(([d
   requestAnimationFrame(frame);
 })();
 </script>
-<!-- live chat (chat.js, chat.css) taken off the homepage for now: too much on the page (Dragan, 09.12.2026) -->
+<script src="chat.js?v=4" defer></script>
+<script>
+// the chat button next to Follow: visible while the chat is open for the running show, opens the chat below the buttons
+(() => {
+  const box = document.getElementById("chat"), b = document.getElementById("spotChat"), lbl = b.querySelector("span");
+  const set = open => { box.classList.toggle("shown", open); b.setAttribute("aria-expanded", open); lbl.textContent = open ? "Close chat" : "Live chat"; };
+  new MutationObserver(() => { b.hidden = box.hidden; if (box.hidden) set(false); }).observe(box, { attributes: true, attributeFilter: ["hidden"] });
+  b.addEventListener("click", () => { const open = !box.classList.contains("shown"); set(open); const inner = box.querySelector(".open"); if (inner && (inner.getAttribute("aria-expanded") === "true") !== open) inner.click(); });
+})();
+</script>
 <script type="module" src="follow.js?v=3"></script>
 <script type="module" src="likes.js?v=1"></script>
 </body>

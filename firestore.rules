@@ -146,12 +146,10 @@ service cloud.firestore {
     match /donations/{id} {
       allow read, update, delete: if admin();
     }
-    // a resident's pending profile change, one per resident
+    // old profile changes from before 08.12.2026, when they still needed ISR's approval; the calendar sync publishes any
+    // left over (scripts/pending_edits.py). Residents now write pages/{slug} directly.
     match /edits/{uid} {
-      allow read: if admin() || (signedIn() && request.auth.uid == uid);
-      allow create, update: if (resident() && request.auth.uid == uid && request.resource.data.slug == acc().slug
-        && request.resource.data.status == 'pending' && request.resource.data.bio.size() <= 3000) || admin();
-      allow delete: if admin();
+      allow read, write: if admin();
     }
     // bookable hours per weekday for "Book your slot", set on the admin page
     match /config/{doc} {

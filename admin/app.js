@@ -1,4 +1,4 @@
-// Admin page for Dragan: new shows, promo material, profile approvals, resident invitations.
+// Admin page for Dragan: new shows, promo material, resident invitations. Profile changes need no approval (Dragan 08.12.2026).
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
 import { welcomeMail } from "../portal/welcome-mail.js";
 import { requestDeclineMail } from "../portal/access-mail.js";
@@ -184,22 +184,6 @@ function start() {
       }))).join("");
     }
   }));
-  // profile edits
-  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "edits"), fsM.where("status", "==", "pending")), async s => {
-    const l = docs(s);
-    badge("#nEdits", l.length);
-    EDITS = Object.fromEntries(l.map(x => [x.id, x]));
-    const site = await siteData();
-    $("#editList").innerHTML = l.map(x => {
-      const cur = site[x.slug] || {}, links = Object.entries(x.links || {}).filter(([, v]) => v);
-      const curPh = fbPhoto(cur.photoUrl) || (cur.photo ? "../" + cur.photo : "");
-      return `<li><h3>${esc(x.name)}</h3><div class="mute small">eingereicht ${esc(fmtTs(x.t))}</div>${x.flag ? `<p class="small" style="color:var(--bad)">Zur Prüfung, weil: ${esc(x.flag)}</p>` : ""}
-      <div class="cmp"><div><b class="small">Jetzt</b>${curPh ? `<img class="photo" src="${esc(curPh)}" alt="">` : ""}<div class="pre">${esc(cur.bio || "(keine Bio)")}</div></div>
-      <div><b class="small">Neu</b>${x.photoUrl ? `<img class="photo" src="${esc(fbPhoto(x.photoUrl))}" alt="">` : ""}<div class="pre">${esc(x.bio || "(keine Bio)")}</div>
-      ${links.length ? `<p class="small">${links.map(([k, v]) => `${window.ISR_LINKS?.icon(k) || ""} ${esc(window.ISR_LINKS?.BY[k]?.label || k)}: <a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`).join("<br>")}</p>` : ""}</div></div>
-      <div class="actions"><button class="btn" data-approve="${esc(x.id)}">Freigeben</button><button class="btn bad" data-reject="${esc(x.id)}">Ablehnen</button></div></li>`;
-    }).join("") || '<li class="mute">Nichts zu prüfen.</li>';
-  }));
   // people
   unsub.push(fsM.onSnapshot(fsM.collection(db, "access"), s => {
     const l = docs(s).sort((a, b) => a.name.localeCompare(b.name));
@@ -219,7 +203,7 @@ function start() {
     DJS = d.filter(r => r.active !== false).sort((a, b) => a.name.localeCompare(b.name));
   });
 }
-let SHOWS = {}, PROMO = {}, EDITS = {};
+let SHOWS = {}, PROMO = {};
 
 // pick a resident while typing (iPhones don't show datalists well); unknown names become new residents
 const slugify = s => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -228,7 +212,7 @@ $("#iDj").addEventListener("input", () => {
   const q = $("#iDj").value.trim().toLowerCase();
   const hits = q ? DJS.filter(r => r.name.toLowerCase().includes(q)).slice(0, 8) : [];
   $("#djs").innerHTML = findDj(q) ? "" : hits.map(r => `<button type="button" class="btn ghost" data-pick="${esc(r.name)}">${esc(r.name)}</button>`).join("");
-  $("#djHint").textContent = !q ? "" : findDj(q) ? "✓ Resident gefunden." : hits.length ? "Tippe auf den passenden Namen, oder lade unter diesem Namen einen neuen Resident ein." : "Neuer Resident: bekommt eine eigene Seite, sobald du sein Profil freigibst.";
+  $("#djHint").textContent = !q ? "" : findDj(q) ? "✓ Resident gefunden." : hits.length ? "Tippe auf den passenden Namen, oder lade unter diesem Namen einen neuen Resident ein." : "Neuer Resident: bekommt eine eigene Seite, sobald er sie im Resident-Bereich unter „Your page“ ausfüllt.";
 });
 $("#djs").addEventListener("click", e => { const n = e.target.dataset.pick; if (n) { $("#iDj").value = n; $("#iDj").dispatchEvent(new Event("input")); } });
 
@@ -280,14 +264,6 @@ document.addEventListener("click", async e => {
       await Promise.all((p.files || []).map(f => stM.deleteObject(stM.ref(st, f.path)).catch(() => {})));
       await fsM.deleteDoc(fsM.doc(db, "promo", d.delpromo));
     }
-    if (d.approve) {
-      // goes live like a change the resident published themselves (pages/{slug})
-      const x = EDITS[d.approve]; t.disabled = true;
-      const ref = fsM.doc(db, "pages", x.slug), prev = await fsM.getDoc(ref).then(p => p.exists() ? p.data() : {}).catch(() => ({}));
-      await fsM.setDoc(ref, { uid: x.uid || d.approve, slug: x.slug, name: x.name, bio: x.bio || "", links: x.links || {}, photoUrl: x.photoUrl || prev.photoUrl || "", t: fsM.serverTimestamp() });
-      await fsM.updateDoc(fsM.doc(db, "edits", d.approve), { status: "approved", doneAt: fsM.serverTimestamp() });
-    }
-    if (d.reject) { if (confirm("Änderung ablehnen?")) await fsM.updateDoc(fsM.doc(db, "edits", d.reject), { status: "rejected", doneAt: fsM.serverTimestamp() }); }
     if (d.reqok) {
       t.disabled = true;
       const ref = fsM.doc(db, "requests", d.reqok), x = (await fsM.getDoc(ref)).data();

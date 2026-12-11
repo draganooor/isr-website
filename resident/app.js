@@ -629,18 +629,15 @@ let pending = null;
 async function loadPage() {
   const all = await residents().catch(() => []);
   const r = all.find(x => x.slug === acc.slug) || { name: acc.name };
-  // a change waiting for ISR's check (edits/{uid}), otherwise the page as published (pages/{slug})
+  // the page as published (pages/{slug}); changes go live straight away, no approval (Dragan 08.12.2026)
   const pg = await fsM.getDoc(fsM.doc(db, "pages", acc.slug)).catch(() => null);
-  const ed = await fsM.getDoc(fsM.doc(db, "edits", me.uid)).catch(() => null), waiting = ed && ed.exists() && ed.data().status === "pending"
-    && !(pg && pg.exists() && (pg.data().t?.toMillis?.() || 0) >= (ed.data().t?.toMillis?.() || 0)) ? ed.data() : null;
-  pending = waiting || (pg && pg.exists() ? pg.data() : null);
+  pending = pg && pg.exists() ? pg.data() : null;
   const src = pending || r, links = src.links || {};
   $("#eBio").value = src.bio || "";
   for (const p of LINKS.LIST) $("#eL-" + p.key).value = links[p.key] || "";
   const ph = fbPhoto(src.photoUrl) || fbPhoto(r.photoUrl) || (r.photo ? "../" + r.photo : "");
   $("#curPhoto").src = ph; $("#curPhoto").classList.toggle("hidden", !ph);
   $("#pageLink").href = "../#dj-" + encodeURIComponent(acc.slug);
-  setMsg($("#pendingNote"), waiting ? "Your last changes are waiting for a quick check by ISR. You can still edit them." : "");
 }
 // house rules (Dragan 08.12.2026): no other radio stations or radio residencies, nothing negative about ISR,
 // nothing sexual or insulting. Pages go live without approval; sentences that break a rule are simply left out

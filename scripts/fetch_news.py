@@ -49,6 +49,7 @@ FEEDS += [("Bing", f"https://www.bing.com/news/search?q={q}&format=rss&setlang=e
            "Ibiza+Glitterbox", "Ibiza+Defected", "Ibiza+elrow", "Ibiza+Ministry+of+Sound", "Ibiza+Music+On", "Ibiza+ANTS", "Ibiza+Paradise+Jamie+Jones",
            "Ibiza+Swedish+House+Mafia", "Ibiza+Martin+Garrix", "Ibiza+yacht+star", "Ibiza+holiday+star")]
 KEEP = 21                 # stories on the site
+PIN_FILE = "news-pinned.json"  # pinned stories: stay on top until "until", replaced only by a newer story about the same person or venue
 SEEN_FILE = "news-seen.json"   # every story link ever shown, so a dropped story never comes back
 SCENE = re.compile(r"\bdj|yacht|yate|superyacht|boat|barco|catamaran|villa|mansion|mansión|luxury|lujo|lujoso|celebrit|famos|stars?\b|estrellas?\b|footballer|futbolista|messi|rosberg|ronaldo|beckham|neymar|kardashian|gossip|cotilleo|honeymoon|luna de miel|vacaciones|holidays?\b|paparazz|influencer|supermodel|model\b|modelo|club|beach ?bar|chiringuito|nightlife|sunset|terrace|venue|dance|party|parties|house|techno|music|track|closing|opening|festival|residen|line-?up|ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|balearic", re.I)
 NOT_SCENE = re.compile(r"(classic|classics|anthems|style) ibiza|ibiza[- ](classics|anthems|style|night)|vape|tax\b|airport|ferry|police|holiday deal|tanker|capsiz|crash|dead\b|died|arrest|court|hotel deal|yoga|restaurant|tapas", re.I)
@@ -65,9 +66,23 @@ NON_LATIN = re.compile(r"[^\u0000-\u024F\u1E00-\u1EFF\u2000-\u206F\u20AC\u2122\[
 # sources never taken over, by name or by domain (Dragan, 09.12.2026: no news from The Sun)
 BLOCK_SOURCES = {"the sun"}
 BLOCK_DOMAINS = ("thesun.co.uk", "thesun.ie", "the-sun.com")
+# exception (Dragan, 11.12.2026): personal stories of the very big sports stars with a home or life on Ibiza (Messi, Zidane, ...) may stay
+STARS = re.compile(r"messi|zidane|ronaldo|beckham|neymar|rosberg|ibrahimovi|benzema|mbapp[eé]|guardiola", re.I)
+PERSONAL = re.compile(r"villa|house|home|mansion|mansión|casa|yacht|yate|holiday|vacation|vacaciones|family|familia|wife|girlfriend|kids|children|"
+                      r"birthday|wedding|honeymoon|party|parties|dinner|beach|summer", re.I)
+def star_story(t):
+    return bool(STARS.search(t) and IBIZA.search(t) and PERSONAL.search(t))
 def blocked_source(item):
+    t = (item.get("title") or "") + " " + (item.get("teaser") or "")
     host = re.sub(r"^www\.", "", (item.get("url") or "").split("/")[2] if "//" in (item.get("url") or "") else "")
-    return (item.get("source") or "").strip().lower() in BLOCK_SOURCES or any(host == d or host.endswith("." + d) for d in BLOCK_DOMAINS)
+    return (item.get("source") or "").strip().lower() in BLOCK_SOURCES or any(host == d or host.endswith("." + d) for d in BLOCK_DOMAINS) \
+        or bool(BLOCK_TOPICS.search((item.get("title") or "") + " " + (item.get("teaser") or ""))) \
+        or (("sport" in (item.get("source") or "").lower() or "sport" in host or bool(SPORT.search(t))) and not star_story(t))
+# topics never taken over, checked on headline and teaser (Dragan, 11.12.2026: no news about the video game GTA)
+# no sports news at all (Dragan, 11.12.2026), also from sports sections such as Yahoo Sports
+SPORT = re.compile(r"\bsports?\b|tennis|alcaraz|nadal|djokovic|\batp\b|\bwta\b|golf|formula ?1|\bf1\b|grand prix|motogp|\bnba\b|\bnfl\b|\bufc\b|"
+                   r"boxing|boxer|cricket|rugby|olympic|athlete|tournament|premier league|champions league|la liga|padel|cycling|marathon runner|running race|triathlon", re.I)
+BLOCK_TOPICS = re.compile(r"\bgta\b|\bgta ?(vi|6|v|5)\b|grand theft auto|vice city", re.I)
 BLOCK = set(json.load(open(os.path.join(ROOT, "news-block.json")))) if os.path.exists(os.path.join(ROOT, "news-block.json")) else set()
 # no politics and no dull local news, in Spanish, Catalan and English; checked on headline and teaser
 POLITICS = re.compile(r"pol[ií]tic|psoe|\bpp\b|vox\b|podemos|sumar\b|s[aá]nchez|armengol|prohens|feij[oó]o|govern|gobierno|consell|ayuntamiento|ajuntament|council|mayor\b|alcald|minist|parlament|elecci|election|senad|diputad|congreso|partido|ley\b|law\b|decree|decreto|protest|manifestaci|huelga|strike|vivienda|housing|immigra|inmigra|pateras?|migrant|okupa|tribunal|juzgado|fiscal|sentencia|impuesto|ecotasa|tourist tax", re.I)
@@ -80,6 +95,13 @@ FUN = re.compile(r"\bdj|music|house|techno|trance|electronic|\bedm\b|anthem|viny
 NOT_FUN = re.compile(r"michelin|restaurant|gastronom|where to eat|\beat\b|food|chef|dining|football club|fútbol|soccer|\bud ibiza|la liga|sponsor|"
                      r"missing|disappear|investigat|murder|stabb|drown|robbery|theft|drug|hotel (buys|deal|sale)|buys a hotel|real estate|property|"
                      r"architect|fortress|investor|acquisition|takeover|shares\b|profit|revenue", re.I)
+# what matters most right now (Dragan, 11.12.2026): the big clubs and parties, their line-ups and resident DJs, and what is being planned.
+# Such stories go first, both for the new story every 8 hours and when filling up
+PRIORITY = re.compile(r"ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|ibiza rocks|caf[eé] del mar|\beden\b|o beach|destino|cova santa|akasha|"
+                      r"music on|\bants\b|elrow|glitterbox|paradise|defected|ministry of sound|"
+                      r"line-?up|residen|opening|closing|announce|unveil|reveal|returns? to ibiza|party|parties|season|2027|b2b|takeover", re.I)
+def priority(item):
+    return bool(PRIORITY.search(item["title"]))
 def clean_story(title, teaser=""):
     t = title + " " + teaser
     return not POLITICS.search(t) and not DULL.search(title) and not NOT_FUN.search(t) and FUN.search(t)
@@ -260,17 +282,25 @@ def main():
         print("ok", source, url, n)
     items.sort(key=lambda x: -x["ts"])
     load = lambda f, d: json.load(open(os.path.join(ROOT, f), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, f)) else d
+    now = int(time.time())
+    old = load("news.json", [])
+    pins = [p for p in load(PIN_FILE, []) if p.get("until", 0) > now]          # pins past their date fall back into the normal rotation
+    by_url = {o["url"]: o for o in old}
+    pins = [p for p in pins if p["url"] in by_url]
+    pinned = [by_url[p["url"]] for p in pins]
+    pinned_urls = {p["url"] for p in pins}
     shown = []
-    for o in load("news.json", []):                                # re-check what is on the site, drop repeats of the same story
+    for o in old:                                                  # re-check what is on the site, drop repeats of the same story
+        if o["url"] in pinned_urls:
+            continue
         if not clean_story(o["title"], o.get("teaser", "")) or o.get("lang") != "en":
             continue
         if (ok_story(o["title"]) or o.get("local_ok") and not_abroad(o["title"] + " " + o.get("teaser", ""))) and o["url"] not in BLOCK and not blocked_source(o) and not any(same_story(o, x) for x in shown):
             shown.append(o)
-    seen_urls = set(load(SEEN_FILE, [])) | {o["url"] for o in shown}
-    seen_titles = {o["title"].lower() for o in shown}
+    seen_urls = set(load(SEEN_FILE, [])) | {o["url"] for o in shown + pinned}
+    seen_titles = {o["title"].lower() for o in shown + pinned}
     fresh = [i for i in items if i["url"] not in BLOCK and not blocked_source(i) and i["url"] not in seen_urls and i["title"].lower() not in seen_titles]
-    fresh.sort(key=lambda x: (time.time() - x["ts"] > 7 * 86400, -x["ts"]))   # this week first, newest first
-    now = int(time.time())
+    fresh.sort(key=lambda x: (time.time() - x["ts"] > 7 * 86400, not priority(x), -x["ts"]))   # this week first, big clubs/line-ups first, newest first
     rotate = os.environ.get("GITHUB_EVENT_NAME") == "schedule"     # manual runs only fill up, scheduled runs rotate
     for o in shown:
         o.setdefault("added", o["ts"])
@@ -285,27 +315,45 @@ def main():
         got = []
         while fresh and len(got) < n:
             f = fresh.pop(0)
-            if any(same_story(f, x) for x in shown + got) or not english(f):
+            if any(same_story(f, x) for x in shown + got + pinned) or not english(f):
                 continue
             f["lang"] = "en"
             img = best_image(f)
             if img:
                 f["image"] = img; f["ihash"] = IHASH.get(img)
-            if img and not any(same_story(f, x) for x in shown + got):
+            if img and not any(same_story(f, x) for x in shown + got + pinned):
                 f.update(image=img, img_ok=True, added=added(f)); got.append(f)
         return got
+    for k, p in enumerate(pins):                                   # a pinned story is only replaced by a newer one about the same person or venue
+        key = re.compile("|".join(re.escape(w) for w in p["keys"]), re.I)
+        for f in list(fresh):
+            if f["ts"] <= pinned[k]["ts"] or not key.search(f["title"]) or not english(f):
+                continue
+            if any(same_story(f, x) for x in shown + pinned[:k] + pinned[k + 1:]):
+                continue
+            img = best_image(f)
+            if not img:
+                continue
+            fresh.remove(f)
+            f.update(lang="en", image=img, ihash=IHASH.get(img), img_ok=True, added=now)
+            print("pin replaced:", pinned[k]["title"], "->", f["title"])
+            pinned[k] = f; p.update(url=f["url"], title=f["title"])
+            break
     if rotate:                                                     # one new story on top every 8 hours
         shown = take(1, lambda f: now) + shown
-    if len(shown) < KEEP:                                          # first run / quiet weeks: fill up below
-        fresh.sort(key=lambda x: -x["ts"])
-        shown += take(KEEP - len(shown), lambda f: min(f["ts"], min([o["added"] for o in shown] or [now]) - 1))
+    room = KEEP - len(pinned)
+    if len(shown) < room:                                          # first run / quiet weeks: fill up below
+        fresh.sort(key=lambda x: (not priority(x), -x["ts"]))
+        shown += take(room - len(shown), lambda f: min(f["ts"], min([o["added"] for o in shown] or [now]) - 1))
     shown.sort(key=lambda x: -x["added"])
-    out = shown[:KEEP]
+    out = pinned + shown[:room]                                    # pinned stories always on top
     for i in out:
         if JUNK_TEASER.search(i.get("teaser", "")):
             i["teaser"] = ""
     print("with good image:", sum(1 for i in out if i.get("img_ok")), "of", len(out), "| on top:", out[0]["title"] if out else "-")
     json.dump(out, open(os.path.join(ROOT, "news.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(pins,
+              open(os.path.join(ROOT, PIN_FILE), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump(sorted(seen_urls | {i["url"] for i in out})[-2000:], open(os.path.join(ROOT, SEEN_FILE), "w", encoding="utf-8"), indent=0)
     print("news items:", len(out))
 

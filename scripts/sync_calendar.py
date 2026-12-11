@@ -405,6 +405,11 @@ def main():
             print(show_covers.run(s, project))
         except Exception as e:
             print("show covers failed:", e)
+        try:  # profile changes from before 08.12.2026 still waiting in "edits" go live (pending_edits.py)
+            import pending_edits
+            print(pending_edits.run(s, project))
+        except Exception as e:
+            print("pending profile changes failed:", e)
         try:  # self sign-up: link new resident logins via Patreon, or ask ISR (access_requests.py)
             import access_requests
             print(access_requests.run(s, project))
