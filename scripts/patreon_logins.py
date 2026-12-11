@@ -2,8 +2,9 @@
 
 The rule (sync_patreon.paying): every paying patron has a working login, nobody else gets one through Patreon.
 - Paying patron without a login: a login is created with the Patreon email and a random password nobody knows, linked
-  to their resident page, or as a new resident (isNew) if there is none yet. No email is sent: the DJ asks for a
-  "set your password" link on /resident (password_links.py). New residents stay off the website until ISR approves a profile.
+  to their resident page, or as a new resident (isNew) if there is none yet. A brand-new member (joined this or last
+  month, no Firebase account before) gets the welcome mail (portal/welcome-mail.js, patreon mode) once, instead of the
+  old Patreon instructions; they set their password with "Forgot password" on /resident (password_links.py).
 - Declined (by the bank or the DJ): login locked right away (access/{uid}.disabled, disabledBy "patreon"),
   unlocked again by itself once a charge goes through.
 - Cancelled: login stays until the membership runs out (sync_patreon.expiry), locked on that day.
@@ -12,7 +13,7 @@ Logins ISR locked by hand on the admin page are never unlocked here, and logins 
 (e.g. a test login, or a page marked alwaysActive) are left alone."""
 import datetime as dt, json, os, re, secrets, unicodedata
 from sync_patreon import members, nkey, paying
-from paypal_donations import FS
+from paypal_donations import FS, render, SITE
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -72,7 +73,9 @@ def run(s, project, ms=None, dry=False):
             break
     acc_mail, acc_slug = {a["email"] for a in acc}, {a.get("slug") for a in acc}
     now = dt.datetime.now(dt.timezone.utc)
-    created, locked, unlocked = [], [], []
+    created, locked, unlocked, welcomed = [], [], [], []
+    prev = (now.replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")
+    fresh = lambda m: (m.get("start") or "") >= prev  # joined this or last month (start is YYYY-MM)
 
     # 1. every paying patron has a login
     for m in pay:
@@ -98,6 +101,11 @@ def run(s, project, ms=None, dry=False):
                 uid = c.json()["localId"]
             fs.set(f"access/{uid}", {"slug": slug, "name": name, "email": m["email"], "isNew": new, "disabled": False,
                                      "via": "patreon", "t": now}, merge=False)
+            if not users and fresh(m):  # a new member: welcome mail with the way in, once (the login is made once)
+                fs.set(f"access/{uid}", {"welcomeAt": now})
+                fs.add("mail", {"to": m["email"], "kind": "welcome-patreon", "t": now,
+                                "message": render("welcome", name=name, link=f"{SITE}resident/", site=SITE, patreon=True, email=m["email"])})
+                welcomed.append(slug)
         acc_mail.add(m["email"]); acc_slug.add(slug); created.append(slug)
         acc.append({"email": m["email"], "slug": slug, "name": name})
 
@@ -157,5 +165,5 @@ def run(s, project, ms=None, dry=False):
     if dry:  # resident page names are public anyway
         print("pages that would change:", sorted(k for k, v in vis.items() if v != bool(was(k)) and k in by_slug))
     w = "would be " if dry else ""
-    return (f"patreon logins: {len(pay)} paying, {w}created {len(created)}, {w}locked {len(locked)}, {w}unlocked {len(unlocked)}, pages {w}hidden {hidden}, {w}shown again {shown}"
+    return (f"patreon logins: {len(pay)} paying, {w}created {len(created)} ({len(welcomed)} welcome mails), {w}locked {len(locked)}, {w}unlocked {len(unlocked)}, pages {w}hidden {hidden}, {w}shown again {shown}"
             )

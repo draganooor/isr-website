@@ -3,7 +3,10 @@
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // self: the DJ created the login themselves (resident/ sign-up), so the button just opens the resident area
-export function welcomeMail({ name, link, site, self = false }) {
+// patreon: the login was made by the Patreon sync for a new member (scripts/patreon_logins.py); the button opens the
+// resident area, where the DJ sets a password with "Forgot password" (reset codes only last an hour)
+export function welcomeMail({ name, link, site, self = false, patreon = false, email = "" }) {
+  if (patreon) self = true;
   const n = esc(name), L = esc(link), S = esc(site);
   const subject = `Welcome to Ibiza Stardust Radio, ${name} ✨`;
   const row = (icon, title, text) => `<tr><td style="padding:0 0 18px 0"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
@@ -11,7 +14,7 @@ export function welcomeMail({ name, link, site, self = false }) {
     <td valign="top" style="font:400 15px/22px Helvetica,Arial,sans-serif;color:#e9e4dc"><b style="color:#ffffff;font-weight:600">${title}</b><br>${text}</td></tr></table></td></tr>`;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${esc(subject)}</title></head>
 <body style="margin:0;padding:0;background:#0c0b0a">
-<div style="display:none;max-height:0;overflow:hidden">Your resident area is ready. ${self ? "Log in and book your first slot." : "Set your password and upload your first show."}</div>
+<div style="display:none;max-height:0;overflow:hidden">Your resident area is ready. ${patreon ? "Set your password and book your first slot." : self ? "Log in and book your first slot." : "Set your password and upload your first show."}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0c0b0a"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#16130f;border:1px solid #3a2f1c;border-radius:20px">
   <tr><td align="center" style="padding:40px 32px 8px 32px">
@@ -27,7 +30,8 @@ export function welcomeMail({ name, link, site, self = false }) {
       <a href="${L}" style="display:inline-block;padding:15px 34px;font:600 16px/20px Helvetica,Arial,sans-serif;color:#16130f;text-decoration:none;border-radius:99px">${self ? "Open your resident area" : "Set your password"}</a>
     </td></tr></table>
   </td></tr>
-  <tr><td align="center" style="padding:8px 32px 0 32px;font:400 13px/19px Helvetica,Arial,sans-serif;color:#8d857a">${self ? "Log in with the email and password you chose." : "The button works once and stays valid for 30 days."}</td></tr>
+  <tr><td align="center" style="padding:8px 32px 0 32px;font:400 13px/19px Helvetica,Arial,sans-serif;color:#8d857a">${patreon ? `First time? Enter ${esc(email)} and tap "First time or forgot your password?" to set your password.` : self ? "Log in with the email and password you chose." : "The button works once and stays valid for 30 days."}</td></tr>
+  ${patreon ? `<tr><td align="center" style="padding:18px 36px 0 36px;font:400 14px/21px Helvetica,Arial,sans-serif;color:#cfc8bd">Got a Patreon message with links and forms? You don't need them: everything now happens in your resident area.</td></tr>` : ""}
   <tr><td style="padding:34px 40px 8px 40px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #3a2f1c"><tr><td style="padding-top:26px"></td></tr>
     ${row("📅", "Book your slot", "Pick a day and a time in the calendar. That's always the first step.")}
     ${row("🎧", "Upload your shows", "MP3 or WAV, big files are fine. Add your Instagram caption and a portrait photo of you, we share it on @ibizastardustradio.")}
@@ -42,15 +46,16 @@ export function welcomeMail({ name, link, site, self = false }) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px"><tr><td align="center" style="padding:22px 16px;font:400 12px/18px Helvetica,Arial,sans-serif;color:#6b645b">
   Ibiza Stardust Radio · House, deep, afro and melodic from residents around the world<br>
   <a href="https://www.instagram.com/ibizastardustradio" style="color:#8d857a">Instagram</a><br><br>
-  ${self ? "You got this email because you created a login for the resident area." : "You got this email because ISR added you as a resident."} Not you? Just ignore it.
+  ${patreon ? "You got this email because you became a resident on our Patreon." : self ? "You got this email because you created a login for the resident area." : "You got this email because ISR added you as a resident."} Not you? Just ignore it.
 </td></tr></table>
 </td></tr></table></body></html>`;
   const text = `Welcome to the family, ${name}!
 
 You're now a resident on Ibiza Stardust Radio. Your resident area is ready: book your slots, upload your shows with your Instagram caption, get your tracks into our daily rotation, read your chats, keep your page on our website up to date and much more.
 
-${self ? "Open your resident area and log in with the email and password you chose:" : "Set your password (works once, valid for 30 days):"}
+${patreon ? `Open your resident area. First time? Enter ${email} and tap "First time or forgot your password?" to set your password:` : self ? "Open your resident area and log in with the email and password you chose:" : "Set your password (works once, valid for 30 days):"}
 ${link}
+${patreon ? "\nGot a Patreon message with links and forms? You don't need them: everything now happens in your resident area.\n" : ""}
 
 Later you log in any time at ${site}resident/
 
