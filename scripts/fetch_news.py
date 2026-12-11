@@ -67,7 +67,10 @@ BLOCK_SOURCES = {"the sun"}
 BLOCK_DOMAINS = ("thesun.co.uk", "thesun.ie", "the-sun.com")
 def blocked_source(item):
     host = re.sub(r"^www\.", "", (item.get("url") or "").split("/")[2] if "//" in (item.get("url") or "") else "")
-    return (item.get("source") or "").strip().lower() in BLOCK_SOURCES or any(host == d or host.endswith("." + d) for d in BLOCK_DOMAINS)
+    return (item.get("source") or "").strip().lower() in BLOCK_SOURCES or any(host == d or host.endswith("." + d) for d in BLOCK_DOMAINS) \
+        or bool(BLOCK_TOPICS.search((item.get("title") or "") + " " + (item.get("teaser") or "")))
+# topics never taken over, checked on headline and teaser (Dragan, 11.12.2026: no news about the video game GTA)
+BLOCK_TOPICS = re.compile(r"\bgta\b|\bgta ?(vi|6|v|5)\b|grand theft auto|vice city", re.I)
 BLOCK = set(json.load(open(os.path.join(ROOT, "news-block.json")))) if os.path.exists(os.path.join(ROOT, "news-block.json")) else set()
 # no politics and no dull local news, in Spanish, Catalan and English; checked on headline and teaser
 POLITICS = re.compile(r"pol[ií]tic|psoe|\bpp\b|vox\b|podemos|sumar\b|s[aá]nchez|armengol|prohens|feij[oó]o|govern|gobierno|consell|ayuntamiento|ajuntament|council|mayor\b|alcald|minist|parlament|elecci|election|senad|diputad|congreso|partido|ley\b|law\b|decree|decreto|protest|manifestaci|huelga|strike|vivienda|housing|immigra|inmigra|pateras?|migrant|okupa|tribunal|juzgado|fiscal|sentencia|impuesto|ecotasa|tourist tax", re.I)
