@@ -50,6 +50,28 @@ export const KOALENDAR = {
   "resident-4weekday": { hours: DAYS([2, 3, 4], R(1, 23)), max: 4, notice: 7, ahead: 26 },
   "resident-4weekend": { hours: DAYS([5, 6, 0], R(1, 23)), max: 4, notice: 7, ahead: 26 },
 };
+// Patreon tier title -> booking profile above, for residents without a profile set on the admin page. Without this a
+// Patreon title has no entry in config/slots.tiers, so its residents could book the station-wide standard hours with no
+// monthly limit (Yugothebishop, noon tier, booked Wed 22:00 on 11.12.2026). Titles not listed here stay on the standard.
+const TIER_PROFILE = [
+  [/12PM-3PM \(noon\)/i, "resident-noon"],
+  [/^RISING STAR/i, "resident-4weekend"],
+  [/^2 weekend slots\/month Fr-Su/i, "resident-2weekend"],
+  [/^1 weekend slot\/month Fr-Su|^1 slot per month Fr-Su/i, "resident-1weekend"],
+  [/^2 slots\/month Mo-Th/i, "resident-2weekday"],
+  [/^1 slot per month Mo-Th \(1MO-TH/i, "resident-1weekday"],
+  [/\(SUTHP1\)/i, "resident-SUTHP1"],
+  [/\(WE1\)/i, "resident-we1"],
+  [/\(MOTHB1\)/i, "resident-MOTHB"],
+];
+// the profile whose hours/limits apply: ISR's choice on the admin page, else the tier's own entry in config/slots,
+// else the matching profile for the Patreon tier
+export function planFor(cfg, profile, tier) {
+  if (profile) return profile;
+  if (!tier || cfg?.tiers?.[tier]) return tier || "";
+  const m = TIER_PROFILE.find(([re, p]) => re.test(tier) && cfg?.tiers?.[p]);
+  return m ? m[1] : tier;
+}
 // max bookings per calendar month for a tier (0 = no limit)
 export const tierMax = (cfg, tier) => +((tier && cfg?.tiers?.[tier]?.max) ?? cfg?.max ?? 0) || 0;
 export const tierHours = (cfg, tier) => (tier && cfg?.tiers?.[tier]?.hours) || cfg?.hours || DEFAULT.hours;
