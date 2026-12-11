@@ -1,6 +1,6 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg, upload, shrink, residents, niceError, typeOf } from "../portal/fb.js";
-import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, firstBookable, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks } from "../portal/slots.js?v=5";
+import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, firstBookable, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks, planFor } from "../portal/slots.js?v=6";
 
 const show = id => ["loading", "welcome", "login", "signup", "nolink", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
 let me = null, acc = null, unsub = [];
@@ -399,8 +399,9 @@ function startArchive() {
 
 // book your slot
 let SLOTCFG = DEFAULT, BUSY = new Set(), MONTH = null, SEL = null, TAKEN = {}, weekUnsub = null, MINE = [], ALLMINE = [], TIER = "";
-// booking profile set by ISR for this resident wins over the Patreon tier
-const PLAN = () => acc?.profile || TIER;
+// booking profile set by ISR for this resident wins over the Patreon tier; the tier on the login (set by the Patreon
+// sync, also for new residents without a page) wins over the one in residents.json
+const PLAN = () => planFor(SLOTCFG, acc?.profile, acc?.tier || TIER);
 // a slot must be at least "notice" days away
 const tooSoon = (date, h) => { const n = ibizaNow(), d = tierNotice(SLOTCFG, PLAN()); return `${date}_${pad(h)}` <= `${addDays(n.date, d)}_${pad(n.hour)}`; };
 const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });

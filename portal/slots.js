@@ -22,8 +22,8 @@ export const firstBookable = () => addDays(mondayOf(ibizaNow().date), 8);
 export const isPast = (date, hour) => { const n = ibizaNow(); return date < n.date || (date === n.date && +hour <= n.hour); };
 // A "profile" (stored under config.tiers) is either a Patreon tier name or a booking profile the admin assigns
 // to a resident (access/{uid}.profile, wins over the tier). Each has hours, max per month, min notice, weeks ahead.
-export const tierNotice = (cfg, tier) => +((tier && cfg?.tiers?.[tier]?.notice) ?? cfg?.notice ?? 0) || 0;     // days
-export const tierAhead = (cfg, tier) => +((tier && cfg?.tiers?.[tier]?.ahead) ?? cfg?.weeksAhead ?? 8) || 8;  // weeks
+export const tierNotice = (cfg, tier) => +((tier && (cfg?.tiers?.[tier] || BUILTIN[tier])?.notice) ?? cfg?.notice ?? 0) || 0;     // days
+export const tierAhead = (cfg, tier) => +((tier && (cfg?.tiers?.[tier] || BUILTIN[tier])?.ahead) ?? cfg?.weeksAhead ?? 8) || 8;  // weeks
 // the booking pages from Koalendar (1-hour slots, Ibiza time, break 00:00–01:00, 1 week notice, 3 months ahead)
 const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const DAYS = (days, hours) => Object.fromEntries(days.map(d => [d, hours]));
@@ -50,9 +50,45 @@ export const KOALENDAR = {
   "resident-4weekday": { hours: DAYS([2, 3, 4], R(1, 23)), max: 4, notice: 7, ahead: 26 },
   "resident-4weekend": { hours: DAYS([5, 6, 0], R(1, 23)), max: 4, notice: 7, ahead: 26 },
 };
+// Patreon tier title -> booking profile above, for residents without a profile set on the admin page. Without this a
+// Patreon title has no entry in config/slots.tiers, so its residents could book the station-wide standard hours with no
+// monthly limit (Yugothebishop, noon tier, booked Wed 22:00 on 11.12.2026). Titles not listed here stay on the standard.
+const TIER_PROFILE = [
+  [/12PM-3PM \(noon\)/i, "resident-noon"],
+  [/^RISING STAR/i, "resident-4weekend"],
+  [/^2 weekend slots\/month Fr-Su/i, "resident-2weekend"],
+  [/^1 weekend slot\/month Fr-Su|^1 slot per month Fr-Su/i, "resident-1weekend"],
+  [/^2 slots\/month Mo-Th/i, "resident-2weekday"],
+  [/^1 slot per month Mo-Th \(1MO-TH/i, "resident-1weekday"],
+  [/\(SUTHP1\)/i, "resident-SUTHP1"],
+  [/\(WE1\)/i, "resident-we1"],
+  [/\(MOTHB1\)/i, "resident-MOTHB"],
+];
+// the residency tiers use the residency pages from Koalendar (RNig = BASIC night, RMid, R.1, R.2, R.3; Dragan 11.12.2026:
+// Koalendar is the reference); R2 and R3.1 are "2 x Month", so they get 2 slots per month
+export const BUILTIN = {
+  "tier-R2": { ...KOALENDAR["resident-R.2"], max: 2 },
+  "tier-R3": { ...KOALENDAR["resident-R.3"], max: 2 },
+};
+TIER_PROFILE.push(
+  [/\(BASIC\)/i, "resident-RNig0"],
+  [/\(R1\.\d\)/i, "resident-R.1"],
+  [/\(R2\)/i, "tier-R2"],
+  [/Weekend Residency\s+R3/i, "tier-R3"],
+  [/\(RMid1\.\d\)/i, "resident-RMid0"],
+);
+const prof = (cfg, t) => (t && (cfg?.tiers?.[t] || BUILTIN[t])) || null;
+// the profile whose hours/limits apply: ISR's choice on the admin page, else the tier's own entry in config/slots,
+// else the matching profile for the Patreon tier
+export function planFor(cfg, profile, tier) {
+  if (profile) return profile;
+  if (!tier || cfg?.tiers?.[tier]) return tier || "";
+  const m = TIER_PROFILE.find(([re, p]) => re.test(tier) && prof(cfg, p));
+  return m ? m[1] : tier;
+}
 // max bookings per calendar month for a tier (0 = no limit)
-export const tierMax = (cfg, tier) => +((tier && cfg?.tiers?.[tier]?.max) ?? cfg?.max ?? 0) || 0;
-export const tierHours = (cfg, tier) => (tier && cfg?.tiers?.[tier]?.hours) || cfg?.hours || DEFAULT.hours;
+export const tierMax = (cfg, tier) => +((tier && (cfg?.tiers?.[tier] || BUILTIN[tier])?.max) ?? cfg?.max ?? 0) || 0;
+export const tierHours = (cfg, tier) => (tier && (cfg?.tiers?.[tier] || BUILTIN[tier])?.hours) || cfg?.hours || DEFAULT.hours;
 // station-wide: never bookable, whatever the profile says (Monday all day, Tuesday 07:00–12:00)
 export const CLOSED = { 1: Array.from({ length: 24 }, (_, i) => i), 2: [7, 8, 9, 10, 11] };
 export const hoursFor = (cfg, date, tier) => (tierHours(cfg, tier)[weekday(date)] || []).map(Number).filter(h => !(CLOSED[weekday(date)] || []).includes(h)).sort((a, b) => a - b);
