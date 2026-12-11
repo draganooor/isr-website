@@ -878,7 +878,7 @@ function drawNext(r, box = $("#pNext"), max = 6) {
   box.hidden = false;
 }
 // residents
-let ALL = [], shown = 24, onlyNew = false; // residents in blocks of at most 24 (Dragan, 10.12.2026)
+let ALL = [], shown = 18, onlyNew = false; // first 18 residents, each "Show more" adds 36 (Dragan, 11.12.2026)
 const fbUrl = u => typeof u === "string" && u.startsWith("https://firebasestorage.googleapis.com/") ? u : "";
 const avHTML = r => { const p = fbUrl(r.photoUrl) || localUrl(r.photo), f = !fbUrl(r.photoUrl) && typeof r.fy === "number" ? ` data-fx="${+r.fx}" data-fy="${+r.fy}"` : ""; return p ? `<img src="${esc(p)}" alt="" loading="lazy"${f}>` : esc(initials(r.name)); };
 // keep each resident's face in frame: turn the stored face point into an object-position for the box the photo sits in
@@ -903,8 +903,8 @@ function render() {
   $("#grid").innerHTML = l.slice(0, shown).map(r => `<a class="card" href="#dj-${esc(r.slug)}"><div class="av" style="--h:${hue(r.name)}">${avHTML(r)}</div><div class="t"><h3>${esc(r.name)}</h3>${r.new ? '<span class="tag">New resident</span>' : ""}</div></a>`).join("") || '<p class="mute">No DJ found under that name.</p>';
   $("#more").style.display = l.length > shown ? "block" : "none";
 }
-$("#q").addEventListener("input", () => { shown = 24; render(); });
-$("#more").addEventListener("click", () => { shown += 24; render(); });
+$("#q").addEventListener("input", () => { shown = 18; render(); });
+$("#more").addEventListener("click", () => { shown += 36; render(); });
 $("#back").addEventListener("click", () => { location.hash = "residents"; });
 function route() {
   const h = location.hash.slice(1);
