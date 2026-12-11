@@ -687,6 +687,14 @@
    "ics": "cal/show/dj-pleasure-20270224T1400.ics"
   }
  ],
+ "dj-purple": [
+  {
+   "start": "2027-01-27T13:00:00+01:00",
+   "end": "2027-01-27T14:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-purple-20270127T1200.ics"
+  }
+ ],
  "dj-ronybee": [
   {
    "start": "2026-12-15T20:00:00+01:00",
@@ -1225,12 +1233,6 @@
  ],
  "lp-remix": [
   {
-   "start": "2026-12-11T21:00:00+01:00",
-   "end": "2026-12-11T22:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/lp-remix-20261211T2000.ics"
-  },
-  {
    "start": "2027-01-08T21:00:00+01:00",
    "end": "2027-01-08T22:00:00+01:00",
    "fixed": false,
@@ -1259,6 +1261,12 @@
    "end": "2027-05-14T22:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/lp-remix-20270514T1900.ics"
+  },
+  {
+   "start": "2027-06-11T21:00:00+02:00",
+   "end": "2027-06-11T22:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/lp-remix-20270611T1900.ics"
   }
  ],
  "luca-pigatto": [

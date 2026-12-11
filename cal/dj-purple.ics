@@ -7,4 +7,21 @@ X-WR-CALNAME:DJ Purple · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of DJ Purple on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:dj-purple-20270127T1300@ibizastardustradio
+DTSTAMP:20261128T120000Z
+DTSTART:20270127T120000Z
+DTEND:20270127T130000Z
+SUMMARY:DJ Purple on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-dj-purple
+LOCATION:https://beta.ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Purple starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

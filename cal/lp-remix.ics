@@ -8,22 +8,6 @@ X-WR-CALDESC:Upcoming shows of LP Remix on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:lp-remix-20261211T2100@ibizastardustradio
-DTSTAMP:20261012T200000Z
-DTSTART:20261211T200000Z
-DTEND:20261211T210000Z
-SUMMARY:LP Remix on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-lp-remix
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:LP Remix starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:lp-remix-20270108T2100@ibizastardustradio
 DTSTAMP:20261109T200000Z
 DTSTART:20270108T200000Z
@@ -96,6 +80,23 @@ UID:lp-remix-20270514T2100@ibizastardustradio
 DTSTAMP:20270315T190000Z
 DTSTART:20270514T190000Z
 DTEND:20270514T200000Z
+SUMMARY:LP Remix on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-lp-remix
+LOCATION:https://beta.ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:LP Remix starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lp-remix-20270611T2100@ibizastardustradio
+DTSTAMP:20270412T190000Z
+DTSTART:20270611T190000Z
+DTEND:20270611T200000Z
 SUMMARY:LP Remix on Ibiza Stardust Radio
 DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
  e show is confirmed on the Monday of its week.
