@@ -3,7 +3,8 @@
 The rule (sync_patreon.paying): every paying patron has a working login, nobody else gets one through Patreon.
 - Paying patron without a login: a login is created with the Patreon email and a random password nobody knows, linked
   to their resident page, or as a new resident (isNew) if there is none yet. No email is sent: the DJ asks for a
-  "set your password" link on /resident (password_links.py). New residents stay off the website until ISR approves a profile.
+  "set your password" link on /resident (password_links.py). A new resident shows up on the website as soon as they save "Your page"
+  (pages/{slug}, no approval, Dragan 08.12.2026).
 - Declined (by the bank or the DJ): login locked right away (access/{uid}.disabled, disabledBy "patreon"),
   unlocked again by itself once a charge goes through.
 - Cancelled: login stays until the membership runs out (sync_patreon.expiry), locked on that day.
