@@ -13,6 +13,7 @@
 <meta name="theme-color" content="#222222">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chat.css?v=4">
 <style>
 /* VOICE: calm, modern island radio. Few words, lots of air
    IDEA: a magazine cover: one big party photo, the live player laid on top like a cover line
@@ -211,6 +212,8 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .spot .acts .pri{background:#fff;color:var(--ink);border-color:#fff}
 .spot .sl{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .spot .sl a{color:rgba(255,255,255,.85)}
+#onair .chat{margin-top:24px;max-width:560px}
+#onair .chat .bar{height:auto;margin:0;max-width:none;background:none;border-radius:0;overflow:visible}
 .spot .next{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);font-size:14px;color:rgba(255,255,255,.6)}
 .spot .next b{color:#fff;font-weight:400}
 .spot .recent{max-width:520px;margin-top:26px}
@@ -403,6 +406,7 @@ footer a{margin-right:18px;text-decoration:none}
       </div>
       <div class="sl" id="spotLinks"></div>
       <div class="nextshows dark" id="spotCal" hidden></div>
+      <div id="chat" hidden></div><!-- live chat for the running show, right under the DJ's next shows (Dragan, 11.12.2026: proposal 1) -->
       <div class="next" id="spotNext" hidden></div>
     </div>
   </div>
@@ -802,8 +806,9 @@ const RECENT = $("#recent"), RECENT_HOME = RECENT.parentNode;
 // and the DJ's section becomes the landing page: it moves to the very top, above the hero (Dragan, 09.12.2026)
 const SPOT = $("#onair"), HERO = $("#home"), SCHED_SEC = $("#schedule");
 const placeRecent = () => {
+  // live chat right under Next shows, Coming up below it (Dragan, 11.12.2026)
   const on = SPOT.classList.contains("on");
-  if (on && RECENT.parentNode === RECENT_HOME) $("#spotCal").after(RECENT); else if (!on && RECENT.parentNode !== RECENT_HOME) RECENT_HOME.appendChild(RECENT);
+  if (on && RECENT.parentNode === RECENT_HOME) ($("#chat") || $("#spotCal")).after(RECENT); else if (!on && RECENT.parentNode !== RECENT_HOME) RECENT_HOME.appendChild(RECENT);
   // the party photos with the player even slide below the schedule (Dragan, 09.12.2026)
   if (on && SCHED_SEC.nextElementSibling !== HERO) { SCHED_SEC.before(SPOT); SCHED_SEC.after(HERO); }
   else if (!on && SCHED_SEC.previousElementSibling !== SPOT) { SCHED_SEC.before(HERO); SCHED_SEC.before(SPOT); }
@@ -1130,7 +1135,7 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow()]).then(([d
   requestAnimationFrame(frame);
 })();
 </script>
-<!-- live chat (chat.js, chat.css) taken off the homepage for now: too much on the page (Dragan, 09.12.2026) -->
+<script src="chat.js?v=4" defer></script>
 <script type="module" src="follow.js?v=3"></script>
 <script type="module" src="likes.js?v=1"></script>
 </body>
