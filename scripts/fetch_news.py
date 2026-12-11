@@ -69,8 +69,13 @@ BLOCK_DOMAINS = ("thesun.co.uk", "thesun.ie", "the-sun.com")
 def blocked_source(item):
     host = re.sub(r"^www\.", "", (item.get("url") or "").split("/")[2] if "//" in (item.get("url") or "") else "")
     return (item.get("source") or "").strip().lower() in BLOCK_SOURCES or any(host == d or host.endswith("." + d) for d in BLOCK_DOMAINS) \
-        or bool(BLOCK_TOPICS.search((item.get("title") or "") + " " + (item.get("teaser") or "")))
+        or bool(BLOCK_TOPICS.search((item.get("title") or "") + " " + (item.get("teaser") or ""))) \
+        or "sport" in (item.get("source") or "").lower() or "sport" in host \
+        or bool(SPORT.search((item.get("title") or "") + " " + (item.get("teaser") or "")))
 # topics never taken over, checked on headline and teaser (Dragan, 11.12.2026: no news about the video game GTA)
+# no sports news at all (Dragan, 11.12.2026), also from sports sections such as Yahoo Sports
+SPORT = re.compile(r"\bsports?\b|tennis|alcaraz|nadal|djokovic|\batp\b|\bwta\b|golf|formula ?1|\bf1\b|grand prix|motogp|\bnba\b|\bnfl\b|\bufc\b|"
+                   r"boxing|boxer|cricket|rugby|olympic|athlete|tournament|premier league|champions league|la liga|padel|cycling|marathon runner|running race|triathlon", re.I)
 BLOCK_TOPICS = re.compile(r"\bgta\b|\bgta ?(vi|6|v|5)\b|grand theft auto|vice city", re.I)
 BLOCK = set(json.load(open(os.path.join(ROOT, "news-block.json")))) if os.path.exists(os.path.join(ROOT, "news-block.json")) else set()
 # no politics and no dull local news, in Spanish, Catalan and English; checked on headline and teaser
