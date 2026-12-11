@@ -64,20 +64,18 @@ const TIER_PROFILE = [
   [/\(WE1\)/i, "resident-we1"],
   [/\(MOTHB1\)/i, "resident-MOTHB"],
 ];
-// profiles for tiers that had none in Koalendar, with the times in the tier's name (Dragan, 11.12.2026); used when
-// config/slots has no entry of that name (the admin page can still override them by creating one)
+// the residency tiers use the residency pages from Koalendar (RNig = BASIC night, RMid, R.1, R.2, R.3; Dragan 11.12.2026:
+// Koalendar is the reference); R2 and R3.1 are "2 x Month", so they get 2 slots per month
 export const BUILTIN = {
-  "tier-BASIC": { hours: DAYS([0, 2, 3, 4, 5, 6], R(1, 10)), max: 1, notice: 7, ahead: 26 },      // 1AM - 11AM
-  "tier-R1": { hours: DAYS([0, 2, 3, 4, 5, 6], R(16, 17)), max: 1, notice: 7, ahead: 26 },         // 4PM - 6PM
-  "tier-R2": { hours: DAYS([2, 3, 4], R(19, 21)), max: 2, notice: 7, ahead: 26 },                  // 2x Mon-Thu 7-10PM
-  "tier-RMid": { hours: DAYS([2, 3, 4], R(14, 15)), max: 1, notice: 7, ahead: 26 },                // Mo-Th 2PM - 4PM
+  "tier-R2": { ...KOALENDAR["resident-R.2"], max: 2 },
+  "tier-R3": { ...KOALENDAR["resident-R.3"], max: 2 },
 };
 TIER_PROFILE.push(
-  [/\(BASIC\)/i, "tier-BASIC"],
-  [/\(R1\.\d\)/i, "tier-R1"],
+  [/\(BASIC\)/i, "resident-RNig0"],
+  [/\(R1\.\d\)/i, "resident-R.1"],
   [/\(R2\)/i, "tier-R2"],
-  [/Weekend Residency\s+R3/i, "resident-2weekend"],
-  [/\(RMid1\.\d\)/i, "tier-RMid"],
+  [/Weekend Residency\s+R3/i, "tier-R3"],
+  [/\(RMid1\.\d\)/i, "resident-RMid0"],
 );
 const prof = (cfg, t) => (t && (cfg?.tiers?.[t] || BUILTIN[t])) || null;
 // the profile whose hours/limits apply: ISR's choice on the admin page, else the tier's own entry in config/slots,
