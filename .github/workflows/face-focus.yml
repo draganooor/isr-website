@@ -1,0 +1,32 @@
+name: Face focus for resident photos
+# Finds the face in every new resident photo (photos/ and photos residents upload themselves), so the website shows the
+# whole head in the cards, profile and on-air spotlight (Dragan, 11.12.2026). Writes faces.json, never changes a photo.
+on:
+  push:
+    branches: [main]
+    paths: ["photos/**", "residents.json", "faces-manual.json", "scripts/face_focus.py"]
+  schedule: [{cron: "*/15 * * * *"}]  # photos residents upload in the resident area
+  workflow_dispatch:
+    inputs:
+      all: {description: "Look at every photo again", type: boolean, default: false}
+permissions:
+  contents: write
+concurrency: {group: face-focus, cancel-in-progress: false}
+jobs:
+  faces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - id: check  # quick look without OpenCV: anything new?
+        run: |
+          if [ "${{ inputs.all }}" = "true" ] || ! python scripts/face_focus.py --check; then echo "run=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.check.outputs.run == '1'
+        run: pip install -q opencv-python-headless numpy
+      - if: steps.check.outputs.run == '1'
+        run: python scripts/face_focus.py ${{ inputs.all && '--all' || '' }}
+      - if: steps.check.outputs.run == '1'
+        run: |
+          git config user.name "isr-bot"; git config user.email "actions@users.noreply.github.com"
+          git add faces.json scripts/faces-seen.json
+          git diff --cached --quiet || (git commit -qm "Face focus for new resident photos" && git pull --rebase -q && git push)
