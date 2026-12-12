@@ -8,22 +8,6 @@ X-WR-CALDESC:Upcoming shows of Newman on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:newman-20261212T2300@ibizastardustradio
-DTSTAMP:20261013T220000Z
-DTSTART:20261212T220000Z
-DTEND:20261212T230000Z
-SUMMARY:Newman on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-newman
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:Newman starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:newman-20270108T2000@ibizastardustradio
 DTSTAMP:20261109T190000Z
 DTSTART:20270108T190000Z
