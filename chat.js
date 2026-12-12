@@ -1,5 +1,6 @@
 // Live chat for the show that is on air: the last messages under the player mixing website chat (Firebase Realtime
-// Database, one list per set) with comments on the #isrlive Instagram post (instagram.json, GitHub Action).
+// Database, one list per set) with the comments under the on-air DJ's Instagram poster (instagram.json, GitHub Action;
+// the DJ's handle comes from residents-instagram.json).
 // Hidden while no DJ show runs. The DJ reads each set's messages later in the resident area.
 (() => {
   const box = document.getElementById("chat");
@@ -35,7 +36,7 @@
   const GRACE = 15 * 60000; // keep the chat open a little after the show for late listeners
   const slugify = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
   const dayStart = () => { const d = new Date(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
-  let live = null, chat = [], insta = [], igLink = "https://www.instagram.com/ibizastardustradio", igPost = "", send = null, lastSent = 0;
+  let live = null, chat = [], insta = [], igPosts = [], igHandles = {}, igLink = "https://www.instagram.com/ibizastardustradio", send = null, lastSent = 0;
   let fb = null, offSet = null;
 
   box.className = "chat"; box.hidden = true;
@@ -49,7 +50,11 @@
 
   const canSend = () => !!(send && live && !live.preview);
   const inSet = t => live && (live.preview || t >= live.start - 5 * 60000 && (!live.end || t <= live.end + GRACE));
-  const merged = () => [...chat, ...insta.filter(c => inSet(c.t))].sort((a, b) => a.t - b.t);
+  // Instagram comments count only when they are under the poster of the DJ who is on air (Dragan, 12.12.2026)
+  const djHandle = () => live && (igHandles[live.slug] || "").toLowerCase();
+  const forDj = h => { const me = djHandle(); return Array.isArray(h) && (h.includes("*") || (!!me && h.includes(me))); };
+  const djPost = () => { const p = igPosts.filter(p => forDj(p.h)).sort((a, b) => b.t - a.t); return (p.find(x => live && x.t <= live.start) || p[0] || {}).url || ""; };
+  const merged = () => [...chat, ...insta.filter(c => forDj(c.h) && inSet(c.t))].sort((a, b) => a.t - b.t);
   const item = m => `<span class="it">${m.ig ? IG : ""}<b>${esc(m.n)}</b> ${esc(m.m)}</span>`;
   // what stands under the player: "list" = the last three messages, "still" = only the newest,
   // "rotate" = the recent messages one after another every few seconds. Try one with ?chat=list|still|rotate.
@@ -81,11 +86,11 @@
   };
   const setNote = () => {
     if (!live) return;
-    const ig = `<a href="${esc(igPost || igLink)}" target="_blank" rel="noopener">${igPost ? "our #isrlive post" : "Instagram"}</a>`;
+    const post = djPost(), ig = post ? `<a href="${esc(post)}" target="_blank" rel="noopener">${esc(live.name)}'s poster on Instagram</a>` : "";
     const over = live.end && Date.now() > live.end;
     form.hidden = !canSend();
-    note.innerHTML = live.preview ? "Preview: sending is switched off." : !send ? `Comment on ${ig} and your message shows up here.`
-      : `${over ? "The set just ended, the chat stays open a few more minutes. " : ""}Be nice, no links. Comments on ${ig} count too.`;
+    note.innerHTML = live.preview ? "Preview: sending is switched off." : !send ? (ig ? `Comment on ${ig} and your message shows up here.` : "")
+      : `${over ? "The set just ended, the chat stays open a few more minutes. " : ""}Be nice, no links.${ig ? ` Comments on ${ig} count too.` : ""}`;
   };
   function show(L) {
     live = L; chat = [];
@@ -125,9 +130,10 @@
     try {
       const d = await getJSON("instagram.json");
       if (d.profile && safeUrl(d.profile)) igLink = d.profile;
-      igPost = safeUrl(d.post) || "";
-      insta = (d.items || []).filter(c => c && c.user && c.text && !isBad(c.text) && !isBad(c.user)).slice(0, 300)
-        .map(c => ({ id: "ig" + c.id, n: "@" + String(c.user).slice(0, 30), m: tidy(c.text).slice(0, 200), t: Date.parse(c.ts) || 0, ig: true }));
+      const hs = h => Array.isArray(h) ? h.map(x => String(x).toLowerCase()) : [];
+      igPosts = (d.posts || []).filter(p => p && safeUrl(p.url)).map(p => ({ url: p.url, h: hs(p.h), t: Date.parse(p.ts) || 0 }));
+      insta = (d.items || []).filter(c => c && c.user && c.text && !isBad(c.text) && !isBad(c.user)).slice(0, 1000)
+        .map(c => ({ id: "ig" + c.id, n: "@" + String(c.user).slice(0, 30), m: tidy(c.text).slice(0, 200), t: Date.parse(c.ts) || 0, ig: true, h: hs(c.h) }));
       setNote(); refresh();
     } catch (e) {}
   }
@@ -168,6 +174,7 @@
     BAD = (mod.words || []).map(w => norm(w).replace(/[^a-z]/g, "")).filter(w => w.length > 2);
     if (cfg.instagram) igLink = "https://www.instagram.com/" + encodeURIComponent(cfg.instagram);
     setNote(); loadInsta(); setInterval(loadInsta, 120000);
+    getJSON("residents-instagram.json").then(d => { igHandles = d || {}; setNote(); refresh(true); }).catch(() => {});
     if (cfg.firebase && cfg.firebase.apiKey && cfg.firebase.databaseURL) startChat(cfg.firebase).catch(() => {});
   });
 })();
