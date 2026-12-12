@@ -12,7 +12,7 @@ const fmtDate = s => s ? new Date(s + "T12:00:00").toLocaleDateString("en-GB", {
 // login
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault(); setMsg($("#lMsg"), "");
-  try { await authM.signInWithEmailAndPassword(auth, $("#lEmail").value.trim(), $("#lPass").value); }
+  try { await authM.signInWithEmailAndPassword(auth, $("#lEmail").value.trim(), $("#lPass").value); window.plausible?.("Resident login"); }
   catch (err) { setMsg($("#lMsg"), niceError(err), "err"); }
 });
 // password links come from ISR's own address: pwreq/{id} is picked up by the calendar sync (scripts/password_links.py)
