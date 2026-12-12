@@ -146,6 +146,12 @@ document.addEventListener("click", async e => {
     } catch (err) { t.disabled = false; alert(niceError(err, true)); }
     return;
   }
+  if (t.dataset.gskip) {  // jump 2 minutes back/forward in the guest mix player
+    const a = t.parentElement.parentElement.querySelector("audio"); if (!a) return;
+    const end = isFinite(a.duration) ? a.duration : Infinity;
+    a.currentTime = Math.min(Math.max(0, a.currentTime + Number(t.dataset.gskip)), Math.max(0, end - 0.5));
+    return;
+  }
   if (t.dataset.gdon) { t.disabled = true; await fsM.updateDoc(fsM.doc(db, "donations", t.dataset.gdon), { status: "done" }).catch(err => alert(niceError(err, true))); return; }
   const d = t.dataset, id = d.glisten || d.gaccept || d.gdecline || d.gresend || d.gsetdate || d.gdl || d.gcopy || d.gaired || (d.gsup && d.gid);
   if (!id) return;
@@ -153,7 +159,8 @@ document.addEventListener("click", async e => {
   try {
     if (d.glisten) {
       const box = document.querySelector(`[data-gplayer="${CSS.escape(id)}"]`);
-      box.innerHTML = `<audio controls preload="none" style="width:100%;margin-top:12px" src="${esc(await url(x.path))}"></audio>`;
+      box.innerHTML = `<audio controls preload="none" style="width:100%;margin-top:12px" src="${esc(await url(x.path))}"></audio>`
+        + `<div style="display:flex;gap:10px;margin-top:8px"><button class="btn ghost" data-gskip="-120" style="flex:1;min-height:48px;font-size:17px">« 2 Min.</button><button class="btn ghost" data-gskip="120" style="flex:1;min-height:48px;font-size:17px">2 Min. »</button></div>`;
       box.querySelector("audio").play().catch(() => {}); t.remove();
     }
     if (d.gaccept) {
