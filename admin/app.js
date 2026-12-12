@@ -128,7 +128,7 @@ function start() {
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", ibizaNow().date), fsM.orderBy("date"), fsM.limit(300)), s => {
     const l = docs(s).sort((a, b) => a.id < b.id ? -1 : 1);
     $("#slotList").innerHTML = l.map(x => `<li><b>${esc(fmtDate(x.date))}</b> · ${esc(hourLabel(x.hour))} · ${x.blocked ? '<span class="pill">gesperrt</span>' + (x.reservedFor ? ` für ${esc(x.reservedFor)}` : "") : esc(x.name)}
-      <button class="linkbtn" data-freeslot="${esc(x.id)}">${x.blocked ? "Entsperren" : "Freigeben"}</button></li>`).join("") || '<li class="mute">Noch keine Buchungen.</li>';
+      <button class="linkbtn" data-freeslot="${esc(x.id)}">${x.blocked ? "Entsperren" : "Stornieren"}</button></li>`).join("") || '<li class="mute">Noch keine Buchungen.</li>';
   }));
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "slots"), d => drawHours(d.exists() ? { ...DEFAULT, ...d.data() } : DEFAULT)));
   // Google Drive archive (scripts/archive_drive.py does the copying)
@@ -243,7 +243,7 @@ document.addEventListener("click", async e => {
   try {
     if (d.dl) { t.disabled = true; location.href = await url(d.dl); t.disabled = false; }
     if (d.copy) { await navigator.clipboard.writeText(SHOWS[d.copy].caption || SHOWS[d.copy].tracklist); t.textContent = "Kopiert ✓"; }
-    if (d.freeslot) { if (!confirm("Diesen Slot wieder freigeben?")) return; await fsM.deleteDoc(fsM.doc(db, "slots", d.freeslot)); }
+    if (d.freeslot) { if (!confirm(t.textContent.trim() === "Entsperren" ? "Sperre aufheben? Der Slot ist dann wieder frei buchbar." : "Diese Buchung stornieren? Der Termin verschwindet auch aus dem Google-Kalender, der DJ bekommt keine Mail.")) return; await fsM.deleteDoc(fsM.doc(db, "slots", d.freeslot)); }
     if (d.copytext) { const p = PROMO[d.copytext]; await navigator.clipboard.writeText(p.caption + (p.instagram ? "\n\n" + p.instagram : "")); t.textContent = "Kopiert ✓"; }
     if (d.aired) {
       if (!confirm("Show ist bei Radio King? Die Datei wird dann hier gelöscht.")) return;
