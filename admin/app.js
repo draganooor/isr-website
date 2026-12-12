@@ -4,6 +4,7 @@ import { welcomeMail } from "../portal/welcome-mail.js";
 import { requestDeclineMail } from "../portal/access-mail.js";
 import { startGuests } from "./guests.js?v=10";
 import { startTracks, endTracks } from "./tracks.js?v=3";
+import { startWheel } from "./wheel.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
@@ -124,6 +125,7 @@ $("#blockForm").addEventListener("submit", async e => {
 function start() {
   startGuests(unsub); // guest DJ mixes (admin/guests.js)
   startTracks(unsub); // residents' tracks for the daily rotation (admin/tracks.js)
+  startWheel(unsub); // prize wheel wins (admin/wheel.js)
   // slots
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", ibizaNow().date), fsM.orderBy("date"), fsM.limit(300)), s => {
     const l = docs(s).sort((a, b) => a.id < b.id ? -1 : 1);

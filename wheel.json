@@ -1,0 +1,19 @@
+{
+ "_note": "Prize wheel in Mission Control (scripts/prize_wheel.py draws, resident/wheel.js shows, admin/wheel.js lists the wins). One spin per Patreon payment from 'from' on, valid 'days' days. odds = percent, they add up to 100. Change odds or prizes here only.",
+ "from": "2026-12-12",
+ "days": 30,
+ "prizes": [
+  {"key": "refund", "short": "★", "odds": 2, "color": "#f2c4b0", "label": "Free month", "de": "Gratismonat (Beitrag zurück)",
+   "won": "This month is on us: we refund your Patreon fee for this month. On Patreon, request a refund for this month's payment and write \"Prize wheel\" as the reason. We approve it right away."},
+  {"key": "slot", "short": "Extra slot", "odds": 10, "color": "#cfdcd3", "label": "Extra slot", "de": "Extra-Slot nächsten Monat",
+   "won": "You can book one extra slot next month. It's already added in Book Your Slot."},
+  {"key": "prime", "short": "Prime time", "odds": 10, "color": "#e9d8a6", "label": "Prime time slot", "de": "Prime-Time-Slot (Fr–So 19–24 Uhr)",
+   "won": "One of your next shows goes out in prime time (Friday to Sunday, 19:00 to 24:00 Ibiza time). We'll get in touch to pick the time."},
+  {"key": "story", "short": "IG story", "odds": 30, "color": "#d6e2ef", "label": "Extra Instagram story", "de": "Zusätzliche Instagram-Story",
+   "won": "We post an extra Instagram story for your next show on @ibizastardustradio."},
+  {"key": "replay", "short": "Replay", "odds": 30, "color": "#efe4f2", "label": "Show replay", "de": "Wiederholung einer Show",
+   "won": "One of your shows gets an extra replay in our program. We'll pick a good time for it."},
+  {"key": "repost", "short": "SC repost", "odds": 18, "color": "#f6e6d6", "label": "SoundCloud repost first", "de": "SoundCloud-Repost mit Vorrang",
+   "won": "Your next SoundCloud repost request goes first in line. Send it in the SoundCloud tab as usual."}
+ ]
+}

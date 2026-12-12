@@ -1,0 +1,71 @@
+// Prize wheel (Dragan, 12.12.2026): one spin per Patreon payment. The prize was already drawn on the server when the
+// payment came in (scripts/prize_wheel.py, odds in wheel.json); the wheel only turns to it. Spinning = spun: true on the
+// own ticket (firestore.rules, spins/{id}), allowed once and only while the ticket is valid.
+import { db, fsM, $, esc, niceError } from "../portal/fb.js";
+
+const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
+const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
+const fmt = s => new Date(s + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "long" });
+const ts = t => t?.toDate ? t.toDate() : new Date(t || 0);
+
+// segments sized by their odds, so the wheel shows the real chances; first segment starts at the top (pointer)
+function segs() {
+  let a = 0;
+  return W.prizes.map(p => { const s = { ...p, from: a, to: a + p.odds * 3.6 }; a = s.to; return s; });
+}
+function svg() {
+  const r = 150, c = 160, pt = deg => [c + r * Math.sin(deg * Math.PI / 180), c - r * Math.cos(deg * Math.PI / 180)];
+  return `<svg viewBox="0 0 320 320" class="wheel" id="wheelSvg" aria-hidden="true"><g id="wheelRot">${segs().map(s => {
+    const [x1, y1] = pt(s.from), [x2, y2] = pt(s.to), mid = (s.from + s.to) / 2, big = s.to - s.from > 180 ? 1 : 0;
+    const label = `<text transform="rotate(${mid} ${c} ${c}) translate(${c} ${c - r * (s.odds >= 8 ? .6 : .85)}) rotate(${s.odds >= 8 ? 90 : 0})" text-anchor="middle" dominant-baseline="middle">${esc(s.short || s.label)}</text>`;
+    return `<path d="M${c},${c} L${x1},${y1} A${r},${r} 0 ${big} 1 ${x2},${y2} Z" fill="${esc(s.color)}" stroke="#fff" stroke-width="2"/>${label}`;
+  }).join("")}<circle cx="${c}" cy="${c}" r="26" fill="#1c1c1e"/></g><path d="M${c - 12},4 L${c + 12},4 L${c},30 Z" fill="#1c1c1e"/></svg>`;
+}
+const odds = () => `<details class="small"><summary class="mute">Prizes and chances</summary><ul class="odds">${W.prizes.map(p =>
+  `<li><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.label)} · ${p.odds} %</li>`).join("")}</ul>
+  <p class="mute small">The prize is drawn by our server when your payment comes in, the wheel only shows it. One spin per monthly payment, for every paying resident alike. Spin within ${W.days} days of your payment. Prizes can't be swapped or paid out in cash (the free month is a refund of that month's fee). Prizes and chances can change for future payments.</p></details>`;
+
+export function watchWheel(me, onBonus) {
+  const card = $("#wheelCard");
+  let busy = false, list = [];
+  const draw = () => {
+    if (busy) return;
+    const now = Date.now(), open = list.filter(x => !x.spun && ts(x.until) > now).sort((a, b) => a.charge < b.charge ? -1 : 1)[0];
+    const won = list.filter(x => x.spun && P[x.prize]).sort((a, b) => a.charge < b.charge ? 1 : -1).slice(0, 6);
+    card.classList.toggle("hidden", !open && !won.length);
+    if (!open && !won.length) return;
+    card.innerHTML = `<h2>🎡 Prize wheel</h2>` + (open
+      ? `<p>Thanks for your payment on ${esc(fmt(open.charge))}! You have one spin. Every spin wins something.</p>
+         <div class="wheelbox">${svg()}</div><div class="actions"><button class="btn" id="spinBtn" data-spin="${esc(open.id)}">Spin the wheel</button></div><p class="msg" id="spinMsg"></p>`
+      : `<p class="mute small">Your next spin comes with your next monthly payment.</p>`)
+      + (won.length ? `<h3>Your prizes</h3><ul class="list">${won.map(x => `<li><b>${esc(P[x.prize].label)}</b> <span class="mute small">· payment ${esc(fmt(x.charge))}${x.status === "done" ? " · done ✓" : ""}</span><div class="small">${esc(P[x.prize].won)}</div></li>`).join("")}</ul>` : "")
+      + odds();
+  };
+  card.onclick = async e => {
+    const b = e.target.closest("[data-spin]");
+    if (!b || busy) return;
+    const x = list.find(y => y.id === b.dataset.spin), p = x && P[x.prize];
+    if (!p) return;
+    busy = true; b.disabled = true;
+    try {
+      await fsM.updateDoc(fsM.doc(db, "spins", x.id), { spun: true, spunAt: fsM.serverTimestamp() });
+    } catch (err) { busy = false; b.disabled = false; $("#spinMsg").textContent = niceError(err); $("#spinMsg").className = "msg err"; return; }
+    window.plausible?.("Prize wheel spin", { props: { prize: x.prize } });
+    const s = segs().find(y => y.key === x.prize), w = s.to - s.from, at = s.from + w * (0.2 + Math.random() * 0.6);
+    const g = $("#wheelRot"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    g.style.transformOrigin = "160px 160px";
+    g.style.transition = reduce ? "none" : "transform 5.5s cubic-bezier(.12,.7,.15,1)";
+    g.style.transform = `rotate(${360 * 6 - at}deg)`;
+    setTimeout(() => {
+      $("#spinMsg").innerHTML = `<b>🎉 You won: ${esc(p.label)}!</b><br>${esc(p.won)}`; $("#spinMsg").className = "msg ok";
+      b.remove();
+      setTimeout(() => { busy = false; draw(); }, 6000);
+    }, reduce ? 50 : 5700);
+  };
+  return fsM.onSnapshot(fsM.query(fsM.collection(db, "spins"), fsM.where("uid", "==", me.uid)), s => {
+    list = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    const bonus = {};
+    list.filter(x => x.spun && x.prize === "slot" && x.bonusMonth).forEach(x => { bonus[x.bonusMonth] = (bonus[x.bonusMonth] || 0) + 1; });
+    onBonus(bonus); draw();
+  }, () => card.classList.add("hidden"));
+}
