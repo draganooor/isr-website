@@ -125,7 +125,7 @@ $("#gForm").addEventListener("submit", async e => {
     });
     job = null;
     $("#gDoneName").textContent = name;
-    $("#gForm").classList.add("hidden"); $("#gDone").classList.remove("hidden");
+    $("#gForm").classList.add("hidden"); $("#gDone").classList.remove("hidden"); window.plausible?.("Guest submission");
     scrollTo({ top: 0, behavior: "smooth" });
   } catch (err) { btn.disabled = false; setMsg(msg, niceError(err), "err"); }
 });

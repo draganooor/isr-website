@@ -340,6 +340,8 @@ footer a{margin-right:18px;text-decoration:none}
 @media(prefers-reduced-motion:reduce){.xmas{display:none}}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
+<script defer data-domain="beta.ibizastardustradio.com" src="https://plausible.io/js/script.outbound-links.tagged-events.js"></script>
+<script>window.plausible=window.plausible||function(){(window.plausible.q=window.plausible.q||[]).push(arguments)}</script>
 </head>
 <body>
 <nav id="nav"><div class="wrap">
@@ -650,7 +652,7 @@ const setUI = p => { playing = p; $("#heroIcon").innerHTML = icon(p, "#1c1c1e");
 async function toggle() {
   if (playing) { audio.pause(); audio.removeAttribute("src"); audio.load(); setUI(false); return; }
   audio.src = STREAM_URL + "?t=" + Date.now();
-  try { await audio.play(); setUI(true); } catch (e) { setUI(false); toast("The stream could not start. Please try again."); }
+  try { await audio.play(); setUI(true); window.plausible?.("Play"); } catch (e) { setUI(false); toast("The stream could not start. Please try again."); }
 }
 document.querySelectorAll("[data-play]").forEach(b => b.addEventListener("click", toggle));
 $("#vol").addEventListener("input", e => audio.volume = +e.target.value);

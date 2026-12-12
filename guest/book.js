@@ -96,7 +96,7 @@ document.addEventListener("click", async e => {
     batch.set(fsM.doc(db, "slots", slot), { date, hour, name: BOOK.name, guestKey: key, kind: BOOK.kind, t: fsM.serverTimestamp() });
     batch.update(fsM.doc(db, "guestBook", key), { status: "booked", slot, bookedAt: fsM.serverTimestamp() });
     await batch.commit();
-    done(slot);
+    done(slot); window.plausible?.("Guest booking");
   } catch (err) {
     for (const x of document.querySelectorAll("[data-slot]")) x.disabled = false;
     if (err.message === "taken" || err.code === "permission-denied") { TAKEN.add(slot); draw(); setMsg(msg, "Sorry, this hour was just taken. Please pick another one.", "err"); }
