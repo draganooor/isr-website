@@ -76,6 +76,7 @@
       <button role="tab" data-tab="tracks" aria-selected="false">Tracks<span class="n" id="nTracks" hidden></span></button>
       <button role="tab" data-tab="promo" aria-selected="false">Promo<span class="n" id="nPromo" hidden></span></button>
       <button role="tab" data-tab="slots" aria-selected="false">Slots</button>
+      <button role="tab" data-tab="wheel" aria-selected="false">Glücksrad<span class="n" id="nWheel" hidden></span></button>
       <button role="tab" data-tab="people" aria-selected="false">Residents<span class="n" id="nReqs" hidden></span></button>
     </div>
 
@@ -211,6 +212,19 @@
     <div data-panel="promo" class="hidden">
       <div class="card"><h2>Neue Promo</h2><ul class="list" id="promoNew"></ul></div>
       <div class="card"><h2>Gepostet</h2><ul class="list" id="promoDone"></ul></div>
+    </div>
+
+    <div data-panel="wheel" class="hidden">
+      <div class="card"><h2>Testbereich</h2>
+        <p class="mute small" id="wheelMode"></p>
+        <p class="small">Leg einen Test-Dreh an und dreh dann unten genau so, wie es ein Resident sieht. Test-Drehs zählen nicht und tauchen bei den Gewinnen nicht auf.</p>
+        <label for="wheelForce">Preis</label><select id="wheelForce"><option value="">Zufall (echte Chancen)</option></select>
+        <div class="actions"><button type="button" class="btn" id="wheelTestNew">Test-Dreh anlegen</button><button type="button" class="btn ghost" id="wheelTestClear">Test-Drehs löschen</button></div>
+        <p class="msg" id="wheelTestMsg"></p>
+      </div>
+      <div class="card" id="wheelTestCard"></div>
+      <div class="card"><h2>Gewinne zu erledigen</h2><p class="mute small" id="wheelWaiting"></p><ul class="list" id="wheelTodo"><li class="mute">Lädt…</li></ul></div>
+      <div class="card"><h2>Verlauf</h2><ul class="list" id="wheelLog"></ul><p class="mute small" id="wheelOdds"></p></div>
     </div>
 
     <div data-panel="slots" class="hidden">

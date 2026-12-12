@@ -239,6 +239,18 @@ service cloud.firestore {
         allow delete: if signedIn() && request.auth.uid == uid && getAfter(showDoc()).data.n == get(showDoc()).data.n - 1;
       }
     }
+    // prize wheel (scripts/prize_wheel.py): the server draws the prize when a Patreon payment comes in; the resident only
+    // reads their own tickets and can turn the wheel once (spun = true) while the ticket is valid. ISR marks prizes as done.
+    match /spins/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if admin() || (resident() && resource.data.uid == request.auth.uid && resource.data.spun == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['spun', 'spunAt'])
+        && request.resource.data.spun == true && request.resource.data.spunAt == request.time
+        && request.time < resource.data.until);
+      // test spins for ISR's own login while the wheel is not live (admin tab Glücksrad); real tickets only come from the server
+      allow create: if admin() && request.resource.data.test == true && request.resource.data.uid == request.auth.uid;
+      allow delete: if admin() && resource.data.test == true;
+    }
     // a resident's own page text, photo and links, published straight away (no approval, Dragan 08.12.2026; sentences that
     // break the house rules are left out when saving, see resident/app.js cleanBio);
     // the public site reads it, the resident can only write the page of their own login

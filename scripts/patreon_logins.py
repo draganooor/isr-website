@@ -146,6 +146,20 @@ def run(s, project, ms=None, dry=False):
     if not dry and (fs.get("private/paying") or {}).get("data") != data:
         fs.set("private/paying", {"data": data, "n": len(paid)}, merge=False)
 
+    # 2c. prize wheel: one spin per Patreon payment for every paying resident with a login (scripts/prize_wheel.py)
+    by_slug_acc = {a.get("slug"): a for a in acc if a.get("slug") and a.get("uid")}
+
+    def uid_of(m):
+        a = by_mail.get(m["email"]) if by_mail.get(m["email"], {}).get("uid") else by_slug_acc.get((page_of(m) or {}).get("slug"))
+        if not a or not a.get("uid") or (a.get("disabled") and a.get("disabledBy") != "patreon"):
+            return None
+        return a["uid"], a.get("slug") or "", a.get("name") or ""
+    try:
+        import prize_wheel
+        wheel = prize_wheel.issue(fs, pay, uid_of, dry=dry)
+    except Exception as e:
+        wheel = f"prize wheel failed: {e}"
+
     # 3. resident pages on the website follow the same rule within minutes: public/patreon = {slug: shown?}, applied by
     # index.html over residents.json (which the daily Patreon sync updates as well). New residents appear only once ISR
     # approved their profile; this only hides them again when they stop paying.
@@ -165,5 +179,5 @@ def run(s, project, ms=None, dry=False):
     if dry:  # resident page names are public anyway
         print("pages that would change:", sorted(k for k, v in vis.items() if v != bool(was(k)) and k in by_slug))
     w = "would be " if dry else ""
-    return (f"patreon logins: {len(pay)} paying, {w}created {len(created)} ({len(welcomed)} welcome mails), {w}locked {len(locked)}, {w}unlocked {len(unlocked)}, pages {w}hidden {hidden}, {w}shown again {shown}"
+    return (f"patreon logins: {len(pay)} paying, {w}created {len(created)} ({len(welcomed)} welcome mails), {w}locked {len(locked)}, {w}unlocked {len(unlocked)}, pages {w}hidden {hidden}, {w}shown again {shown}; {wheel}"
             )

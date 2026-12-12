@@ -196,6 +196,7 @@ async function onAuth(u) {
   show("portal"); watchLists(); loadPage(); startSlots(); startArchive();
   import("../portal/chat.js").then(m => m.watchChat(acc.slug)).catch(() => {});
   import("./tracks.js?v=3").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./wheel.js?v=2").then(m => unsub.push(m.watchWheel(me, b => { BONUS = b; tierInfo(); }))).catch(err => console.error(err));
 }
 
 // listeners who follow this resident on the website (counted by the "Followers" GitHub Action)
@@ -401,6 +402,9 @@ function startArchive() {
 let SLOTCFG = DEFAULT, BUSY = new Set(), MONTH = null, SEL = null, TAKEN = {}, weekUnsub = null, MINE = [], ALLMINE = [], TIER = "";
 // booking profile set by ISR for this resident wins over the Patreon tier
 const PLAN = () => acc?.profile || TIER;
+// extra slots won on the prize wheel (resident/wheel.js): { "YYYY-MM": n } on top of the monthly maximum
+let BONUS = {};
+const maxFor = month => { const m = tierMax(SLOTCFG, PLAN()); return m ? m + (BONUS[month] || 0) : 0; };
 // a slot must be at least "notice" days away
 const tooSoon = (date, h) => { const n = ibizaNow(), d = tierNotice(SLOTCFG, PLAN()); return `${date}_${pad(h)}` <= `${addDays(n.date, d)}_${pad(n.hour)}`; };
 const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
@@ -476,8 +480,9 @@ function drawTimes() {
 }
 $("#bCal").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { SEL = b.dataset.day; drawCal(); } });
 function tierInfo() {
-  const max = tierMax(SLOTCFG, PLAN()), month = ibizaNow().date.slice(0, 7), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
-  $("#bTier").textContent = (max ? `You can book ${max} slot${max > 1 ? "s" : ""} per month (${used} booked this month). ` : "") + "Slots can be booked from Tuesday of next week on (Mondays are reserved).";
+  const month = ibizaNow().date.slice(0, 7), max = maxFor(month), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
+  const nb = Object.entries(BONUS).filter(([m, n]) => n && m >= month).map(([m, n]) => `${n} extra slot${n > 1 ? "s" : ""} in ${new Date(m + "-15T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", month: "long" })} 🎡`).join(", ");
+  $("#bTier").textContent = (max ? `You can book ${max} slot${max > 1 ? "s" : ""} this month (${used} booked). ` : "") + (nb ? `Prize wheel: ${nb}. ` : "") + "Slots can be booked from Tuesday of next week on (Mondays are reserved).";
 }
 $("#bPrev").addEventListener("click", () => { MONTH = addDays(MONTH + "-01", -1).slice(0, 7); SEL = null; watchWeek(); });
 $("#bNext").addEventListener("click", () => { MONTH = addDays(monthEnd(MONTH), 1).slice(0, 7); SEL = null; watchWeek(); });
@@ -492,7 +497,7 @@ document.addEventListener("click", async e => {
   }
   if (b.dataset.book) {
     const [date, hour] = b.dataset.book.split("_");
-    const max = tierMax(SLOTCFG, PLAN()), month = date.slice(0, 7), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
+    const month = date.slice(0, 7), max = maxFor(month), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
     if (max && used >= max) return setMsg(msg, `You've already booked ${used} of ${max} slot${max > 1 ? "s" : ""} for ${new Date(date + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", month: "long" })}. Cancel one first if you'd like a different time.`, "err");
     if (!confirm(`Book ${dayLabel(date)}, ${hourLabel(hour)} (Ibiza time)?`)) return;
     b.disabled = true;
