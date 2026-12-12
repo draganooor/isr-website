@@ -27,6 +27,8 @@ def draw(prizes, rnd=secrets.SystemRandom()):
 def issue(fs, pay, uid_of, dry=False, today=None):
     """pay: paying Patreon members (sync_patreon.members, paying()); uid_of(member) -> (uid, slug, name) or None."""
     w = load()
+    if not w.get("live"):
+        return "prize wheel: test mode (wheel.json live=false), no spins issued"
     today = today or dt.date.today()
     issued = set(json.loads((fs.get("private/spinIssued") or {}).get("data") or "[]"))
     new = []

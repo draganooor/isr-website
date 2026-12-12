@@ -196,7 +196,7 @@ async function onAuth(u) {
   show("portal"); watchLists(); loadPage(); startSlots(); startArchive();
   import("../portal/chat.js").then(m => m.watchChat(acc.slug)).catch(() => {});
   import("./tracks.js?v=3").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
-  import("./wheel.js?v=1").then(m => unsub.push(m.watchWheel(me, b => { BONUS = b; tierInfo(); }))).catch(err => console.error(err));
+  import("./wheel.js?v=2").then(m => unsub.push(m.watchWheel(me, b => { BONUS = b; tierInfo(); }))).catch(err => console.error(err));
 }
 
 // listeners who follow this resident on the website (counted by the "Followers" GitHub Action)

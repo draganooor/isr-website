@@ -1,5 +1,6 @@
 {
- "_note": "Prize wheel in Mission Control (scripts/prize_wheel.py draws, resident/wheel.js shows, admin/wheel.js lists the wins). One spin per Patreon payment from 'from' on, valid 'days' days. odds = percent, they add up to 100. Change odds or prizes here only.",
+ "_note": "Prize wheel in Mission Control (scripts/prize_wheel.py draws, resident/wheel.js shows, admin/wheel.js lists the wins). One spin per Patreon payment from 'from' on, valid 'days' days. odds = percent, they add up to 100. Change odds or prizes here only. live=false: test mode, no spins for real payments and residents see nothing; ISR tests in the admin tab Glücksrad.",
+ "live": false,
  "from": "2026-12-12",
  "days": 30,
  "prizes": [

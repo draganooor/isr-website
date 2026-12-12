@@ -1,6 +1,7 @@
 // Admin tab "Glücksrad": prizes residents won on the prize wheel (resident/wheel.js, drawn by scripts/prize_wheel.py).
 // "Zu erledigen" = spun and not done yet. Extra slots need nothing from ISR (they're added to the resident's booking limit).
-import { db, fsM, $, esc, niceError } from "../portal/fb.js";
+import { auth, db, fsM, $, esc, niceError, setMsg } from "../portal/fb.js";
+import { watchWheel } from "../resident/wheel.js?v=2";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
 const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
@@ -17,7 +18,7 @@ const TODO = {
 
 export function startWheel(unsub) {
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "spins"), fsM.orderBy("t", "desc"), fsM.limit(300)), s => {
-    const l = s.docs.map(d => ({ id: d.id, ...d.data() })), now = Date.now();
+    const l = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => !x.test), now = Date.now();
     const todo = l.filter(x => x.spun && x.status !== "done" && x.prize !== "slot");
     const waiting = l.filter(x => !x.spun && (x.until?.toDate?.() || 0) > now);
     const log = l.filter(x => x.spun && (x.status === "done" || x.prize === "slot")).slice(0, 60);
@@ -31,6 +32,31 @@ export function startWheel(unsub) {
     const counts = W.prizes.map(p => `${esc(p.de)}: ${p.odds} %`).join(" · ");
     $("#wheelOdds").textContent = `Chancen (wheel.json): ${counts}. Ein Dreh pro Patreon-Zahlung ab ${fmt(W.from)}, ${W.days} Tage gültig.`;
   }, err => { $("#wheelTodo").innerHTML = `<li class="mute">${esc(niceError(err, true))}</li>`; }));
+  // test area: works while wheel.json has live: false (and also afterwards), only for this admin login
+  $("#wheelMode").textContent = W.live ? "Das Rad ist LIVE: Residents sehen es, jede Patreon-Zahlung bringt einen Dreh." : "Testmodus: Residents sehen das Rad nicht, echte Patreon-Zahlungen lösen keine Drehs aus.";
+  $("#wheelForce").innerHTML = '<option value="">Zufall (echte Chancen)</option>' + W.prizes.map(p => `<option value="${esc(p.key)}">${esc(p.de)}</option>`).join("");
+  const me = auth.currentUser;
+  unsub.push(watchWheel(me, () => {}, $("#wheelTestCard"), true));
+  const pick = () => {
+    const sum = W.prizes.reduce((a, p) => a + p.odds, 0), r = crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 * sum;
+    let x = r; for (const p of W.prizes) { x -= p.odds; if (x < 0) return p.key; } return W.prizes.at(-1).key;
+  };
+  $("#wheelTestNew").onclick = async () => {
+    try {
+      const today = new Date().toISOString().slice(0, 10), prize = $("#wheelForce").value || pick();
+      await fsM.addDoc(fsM.collection(db, "spins"), { test: true, uid: me.uid, slug: "test", name: "TEST " + (me.email || ""), member: "test", charge: today,
+        prize, until: new Date(Date.now() + 864e5), spun: false, status: "open", t: fsM.serverTimestamp(), bonusMonth: "", fee: 24.9, currency: "EUR" });
+      setMsg($("#wheelTestMsg"), "Test-Dreh angelegt ✓ Jetzt unten am Rad drehen.", "ok");
+    } catch (err) { setMsg($("#wheelTestMsg"), niceError(err, true), "err"); }
+  };
+  $("#wheelTestClear").onclick = async () => {
+    try {
+      const s = await fsM.getDocs(fsM.query(fsM.collection(db, "spins"), fsM.where("uid", "==", me.uid)));
+      const t = s.docs.filter(d => d.data().test);
+      await Promise.all(t.map(d => fsM.deleteDoc(d.ref)));
+      setMsg($("#wheelTestMsg"), `${t.length} Test-Dreh(s) gelöscht.`, "ok");
+    } catch (err) { setMsg($("#wheelTestMsg"), niceError(err, true), "err"); }
+  };
   $("#wheelTodo").onclick = async e => {
     const b = e.target.closest("[data-wheeldone]");
     if (!b) return;

@@ -25,16 +25,18 @@ const odds = () => `<details class="small"><summary class="mute">Prizes and chan
   `<li><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.label)} · ${p.odds} %</li>`).join("")}</ul>
   <p class="mute small">The prize is drawn by our server when your payment comes in, the wheel only shows it. One spin per monthly payment, for every paying resident alike. Spin within ${W.days} days of your payment. Prizes can't be swapped or paid out in cash (the free month is a refund of that month's fee). Prizes and chances can change for future payments.</p></details>`;
 
-export function watchWheel(me, onBonus) {
-  const card = $("#wheelCard");
+// test: the admin tab "Glücksrad" shows the same wheel with test tickets (test: true) only for the admin's own login.
+// Residents see nothing while wheel.json has live: false.
+export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
+  if (!test && !W.live) return () => {};
   let busy = false, list = [];
   const draw = () => {
     if (busy) return;
-    const now = Date.now(), open = list.filter(x => !x.spun && ts(x.until) > now).sort((a, b) => a.charge < b.charge ? -1 : 1)[0];
-    const won = list.filter(x => x.spun && P[x.prize]).sort((a, b) => a.charge < b.charge ? 1 : -1).slice(0, 6);
-    card.classList.toggle("hidden", !open && !won.length);
-    if (!open && !won.length) return;
-    card.innerHTML = `<h2>🎡 Prize wheel</h2>` + (open
+    const now = Date.now(), open = list.filter(x => !!x.test === test).filter(x => !x.spun && ts(x.until) > now).sort((a, b) => a.charge < b.charge ? -1 : 1)[0];
+    const won = list.filter(x => !!x.test === test && x.spun && P[x.prize]).sort((a, b) => a.charge < b.charge ? 1 : -1).slice(0, 6);
+    card.classList.toggle("hidden", !test && !open && !won.length);
+    if (!open && !won.length) { card.innerHTML = test ? '<p class="mute small">No test spin yet. Tap "Test-Dreh anlegen".</p>' : ""; return; }
+    card.innerHTML = `<h2>🎡 Prize wheel${test ? " · TEST" : ""}</h2>` + (open
       ? `<p>Thanks for your payment on ${esc(fmt(open.charge))}! You have one spin. Every spin wins something.</p>
          <div class="wheelbox">${svg()}</div><div class="actions"><button class="btn" id="spinBtn" data-spin="${esc(open.id)}">Spin the wheel</button></div><p class="msg" id="spinMsg"></p>`
       : `<p class="mute small">Your next spin comes with your next monthly payment.</p>`)
@@ -49,15 +51,15 @@ export function watchWheel(me, onBonus) {
     busy = true; b.disabled = true;
     try {
       await fsM.updateDoc(fsM.doc(db, "spins", x.id), { spun: true, spunAt: fsM.serverTimestamp() });
-    } catch (err) { busy = false; b.disabled = false; $("#spinMsg").textContent = niceError(err); $("#spinMsg").className = "msg err"; return; }
-    window.plausible?.("Prize wheel spin", { props: { prize: x.prize } });
+    } catch (err) { busy = false; b.disabled = false; card.querySelector("#spinMsg").textContent = niceError(err); card.querySelector("#spinMsg").className = "msg err"; return; }
+    if (!test) window.plausible?.("Prize wheel spin", { props: { prize: x.prize } });
     const s = segs().find(y => y.key === x.prize), w = s.to - s.from, at = s.from + w * (0.2 + Math.random() * 0.6);
-    const g = $("#wheelRot"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const g = card.querySelector("#wheelRot"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     g.style.transformOrigin = "160px 160px";
     g.style.transition = reduce ? "none" : "transform 5.5s cubic-bezier(.12,.7,.15,1)";
     g.style.transform = `rotate(${360 * 6 - at}deg)`;
     setTimeout(() => {
-      $("#spinMsg").innerHTML = `<b>🎉 You won: ${esc(p.label)}!</b><br>${esc(p.won)}`; $("#spinMsg").className = "msg ok";
+      card.querySelector("#spinMsg").innerHTML = `<b>🎉 You won: ${esc(p.label)}!</b><br>${esc(p.won)}`; card.querySelector("#spinMsg").className = "msg ok";
       b.remove();
       setTimeout(() => { busy = false; draw(); }, 6000);
     }, reduce ? 50 : 5700);
@@ -65,7 +67,7 @@ export function watchWheel(me, onBonus) {
   return fsM.onSnapshot(fsM.query(fsM.collection(db, "spins"), fsM.where("uid", "==", me.uid)), s => {
     list = s.docs.map(d => ({ id: d.id, ...d.data() }));
     const bonus = {};
-    list.filter(x => x.spun && x.prize === "slot" && x.bonusMonth).forEach(x => { bonus[x.bonusMonth] = (bonus[x.bonusMonth] || 0) + 1; });
+    list.filter(x => !x.test && x.spun && x.prize === "slot" && x.bonusMonth).forEach(x => { bonus[x.bonusMonth] = (bonus[x.bonusMonth] || 0) + 1; });
     onBonus(bonus); draw();
   }, () => card.classList.add("hidden"));
 }
