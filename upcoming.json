@@ -1179,6 +1179,14 @@
    "ics": "cal/show/john-alenca-20270220T2100.ics"
   }
  ],
+ "john-gabriel": [
+  {
+   "start": "2026-12-25T18:00:00+01:00",
+   "end": "2026-12-25T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/john-gabriel-20261225T1700.ics"
+  }
+ ],
  "joven-peterson": [
   {
    "start": "2026-12-24T12:00:00+01:00",
@@ -1403,12 +1411,6 @@
  ],
  "nyc-og-dj-bonds": [
   {
-   "start": "2026-12-12T21:00:00+01:00",
-   "end": "2026-12-12T22:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/nyc-og-dj-bonds-20261212T2000.ics"
-  },
-  {
    "start": "2026-12-19T21:00:00+01:00",
    "end": "2026-12-19T22:00:00+01:00",
    "fixed": false,
@@ -1557,6 +1559,12 @@
    "end": "2027-06-05T22:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/nyc-og-dj-bonds-20270605T1900.ics"
+  },
+  {
+   "start": "2027-06-12T21:00:00+02:00",
+   "end": "2027-06-12T22:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/nyc-og-dj-bonds-20270612T1900.ics"
   }
  ],
  "paul-scenic": [

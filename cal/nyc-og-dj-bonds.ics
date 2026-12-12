@@ -8,22 +8,6 @@ X-WR-CALDESC:Upcoming shows of NYC OG DJ BONDS on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:nyc-og-dj-bonds-20261212T2100@ibizastardustradio
-DTSTAMP:20261013T200000Z
-DTSTART:20261212T200000Z
-DTEND:20261212T210000Z
-SUMMARY:NYC OG DJ BONDS on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-nyc-og-dj-bonds
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:NYC OG DJ BONDS starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:nyc-og-dj-bonds-20261219T2100@ibizastardustradio
 DTSTAMP:20261020T200000Z
 DTSTART:20261219T200000Z
@@ -436,6 +420,23 @@ UID:nyc-og-dj-bonds-20270605T2100@ibizastardustradio
 DTSTAMP:20270406T190000Z
 DTSTART:20270605T190000Z
 DTEND:20270605T200000Z
+SUMMARY:NYC OG DJ BONDS on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-nyc-og-dj-bonds
+LOCATION:https://beta.ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:NYC OG DJ BONDS starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nyc-og-dj-bonds-20270612T2100@ibizastardustradio
+DTSTAMP:20270413T190000Z
+DTSTART:20270612T190000Z
+DTEND:20270612T200000Z
 SUMMARY:NYC OG DJ BONDS on Ibiza Stardust Radio
 DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
  e show is confirmed on the Monday of its week.
