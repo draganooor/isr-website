@@ -263,6 +263,14 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['spun', 'spunAt'])
         && request.resource.data.spun == true && request.resource.data.spunAt == request.time
         && request.time < resource.data.until);
+      // T-shirt / cap: size and shipping address, once, by the winner (resident/wheel.js)
+      allow update: if signedIn() && resource.data.uid == request.auth.uid && resource.data.spun == true
+        && resource.data.prize in ['shirt', 'cap'] && !('ship' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ship', 'shipAt'])
+        && request.resource.data.shipAt == request.time && request.resource.data.ship is map
+        && request.resource.data.ship.keys().hasOnly(['name', 'address', 'size'])
+        && request.resource.data.ship.name is string && request.resource.data.ship.name.size() <= 120
+        && request.resource.data.ship.address is string && request.resource.data.ship.address.size() <= 600;
       // test spins for ISR's own login while the wheel is not live (admin tab Glücksrad); real tickets only come from the server
       allow create: if admin() && request.resource.data.test == true && request.resource.data.uid == request.auth.uid;
       allow delete: if admin() && resource.data.test == true;

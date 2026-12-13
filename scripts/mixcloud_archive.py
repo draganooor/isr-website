@@ -209,6 +209,7 @@ class Mixcloud(archive_drive.Archive):
             paid = set(json.loads((self.get("private/archivePaid") or {}).get("data") or "[]"))
         except ValueError:
             paid = set()
+        paid |= self.wheel_archive()  # won on the prize wheel: like the subscription, for 31 days (prize_wheel.py)
         for r in out.values():
             n = r.get("archiveLast") if isinstance(r.get("archiveLast"), int) and r["archiveLast"] > 0 else SHOWS
             if r["slug"] in paid:
@@ -218,6 +219,23 @@ class Mixcloud(archive_drive.Archive):
             else:
                 r["on"], r["last"] = False, 0
         self.free = free
+        return out
+
+    def wheel_archive(self, days=31):
+        """Slugs that won "Free Show Archive month" on the prize wheel (spins/, prize "archive") in the last 31 days."""
+        try:
+            q = {"structuredQuery": {"from": [{"collectionId": "spins"}], "where": {"fieldFilter": {
+                "field": {"fieldPath": "prize"}, "op": "EQUAL", "value": {"stringValue": "archive"}}}}}
+            r = self.s.post(self.fs + ":runQuery", json=q, timeout=30); r.raise_for_status()
+        except Exception as e:
+            print("prize wheel archive wins not readable:", e); return set()
+        since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%S")
+        out = set()
+        for d in r.json():
+            f = (d.get("document") or {}).get("fields") or {}
+            if (f.get("spun") or {}).get("booleanValue") and not (f.get("test") or {}).get("booleanValue") \
+                    and ((f.get("spunAt") or {}).get("timestampValue") or "") >= since and (f.get("slug") or {}).get("stringValue"):
+                out.add(f["slug"]["stringValue"])
         return out
 
     def upload(self, tok, sh, res):
