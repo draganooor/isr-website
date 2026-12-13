@@ -10,9 +10,15 @@ const fmt = s => new Date(s + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: 
 const ts = t => t?.toDate ? t.toDate() : new Date(t || 0);
 
 // segments sized by their odds, so the wheel shows the real chances; first segment starts at the top (pointer)
+// thin segments (rare prizes) always sit between the wide ones (Dragan, 13.12.2026): wide, thin, wide, thin, …
+function order() {
+  const wide = W.prizes.filter(p => p.odds >= 8), thin = W.prizes.filter(p => p.odds < 8), out = [];
+  while (wide.length || thin.length) { if (wide.length) out.push(wide.shift()); if (thin.length) out.push(thin.shift()); }
+  return out;
+}
 function segs() {
   let a = 0;
-  return W.prizes.map(p => { const s = { ...p, from: a, to: a + p.odds * 3.6 }; a = s.to; return s; });
+  return order().map(p => { const s = { ...p, from: a, to: a + p.odds * 3.6 }; a = s.to; return s; });
 }
 function svg() {
   const r = 150, c = 160, pt = deg => [c + r * Math.sin(deg * Math.PI / 180), c - r * Math.cos(deg * Math.PI / 180)];
