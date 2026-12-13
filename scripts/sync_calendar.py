@@ -12,6 +12,8 @@ Google Calendar (ibizastardustradio@gmail.com), run every 10 minutes by GitHub A
    in Koalendar with the e-mail they submitted their mix with.
 5. New show uploads are archived in ISR's Google Drive with a sheet row each (archive_drive.py).
 6. Residents' rotation tracks: every play is noted for "Your Tracks", out of the rotation when the residency ends (track_plays.py).
+8. Instagram in the calendar (13.12.2026): bookings from the resident area and the guest page carry the DJ's handle
+   ("Instagram handle", like Koalendar) plus a clickable profile link; upcoming entries without a link get one.
 7. Show archive: aired shows go to ISR's Mixcloud channel, residents with the add-on get them on their page (mixcloud_archive.py).
 
 Needs the repository secret GCP_SA_KEY: the JSON key of a service account of the Firebase
@@ -127,6 +129,7 @@ def run(s, project, full=True):
         if f.get("guestKey"):  # guest DJ or supporter, booked on the guest page (guest/book.html)
             gb = guest_book(s, fs, f["guestKey"])
             desc = f"Event • {GUEST_LABEL.get(f.get('kind'), 'Guest slot')}\n\nGuest • {gb.get('name') or f.get('name')} ({gb.get('email') or '-'})\n\nBooked on the ISR guest page."
+        desc += ig_block(insta_for(s, fs, f))  # like Koalendar: the poster workflow tags the handle from the calendar
         body = {"summary": f.get("name") or f.get("slug") or "Resident",
                 "description": desc,
                 "start": {"dateTime": start.isoformat(), "timeZone": "Europe/Madrid"},
@@ -136,6 +139,10 @@ def run(s, project, full=True):
         s.patch(f"{fs}/slots/{sid}", params={"updateMask.fieldPaths": "calId"},
                 json={"fields": {"calId": {"stringValue": r.json()["id"]}}}, timeout=30).raise_for_status()
         f["calId"] = r.json()["id"]
+    try:
+        print(f"instagram links added: {insta_links(s, fs, ev_url, events, ours, slots, now)}")
+    except Exception as e:  # never let this stop the sync
+        print("instagram links failed:", e)
     booked_guests += guest_slots(s, fs, slots)
     try:
         print(f"show reminders: {show_reminders(s, fs, now)} sent")
@@ -207,6 +214,98 @@ def public_schedule(s, fs, events, slots, now):
     s.patch(f"{fs}/public/schedule", json={"fields": {"json": {"stringValue": data},
             "updated": {"timestampValue": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")}}}, timeout=30).raise_for_status()
     _PUB.update(data=data, stamp=stamp)
+
+
+# Instagram in the calendar entry (Dragan, 13.12.2026): the handle as the DJ entered it (for tagging) plus a
+# clickable profile link, so nobody has to copy it out. Koalendar wrote "Instagram handle" / "Link to your
+# Instagram account" followed by the DJ's entry on the next line.
+IG_LINE = re.compile(r"^(?:Instagram handle|Link to your Instagram account[^\n]*)\s*\n\s*(\S[^\n]*)", re.I | re.M)
+IG_HTML = re.compile(r"(?:Instagram handle|Link to your Instagram account[^<]*)<br>\s*([^<\s][^<]*)", re.I)
+IG_URL = re.compile(r"instagram\.com/([^/?#\s\"'<>]+)", re.I)
+_IG = {}
+
+
+def _doc(s, url):
+    r = s.get(url, timeout=30)
+    return r.json().get("fields", {}) if r.ok else {}
+
+
+def ig_name(v):
+    """The bare account name in a handle or profile link (for the link only; the handle itself is never changed)."""
+    v = str(v or "").strip()
+    m = IG_URL.search(v)
+    v = (m.group(1) if m else v).lstrip("@").rstrip(".")
+    return v if re.fullmatch(r"[A-Za-z0-9._]{1,30}", v) and v.lower() not in {"p", "reel", "reels", "stories", "explore", "accounts", "tv", "share", "s"} else ""
+
+
+def ig_link(v):
+    n = ig_name(v)
+    return f"https://www.instagram.com/{n}/" if n else ""
+
+
+def ig_block(h):
+    if not h:
+        return ""
+    return f"\n\nInstagram handle\n{h}" + (f"\n{ig_link(h)}" if ig_link(h) and "instagram.com/" not in h.lower() else "")
+
+
+def insta_for(s, fs, f):
+    """The DJ's Instagram handle for a booking, as the DJ entered it (never corrected, only a bare name gets an "@").
+    Guests and supporters: from their mix submission (guests/{gid}.instagram). Residents: the Instagram link on their
+    page (pages/{slug}.links.instagram), else the handle of their newest calendar booking (residents-instagram.json)."""
+    k = f.get("guestKey") or ("r:" + (f.get("slug") or ""))
+    if k in _IG:
+        return _IG[k]
+    h = ""
+    try:
+        if f.get("guestKey"):
+            gid = guest_book(s, fs, f["guestKey"]).get("gid")
+            h = (val(_doc(s, f"{fs}/guests/{gid}").get("instagram", {})) or "") if gid else ""
+        elif f.get("slug"):
+            links = _doc(s, f"{fs}/pages/{f['slug']}").get("links", {}).get("mapValue", {}).get("fields", {})
+            h = ig_name(val(links.get("instagram", {})) or "")
+            if not h:
+                try:
+                    h = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "residents-instagram.json"),
+                                       encoding="utf-8")).get(f["slug"], "")
+                except Exception:
+                    h = ""
+    except Exception as e:  # never let this stop the sync
+        print("instagram handle lookup failed:", e)
+    h = str(h or "").strip()
+    if h and "/" not in h and not h.startswith("@"):
+        h = "@" + h
+    _IG[k] = h
+    return h
+
+
+def insta_links(s, fs, ev_url, events, ours, slots, now):
+    """Upcoming calendar entries: our own bookings without a handle get handle + link (bookings made before
+    13.12.2026); every other entry with a handle but no profile link (Koalendar) gets the link added below.
+    Only the description is extended, title, date and time are never touched."""
+    ourid = {e["id"]: sid for sid, e in ours.items()}
+    n = 0
+    for e in events:
+        if e.get("status") == "cancelled" or e.get("start", {}).get("dateTime", "") < now.isoformat():
+            continue
+        desc = e.get("description", "") or ""
+        if re.search(r"https?://(www\.)?instagram\.com/", desc, re.I):
+            continue  # already has a clickable profile link
+        m = IG_LINE.search(desc) or IG_HTML.search(desc)
+        if m:
+            if n >= 40 and e["id"] not in ourid:
+                continue  # Koalendar entries: a few per run, the calendar API should not be flooded
+            link = ig_link(re.sub(r"<[^>]+>", "", m.group(1)))
+            add = link and ("\n" + link if m.re is IG_LINE else f'<br><a href="{link}">{link}</a>')
+            new = desc[:m.end()] + add + desc[m.end():] if add else ""
+        elif e["id"] in ourid and slots.get(ourid[e["id"]]):
+            add = ig_block(insta_for(s, fs, slots[ourid[e["id"]]]))
+            new = desc.rstrip() + add if add else ""
+        else:
+            continue
+        if new:
+            s.patch(f"{ev_url}/{e['id']}", json={"description": new}, timeout=30).raise_for_status(); n += 1
+    return n
 
 
 GUEST_LABEL = {"guest": "Guest slot", "supporter-low": "Supporters slot", "supporter-high": "Supporter slot"}
