@@ -342,4 +342,8 @@ export const T = [
 /*339*/ "Köszönjük! Ide küldjük: {addr}",
 /*340*/ "Kérjük, tölts ki minden mezőt.",
 /*341*/ "Minden ár + 19% áfa.",
+/*342*/ "Havi ár",
+/*343*/ "Éves ár",
+/*344*/ "Áfa {pct}%",
+/*345*/ "Összesen",
 ];

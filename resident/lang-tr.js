@@ -342,4 +342,8 @@ export const T = [
 /*339*/ "Teşekkürler! Şuraya göndereceğiz: {addr}",
 /*340*/ "Lütfen tüm alanları doldur.",
 /*341*/ "Tüm fiyatlara %19 KDV eklenir.",
+/*342*/ "Aylık fiyat",
+/*343*/ "Yıllık fiyat",
+/*344*/ "KDV %{pct}",
+/*345*/ "Toplam",
 ];
