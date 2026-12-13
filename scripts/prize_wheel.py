@@ -70,10 +70,9 @@ def issue(fs, acc, pay, uid_of, dry=False, today=None):
             continue
         p = draw(w["prizes"])
         until = dt.date.fromisoformat(opened) + dt.timedelta(days=w["days"])
-        nxt = (today.replace(day=1) + dt.timedelta(days=32)).strftime("%Y-%m")
         doc = {"uid": uid, "slug": slug, "name": name, "month": month, "charge": opened, "prize": p["key"],
                "until": dt.datetime.combine(until, dt.time(23, 59), dt.timezone.utc), "spun": False, "status": "open",
-               "t": dt.datetime.now(dt.timezone.utc), "bonusMonth": nxt if p["key"] == "slot" else ""}
+               "t": dt.datetime.now(dt.timezone.utc), "bonusMonth": month if p["key"] == "slot" else ""}
         if not dry:
             fs.set(f"spins/{tid}", doc, merge=False)
         issued.add(tid); new.append(p["key"])
