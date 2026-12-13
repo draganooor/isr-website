@@ -341,4 +341,5 @@ export const T = [
 /*338*/ "Leveringsadresse (gade, postnummer, by, land)",
 /*339*/ "Tak! Vi sender den til: {addr}",
 /*340*/ "Udfyld venligst alle felter.",
+/*341*/ "Alle priser plus 19 % moms.",
 ];

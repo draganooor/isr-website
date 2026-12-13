@@ -341,4 +341,5 @@ export const T = [
 /*338*/ "Szállítási cím (utca, irányítószám, város, ország)",
 /*339*/ "Köszönjük! Ide küldjük: {addr}",
 /*340*/ "Kérjük, tölts ki minden mezőt.",
+/*341*/ "Minden ár + 19% áfa.",
 ];

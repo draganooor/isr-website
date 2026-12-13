@@ -16,6 +16,7 @@ import paypal_donations as pp
 
 PRICE = "9.90"        # Dragan, 13.12.2026
 PRICE_YEAR = "99.00"  # 12 months for the price of 10
+TAX = "19"            # VAT on top of the prices, added by PayPal at checkout (Dragan, 13.12.2026)
 CHECK_MINUTES = 60   # an active subscription is checked again after this long; new ones right away
 
 
@@ -40,7 +41,8 @@ def make_plan(fs, h, conf, unit, price, label):
         "billing_cycles": [{"frequency": {"interval_unit": unit, "interval_count": 1}, "tenure_type": "REGULAR",
                             "sequence": 1, "total_cycles": 0,
                             "pricing_scheme": {"fixed_price": {"value": price, "currency_code": "EUR"}}}],
-        "payment_preferences": {"auto_bill_outstanding": True, "payment_failure_threshold": 1}})
+        "payment_preferences": {"auto_bill_outstanding": True, "payment_failure_threshold": 1},
+        "taxes": {"percentage": TAX, "inclusive": False}})
     r.raise_for_status()
     return r.json()["id"]
 
@@ -51,13 +53,13 @@ def ensure_plan(fs, h):
     cid = os.environ.get("PAYPAL_CLIENT_ID", "").strip()
     for field, pfield, unit, price, label in (("planId", "price", "MONTH", PRICE, "monthly"),
                                               ("planYearId", "priceYear", "YEAR", PRICE_YEAR, "yearly")):
-        # new price: a new plan for new bookings; subscriptions of the old plan keep running (still listed in "plans")
-        if not conf.get(field) or conf.get(pfield) != price:
+        # new price or VAT: a new plan for new bookings; subscriptions of the old plan keep running (still listed in "plans")
+        if not conf.get(field) or conf.get(pfield) != price or conf.get("tax") != TAX:
             plan = make_plan(fs, h, conf, unit, price, label)
             conf[field] = plan; conf["plans"] = (conf.get("plans") or []) + [plan]
             fs.set("public/paypalArchive", {field: plan, pfield: price, "plans": conf["plans"]})
-    if conf.get("clientId") != cid:
-        fs.set("public/paypalArchive", {"clientId": cid})
+    if conf.get("clientId") != cid or conf.get("tax") != TAX:
+        fs.set("public/paypalArchive", {"clientId": cid, "tax": TAX})
 
 
 def subs(fs):

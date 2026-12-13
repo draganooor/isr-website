@@ -341,4 +341,5 @@ export const T = [
 /*338*/ "Adresa za dostavu (ulica, poštanski broj, grad, država)",
 /*339*/ "Hvala! Poslaćemo na: {addr}",
 /*340*/ "Molimo popuni sva polja.",
+/*341*/ "Sve cene plus 19 % PDV-a.",
 ];
