@@ -199,6 +199,8 @@ async function onAuth(u) {
   $("#hello").textContent = t("Hi {name}", { name: acc.name }); watchFans();
   $("#sDate").min = ibizaDay(); checkDeadline();
   show("portal"); watchLists(); loadPage(); startSlots();
+  // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
+  const deep = location.hash.slice(1); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
   import("../portal/chat.js?v=2").then(m => m.watchChat(acc.slug)).catch(() => {});
   import("./tracks.js?v=4").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
   import("./wheel.js?v=3").then(m => unsub.push(m.watchWheel(me, b => { BONUS = b; tierInfo(); }))).catch(err => console.error(err));
@@ -447,7 +449,7 @@ async function startArchive() {
     await new Promise((ok, bad) => { const sc = document.createElement("script"); sc.onload = ok; sc.onerror = bad;
       sc.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(conf.clientId)}&vault=true&intent=subscription&currency=EUR${LANG === "en" ? "" : "&locale=" + LOC.replace("-", "_")}`;
       document.head.appendChild(sc); });
-    box.innerHTML = `<label for="archPlan">${t("Payment")}</label><select id="archPlan" style="max-width:360px"><option value="m">${t("€10 a month")}</option>${conf.planYearId ? `<option value="y">${t("€100 a year (2 months free)")}</option>` : ""}</select>
+    box.innerHTML = `<label for="archPlan">${t("Payment")}</label><select id="archPlan" style="max-width:360px"><option value="m">${t("€9.90 a month")}</option>${conf.planYearId ? `<option value="y">${t("€99 a year (2 months free)")}</option>` : ""}</select>
       <div id="archPP" style="max-width:360px;margin-top:12px"></div>`;
     window.paypal.Buttons({
       style: { shape: "pill", label: "subscribe" },
