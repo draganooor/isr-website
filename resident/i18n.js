@@ -3,11 +3,17 @@
 // Only ISR's own texts are translated. What DJs write themselves (bios, captions, titles, chat messages) is never touched.
 // Times stay Ibiza time everywhere, only the words around them change.
 // Keys are the English texts; resident/lang.js holds the translations. A missing translation simply shows the English text.
-import { STR } from "./lang.js?v=1";
+// Languages of our residents (Dragan, 13.12.2026): whenever a resident comes from a language area we don't have yet, add it
+// (one file resident/lang-xx.js, an array in the order of resident/lang-keys.js, plus the entries below).
+import { STR } from "./lang.js?v=2";
+import { KEYS } from "./lang-keys.js?v=1";
 
-export const LANGS = { en: "English", de: "Deutsch", es: "Español", it: "Italiano", fr: "Français", pt: "Português", nl: "Nederlands" };
+export const LANGS = { en: "English", de: "Deutsch", es: "Español", it: "Italiano", fr: "Français", pt: "Português", nl: "Nederlands",
+  da: "Dansk", cs: "Čeština", el: "Ελληνικά", et: "Eesti", fi: "Suomi", hu: "Magyar", bg: "Български" };
 const ORDER = ["de", "es", "it", "fr", "pt", "nl"]; // column order in lang.js
-const LOCALE = { en: "en-GB", de: "de-DE", es: "es-ES", it: "it-IT", fr: "fr-FR", pt: "pt-PT", nl: "nl-NL" };
+const FILES = ["da", "cs", "el", "et", "fi", "hu", "bg"]; // one file each: resident/lang-xx.js
+const LOCALE = { en: "en-GB", de: "de-DE", es: "es-ES", it: "it-IT", fr: "fr-FR", pt: "pt-PT", nl: "nl-NL",
+  da: "da-DK", cs: "cs-CZ", el: "el-GR", et: "et-EE", fi: "fi-FI", hu: "hu-HU", bg: "bg-BG" };
 const KEY = "isrLang";
 
 function pick() {
@@ -26,11 +32,19 @@ function pick() {
 export const LANG = pick();
 export const LOC = LOCALE[LANG];
 const col = ORDER.indexOf(LANG);
+// English text → translation for the chosen language (empty for English)
+const MAP = {};
+if (col >= 0) for (const [k, row] of Object.entries(STR)) { if (row[col]) MAP[k] = row[col]; }
+else if (FILES.includes(LANG)) {
+  const { T } = await import(`./lang-${LANG}.js?v=1`);
+  KEYS.forEach((k, i) => { if (T[i]) MAP[k] = T[i]; });
+}
+const has = Object.keys(MAP).length > 0;
 
 // t("Hi {name}", { name }) → translated text with the values filled in
 export function t(s, vars) {
   let out = s;
-  if (col >= 0 && s != null) { const row = STR[String(s).trim()]; if (row && row[col]) out = String(s).replace(String(s).trim(), row[col]); }
+  if (has && s != null) { const k = String(s).trim(), v = MAP[k]; if (v) out = String(s).replace(k, v); }
   if (vars) out = String(out).replace(/\{(\w+)\}/g, (m, k) => k in vars ? vars[k] : m);
   return out;
 }
@@ -40,12 +54,12 @@ export const tn = (n, one, many, vars = {}) => t(n === 1 ? one : many, { n, ...v
 // the fixed texts in the page (index.html): text nodes and placeholder / aria-label / title, matched by their English text
 export function translatePage(root = document.body) {
   document.documentElement.lang = LANG;
-  if (col < 0) return;
+  if (!has) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
-  for (const n of nodes) { const s = n.nodeValue.trim(); if (s && STR[s]?.[col]) n.nodeValue = n.nodeValue.replace(s, STR[s][col]); }
+  for (const n of nodes) { const s = n.nodeValue.trim(); if (s && MAP[s]) n.nodeValue = n.nodeValue.replace(s, MAP[s]); }
   for (const el of root.querySelectorAll("[placeholder],[aria-label],[title]"))
-    for (const a of ["placeholder", "aria-label", "title"]) { const v = el.getAttribute(a); if (v && STR[v.trim()]?.[col]) el.setAttribute(a, STR[v.trim()][col]); }
+    for (const a of ["placeholder", "aria-label", "title"]) { const v = el.getAttribute(a); if (v && MAP[v.trim()]) el.setAttribute(a, MAP[v.trim()]); }
   document.title = t(document.title);
 }
 
