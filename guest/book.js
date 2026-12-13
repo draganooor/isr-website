@@ -5,7 +5,7 @@
 // The calendar sync then puts the show into the station calendar and the guest's air date on the admin page.
 import { auth, db, authM, fsM, $, esc, setMsg, niceError } from "../portal/fb.js?v=4";
 import { GUEST_KINDS, pad, slotId, hourLabel, ibizaNow, addDays, weekday, firstBookable } from "../portal/slots.js?v=5";
-import { t, LANG, LOC, translatePage, languageMenu } from "./i18n.js?v=1";
+import { t, LANG, LOC, translatePage, languageMenu } from "./i18n.js?v=2";
 
 // the page in the visitor's language (guest/i18n.js); names and mix titles of the DJ stay as they are
 translatePage(); languageMenu(null, document.querySelector("header"));

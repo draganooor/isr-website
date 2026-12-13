@@ -3,10 +3,13 @@
 import { cfg, auth, db, st, authM, fsM, stM, $, safeName, setMsg, niceError, typeOf, upload, shrink } from "../portal/fb.js?v=4";
 import { checkAudio } from "../portal/audio.js?v=4";
 import { bigUpload } from "../portal/bigupload.js?v=4";
-import { t, LOC, translatePage, languageMenu } from "./i18n.js?v=1";
+import { t, LOC, translatePage, languageMenu } from "./i18n.js?v=2";
 
 // the page in the visitor's language (guest/i18n.js); messages go through t() as well
-translatePage(); languageMenu(document.querySelector("header a"));
+// option values are fixed in English first (they go to ISR), only the visible text is translated
+for (const o of document.querySelectorAll("option")) o.setAttribute("value", o.value);
+// the menu goes in front of "Resident login", or at the end of the header where there is no such link (guest.ibizastardustradio.com)
+translatePage(); languageMenu(document.querySelector("header a"), document.querySelector("header"));
 const say = (el, text, kind) => setMsg(el, t(text), kind);
 const nice = err => { const s = niceError(err), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };
 
