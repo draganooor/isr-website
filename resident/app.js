@@ -180,7 +180,7 @@ if (RESET) {
 authM.onAuthStateChanged(auth, u => { if (!activating) onAuth(u); });
 async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
-  unsub.forEach(f => f()); unsub = []; me = u; acc = null;
+  unsub.forEach(f => f()); unsub = []; me = u; acc = null; archLoaded = false;
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
   import("../portal/chat.js").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
@@ -426,6 +426,38 @@ $("#showForm").addEventListener("submit", async e => {
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });
+
+// show archive as a PayPal subscription (€10 a month, Dragan 13.12.2026): PayPal's subscribe button with ISR's plan and the
+// resident's slug as custom_id; scripts/paypal_archive.py checks the subscription with PayPal and unlocks all shows
+let archLoaded = false;
+async function startArchive() {
+  if (archLoaded) return; archLoaded = true;
+  const box = $("#archBook"), msg = $("#archMsg"), ref = fsM.doc(db, "archiveSubs", acc.slug);
+  try {
+    const [conf, mine] = await Promise.all([fsM.getDoc(fsM.doc(db, "public", "paypalArchive")).then(d => d.data() || {}),
+                                            fsM.getDoc(ref).then(d => d.data() || null).catch(() => null)]);
+    if (mine?.active) { box.innerHTML = '<p><b>Your show archive is booked ✓</b> All your shows appear on your resident page. You can manage or cancel the subscription in your PayPal account.</p>'; return; }
+    if (mine?.sub && mine.checkedSub !== mine.sub) { box.innerHTML = '<p><b>Thanks!</b> We are checking your subscription with PayPal. Your archive switches on within a few minutes.</p>'; return; }
+    if (!conf.clientId || !conf.planId) { box.innerHTML = '<p class="mute small">Booking opens in a few minutes. Please try again later.</p>'; return; }
+    await new Promise((ok, bad) => { const sc = document.createElement("script"); sc.onload = ok; sc.onerror = bad;
+      sc.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(conf.clientId)}&vault=true&intent=subscription&currency=EUR`;
+      document.head.appendChild(sc); });
+    box.innerHTML = `<label for="archPlan">Payment</label><select id="archPlan" style="max-width:360px"><option value="m">€10 a month</option>${conf.planYearId ? '<option value="y">€100 a year (2 months free)</option>' : ""}</select>
+      <div id="archPP" style="max-width:360px;margin-top:12px"></div>`;
+    window.paypal.Buttons({
+      style: { shape: "pill", label: "subscribe" },
+      createSubscription: (data, actions) => actions.subscription.create({ plan_id: $("#archPlan").value === "y" ? conf.planYearId : conf.planId, custom_id: acc.slug }),
+      onApprove: async data => {
+        try {
+          await fsM.setDoc(ref, { uid: me.uid, slug: acc.slug, sub: data.subscriptionID, t: fsM.serverTimestamp() }, { merge: true });
+          box.innerHTML = '<p><b>Thanks!</b> Your subscription is in. Your archive switches on within a few minutes.</p>';
+        } catch (err) { setMsg(msg, "Payment done, but we couldn't save it. Please write to residents@ibizastardustradio.com with this id: " + data.subscriptionID, "err"); }
+      },
+      onError: () => setMsg(msg, "PayPal could not start. Please try again later.", "err")
+    }).render("#archPP");
+  } catch (err) { box.innerHTML = '<p class="mute">Could not load right now. Please try again later.</p>'; }
+}
+document.querySelector('[data-tab="archive"]').addEventListener("click", startArchive);
 
 // book your slot
 let SLOTCFG = DEFAULT, BUSY = new Set(), MONTH = null, SEL = null, TAKEN = {}, weekUnsub = null, MINE = [], ALLMINE = [], TIER = "";
