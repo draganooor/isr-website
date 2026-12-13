@@ -11,6 +11,9 @@ Google Form places, so everything is found where it always was:
 3. Guest DJs (from /guest) are copied once they have an air date (booked in Koalendar): mix and
    portrait into the old "Guest submissions" form folders, named the same way, and one row in
    "3. Guest Submissions" with the form's columns, plus air date, caption and status in Q–S.
+3b. Each new show with a caption also gets a row in "2. Resident Promotion" (the old promotion form's sheet, read by
+   ISR's hourly poster run), with the post time the resident chose (column J, Ibiza time; empty = standard,
+   3 days before the show at the show time), the portrait photo (K) and "Mission Control" (L). See Archive.promotion.
 4. Residents' rotation tracks (tab "Your Tracks") are copied once ISR accepts them, into the folders and the sheet of the
    old "Releases" Google Form (see Archive.tracks).
 The Firebase copy stays until the show is marked as aired (the admin page deletes it then).
@@ -20,7 +23,7 @@ verbinden"). The page leaves a one-time code in config/driveConnect; this script
 refresh token, kept in private/google, which no browser can read (Firestore rules deny it).
 Needs the repository secret GOOGLE_OAUTH_SECRET (client secret of the OAuth client whose ID is
 in config/drive)."""
-import datetime as dt, os, re, unicodedata
+import datetime as dt, json, os, re, unicodedata
 from zoneinfo import ZoneInfo
 import requests
 
@@ -51,6 +54,8 @@ PUBLISH = {
 }
 # ISR's existing places from the old resident Google Form (can be changed in config/drive)
 SHEET_ID = "1D7x5wbcreTAvV5OQy3Aos4t2BdkjGn4UIW4kqOwKVS8"  # "4. Resident Upload"
+PROMO_SHEET_ID = "1sMMysAoCbQJRnBNwKO2Ul9C00ODhU-LLXxSq3X-DL40"  # "2. Resident Promotion" (poster run → Buffer)
+PROMO_SINCE = "2026-12-13"  # shows uploaded before this went live are not added to the promotion sheet
 SHEET_TAB = "Form Responses 1"
 MP3_FOLDER = "0B-IaqS7I8imjfjNqVGlGM1lrcnhhTjVBQjFGOEl6WHBQSmRCM0U3QW9jeHRyOS1nSG5mMm8"  # "RE MP3 File"
 COVER_FOLDER = "0B-IaqS7I8imjfmQ1RFkxUkxNNkRqNjhLclpicTBsSnhsd2I2UHNfeXNuZDVTNVNLX1FtNzQ"  # "RE Mix-Cover"
@@ -278,6 +283,10 @@ class Archive:
             if sh.get("status") != "new" and sh.get("sheetRow"):
                 self.write(f"M{sh['sheetRow']}", [["Programmiert"]])
                 self.patch(f"shows/{sid_}", {"archive": "done"})
+        try:
+            rows += self.promotion(conf)
+        except Exception as e:
+            print("promotion rows failed:", e)
         g_copied, g_rows = self.guests(conf)
         t_copied, t_rows = self.tracks(conf)
         try:
@@ -291,6 +300,42 @@ class Archive:
         except Exception as e:
             print("guest import failed:", e)
         return f"drive: files copied {copied + g_copied + t_copied}, sheet rows {rows + g_rows + t_rows}"
+
+    def promotion(self, conf):
+        """Instagram promo of new resident shows → sheet "2. Resident Promotion", in the old form's columns
+        (A time stamp, B e-mail, C caption, D Instagram, E DJ name, F broadcasting date, M/D/YYYY H:MM:SS, Ibiza time)
+        plus J post time chosen in Mission Control ("YYYY-MM-DD HH:MM" Ibiza time, empty = standard 3 days before),
+        K portrait photo and L "Mission Control". The poster run plans the Buffer post at J when it is filled in."""
+        sheet, tab = self.sheet, self.tab
+        self.sheet, self.tab = conf.get("promoSheetId") or PROMO_SHEET_ID, "'" + (conf.get("promoSheetTab") or SHEET_TAB) + "'"
+        try:
+            todo = [(i, sh) for i, sh in self.query("shows", "status", "new")
+                    if sh.get("caption") and not sh.get("promoRow") and sh.get("airDate", "") >= dt.date.today().isoformat()
+                    and (sh.get("t") or "")[:10] >= PROMO_SINCE]
+            if not todo:
+                return 0
+            try:
+                ig = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "residents-instagram.json"), encoding="utf-8"))
+            except Exception:
+                ig = {}
+            if not conf.get("promoHeader"):
+                self.write("J1:L1", [["Post time (Ibiza) – Mission Control", "Photo (Mission Control)", "Source"]])
+                self.patch("config/drive", {"promoHeader": True})
+            n = 0
+            for sid_, sh in todo:
+                uid, day, hm = sh.get("uid"), sh.get("airDate") or "", sh.get("airTime") or "00:00"
+                acc = (self.get(f"access/{uid}") or {}) if uid else {}
+                photo = next((p.get("driveLink") or "" for _, p in self.query("promo", "uid", uid) if p.get("showDate") == day), "") if uid else ""
+                up = dt.datetime.fromisoformat((sh.get("t") or dt.datetime.utcnow().isoformat() + "Z").replace("Z", "+00:00")).astimezone(ZoneInfo(TZ_NAME))
+                y, m, d = day.split("-")
+                row = self.next_row("A")
+                self.write(f"A{row}:F{row}", [[f"{up.month}/{up.day}/{up.year} {up:%H:%M:%S}", cell(acc.get("email")), cell(sh.get("caption")),
+                                               cell(ig.get(sh.get("slug") or "", "")), cell(sh.get("name")), f"{int(m)}/{int(d)}/{y} {hm}:00"]])
+                self.write(f"J{row}:L{row}", [[(sh.get("postAt") or "").replace("T", " "), photo, "Mission Control"]])
+                self.patch(f"shows/{sid_}", {"promoRow": row}); n += 1
+            return n
+        finally:
+            self.sheet, self.tab = sheet, tab
 
     def delete_row(self, n):
         """Removes sheet row n of the guest tab and moves the rows of later guests up by one."""
