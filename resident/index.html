@@ -114,6 +114,14 @@
         <p class="mute small hint">Write something personal about the mix and say hi to your fans. Tag up to 20 artists whose music you play: when they find out their track is in your set, they often tune in and comment on Instagram, which is great for the algorithm, and sometimes they follow you back. Use up to 5 hashtags.</p>
         <textarea id="sCap" maxlength="2200" required rows="7" placeholder="Hey family! This week's mix is…&#10;&#10;@artist1 @artist2 @artist3&#10;&#10;#ibizastardustradio #deephouse"></textarea>
         <p class="mute small" id="sCount"></p>
+        <label for="sWhen">When should your promo go out on Instagram?</label>
+        <p class="mute small hint">We post your poster with your caption on @ibizastardustradio. If you don't choose, it goes out 3 days before your show, at your show time.</p>
+        <select id="sWhen"><option value="">3 days before my show (standard)</option><option value="pick">I'll choose the day and time</option></select>
+        <div class="row hidden" id="sPostBox">
+          <div><label for="sPostDate">Post date</label><input id="sPostDate" type="date"></div>
+          <div><label for="sPostTime">Post time (Ibiza time)</label><input id="sPostTime" type="time" step="900"></div>
+        </div>
+        <p class="mute small hint" id="sPostInfo"></p>
         <datalist id="genreList"><option value="Afro House"><option value="Deep House"><option value="Melodic House"><option value="Melodic Techno"><option value="Organic House"><option value="Progressive House"><option value="Tech House"><option value="Techno"><option value="House"><option value="Nu Disco"><option value="Indie Dance"><option value="Soulful House"><option value="Funky House"><option value="Balearic"><option value="Downtempo"><option value="Chill Out"><option value="Lounge"><option value="Electronica"></datalist>
         <div class="actions"><button class="btn" id="sBtn" disabled>Submit</button></div>
         <p class="msg" id="sMsg"></p>

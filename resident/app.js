@@ -277,6 +277,48 @@ function checkDeadline() {
 $("#sDate").addEventListener("change", checkDeadline);
 const ibizaClock = () => { const el = $("#sIbiza"); if (el) el.textContent = "Right now it's " + new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }) + " in Ibiza."; };
 ibizaClock(); setInterval(ibizaClock, 30000);
+// Instagram promo time (Dragan, 13.12.2026): residents choose day and time of their Instagram post themselves (Ibiza time).
+// Nothing chosen = standard: 3 days before the show, at the show time. The time goes with the show (postAt, "YYYY-MM-DDTHH:MM"
+// Ibiza time) into the sheet "2. Resident Promotion" (scripts/archive_drive.py), where the poster run takes it for Buffer.
+const IBZ = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+function ibizaToDate(day, hm) { // Ibiza wall time → Date
+  if (!/^\d{4}-\d\d-\d\d$/.test(day || "") || !/^\d\d:\d\d/.test(hm || "")) return null;
+  const want = Date.parse(`${day}T${hm.slice(0, 5)}:00Z`);
+  let t = want;
+  for (let i = 0; i < 3; i++) {
+    const p = Object.fromEntries(IBZ.formatToParts(new Date(t)).map(x => [x.type, x.value]));
+    t += want - Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+  }
+  return new Date(t);
+}
+const POST_LEAD = 2 * 3600e3, POST_BEFORE_SHOW = 3600e3; // earliest 2 h from now (poster needs preparing), latest 1 h before the show
+const fmtAt = (d, tz) => d.toLocaleString("en-GB", { ...(tz ? { timeZone: tz } : {}), weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+// bold Ibiza time, plus the visitor's own time in small grey when it differs
+const atHTML = d => { const ibz = fmtAt(d, "Europe/Madrid"), own = fmtAt(d); return `<b>${esc(ibz)} Ibiza time</b>${own !== ibz ? ` <span class="mute small">(= ${esc(own)} your time)</span>` : ""}`; };
+function postPlan() {
+  if ($("#sWhen").value !== "pick") return {};
+  const d = $("#sPostDate").value, h = $("#sPostTime").value, at = ibizaToDate(d, h), show = ibizaToDate($("#sDate").value, $("#sTime").value);
+  if (!at) return { err: "Please choose the day and time for your Instagram post, or go with the standard (3 days before your show)." };
+  if (at.getTime() < Date.now() + POST_LEAD) return { err: "Please choose a post time at least 2 hours from now, so we can prepare your poster.", at };
+  if (show && at.getTime() > show.getTime() - POST_BEFORE_SHOW) return { err: "Your promo has to go out at least 1 hour before your show starts.", at };
+  return { postAt: `${d}T${h.slice(0, 5)}`, at };
+}
+function drawPostInfo() {
+  const pick = $("#sWhen").value === "pick", el = $("#sPostInfo"), air = $("#sDate").value;
+  $("#sPostBox").classList.toggle("hidden", !pick);
+  $("#sPostDate").min = ibizaDay(); if (air) $("#sPostDate").max = air; else $("#sPostDate").removeAttribute("max");
+  if (pick) {
+    const p = postPlan();
+    el.innerHTML = p.at ? (p.err ? `<span class="warn">${esc(p.err)}</span>` : `Your promo goes out on ${atHTML(p.at)}.`) : "Choose a day and time between now and 1 hour before your show.";
+    return;
+  }
+  const show = ibizaToDate(air, $("#sTime").value);
+  if (!show) return el.innerHTML = "";
+  const std = new Date(show.getTime() - 3 * 864e5);
+  el.innerHTML = std.getTime() > Date.now() + POST_LEAD ? `Standard: your promo goes out on ${atHTML(std)}.` : "Standard: 3 days before is already past, so your promo goes out as soon as possible.";
+}
+["#sWhen", "#sPostDate", "#sPostTime", "#sDate", "#sTime"].forEach(id => { $(id).addEventListener("change", drawPostInfo); $(id).addEventListener("input", drawPostInfo); });
+drawPostInfo();
 // "" = ready MP3 192 kbps, "convert" = will be turned into one, otherwise an error text
 async function checkAudio(f) {
   if (f.size > 1.6e9) return "This file is bigger than 1.5 GB. Please upload your show of about 60 minutes.";
@@ -350,6 +392,8 @@ $("#showForm").addEventListener("submit", async e => {
   const c = updateCount(), photo = $("#pFiles").files[0];
   if (c.at > 20) return setMsg(msg, "Please tag at most 20 artists in your caption.", "err");
   if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
+  const plan = postPlan();
+  if (plan.err) return setMsg(msg, plan.err, "err");
   if (photo && (photo.size > 3e8 || !/^image\//.test(typeOf(photo)))) return setMsg(msg, `"${photo.name}" is not a photo. Please choose a JPG, PNG or HEIC photo.`, "err");
   btn.disabled = true;
   const j = job;
@@ -363,12 +407,12 @@ $("#showForm").addEventListener("submit", async e => {
       setMsg(msg, "Uploading your photo… 0%");
       const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(photo.name)}`, photo, $("#sBar"), typeOf(photo), p => setMsg(msg, `Uploading your photo… ${Math.round(p * 100)}%`));
       await fsM.addDoc(fsM.collection(db, "promo"), {
-        uid: me.uid, slug: acc.slug, name: acc.name, caption, instagram: "", showDate: $("#sDate").value,
+        uid: me.uid, slug: acc.slug, name: acc.name, caption, instagram: "", showDate: $("#sDate").value, ...(plan.postAt ? { postAt: plan.postAt } : {}),
         files: [{ path: ppath, name: photo.name, type: typeOf(photo) }], status: "new", t: fsM.serverTimestamp()
       });
     }
     await fsM.addDoc(fsM.collection(db, "shows"), {
-      uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), caption, airDate: $("#sDate").value, airTime: $("#sTime").value, ...(isLate($("#sDate").value) ? { late: true } : {}),
+      uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), caption, airDate: $("#sDate").value, airTime: $("#sTime").value, ...(isLate($("#sDate").value) ? { late: true } : {}), ...(plan.postAt ? { postAt: plan.postAt } : {}),
       path: j.path, fileName: j.out.name, ...(j.converted ? { converted: true, origName: j.orig } : {}),
       size: j.out.size, status: "new", t: fsM.serverTimestamp()
     });
@@ -376,6 +420,7 @@ $("#showForm").addEventListener("submit", async e => {
     setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
     $("#sLate").classList.add("hidden"); $("#sDate").value = "";
     $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; $("#pFiles").value = ""; updateCount();
+    $("#sWhen").value = ""; $("#sPostDate").value = ""; $("#sPostTime").value = ""; drawPostInfo();
     $("#sBar").hidden = true; setMsg($("#sFileMsg"), ""); $("#sCancel").classList.add("hidden");
     return; // stays disabled until the next file is uploaded
   } catch (err) { setMsg(msg, niceError(err), "err"); }
@@ -492,7 +537,7 @@ document.addEventListener("click", async e => {
   const msg = $("#bMsg");
   if (b.dataset.use) {
     const x = MINE.find(m => m.id === b.dataset.use);
-    if (x) { $("#sDate").value = x.date; $("#sTime").value = `${pad(x.hour)}:00`; checkDeadline(); }
+    if (x) { $("#sDate").value = x.date; $("#sTime").value = `${pad(x.hour)}:00`; checkDeadline(); drawPostInfo(); }
     return;
   }
   if (b.dataset.book) {
@@ -529,6 +574,7 @@ function watchLists() {
     const l = sorted(s);
     $("#showList").innerHTML = l.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(STATUS[x.status]?.[0] || x.status)}</span></h3>
       <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.origName || x.fileName)}</div>
+      <div class="mute small">Instagram promo: ${x.postAt && ibizaToDate(...x.postAt.split("T")) ? atHTML(ibizaToDate(...x.postAt.split("T"))) : "3 days before your show (standard)"}</div>
       ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">Delete this upload</button>` : ""}</li>`).join("") || '<li class="mute">No shows uploaded yet.</li>';
   }));
   unsub.push(fsM.onSnapshot(mine("publish"), s => {

@@ -173,7 +173,7 @@ function start() {
     badge("#nPromo", nw.length);
     PROMO = Object.fromEntries(l.map(x => [x.id, x]));
     $("#promoNew").innerHTML = nw.map(x => `<li><h3>${esc(x.name)}${x.showDate ? " · Show am " + esc(fmtDate(x.showDate)) : ""}</h3>
-      <div class="mute small">${x.instagram ? esc(x.instagram) + " · " : ""}gesendet ${esc(fmtTs(x.t))}</div>
+      <div class="mute small">${x.instagram ? esc(x.instagram) + " · " : ""}gesendet ${esc(fmtTs(x.t))} · Instagram-Post: ${x.postAt ? "<b>" + esc(fmtDate(x.postAt.slice(0, 10)) + ", " + x.postAt.slice(11, 16)) + " Uhr Ibiza-Zeit</b> (Wunsch des DJs)" : "3 Tage vorher (Standard)"}</div>
       <div class="pre">${esc(x.caption)}</div><div class="thumbs" data-files="${esc(x.id)}"></div>
       <div class="actions"><button class="btn ghost" data-copytext="${esc(x.id)}">Text kopieren</button><button class="btn ghost" data-posted="${esc(x.id)}">Gepostet ✓</button></div></li>`).join("") || '<li class="mute">Keine neue Promo.</li>';
     $("#promoDone").innerHTML = done.map(x => `<li><b>${esc(x.name)}</b> <span class="mute small">· ${esc(fmtTs(x.t))} · ${(x.files || []).length} Datei(en)</span> <button class="linkbtn" data-delpromo="${esc(x.id)}">Dateien löschen</button></li>`).join("") || '<li class="mute">Noch nichts.</li>';
