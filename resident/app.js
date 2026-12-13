@@ -187,7 +187,7 @@ async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
   unsub.forEach(f => f()); unsub = []; me = u; acc = null; archLoaded = false;
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
-  import("../portal/chat.js?v=5").then(m => m.stopChat()).catch(() => {});
+  import("../portal/chat.js?v=6").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) return show("login");
   show("loading");
@@ -202,7 +202,7 @@ async function onAuth(u) {
   show("portal"); watchLists(); loadPage(); startSlots();
   // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
   const deep = location.hash.slice(1); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
-  import("../portal/chat.js?v=5").then(m => m.watchChat(acc.slug)).catch(() => {});
+  import("../portal/chat.js?v=6").then(m => m.watchChat(acc.slug)).catch(() => {});
   import("./tracks.js?v=9").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
   import("./wheel.js?v=9").then(m => unsub.push(m.watchWheel(me, b => { BONUS = b; tierInfo(); }))).catch(err => console.error(err));
 }
