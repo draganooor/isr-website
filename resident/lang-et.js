@@ -342,4 +342,8 @@ export const T = [
 /*339*/ "Aitäh! Saadame selle aadressile: {addr}",
 /*340*/ "Palun täida kõik väljad.",
 /*341*/ "Kõikidele hindadele lisandub 19% käibemaks.",
+/*342*/ "Hind kuus",
+/*343*/ "Hind aastas",
+/*344*/ "Käibemaks {pct}%",
+/*345*/ "Kokku",
 ];

@@ -143,4 +143,8 @@ export const S3 = {
 "Thanks! We'll send it to: {addr}": ["Danke! Wir schicken es an: {addr}", "¡Gracias! Lo enviaremos a: {addr}", "Grazie! Lo spediremo a: {addr}", "Merci ! Nous l'enverrons à : {addr}", "Obrigado! Vamos enviá-lo para: {addr}", "Bedankt! We sturen het naar: {addr}"],
 "Please fill in all fields.": ["Bitte alle Felder ausfüllen.", "Rellena todos los campos, por favor.", "Compila tutti i campi, per favore.", "Merci de remplir tous les champs.", "Preenche todos os campos, por favor.", "Vul alle velden in."],
 "All prices plus 19% VAT.": ["Alle Preise zzgl. 19 % MwSt.", "Todos los precios más 19 % de IVA.", "Tutti i prezzi più IVA al 19%.", "Tous les prix plus 19 % de TVA.", "Todos os preços acrescem 19 % de IVA.", "Alle prijzen exclusief 19% btw."],
+"Price per month": ["Preis pro Monat", "Precio al mes", "Prezzo al mese", "Prix par mois", "Preço por mês", "Prijs per maand"],
+"Price per year": ["Preis pro Jahr", "Precio al año", "Prezzo all'anno", "Prix par an", "Preço por ano", "Prijs per jaar"],
+"VAT {pct}%": ["MwSt. {pct} %", "IVA {pct} %", "IVA {pct}%", "TVA {pct} %", "IVA {pct} %", "Btw {pct}%"],
+"Total": ["Gesamt", "Total", "Totale", "Total", "Total", "Totaal"],
 };

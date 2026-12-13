@@ -342,4 +342,8 @@ export const T = [
 /*339*/ "Tak! Vi sender den til: {addr}",
 /*340*/ "Udfyld venligst alle felter.",
 /*341*/ "Alle priser plus 19 % moms.",
+/*342*/ "Pris pr. måned",
+/*343*/ "Pris pr. år",
+/*344*/ "Moms {pct} %",
+/*345*/ "I alt",
 ];

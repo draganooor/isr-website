@@ -343,4 +343,8 @@ export const KEYS = [
 /*339*/ "Thanks! We'll send it to: {addr}",
 /*340*/ "Please fill in all fields.",
 /*341*/ "All prices plus 19% VAT.",
+/*342*/ "Price per month",
+/*343*/ "Price per year",
+/*344*/ "VAT {pct}%",
+/*345*/ "Total",
 ];

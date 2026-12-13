@@ -342,4 +342,8 @@ export const T = [
 /*339*/ "Hvala! Poslat ćemo na: {addr}",
 /*340*/ "Molimo ispuni sva polja.",
 /*341*/ "Sve cijene plus 19 % PDV-a.",
+/*342*/ "Cijena mjesečno",
+/*343*/ "Cijena godišnje",
+/*344*/ "PDV {pct} %",
+/*345*/ "Ukupno",
 ];
