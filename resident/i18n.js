@@ -9,11 +9,13 @@ import { STR } from "./lang.js?v=2";
 import { KEYS } from "./lang-keys.js?v=1";
 
 export const LANGS = { en: "English", de: "Deutsch", es: "Español", it: "Italiano", fr: "Français", pt: "Português", nl: "Nederlands",
-  da: "Dansk", cs: "Čeština", el: "Ελληνικά", et: "Eesti", fi: "Suomi", hu: "Magyar", bg: "Български" };
+  da: "Dansk", cs: "Čeština", el: "Ελληνικά", et: "Eesti", fi: "Suomi", hu: "Magyar", bg: "Български",
+  hr: "Hrvatski", bs: "Bosanski", sr: "Srpski", tr: "Türkçe", ja: "日本語" };
 const ORDER = ["de", "es", "it", "fr", "pt", "nl"]; // column order in lang.js
-const FILES = ["da", "cs", "el", "et", "fi", "hu", "bg"]; // one file each: resident/lang-xx.js
+const FILES = ["da", "cs", "el", "et", "fi", "hu", "bg", "hr", "bs", "sr", "tr", "ja"]; // one file each: resident/lang-xx.js
 const LOCALE = { en: "en-GB", de: "de-DE", es: "es-ES", it: "it-IT", fr: "fr-FR", pt: "pt-PT", nl: "nl-NL",
-  da: "da-DK", cs: "cs-CZ", el: "el-GR", et: "et-EE", fi: "fi-FI", hu: "hu-HU", bg: "bg-BG" };
+  da: "da-DK", cs: "cs-CZ", el: "el-GR", et: "et-EE", fi: "fi-FI", hu: "hu-HU", bg: "bg-BG",
+  hr: "hr-HR", bs: "bs-BA", sr: "sr-Latn-RS", tr: "tr-TR", ja: "ja-JP" };
 const KEY = "isrLang";
 
 function pick() {
