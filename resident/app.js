@@ -1,13 +1,18 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
-import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg, upload, shrink, residents, niceError, typeOf } from "../portal/fb.js";
+import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
+import { t, tn, LANG, LOC, translatePage, languageMenu } from "./i18n.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, firstBookable, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks } from "../portal/slots.js?v=5";
 
+// language from the browser (resident/i18n.js): fixed texts of the page, plus the menu to change it
+translatePage(); languageMenu($("#logout"));
+const setMsg = (el, s, k) => setMsg0(el, t(s), k);
+const niceError = e => { const s = niceError0(e), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };
 const show = id => ["loading", "welcome", "login", "signup", "nolink", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
 let me = null, acc = null, unsub = [];
 const FREQ = { weekly: "weekly", biweekly: "every two weeks", monthly: "monthly", once: "one-off" };
 const STATUS = { new: ["Received", "new"], done: ["In the schedule", "done"] };
 const today = () => new Date().toISOString().slice(0, 10);
-const fmtDate = s => s ? new Date(s + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "";
+const fmtDate = s => s ? new Date(s + "T12:00:00").toLocaleDateString(LOC, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "";
 
 // login
 $("#loginForm").addEventListener("submit", async e => {
@@ -32,8 +37,8 @@ $("#uBack").addEventListener("click", () => me ? authM.signOut(auth) : show("log
 let DJS = null, pick = null;
 async function openSignup() {
   $("#uCreds").classList.toggle("hidden", !!me);
-  $("#uBack").textContent = me ? "Log out" : "Back to log in";
-  $("#uBtn").textContent = me ? "Send my request" : "Create my login";
+  $("#uBack").textContent = t(me ? "Log out" : "Back to log in");
+  $("#uBtn").textContent = t(me ? "Send my request" : "Create my login");
   if (!me && $("#lEmail").value) $("#uEmail").value = $("#lEmail").value.trim();
   show("signup"); $("#uDj").focus();
   if (!DJS) DJS = await fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(l => l.filter(r => r.active !== false).sort((a, b) => a.name.localeCompare(b.name))).catch(() => []);
@@ -45,7 +50,7 @@ $("#uDj").addEventListener("input", () => {
   pick = (DJS || []).find(r => norm(r.name) === q) || null;
   const hits = q && !pick ? (DJS || []).filter(r => norm(r.name).includes(q)).slice(0, 8) : [];
   $("#uDjs").innerHTML = hits.map(r => `<button type="button" class="btn ghost" data-pick="${esc(r.slug)}">${esc(r.name)}</button>`).join("");
-  $("#uHint").textContent = !q ? "" : pick ? "✓ That's your page." : hits.length ? "Tap your name." : "We can't find this name on our website. Send it anyway and ISR will check it.";
+  $("#uHint").textContent = t(!q ? "" : pick ? "✓ That's your page." : hits.length ? "Tap your name." : "We can't find this name on our website. Send it anyway and ISR will check it.");
 });
 $("#uDjs").addEventListener("click", e => {
   const r = (DJS || []).find(x => x.slug === e.target.dataset.pick);
@@ -101,16 +106,16 @@ function waiting(u) {
     hasReq = !!r;
     if (!r) return openSignup();
     $("#nlBody").innerHTML = r.status === "declined"
-      ? `<p>We couldn't link this login to a resident page. If you're a resident, please message us on <a href="https://www.instagram.com/ibizastardustradio" target="_blank" rel="noopener">Instagram</a> and we'll sort it out.</p>`
+      ? `<p>${t("We couldn't link this login to a resident page. If you're a resident, please message us on {ig} and we'll sort it out.", { ig: '<a href="https://www.instagram.com/ibizastardustradio" target="_blank" rel="noopener">Instagram</a>' })}</p>`
       : !r.verified && confirmed
-      ? `<p>Thanks for confirming your email! One moment, we're checking it…</p>`
+      ? `<p>${t("Thanks for confirming your email! One moment, we're checking it…")}</p>`
       : !r.verified
-      ? `<p>One last step: we're sending a link to <b>${esc(u.email)}</b> from residents@ibizastardustradio.com. Tap it to confirm your email, this page then moves on by itself.</p>
-         <p class="mute small">It can take a minute. Nothing there? Check your spam folder.</p>
-         <div class="actions"><button class="btn ghost" id="nlAgain"${r.resend ? " disabled" : ""}>${r.resend ? "New link on its way…" : "Send the link again"}</button></div>`
-      : `<p>Thanks, ${esc(r.name)}! We're linking your login to your resident page.</p>
-         <p class="mute">If this is the email of your Patreon membership, it happens by itself within a few minutes and this page opens on its own. Otherwise ISR confirms it by hand, usually within a day, and you get an email.</p>`;
-    if (r.status !== "declined") $("#nlBody").insertAdjacentHTML("beforeend", `<button type="button" class="linkbtn" id="nlFix">Wrong DJ name? Change it</button>`);
+      ? `<p>${t("One last step: we're sending a link to {email} from residents@ibizastardustradio.com. Tap it to confirm your email, this page then moves on by itself.", { email: `<b>${esc(u.email)}</b>` })}</p>
+         <p class="mute small">${t("It can take a minute. Nothing there? Check your spam folder.")}</p>
+         <div class="actions"><button class="btn ghost" id="nlAgain"${r.resend ? " disabled" : ""}>${t(r.resend ? "New link on its way…" : "Send the link again")}</button></div>`
+      : `<p>${t("Thanks, {name}! We're linking your login to your resident page.", { name: esc(r.name) })}</p>
+         <p class="mute">${t("If this is the email of your Patreon membership, it happens by itself within a few minutes and this page opens on its own. Otherwise ISR confirms it by hand, usually within a day, and you get an email.")}</p>`;
+    if (r.status !== "declined") $("#nlBody").insertAdjacentHTML("beforeend", `<button type="button" class="linkbtn" id="nlFix">${t("Wrong DJ name? Change it")}</button>`);
   }, () => openSignup()));
 }
 $("#nolink").addEventListener("click", async e => {
@@ -131,7 +136,7 @@ if (INVITE) {
   fsM.getDoc(fsM.doc(db, "invites", INVITE)).then(d => {
     if (!d.exists()) throw 0;
     invite = d.data();
-    $("#wHello").textContent = `Welcome, ${invite.name}`; $("#wEmail").textContent = invite.email;
+    $("#wHello").textContent = t("Welcome, {name}", { name: invite.name }); $("#wEmail").textContent = invite.email;
     show("welcome"); $("#wPass").focus();
   }).catch(() => {
     activating = false; history.replaceState(null, "", location.pathname);
@@ -168,7 +173,7 @@ if (RESET) {
   activating = true;
   authM.verifyPasswordResetCode(auth, RESET).then(email => {
     resetEmail = email;
-    $("#wHello").textContent = "Set your password"; $("#wEmail").textContent = email;
+    $("#wHello").textContent = t("Set your password"); $("#wEmail").textContent = email;
     show("welcome"); $("#wPass").focus();
   }).catch(() => {
     activating = false; history.replaceState(null, "", location.pathname);
@@ -182,7 +187,7 @@ async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
   unsub.forEach(f => f()); unsub = []; me = u; acc = null; archLoaded = false;
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
-  import("../portal/chat.js").then(m => m.stopChat()).catch(() => {});
+  import("../portal/chat.js?v=2").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) return show("login");
   show("loading");
@@ -191,14 +196,14 @@ async function onAuth(u) {
     acc = d.exists() && !d.data().disabled ? d.data() : null;
   } catch (e) { acc = null; }
   if (!acc) return waiting(u);
-  $("#hello").textContent = "Hi " + acc.name; watchFans();
+  $("#hello").textContent = t("Hi {name}", { name: acc.name }); watchFans();
   $("#sDate").min = ibizaDay(); checkDeadline();
   show("portal"); watchLists(); loadPage(); startSlots();
   // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
   const deep = location.hash.slice(1); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
-  import("../portal/chat.js").then(m => m.watchChat(acc.slug)).catch(() => {});
-  import("./tracks.js?v=3").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
-  import("./wheel.js?v=2").then(m => unsub.push(m.watchWheel(me, b => { BONUS = b; tierInfo(); }))).catch(err => console.error(err));
+  import("../portal/chat.js?v=2").then(m => m.watchChat(acc.slug)).catch(() => {});
+  import("./tracks.js?v=4").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./wheel.js?v=3").then(m => unsub.push(m.watchWheel(me, b => { BONUS = b; tierInfo(); }))).catch(err => console.error(err));
 }
 
 // listeners who follow this resident on the website (counted by the "Followers" GitHub Action)
@@ -206,7 +211,7 @@ function watchFans() {
   unsub.push(fsM.onSnapshot(fsM.doc(db, "public", "followers"), d => {
     const n = d.exists() ? +((d.data().counts || {})[acc.slug] || 0) : 0, el = $("#fans");
     el.classList.toggle("hidden", !n);
-    el.textContent = `🔔 ${n} listener${n === 1 ? "" : "s"} follow${n === 1 ? "s" : ""} you on the website. They get a push message when your show is announced on Monday and when you go live.`;
+    el.textContent = "🔔 " + tn(n, "{n} listener follows you on the website. They get a push message when your show is announced on Monday and when you go live.", "{n} listeners follow you on the website. They get a push message when your show is announced on Monday and when you go live.");
   }, () => {}));
 }
 
@@ -220,7 +225,7 @@ document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click",
 // At launch: set PRELAUNCH to false (or delete this block and the #preNote line in index.html).
 const PRELAUNCH = false;
 if (PRELAUNCH) {
-  document.querySelectorAll("[data-tab]").forEach(b => { if (b.dataset.tab !== "page") { b.disabled = true; b.title = "Opens when our new website goes live"; } });
+  document.querySelectorAll("[data-tab]").forEach(b => { if (b.dataset.tab !== "page") { b.disabled = true; b.title = t("Opens when our new website goes live"); } });
   document.querySelector('[data-tab="page"]').click();
   $("#preNote").classList.remove("hidden");
 }
@@ -256,7 +261,7 @@ const countTags = t => ({ at: (t.match(/(^|\s)@[\w.]+/g) || []).length, hash: (t
 function updateCount() {
   const c = countTags($("#sCap").value), el = $("#sCount");
   const n = $("#sCap").value.length;
-  el.innerHTML = `Characters: <b class="${n > 2200 ? "warn" : ""}">${n} / 2200</b> · Artists tagged: <b class="${c.at > 20 ? "warn" : ""}">${c.at} / 20</b> · Hashtags: <b class="${c.hash > 5 ? "warn" : ""}">${c.hash} / 5</b>`;
+  el.innerHTML = `${t("Characters")}: <b class="${n > 2200 ? "warn" : ""}">${n} / 2200</b> · ${t("Artists tagged")}: <b class="${c.at > 20 ? "warn" : ""}">${c.at} / 20</b> · ${t("Hashtags")}: <b class="${c.hash > 5 ? "warn" : ""}">${c.hash} / 5</b>`;
   return c;
 }
 $("#sCap").addEventListener("input", updateCount); updateCount();
@@ -267,17 +272,17 @@ function deadlineFor(air) {
   d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); // Monday of the air week
   const monday = d.toISOString().slice(0, 10);
   d.setUTCDate(d.getUTCDate() - 1);
-  return { monday, sunday: d.toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }) };
+  return { monday, sunday: d.toLocaleDateString(LOC, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }) };
 }
 const isLate = air => !!air && ibizaDay() >= deadlineFor(air).monday;
 function checkDeadline() {
   const air = $("#sDate").value, box = $("#sLate");
   if (!isLate(air)) return box.classList.add("hidden");
-  box.innerHTML = `<b>The deadline for this show has passed.</b> Shows are due by Sunday midnight (Ibiza time) in the week before they air, so for this date the deadline was ${esc(deadlineFor(air).sunday)}. You can still submit it and we'll try to get it scheduled, but we can't promise. If it doesn't fit in, we'll play your last submission instead.`;
+  box.innerHTML = `<b>${t("The deadline for this show has passed.")}</b> ${t("Shows are due by Sunday midnight (Ibiza time) in the week before they air, so for this date the deadline was {date}. You can still submit it and we'll try to get it scheduled, but we can't promise. If it doesn't fit in, we'll play your last submission instead.", { date: esc(deadlineFor(air).sunday) })}`;
   box.classList.remove("hidden");
 }
 $("#sDate").addEventListener("change", checkDeadline);
-const ibizaClock = () => { const el = $("#sIbiza"); if (el) el.textContent = "Right now it's " + new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }) + " in Ibiza."; };
+const ibizaClock = () => { const el = $("#sIbiza"); if (el) el.textContent = t("Right now it's {time} in Ibiza.", { time: new Date().toLocaleTimeString(LOC, { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }) }); };
 ibizaClock(); setInterval(ibizaClock, 30000);
 // Instagram promo time (Dragan, 13.12.2026): residents choose day and time of their Instagram post themselves (Ibiza time).
 // Nothing chosen = standard: 3 days before the show, at the show time. The time goes with the show (postAt, "YYYY-MM-DDTHH:MM"
@@ -294,9 +299,9 @@ function ibizaToDate(day, hm) { // Ibiza wall time → Date
   return new Date(t);
 }
 const POST_LEAD = 2 * 3600e3, POST_BEFORE_SHOW = 3600e3; // earliest 2 h from now (poster needs preparing), latest 1 h before the show
-const fmtAt = (d, tz) => d.toLocaleString("en-GB", { ...(tz ? { timeZone: tz } : {}), weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const fmtAt = (d, tz) => d.toLocaleString(LOC, { ...(tz ? { timeZone: tz } : {}), weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 // bold Ibiza time, plus the visitor's own time in small grey when it differs
-const atHTML = d => { const ibz = fmtAt(d, "Europe/Madrid"), own = fmtAt(d); return `<b>${esc(ibz)} Ibiza time</b>${own !== ibz ? ` <span class="mute small">(= ${esc(own)} your time)</span>` : ""}`; };
+const atHTML = d => { const ibz = fmtAt(d, "Europe/Madrid"), own = fmtAt(d); return `<b>${t("{when} Ibiza time", { when: esc(ibz) })}</b>${own !== ibz ? ` <span class="mute small">${t("(= {when} your time)", { when: esc(own) })}</span>` : ""}`; };
 function postPlan() {
   if ($("#sWhen").value !== "pick") return {};
   const d = $("#sPostDate").value, h = $("#sPostTime").value, at = ibizaToDate(d, h), show = ibizaToDate($("#sDate").value, $("#sTime").value);
@@ -311,13 +316,13 @@ function drawPostInfo() {
   $("#sPostDate").min = ibizaDay(); if (air) $("#sPostDate").max = air; else $("#sPostDate").removeAttribute("max");
   if (pick) {
     const p = postPlan();
-    el.innerHTML = p.at ? (p.err ? `<span class="warn">${esc(p.err)}</span>` : `Your promo goes out on ${atHTML(p.at)}.`) : "Choose a day and time between now and 1 hour before your show.";
+    el.innerHTML = p.at ? (p.err ? `<span class="warn">${esc(t(p.err))}</span>` : t("Your promo goes out on {when}.", { when: atHTML(p.at) })) : esc(t("Choose a day and time between now and 1 hour before your show."));
     return;
   }
   const show = ibizaToDate(air, $("#sTime").value);
   if (!show) return el.innerHTML = "";
   const std = new Date(show.getTime() - 3 * 864e5);
-  el.innerHTML = std.getTime() > Date.now() + POST_LEAD ? `Standard: your promo goes out on ${atHTML(std)}.` : "Standard: 3 days before is already past, so your promo goes out as soon as possible.";
+  el.innerHTML = std.getTime() > Date.now() + POST_LEAD ? t("Standard: your promo goes out on {when}.", { when: atHTML(std) }) : esc(t("Standard: 3 days before is already past, so your promo goes out as soon as possible."));
 }
 ["#sWhen", "#sPostDate", "#sPostTime", "#sDate", "#sTime"].forEach(id => { $(id).addEventListener("change", drawPostInfo); $(id).addEventListener("input", drawPostInfo); });
 drawPostInfo();
@@ -341,15 +346,15 @@ function startJob(f, convert) {
   const fmsg = $("#sFileMsg"), bar = $("#sBar");
   const j = { orig: f.name, converted: convert, cancelled: false, abort: new AbortController(), done: false };
   $("#sBtn").disabled = true;
-  $("#sCancel").textContent = "Cancel upload"; $("#sCancel").classList.remove("hidden");
+  $("#sCancel").textContent = t("Cancel upload"); $("#sCancel").classList.remove("hidden");
   const show = (text, p, kind = "") => { if (j.cancelled) return; setMsg(fmsg, text, kind); bar.hidden = false; if (p == null) bar.removeAttribute("value"); else bar.value = p; };
   j.promise = (async () => {
     let out = f;
     if (convert) {
-      show("Uploading… 0%", 0);
+      show(t("Uploading… {p}%", { p: 0 }), 0);
       try {
         const { toMp3 } = await import("../portal/convert.js");
-        out = await toMp3(f, { signal: j.abort.signal, onProgress: p => show(`Uploading… ${Math.round(p * 50)}%`, p / 2) });
+        out = await toMp3(f, { signal: j.abort.signal, onProgress: p => show(t("Uploading… {p}%", { p: Math.round(p * 50) }), p / 2) });
       } catch (err) {
         if (j.cancelled) throw err;
         console.error(err);
@@ -360,13 +365,13 @@ function startJob(f, convert) {
     }
     const path = `shows/${me.uid}/${Date.now()}-${safeName(out.name)}`;
     const base = convert ? 0.5 : 0, part = convert ? 0.5 : 1;
-    show(`Uploading… ${Math.round(base * 100)}%`, base);
+    show(t("Uploading… {p}%", { p: Math.round(base * 100) }), base);
     j.task = stM.uploadBytesResumable(stM.ref(st, path), out, { contentType: "audio/mpeg" });
     await new Promise((ok, fail) => j.task.on("state_changed",
-      s => { const p = base + part * (s.totalBytes ? s.bytesTransferred / s.totalBytes : 0); show(`Uploading… ${Math.round(p * 100)}%`, p); }, fail, ok));
+      s => { const p = base + part * (s.totalBytes ? s.bytesTransferred / s.totalBytes : 0); show(t("Uploading… {p}%", { p: Math.round(p * 100) }), p); }, fail, ok));
     j.path = path; j.out = out; j.done = true;
     show("Upload complete ✓", 1, "ok");
-    if (job === j) { $("#sBtn").disabled = false; $("#sCancel").textContent = "Remove this file"; }
+    if (job === j) { $("#sBtn").disabled = false; $("#sCancel").textContent = t("Remove this file"); }
     return j;
   })();
   j.promise.catch(err => { if (!j.cancelled) { $("#sCancel").classList.add("hidden"); setMsg(fmsg, err.message?.startsWith("Sorry") || err.message?.startsWith("This show") ? err.message : niceError(err), "err"); bar.hidden = true; } });
@@ -396,7 +401,7 @@ $("#showForm").addEventListener("submit", async e => {
   if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
   const plan = postPlan();
   if (plan.err) return setMsg(msg, plan.err, "err");
-  if (photo && (photo.size > 3e8 || !/^image\//.test(typeOf(photo)))) return setMsg(msg, `"${photo.name}" is not a photo. Please choose a JPG, PNG or HEIC photo.`, "err");
+  if (photo && (photo.size > 3e8 || !/^image\//.test(typeOf(photo)))) return setMsg(msg, t('"{name}" is not a photo. Please choose a JPG, PNG or HEIC photo.', { name: photo.name }), "err");
   btn.disabled = true;
   const j = job;
   try {
@@ -406,8 +411,8 @@ $("#showForm").addEventListener("submit", async e => {
     const caption = $("#sCap").value.trim();
     // the promo photo goes to ISR's promo list (with the caption), so the Instagram post can be prepared from there
     if (photo) {
-      setMsg(msg, "Uploading your photo… 0%");
-      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(photo.name)}`, photo, $("#sBar"), typeOf(photo), p => setMsg(msg, `Uploading your photo… ${Math.round(p * 100)}%`));
+      setMsg(msg, t("Uploading your photo… {p}%", { p: 0 }));
+      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(photo.name)}`, photo, $("#sBar"), typeOf(photo), p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
       await fsM.addDoc(fsM.collection(db, "promo"), {
         uid: me.uid, slug: acc.slug, name: acc.name, caption, instagram: "", showDate: $("#sDate").value, ...(plan.postAt ? { postAt: plan.postAt } : {}),
         files: [{ path: ppath, name: photo.name, type: typeOf(photo) }], status: "new", t: fsM.serverTimestamp()
@@ -438,13 +443,13 @@ async function startArchive() {
   try {
     const [conf, mine] = await Promise.all([fsM.getDoc(fsM.doc(db, "public", "paypalArchive")).then(d => d.data() || {}),
                                             fsM.getDoc(ref).then(d => d.data() || null).catch(() => null)]);
-    if (mine?.active) { box.innerHTML = '<p><b>Your show archive is booked ✓</b> All your shows appear on your resident page. You can manage or cancel the subscription in your PayPal account.</p>'; return; }
-    if (mine?.sub && mine.checkedSub !== mine.sub) { box.innerHTML = '<p><b>Thanks!</b> We are checking your subscription with PayPal. Your archive switches on within a few minutes.</p>'; return; }
-    if (!conf.clientId || !conf.planId) { box.innerHTML = '<p class="mute small">Booking opens in a few minutes. Please try again later.</p>'; return; }
+    if (mine?.active) { box.innerHTML = `<p><b>${t("Your show archive is booked ✓")}</b> ${t("All your shows appear on your resident page. You can manage or cancel the subscription in your PayPal account.")}</p>`; return; }
+    if (mine?.sub && mine.checkedSub !== mine.sub) { box.innerHTML = `<p><b>${t("Thanks!")}</b> ${t("We are checking your subscription with PayPal. Your archive switches on within a few minutes.")}</p>`; return; }
+    if (!conf.clientId || !conf.planId) { box.innerHTML = `<p class="mute small">${t("Booking opens in a few minutes. Please try again later.")}</p>`; return; }
     await new Promise((ok, bad) => { const sc = document.createElement("script"); sc.onload = ok; sc.onerror = bad;
-      sc.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(conf.clientId)}&vault=true&intent=subscription&currency=EUR`;
+      sc.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(conf.clientId)}&vault=true&intent=subscription&currency=EUR${LANG === "en" ? "" : "&locale=" + LOC.replace("-", "_")}`;
       document.head.appendChild(sc); });
-    box.innerHTML = `<label for="archPlan">Payment</label><select id="archPlan" style="max-width:360px"><option value="m">€9.90 a month</option>${conf.planYearId ? '<option value="y">€99 a year (2 months free)</option>' : ""}</select>
+    box.innerHTML = `<label for="archPlan">${t("Payment")}</label><select id="archPlan" style="max-width:360px"><option value="m">${t("€9.90 a month")}</option>${conf.planYearId ? `<option value="y">${t("€99 a year (2 months free)")}</option>` : ""}</select>
       <div id="archPP" style="max-width:360px;margin-top:12px"></div>`;
     window.paypal.Buttons({
       style: { shape: "pill", label: "subscribe" },
@@ -452,12 +457,12 @@ async function startArchive() {
       onApprove: async data => {
         try {
           await fsM.setDoc(ref, { uid: me.uid, slug: acc.slug, sub: data.subscriptionID, t: fsM.serverTimestamp() }, { merge: true });
-          box.innerHTML = '<p><b>Thanks!</b> Your subscription is in. Your archive switches on within a few minutes.</p>';
-        } catch (err) { setMsg(msg, "Payment done, but we couldn't save it. Please write to residents@ibizastardustradio.com with this id: " + data.subscriptionID, "err"); }
+          box.innerHTML = `<p><b>${t("Thanks!")}</b> ${t("Your subscription is in. Your archive switches on within a few minutes.")}</p>`;
+        } catch (err) { setMsg(msg, t("Payment done, but we couldn't save it. Please write to residents@ibizastardustradio.com with this id: {id}", { id: data.subscriptionID }), "err"); }
       },
       onError: () => setMsg(msg, "PayPal could not start. Please try again later.", "err")
     }).render("#archPP");
-  } catch (err) { box.innerHTML = '<p class="mute">Could not load right now. Please try again later.</p>'; }
+  } catch (err) { box.innerHTML = `<p class="mute">${t("Could not load right now. Please try again later.")}</p>`; }
 }
 document.querySelector('[data-tab="archive"]').addEventListener("click", startArchive);
 
@@ -470,15 +475,15 @@ let BONUS = {};
 const maxFor = month => { const m = tierMax(SLOTCFG, PLAN()); return m ? m + (BONUS[month] || 0) : 0; };
 // a slot must be at least "notice" days away
 const tooSoon = (date, h) => { const n = ibizaNow(), d = tierNotice(SLOTCFG, PLAN()); return `${date}_${pad(h)}` <= `${addDays(n.date, d)}_${pad(n.hour)}`; };
-const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
-const shortDay = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
+const shortDay = d => new Date(d + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
 // the resident's own clock time for an Ibiza hour, only as a hint for DJs abroad (Dragan, 09.12.2026: bold times stay Ibiza time)
 function localTime(date, hour) {
   const guess = new Date(`${date}T${pad(hour)}:00:00Z`);
   const ibz = +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", hourCycle: "h23" }).format(guess);
   const real = new Date(guess.getTime() - ((ibz - hour + 24) % 24) * 3600e3);
   if (Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Madrid" || real.getHours() === +hour) return "";
-  return "= " + real.toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" }) + " your time";
+  return t("= {when} your time", { when: real.toLocaleString(LOC, { weekday: "short", hour: "2-digit", minute: "2-digit" }) });
 }
 const ltHTML = (date, hour) => { const lt = localTime(date, +hour); return lt ? `<br><span class="mute small">${esc(lt)}</span>` : ""; };
 function startSlots() {
@@ -493,8 +498,8 @@ function startSlots() {
     MINE = ALLMINE.filter(x => !isPast(x.date, x.hour)).sort((a, b) => a.id < b.id ? -1 : 1);
     tierInfo();
     $("#bMine").innerHTML = MINE.map(x => { const c = calendarLinks(x.date, x.hour);
-      return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} (Ibiza time)${ltHTML(x.date, x.hour)}
-      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">Add to Google Calendar</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">Apple / Outlook calendar</a>${isLate(x.date) ? `<span class="mute small">Fixed, the cancel deadline has passed</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">Cancel</button>`}</div></li>`; }).join("") || '<li class="mute">No slots booked yet.</li>';
+      return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}${ltHTML(x.date, x.hour)}
+      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">${t("Add to Google Calendar")}</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">${t("Apple / Outlook calendar")}</a>${isLate(x.date) ? `<span class="mute small">${t("Fixed, the cancel deadline has passed")}</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">${t("Cancel")}</button>`}</div></li>`; }).join("") || `<li class="mute">${t("No slots booked yet.")}</li>`;
     if (MONTH && $("#bCal").childElementCount) drawCal();
     $("#sBooked").classList.toggle("hidden", !MINE.length);
     $("#sBookedList").innerHTML = MINE.map(x => `<button type="button" class="slot" data-use="${esc(x.id)}">${esc(shortDay(x.date))} · ${pad(x.hour)}:00</button>`).join("");
@@ -511,7 +516,7 @@ function watchWeek() {
   const from = MONTH + "-01", to = monthEnd(MONTH);
   $("#bPrev").disabled = MONTH <= ibizaNow().date.slice(0, 7);
   $("#bNext").disabled = to >= lastBookable();
-  $("#bMonth").textContent = new Date(from + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" });
+  $("#bMonth").textContent = new Date(from + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", month: "long", year: "numeric" });
   tierInfo();
   weekUnsub = fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", from), fsM.where("date", "<=", to)), s => {
     TAKEN = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
@@ -521,31 +526,34 @@ function watchWeek() {
 }
 const isOpen = date => freeHours(date).length > 0;
 const hasMine = date => ALLMINE.some(m => m.date === date && !isPast(m.date, m.hour));
+// weekday heads Monday to Sunday in the resident's language (1 Jan 2024 was a Monday)
+const DOW = LANG === "en" ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+  : [1, 2, 3, 4, 5, 6, 7].map(d => { const s = new Date(Date.UTC(2024, 0, d, 12)).toLocaleDateString(LOC, { timeZone: "UTC", weekday: "short" }).replace(/\./g, ""); return s.charAt(0).toUpperCase() + s.slice(1, 3); });
 function drawCal() {
   const from = MONTH + "-01", to = monthEnd(MONTH), lead = (weekday(from) + 6) % 7;
-  let html = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(d => `<div class="dow">${d}</div>`).join("") + "<div></div>".repeat(lead);
+  let html = DOW.map(d => `<div class="dow">${esc(d)}</div>`).join("") + "<div></div>".repeat(lead);
   for (let date = from; date <= to; date = addDays(date, 1)) {
     const open = isOpen(date), mine = hasMine(date), n = +date.slice(8);
-    html += `<button type="button" class="d${open ? " open" : ""}${mine ? " has" : ""}${date === SEL ? " sel" : ""}" ${open || mine ? `data-day="${date}"` : "disabled"} aria-label="${esc(dayLabel(date))}${open ? "" : ", not bookable"}">${n}</button>`;
+    html += `<button type="button" class="d${open ? " open" : ""}${mine ? " has" : ""}${date === SEL ? " sel" : ""}" ${open || mine ? `data-day="${date}"` : "disabled"} aria-label="${esc(dayLabel(date))}${open ? "" : esc(t(", not bookable"))}">${n}</button>`;
   }
   $("#bCal").innerHTML = html;
   drawTimes();
 }
 function drawTimes() {
-  if (!SEL) { $("#bTimes").innerHTML = `<p class="mute small">${[...document.querySelectorAll("#bCal .d.open")].length ? "Pick one of the highlighted days." : "No bookable days this month."}</p>`; return; }
+  if (!SEL) { $("#bTimes").innerHTML = `<p class="mute small">${t([...document.querySelectorAll("#bCal .d.open")].length ? "Pick one of the highlighted days." : "No bookable days this month.")}</p>`; return; }
   const hours = [...new Set([...dayHours(SEL), ...ALLMINE.filter(m => m.date === SEL && !isPast(m.date, m.hour)).map(m => +m.hour)])].sort((a, b) => a - b);
   $("#bTimes").innerHTML = `<div class="day"><h3>${esc(dayLabel(SEL))}</h3><div class="slotpick">${hours.map(h => {
-    const id = slotId(SEL, h), t = TAKEN[id];
-    if (t && t.uid === me.uid) return isLate(SEL) ? `<button type="button" class="slot mine" disabled>${pad(h)}:00 · yours ✓${ltHTML(SEL, h)}</button>` : `<button type="button" class="slot mine" data-unbook="${id}">${pad(h)}:00 · yours ✓${ltHTML(SEL, h)}</button>`;
-    if (t || BUSY.has(id)) return `<button type="button" class="slot" disabled>${pad(h)}:00${ltHTML(SEL, h)}</button>`;
+    const id = slotId(SEL, h), tk = TAKEN[id];
+    if (tk && tk.uid === me.uid) return isLate(SEL) ? `<button type="button" class="slot mine" disabled>${pad(h)}:00 · ${t("yours ✓")}${ltHTML(SEL, h)}</button>` : `<button type="button" class="slot mine" data-unbook="${id}">${pad(h)}:00 · ${t("yours ✓")}${ltHTML(SEL, h)}</button>`;
+    if (tk || BUSY.has(id)) return `<button type="button" class="slot" disabled>${pad(h)}:00${ltHTML(SEL, h)}</button>`;
     return `<button type="button" class="slot" data-book="${id}">${pad(h)}:00${ltHTML(SEL, h)}</button>`;
   }).join("")}</div></div>`;
 }
 $("#bCal").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { SEL = b.dataset.day; drawCal(); } });
 function tierInfo() {
   const month = ibizaNow().date.slice(0, 7), max = maxFor(month), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
-  const nb = Object.entries(BONUS).filter(([m, n]) => n && m >= month).map(([m, n]) => `${n} extra slot${n > 1 ? "s" : ""} in ${new Date(m + "-15T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", month: "long" })} 🎡`).join(", ");
-  $("#bTier").textContent = (max ? `You can book ${max} slot${max > 1 ? "s" : ""} this month (${used} booked). ` : "") + (nb ? `Prize wheel: ${nb}. ` : "") + "Slots can be booked from Tuesday of next week on (Mondays are reserved).";
+  const nb = Object.entries(BONUS).filter(([m, n]) => n && m >= month).map(([m, n]) => tn(n, "{n} extra slot in {month}", "{n} extra slots in {month}", { month: new Date(m + "-15T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", month: "long" }) }) + " 🎡").join(", ");
+  $("#bTier").textContent = (max ? tn(max, "You can book {n} slot this month ({used} booked).", "You can book {n} slots this month ({used} booked).", { used }) + " " : "") + (nb ? t("Prize wheel: {list}.", { list: nb }) + " " : "") + t("Slots can be booked from Tuesday of next week on (Mondays are reserved).");
 }
 $("#bPrev").addEventListener("click", () => { MONTH = addDays(MONTH + "-01", -1).slice(0, 7); SEL = null; watchWeek(); });
 $("#bNext").addEventListener("click", () => { MONTH = addDays(monthEnd(MONTH), 1).slice(0, 7); SEL = null; watchWeek(); });
@@ -561,8 +569,8 @@ document.addEventListener("click", async e => {
   if (b.dataset.book) {
     const [date, hour] = b.dataset.book.split("_");
     const month = date.slice(0, 7), max = maxFor(month), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
-    if (max && used >= max) return setMsg(msg, `You've already booked ${used} of ${max} slot${max > 1 ? "s" : ""} for ${new Date(date + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", month: "long" })}. Cancel one first if you'd like a different time.`, "err");
-    if (!confirm(`Book ${dayLabel(date)}, ${hourLabel(hour)} (Ibiza time)?`)) return;
+    if (max && used >= max) return setMsg(msg, tn(max, "You've already booked {used} of {n} slot for {month}. Cancel one first if you'd like a different time.", "You've already booked {used} of {n} slots for {month}. Cancel one first if you'd like a different time.", { used, month: new Date(date + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", month: "long" }) }), "err");
+    if (!confirm(t("Book {day}, {hour} (Ibiza time)?", { day: dayLabel(date), hour: hourLabel(hour) }))) return;
     b.disabled = true;
     try {
       await fsM.runTransaction(db, async tx => {
@@ -570,7 +578,7 @@ document.addEventListener("click", async e => {
         if ((await tx.get(ref)).exists()) throw new Error("taken");
         tx.set(ref, { uid: me.uid, slug: acc.slug, name: acc.name, date, hour, t: fsM.serverTimestamp() });
       });
-      setMsg(msg, `Booked: ${dayLabel(date)}, ${hourLabel(hour)} ✓`, "ok");
+      setMsg(msg, t("Booked: {day}, {hour} ✓", { day: dayLabel(date), hour: hourLabel(hour) }), "ok");
     } catch (err) {
       b.disabled = false;
       setMsg(msg, err.message === "taken" || err.code === "permission-denied" ? "Sorry, someone else just booked this slot. Please pick another one." : niceError(err), "err");
@@ -578,8 +586,8 @@ document.addEventListener("click", async e => {
   }
   if (b.dataset.unbook) {
     const [date, hour] = b.dataset.unbook.split("_");
-    if (isLate(date)) return setMsg(msg, `This slot can't be cancelled any more: slots can only be cancelled until Sunday midnight (Ibiza time) in the week before. Please write to us in Your Chat if something came up.`, "err");
-    if (!confirm(`Cancel your slot on ${dayLabel(date)}, ${hourLabel(hour)}?`)) return;
+    if (isLate(date)) return setMsg(msg, "This slot can't be cancelled any more: slots can only be cancelled until Sunday midnight (Ibiza time) in the week before. Please write to us in Your Chat if something came up.", "err");
+    if (!confirm(t("Cancel your slot on {day}, {hour}?", { day: dayLabel(date), hour: hourLabel(hour) }))) return;
     try { await fsM.deleteDoc(fsM.doc(db, "slots", b.dataset.unbook)); setMsg(msg, "Slot cancelled.", "ok"); }
     catch (err) { setMsg(msg, niceError(err), "err"); }
   }
@@ -590,10 +598,10 @@ function watchLists() {
   const sorted = s => s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.t?.seconds || 9e9) - (a.t?.seconds || 9e9));
   unsub.push(fsM.onSnapshot(mine("shows"), s => {
     const l = sorted(s);
-    $("#showList").innerHTML = l.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(STATUS[x.status]?.[0] || x.status)}</span></h3>
-      <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.origName || x.fileName)}</div>
-      <div class="mute small">Instagram promo: ${x.postAt && ibizaToDate(...x.postAt.split("T")) ? atHTML(ibizaToDate(...x.postAt.split("T"))) : "3 days before your show (standard)"}</div>
-      ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">Delete this upload</button>` : ""}</li>`).join("") || '<li class="mute">No shows uploaded yet.</li>';
+    $("#showList").innerHTML = l.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(t(STATUS[x.status]?.[0] || x.status))}</span></h3>
+      <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(t(FREQ[x.freq] || "")) : ""} · ${esc(x.origName || x.fileName)}</div>
+      <div class="mute small">${t("Instagram promo:")} ${x.postAt && ibizaToDate(...x.postAt.split("T")) ? atHTML(ibizaToDate(...x.postAt.split("T"))) : esc(t("3 days before your show (standard)"))}</div>
+      ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">${t("Delete this upload")}</button>` : ""}</li>`).join("") || `<li class="mute">${t("No shows uploaded yet.")}</li>`;
   }));
   unsub.push(fsM.onSnapshot(mine("publish"), s => {
     PUBS = sorted(s); drawPubs();
@@ -613,20 +621,20 @@ const PUBTEXT = {
   soundcloud: ["SoundCloud", "Would you like a mix on our SoundCloud channel, or your own SoundCloud set reposted by us? Send it here and we'll take care of it within a few hours. Your DJ name is added to the title for you.", "Your SoundCloud uploads and reposts"] };
 function drawPubs() {
     $("#pubList").innerHTML = PUBS.filter(x => (x.kind === "mixcloud") === (PUBTAB === "mixcloud")).map(x => {
-      const st = x.status === "done" ? [`Online ✓`, "done"] : x.status === "error" ? ["Please send it again", ""] : ["Received", "new"];
-      const what = x.kind === "repost" ? "Repost on SoundCloud" : `Upload to ${PUBKIND[x.kind] || x.kind}`;
+      const st = x.status === "done" ? [t("Online ✓"), "done"] : x.status === "error" ? [t("Please send it again"), ""] : [t("Received"), "new"];
+      const what = x.kind === "repost" ? t("Repost on SoundCloud") : t("Upload to {where}", { where: PUBKIND[x.kind] || x.kind });
       return `<li><h3>${esc(x.kind === "repost" ? (x.link || "").replace(/^https:\/\/(www\.|m\.)?/, "").split("?")[0] : x.title)} <span class="pill ${st[1]}">${esc(st[0])}</span></h3>
-        <div class="mute small">${esc(what)}${x.host ? ` · host: ${esc(x.host)}${x.hostTagged ? " ✓ (accept the invite on Mixcloud)" : ""}` : ""}${x.t ? " · " + esc(new Date(x.t.seconds * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })) : ""}</div>
-        ${x.url ? `<a class="linkbtn" href="${esc(x.url)}" target="_blank" rel="noopener">Open on ${x.kind === "mixcloud" ? "Mixcloud" : "SoundCloud"}</a>` : ""}
-        ${x.status === "new" && !x.sheetRow ? `<button class="linkbtn" data-del-pub="${esc(x.id)}">Delete this request</button>` : ""}</li>`;
-    }).join("") || '<li class="mute">Nothing sent yet.</li>';
+        <div class="mute small">${esc(what)}${x.host ? ` · ${t("host")}: ${esc(x.host)}${x.hostTagged ? " " + esc(t("✓ (accept the invite on Mixcloud)")) : ""}` : ""}${x.t ? " · " + esc(new Date(x.t.seconds * 1000).toLocaleDateString(LOC, { day: "numeric", month: "short", year: "numeric" })) : ""}</div>
+        ${x.url ? `<a class="linkbtn" href="${esc(x.url)}" target="_blank" rel="noopener">${t("Open on {where}", { where: x.kind === "mixcloud" ? "Mixcloud" : "SoundCloud" })}</a>` : ""}
+        ${x.status === "new" && !x.sheetRow ? `<button class="linkbtn" data-del-pub="${esc(x.id)}">${t("Delete this request")}</button>` : ""}</li>`;
+    }).join("") || `<li class="mute">${t("Nothing sent yet.")}</li>`;
 }
 document.querySelectorAll('[data-tab="mixcloud"], [data-tab="soundcloud"]').forEach(b => b.addEventListener("click", () => {
   PUBTAB = b.dataset.tab;
   const panel = document.querySelector(`[data-panel="${PUBTAB}"]`), list = $("#pubList").closest(".card");
   if ($("#pubForm").parentElement !== panel) { panel.append($("#pubForm"), list); setMsg($("#pMsg"), ""); }
   const [h, intro, lh] = PUBTEXT[PUBTAB];
-  $("#pHead").textContent = h; $("#pIntro").textContent = intro; $("#pListHead").textContent = lh;
+  $("#pHead").textContent = h; $("#pIntro").textContent = t(intro); $("#pListHead").textContent = t(lh);
   $("#pKindBox").classList.toggle("hidden", PUBTAB !== "soundcloud");
   fillPub(); drawPubs();
 }));
@@ -636,7 +644,7 @@ function fillPub() {
   $("#pDesc").maxLength = kind === "soundcloud" ? 4000 : 1000;
   $("#pHostBox").classList.toggle("hidden", kind !== "mixcloud");
 }
-$("#pIntro").textContent = PUBTEXT.mixcloud[1]; fillPub();
+$("#pIntro").textContent = t(PUBTEXT.mixcloud[1]); fillPub();
 // "mixcloud.com/name", "https://www.mixcloud.com/name/" or "@name" → "name"
 const mcUser = v => v.trim().replace(/^https?:\/\/(www\.|m\.)?/i, "").replace(/^mixcloud\.com\//i, "").replace(/^@/, "").split(/[/?#]/)[0];
 $("#pKind").addEventListener("change", fillPub);
@@ -655,21 +663,21 @@ $("#pubForm").addEventListener("submit", async e => {
   const file = $("#pFile").files[0], cover = $("#pCover").files[0];
   const title = $("#pTitle").value.trim(), genre = $("#pGenre").value.split(",").map(x => x.trim()).filter(Boolean).slice(0, 5).join(", "), description = $("#pDesc").value.trim();
   if (!file) return setMsg(msg, "Please choose the audio file of your mix.", "err");
-  if (!/^audio\//.test(typeOf(file)) || file.size > 1.6e9) return setMsg(msg, `"${file.name}" is not an audio file we can take. Please choose an MP3, WAV, AIFF or FLAC up to 1.5 GB.`, "err");
+  if (!/^audio\//.test(typeOf(file)) || file.size > 1.6e9) return setMsg(msg, t('"{name}" is not an audio file we can take. Please choose an MP3, WAV, AIFF or FLAC up to 1.5 GB.', { name: file.name }), "err");
   if (!title) return setMsg(msg, "Please give your mix a name.", "err");
   if (!genre) return setMsg(msg, "Please add the genre.", "err");
   if (!description) return setMsg(msg, "Please write a description.", "err");
-  if (!cover || !/^image\//.test(typeOf(cover))) return setMsg(msg, cover ? `"${cover.name}" is not a picture. Please choose a JPG or PNG.` : "Please add a cover picture.", "err");
+  if (!cover || !/^image\//.test(typeOf(cover))) return setMsg(msg, cover ? t('"{name}" is not a picture. Please choose a JPG or PNG.', { name: cover.name }) : "Please add a cover picture.", "err");
   const host = kind === "mixcloud" ? mcUser($("#pHost").value) : "";
   if (host && !/^[\w.-]{1,60}$/.test(host)) return setMsg(msg, "Please enter only your Mixcloud username, as in mixcloud.com/your-name.", "err");
   btn.disabled = true;
   try {
     const doc = { ...base, title, genre, description: description.slice(0, $("#pDesc").maxLength), fileName: file.name, ...(host ? { host } : {}) };
-    setMsg(msg, "Uploading your mix… 0%");
-    doc.path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(file.name)}`, file, $("#pBar"), typeOf(file), p => setMsg(msg, `Uploading your mix… ${Math.round(p * 100)}%`));
+    setMsg(msg, t("Uploading your mix… {p}%", { p: 0 }));
+    doc.path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(file.name)}`, file, $("#pBar"), typeOf(file), p => setMsg(msg, t("Uploading your mix… {p}%", { p: Math.round(p * 100) })));
     doc.coverPath = await upload(`promo/${me.uid}/${Date.now()}-cover.jpg`, await shrink(cover, 3000), null, "image/jpeg");
     await fsM.addDoc(fsM.collection(db, "publish"), doc);
-    setMsg(msg, `Thanks! Your mix goes on ${PUBKIND[kind]} within a few hours. You'll find the link below.`, "ok");
+    setMsg(msg, t("Thanks! Your mix goes on {where} within a few hours. You'll find the link below.", { where: PUBKIND[kind] }), "ok");
     for (const id of ["pFile", "pCover", "pTitle", "pGenre", "pDesc", "pHost"]) $("#" + id).value = "";
     $("#pAired").checked = false;
     $("#pBar").hidden = true;
@@ -677,7 +685,7 @@ $("#pubForm").addEventListener("submit", async e => {
   btn.disabled = false;
 });
 $("#pubList").addEventListener("click", async e => {
-  const id = e.target.dataset.delPub; if (!id || !confirm("Delete this request?")) return;
+  const id = e.target.dataset.delPub; if (!id || !confirm(t("Delete this request?"))) return;
   const x = PUBS.find(p => p.id === id) || {};
   try {
     for (const path of [x.path, x.coverPath]) if (path) await stM.deleteObject(stM.ref(st, path)).catch(() => {});
@@ -685,7 +693,7 @@ $("#pubList").addEventListener("click", async e => {
   } catch (err) { alert(niceError(err)); }
 });
 $("#showList").addEventListener("click", async e => {
-  const id = e.target.dataset.delShow; if (!id || !confirm("Delete this upload?")) return;
+  const id = e.target.dataset.delShow; if (!id || !confirm(t("Delete this upload?"))) return;
   try {
     const d = await fsM.getDoc(fsM.doc(db, "shows", id));
     if (d.exists() && d.data().path) await stM.deleteObject(stM.ref(st, d.data().path)).catch(() => {});
@@ -736,7 +744,7 @@ function pageRuleHit(text) {
 }
 // link fields from social.js (Instagram, SoundCloud, … Website); each is checked against its platform before sending
 const LINKS = window.ISR_LINKS;
-$("#eLinks").innerHTML = LINKS.LIST.map(p => `<div><label for="eL-${p.key}">${p.label}</label><input id="eL-${p.key}" maxlength="300"${p.handle ? "" : ' inputmode="url"'} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${p.handle ? "@" : p.key === "website" ? "yourwebsite.com" : "Paste your " + p.label + " link"}"></div>`).join("");
+$("#eLinks").innerHTML = LINKS.LIST.map(p => `<div><label for="eL-${p.key}">${esc(t(p.label))}</label><input id="eL-${p.key}" maxlength="300"${p.handle ? "" : ' inputmode="url"'} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${p.handle ? "@" : p.key === "website" ? "yourwebsite.com" : esc(t("Paste your {name} link", { name: p.label }))}"></div>`).join("");
 $("#pageForm").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("#eMsg"), btn = $("#eBtn"), f = $("#eFile").files[0];
@@ -747,7 +755,7 @@ $("#pageForm").addEventListener("submit", async e => {
     if (v === null) bad.push(p); else if (v) links[p.key] = v;
   }
   if (bad.length) {
-    setMsg(msg, "Please check: " + bad.map(p => p.label + (p.domains.length ? ` (needs a ${p.domains[0]} link)` : " (not a web address)")).join(", "), "err");
+    setMsg(msg, t("Please check:") + " " + bad.map(p => t(p.label) + " " + (p.domains.length ? t("(needs a {domain} link)", { domain: p.domains[0] }) : t("(not a web address)"))).join(", "), "err");
     $("#eL-" + bad[0].key).focus(); return;
   }
   const { bio, removed } = cleanBio($("#eBio").value); // sentences that break the house rules are left out
@@ -760,7 +768,7 @@ $("#pageForm").addEventListener("submit", async e => {
       photoUrl = await stM.getDownloadURL(stM.ref(st, photoPath));
     }
     await fsM.setDoc(fsM.doc(db, "pages", acc.slug), { uid: me.uid, slug: acc.slug, name: acc.name, bio, links, photoUrl, removed: removed.join("\n").slice(0, 3000), t: fsM.serverTimestamp() });
-    setMsg(msg, removed.length ? `Saved! Your page is updated. We left out ${removed.length === 1 ? "one sentence" : removed.length + " sentences"} that can't be on your ISR page (other radio stations, or words we don't allow).` : "Saved! Your page is updated.", "ok");
+    setMsg(msg, removed.length ? tn(removed.length, "Saved! Your page is updated. We left out one sentence that can't be on your ISR page (other radio stations, or words we don't allow).", "Saved! Your page is updated. We left out {n} sentences that can't be on your ISR page (other radio stations, or words we don't allow).") : "Saved! Your page is updated.", "ok");
     $("#eFile").value = ""; $("#eBar").hidden = true; loadPage();
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;

@@ -2,10 +2,11 @@
 // payment came in (scripts/prize_wheel.py, odds in wheel.json); the wheel only turns to it. Spinning = spun: true on the
 // own ticket (firestore.rules, spins/{id}), allowed once and only while the ticket is valid.
 import { db, fsM, $, esc, niceError } from "../portal/fb.js";
+import { t, LOC } from "./i18n.js?v=1";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
 const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
-const fmt = s => new Date(s + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "long" });
+const fmt = s => new Date(s + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", day: "numeric", month: "long" });
 const ts = t => t?.toDate ? t.toDate() : new Date(t || 0);
 
 // segments sized by their odds, so the wheel shows the real chances; first segment starts at the top (pointer)
@@ -21,9 +22,9 @@ function svg() {
     return `<path d="M${c},${c} L${x1},${y1} A${r},${r} 0 ${big} 1 ${x2},${y2} Z" fill="${esc(s.color)}" stroke="#fff" stroke-width="2"/>${label}`;
   }).join("")}<circle cx="${c}" cy="${c}" r="26" fill="#1c1c1e"/></g><path d="M${c - 12},4 L${c + 12},4 L${c},30 Z" fill="#1c1c1e"/></svg>`;
 }
-const odds = () => `<details class="small"><summary class="mute">Prizes and chances</summary><ul class="odds">${W.prizes.map(p =>
-  `<li><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.label)} · ${p.odds} %</li>`).join("")}</ul>
-  <p class="mute small">The prize is drawn by our server when your payment comes in, the wheel only shows it. One spin per monthly payment, for every paying resident alike. Spin within ${W.days} days of your payment. Prizes can't be swapped or paid out in cash (the free month is a refund of that month's fee). Prizes and chances can change for future payments.</p></details>`;
+const odds = () => `<details class="small"><summary class="mute">${t("Prizes and chances")}</summary><ul class="odds">${W.prizes.map(p =>
+  `<li><span class="dot" style="background:${esc(p.color)}"></span>${esc(t(p.label))} · ${p.odds} %</li>`).join("")}</ul>
+  <p class="mute small">${t("The prize is drawn by our server when your payment comes in, the wheel only shows it. One spin per monthly payment, for every paying resident alike. Spin within {days} days of your payment. Prizes can't be swapped or paid out in cash (the free month is a refund of that month's fee). Prizes and chances can change for future payments.", { days: W.days })}</p></details>`;
 
 // test: the admin tab "Glücksrad" shows the same wheel with test tickets (test: true) only for the admin's own login.
 // Residents see nothing while wheel.json has live: false.
@@ -36,11 +37,11 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
     const won = list.filter(x => !!x.test === test && x.spun && P[x.prize]).sort((a, b) => a.charge < b.charge ? 1 : -1).slice(0, 6);
     card.classList.toggle("hidden", !test && !open && !won.length);
     if (!open && !won.length) { card.innerHTML = test ? '<p class="mute small">No test spin yet. Tap "Test-Dreh anlegen".</p>' : ""; return; }
-    card.innerHTML = `<h2>🎡 Prize wheel${test ? " · TEST" : ""}</h2>` + (open
-      ? `<p>Thanks for your payment on ${esc(fmt(open.charge))}! You have one spin. Every spin wins something.</p>
-         <div class="wheelbox">${svg()}</div><div class="actions"><button class="btn" id="spinBtn" data-spin="${esc(open.id)}">Spin the wheel</button></div><p class="msg" id="spinMsg"></p>`
-      : `<p class="mute small">Your next spin comes with your next monthly payment.</p>`)
-      + (won.length ? `<h3>Your prizes</h3><ul class="list">${won.map(x => `<li><b>${esc(P[x.prize].label)}</b> <span class="mute small">· payment ${esc(fmt(x.charge))}${x.status === "done" ? " · done ✓" : ""}</span><div class="small">${esc(P[x.prize].won)}</div></li>`).join("")}</ul>` : "")
+    card.innerHTML = `<h2>🎡 ${t("Prize wheel")}${test ? " · TEST" : ""}</h2>` + (open
+      ? `<p>${t("Thanks for your payment on {date}! You have one spin. Every spin wins something.", { date: esc(fmt(open.charge)) })}</p>
+         <div class="wheelbox">${svg()}</div><div class="actions"><button class="btn" id="spinBtn" data-spin="${esc(open.id)}">${t("Spin the wheel")}</button></div><p class="msg" id="spinMsg"></p>`
+      : `<p class="mute small">${t("Your next spin comes with your next monthly payment.")}</p>`)
+      + (won.length ? `<h3>${t("Your prizes")}</h3><ul class="list">${won.map(x => `<li><b>${esc(t(P[x.prize].label))}</b> <span class="mute small">· ${t("payment {date}", { date: esc(fmt(x.charge)) })}${x.status === "done" ? " · " + t("done ✓") : ""}</span><div class="small">${esc(t(P[x.prize].won))}</div></li>`).join("")}</ul>` : "")
       + odds();
   };
   card.onclick = async e => {
@@ -59,7 +60,7 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
     g.style.transition = reduce ? "none" : "transform 5.5s cubic-bezier(.12,.7,.15,1)";
     g.style.transform = `rotate(${360 * 6 - at}deg)`;
     setTimeout(() => {
-      card.querySelector("#spinMsg").innerHTML = `<b>🎉 You won: ${esc(p.label)}!</b><br>${esc(p.won)}`; card.querySelector("#spinMsg").className = "msg ok";
+      card.querySelector("#spinMsg").innerHTML = `<b>🎉 ${t("You won: {prize}!", { prize: esc(t(p.label)) })}</b><br>${esc(t(p.won))}`; card.querySelector("#spinMsg").className = "msg ok";
       b.remove();
       setTimeout(() => { busy = false; draw(); }, 6000);
     }, reduce ? 50 : 5700);
