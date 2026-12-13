@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../portal/portal.css">
-<style>.aired{display:flex;gap:10px;align-items:flex-start;margin:18px 0 0;font-weight:400;cursor:pointer}.aired input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#1d1d1f}</style>
+<style>.aired{display:flex;gap:10px;align-items:flex-start;margin:18px 0 0;font-weight:400;cursor:pointer}.aired input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#1d1d1f}.langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}</style>
 <script defer data-domain="beta.ibizastardustradio.com" src="https://plausible.io/js/script.outbound-links.tagged-events.js"></script>
 <script>window.plausible=window.plausible||function(){(window.plausible.q=window.plausible.q||[]).push(arguments)}</script>
 </head>
@@ -23,7 +23,7 @@
   <section id="welcome" class="hidden">
     <span class="mute small">Ibiza Stardust Radio · Resident area</span>
     <h1 id="wHello">Welcome</h1>
-    <p>Choose a password for your resident area. You'll log in with <b id="wEmail"></b> from now on.</p>
+    <p>Choose a password for your resident area. From now on you log in with this email: <b id="wEmail"></b></p>
     <form class="card" id="welcomeForm">
       <label for="wPass">New password (at least 8 characters)</label><input id="wPass" type="password" autocomplete="new-password" minlength="8" required>
       <label for="wPass2">Repeat password</label><input id="wPass2" type="password" autocomplete="new-password" minlength="8" required>
@@ -236,6 +236,6 @@
 <p class="mute small" style="text-align:center;margin:32px 0"><a href="../legal/">Legal notice &amp; privacy</a></p>
 </main>
 <script src="../social.js?v=3"></script>
-<script type="module" src="app.js?v=22"></script>
+<script type="module" src="app.js?v=23"></script>
 </body>
 </html>
