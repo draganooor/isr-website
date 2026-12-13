@@ -464,8 +464,8 @@ async function startArchive() {
     const eur = x => new Intl.NumberFormat(LOC, { style: "currency", currency: "EUR" }).format(x);
     const sum = () => {
       const y = $("#archPlan").value === "y", net = +(y ? conf.priceYear : conf.price) || (y ? 99 : 9.9), pct = +conf.tax || 0;
-      const vat = Math.round(net * pct) / 100, row = (a, b, bold) => `<tr${bold ? ' style="font-weight:700;border-top:1px solid currentColor"' : ""}><td style="padding:3px 0">${a}</td><td style="text-align:right">${b}</td></tr>`;
-      $("#archSum").innerHTML = row(y ? t("Price per year") : t("Price per month"), eur(net)) + (pct ? row(t("VAT {pct}%", { pct }), eur(vat)) : "") + row(t("Total"), eur(net + vat), true);
+      const vat = Math.round(net * pct) / 100, row = (a, b, bold, faint) => `<tr${bold ? ' style="font-weight:700;border-top:1px solid currentColor"' : faint ? ' class="mute" style="font-size:.85em"' : ""}><td style="padding:3px 0">${a}</td><td style="text-align:right">${b}</td></tr>`;
+      $("#archSum").innerHTML = row(y ? t("Price per year") : t("Price per month"), eur(net)) + (pct ? row(t("VAT {pct}%", { pct }), eur(vat), false, true) : "") + row(t("Total"), eur(net + vat), true);
     };
     $("#archPlan").addEventListener("change", sum); sum();
     window.paypal.Buttons({
