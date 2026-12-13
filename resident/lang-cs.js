@@ -341,4 +341,5 @@ export const T = [
 /*338*/ "Doručovací adresa (ulice, PSČ, město, země)",
 /*339*/ "Díky! Pošleme to na: {addr}",
 /*340*/ "Vyplň prosím všechna pole.",
+/*341*/ "Všechny ceny plus 19 % DPH.",
 ];

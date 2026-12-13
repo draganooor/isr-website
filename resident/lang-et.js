@@ -341,4 +341,5 @@ export const T = [
 /*338*/ "Tarneaadress (tänav, sihtnumber, linn, riik)",
 /*339*/ "Aitäh! Saadame selle aadressile: {addr}",
 /*340*/ "Palun täida kõik väljad.",
+/*341*/ "Kõikidele hindadele lisandub 19% käibemaks.",
 ];

@@ -341,4 +341,5 @@ export const T = [
 /*338*/ "Toimitusosoite (katu, postinumero, kaupunki, maa)",
 /*339*/ "Kiitos! Lähetämme sen osoitteeseen: {addr}",
 /*340*/ "Täytä kaikki kentät.",
+/*341*/ "Kaikkiin hintoihin lisätään 19 % ALV.",
 ];

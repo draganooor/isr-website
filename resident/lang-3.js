@@ -142,4 +142,5 @@ export const S3 = {
 "Shipping address (street, postcode, city, country)": ["Lieferadresse (Straße, PLZ, Ort, Land)", "Dirección de envío (calle, código postal, ciudad, país)", "Indirizzo di spedizione (via, CAP, città, paese)", "Adresse de livraison (rue, code postal, ville, pays)", "Morada de envio (rua, código postal, cidade, país)", "Verzendadres (straat, postcode, plaats, land)"],
 "Thanks! We'll send it to: {addr}": ["Danke! Wir schicken es an: {addr}", "¡Gracias! Lo enviaremos a: {addr}", "Grazie! Lo spediremo a: {addr}", "Merci ! Nous l'enverrons à : {addr}", "Obrigado! Vamos enviá-lo para: {addr}", "Bedankt! We sturen het naar: {addr}"],
 "Please fill in all fields.": ["Bitte alle Felder ausfüllen.", "Rellena todos los campos, por favor.", "Compila tutti i campi, per favore.", "Merci de remplir tous les champs.", "Preenche todos os campos, por favor.", "Vul alle velden in."],
+"All prices plus 19% VAT.": ["Alle Preise zzgl. 19 % MwSt.", "Todos los precios más 19 % de IVA.", "Tutti i prezzi più IVA al 19%.", "Tous les prix plus 19 % de TVA.", "Todos os preços acrescem 19 % de IVA.", "Alle prijzen exclusief 19% btw."],
 };
