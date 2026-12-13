@@ -9,11 +9,10 @@ DTSTAMP:20261018T150000Z
 DTSTART:20261217T150000Z
 DTEND:20261217T160000Z
 SUMMARY:shyamasutra on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
 URL:https://beta.ibizastardustradio.com/#dj-shyamasutra
 LOCATION:https://beta.ibizastardustradio.com/
-STATUS:TENTATIVE
+STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M

@@ -13,11 +13,10 @@ DTSTAMP:20261021T210000Z
 DTSTART:20261220T210000Z
 DTEND:20261220T220000Z
 SUMMARY:DJ MAPJ on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
 URL:https://beta.ibizastardustradio.com/#dj-dj-mapj
 LOCATION:https://beta.ibizastardustradio.com/
-STATUS:TENTATIVE
+STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M
