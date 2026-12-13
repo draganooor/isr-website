@@ -127,6 +127,20 @@ def match_by_name(everyone, donor, note):
     return strong, weak
 
 
+_archive = {"subs": None}
+
+
+def archive_sub(fs, sub):
+    """True for a subscription of the show archive (archiveSubs, see paypal_archive.py)."""
+    if _archive["subs"] is None:
+        try:
+            import paypal_archive
+            _archive["subs"] = {(d.get("sub") or "").strip() for _, d in paypal_archive.subs(fs)}
+        except Exception:
+            _archive["subs"] = set()
+    return sub in _archive["subs"]
+
+
 def first_payment(fs, ti):
     """True for a one-off payment and for the very first payment of a PayPal subscription (that one counts as a
     donation); False for the follow-up payments of a subscription. A subscription we haven't seen yet is checked
@@ -137,6 +151,8 @@ def first_payment(fs, ti):
     sub, tx = ti.get("paypal_reference_id"), ti.get("transaction_id")
     if not sub:
         return True  # PayPal didn't say which subscription: treat it like a donation, it shows on the admin page if unmatched
+    if archive_sub(fs, sub):
+        return False  # show archive subscription (paypal_archive.py): never a donation
     known = fs.get(f"paypalSubs/{sub}")
     if known:
         return known.get("firstTx") == tx

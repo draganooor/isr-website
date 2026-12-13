@@ -142,6 +142,18 @@ service cloud.firestore {
         && request.resource.data.coverPath.matches('tracks/' + request.auth.uid + '/.+');
       allow update, delete: if admin();
     }
+    // show archive booked as a PayPal subscription in the resident area (scripts/paypal_archive.py checks it with PayPal
+    // and writes status/active; the resident only hands over the subscription id of their own page)
+    match /archiveSubs/{slug} {
+      allow read: if admin() || (resident() && slug == acc().slug);
+      function subOk() { return resident() && slug == acc().slug
+        && request.resource.data.uid == request.auth.uid && request.resource.data.slug == slug
+        && request.resource.data.sub is string && request.resource.data.sub.size() > 0 && request.resource.data.sub.size() <= 64
+        && request.resource.data.t == request.time; }
+      allow create: if subOk() && request.resource.data.keys().hasOnly(['uid', 'slug', 'sub', 't']);
+      allow update: if subOk() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'slug', 'sub', 't']);
+      allow delete: if admin();
+    }
     // PayPal donations seen by the calendar sync (paypal_donations.py); only ISR sees them
     match /donations/{id} {
       allow read, update, delete: if admin();

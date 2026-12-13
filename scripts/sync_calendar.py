@@ -425,6 +425,11 @@ def main():
             print(resident_invites.run(s, project))
         except Exception as e:
             print("resident invites failed:", e)
+        try:  # show archive as PayPal subscription: plan, check subscriptions (paypal_archive.py)
+            import paypal_archive
+            print(paypal_archive.run(s, project))
+        except Exception as e:
+            print("paypal archive failed:", e)
         try:  # PayPal donations of accepted guests → supporter booking link (paypal_donations.py)
             import paypal_donations
             print(paypal_donations.run(s, project))
