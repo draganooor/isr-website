@@ -64,6 +64,6 @@ export function languageMenu(where, inside) {
   sel.className = "langpick"; sel.setAttribute("aria-label", "Language");
   sel.innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}"${k === LANG ? " selected" : ""}>${v}</option>`).join("");
   sel.addEventListener("change", () => { try { localStorage.setItem(KEY, sel.value); } catch (e) {} location.reload(); });
-  if (where) where.parentNode.insertBefore(sel, where); else inside.appendChild(sel);
+  if (where) where.parentNode.insertBefore(sel, where); else if (inside) inside.appendChild(sel);
   return sel;
 }
