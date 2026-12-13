@@ -227,4 +227,21 @@ TRIGGER:-PT15M
 DESCRIPTION:DJ Dan Carver starts in 15 minutes
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:dj-dan-carver-20270613T2000@ibizastardustradio
+DTSTAMP:20270414T180000Z
+DTSTART:20270613T180000Z
+DTEND:20270613T190000Z
+SUMMARY:DJ Dan Carver on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-dj-dan-carver
+LOCATION:https://beta.ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Dan Carver starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR
