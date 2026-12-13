@@ -32,6 +32,10 @@ service cloud.firestore {
       // the resident clears their used invite after setting a password
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invite']) && !('invite' in request.resource.data);
+      // the resident's browser languages (resident/app.js saveLangs), read by scripts/resident_langs.py
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['langs'])
+        && request.resource.data.langs is list && request.resource.data.langs.size() <= 5;
     }
     // one-time invite links from the welcome email; only readable by someone who has the link
     // "Set your password" link request from resident/ (anyone, also before logging in); only the calendar sync reads and
