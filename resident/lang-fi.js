@@ -319,4 +319,7 @@ export const T = [
 /*316*/ "Kukaan ei kirjoittanut tämän setin aikana.",
 /*317*/ "Ei vielä live-settejä chatin kanssa. Chat avautuu verkkosivulla, kun showsi on lähetyksessä.",
 /*318*/ "Chat-arkistoa ei voitu ladata juuri nyt.",
+/*319*/ "Tämän kuun pyöräytyksesi on valmiina! Jokainen pyöräytys voittaa jotain.",
+/*320*/ "Seuraava pyöräytyksesi tulee ensi kuussa.",
+/*321*/ "Palkinnon arpoo palvelimemme, pyörä vain näyttää sen. Yksi pyöräytys kuukaudessa jokaiselle DJ:lle, jolla on Mission Control -tunnus. Pyöräytä {days} päivän kuluessa. Palkintoja ei voi vaihtaa eikä maksaa rahana. Palkinnot ja todennäköisyydet voivat muuttua tulevissa pyöräytyksissä.",
 ];

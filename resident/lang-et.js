@@ -319,4 +319,7 @@ export const T = [
 /*316*/ "Selle seti ajal ei kirjutanud keegi.",
 /*317*/ "Vestlusega otse-eetri sette veel pole. Vestlus avaneb veebilehel, kui sinu saade on eetris.",
 /*318*/ "Vestluse arhiivi ei õnnestunud praegu laadida.",
+/*319*/ "Sinu selle kuu keerutus on valmis! Iga keerutus võidab midagi.",
+/*320*/ "Järgmise keerutuse saad järgmisel kuul.",
+/*321*/ "Auhinna loosib meie server, ratas ainult näitab seda. Üks keerutus kuus igale DJ-le, kellel on Mission Controli konto. Keeruta {days} päeva jooksul. Auhindu ei saa vahetada ega rahas välja maksta. Auhinnad ja võiduvõimalused võivad tulevaste keerutuste puhul muutuda.",
 ];

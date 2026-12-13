@@ -319,4 +319,7 @@ export const T = [
 /*316*/ "Ebben a szettben senki nem írt.",
 /*317*/ "Még nincsenek élő szettek chattel. A chat a weboldalon nyílik meg, amíg a showd adásban van.",
 /*318*/ "A chat-archívumot most nem sikerült betölteni.",
+/*319*/ "Kész az e havi pörgetésed! Minden pörgetés nyer valamit.",
+/*320*/ "A következő pörgetésed jövő hónapban jön.",
+/*321*/ "A nyereményt a szerverünk sorsolja ki, a kerék csak megmutatja. Havonta egy pörgetés minden DJ-nek, akinek van Mission Control-belépése. Pörgess {days} napon belül. A nyeremények nem cserélhetők és készpénzre nem válthatók. A nyeremények és az esélyek a jövőbeli pörgetéseknél változhatnak.",
 ];

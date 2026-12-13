@@ -1,8 +1,8 @@
-// Prize wheel (Dragan, 12.12.2026): one spin per Patreon payment. The prize was already drawn on the server when the
-// payment came in (scripts/prize_wheel.py, odds in wheel.json); the wheel only turns to it. Spinning = spun: true on the
+// Prize wheel (Dragan, 12./13.12.2026): one spin a month for every DJ with a login (monthly Patreon payers right after their
+// payment, everyone else on the 1st; payment is never mentioned). The prize was already drawn on the server (scripts/prize_wheel.py, odds in wheel.json); the wheel only turns to it. Spinning = spun: true on the
 // own ticket (firestore.rules, spins/{id}), allowed once and only while the ticket is valid.
 import { db, fsM, $, esc, niceError } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=2";
+import { t, LOC } from "./i18n.js?v=3";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
 const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
@@ -24,7 +24,7 @@ function svg() {
 }
 const odds = () => `<details class="small"><summary class="mute">${t("Prizes and chances")}</summary><ul class="odds">${W.prizes.map(p =>
   `<li><span class="dot" style="background:${esc(p.color)}"></span>${esc(t(p.label))} · ${p.odds} %</li>`).join("")}</ul>
-  <p class="mute small">${t("The prize is drawn by our server when your payment comes in, the wheel only shows it. One spin per monthly payment, for every paying resident alike. Spin within {days} days of your payment. Prizes can't be swapped or paid out in cash (the free month is a refund of that month's fee). Prizes and chances can change for future payments.", { days: W.days })}</p></details>`;
+  <p class="mute small">${t("The prize is drawn by our server, the wheel only shows it. One spin a month for every DJ with a Mission Control login. Spin within {days} days. Prizes can't be swapped or paid out in cash. Prizes and chances can change for future spins.", { days: W.days })}</p></details>`;
 
 // test: the admin tab "Glücksrad" shows the same wheel with test tickets (test: true) only for the admin's own login.
 // Residents see nothing while wheel.json has live: false.
@@ -38,10 +38,10 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
     card.classList.toggle("hidden", !test && !open && !won.length);
     if (!open && !won.length) { card.innerHTML = test ? '<p class="mute small">No test spin yet. Tap "Test-Dreh anlegen".</p>' : ""; return; }
     card.innerHTML = `<h2>🎡 ${t("Prize wheel")}${test ? " · TEST" : ""}</h2>` + (open
-      ? `<p>${t("Thanks for your payment on {date}! You have one spin. Every spin wins something.", { date: esc(fmt(open.charge)) })}</p>
+      ? `<p>${t("Your spin for this month is ready! Every spin wins something.")}</p>
          <div class="wheelbox">${svg()}</div><div class="actions"><button class="btn" id="spinBtn" data-spin="${esc(open.id)}">${t("Spin the wheel")}</button></div><p class="msg" id="spinMsg"></p>`
-      : `<p class="mute small">${t("Your next spin comes with your next monthly payment.")}</p>`)
-      + (won.length ? `<h3>${t("Your prizes")}</h3><ul class="list">${won.map(x => `<li><b>${esc(t(P[x.prize].label))}</b> <span class="mute small">· ${t("payment {date}", { date: esc(fmt(x.charge)) })}${x.status === "done" ? " · " + t("done ✓") : ""}</span><div class="small">${esc(t(P[x.prize].won))}</div></li>`).join("")}</ul>` : "")
+      : `<p class="mute small">${t("Your next spin comes next month.")}</p>`)
+      + (won.length ? `<h3>${t("Your prizes")}</h3><ul class="list">${won.map(x => `<li><b>${esc(t(P[x.prize].label))}</b> <span class="mute small">· ${esc(fmt(x.charge))}${x.status === "done" ? " · " + t("done ✓") : ""}</span><div class="small">${esc(t(P[x.prize].won))}</div></li>`).join("")}</ul>` : "")
       + odds();
   };
   card.onclick = async e => {

@@ -319,4 +319,7 @@ export const T = [
 /*316*/ "Ingen skrev under dette set.",
 /*317*/ "Ingen live-sets med chat endnu. Chatten åbner på hjemmesiden, mens dit show er i luften.",
 /*318*/ "Chatarkivet kunne ikke indlæses lige nu.",
+/*319*/ "Dit spin for denne måned er klar! Hvert spin vinder noget.",
+/*320*/ "Dit næste spin kommer næste måned.",
+/*321*/ "Præmien trækkes af vores server, hjulet viser den kun. Ét spin om måneden for hver DJ med et Mission Control-login. Spin inden for {days} dage. Præmier kan ikke byttes eller udbetales kontant. Præmier og chancer kan ændre sig ved fremtidige spin.",
 ];

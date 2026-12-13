@@ -320,4 +320,7 @@ export const KEYS = [
 /*316*/ "Nobody wrote during this set.",
 /*317*/ "No live sets with chat yet. The chat opens on the website while your show is on air.",
 /*318*/ "The chat archive could not be loaded right now.",
+/*319*/ "Your spin for this month is ready! Every spin wins something.",
+/*320*/ "Your next spin comes next month.",
+/*321*/ "The prize is drawn by our server, the wheel only shows it. One spin a month for every DJ with a Mission Control login. Spin within {days} days. Prizes can't be swapped or paid out in cash. Prizes and chances can change for future spins.",
 ];

@@ -146,7 +146,7 @@ def run(s, project, ms=None, dry=False):
     if not dry and (fs.get("private/paying") or {}).get("data") != data:
         fs.set("private/paying", {"data": data, "n": len(paid)}, merge=False)
 
-    # 2c. prize wheel: one spin per Patreon payment for every paying resident with a login (scripts/prize_wheel.py)
+    # 2c. prize wheel: one spin a month for every login, right after the payment for monthly payers (scripts/prize_wheel.py)
     by_slug_acc = {a.get("slug"): a for a in acc if a.get("slug") and a.get("uid")}
 
     def uid_of(m):
@@ -156,7 +156,7 @@ def run(s, project, ms=None, dry=False):
         return a["uid"], a.get("slug") or "", a.get("name") or ""
     try:
         import prize_wheel
-        wheel = prize_wheel.issue(fs, pay, uid_of, dry=dry)
+        wheel = prize_wheel.issue(fs, acc, pay, uid_of, dry=dry)
     except Exception as e:
         wheel = f"prize wheel failed: {e}"
 

@@ -319,4 +319,7 @@ export const T = [
 /*316*/ "Během tohoto setu nikdo nepsal.",
 /*317*/ "Zatím žádné živé sety s chatem. Chat se na webu otevře, když je tvoje show ve vysílání.",
 /*318*/ "Archiv chatu se teď nepodařilo načíst.",
+/*319*/ "Tvoje roztočení na tento měsíc je připravené! Každé roztočení něco vyhraje.",
+/*320*/ "Další roztočení dostaneš příští měsíc.",
+/*321*/ "Výhru losuje náš server, kolo ji jen ukáže. Jedno roztočení měsíčně pro každého DJ s přihlášením do Mission Control. Roztoč do {days} dnů. Výhry nelze vyměnit ani vyplatit v hotovosti. Výhry a šance se mohou u dalších roztočení změnit.",
 ];
