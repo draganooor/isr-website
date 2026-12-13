@@ -442,10 +442,11 @@ async function startArchive() {
     await new Promise((ok, bad) => { const sc = document.createElement("script"); sc.onload = ok; sc.onerror = bad;
       sc.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(conf.clientId)}&vault=true&intent=subscription&currency=EUR`;
       document.head.appendChild(sc); });
-    box.innerHTML = '<div id="archPP" style="max-width:360px"></div>';
+    box.innerHTML = `<label for="archPlan">Payment</label><select id="archPlan" style="max-width:360px"><option value="m">€10 a month</option>${conf.planYearId ? '<option value="y">€100 a year (2 months free)</option>' : ""}</select>
+      <div id="archPP" style="max-width:360px;margin-top:12px"></div>`;
     window.paypal.Buttons({
       style: { shape: "pill", label: "subscribe" },
-      createSubscription: (data, actions) => actions.subscription.create({ plan_id: conf.planId, custom_id: acc.slug }),
+      createSubscription: (data, actions) => actions.subscription.create({ plan_id: $("#archPlan").value === "y" ? conf.planYearId : conf.planId, custom_id: acc.slug }),
       onApprove: async data => {
         try {
           await fsM.setDoc(ref, { uid: me.uid, slug: acc.slug, sub: data.subscriptionID, t: fsM.serverTimestamp() }, { merge: true });

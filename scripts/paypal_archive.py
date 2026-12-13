@@ -1,7 +1,7 @@
 """Show archive as a PayPal subscription (Dragan, 13.12.2026): €10 a month, booked in the resident area (tab "Your Show
 Archive"). Runs in the calendar sync loop (sync_calendar.py).
 
-1. Plan: the first run creates a PayPal product and a monthly plan (PRICE EUR) with ISR's PayPal REST app and keeps
+1. Plan: the first run creates a PayPal product and a monthly plan (PRICE EUR) and a yearly plan (PRICE_YEAR EUR, 2 months free) with ISR's PayPal REST app and keeps
    their ids in public/paypalArchive (with the app's client id, which is public anyway: the PayPal button needs it).
    An older plan with another price stays as it is for those who booked it; set "planId" there by hand to switch.
 2. The resident page shows PayPal's subscribe button with that plan and the resident's slug as custom_id. After the
@@ -15,6 +15,7 @@ import requests
 import paypal_donations as pp
 
 PRICE = "10.00"
+PRICE_YEAR = "100.00"  # 12 months for the price of 10
 CHECK_MINUTES = 60   # an active subscription is checked again after this long; new ones right away
 
 
@@ -25,31 +26,36 @@ def token():
     return {"Authorization": "Bearer " + r.json()["access_token"], "Content-Type": "application/json"}
 
 
-def ensure_plan(fs, h):
-    conf = fs.get("public/paypalArchive") or {}
-    cid = os.environ.get("PAYPAL_CLIENT_ID", "").strip()
-    if conf.get("planId"):
-        if conf.get("clientId") != cid:
-            fs.set("public/paypalArchive", {"clientId": cid})
-        return conf["planId"]
+def make_plan(fs, h, conf, unit, price, label):
     prod = conf.get("productId")
     if not prod:
         r = requests.post(f"{pp.PP}/v1/catalogs/products", headers=h, timeout=30, json={
             "name": "ISR Show Archive", "description": "All your shows as a podcast on your Ibiza Stardust Radio resident page",
             "type": "SERVICE", "category": "SOFTWARE"})
-        r.raise_for_status(); prod = r.json()["id"]
+        r.raise_for_status(); prod = conf["productId"] = r.json()["id"]
         fs.set("public/paypalArchive", {"productId": prod})
     r = requests.post(f"{pp.PP}/v1/billing/plans", headers=h, timeout=30, json={
-        "product_id": prod, "name": "ISR Show Archive (monthly)", "status": "ACTIVE",
-        "description": "All your shows on your resident page, monthly",
-        "billing_cycles": [{"frequency": {"interval_unit": "MONTH", "interval_count": 1}, "tenure_type": "REGULAR",
+        "product_id": prod, "name": f"ISR Show Archive ({label})", "status": "ACTIVE",
+        "description": f"All your shows on your resident page, {label}",
+        "billing_cycles": [{"frequency": {"interval_unit": unit, "interval_count": 1}, "tenure_type": "REGULAR",
                             "sequence": 1, "total_cycles": 0,
-                            "pricing_scheme": {"fixed_price": {"value": PRICE, "currency_code": "EUR"}}}],
+                            "pricing_scheme": {"fixed_price": {"value": price, "currency_code": "EUR"}}}],
         "payment_preferences": {"auto_bill_outstanding": True, "payment_failure_threshold": 1}})
-    r.raise_for_status(); plan = r.json()["id"]
-    fs.set("public/paypalArchive", {"planId": plan, "plans": (conf.get("plans") or []) + [plan], "clientId": cid,
-                                    "price": PRICE})
-    return plan
+    r.raise_for_status()
+    return r.json()["id"]
+
+
+def ensure_plan(fs, h):
+    """Monthly plan (planId, PRICE) and yearly plan (planYearId, PRICE_YEAR: 2 months free, Dragan 13.12.2026)."""
+    conf = fs.get("public/paypalArchive") or {}
+    cid = os.environ.get("PAYPAL_CLIENT_ID", "").strip()
+    for field, unit, price, label in (("planId", "MONTH", PRICE, "monthly"), ("planYearId", "YEAR", PRICE_YEAR, "yearly")):
+        if not conf.get(field):
+            plan = make_plan(fs, h, conf, unit, price, label)
+            conf[field] = plan; conf["plans"] = (conf.get("plans") or []) + [plan]
+            fs.set("public/paypalArchive", {field: plan, "plans": conf["plans"]})
+    if conf.get("clientId") != cid or conf.get("price") != PRICE or conf.get("priceYear") != PRICE_YEAR:
+        fs.set("public/paypalArchive", {"clientId": cid, "price": PRICE, "priceYear": PRICE_YEAR})
 
 
 def subs(fs):
@@ -61,7 +67,7 @@ def subs(fs):
 
 def plan_ids(fs):
     conf = fs.get("public/paypalArchive") or {}
-    return set(conf.get("plans") or []) | ({conf["planId"]} if conf.get("planId") else set())
+    return set(conf.get("plans") or []) | {conf[k] for k in ("planId", "planYearId") if conf.get(k)}
 
 
 def run(s, project):
