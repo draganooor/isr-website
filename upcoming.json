@@ -479,6 +479,14 @@
    "ics": "cal/show/dj-dan-carver-20270613T1800.ics"
   }
  ],
+ "dj-day-v": [
+  {
+   "start": "2026-12-27T01:00:00+01:00",
+   "end": "2026-12-27T02:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-day-v-20261227T0000.ics"
+  }
+ ],
  "dj-du-jour": [
   {
    "start": "2027-01-07T21:00:00+01:00",
@@ -1605,6 +1613,20 @@
    "end": "2026-12-19T21:00:00+01:00",
    "fixed": true,
    "ics": "cal/show/roggen-20261219T1900.ics"
+  }
+ ],
+ "scottie-hart": [
+  {
+   "start": "2026-12-27T22:00:00+01:00",
+   "end": "2026-12-27T23:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/scottie-hart-20261227T2100.ics"
+  },
+  {
+   "start": "2027-01-01T20:00:00+01:00",
+   "end": "2027-01-01T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/scottie-hart-20270101T1900.ics"
   }
  ],
  "sevenminds": [
