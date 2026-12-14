@@ -3,7 +3,6 @@ name: Weekly slot check
 # (scripts/slot_check.py) before the Monday line-up poster. Read-only: nothing is changed or cancelled.
 # Claude starts it from the scheduled Sunday task and reads the encrypted report from the log.
 on:
-  push: {branches: [claude/project-thread-0m9aju]}  # TEMP test
   workflow_dispatch:
     inputs:
       start: {description: "Monday the check starts (YYYY-MM-DD), empty = next Monday", required: false, default: ""}
@@ -21,7 +20,7 @@ jobs:
       - run: pip install -q requests google-auth
       - run: python -u scripts/slot_check.py
         env:
-          START: ${{ inputs.start || '2026-12-14' }}
+          START: ${{ inputs.start }}
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
           PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
       - name: encrypt the report (only the key behind scripts/cleanup-pub.pem reads it)
