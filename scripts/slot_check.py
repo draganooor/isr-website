@@ -13,7 +13,7 @@ the names (calendar title, "DJ Name", booking name) against the patron's names. 
 
 The report has names and payment states, so it is written to /tmp/report.json and the workflow encrypts it with
 scripts/cleanup-pub.pem; the public log only shows counts."""
-import datetime as dt, json, os, re, sys, html
+import datetime as dt, json, os, re, sys, html, hashlib
 from zoneinfo import ZoneInfo
 import requests
 
@@ -87,6 +87,10 @@ def main():
                 by_name.setdefault(nkey(n), []).append(m)
     pmap = json.load(open(os.path.join(ROOT, "patreon-map.json"), encoding="utf-8"))
     res = json.load(open(os.path.join(ROOT, "residents.json"), encoding="utf-8"))
+    # booking e-mail -> Patreon member, for DJs who pay under another name and e-mail (e.g. Buzsik = "CEG").
+    # Keys are the first 16 hex chars of sha256(booking e-mail) so no address is public.
+    ap = os.path.join(ROOT, "slot-check-alias.json")
+    alias = json.load(open(ap, encoding="utf-8")) if os.path.exists(ap) else {}
     slug_of = {}
     for r in res:
         slug_of[nkey(r["name"])] = r; slug_of[nkey(r["slug"])] = r
@@ -127,6 +131,9 @@ def main():
         cands = []
         for x in mails:
             cands += [(m, "E-Mail") for m in by_mail.get(x, [])]
+            mid = alias.get(hashlib.sha256(x.encode()).hexdigest()[:16])
+            if mid in by_id:
+                cands.append((by_id[mid], "hinterlegte Zweit-Adresse"))
         if page_r and pmap.get(page_r["slug"]) in by_id:
             cands.append((by_id[pmap[page_r["slug"]]], "Zuordnung patreon-map"))
         for n in names:
