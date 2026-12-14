@@ -41,8 +41,8 @@
 
   box.className = "chat"; box.hidden = true;
   box.innerHTML = `<div class="bar"><span class="lbl">Live chat</span><button class="open" aria-expanded="false" aria-controls="chatPanel">Chat</button><div class="tk" aria-label="Latest chat messages"><div class="tr"></div></div></div>
-  <div class="pn" id="chatPanel" hidden><p class="to"></p><ul class="log" aria-live="polite"></ul><form hidden><input class="nick" maxlength="24" placeholder="Nickname" aria-label="Nickname" autocomplete="nickname"><input class="msg" maxlength="200" placeholder="Say something about the set" aria-label="Message" enterkeyhint="send"><button>Send</button></form><p class="note"></p></div>`;
-  const tr = box.querySelector(".tr"), log = box.querySelector(".log"), form = box.querySelector("form"), pn = box.querySelector(".pn"), btn = box.querySelector(".open"), note = box.querySelector(".note"), lbl = box.querySelector(".lbl"), to = box.querySelector(".to");
+  <div class="pn" id="chatPanel" hidden><ul class="log" aria-live="polite"></ul><form hidden><input class="nick" maxlength="24" placeholder="Nickname" aria-label="Nickname" autocomplete="nickname"><input class="msg" maxlength="200" placeholder="Say something about the set" aria-label="Message" enterkeyhint="send"><button>Send</button></form><p class="note"></p></div>`;
+  const tr = box.querySelector(".tr"), log = box.querySelector(".log"), form = box.querySelector("form"), pn = box.querySelector(".pn"), btn = box.querySelector(".open"), note = box.querySelector(".note"), lbl = box.querySelector(".lbl");
   const nickIn = form.querySelector(".nick"), msgIn = form.querySelector(".msg");
   nickIn.value = store.get("isr-nick");
 
@@ -95,7 +95,6 @@
   function show(L) {
     live = L; chat = [];
     lbl.textContent = "Live chat · " + L.name;
-    to.textContent = `Your messages go to ${L.name}, who reads them after the set.`;
     box.hidden = false; setNote(); refresh(true); watchSet();
   }
   function hide() {
