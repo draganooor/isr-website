@@ -131,6 +131,11 @@ def main():
             cands.append((by_id[pmap[page_r["slug"]]], "Zuordnung patreon-map"))
         for n in names:
             cands += [(m, "Name") for m in (by_name.get(nkey(n), []) if n else [])]
+        # "George Bell" books, Patreon says "George Bell DJ": the whole name inside the patron's name (6+ letters)
+        for n in names:
+            k = nkey(n) if n else ""
+            if len(k) >= 6:
+                cands += [(m, "Name ähnlich") for m in ms if any(k in nkey(nm) or (len(nkey(nm)) >= 6 and nkey(nm) in k) for nm in m["names"] if nm)]
         hit, how = None, ""
         for m, h in cands:
             if state(m, row["day"])[0] == "ok":
