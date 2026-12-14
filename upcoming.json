@@ -671,12 +671,6 @@
  ],
  "dj-pleasure": [
   {
-   "start": "2026-12-14T10:00:00+01:00",
-   "end": "2026-12-14T11:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dj-pleasure-20261214T0900.ics"
-  },
-  {
    "start": "2027-01-27T15:00:00+01:00",
    "end": "2027-01-27T16:00:00+01:00",
    "fixed": false,
@@ -1725,6 +1719,20 @@
    "end": "2026-12-24T18:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/sir-phelentine-20261224T1600.ics"
+  }
+ ],
+ "smbeats": [
+  {
+   "start": "2026-12-29T16:00:00+01:00",
+   "end": "2026-12-29T17:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/smbeats-20261229T1500.ics"
+  },
+  {
+   "start": "2027-01-05T15:00:00+01:00",
+   "end": "2027-01-05T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/smbeats-20270105T1400.ics"
   }
  ],
  "smiley": [

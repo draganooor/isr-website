@@ -7,4 +7,38 @@ X-WR-CALNAME:SMBeats · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of SMBeats on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:smbeats-20261229T1600@ibizastardustradio
+DTSTAMP:20261030T150000Z
+DTSTART:20261229T150000Z
+DTEND:20261229T160000Z
+SUMMARY:SMBeats on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-smbeats
+LOCATION:https://beta.ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:SMBeats starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:smbeats-20270105T1500@ibizastardustradio
+DTSTAMP:20261106T140000Z
+DTSTART:20270105T140000Z
+DTEND:20270105T150000Z
+SUMMARY:SMBeats on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
+ e show is confirmed on the Monday of its week.
+URL:https://beta.ibizastardustradio.com/#dj-smbeats
+LOCATION:https://beta.ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:SMBeats starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR
