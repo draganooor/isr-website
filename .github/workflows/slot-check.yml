@@ -1,0 +1,35 @@
+name: Weekly slot check
+# Dragan, 14.12.2026: every Sunday evening the resident slots of the coming week are checked against Patreon
+# (scripts/slot_check.py) before the Monday line-up poster. Read-only: nothing is changed or cancelled.
+# Claude starts it from the scheduled Sunday task and reads the encrypted report from the log.
+on:
+  push: {branches: [claude/project-thread-0m9aju]}  # TEMP test
+  workflow_dispatch:
+    inputs:
+      start: {description: "Monday the check starts (YYYY-MM-DD), empty = next Monday", required: false, default: ""}
+concurrency: {group: slot-check, cancel-in-progress: false}
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/slot_check.py
+        env:
+          START: ${{ inputs.start }}
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
+      - name: encrypt the report (only the key behind scripts/cleanup-pub.pem reads it)
+        run: |
+          if [ -f /tmp/report.json ]; then
+            openssl rand -out /tmp/k.bin 32
+            openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/report.json -out r.enc -pass file:/tmp/k.bin
+            openssl pkeyutl -encrypt -pubin -inkey scripts/cleanup-pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k.bin -out r.key.enc
+            echo "REPORT-KEY $(base64 -w0 r.key.enc)"; echo "REPORT-DATA $(base64 -w0 r.enc)"
+            rm -f /tmp/report.json /tmp/k.bin
+          fi
