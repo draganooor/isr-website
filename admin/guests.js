@@ -8,6 +8,9 @@ const fmtDate = s => s ? new Date(s + "T12:00:00").toLocaleDateString("de-DE", {
 const fmtTs = t => t?.toDate ? t.toDate().toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
 const url = path => stM.getDownloadURL(stM.ref(st, path));
 const pad = n => String(n).padStart(2, "0");
+// Instagram followers behind the handle (scripts/guest_followers.py, hourly): under 10,000 with one decimal (2,4K), above in whole thousands (37K)
+const kfmt = n => n < 10000 ? (Math.floor(n / 100) / 10).toFixed(1).replace(".", ",") + "K" : Math.round(n / 1000) + "K";
+const followers = x => typeof x.igFollowers === "number" ? ` <b title="${x.igFollowers.toLocaleString("de-DE")} Follower auf Instagram">${kfmt(x.igFollowers)}</b>` : "";
 const insta = h => h ? `<a href="https://www.instagram.com/${esc(h.replace(/^@/, ""))}/" target="_blank" rel="noopener">${esc(h)}</a>` : "";
 let G = {}, MAILCFG = {}, LAST = null;
 // processed guests are shown folded; remember which ones are open so a live refresh doesn't snap them shut
@@ -57,7 +60,7 @@ function item(x, actions, extra = "", fold = "") {
   const body = `<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
     ${x.photoPath ? `<a data-gphoto="${esc(x.id)}" target="_blank" rel="noopener"><img class="photo" style="width:96px" alt="" data-gimg="${esc(x.id)}"></a>` : ""}
     <div style="flex:1 1 260px"><h3>${esc(x.name)} · ${esc(x.title)}</h3>
-    <div class="mute small">${insta(x.instagram)} · ${esc(x.email)}${x.size ? " · " + mb(x.size) : ""} · eingereicht ${esc(fmtTs(x.t))}${x.imported ? ` · <b>aus dem alten Formular</b> (Zeile ${esc(String(x.importRow || ""))})` : ""}</div>
+    <div class="mute small">${insta(x.instagram)}${followers(x)} · ${esc(x.email)}${x.size ? " · " + mb(x.size) : ""} · eingereicht ${esc(fmtTs(x.t))}${x.imported ? ` · <b>aus dem alten Formular</b> (Zeile ${esc(String(x.importRow || ""))})` : ""}</div>
     ${x.imported && !x.photoPath && x.photoLink ? `<div class="small"><a href="${esc(x.photoLink)}" target="_blank" rel="noopener">Foto in Drive</a></div>` : ""}
     ${x.genre || x.country || x.experience ? `<div class="mute small">${[[x.firstName, x.lastName].filter(Boolean).join(" "), x.genre, x.country, x.experience && "DJ seit " + x.experience.replace("under 1 year", "unter 1 Jahr").replace("1 - 5 years", "1–5 Jahren").replace("more than 5 years", "über 5 Jahren")].filter(Boolean).map(esc).join(" · ")}</div>` : ""}${extra}</div></div>
     ${x.caption ? `<details><summary class="small">Caption</summary><div class="pre">${esc(x.caption)}</div></details>` : ""}

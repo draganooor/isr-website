@@ -77,6 +77,10 @@ class Graph:
         except Exception as e:
             print("Graph API account not found:", e)
         print("Graph API account:", self.me or "none (business_discovery not available)")
+        try:  # which permissions the token has (business_discovery needs instagram_basic + pages_read_engagement or business_management)
+            print("token permissions:", ", ".join(p["permission"] for p in self.get("me/permissions").get("data", []) if p.get("status") == "granted"))
+        except Exception as e:
+            print("token permissions not readable:", e)
 
     def get(self, path, **params):
         params["access_token"] = TOKEN
