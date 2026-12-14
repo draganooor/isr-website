@@ -6,9 +6,6 @@ on:
       all: {description: "Refresh every guest (yes/no)", required: false, default: "no"}
   schedule:
     - cron: "17 * * * *"
-  push:
-    branches: [claude/project-thread-e3i61a]
-    paths: [scripts/guest_followers.py, .github/workflows/guest-followers.yml]
 permissions:
   contents: read
 concurrency:

@@ -9,9 +9,11 @@ The handle itself is never changed (copy & paste rule), it is only read.
 
 Sources, in this order:
 1. Meta Graph API "business_discovery" with ISR's Instagram token (secret IG_TOKEN): works for every business or
-   creator account, which most DJs have.
-2. Instagram's public profile endpoint (the same one instagram.com uses), for personal accounts. Instagram often
-   refuses it from cloud servers; then the guest stays without a number and is tried again later.
+   creator account, which most DJs have. The token needs the permission pages_read_engagement (or business_management)
+   besides instagram_basic; on 14.12.2026 it had only instagram_basic/_manage_comments/_content_publish/_manage_messages,
+   so Meta answered "(#10) Application does not have permission" until the token is created again with it.
+2. Instagram's public profile endpoint (the same one instagram.com uses), for personal accounts. Instagram refuses it
+   from GitHub's servers (HTTP 429 on 14.12.2026); then the guest stays without a number and is tried again later.
 
 What gets looked up per run:
 - guests without a number yet (new submissions show their number within the hour),
