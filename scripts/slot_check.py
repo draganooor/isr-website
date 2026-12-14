@@ -122,18 +122,28 @@ def main():
         mails += [x["email"].lower() for x in e.get("attendees", []) if not x.get("self") and x.get("email")]
         names = [title, field(d, "DJ Name"), g.group(1) if g else ""]
         row["booking"] = {"name": g.group(1) if g else "", "mail": mails[0] if mails else ""}
-        hit, how = None, ""
-        for x in mails:
-            if by_mail.get(x):
-                hit, how = sorted(by_mail[x], key=lambda m: m["status"] != "active_patron")[0], "E-Mail"; break
         page_r = next((slug_of[nkey(n)] for n in names if n and nkey(n) in slug_of), None)
-        if not hit and page_r and pmap.get(page_r["slug"]) in by_id:
-            hit, how = by_id[pmap[page_r["slug"]]], "Zuordnung patreon-map"
-        if not hit:
-            for n in names:
-                c = by_name.get(nkey(n)) if n else None
-                if c:
-                    hit, how = sorted(c, key=lambda m: m["status"] != "active_patron")[0], "Name"; break
+        # every way that finds a patron counts; a paying one wins (one DJ can have an old and a new Patreon account)
+        cands = []
+        for x in mails:
+            cands += [(m, "E-Mail") for m in by_mail.get(x, [])]
+        if page_r and pmap.get(page_r["slug"]) in by_id:
+            cands.append((by_id[pmap[page_r["slug"]]], "Zuordnung patreon-map"))
+        for n in names:
+            cands += [(m, "Name") for m in (by_name.get(nkey(n), []) if n else [])]
+        hit, how = None, ""
+        for m, h in cands:
+            if state(m, row["day"])[0] == "ok":
+                hit, how = m, h; break
+        if not hit and cands:
+            hit, how = cands[0]
+        if not hit or state(hit, row["day"])[0] != "ok":
+            # loose hints for a person to check (e.g. "John Gabriel" pays as "Gabriel"): any patron sharing a name part
+            parts = {nkey(w) for n in names + [x.split("@")[0] for x in mails] for w in re.split(r"[\s._\-]+", n or "") if len(nkey(w)) >= 4}
+            parts -= {"music", "official", "deejay", "booking", "gmail"}
+            hints = [m for m in ms if m is not hit and any(pt in nkey(nm) for pt in parts for nm in m["names"] if nm)]
+            row["hints"] = [{"name": next((n for n in m["names"] if n), ""), "status": m["status"], "tier": m["tier"],
+                             "state": state(m, row["day"])[0]} for m in hints[:6]]
         row["page"] = page_r["slug"] if page_r else ""
         row["page_active"] = bool(page_r and page_r.get("active"))
         if hit:
