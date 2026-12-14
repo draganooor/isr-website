@@ -19,8 +19,10 @@ What gets looked up per run:
 - guests without a number yet (new submissions show their number within the hour),
 - guests still waiting in "Neu" whose number is older than REFRESH_DAYS,
 - failed lookups again after a pause (at most MAX_MISS tries).
+Counts read by hand (e.g. in ISR's logged-in browser) can be stored with the workflow input "counts"
+(JSON {"username": followers, ...}, env COUNTS): every guest with that handle gets the number.
 Run: hourly workflow .github/workflows/guest-followers.yml. "python scripts/guest_followers.py all" refreshes everyone."""
-import datetime as dt, os, re, sys, time
+import datetime as dt, json, os, re, sys, time
 import requests
 from sync_calendar import session
 
@@ -147,6 +149,18 @@ def due(x, everyone):
 def main():
     s, project = session()
     fs = os.environ.get("FS_BASE", "https://firestore.googleapis.com/v1") + f"/projects/{project}/databases/(default)/documents"
+    counts = {k.lower().lstrip("@"): int(v) for k, v in json.loads(os.environ.get("COUNTS") or "{}").items() if str(v).isdigit()}
+    if counts:
+        now, n = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), 0
+        for gid, x in guests(s, fs):
+            user = handle(x.get("instagram"))
+            if user in counts:
+                data = {"igFollowers": {"integerValue": str(counts[user])}, "igCheckedAt": {"stringValue": now},
+                        "igMiss": {"integerValue": "0"}, "igUser": {"stringValue": user}}
+                s.patch(f"{fs}/guests/{gid}", params=[("updateMask.fieldPaths", k) for k in data], json={"fields": data}, timeout=30).raise_for_status()
+                n += 1
+        print(f"stored {n} guests from {len(counts)} given counts")
+        return
     everyone = "all" in sys.argv[1:]
     todo = [(gid, x) for gid, x in guests(s, fs) if due(x, everyone)]
     # newest submissions first, so the "Neu" list is filled before old ones
