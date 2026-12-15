@@ -217,6 +217,12 @@ service cloud.firestore {
         && request.resource.data.status == 'booked' && request.resource.data.bookedAt == request.time
         && getAfter(/databases/$(db)/documents/slots/$(request.resource.data.slot)).data.guestKey == key);
     }
+    // resident bookings from the calendar that were not made in Mission Control (Koalendar, fixed slots), written by
+    // the calendar sync (scripts/sync_calendar.py): only the resident (and ISR) can read them
+    match /calbook/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow write: if false;
+    }
     match /slots/{id} {
       allow read: if admin() || resident();
       allow create: if admin() || guestSlot(id) || (resident() && request.resource.data.uid == request.auth.uid

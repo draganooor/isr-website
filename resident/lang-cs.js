@@ -348,7 +348,9 @@ export const T = [
 /*345*/ "Celkem",
 /*346*/ "Roztoč kolo přejetím prstu!",
 /*347*/ "Dej mu trochu víc švihu!",
-/*348*/ "ISR Merch",
-/*349*/ "Noste naše rádio: trička, mikiny, kšiltovky a tašky s logem Ibiza Stardust Radio. Náš partner obchodu tiskne, posílá a o vše se postará.",
-/*350*/ "Otevřít obchod →",
+/*348*/ "Tvůj pevný slot",
+/*349*/ "Rezervováno v Koalendaru",
+/*350*/ "ISR Merch",
+/*351*/ "Noste naše rádio: trička, mikiny, kšiltovky a tašky s logem Ibiza Stardust Radio. Náš partner obchodu tiskne, posílá a o vše se postará.",
+/*352*/ "Otevřít obchod →",
 ];

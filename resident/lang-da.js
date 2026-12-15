@@ -348,7 +348,9 @@ export const T = [
 /*345*/ "I alt",
 /*346*/ "Swipe hjulet for at dreje det!",
 /*347*/ "Giv det lidt mere fart!",
-/*348*/ "ISR Merch",
-/*349*/ "Bær stationen: T-shirts, hoodies, kasketter og muleposer med Ibiza Stardust Radios logo. Vores shoppartner trykker, sender og klarer det hele.",
-/*350*/ "Åbn shoppen →",
+/*348*/ "Dit faste slot",
+/*349*/ "Booket i Koalendar",
+/*350*/ "ISR Merch",
+/*351*/ "Bær stationen: T-shirts, hoodies, kasketter og muleposer med Ibiza Stardust Radios logo. Vores shoppartner trykker, sender og klarer det hele.",
+/*352*/ "Åbn shoppen →",
 ];

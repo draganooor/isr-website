@@ -348,7 +348,9 @@ export const T = [
 /*345*/ "Yhteensä",
 /*346*/ "Pyyhkäise pyörää pyöräyttääksesi sen!",
 /*347*/ "Anna sille vähän enemmän vauhtia!",
-/*348*/ "ISR Merch",
-/*349*/ "Pukeudu asemaan: paidat, hupparit, lippikset ja kassit Ibiza Stardust Radion logolla. Kauppakumppanimme painaa, lähettää ja hoitaa kaiken.",
-/*350*/ "Avaa kauppa →",
+/*348*/ "Kiinteä vuorosi",
+/*349*/ "Varattu Koalendarissa",
+/*350*/ "ISR Merch",
+/*351*/ "Pukeudu asemaan: paidat, hupparit, lippikset ja kassit Ibiza Stardust Radion logolla. Kauppakumppanimme painaa, lähettää ja hoitaa kaiken.",
+/*352*/ "Avaa kauppa →",
 ];

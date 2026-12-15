@@ -1,6 +1,6 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LOC, PAYPAL_LOCALE, translatePage, languageMenu } from "./i18n.js?v=10";
+import { t, tn, LANG, LOC, PAYPAL_LOCALE, translatePage, languageMenu } from "./i18n.js?v=11";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, firstBookable, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks, planFor } from "../portal/slots.js?v=6";
 
 // language from the browser (resident/i18n.js): fixed texts of the page, plus the menu to change it
@@ -511,18 +511,31 @@ function startSlots() {
   // hours already taken in the station's Google Calendar (kept up to date by the calendar sync)
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "busy"), d => { BUSY = new Set(d.exists() ? d.data().hours || [] : []); if (MONTH && $("#bCal").childElementCount) drawCal(); }, () => {}));
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "slots"), d => { SLOTCFG = d.exists() ? { ...DEFAULT, ...d.data() } : DEFAULT; watchWeek(); }, () => watchWeek()));
+  // bookings in the station calendar that were not made here (Koalendar, fixed slots): calbook/{uid}, from the calendar sync
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "calbook", me.uid), d => {
+    CALMINE = (d.exists() ? d.data().items || [] : []).map(x => ({ id: `${x.date}_${pad(x.hour)}`, date: x.date, hour: +x.hour, cal: true, fixed: !!x.fixed }));
+    showMine();
+  }, () => {}));
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("uid", "==", me.uid)), s => {
-    ALLMINE = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    SLOTMINE = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    showMine();
+  }));
+  unsub.push(() => weekUnsub && weekUnsub());
+}
+let SLOTMINE = [], CALMINE = [];
+function showMine() {
+    const own = new Set(SLOTMINE.map(x => `${x.date}_${pad(x.hour)}`));
+    ALLMINE = [...SLOTMINE, ...CALMINE.filter(x => !own.has(x.id))];
     MINE = ALLMINE.filter(x => !isPast(x.date, x.hour)).sort((a, b) => a.id < b.id ? -1 : 1);
+    // residents with a fixed slot (black in the calendar) don't book: no booking calendar, only their dates (Dragan 15.12.2026)
+    $("#bCard").hidden = CALMINE.some(x => x.fixed && !isPast(x.date, x.hour));
     tierInfo();
     $("#bMine").innerHTML = MINE.map(x => { const c = calendarLinks(x.date, x.hour);
       return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}${ltHTML(x.date, x.hour)}
-      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">${t("Add to Google Calendar")}</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">${t("Apple / Outlook calendar")}</a>${isLate(x.date) ? `<span class="mute small">${t("Fixed, the cancel deadline has passed")}</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">${t("Cancel")}</button>`}</div></li>`; }).join("") || `<li class="mute">${t("No slots booked yet.")}</li>`;
+      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">${t("Add to Google Calendar")}</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">${t("Apple / Outlook calendar")}</a>${x.cal ? `<span class="mute small">${t(x.fixed ? "Your fixed slot" : "Booked in Koalendar")}</span>` : isLate(x.date) ? `<span class="mute small">${t("Fixed, the cancel deadline has passed")}</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">${t("Cancel")}</button>`}</div></li>`; }).join("") || `<li class="mute">${t("No slots booked yet.")}</li>`;
     if (MONTH && $("#bCal").childElementCount) drawCal();
     $("#sBooked").classList.toggle("hidden", !MINE.length);
     $("#sBookedList").innerHTML = MINE.map(x => `<button type="button" class="slot" data-use="${esc(x.id)}">${esc(shortDay(x.date))} · ${pad(x.hour)}:00</button>`).join("");
-  }));
-  unsub.push(() => weekUnsub && weekUnsub());
 }
 // month calendar like Koalendar: bookable days highlighted, everything else greyed out
 const monthEnd = m => addDays(addDays(m + "-01", 31).slice(0, 7) + "-01", -1);

@@ -349,7 +349,9 @@ export const KEYS = [
 /*345*/ "Total",
 /*346*/ "Swipe the wheel to spin it!",
 /*347*/ "Give it a bit more swing!",
-/*348*/ "ISR Merch",
-/*349*/ "Wear the station: shirts, hoodies, caps and bags with the Ibiza Stardust Radio logo. Our shop partner prints, ships and takes care of everything.",
-/*350*/ "Open the shop →",
+/*348*/ "Your fixed slot",
+/*349*/ "Booked in Koalendar",
+/*350*/ "ISR Merch",
+/*351*/ "Wear the station: shirts, hoodies, caps and bags with the Ibiza Stardust Radio logo. Our shop partner prints, ships and takes care of everything.",
+/*352*/ "Open the shop →",
 ];
