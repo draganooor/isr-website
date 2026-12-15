@@ -204,7 +204,7 @@ async function onAuth(u) {
   const deep = location.hash.slice(1); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
   import("../portal/chat.js?v=7").then(m => m.watchChat(acc.slug)).catch(() => {});
   import("./tracks.js?v=10").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
-  import("./wheel.js?v=17").then(m => unsub.push(m.watchWheel(me, b => { BONUS = b; tierInfo(); }))).catch(err => console.error(err));
+  import("./wheel.js?v=18").then(m => unsub.push(m.watchWheel(me, b => { BONUS = b; tierInfo(); }))).catch(err => console.error(err));
 }
 
 // Remember the languages of this resident's browser (first 5), so the daily Patreon sync can report a language

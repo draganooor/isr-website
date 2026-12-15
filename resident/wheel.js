@@ -92,6 +92,7 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
   async function spin(box, dir, speed) {
     const x = list.find(y => y.id === box.dataset.spin), p = x && P[x.prize], msg = card.querySelector("#spinMsg");
     if (!p || busy) return;
+    audio();
     busy = true; box.style.pointerEvents = "none"; card.querySelector(".wheelhint")?.remove();
     try {
       await fsM.updateDoc(fsM.doc(db, "spins", x.id), { spun: true, spunAt: fsM.serverTimestamp() });
@@ -102,7 +103,16 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
     // end so that the field "at" is under the pointer at the top, after a few full turns in the swipe's direction
     const base = (((-at - rot) % 360) + 360) % 360, end = rot + (dir > 0 ? base + 360 * turns : base - 360 * (turns + 1));
     const ms = reduce ? 0 : 4500 + turns * 250;
-    setRot(box.querySelector("#wheelRot"), end, ms, "cubic-bezier(.08,.75,.12,1)"); rot = end;
+    const g = box.querySelector("#wheelRot"), tk = ticker(), stopAt = performance.now() + ms + 100;
+    let prev = rot, acc = rot;
+    setRot(g, end, ms, "cubic-bezier(.08,.75,.12,1)"); rot = end;
+    // follow the real angle of the spinning wheel and tick on every field border
+    const follow = () => {
+      try { const m = new DOMMatrix(getComputedStyle(g).transform), a = Math.atan2(m.b, m.a) * 180 / Math.PI;
+        let d = a - (((prev % 360) + 540) % 360 - 180); if (d > 180) d -= 360; if (d < -180) d += 360; acc += d; prev = acc; tk(acc); } catch { return; }
+      if (performance.now() < stopAt) requestAnimationFrame(follow);
+    };
+    if (ms) requestAnimationFrame(follow);
     setTimeout(() => {
       msg.innerHTML = `<b>🎉 ${t("You won: {prize}!", { prize: esc(t(p.label)) })}</b><br>${esc(t(p.won))}`; msg.className = "msg ok";
       if (!reduce) confetti();
@@ -112,9 +122,9 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
   card.onpointerdown = e => {
     const box = e.target.closest("[data-spin]");
     if (!box || busy) return;
-    e.preventDefault(); box.setPointerCapture?.(e.pointerId);
+    e.preventDefault(); box.setPointerCapture?.(e.pointerId); audio();
     const a = angle(box, e);
-    drag = { box, last: a, t: performance.now(), v: 0 };
+    drag = { box, last: a, t: performance.now(), v: 0, tk: ticker() }; drag.tk(rot);
   };
   card.onpointermove = e => {
     if (!drag) return;
@@ -123,7 +133,7 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
     const dt = Math.max(1, now - drag.t);
     drag.v = 0.6 * drag.v + 0.4 * (d / dt); // degrees per ms, smoothed
     rot += d; drag.last = a; drag.t = now;
-    setRot(drag.box.querySelector("#wheelRot"), rot);
+    setRot(drag.box.querySelector("#wheelRot"), rot); drag.tk(rot);
   };
   card.onpointerup = card.onpointercancel = e => {
     if (!drag) return;
@@ -146,6 +156,35 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
 }
 
 // confetti firework after a win: a few bursts of gold, black and white confetti over the whole page, gone after ~4 s
+// wheel sound (Dragan 15.12.2026): the typical clack of the pointer, one tick per field, slowing down with the wheel.
+// Made with Web Audio (no file to load). iPhones only allow sound after a touch, so audio() runs in the touch handlers.
+let AC = null, NOISE = null;
+function audio() {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    const b = AC.createBuffer(1, 1, 22050), src = AC.createBufferSource(); src.buffer = b; src.connect(AC.destination); src.start(0);
+  } catch { AC = null; }
+  return AC;
+}
+function tick(vol = 0.5) {
+  if (!AC || AC.state !== "running") return;
+  const n = Math.floor(AC.sampleRate * 0.03);
+  if (!NOISE) { NOISE = AC.createBuffer(1, n, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6); }
+  const t0 = AC.currentTime, src = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = AC.createGain();
+  src.buffer = NOISE; bp.type = "bandpass"; bp.frequency.value = 2600; bp.Q.value = 1.2;
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.03);
+  src.connect(bp).connect(g).connect(AC.destination); src.start(t0);
+  // a short wooden "knock" under the click
+  const o = AC.createOscillator(), og = AC.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(900, t0); o.frequency.exponentialRampToValueAtTime(400, t0 + 0.025);
+  og.gain.setValueAtTime(vol * 0.35, t0); og.gain.exponentialRampToValueAtTime(0.001, t0 + 0.03); o.connect(og).connect(AC.destination); o.start(t0); o.stop(t0 + 0.04);
+}
+// one tick each time a field border passes the pointer
+function ticker() {
+  let last = null, at = 0;
+  return deg => { const f = 360 / Math.max(1, segs().length), i = Math.floor(deg / f), now = performance.now();
+    if (last !== null && i !== last && now - at > 22) { tick(); at = now; } last = i; };
+}
 function confetti() {
   const c = document.createElement("canvas"), x = c.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
   Object.assign(c.style, { position: "fixed", inset: "0", width: "100vw", height: "100vh", pointerEvents: "none", zIndex: 9999 });
