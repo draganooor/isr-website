@@ -9,7 +9,7 @@ const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
 const fmt = s => new Date(s + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", day: "numeric", month: "long" });
 const ts = t => t?.toDate ? t.toDate() : new Date(t || 0);
 
-// segments sized by their odds, so the wheel shows the real chances; first segment starts at the top (pointer)
+// segments: first one starts at the top (pointer)
 // thin segments (rare prizes) always sit between the wide ones (Dragan, 13.12.2026): wide, thin, wide, thin, …
 function order() {
   const wide = W.prizes.filter(p => p.odds >= 8), thin = W.prizes.filter(p => p.odds < 8), out = [];
@@ -18,13 +18,15 @@ function order() {
 }
 function segs() {
   let a = 0;
-  return order().map(p => { const s = { ...p, from: a, to: a + p.odds * 3.6 }; a = s.to; return s; });
+  // all fields the same size (Dragan, 15.12.2026); the real chances are in "Prizes and chances" below the wheel
+  const w = 360 / W.prizes.length;
+  return order().map(p => { const s = { ...p, from: a, to: a + w }; a = s.to; return s; });
 }
 function svg() {
   const r = 150, c = 160, pt = deg => [c + r * Math.sin(deg * Math.PI / 180), c - r * Math.cos(deg * Math.PI / 180)];
   return `<svg viewBox="0 0 320 320" class="wheel" id="wheelSvg" aria-hidden="true"><g id="wheelRot">${segs().map(s => {
     const [x1, y1] = pt(s.from), [x2, y2] = pt(s.to), mid = (s.from + s.to) / 2, big = s.to - s.from > 180 ? 1 : 0;
-    const label = `<text transform="rotate(${mid} ${c} ${c}) translate(${c} ${c - r * (s.odds >= 8 ? .6 : .85)}) rotate(${s.odds >= 8 ? 90 : 0})" text-anchor="middle" dominant-baseline="middle"${s.ink ? ` fill="${esc(s.ink)}"` : ""}>${esc(t(s.short || s.label))}</text>`;
+    const label = `<text transform="rotate(${mid} ${c} ${c}) translate(${c} ${c - r * .6}) rotate(90)" text-anchor="middle" dominant-baseline="middle"${s.ink ? ` style="fill:${esc(s.ink)}"` : ""}>${esc(t(s.short || s.label))}</text>`;
     return `<path d="M${c},${c} L${x1},${y1} A${r},${r} 0 ${big} 1 ${x2},${y2} Z" fill="${esc(s.color)}" stroke="#fff" stroke-width="2"/>${label}`;
   }).join("")}<circle cx="${c}" cy="${c}" r="26" fill="#1c1c1e"/></g><path d="M${c - 12},4 L${c + 12},4 L${c},30 Z" fill="#1c1c1e"/></svg>`;
 }
