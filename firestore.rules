@@ -168,7 +168,8 @@ service cloud.firestore {
       function pushOk() { return resident() && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
         && id.matches(acc().slug + '_[0-9]{10}')
-        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'start', 'text', 'order', 'spin', 'status', 't'])
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'start', 'text', 'order', 'spin', 'credit', 'status', 't'])
+        && (!('credit' in request.resource.data) || request.resource.data.credit == true)
         && request.resource.data.start is string && request.resource.data.start.size() <= 40
         && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 140
         && (!('order' in request.resource.data) || (request.resource.data.order is string && request.resource.data.order.size() <= 64))
@@ -179,6 +180,22 @@ service cloud.firestore {
         && !('order' in resource.data) && !('spin' in resource.data));
       allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new'
         && !('order' in resource.data) && !('spin' in resource.data));
+    }
+    // push credits bought with PayPal in Mission Control (1 or a pack of 10, Dragan 15.12.2026); scripts/paypal_push.py
+    // checks the order with PayPal (custom_id "pushbuy:" + id) and sets status "paid"
+    match /pushBuys/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if resident() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'pack', 'order', 'status', 't'])
+        && request.resource.data.pack in [1, 10] && request.resource.data.order is string && request.resource.data.order.size() <= 64
+        && request.resource.data.status == 'new' && request.resource.data.t == request.time;
+      allow update, delete: if admin();
+    }
+    // credits left per login {paid, free}, written only by scripts/paypal_push.py
+    match /pushCredits/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow write: if false;
     }
     // PayPal donations seen by the calendar sync (paypal_donations.py); only ISR sees them
     match /donations/{id} {

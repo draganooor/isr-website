@@ -187,7 +187,7 @@ def run(s, project):
         tx, amount = ti.get("transaction_id"), float(ti.get("transaction_amount", {}).get("value") or 0)
         if not tx or amount <= 0 or ti.get("transaction_status") not in (None, "S"):
             continue  # only money that came in
-        if (ti.get("custom_field") or "").startswith("push:"):
+        if (ti.get("custom_field") or "").startswith(("push:", "pushbuy:")):
             continue  # push message booked in Mission Control (paypal_push.py): not a donation
         if not first_payment(fs, ti):
             continue  # follow-up payments of a PayPal subscription are not donations (Dragan, 08.12.2026)

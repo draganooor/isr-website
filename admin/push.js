@@ -11,7 +11,7 @@ export function startPush(unsub) {
     const now = new Date().toISOString(), todo = l.filter(x => x.status !== "scheduled" && x.start > now).reverse();
     const done = l.filter(x => !todo.includes(x)).slice(0, 60);
     $("#nPush").hidden = !todo.length; $("#nPush").textContent = todo.length;
-    const st = x => x.status === "paid" ? `<span class="pill new">${x.how === "prize" ? "Glücksrad" : "bezahlt"}</span>`
+    const st = x => x.status === "paid" ? `<span class="pill new">${x.how === "prize" || x.how === "free" ? "Free Credit (Glücksrad)" : x.how === "credit" ? "Credit" : "bezahlt"}</span>`
       : x.status === "scheduled" ? '<span class="pill done">eingeplant</span>'
       : x.problem ? `<span class="pill late">${esc(x.problem)}</span>` : '<span class="pill">Zahlung wird geprüft</span>';
     const row = (x, btn) => `<li><h3>${esc(x.name)} · ${esc(when(x.start))} Ibiza ${st(x)}${x.inCalendar === false ? ' <span class="pill late">nicht mehr im Kalender</span>' : ""}</h3>
