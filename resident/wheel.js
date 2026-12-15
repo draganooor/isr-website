@@ -9,18 +9,12 @@ const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
 const fmt = s => new Date(s + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", day: "numeric", month: "long" });
 const ts = t => t?.toDate ? t.toDate() : new Date(t || 0);
 
-// segments: first one starts at the top (pointer)
-// thin segments (rare prizes) always sit between the wide ones (Dragan, 13.12.2026): wide, thin, wide, thin, …
-function order() {
-  const wide = W.prizes.filter(p => p.odds >= 8), thin = W.prizes.filter(p => p.odds < 8), out = [];
-  while (wide.length || thin.length) { if (wide.length) out.push(wide.shift()); if (thin.length) out.push(thin.shift()); }
-  return out;
-}
+// the wheel's fields (wheel.json "fields"), all the same size, first one at the top (pointer). Dragan 15.12.2026:
+// 15 fields, 1 free residency month and 7 Show Archive / 7 push messages alternating. The chances come only from "odds".
+const LIVE = W.prizes.filter(p => p.odds > 0);
 function segs() {
-  let a = 0;
-  // all fields the same size (Dragan, 15.12.2026); the real chances are in "Prizes and chances" below the wheel
-  const w = 360 / W.prizes.length;
-  return order().map(p => { const s = { ...p, from: a, to: a + w }; a = s.to; return s; });
+  const keys = (W.fields || LIVE.map(p => p.key)).filter(k => P[k]), w = 360 / keys.length;
+  return keys.map((k, i) => ({ ...P[k], from: i * w, to: (i + 1) * w }));
 }
 function svg() {
   const r = 150, c = 160, pt = deg => [c + r * Math.sin(deg * Math.PI / 180), c - r * Math.cos(deg * Math.PI / 180)];
@@ -30,7 +24,7 @@ function svg() {
     return `<path d="M${c},${c} L${x1},${y1} A${r},${r} 0 ${big} 1 ${x2},${y2} Z" fill="${esc(s.color)}" stroke="#fff" stroke-width="2"/>${label}`;
   }).join("")}<circle cx="${c}" cy="${c}" r="26" fill="#1c1c1e"/></g><path d="M${c - 12},4 L${c + 12},4 L${c},30 Z" fill="#1c1c1e"/></svg>`;
 }
-const odds = () => `<details class="small"><summary class="mute">${t("Prizes and chances")}</summary><ul class="odds">${W.prizes.map(p =>
+const odds = () => `<details class="small"><summary class="mute">${t("Prizes and chances")}</summary><ul class="odds">${LIVE.map(p =>
   `<li><span class="dot" style="background:${esc(p.color)}"></span>${esc(t(p.label))} · ${p.odds} %</li>`).join("")}</ul>
   <p class="mute small">${t("The prize is drawn by our server, the wheel only shows it. One spin a month for every DJ with a Mission Control login. Spin within {days} days. Prizes can't be swapped or paid out in cash. Prizes and chances can change for future spins.", { days: W.days })}</p></details>`;
 
@@ -83,7 +77,7 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
       await fsM.updateDoc(fsM.doc(db, "spins", x.id), { spun: true, spunAt: fsM.serverTimestamp() });
     } catch (err) { busy = false; b.disabled = false; card.querySelector("#spinMsg").textContent = niceError(err); card.querySelector("#spinMsg").className = "msg err"; return; }
     if (!test) window.plausible?.("Prize wheel spin", { props: { prize: x.prize } });
-    const s = segs().find(y => y.key === x.prize), w = s.to - s.from, at = s.from + w * (0.2 + Math.random() * 0.6);
+    const hits = segs().filter(y => y.key === x.prize), s = hits[Math.floor(Math.random() * hits.length)], w = s.to - s.from, at = s.from + w * (0.2 + Math.random() * 0.6);
     const g = card.querySelector("#wheelRot"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     g.style.transformOrigin = "160px 160px";
     g.style.transition = reduce ? "none" : "transform 5.5s cubic-bezier(.12,.7,.15,1)";
