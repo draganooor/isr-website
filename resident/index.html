@@ -12,6 +12,9 @@
 <link rel="stylesheet" href="../portal/community.css?v=1">
 <style>
 /* symmetric tab rows (Dragan 15.12.2026): app.js evenTabs() sets --cols, every row fills the width with equal buttons */
+/* clearer tab borders (Dragan 15.12.2026): visible, but not thick or dark */
+#portal .tabs button{border-color:rgba(29,29,31,.3)}
+#portal .tabs button[aria-selected=true]{border-color:var(--ink)}
 #portal .tabs.even button.cell{flex:1 1 calc(100% / var(--cols, 2) - 10px);justify-content:center}
 #portal:not(.guest) .tabs.even .steps{flex:1 1 100%}
 #portal:not(.guest) .tabs.even .steps button{flex:1 1 auto}
@@ -28,7 +31,7 @@
 #portal.guest .tabs .steps button{padding:0 18px;font-size:inherit}
 @media (max-width:480px){#portal.guest .tabs{gap:6px}#portal.guest .tabs button,#portal.guest .tabs .steps button{padding:0 11px;font-size:14px}}
 @media (max-width:374px){#portal.guest .tabs button,#portal.guest .tabs .steps button{padding:0 8px;font-size:13px}}
-#portal.guest .tabs button.locked{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding-top:5px;padding-bottom:5px;color:rgba(29,29,31,.5);border-style:dashed}
+#portal.guest .tabs button.locked{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding-top:5px;padding-bottom:5px;color:rgba(29,29,31,.5);border-style:dashed;border-color:rgba(29,29,31,.32)}
 #portal.guest .tabs button.locked::after{content:attr(data-stamp);display:block;margin-top:2px;white-space:nowrap;
   font:600 var(--lkfs,6px)/1.15 Inter,sans-serif;letter-spacing:-.02em;color:rgba(196,48,43,.85);border:1px solid rgba(196,48,43,.5);border-radius:3px;padding:1px 2px;pointer-events:none}
 #portal.guest .tabs button.locked[aria-selected=true]{background:rgba(29,29,31,.08);color:rgba(29,29,31,.6);border-color:var(--ink)}
