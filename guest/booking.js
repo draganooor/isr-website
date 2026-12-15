@@ -79,7 +79,8 @@ function done(slot) {
 
 async function start() {
   if (!/^[\w-]{20,}$/.test(key)) return say(msg, "This booking link is not complete. Please use the button in our email.", "err");
-  if (OPT.anon) await authM.signInAnonymously(auth);
+  // a saved login (Mission Control, admin) is kept; signing in anonymously on top of it would log it out
+  if (OPT.anon) { await auth.authStateReady(); if (!auth.currentUser) await authM.signInAnonymously(auth); }
   const d = await fsM.getDoc(fsM.doc(db, "guestBook", key));
   if (!d.exists()) return say(msg, "This booking link is not valid (any more). Please reply to our email.", "err");
   BOOK = d.data();

@@ -298,7 +298,7 @@ function guestMode(on) {
   if (on) { $("#fans").classList.add("hidden"); $("#wheelCard").classList.add("hidden"); }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=1"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=2"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
