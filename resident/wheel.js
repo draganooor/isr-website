@@ -12,7 +12,7 @@ const ts = t => t?.toDate ? t.toDate() : new Date(t || 0);
 // the wheel's fields (wheel.json "fields"), all the same size, first one at the top (pointer). Dragan 15.12.2026:
 // 15 fields, 1 free residency month and 7 Show Archive / 7 push messages alternating. The chances come only from "odds".
 const LIVE = W.prizes.filter(p => p.odds > 0);
-const COLORS = { residency: { color: "#f8b030", ink: "#1c1c1e" }, push: { color: "#1c1c1e", ink: "#f8b030" },
+const COLORS = { residency: { color: "#f8b030", gold: true, ink: "#1c1c1e" }, push: { color: "#1c1c1e", ink: "#f8b030" },
   slot: { color: "#ffffff", ink: "#1c1c1e" }, archive: { color: "#f6e7c8", ink: "#1c1c1e" }, other: { color: "#d9d4cc", ink: "#1c1c1e" } };
 function segs() {
   const keys = (W.fields || LIVE.map(p => p.key)).filter(k => P[k]), w = 360 / keys.length;
@@ -20,16 +20,28 @@ function segs() {
   // Kept here, not in wheel.json, so a cached page never mixes old colours with new fields.
   return keys.map((k, i) => ({ ...P[k], from: i * w, to: (i + 1) * w, ...(COLORS[k] || COLORS.other) }));
 }
+// metallic gold (Dragan 15.12.2026: "mehr wie Gold"): dark edges, light band, bright highlight in the middle.
+const GOLD = [[0, "#94620f"], [.22, "#d99a26"], [.42, "#ffe28a"], [.5, "#fff7d6"], [.6, "#f8c042"], [.82, "#c4861b"], [1, "#7e520c"]];
+const stops = () => GOLD.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("");
+const GOLD_CSS = `linear-gradient(135deg,${GOLD.map(([o, c]) => `${c} ${o * 100}%`).join(",")})`;
+let uid = 0;
 function svg() {
+  const n = ++uid, g = `wg${n}`;
   const r = 150, c = 160, pt = deg => [c + r * Math.sin(deg * Math.PI / 180), c - r * Math.cos(deg * Math.PI / 180)];
-  return `<svg viewBox="0 0 320 320" class="wheel" id="wheelSvg" aria-hidden="true"><g id="wheelRot">${segs().map(s => {
+  const pr = (deg, rr) => [c + rr * Math.sin(deg * Math.PI / 180), c - rr * Math.cos(deg * Math.PI / 180)];
+  const defs = [`<radialGradient id="${g}h" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff7d6"/><stop offset=".35" stop-color="#ffd76a"/><stop offset=".75" stop-color="#d99a26"/><stop offset="1" stop-color="#8a5a0d"/></radialGradient>`,
+    `<linearGradient id="${g}p" x1="0" y1="0" x2="1" y2="0">${stops()}</linearGradient>`];
+  const all = segs();
+  all.forEach((s, i) => { if (!s.gold) return; const [ax, ay] = pr(s.from, r * .7), [bx, by] = pr(s.to, r * .7);
+    defs.push(`<linearGradient id="${g}s${i}" gradientUnits="userSpaceOnUse" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}">${stops()}</linearGradient>`); });
+  return `<svg viewBox="0 0 320 320" class="wheel" id="wheelSvg" aria-hidden="true"><defs>${defs.join("")}</defs><g id="wheelRot">${all.map((s, i) => {
     const [x1, y1] = pt(s.from), [x2, y2] = pt(s.to), mid = (s.from + s.to) / 2, big = s.to - s.from > 180 ? 1 : 0;
     const label = `<text transform="rotate(${mid} ${c} ${c}) translate(${c} ${c - r * .6}) rotate(90)" text-anchor="middle" dominant-baseline="middle"${s.ink ? ` style="fill:${esc(s.ink)}"` : ""}>${esc(t(s.short || s.label))}</text>`;
-    return `<path d="M${c},${c} L${x1},${y1} A${r},${r} 0 ${big} 1 ${x2},${y2} Z" fill="${esc(s.color)}" stroke="#f8b030" stroke-width="1.5"/>${label}`;
-  }).join("")}<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#1c1c1e" stroke-width="3"/><circle cx="${c}" cy="${c}" r="26" fill="#f8b030" stroke="#1c1c1e" stroke-width="3"/></g><path d="M${c - 12},4 L${c + 12},4 L${c},30 Z" fill="#f8b030" stroke="#1c1c1e" stroke-width="2"/></svg>`;
+    return `<path d="M${c},${c} L${x1},${y1} A${r},${r} 0 ${big} 1 ${x2},${y2} Z" fill="${s.gold ? `url(#${g}s${i})` : esc(s.color)}" stroke="#d99a26" stroke-width="1.5"/>${label}`;
+  }).join("")}<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#1c1c1e" stroke-width="3"/><circle cx="${c}" cy="${c}" r="26" fill="url(#${g}h)" stroke="#1c1c1e" stroke-width="3"/></g><path d="M${c - 12},4 L${c + 12},4 L${c},30 Z" fill="url(#${g}p)" stroke="#1c1c1e" stroke-width="2"/></svg>`;
 }
 const odds = () => `<details class="small"><summary class="mute">${t("Prizes and chances")}</summary><ul class="odds">${LIVE.map(p =>
-  `<li><span class="dot" style="background:${esc((COLORS[p.key] || COLORS.other).color)}"></span>${esc(t(p.label))} · ${p.odds} %</li>`).join("")}</ul>
+  `<li><span class="dot" style="background:${(COLORS[p.key] || COLORS.other).gold ? GOLD_CSS : esc((COLORS[p.key] || COLORS.other).color)}"></span>${esc(t(p.label))} · ${p.odds} %</li>`).join("")}</ul>
   <p class="mute small">${t("The prize is drawn by our server, the wheel only shows it. One spin a month for every DJ with a Mission Control login. Spin within {days} days. Prizes can't be swapped or paid out in cash. Prizes and chances can change for future spins.", { days: W.days })}</p></details>`;
 
 // T-shirt / cap: the winner tells us size and shipping address once (spins/{id}.ship, firestore.rules)
