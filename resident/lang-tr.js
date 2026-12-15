@@ -346,4 +346,9 @@ export const T = [
 /*343*/ "Yıllık fiyat",
 /*344*/ "KDV %{pct}",
 /*345*/ "Toplam",
+/*346*/ "Çevirmek için çarkı kaydır!",
+/*347*/ "Biraz daha hızlı çevir!",
+/*348*/ "ISR Merch",
+/*349*/ "İstasyonu giy: Ibiza Stardust Radio logolu tişörtler, kapüşonlular, şapkalar ve çantalar. Mağaza ortağımız baskıyı, gönderimi ve her şeyi üstleniyor.",
+/*350*/ "Mağazayı aç →",
 ];

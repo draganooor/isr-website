@@ -1162,11 +1162,7 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("
   requestAnimationFrame(frame);
 })();
 </script>
-<script>
-/* Merch shop: change this one line when the new shop (Fourthwall) is live. */
-const SHOP_URL='https://ibizastardustradio.myspreadshop.net/';
-document.querySelectorAll('a[data-shop]').forEach(a=>{a.href=SHOP_URL});
-</script>
+<script src="shop.js?v=1"></script>
 <script src="chat.js?v=5" defer></script>
 <script>
 // the chat button next to Follow: visible while the chat is open for the running show, opens the chat below the buttons

@@ -346,4 +346,9 @@ export const T = [
 /*343*/ "Cijena godišnje",
 /*344*/ "PDV {pct} %",
 /*345*/ "Ukupno",
+/*346*/ "Povuci točak da ga zavrtiš!",
+/*347*/ "Zamahni malo jače!",
+/*348*/ "ISR Merch",
+/*349*/ "Nosi radio: majice, hudice, kape i torbe s logom Ibiza Stardust Radija. Naš partner za prodavnicu štampa, šalje i brine se za sve.",
+/*350*/ "Otvori prodavnicu →",
 ];
