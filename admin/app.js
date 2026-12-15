@@ -4,7 +4,7 @@ import { welcomeMail } from "../portal/welcome-mail.js";
 import { requestDeclineMail } from "../portal/access-mail.js";
 import { startGuests } from "./guests.js?v=10";
 import { startTracks, endTracks } from "./tracks.js?v=3";
-import { startWheel } from "./wheel.js?v=19";
+import { startWheel } from "./wheel.js?v=20";
 import { startPush } from "./push.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
@@ -49,6 +49,7 @@ authM.onAuthStateChanged(auth, async u => {
 document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
   document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== b.dataset.tab));
+  if (COMM) b.dataset.tab === "community" ? COMM.show() : COMM.hide();
 }));
 const badge = (id, n) => { $(id).hidden = !n; $(id).textContent = n; };
 const docs = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -123,11 +124,23 @@ $("#blockForm").addEventListener("submit", async e => {
   } catch (err) { setMsg($("#blMsg"), err.code ? niceError(err, true) : err.message, "err"); }
 });
 
+// community chat: same view as the residents, plus moderation; ISR's fixed texts in German (resident/lang-3.js, column 0)
+let COMM = null;
+async function startComm() {
+  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=1"), import("../resident/lang-3.js?v=11")]);
+  const t = (s, v) => { let o = (S3[s] || [])[0] || s; if (v) o = o.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m); return o; };
+  const tab = document.querySelector('[data-tab="community"]');
+  COMM = startCommunity({ root: $("#community"), tab, me: auth.currentUser, acc: null, admin: true, t, tn: (n, a, b) => t(n === 1 ? a : b, { n }), LOC: "de-DE" });
+  const c = COMM; unsub.push(() => { c.stop(); if (COMM === c) COMM = null; });
+  if (tab.getAttribute("aria-selected") === "true") COMM.show();
+}
+
 function start() {
   startGuests(unsub); // guest DJ mixes (admin/guests.js)
   startTracks(unsub); // residents' tracks for the daily rotation (admin/tracks.js)
   startWheel(unsub); // prize wheel wins (admin/wheel.js)
   startPush(unsub); // push messages booked in Mission Control (admin/push.js)
+  startComm(); // community chat of the residents (portal/community.js)
   // slots
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", ibizaNow().date), fsM.orderBy("date"), fsM.limit(300)), s => {
     const l = docs(s).sort((a, b) => a.id < b.id ? -1 : 1);
