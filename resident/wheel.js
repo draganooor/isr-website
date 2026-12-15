@@ -106,6 +106,7 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
     setTimeout(() => {
       msg.innerHTML = `<b>🎉 ${t("You won: {prize}!", { prize: esc(t(p.label)) })}</b><br>${esc(t(p.won))}`; msg.className = "msg ok";
       if (!reduce) confetti();
+      cheer();
       setTimeout(() => { busy = false; draw(); }, 7000);
     }, ms + 150);
   }
@@ -173,6 +174,40 @@ function tick(vol = 0.5) {
   // a short wooden "knock" under the click
   const o = AC.createOscillator(), og = AC.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(900, t0); o.frequency.exponentialRampToValueAtTime(400, t0 + 0.025);
   og.gain.setValueAtTime(vol * 0.35, t0); og.gain.exponentialRampToValueAtTime(0.001, t0 + 0.03); o.connect(og).connect(AC.destination); o.start(t0); o.stop(t0 + 0.04);
+}
+// "Yeahhh!" when the prize is shown (Dragan 15.12.2026): a small crowd cheering, made with Web Audio (no sound file):
+// many voices glide up and down through the vowels e -> a ("yeah"), with a bit of clapping noise underneath.
+export function cheer(ctx = AC, offline = false) {
+  if (!ctx || (!offline && ctx.state !== "running")) return;
+  const t0 = ctx.currentTime + 0.05, dur = 2.2, out = ctx.createGain(), comp = ctx.createDynamicsCompressor();
+  out.gain.value = 2.4; out.connect(comp).connect(ctx.destination);
+  const voices = 22;
+  for (let i = 0; i < voices; i++) {
+    const st = t0 + Math.random() * 0.25, len = dur * (0.7 + Math.random() * 0.3);
+    const base = 140 + Math.random() * 230, o = ctx.createOscillator(); o.type = "sawtooth";
+    o.frequency.setValueAtTime(base * 0.85, st);
+    o.frequency.linearRampToValueAtTime(base * 1.25, st + 0.18);
+    o.frequency.linearRampToValueAtTime(base * 1.1, st + len * 0.6);
+    o.frequency.linearRampToValueAtTime(base * 0.8, st + len);
+    const vib = ctx.createOscillator(), vg = ctx.createGain(); vib.frequency.value = 5 + Math.random() * 2; vg.gain.value = base * 0.02;
+    vib.connect(vg).connect(o.frequency);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.05, st + 0.12);
+    g.gain.setValueAtTime(0.05, st + len * 0.55); g.gain.exponentialRampToValueAtTime(0.0001, st + len);
+    // two formants moving from "e" (500/1900 Hz) to "a" (800/1200 Hz)
+    [[500, 800, 1], [1900, 1200, 0.6]].forEach(([a, b, lv]) => {
+      const f = ctx.createBiquadFilter(), fg = ctx.createGain(); f.type = "bandpass"; f.Q.value = 6;
+      f.frequency.setValueAtTime(a, st); f.frequency.linearRampToValueAtTime(b, st + 0.35);
+      fg.gain.value = lv; o.connect(f).connect(fg).connect(g);
+    });
+    g.connect(out); o.start(st); vib.start(st); o.stop(st + len + 0.05); vib.stop(st + len + 0.05);
+  }
+  // crowd breath / clapping: noise swelling and fading
+  const n = Math.floor(ctx.sampleRate * dur), nb = ctx.createBuffer(1, n, ctx.sampleRate), d = nb.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < 0.004 ? 3 : 0.35);
+  const src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain();
+  src.buffer = nb; bp.type = "bandpass"; bp.frequency.value = 1500; bp.Q.value = 0.6;
+  ng.gain.setValueAtTime(0.0001, t0); ng.gain.exponentialRampToValueAtTime(0.25, t0 + 0.2); ng.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(bp).connect(ng).connect(out); src.start(t0);
 }
 // one tick each time a field border passes the pointer
 function ticker() {
