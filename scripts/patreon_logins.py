@@ -109,6 +109,19 @@ def run(s, project, ms=None, dry=False):
         acc_mail.add(m["email"]); acc_slug.add(slug); created.append(slug)
         acc.append({"email": m["email"], "slug": slug, "name": name})
 
+    # 1b. the Patreon tier on every paying patron's login (access/{uid}.tier): the booking calendar on /resident takes the
+    # bookable hours and slots per month from it. residents.json only has residents with a page, so without this a new
+    # resident fell back to the station-wide standard hours (Yugothebishop booked Wed 22:00 on a noon tier, 11.12.2026).
+    tiers = {}
+    for m in pay:
+        if m.get("tier"):
+            tiers.setdefault(m["email"], m["tier"])
+    for a in acc:
+        t = tiers.get(a["email"])
+        if a.get("uid") and t and a.get("tier") != t:
+            if not dry: fs.set(f"access/{a['uid']}", {"tier": t})
+            a["tier"] = t
+
     # 2. lock / unlock
     for a in acc:
         slug, mail = a.get("slug"), a["email"]
