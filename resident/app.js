@@ -306,13 +306,11 @@ function fitStamps() {
   const name = b => { const r = document.createRange(); r.selectNodeContents(b); const w = [...b.childNodes].filter(n => n.nodeType === 3).map(n => { r.selectNodeContents(n); return r.getBoundingClientRect().width; }); return Math.max(0, ...w); };
   const minName = Math.min(...locked.map(name).filter(w => w > 0));
   ctx.font = "600 10px Inter, sans-serif";
-  // the label may wrap onto two lines ("Only for / Residents"), so the longest single word has to fit (and the whole
-  // label fits in at most two lines): font between 5 and 8 px
-  const box = minName * 0.85 - 8; // 8 px = padding and border of the label
-  const words = locked.flatMap(b => (b.dataset.stamp || "").split(/\s+/)).map(w => ctx.measureText(w).width);
-  const whole = Math.max(...locked.map(b => ctx.measureText(b.dataset.stamp || "").width));
-  const fs = Math.max(5, Math.min(8, 10 * box / Math.max(...words), 10 * box * 2 / (whole * 1.15)));
-  $("#portal").style.setProperty("--lkw", Math.floor(minName * 0.85) + "px");
+  // one line (Dragan 15.12.2026: not two rows), at most 92 % of the shortest name: font 4.5 to 8 px
+  const box = minName * 0.92 - 6; // 6 px = padding and border of the label
+  const text = Math.max(...locked.map(b => ctx.measureText(b.dataset.stamp || "").width)) * 0.98; // letter-spacing -0.2 px
+  const fs = Math.max(4.5, Math.min(8, 10 * box / text));
+  $("#portal").style.setProperty("--lkw", "none");
   $("#portal").style.setProperty("--lkfs", fs.toFixed(2) + "px");
 }
 addEventListener("resize", () => { if (GUEST) fitStamps(); });
