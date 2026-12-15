@@ -31,7 +31,7 @@ function svg() {
   }).join("")}<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#1c1c1e" stroke-width="3"/><circle cx="${c}" cy="${c}" r="26" fill="#f8b030" stroke="#1c1c1e" stroke-width="3"/></g><path d="M${c - 12},4 L${c + 12},4 L${c},30 Z" fill="#f8b030" stroke="#1c1c1e" stroke-width="2"/></svg>`;
 }
 const odds = () => `<details class="small"><summary class="mute">${t("Prizes and chances")}</summary><ul class="odds">${LIVE.map(p =>
-  `<li><span class="dot" style="background:${esc((COLORS[p.key] || COLORS.other).color)}"></span>${esc(t(p.label))} · ${p.odds} %</li>`).join("")}</ul>
+  `<li><span class="dot" style="background:${esc((COLORS[p.key] || COLORS.other).color)}"></span>${esc(t(p.label))}</li>`).join("")}</ul>
   <p class="mute small">${t("The prize is drawn by our server, the wheel only shows it. One spin a month for every DJ with a Mission Control login. Spin within {days} days. Prizes can't be swapped or paid out in cash. Prizes and chances can change for future spins.", { days: W.days })}</p></details>`;
 
 // T-shirt / cap: the winner tells us size and shipping address once (spins/{id}.ship, firestore.rules)
