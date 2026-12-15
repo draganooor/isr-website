@@ -173,6 +173,12 @@ def run(s, project, full=True):
     taken = {"fields": {"hours": {"arrayValue": {"values": [{"stringValue": x} for x in sorted(busy | set(slots))]}},
                         "updated": doc["fields"]["updated"]}}
     s.patch(f"{fs}/config/taken", json=taken, timeout=30).raise_for_status()
+    # 2b. calendar bookings that were not made in Mission Control (Koalendar, fixed slots ISR entered by hand) show up in
+    #     the resident's own "Your booked slots" and count towards the monthly limit (calbook/{uid}, Dragan 15.12.2026)
+    try:
+        print(f"calendar bookings for residents: {calendar_bookings(s, fs, allev, now)}")
+    except Exception as e:  # never let this stop the sync
+        print("calendar bookings failed:", e)
     # 3. the public weekly schedule for the website's on-air view and schedule (public/schedule), every 5 minutes, so a show
     #    deleted or moved in the calendar disappears from the site within minutes (schedule.json is only rebuilt every few hours)
     try:
@@ -180,6 +186,76 @@ def run(s, project, full=True):
     except Exception as e:  # never let this stop the sync
         print("public schedule failed:", e)
     print(f"guests booked: {booked_guests}, profiles assigned: {assigned}, bookings: {len(slots)}, new events: {made}, removed: {gone}, busy hours: {len(busy)}")
+
+
+_CB = {}  # uid -> last written list, so unchanged documents are not written again every few minutes
+_ACC = {"t": None, "by_mail": {}, "by_name": {}}
+
+
+def _norm(x):
+    return re.sub(r"[^a-z0-9]+", "", (x or "").lower().replace("dj ", ""))
+
+
+def _logins(s, fs, now):
+    """access/{uid}: e-mail and resident name -> uid, refreshed every 30 minutes."""
+    if _ACC["t"] and now - _ACC["t"] < dt.timedelta(minutes=30):
+        return _ACC
+    by_mail, by_name, token = {}, {}, None
+    while True:
+        r = s.get(fs + "/access", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
+        j = r.json()
+        for d in j.get("documents", []):
+            f = {k: val(v) for k, v in d.get("fields", {}).items()}
+            uid = d["name"].rsplit("/", 1)[1]
+            if f.get("email"):
+                by_mail[f["email"].strip().lower()] = uid
+            for n in (f.get("name"), f.get("slug")):
+                if _norm(n):
+                    by_name.setdefault(_norm(n), uid)
+        token = j.get("nextPageToken")
+        if not token:
+            break
+    _ACC.update(t=now, by_mail=by_mail, by_name=by_name)
+    return _ACC
+
+
+def calendar_bookings(s, fs, allev, now):
+    """Resident bookings in the calendar that are not Mission Control slots (Koalendar pages "Event • resident-…", also
+    recurring fixed slots): matched to the login by the booking e-mail, else by the DJ name / event title.
+    ISR's fixed slots are black (graphite, colorId 8) in the calendar, also when entered by hand (Dragan 15.12.2026).
+    Written to calbook/{uid} = {items: [{date, hour, fixed}]}, from the first of this month on (the monthly limit counts them)."""
+    acc = _logins(s, fs, now)
+    month0 = dt.datetime.combine(now.date().replace(day=1), dt.time(0), TZ).isoformat()
+    found = {}
+    for e in allev:
+        if e.get("status") == "cancelled" or "dateTime" not in e.get("start", {}):
+            continue
+        if e.get("extendedProperties", {}).get("private", {}).get("isrSlot"):
+            continue  # booked in Mission Control: already a slot
+        desc = e.get("description", "")
+        fixed = e.get("colorId") == "8" or bool(e.get("recurringEventId"))  # fixed slots are black (graphite) in the calendar
+        if not re.search(r"Event\s*•\s*resident", desc, re.I) and not (e.get("colorId") == "8" and "Guest slot" not in desc):
+            continue  # guest and supporter slots, other manual entries
+        a = dt.datetime.fromisoformat(e["start"]["dateTime"]).astimezone(TZ)
+        if a.isoformat() < month0:
+            continue
+        m = re.search(r"Guest\s*•[^(\n]*\(([^)\s]+@[^)\s]+)\)", desc)
+        n = re.search(r"DJ Name\s*\n\s*([^\n]+)", desc)
+        uid = (m and acc["by_mail"].get(m.group(1).strip().lower())) or (n and acc["by_name"].get(_norm(n.group(1)))) \
+            or acc["by_name"].get(_norm(e.get("summary")))
+        if uid:
+            found.setdefault(uid, set()).add((a.date().isoformat(), a.hour, fixed))
+    n = 0
+    for uid in set(found) | set(_CB):
+        items = sorted({(d, h): f for d, h, f in sorted(found.get(uid, set()))}.items())
+        if _CB.get(uid) == items:
+            continue
+        doc = {"fields": {"items": {"arrayValue": {"values": [{"mapValue": {"fields": {
+            "date": {"stringValue": d}, "hour": {"integerValue": str(h)}, "fixed": {"booleanValue": f}}}} for (d, h), f in items]}},
+            "updated": {"timestampValue": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")}}}
+        s.patch(f"{fs}/calbook/{uid}", json=doc, timeout=30).raise_for_status()
+        _CB[uid] = items; n += 1
+    return f"{sum(len(v) for v in found.values())} for {len(found)} residents, {n} updated"
 
 
 _PUB = {}
