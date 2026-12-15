@@ -14,18 +14,23 @@ const ts = t => t?.toDate ? t.toDate() : new Date(t || 0);
 const LIVE = W.prizes.filter(p => p.odds > 0);
 function segs() {
   const keys = (W.fields || LIVE.map(p => p.key)).filter(k => P[k]), w = 360 / keys.length;
-  return keys.map((k, i) => ({ ...P[k], from: i * w, to: (i + 1) * w }));
+  // colours (Dragan 15.12.2026): black and white alternating, only the free month gold like the logo
+  let n = 0;
+  return keys.map((k, i) => {
+    const gold = k === "residency", dark = !gold && n++ % 2 === 0;
+    return { ...P[k], from: i * w, to: (i + 1) * w, color: gold ? "#f8b030" : dark ? "#1c1c1e" : "#ffffff", ink: dark ? "#ffffff" : "#1c1c1e" };
+  });
 }
 function svg() {
   const r = 150, c = 160, pt = deg => [c + r * Math.sin(deg * Math.PI / 180), c - r * Math.cos(deg * Math.PI / 180)];
   return `<svg viewBox="0 0 320 320" class="wheel" id="wheelSvg" aria-hidden="true"><g id="wheelRot">${segs().map(s => {
     const [x1, y1] = pt(s.from), [x2, y2] = pt(s.to), mid = (s.from + s.to) / 2, big = s.to - s.from > 180 ? 1 : 0;
     const label = `<text transform="rotate(${mid} ${c} ${c}) translate(${c} ${c - r * .6}) rotate(90)" text-anchor="middle" dominant-baseline="middle"${s.ink ? ` style="fill:${esc(s.ink)}"` : ""}>${esc(t(s.short || s.label))}</text>`;
-    return `<path d="M${c},${c} L${x1},${y1} A${r},${r} 0 ${big} 1 ${x2},${y2} Z" fill="${esc(s.color)}" stroke="#fff" stroke-width="2"/>${label}`;
-  }).join("")}<circle cx="${c}" cy="${c}" r="26" fill="#1c1c1e"/></g><path d="M${c - 12},4 L${c + 12},4 L${c},30 Z" fill="#1c1c1e"/></svg>`;
+    return `<path d="M${c},${c} L${x1},${y1} A${r},${r} 0 ${big} 1 ${x2},${y2} Z" fill="${esc(s.color)}" stroke="#1c1c1e" stroke-width="1.5"/>${label}`;
+  }).join("")}<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#1c1c1e" stroke-width="3"/><circle cx="${c}" cy="${c}" r="26" fill="#f8b030" stroke="#1c1c1e" stroke-width="3"/></g><path d="M${c - 12},4 L${c + 12},4 L${c},30 Z" fill="#f8b030" stroke="#1c1c1e" stroke-width="2"/></svg>`;
 }
 const odds = () => `<details class="small"><summary class="mute">${t("Prizes and chances")}</summary><ul class="odds">${LIVE.map(p =>
-  `<li><span class="dot" style="background:${esc(p.color)}"></span>${esc(t(p.label))} · ${p.odds} %</li>`).join("")}</ul>
+  `<li><span class="dot" style="background:${esc(p.key === "residency" ? "#f8b030" : "#1c1c1e")}"></span>${esc(t(p.label))} · ${p.odds} %</li>`).join("")}</ul>
   <p class="mute small">${t("The prize is drawn by our server, the wheel only shows it. One spin a month for every DJ with a Mission Control login. Spin within {days} days. Prizes can't be swapped or paid out in cash. Prizes and chances can change for future spins.", { days: W.days })}</p></details>`;
 
 // T-shirt / cap: the winner tells us size and shipping address once (spins/{id}.ship, firestore.rules)

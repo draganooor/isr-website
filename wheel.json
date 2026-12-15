@@ -1,5 +1,5 @@
 {
- "_note": "Prize wheel in Mission Control (scripts/prize_wheel.py draws, resident/wheel.js shows, admin/wheel.js lists the wins). One spin a month for every login (monthly Patreon payers right after their payment, everyone else on the 1st), valid 'days' days. odds = percent, they add up to 100. Change odds or prizes here only (texts: add translations in resident/lang-*.js). live=false: test mode, no spins issued and residents see nothing; ISR tests in the admin tab Glücksrad. fields = the wheel's equal fields in order from the top (Dragan 15.12.: 15 fields, the free residency month 3 times evenly spread, push / extra slot / Show Archive alternating in between; the free month still wins only 2 % in total); the chances come only from odds. Prizes with odds 0 are no longer drawn and stay only so earlier wins still show.",
+ "_note": "Prize wheel in Mission Control (scripts/prize_wheel.py draws, resident/wheel.js shows, admin/wheel.js lists the wins). One spin a month for every login (monthly Patreon payers right after their payment, everyone else on the 1st), valid 'days' days. odds = percent, they add up to 100. Change odds or prizes here only (texts: add translations in resident/lang-*.js). live=false: test mode, no spins issued and residents see nothing; ISR tests in the admin tab Glücksrad. fields = the wheel's equal fields in order from the top (Dragan 15.12.: 15 fields, the free residency month 3 times evenly spread, push / extra slot / Show Archive alternating in between; the free month still wins only 2 % in total); the chances come only from odds. Prizes with odds 0 are no longer drawn and stay only so earlier wins still show. Colours (Dragan 15.12.): fields black and white alternating, only the free month gold like the logo (#f8b030).",
  "live": false,
  "from": "2026-12-12",
  "days": 30,
@@ -7,7 +7,7 @@
   {
    "key": "residency",
    "odds": 2,
-   "color": "#f2c4b0",
+   "color": "#f8b030",
    "short": "Free month",
    "label": "Free residency month",
    "de": "Gratismonat Residency",
@@ -16,7 +16,7 @@
   {
    "key": "archive",
    "odds": 32,
-   "color": "#d6e2ef",
+   "color": "#ffffff",
    "short": "Archive",
    "label": "Free Show Archive month",
    "de": "Gratismonat Your Show Archive",
@@ -25,7 +25,7 @@
   {
    "key": "push",
    "odds": 33,
-   "color": "#efe4f2",
+   "color": "#ffffff",
    "short": "Push",
    "label": "Free push message",
    "de": "Kostenlose Push-Nachricht in der App",
@@ -34,8 +34,7 @@
   {
    "key": "shirt",
    "odds": 0,
-   "color": "#1c1c1e",
-   "ink": "#fff",
+   "color": "#ffffff",
    "short": "T-shirt",
    "label": "Resident T-shirt",
    "de": "Resident-T-Shirt aus dem Shop",
@@ -53,7 +52,7 @@
   {
    "key": "cap",
    "odds": 0,
-   "color": "#e9d8a6",
+   "color": "#ffffff",
    "short": "Cap",
    "label": "Resident cap",
    "de": "Resident-Cappy aus dem Shop",
@@ -63,7 +62,7 @@
   {
    "key": "slot",
    "odds": 33,
-   "color": "#cfdcd3",
+   "color": "#ffffff",
    "short": "Extra slot",
    "label": "Extra slot this month",
    "de": "Extra-Slot im laufenden Monat",
