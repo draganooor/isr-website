@@ -17,7 +17,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def load():
-    return json.load(open(os.path.join(ROOT, "wheel.json"), encoding="utf-8"))
+    """wheel.json as it is on main right now (the sync job's checkout can be hours old, so "live" takes effect within
+    minutes), else the local copy."""
+    try:
+        import requests
+        r = requests.get("https://raw.githubusercontent.com/draganooor/isr-website/main/wheel.json", timeout=30)
+        r.raise_for_status(); return r.json()
+    except Exception:
+        return json.load(open(os.path.join(ROOT, "wheel.json"), encoding="utf-8"))
 
 
 def draw(prizes, rnd=secrets.SystemRandom()):
