@@ -484,8 +484,8 @@ async function startArchive() {
 document.querySelector('[data-tab="archive"]').addEventListener("click", startArchive);
 // push message for one of the coming shows, paid with PayPal or won on the prize wheel (resident/push.js, Dragan 15.12.2026)
 let pushMod = null;
-document.querySelector('[data-tab="push"]').addEventListener("click", () => import("./push.js?v=1")
-  .then(m => { pushMod = m; m.startPush(me, acc, unsub); }).catch(err => console.error(err)));
+document.querySelector('[data-tab="push"]').addEventListener("click", () => import("./push.js?v=2")
+  .then(m => { pushMod = m; m.startPush(me, acc, unsub, MINE); }).catch(err => console.error(err)));
 
 // book your slot
 let SLOTCFG = DEFAULT, BUSY = new Set(), MONTH = null, SEL = null, TAKEN = {}, weekUnsub = null, MINE = [], ALLMINE = [], TIER = "";
@@ -540,6 +540,7 @@ function showMine() {
     const own = new Set(SLOTMINE.map(x => `${x.date}_${pad(x.hour)}`));
     ALLMINE = [...SLOTMINE, ...CALMINE.filter(x => !own.has(x.id))];
     MINE = ALLMINE.filter(x => !isPast(x.date, x.hour)).sort((a, b) => a.id < b.id ? -1 : 1);
+    pushMod?.setBooked(MINE);
     // residents with a fixed slot (black in the calendar) don't book: no booking calendar, only their dates (Dragan 15.12.2026)
     $("#bCard").hidden = CALMINE.some(x => x.fixed && !isPast(x.date, x.hour));
     tierInfo();

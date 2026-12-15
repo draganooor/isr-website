@@ -18,9 +18,30 @@ const showLabel = x => new Date(x.start.slice(0, 10) + "T12:00:00Z").toLocaleDat
 const dayTime = start => new Date(start.slice(0, 10) + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })
   + ` · ${start.slice(11, 16)} ${t("(Ibiza time)")}`;
 
+// the resident's coming shows: upcoming.json (calendar, hourly) plus the live list of Book Your Slot (own bookings,
+// Koalendar bookings and fixed slots, resident/app.js showMine), so a show booked a minute ago can get a push too
+let BOOKED = [], redraw = () => {};
+const ibizaOffset = (date, hour) => {
+  const p = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Madrid", timeZoneName: "longOffset" }).formatToParts(new Date(`${date}T${String(hour).padStart(2, "0")}:00:00Z`));
+  const o = (p.find(x => x.type === "timeZoneName") || {}).value || "GMT+01:00"; return o === "GMT" ? "+00:00" : o.slice(3);
+};
+const iso = (date, hour) => `${date}T${String(hour % 24).padStart(2, "0")}:00:00${ibizaOffset(date, hour)}`;
+function shows() {
+  const all = new Map(SHOWS.map(x => [x.start.slice(0, 13), x]));
+  const inside = start => SHOWS.some(x => x.start < start && start < x.end && new Date(x.start) < new Date(start) && new Date(start) < new Date(x.end));
+  for (const b of BOOKED) {
+    const start = iso(b.date, +b.hour);
+    if (inside(start)) continue; // 2nd hour of a longer show
+    if (!all.has(start.slice(0, 13))) all.set(start.slice(0, 13), { start, end: `${b.date}T${String((+b.hour + 1) % 24).padStart(2, "0")}:00:00` });
+  }
+  return [...all.values()].sort((a, b) => a.start < b.start ? -1 : 1);
+}
+export function setBooked(list) { BOOKED = list || []; redraw(); }
+
 let started = false, loaded = false, SHOWS = [], MINE = [], PRIZES = [], ppReady = null, conf = null;
 
-export function startPush(me, acc, unsub) {
+export function startPush(me, acc, unsub, booked) {
+  if (booked) BOOKED = booked;
   if (started) return; started = true;
   const box = $("#pushBook"), msg = $("#pushMsg");
   const say = (s, k) => { msg.textContent = s; msg.className = "msg " + (k || ""); };
@@ -35,7 +56,7 @@ export function startPush(me, acc, unsub) {
     drawForm();
   }, () => {}));
   fetch("../upcoming.json", { cache: "no-store" }).then(r => r.json()).then(u => { SHOWS = u[acc.slug] || []; loaded = true; drawForm(); })
-    .catch(() => { box.innerHTML = `<p class="mute">${t("Could not load right now. Please try again later.")}</p>`; });
+    .catch(() => { SHOWS = []; loaded = true; drawForm(); });
 
   function drawList() {
     const l = MINE.filter(x => x.status !== "new" || x.order || x.spin);
@@ -52,34 +73,41 @@ export function startPush(me, acc, unsub) {
 
   function drawForm() {
     if (!loaded) return;
-    const taken = new Set(MINE.filter(x => x.status !== "new" || x.order || x.spin).map(x => x.start));
-    const open = SHOWS.filter(x => new Date(x.start) - Date.now() > LEAD && !taken.has(x.start));
-    if (!open.length) { box.innerHTML = `<p class="mute">${t("No coming show without a push message. Book a slot first: new bookings show up here within an hour.")}</p>`; return; }
+    const taken = new Set(MINE.filter(x => x.status !== "new" || x.order || x.spin).map(x => x.start.slice(0, 13)));
+    const open = shows().filter(x => new Date(x.start) - Date.now() > LEAD && !taken.has(x.start.slice(0, 13)));
+    const opts = `<option value="">${t("Choose your show…")}</option>` + open.map(x => `<option value="${esc(x.start)}">${esc(showLabel(x))}</option>`).join("");
     if ($("#pushShow")) { // keep what the DJ already typed, only refresh the choices
       const cur = $("#pushShow").value;
-      $("#pushShow").innerHTML = `<option value="">${t("Choose your show…")}</option>` + open.map(x => `<option value="${esc(x.start)}">${esc(showLabel(x))}</option>`).join("");
+      $("#pushShow").innerHTML = opts;
       if (open.some(x => x.start === cur)) $("#pushShow").value = cur;
-      $("#pushFree").classList.toggle("hidden", !PRIZES.length);
-      return;
-    }
-    box.innerHTML = `<label for="pushShow">${t("Your show")}</label>
-      <select id="pushShow"><option value="">${t("Choose your show…")}</option>${open.map(x => `<option value="${esc(x.start)}">${esc(showLabel(x))}</option>`).join("")}</select>
+    } else {
+      box.innerHTML = `<p class="latebox hidden" id="pushNone"></p>
+      <label for="pushShow">${t("Your show")}</label>
+      <select id="pushShow">${opts}</select>
       <label for="pushText">${t("Your message (max. 140 characters)")}</label>
       <p class="mute small hint">${t("We send it exactly as you write it. Tip: say who you are and what your listeners can expect.")}</p>
       <textarea id="pushText" maxlength="${MAX}" rows="3"></textarea>
       <p class="mute small" id="pushCount"></p>
-      <div id="pushFree" class="${PRIZES.length ? "" : "hidden"}"><p><b>${t("You won a free push message on the prize wheel!")}</b></p>
+      <div id="pushPay">
+      <div id="pushFree" class="hidden"><p><b>${t("You won a free push message on the prize wheel!")}</b></p>
         <div class="actions"><button type="button" class="btn" id="pushFreeBtn">${t("Use my free push message")}</button></div></div>
       <table class="small" style="max-width:360px;width:100%;margin-top:12px;border-collapse:collapse"><tr style="font-weight:700"><td style="padding:3px 0">${t("Price per push message")}</td><td style="text-align:right">${eur(+PRICE)}</td></tr></table>
-      <div id="pushPP" style="max-width:360px;margin-top:12px"></div>`;
-    const cnt = () => { $("#pushCount").textContent = `${$("#pushText").value.length} / ${MAX}`; };
-    $("#pushText").addEventListener("input", cnt); cnt();
-    $("#pushFreeBtn").addEventListener("click", async () => {
-      const b = await draft({ spin: PRIZES[0]?.id }); if (!b) return;
-      say(t("Thanks! Your push message is booked."), "ok"); reset();
-    });
-    paypalButtons();
+      <div id="pushPP" style="max-width:360px;margin-top:12px"></div></div>`;
+      const cnt = () => { $("#pushCount").textContent = `${$("#pushText").value.length} / ${MAX}`; };
+      $("#pushText").addEventListener("input", cnt); cnt();
+      $("#pushFreeBtn").addEventListener("click", async () => {
+        const b = await draft({ spin: PRIZES[0]?.id }); if (!b) return;
+        say(t("Thanks! Your push message is booked."), "ok"); reset();
+      });
+      paypalButtons();
+    }
+    // no coming show yet: the form stays visible, only paying waits until there is a show to pick
+    $("#pushNone").textContent = open.length ? "" : t("No coming show without a push message. Book a slot first: new bookings show up here within an hour.");
+    $("#pushNone").classList.toggle("hidden", !!open.length);
+    $("#pushPay").classList.toggle("hidden", !open.length);
+    $("#pushFree").classList.toggle("hidden", !PRIZES.length);
   }
+  redraw = drawForm;
 
   const reset = () => { $("#pushText").value = ""; $("#pushText").dispatchEvent(new Event("input")); $("#pushShow").value = ""; };
 
@@ -126,4 +154,4 @@ export function startPush(me, acc, unsub) {
   }
 }
 
-export function stopPush() { started = loaded = false; SHOWS = []; MINE = []; PRIZES = []; }
+export function stopPush() { started = loaded = false; redraw = () => {}; BOOKED = []; SHOWS = []; MINE = []; PRIZES = []; }
