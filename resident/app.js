@@ -295,8 +295,27 @@ function guestMode(on) {
     b.classList.toggle("locked", lock);
     if (lock) b.dataset.stamp = guestMod ? guestMod.STAMP() : t("Only for Residents"); else delete b.dataset.stamp;
   });
-  if (on) { $("#fans").classList.add("hidden"); $("#wheelCard").classList.add("hidden"); }
+  if (on) { $("#fans").classList.add("hidden"); $("#wheelCard").classList.add("hidden"); requestAnimationFrame(fitStamps); document.fonts?.ready.then(fitStamps); }
 }
+// "Only for Residents" always narrower than the shortest tab name, in every language (Dragan 15.12.2026): measure the
+// shortest name and the widest label, then size the label font to fit (between 5 and 9 px)
+function fitStamps() {
+  const locked = [...document.querySelectorAll("#portal.guest .tabs button.locked")];
+  if (!locked.length) return;
+  const ctx = (fitStamps.c ||= document.createElement("canvas").getContext("2d"));
+  const name = b => { const r = document.createRange(); r.selectNodeContents(b); const w = [...b.childNodes].filter(n => n.nodeType === 3).map(n => { r.selectNodeContents(n); return r.getBoundingClientRect().width; }); return Math.max(0, ...w); };
+  const minName = Math.min(...locked.map(name).filter(w => w > 0));
+  ctx.font = "600 10px Inter, sans-serif";
+  // the label may wrap onto two lines ("Only for / Residents"), so the longest single word has to fit (and the whole
+  // label fits in at most two lines): font between 5 and 8 px
+  const box = minName * 0.85 - 8; // 8 px = padding and border of the label
+  const words = locked.flatMap(b => (b.dataset.stamp || "").split(/\s+/)).map(w => ctx.measureText(w).width);
+  const whole = Math.max(...locked.map(b => ctx.measureText(b.dataset.stamp || "").width));
+  const fs = Math.max(5, Math.min(8, 10 * box / Math.max(...words), 10 * box * 2 / (whole * 1.15)));
+  $("#portal").style.setProperty("--lkw", Math.floor(minName * 0.85) + "px");
+  $("#portal").style.setProperty("--lkfs", fs.toFixed(2) + "px");
+}
+addEventListener("resize", () => { if (GUEST) fitStamps(); });
 async function startGuestMode() {
   try { guestMod = await import("./guest.js?v=1"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });

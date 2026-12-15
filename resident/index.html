@@ -13,8 +13,8 @@
 <style>
 /* guest version (resident/guest.js): tabs residents only get a see-through stamp, the text under it stays readable */
 #portal.guest .tabs button.locked{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding-top:5px;padding-bottom:5px;color:rgba(29,29,31,.5);border-style:dashed}
-#portal.guest .tabs button.locked::after{content:attr(data-stamp);display:block;margin-top:3px;white-space:nowrap;
-  font:700 8px/1 Inter,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:rgba(196,48,43,.85);border:1px solid rgba(196,48,43,.55);border-radius:3px;padding:2px 4px;pointer-events:none}
+#portal.guest .tabs button.locked::after{content:attr(data-stamp);display:block;margin-top:2px;white-space:normal;max-width:var(--lkw,60px);text-align:center;
+  font:600 var(--lkfs,7px)/1.1 Inter,sans-serif;letter-spacing:0;color:rgba(196,48,43,.85);border:1px solid rgba(196,48,43,.5);border-radius:3px;padding:1px 3px;pointer-events:none}
 #portal.guest .tabs button.locked[aria-selected=true]{background:rgba(29,29,31,.08);color:rgba(29,29,31,.6);border-color:var(--ink)}
 .stampwrap{position:relative;opacity:.75}
 .stampwrap .stamp{position:absolute;right:4%;top:50%;transform:translateY(-50%) rotate(-12deg);font:700 22px/1 Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;
@@ -290,6 +290,6 @@
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=53"></script>
+<script type="module" src="app.js?v=55"></script>
 </body>
 </html>
