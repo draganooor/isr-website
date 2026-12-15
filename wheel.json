@@ -1,5 +1,5 @@
 {
- "_note": "Prize wheel in Mission Control (scripts/prize_wheel.py draws, resident/wheel.js shows, admin/wheel.js lists the wins). One spin a month for every login (monthly Patreon payers right after their payment, everyone else on the 1st), valid 'days' days. odds = percent, they add up to 100. Change odds or prizes here only (texts: add translations in resident/lang-*.js). live=false: test mode, no spins issued and residents see nothing; ISR tests in the admin tab Glücksrad.",
+ "_note": "Prize wheel in Mission Control (scripts/prize_wheel.py draws, resident/wheel.js shows, admin/wheel.js lists the wins). One spin a month for every login (monthly Patreon payers right after their payment, everyone else on the 1st), valid 'days' days. odds = percent, they add up to 100. Change odds or prizes here only (texts: add translations in resident/lang-*.js). live=false: test mode, no spins issued and residents see nothing; ISR tests in the admin tab Glücksrad. fields = the wheel's equal fields in order from the top (Dragan 15.12.: 1 free residency month, then push / extra slot / Show Archive alternating, 15 fields); the chances come only from odds. Prizes with odds 0 are no longer drawn and stay only so earlier wins still show.",
  "live": false,
  "from": "2026-12-12",
  "days": 30,
@@ -14,8 +14,26 @@
    "won": "Your next month of residency is on us. We'll take care of it and let you know."
   },
   {
+   "key": "archive",
+   "odds": 32,
+   "color": "#d6e2ef",
+   "short": "Archive",
+   "label": "Free Show Archive month",
+   "de": "Gratismonat Your Show Archive",
+   "won": "Your Show Archive is free for one month: all your shows as players on your resident page. It switches on within the next hour."
+  },
+  {
+   "key": "push",
+   "odds": 33,
+   "color": "#efe4f2",
+   "short": "Push",
+   "label": "Free push message",
+   "de": "Kostenlose Push-Nachricht in der App",
+   "won": "You get one free push message in our app: we send it to all ISR listeners for your next show."
+  },
+  {
    "key": "shirt",
-   "odds": 2,
+   "odds": 0,
    "color": "#1c1c1e",
    "ink": "#fff",
    "short": "T-shirt",
@@ -34,7 +52,7 @@
   },
   {
    "key": "cap",
-   "odds": 3,
+   "odds": 0,
    "color": "#e9d8a6",
    "short": "Cap",
    "label": "Resident cap",
@@ -44,30 +62,29 @@
   },
   {
    "key": "slot",
-   "odds": 23,
+   "odds": 33,
    "color": "#cfdcd3",
    "short": "Extra slot",
    "label": "Extra slot this month",
    "de": "Extra-Slot im laufenden Monat",
    "won": "You can book one extra slot this month. It's already added in Book Your Slot."
-  },
-  {
-   "key": "archive",
-   "odds": 30,
-   "color": "#d6e2ef",
-   "short": "Archive",
-   "label": "Free Show Archive month",
-   "de": "Gratismonat Your Show Archive",
-   "won": "Your Show Archive is free for one month: all your shows as players on your resident page. It switches on within the next hour."
-  },
-  {
-   "key": "push",
-   "odds": 40,
-   "color": "#efe4f2",
-   "short": "Push",
-   "label": "Free push message",
-   "de": "Kostenlose Push-Nachricht in der App",
-   "won": "You get one free push message in our app: we send it to all ISR listeners for your next show."
   }
+ ],
+ "fields": [
+  "residency",
+  "push",
+  "slot",
+  "archive",
+  "push",
+  "slot",
+  "archive",
+  "push",
+  "slot",
+  "archive",
+  "push",
+  "slot",
+  "archive",
+  "push",
+  "slot"
  ]
 }

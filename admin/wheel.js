@@ -1,7 +1,7 @@
 // Admin tab "Glücksrad": prizes residents won on the prize wheel (resident/wheel.js, drawn by scripts/prize_wheel.py).
 // "Zu erledigen" = spun and not done yet. Extra slots need nothing from ISR (they're added to the resident's booking limit).
 import { auth, db, fsM, $, esc, niceError, setMsg } from "../portal/fb.js";
-import { watchWheel } from "../resident/wheel.js?v=11";
+import { watchWheel } from "../resident/wheel.js?v=12";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
 const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
@@ -31,12 +31,12 @@ export function startWheel(unsub) {
       <div class="actions"><button class="btn ghost" data-wheeldone="${esc(x.id)}">Erledigt ✓</button></div></li>`).join("") || '<li class="mute">Nichts zu erledigen.</li>';
     $("#wheelWaiting").textContent = waiting.length ? `${waiting.length} Resident(s) haben ihren Dreh noch nicht genutzt.` : "";
     $("#wheelLog").innerHTML = log.map(x => `<li><b>${esc(x.name)}</b> · ${label(x)} <span class="mute small">· ${esc(fmtTs(x.spunAt))}${x.status === "done" ? " · erledigt" : ""}</span></li>`).join("") || '<li class="mute">Noch nichts.</li>';
-    const counts = W.prizes.map(p => `${esc(p.de)}: ${p.odds} %`).join(" · ");
+    const counts = W.prizes.filter(p => p.odds > 0).map(p => `${esc(p.de)}: ${p.odds} %`).join(" · ");
     $("#wheelOdds").textContent = `Chancen (wheel.json): ${counts}. Ein Dreh pro Monat für jeden Login (Zahlende direkt nach der Zahlung, alle anderen am Monatsersten) ab ${fmt(W.from)}, ${W.days} Tage gültig.`;
   }, err => { $("#wheelTodo").innerHTML = `<li class="mute">${esc(niceError(err, true))}</li>`; }));
   // test area: works while wheel.json has live: false (and also afterwards), only for this admin login
   $("#wheelMode").textContent = W.live ? "Das Rad ist LIVE: Residents sehen es, jede Patreon-Zahlung bringt einen Dreh." : "Testmodus: Residents sehen das Rad nicht, echte Patreon-Zahlungen lösen keine Drehs aus.";
-  $("#wheelForce").innerHTML = '<option value="">Zufall (echte Chancen)</option>' + W.prizes.map(p => `<option value="${esc(p.key)}">${esc(p.de)}</option>`).join("");
+  $("#wheelForce").innerHTML = '<option value="">Zufall (echte Chancen)</option>' + W.prizes.filter(p => p.odds > 0).map(p => `<option value="${esc(p.key)}">${esc(p.de)}</option>`).join("");
   const me = auth.currentUser;
   unsub.push(watchWheel(me, () => {}, $("#wheelTestCard"), true));
   const pick = () => {
