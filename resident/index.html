@@ -11,6 +11,11 @@
 <link rel="stylesheet" href="../portal/portal.css">
 <link rel="stylesheet" href="../portal/community.css?v=1">
 <style>
+/* symmetric tab rows (Dragan 15.12.2026): app.js evenTabs() sets --cols, every row fills the width with equal buttons */
+#portal .tabs.even button.cell{flex:1 1 calc(100% / var(--cols, 2) - 10px);justify-content:center}
+#portal:not(.guest) .tabs.even .steps{flex:1 1 100%}
+#portal:not(.guest) .tabs.even .steps button{flex:1 1 auto}
+#portal.guest .tabs.even [data-tab=book],#portal.guest .tabs.even [data-tab=push],#portal.guest .tabs.even [data-tab=merch]{flex:1 1 auto}
 /* guest version (resident/guest.js): tabs residents only get a see-through stamp, the text under it stays readable */
 /* guests: Book Your Slot, Push Message and ISR Shop in the first row, no arrows (Dragan 15.12.2026) */
 #portal.guest .tabs .steps{display:contents}
@@ -301,6 +306,6 @@
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=57"></script>
+<script type="module" src="app.js?v=58"></script>
 </body>
 </html>
