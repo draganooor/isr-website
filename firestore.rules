@@ -236,6 +236,11 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if admin();
     }
+    // admin-only settings, e.g. the Plausible shared link for the "Statistik" tab (anyone with that link sees the stats,
+    // so it must not be in the public repo or readable by residents)
+    match /adminconfig/{doc} {
+      allow read, write: if admin();
+    }
     // booking window for residents, guests and supporters (same as portal/slots.js firstBookable): never in the current
     // week, at the earliest Tuesday of next week (Dragan 09.12.2026). Mondays are for the guest-DJ slots and the radio
     // programming, so only the guest-slot kind may take a Monday (monday = true), and never next week's Monday.

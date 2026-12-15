@@ -6,6 +6,7 @@ import { startGuests } from "./guests.js?v=11";
 import { startTracks, endTracks } from "./tracks.js?v=3";
 import { startWheel } from "./wheel.js?v=26";
 import { startPush } from "./push.js?v=2";
+import { startStats } from "./stats.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
@@ -140,6 +141,7 @@ function start() {
   startTracks(unsub); // residents' tracks for the daily rotation (admin/tracks.js)
   startWheel(unsub); // prize wheel wins (admin/wheel.js)
   startPush(unsub); // push messages booked in Mission Control (admin/push.js)
+  startStats(unsub); // website statistics from Plausible (admin/stats.js)
   startComm(); // community chat of the residents (portal/community.js)
   // slots
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", ibizaNow().date), fsM.orderBy("date"), fsM.limit(300)), s => {
