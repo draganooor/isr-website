@@ -348,4 +348,6 @@ export const T = [
 /*345*/ "Yhteensä",
 /*346*/ "Pyyhkäise pyörää pyöräyttääksesi sen!",
 /*347*/ "Anna sille vähän enemmän vauhtia!",
+/*348*/ "Kiinteä vuorosi",
+/*349*/ "Varattu Koalendarissa",
 ];

@@ -346,4 +346,8 @@ export const T = [
 /*343*/ "Cijena godišnje",
 /*344*/ "PDV {pct} %",
 /*345*/ "Ukupno",
+/*346*/ "Prevuci preko točka da ga zavrtiš!",
+/*347*/ "Zamahni malo jače!",
+/*348*/ "Tvoj fiksni termin",
+/*349*/ "Rezervisano u Koalendaru",
 ];

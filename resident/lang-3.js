@@ -149,4 +149,6 @@ export const S3 = {
 "Total": ["Gesamt", "Total", "Totale", "Total", "Total", "Totaal"],
 "Swipe the wheel to spin it!": ["Wisch über das Rad, um es zu drehen!", "¡Desliza la rueda para girarla!", "Trascina la ruota per farla girare!", "Fais glisser la roue pour la lancer !", "Desliza a roda para a fazer girar!", "Veeg over het rad om het te laten draaien!"],
 "Give it a bit more swing!": ["Gib ihm etwas mehr Schwung!", "¡Dale un poco más de impulso!", "Dagli un po' più di slancio!", "Donne-lui un peu plus d'élan !", "Dá-lhe um pouco mais de balanço!", "Geef het wat meer zwung!"],
+"Your fixed slot": ["Dein fester Slot", "Tu slot fijo", "Il tuo slot fisso", "Ton créneau fixe", "O teu slot fixo", "Je vaste slot"],
+"Booked in Koalendar": ["In Koalendar gebucht", "Reservado en Koalendar", "Prenotato su Koalendar", "Réservé sur Koalendar", "Reservado no Koalendar", "Geboekt in Koalendar"],
 };
