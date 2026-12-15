@@ -82,7 +82,7 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
   async function spin(box, dir, speed) {
     const x = list.find(y => y.id === box.dataset.spin), p = x && P[x.prize], msg = card.querySelector("#spinMsg");
     if (!p || busy) return;
-    audio();
+    audio(); loadApplause();
     busy = true; box.style.pointerEvents = "none"; card.querySelector(".wheelhint")?.remove();
     try {
       await fsM.updateDoc(fsM.doc(db, "spins", x.id), { spun: true, spunAt: fsM.serverTimestamp() });
@@ -106,7 +106,7 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
     setTimeout(() => {
       msg.innerHTML = `<b>🎉 ${t("You won: {prize}!", { prize: esc(t(p.label)) })}</b><br>${esc(t(p.won))}`; msg.className = "msg ok";
       if (!reduce) confetti();
-      // no win sound for now (Dragan 15.12.2026: the synthesized cheer/applause did not convince); a real recording can go here
+      applause();
       setTimeout(() => { busy = false; draw(); }, 7000);
     }, ms + 150);
   }
@@ -174,6 +174,18 @@ function tick(vol = 0.5) {
   // a short wooden "knock" under the click
   const o = AC.createOscillator(), og = AC.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(900, t0); o.frequency.exponentialRampToValueAtTime(400, t0 + 0.025);
   og.gain.setValueAtTime(vol * 0.35, t0); og.gain.exponentialRampToValueAtTime(0.001, t0 + 0.03); o.connect(og).connect(AC.destination); o.start(t0); o.stop(t0 + 0.04);
+}
+// applause after a win (Dragan 15.12.2026): a real recording, "Applause ii" by thore, Wikimedia Commons, public domain,
+// cut to 4.5 s (sounds/applause.mp3). Loaded when the wheel starts turning, played with the audio unlocked by the swipe.
+let CLAP = null;
+function loadApplause() {
+  if (CLAP || !AC) return;
+  CLAP = fetch(new URL("../sounds/applause.mp3", import.meta.url)).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).catch(() => null);
+}
+async function applause() {
+  if (!AC || AC.state !== "running" || !CLAP) return;
+  const buf = await CLAP; if (!buf) return;
+  const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; g.gain.value = 0.9; src.connect(g).connect(AC.destination); src.start();
 }
 // one tick each time a field border passes the pointer
 function ticker() {
