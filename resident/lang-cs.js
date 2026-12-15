@@ -376,4 +376,7 @@ export const T = [
 /*373*/ "Napiš prosím svou zprávu.",
 /*374*/ "Tahle show už push zprávu má.",
 /*375*/ "Díky! Tvoje push zpráva je rezervovaná. Ověřujeme platbu, potrvá to pár minut.",
+/*376*/ "ISR Merch",
+/*377*/ "Noste naše rádio: trička, mikiny, kšiltovky a tašky s logem Ibiza Stardust Radio. Náš partner obchodu tiskne, posílá a o vše se postará.",
+/*378*/ "Otevřít obchod →",
 ];

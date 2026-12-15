@@ -376,4 +376,7 @@ export const T = [
 /*373*/ "Kirjoita viestisi.",
 /*374*/ "Tällä showlla on jo push-viesti.",
 /*375*/ "Kiitos! Push-viestisi on varattu. Tarkistamme maksusi, siihen menee muutama minuutti.",
+/*376*/ "ISR Merch",
+/*377*/ "Pukeudu asemaan: paidat, hupparit, lippikset ja kassit Ibiza Stardust Radion logolla. Kauppakumppanimme painaa, lähettää ja hoitaa kaiken.",
+/*378*/ "Avaa kauppa →",
 ];

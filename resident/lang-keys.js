@@ -377,4 +377,7 @@ export const KEYS = [
 /*373*/ "Please write your message.",
 /*374*/ "This show already has a push message.",
 /*375*/ "Thanks! Your push message is booked. We are checking your payment, this takes a few minutes.",
+/*376*/ "ISR Merch",
+/*377*/ "Wear the station: shirts, hoodies, caps and bags with the Ibiza Stardust Radio logo. Our shop partner prints, ships and takes care of everything.",
+/*378*/ "Open the shop →",
 ];

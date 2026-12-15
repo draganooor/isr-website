@@ -376,4 +376,7 @@ export const T = [
 /*373*/ "Lütfen mesajını yaz.",
 /*374*/ "Bu şovun zaten bir push bildirimi var.",
 /*375*/ "Teşekkürler! Push bildirimin rezerve edildi. Ödemeni kontrol ediyoruz, bu birkaç dakika sürer.",
+/*376*/ "ISR Merch",
+/*377*/ "İstasyonu giy: Ibiza Stardust Radio logolu tişörtler, kapüşonlular, şapkalar ve çantalar. Mağaza ortağımız baskıyı, gönderimi ve her şeyi üstleniyor.",
+/*378*/ "Mağazayı aç →",
 ];
