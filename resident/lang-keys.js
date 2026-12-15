@@ -1,16 +1,16 @@
 // The English texts in a fixed order, for the one-file-per-language translations (resident/lang-xx.js hold arrays in this order).
 // Only ever APPEND new texts at the end, never insert or reorder: every language file counts on the positions.
 export const KEYS = [
-/*0*/ "Resident area · Ibiza Stardust Radio",
+/*0*/ "Mission Control · Ibiza Stardust Radio",
 /*1*/ "Log out",
 /*2*/ "Loading…",
-/*3*/ "Ibiza Stardust Radio · Resident area",
+/*3*/ "Ibiza Stardust Radio · Mission Control",
 /*4*/ "Welcome",
-/*5*/ "Choose a password for your resident area. From now on you log in with this email:",
+/*5*/ "Choose a password for Mission Control. From now on you log in with this email:",
 /*6*/ "New password (at least 8 characters)",
 /*7*/ "Repeat password",
 /*8*/ "Save and enter",
-/*9*/ "Resident area",
+/*9*/ "Mission Control",
 /*10*/ "Book your slots, upload your shows with your Instagram caption, get your own tracks into our daily rotation, read your chats, keep your resident page up to date and much more.",
 /*11*/ "Email",
 /*12*/ "Password",
