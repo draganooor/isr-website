@@ -412,4 +412,5 @@ export const T = [
 /*409*/ "Ei vielä linkkejä.",
 /*410*/ "Hae residenttejä",
 /*411*/ "Vain maksavat residentit näkevät tämän yhteisön. Ole ystävällinen ja kunnioittava.",
+/*412*/ "Seuraava residency-kuukautesi on meidän piikkiin: Patreon veloittaa sen tavalliseen tapaan, ja palautamme maksun sinulle viikon sisällä. Ilmoitamme sinulle.",
 ];

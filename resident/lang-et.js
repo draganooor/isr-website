@@ -412,4 +412,5 @@ export const T = [
 /*409*/ "Linke veel pole.",
 /*410*/ "Otsi residente",
 /*411*/ "Seda kogukonda näevad ainult maksvad residendid. Palun ole sõbralik ja lugupidav.",
+/*412*/ "Sinu järgmine residency-kuu on meie kulul: Patreon võtab selle tavapäraselt maha ja me maksame selle makse sulle nädala jooksul tagasi. Anname sulle teada.",
 ];

@@ -412,4 +412,5 @@ export const T = [
 /*409*/ "Henüz bağlantı yok.",
 /*410*/ "Resident ara",
 /*411*/ "Bu topluluğu yalnızca ödeme yapan residentlar görür. Lütfen nazik ve saygılı ol.",
+/*412*/ "Bir sonraki residency ayın bizden: Patreon her zamanki gibi tahsil eder, biz de bu ödemeyi bir hafta içinde sana iade ederiz. Sana haber vereceğiz.",
 ];
