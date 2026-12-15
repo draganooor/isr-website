@@ -11,7 +11,7 @@ import datetime as dt, json, os, subprocess, secrets
 import requests
 
 PP = os.environ.get("PAYPAL_API", "https://api-m.paypal.com")
-SITE = "https://beta.ibizastardustradio.com/"  # new site on the beta subdomain since 10.12.2026 (Dragan)
+SITE = "https://ibizastardustradio.com/"  # main address since the switch on 17.12.2026 (beta subdomain before)
 HIGH = 20.0
 
 
