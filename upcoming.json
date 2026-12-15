@@ -617,12 +617,6 @@
  ],
  "dj-leemac": [
   {
-   "start": "2026-12-15T10:00:00+01:00",
-   "end": "2026-12-15T11:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dj-leemac-20261215T0900.ics"
-  },
-  {
    "start": "2027-01-19T10:00:00+01:00",
    "end": "2027-01-19T11:00:00+01:00",
    "fixed": false,
@@ -651,6 +645,12 @@
    "end": "2027-05-18T11:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/dj-leemac-20270518T0800.ics"
+  },
+  {
+   "start": "2027-06-15T10:00:00+02:00",
+   "end": "2027-06-15T11:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/dj-leemac-20270615T0800.ics"
   }
  ],
  "dj-leniwave": [
@@ -670,12 +670,6 @@
   }
  ],
  "dj-pleasure": [
-  {
-   "start": "2026-12-14T10:00:00+01:00",
-   "end": "2026-12-14T11:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dj-pleasure-20261214T0900.ics"
-  },
   {
    "start": "2027-01-27T15:00:00+01:00",
    "end": "2027-01-27T16:00:00+01:00",
@@ -1233,6 +1227,14 @@
    "ics": "cal/show/l-iii-v-20261226T1500.ics"
   }
  ],
+ "lenardj": [
+  {
+   "start": "2026-12-22T19:00:00+01:00",
+   "end": "2026-12-22T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/lenardj-20261222T1800.ics"
+  }
+ ],
  "lp-remix": [
   {
    "start": "2027-01-08T21:00:00+01:00",
@@ -1597,6 +1599,18 @@
    "end": "2026-12-25T21:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/renoir-20261225T1900.ics"
+  },
+  {
+   "start": "2027-01-29T20:00:00+01:00",
+   "end": "2027-01-29T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/renoir-20270129T1900.ics"
+  },
+  {
+   "start": "2027-02-26T20:00:00+01:00",
+   "end": "2027-02-26T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/renoir-20270226T1900.ics"
   }
  ],
  "robert-james-perkins": [
@@ -1725,6 +1739,20 @@
    "end": "2026-12-24T18:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/sir-phelentine-20261224T1600.ics"
+  }
+ ],
+ "smbeats": [
+  {
+   "start": "2026-12-29T16:00:00+01:00",
+   "end": "2026-12-29T17:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/smbeats-20261229T1500.ics"
+  },
+  {
+   "start": "2027-01-05T15:00:00+01:00",
+   "end": "2027-01-05T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/smbeats-20270105T1400.ics"
   }
  ],
  "smiley": [

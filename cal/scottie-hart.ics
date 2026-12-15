@@ -13,10 +13,10 @@ DTSTAMP:20261028T210000Z
 DTSTART:20261227T210000Z
 DTEND:20261227T220000Z
 SUMMARY:Scottie Hart on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-scottie-hart
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-scottie-hart
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -30,10 +30,10 @@ DTSTAMP:20261102T190000Z
 DTSTART:20270101T190000Z
 DTEND:20270101T200000Z
 SUMMARY:Scottie Hart on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-scottie-hart
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-scottie-hart
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY

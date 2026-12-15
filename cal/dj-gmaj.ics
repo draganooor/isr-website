@@ -13,9 +13,9 @@ DTSTAMP:20261016T160000Z
 DTSTART:20261215T160000Z
 DTEND:20261215T170000Z
 SUMMARY:DJ Gmaj on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-dj-gmaj
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/
+URL:https://ibizastardustradio.com/#dj-dj-gmaj
+LOCATION:https://ibizastardustradio.com/
 STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY

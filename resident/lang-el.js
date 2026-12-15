@@ -1,15 +1,15 @@
 // Mission Control in Greek (written by hand). One entry per English text, in the order of resident/lang-keys.js.
 export const T = [
-/*0*/ "Περιοχή residents · Ibiza Stardust Radio",
+/*0*/ "Mission Control · Ibiza Stardust Radio",
 /*1*/ "Αποσύνδεση",
 /*2*/ "Φόρτωση…",
-/*3*/ "Ibiza Stardust Radio · Περιοχή residents",
+/*3*/ "Ibiza Stardust Radio · Mission Control",
 /*4*/ "Καλώς ήρθες",
-/*5*/ "Διάλεξε κωδικό για την περιοχή σου. Από εδώ και πέρα θα συνδέεσαι με αυτό το email:",
+/*5*/ "Διάλεξε κωδικό για το Mission Control. Από εδώ και πέρα θα συνδέεσαι με αυτό το email:",
 /*6*/ "Νέος κωδικός (τουλάχιστον 8 χαρακτήρες)",
 /*7*/ "Επανάληψη κωδικού",
 /*8*/ "Αποθήκευση και είσοδος",
-/*9*/ "Περιοχή residents",
+/*9*/ "Mission Control",
 /*10*/ "Κλείσε τα slots σου, ανέβασε τα shows σου με τη λεζάντα για το Instagram, βάλε τα δικά σου tracks στο καθημερινό μας rotation, διάβασε τα chat σου, κράτα τη σελίδα σου ενημερωμένη και πολλά ακόμα.",
 /*11*/ "Email",
 /*12*/ "Κωδικός",
@@ -346,4 +346,6 @@ export const T = [
 /*343*/ "Τιμή ανά έτος",
 /*344*/ "ΦΠΑ {pct}%",
 /*345*/ "Σύνολο",
+/*346*/ "Σύρε τον τροχό για να τον γυρίσεις!",
+/*347*/ "Δώσε του λίγη περισσότερη ορμή!",
 ];

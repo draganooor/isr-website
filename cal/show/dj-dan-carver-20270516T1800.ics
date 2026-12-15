@@ -9,10 +9,10 @@ DTSTAMP:20270317T180000Z
 DTSTART:20270516T180000Z
 DTEND:20270516T190000Z
 SUMMARY:DJ Dan Carver on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-dj-dan-carver
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dj-dan-carver
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY

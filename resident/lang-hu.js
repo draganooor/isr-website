@@ -1,15 +1,15 @@
 // Mission Control in Hungarian (written by hand). One entry per English text, in the order of resident/lang-keys.js.
 export const T = [
-/*0*/ "Rezidens terület · Ibiza Stardust Radio",
+/*0*/ "Mission Control · Ibiza Stardust Radio",
 /*1*/ "Kijelentkezés",
 /*2*/ "Betöltés…",
-/*3*/ "Ibiza Stardust Radio · Rezidens terület",
+/*3*/ "Ibiza Stardust Radio · Mission Control",
 /*4*/ "Üdvözlünk",
-/*5*/ "Válassz jelszót a rezidens területedhez. Mostantól ezzel az e-mail-címmel jelentkezel be:",
+/*5*/ "Válassz jelszót a Mission Controlhoz. Mostantól ezzel az e-mail-címmel jelentkezel be:",
 /*6*/ "Új jelszó (legalább 8 karakter)",
 /*7*/ "Jelszó ismét",
 /*8*/ "Mentés és belépés",
-/*9*/ "Rezidens terület",
+/*9*/ "Mission Control",
 /*10*/ "Foglald le a slotjaidat, töltsd fel a showjaidat az Instagram-szöveggel, juttasd a saját trackjeidet a napi rotációnkba, olvasd a chatjeidet, tartsd naprakészen a rezidens oldaladat és még sok más.",
 /*11*/ "E-mail",
 /*12*/ "Jelszó",
@@ -346,4 +346,6 @@ export const T = [
 /*343*/ "Éves ár",
 /*344*/ "Áfa {pct}%",
 /*345*/ "Összesen",
+/*346*/ "Húzd meg a kereket, hogy megpörgesd!",
+/*347*/ "Adj neki egy kicsit nagyobb lendületet!",
 ];

@@ -1,0 +1,29 @@
+name: Guest Instagram followers
+# Looks up the Instagram follower count of every guest DJ for the admin page (scripts/guest_followers.py)
+on:
+  workflow_dispatch:
+    inputs:
+      all: {description: "Refresh every guest (yes/no)", required: false, default: "no"}
+      counts: {description: "Counts read by hand, JSON {\"username\": followers}", required: false, default: ""}
+  schedule:
+    - cron: "17 * * * *"
+permissions:
+  contents: read
+concurrency:
+  group: guest-followers
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests google-auth
+      - run: python scripts/guest_followers.py ${{ inputs.all == 'yes' && 'all' || '' }}
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ vars.IG_USER_ID }}
+          COUNTS: ${{ inputs.counts }}

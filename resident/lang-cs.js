@@ -1,15 +1,15 @@
 // Mission Control in Czech (written by hand). One entry per English text, in the order of resident/lang-keys.js.
 export const T = [
-/*0*/ "Sekce pro rezidenty · Ibiza Stardust Radio",
+/*0*/ "Mission Control · Ibiza Stardust Radio",
 /*1*/ "Odhlásit se",
 /*2*/ "Načítání…",
-/*3*/ "Ibiza Stardust Radio · Sekce pro rezidenty",
+/*3*/ "Ibiza Stardust Radio · Mission Control",
 /*4*/ "Vítej",
-/*5*/ "Zvol si heslo do své sekce pro rezidenty. Od teď se budeš přihlašovat tímto e-mailem:",
+/*5*/ "Zvol si heslo do Mission Control. Od teď se budeš přihlašovat tímto e-mailem:",
 /*6*/ "Nové heslo (alespoň 8 znaků)",
 /*7*/ "Zopakuj heslo",
 /*8*/ "Uložit a vstoupit",
-/*9*/ "Sekce pro rezidenty",
+/*9*/ "Mission Control",
 /*10*/ "Rezervuj si sloty, nahrávej své show s popiskem na Instagram, dostaň své vlastní tracky do naší denní rotace, čti své chaty, udržuj svou stránku rezidenta aktuální a mnohem víc.",
 /*11*/ "E-mail",
 /*12*/ "Heslo",
@@ -346,4 +346,6 @@ export const T = [
 /*343*/ "Cena za rok",
 /*344*/ "DPH {pct} %",
 /*345*/ "Celkem",
+/*346*/ "Roztoč kolo přejetím prstu!",
+/*347*/ "Dej mu trochu víc švihu!",
 ];

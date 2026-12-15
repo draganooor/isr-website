@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:lenardj-20261222T1900@ibizastardustradio
+DTSTAMP:20261023T180000Z
+DTSTART:20261222T180000Z
+DTEND:20261222T190000Z
+SUMMARY:LenardJ on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-lenardj
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:LenardJ starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

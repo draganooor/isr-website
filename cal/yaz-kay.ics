@@ -13,9 +13,9 @@ DTSTAMP:20261017T160000Z
 DTSTART:20261216T160000Z
 DTEND:20261216T170000Z
 SUMMARY:Yaz Kay on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-yaz-kay
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/
+URL:https://ibizastardustradio.com/#dj-yaz-kay
+LOCATION:https://ibizastardustradio.com/
 STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY

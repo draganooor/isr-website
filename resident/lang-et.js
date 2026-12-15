@@ -1,15 +1,15 @@
 // Mission Control in Estonian (written by hand). One entry per English text, in the order of resident/lang-keys.js.
 export const T = [
-/*0*/ "Residentide ala · Ibiza Stardust Radio",
+/*0*/ "Mission Control · Ibiza Stardust Radio",
 /*1*/ "Logi välja",
 /*2*/ "Laadimine…",
-/*3*/ "Ibiza Stardust Radio · Residentide ala",
+/*3*/ "Ibiza Stardust Radio · Mission Control",
 /*4*/ "Tere tulemast",
-/*5*/ "Vali oma residendiala jaoks parool. Edaspidi logid sisse selle e-postiga:",
+/*5*/ "Vali Mission Controli jaoks parool. Edaspidi logid sisse selle e-postiga:",
 /*6*/ "Uus parool (vähemalt 8 märki)",
 /*7*/ "Korda parooli",
 /*8*/ "Salvesta ja sisene",
-/*9*/ "Residentide ala",
+/*9*/ "Mission Control",
 /*10*/ "Broneeri oma slotid, laadi üles oma saated koos Instagrami tekstiga, saa oma lood meie igapäevasesse rotatsiooni, loe oma vestlusi, hoia oma residendilehte ajakohasena ja palju muud.",
 /*11*/ "E-post",
 /*12*/ "Parool",
@@ -346,4 +346,6 @@ export const T = [
 /*343*/ "Hind aastas",
 /*344*/ "Käibemaks {pct}%",
 /*345*/ "Kokku",
+/*346*/ "Libista ratast, et seda keerutada!",
+/*347*/ "Anna sellele veidi rohkem hoogu!",
 ];
