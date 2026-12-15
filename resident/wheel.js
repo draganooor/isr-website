@@ -13,10 +13,10 @@ const ts = t => t?.toDate ? t.toDate() : new Date(t || 0);
 // 15 fields, 1 free residency month and 7 Show Archive / 7 push messages alternating. The chances come only from "odds".
 const LIVE = W.prizes.filter(p => p.odds > 0);
 const COLORS = { residency: { color: "#f8b030", gold: true, ink: "#1c1c1e" }, push: { color: "#1c1c1e", ink: "#f8b030" },
-  slot: { color: "#ffffff", ink: "#1c1c1e" }, archive: { color: "#f6e7c8", ink: "#1c1c1e" }, other: { color: "#d9d4cc", ink: "#1c1c1e" } };
+  slot: { color: "#a6a6a6", ink: "#1c1c1e" }, archive: { color: "#e2e2e2", ink: "#1c1c1e" }, other: { color: "#d9d4cc", ink: "#1c1c1e" } };
 function segs() {
   const keys = (W.fields || LIVE.map(p => p.key)).filter(k => P[k]), w = 360 / keys.length;
-  // colours (Dragan 15.12.2026): one colour per prize from the logo (black, gold, white, cream), the free month gold; extra slot white (Dragan 15.12.).
+  // colours (Dragan 15.12.2026): one colour per prize from the logo (black, gold, white, cream), the free month gold; extra slot mid grey, archive light grey (Dragan 15.12.).
   // Kept here, not in wheel.json, so a cached page never mixes old colours with new fields.
   return keys.map((k, i) => ({ ...P[k], from: i * w, to: (i + 1) * w, ...(COLORS[k] || COLORS.other) }));
 }
