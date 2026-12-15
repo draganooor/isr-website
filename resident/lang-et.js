@@ -379,4 +379,6 @@ export const T = [
 /*376*/ "ISR Merch",
 /*377*/ "Kanna jaama: särgid, pusad, nokamütsid ja kotid Ibiza Stardust Radio logoga. Meie poepartner trükib, saadab ja hoolitseb kõige eest.",
 /*378*/ "Ava pood →",
+/*379*/ "Saad broneerida 1 sloti nädalas (sel nädalal broneeritud: {used}).",
+/*380*/ "Oled sel nädalal juba sloti broneerinud. Tühista see enne, kui soovid teist aega.",
 ];
