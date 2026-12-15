@@ -82,7 +82,7 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
   async function spin(box, dir, speed) {
     const x = list.find(y => y.id === box.dataset.spin), p = x && P[x.prize], msg = card.querySelector("#spinMsg");
     if (!p || busy) return;
-    audio();
+    audio(); loadApplause();
     busy = true; box.style.pointerEvents = "none"; card.querySelector(".wheelhint")?.remove();
     try {
       await fsM.updateDoc(fsM.doc(db, "spins", x.id), { spun: true, spunAt: fsM.serverTimestamp() });
@@ -106,7 +106,7 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
     setTimeout(() => {
       msg.innerHTML = `<b>🎉 ${t("You won: {prize}!", { prize: esc(t(p.label)) })}</b><br>${esc(t(p.won))}`; msg.className = "msg ok";
       if (!reduce) confetti();
-      cheer();
+      applause();
       setTimeout(() => { busy = false; draw(); }, 7000);
     }, ms + 150);
   }
@@ -175,25 +175,17 @@ function tick(vol = 0.5) {
   const o = AC.createOscillator(), og = AC.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(900, t0); o.frequency.exponentialRampToValueAtTime(400, t0 + 0.025);
   og.gain.setValueAtTime(vol * 0.35, t0); og.gain.exponentialRampToValueAtTime(0.001, t0 + 0.03); o.connect(og).connect(AC.destination); o.start(t0); o.stop(t0 + 0.04);
 }
-// applause when the prize is shown (Dragan 15.12.2026, instead of a "yeah"): a small crowd clapping, made with Web Audio
-// (no sound file): ~30 clappers, each a short burst of filtered noise every ~0.25 s, swelling in and fading out.
-export function cheer(ctx = AC, offline = false) {
-  if (!ctx || (!offline && ctx.state !== "running")) return;
-  const t0 = ctx.currentTime + 0.05, dur = 3, sr = ctx.sampleRate, out = ctx.createGain(), comp = ctx.createDynamicsCompressor();
-  out.gain.value = 1.6; out.connect(comp).connect(ctx.destination);
-  const n = Math.floor(sr * 0.025), clap = ctx.createBuffer(1, n, sr), d = clap.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * 0.004));
-  const env = x => Math.min(1, x / 0.35) * Math.max(0, 1 - Math.max(0, x - 1.4) / (dur - 1.4)); // swell in, fade out
-  for (let c = 0; c < 30; c++) {
-    const f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = "bandpass"; f.frequency.value = 900 + Math.random() * 1800; f.Q.value = 1.5;
-    g.gain.value = 0.5 + Math.random() * 0.5; f.connect(g).connect(out);
-    const every = 0.2 + Math.random() * 0.12;
-    for (let x = Math.random() * every; x < dur; x += every * (0.9 + Math.random() * 0.2)) {
-      const v = env(x); if (v <= 0.02) continue;
-      const src = ctx.createBufferSource(), vg = ctx.createGain(); src.buffer = clap; src.playbackRate.value = 0.85 + Math.random() * 0.3;
-      vg.gain.value = v * (0.6 + Math.random() * 0.4); src.connect(vg).connect(f); src.start(t0 + x);
-    }
-  }
+// applause after a win (Dragan 15.12.2026): a real recording, "Applause ii" by thore, Wikimedia Commons, public domain,
+// cut to 4.5 s (sounds/applause.mp3). Loaded when the wheel starts turning, played with the audio unlocked by the swipe.
+let CLAP = null;
+function loadApplause() {
+  if (CLAP || !AC) return;
+  CLAP = fetch(new URL("../sounds/applause.mp3", import.meta.url)).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).catch(() => null);
+}
+async function applause() {
+  if (!AC || AC.state !== "running" || !CLAP) return;
+  const buf = await CLAP; if (!buf) return;
+  const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; g.gain.value = 0.9; src.connect(g).connect(AC.destination); src.start();
 }
 // one tick each time a field border passes the pointer
 function ticker() {
