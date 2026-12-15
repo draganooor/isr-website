@@ -527,6 +527,8 @@ function showMine() {
     const own = new Set(SLOTMINE.map(x => `${x.date}_${pad(x.hour)}`));
     ALLMINE = [...SLOTMINE, ...CALMINE.filter(x => !own.has(x.id))];
     MINE = ALLMINE.filter(x => !isPast(x.date, x.hour)).sort((a, b) => a.id < b.id ? -1 : 1);
+    // residents with a fixed slot (black in the calendar) don't book: no booking calendar, only their dates (Dragan 15.12.2026)
+    $("#bCard").hidden = CALMINE.some(x => x.fixed && !isPast(x.date, x.hour));
     tierInfo();
     $("#bMine").innerHTML = MINE.map(x => { const c = calendarLinks(x.date, x.hour);
       return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}${ltHTML(x.date, x.hour)}
