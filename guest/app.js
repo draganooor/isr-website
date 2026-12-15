@@ -13,8 +13,15 @@ translatePage(); languageMenu(document.querySelector("header a"), document.query
 const say = (el, text, kind) => setMsg(el, t(text), kind);
 const nice = err => { const s = niceError(err), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };
 
-let me = null;
-const ready = new Promise(ok => authM.onAuthStateChanged(auth, u => { if (u) { me = u; ok(u); } }));
+// One login for the whole visit. If this browser is already logged in (Mission Control, admin page), that login is used;
+// only without one the visitor is signed in anonymously. Signing in anonymously on top of a saved login replaced it
+// halfway through: the mix went to the folder of the old login, the entry was written by the new one, and the rules
+// said "not allowed" (Dragan's test, 15.12.2026).
+const ready = (async () => {
+  await auth.authStateReady();
+  return auth.currentUser || (await authM.signInAnonymously(auth)).user;
+})();
+ready.catch(err => setMsg($("#gMsg"), nice(err), "err"));
 // country list: fixed English names, so the sheet can be grouped by country
 const COUNTRIES = ["Afghanistan", "Åland Islands", "Albania", "Algeria", "American Samoa", "Andorra", "Angola", "Anguilla", "Antigua & Barbuda", "Argentina", "Armenia", "Aruba", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bermuda", "Bhutan", "Bolivia", "Bosnia & Herzegovina", "Botswana", "Brazil", "British Virgin Islands", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cambodia", "Cameroon", "Canada", "Cape Verde", "Cayman Islands", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Cook Islands", "Costa Rica", "Croatia", "Cuba", "Curaçao", "Cyprus", "Czechia", "DR Congo", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Faroe Islands", "Fiji", "Finland", "France", "French Guiana", "French Polynesia", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Gibraltar", "Greece", "Greenland", "Grenada", "Guadeloupe", "Guam", "Guatemala", "Guernsey", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Honduras", "Hong Kong", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Isle of Man", "Israel", "Italy", "Ivory Coast", "Jamaica", "Japan", "Jersey", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kosovo", "Kuwait", "Kyrgyzstan", "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Macao", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Martinique", "Mauritania", "Mauritius", "Mayotte", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Montserrat", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal", "Netherlands", "New Caledonia", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Macedonia", "Norway", "Oman", "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Puerto Rico", "Qatar", "Republic of the Congo", "Romania", "Russia", "Rwanda", "Réunion", "Samoa", "San Marino", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Sint Maarten", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Korea", "South Sudan", "Spain", "Sri Lanka", "St. Kitts & Nevis", "St. Lucia", "St. Martin", "St. Pierre & Miquelon", "St. Vincent & Grenadines", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria", "São Tomé & Príncipe", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad & Tobago", "Tunisia", "Turkmenistan", "Turks & Caicos Islands", "Tuvalu", "Türkiye", "U.S. Virgin Islands", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe"];
 // shown in the visitor's language (the browser's own country names), the value stays the English name
@@ -23,7 +30,6 @@ const REGION = (() => { const m = {}; try { const en = new Intl.DisplayNames(["e
 const ALIAS = { "Bosnia & Herzegovina": "BA", "Czechia": "CZ", "DR Congo": "CD", "Republic of the Congo": "CG", "Ivory Coast": "CI", "Türkiye": "TR", "Macao": "MO", "Kosovo": "XK", "Palestine": "PS", "Myanmar": "MM", "Eswatini": "SZ", "Cape Verde": "CV", "Vatican City": "VA", "Micronesia": "FM", "Hong Kong": "HK", "Timor-Leste": "TL", "North Macedonia": "MK", "Réunion": "RE", "Curaçao": "CW", "São Tomé & Príncipe": "ST", "Åland Islands": "AX" };
 const countryName = (() => { try { const d = new Intl.DisplayNames([LOC], { type: "region" }); return n => { const c = ALIAS[n] || REGION[n]; try { return (c && d.of(c)) || n; } catch (e) { return n; } }; } catch (e) { return n => n; } })();
 $("#gCountry").append(...COUNTRIES.map(n => new Option(countryName(n), n)).sort((a, b) => a.text.localeCompare(b.text, LOC)));
-authM.signInAnonymously(auth).catch(err => setMsg($("#gMsg"), nice(err), "err"));
 
 const countTags = s => ({ at: (s.match(/(^|\s)@[\w.]+/g) || []).length, hash: (s.match(/(^|\s)#[^\s#]+/g) || []).length });
 function updateCount() {
@@ -65,6 +71,7 @@ function startJob(f, convert) {
       if (out.size > 3e8) throw new Error("This mix is too long. Please upload about 60 minutes.");
     }
     const u = await ready;
+    j.uid = u.uid;
     const path = `guests/${u.uid}/${Date.now()}-${safeName(out.name)}`;
     const base = convert ? 0.5 : 0, part = convert ? 0.5 : 1;
     show(t("Uploading… {p}%", { p: Math.round(base * 100) }), base);
@@ -124,6 +131,9 @@ $("#gForm").addEventListener("submit", async e => {
     if (!j.done) say(msg, "Almost there… your mix is still uploading, keep this page open.");
     try { await j.promise; } catch (err) { btn.disabled = false; return say(msg, "The mix upload didn't work. Please choose the file again.", "err"); }
     if (j !== job) { btn.disabled = false; return; }
+    const me = auth.currentUser;
+    // the login changed while the mix was uploading (e.g. logged in or out in another tab): the mix must be sent again
+    if (!me || me.uid !== j.uid) { btn.disabled = false; cancelJob(); $("#gFile").value = ""; return say(msg, "The mix upload didn't work. Please choose the file again.", "err"); }
     // HEIC can't be shown in most browsers, so photos are turned into JPEG here when the browser can read them
     const pic = /heic/i.test(typeOf(photo)) ? photo : await shrink(photo, 2400);
     const ptype = pic === photo ? typeOf(photo) : "image/jpeg";
