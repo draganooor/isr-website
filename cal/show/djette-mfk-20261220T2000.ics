@@ -9,9 +9,9 @@ DTSTAMP:20261021T200000Z
 DTSTART:20261220T200000Z
 DTEND:20261220T210000Z
 SUMMARY:DJette MFK on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-djette-mfk
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/
+URL:https://ibizastardustradio.com/#dj-djette-mfk
+LOCATION:https://ibizastardustradio.com/
 STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY

@@ -13,9 +13,9 @@ DTSTAMP:20261018T180000Z
 DTSTART:20261217T180000Z
 DTEND:20261217T190000Z
 SUMMARY:Kas Money on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-kas-money
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/
+URL:https://ibizastardustradio.com/#dj-kas-money
+LOCATION:https://ibizastardustradio.com/
 STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -29,10 +29,10 @@ DTSTAMP:20261129T100000Z
 DTSTART:20270128T100000Z
 DTEND:20270128T110000Z
 SUMMARY:Kas Money on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-kas-money
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-kas-money
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -46,10 +46,10 @@ DTSTAMP:20261227T160000Z
 DTSTART:20270225T160000Z
 DTEND:20270225T170000Z
 SUMMARY:Kas Money on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-kas-money
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-kas-money
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY

@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:renoir-20270226T2000@ibizastardustradio
+DTSTAMP:20261228T190000Z
+DTSTART:20270226T190000Z
+DTEND:20270226T200000Z
+SUMMARY:ReNoir on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-renoir
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:ReNoir starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

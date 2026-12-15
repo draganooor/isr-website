@@ -13,9 +13,9 @@ DTSTAMP:20261020T190000Z
 DTSTART:20261219T190000Z
 DTEND:20261219T200000Z
 SUMMARY:ROGGEN on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-roggen
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/
+URL:https://ibizastardustradio.com/#dj-roggen
+LOCATION:https://ibizastardustradio.com/
 STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
