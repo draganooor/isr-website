@@ -2,6 +2,13 @@
  "profile": "https://www.instagram.com/ibizastardustradio",
  "posts": [
   {
+   "url": "https://www.instagram.com/p/Dg9qMk2G3B8/",
+   "h": [
+    "djamil_housemusic"
+   ],
+   "ts": "2026-12-15T09:02:20+00:00"
+  },
+  {
    "url": "https://www.instagram.com/p/Dg8X_dfiROP/",
    "h": [
     "davidcee.dj"
@@ -199,6 +206,26 @@
   }
  ],
  "items": [
+  {
+   "id": "18044125556845177",
+   "user": "mindelectric",
+   "text": "Aweosme . Thank you . ❤️",
+   "ts": "2026-12-15T09:59:02+00:00",
+   "h": [
+    "djkasmoney_"
+   ],
+   "post": "https://www.instagram.com/p/Dg8DmztHW7r/"
+  },
+  {
+   "id": "18129692783477290",
+   "user": "st_rmdj",
+   "text": "👏👏👏",
+   "ts": "2026-12-15T09:04:15+00:00",
+   "h": [
+    "djamil_housemusic"
+   ],
+   "post": "https://www.instagram.com/p/Dg9qMk2G3B8/"
+  },
   {
    "id": "17965636605254635",
    "user": "markbirdage",
@@ -1920,5 +1947,5 @@
    "post": "https://www.instagram.com/p/Dgnj92An9qr/"
   }
  ],
- "updated": "2026-12-15T08:51:51+00:00"
+ "updated": "2026-12-15T10:40:41+00:00"
 }
