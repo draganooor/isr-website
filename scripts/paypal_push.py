@@ -93,6 +93,20 @@ def latest(name):
             return {}
 
 
+def in_calendar(fs, p, up):
+    """The show is still in the calendar: upcoming.json (hourly), or right now in the resident's own bookings
+    (slots/<date>_<HH>) or the calendar bookings the sync keeps for them (calbook/<uid>)."""
+    start = dt.datetime.fromisoformat(p["start"])
+    if any(dt.datetime.fromisoformat(x["start"]) == start for x in up.get(p.get("slug"), [])):
+        return True
+    d = start.astimezone(IBIZA); date, hour = d.strftime("%Y-%m-%d"), d.hour
+    sl = fs.get(f"slots/{date}_{hour:02d}")
+    if sl and sl.get("uid") == p.get("uid"):
+        return True
+    cb = fs.get(f"calbook/{p.get('uid')}") or {}
+    return any(x.get("date") == date and int(x.get("hour", -1)) == hour for x in cb.get("items") or [])
+
+
 def run(s, project):
     if not os.environ.get("PAYPAL_CLIENT_ID") or not os.environ.get("PAYPAL_SECRET"):
         return "push: no PayPal access"
@@ -116,7 +130,7 @@ def run(s, project):
             continue
         if p.get("spin"):
             fs.set(f"spins/{p['spin']}", {"status": "done", "pushId": pid, "doneAt": now})
-        in_cal = any(dt.datetime.fromisoformat(x["start"]) == dt.datetime.fromisoformat(p["start"]) for x in up.get(p.get("slug"), []))
+        in_cal = in_calendar(fs, p, up)
         fs.set(f"pushes/{pid}", {"status": "paid", "paidAt": now, "how": "prize" if p.get("spin") else "paypal",
                                  "inCalendar": in_cal, "problem": ""})
         fs.add("mail", {**mail(p, pid, ig.get(p.get("slug")), how, in_cal), "t": now})
