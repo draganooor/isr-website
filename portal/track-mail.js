@@ -9,7 +9,7 @@ export const TRACK_MAIL = {
 
 Great news: your track "{title}" was accepted by our review team and goes into the daily rotation of Ibiza Stardust Radio.
 
-In your resident area under "Your Tracks" you can see the date and time of every play.
+In Mission Control under "Your Tracks" you can see the date and time of every play.
 
 Your track stays in rotation for as long as you are a resident on Ibiza Stardust Radio.
 

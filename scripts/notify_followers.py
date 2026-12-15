@@ -30,6 +30,9 @@ ANNOUNCE_HOUR = int(os.environ.get("ANNOUNCE_HOUR") or 12)
 DRY = os.environ.get("DRY_RUN") == "1"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALIAS = {"gio": "dj-g-i-o-giovanni"}  # calendar name -> resident slug (same list as in index.html)
+# calendar names of other DJs that must not match a longer resident name by prefix (same list as in index.html):
+# "Dj Dave" (Davide Mascoli) is a different resident than "Dj Dave Foxx"
+NO_PREFIX = {"dave"}
 
 
 def session():
@@ -74,7 +77,7 @@ def matcher(residents):
         for r in residents:
             if nkey(r["name"]) == k or nkey(r["slug"]) == k:
                 return r
-        if len(k) < 3:
+        if len(k) < 3 or k in NO_PREFIX:
             return None
         pre = [r for r in residents if nkey(r["name"]).startswith(k)]
         return pre[0] if len(pre) == 1 else None
