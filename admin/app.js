@@ -71,7 +71,7 @@ function drawHours(cfg) {
 }
 function drawGrid() {
   const tier = $("#tierSel").value, hours = tier ? tierHours(SCFG, tier) : (SCFG.hours || DEFAULT.hours);
-  const who = [...new Set([...PEOPLE.filter(p => p.profile === tier).map(p => p.name), ...(TIERS[tier] || [])])];
+  const who = [...new Set([...PEOPLE.filter(p => p.profileBy === "admin" && p.profile === tier).map(p => p.name), ...(TIERS[tier] || [])])];
   $("#tierWho").textContent = tier ? (who.length ? "Mit diesem Profil: " + who.join(", ") : "Gerade kein Resident mit diesem Profil.") : "";
   $("#weeksAhead").value = tierAhead(SCFG, tier);
   $("#tierNotice").value = tierNotice(SCFG, tier);
@@ -83,7 +83,7 @@ $("#tierSel").addEventListener("change", drawGrid);
 function drawPeople() {
     const opts = cur => `<option value="">Automatisch (Patreon-Tier)</option>` + profileNames().map(n => `<option value="${esc(n)}"${n === cur ? " selected" : ""}>${esc(n)}</option>`).join("");
     $("#people").innerHTML = PEOPLE.map(x => `<li><b>${esc(x.name)}</b> <span class="mute small">${esc(x.email)}</span>${x.disabled ? ' <span class="pill">gesperrt</span>' : ""}
-      <label class="small">Buchungsprofil <select data-profile="${esc(x.id)}">${opts(x.profile || "")}</select></label>
+      <label class="small">Buchungsprofil <select data-profile="${esc(x.id)}">${opts(x.profileBy === "admin" ? x.profile || "" : "")}</select></label>
       <div class="actions"><button class="btn ghost" data-resend="${esc(x.id)}">${x.invite ? "Willkommensmail erneut senden" : "Passwort-Link senden"}</button>${x.invite ? `<button class="btn ghost" data-copylink="${esc(inviteLink(x.invite))}">Link kopieren</button>` : ""}<button class="btn ${x.disabled ? "ghost" : "bad"}" data-toggle="${esc(x.id)}">${x.disabled ? "Wieder freischalten" : "Zugang sperren"}</button></div></li>`).join("") || '<li class="mute">Noch niemand eingeladen.</li>';
 }
 const profileNames = () => [...new Set([...Object.keys(TIERS), ...Object.keys(SCFG.tiers || {})])].sort();
@@ -238,7 +238,7 @@ const readOverrides = async () => {
 document.addEventListener("change", async e => {
   const sel = e.target.closest("[data-profile]");
   if (!sel) return;
-  try { await fsM.updateDoc(fsM.doc(db, "access", sel.dataset.profile), sel.value ? { profile: sel.value } : { profile: fsM.deleteField() }); }
+  try { await fsM.updateDoc(fsM.doc(db, "access", sel.dataset.profile), sel.value ? { profile: sel.value, profileBy: "admin" } : { profile: fsM.deleteField(), profileBy: fsM.deleteField() }); }
   catch (err) { alert(niceError(err, true)); }
 });
 document.addEventListener("click", async e => {
