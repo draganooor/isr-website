@@ -67,6 +67,7 @@ const TIER_PROFILE = [
 // the residency tiers use the residency pages from Koalendar (RNig = BASIC night, RMid, R.1, R.2, R.3; Dragan 11.12.2026:
 // Koalendar is the reference); R2 and R3.1 are "2 x Month", so they get 2 slots per month
 export const BUILTIN = {
+  ...KOALENDAR,  // so the Koalendar profiles work even before "Koalendar-Profile anlegen" was pressed on the admin page
   "tier-R2": { ...KOALENDAR["resident-R.2"], max: 2 },
   "tier-R3": { ...KOALENDAR["resident-R.3"], max: 2 },
 };
@@ -78,13 +79,15 @@ TIER_PROFILE.push(
   [/\(RMid1\.\d\)/i, "resident-RMid0"],
 );
 const prof = (cfg, t) => (t && (cfg?.tiers?.[t] || BUILTIN[t])) || null;
-// the profile whose hours/limits apply: ISR's choice on the admin page, else the tier's own entry in config/slots,
-// else the matching profile for the Patreon tier
-export function planFor(cfg, profile, tier) {
-  if (profile) return profile;
-  if (!tier || cfg?.tiers?.[tier]) return tier || "";
-  const m = TIER_PROFILE.find(([re, p]) => re.test(tier) && prof(cfg, p));
-  return m ? m[1] : tier;
+// the profile whose hours/limits apply: the Patreon tier decides (its own entry in config/slots, else the matching
+// Koalendar profile above). A profile on the access doc wins only when ISR chose it on the admin page (profileBy "admin")
+// or when the tier has no profile. Profiles the calendar sync once copied from the Koalendar page a resident last booked
+// with are ignored: they gave e.g. ReNoir (1 weekend slot) the 2-weekend page (15.12.2026).
+export function planFor(cfg, profile, tier, byAdmin = false) {
+  const m = tier && !cfg?.tiers?.[tier] && TIER_PROFILE.find(([re, p]) => re.test(tier) && prof(cfg, p));
+  const own = tier && cfg?.tiers?.[tier] ? tier : m ? m[1] : "";
+  if (profile && (byAdmin || !own)) return profile;
+  return own || tier || "";
 }
 // max bookings per calendar month for a tier (0 = no limit)
 export const tierMax = (cfg, tier) => +((tier && (cfg?.tiers?.[tier] || BUILTIN[tier])?.max) ?? cfg?.max ?? 0) || 0;

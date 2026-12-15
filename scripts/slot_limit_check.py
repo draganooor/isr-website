@@ -15,11 +15,8 @@ cfg = {k: val(v) for k, v in get("config/slots").get("fields", {}).items()}
 tiers = cfg.get("tiers") or {}
 print("cfg.max =", cfg.get("max"), "| cfg keys:", sorted(k for k in cfg if k != "tiers"))
 for k in sorted(tiers): print("TIER", k, "max=", (tiers[k] or {}).get("max"), "days=", sorted((tiers[k] or {}).get("hours", {}).keys()))
-acc = lst("access")
-for d in acc:
-    f = {k: val(v) for k, v in d.get("fields", {}).items()}
-    if "noir" in json.dumps(f).lower() or f.get("profile"):
-        print("ACCESS", d["name"].split("/")[-1][:6], {k: f.get(k) for k in ("slug", "name", "tier", "profile", "active", "paying")})
-for d in lst("spins"):
-    f = {k: val(v) for k, v in d.get("fields", {}).items()}
-    if f.get("spun"): print("SPIN", str(f.get("uid"))[:6], f.get("prize"), f.get("charge"), f.get("test"))
+raw = get("config/slots").get("fields", {}).get("tiers", {}).get("mapValue", {}).get("fields", {})
+for k in sorted(raw):
+    f = raw[k].get("mapValue", {}).get("fields", {})
+    print("TIER", k, "max=", val(f.get("max", {})), "notice=", val(f.get("notice", {})), "ahead=", val(f.get("ahead", {})),
+          "hours=", {d: [val(x) for x in h.get("arrayValue", {}).get("values", [])] for d, h in f.get("hours", {}).get("mapValue", {}).get("fields", {}).items()})

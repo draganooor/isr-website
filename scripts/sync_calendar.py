@@ -6,8 +6,8 @@ Google Calendar (ibizastardustradio@gmail.com), run every 10 minutes by GitHub A
    Deleting that event in the calendar cancels the booking.
 2. Every other timed event in the calendar (Koalendar bookings, manual entries) is written to
    config/busy, so those hours are greyed out and cannot be booked in the resident area.
-3. Residents without a booking profile get the Koalendar page they last booked with
-   (the event text says "Event • resident-…" and the guest's e-mail).
+3. (Removed 15.12.2026: residents no longer get the Koalendar page they last booked with as booking
+   profile; the Patreon tier decides, portal/slots.js planFor.)
 4. Accepted guest DJs (Firestore "guests", status "approved") get their air date as soon as they book
    in Koalendar with the e-mail they submitted their mix with.
 5. New show uploads are archived in ISR's Google Drive with a sheet row each (archive_drive.py).
@@ -80,27 +80,9 @@ def run(s, project, full=True):
     day0 = dt.datetime.combine(now.date(), dt.time(0), TZ).isoformat()
     events = [e for e in allev if e.get("end", {}).get("dateTime", "9") >= day0]
 
-    # residents without a booking profile get the Koalendar page they booked with last (matched by e-mail)
-    used = {}
-    for e in allev:  # ordered by start time, so the latest booking wins
-        m = re.search(r"Event\s*•\s*(\S+)", e.get("description", "")); g = re.search(r"Guest\s*•[^(\n]*\(([^)\s]+@[^)\s]+)\)", e.get("description", ""))
-        if m and g:
-            used[g.group(1).strip().lower()] = m.group(1).strip()
-    cfg = s.get(fs + "/config/slots", timeout=30)
-    known = set(cfg.json().get("fields", {}).get("tiers", {}).get("mapValue", {}).get("fields", {})) if cfg.ok else set()
-    assigned = 0; token = None
-    while full:
-        r = s.get(fs + "/access", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
-        j = r.json()
-        for d in j.get("documents", []):
-            f = {k: val(v) for k, v in d.get("fields", {}).items()}
-            p = used.get((f.get("email") or "").strip().lower())
-            if p and p in known and not f.get("profile"):
-                s.patch(fs.split("/projects/")[0] + "/" + d["name"], params={"updateMask.fieldPaths": "profile"},
-                        json={"fields": {"profile": {"stringValue": p}}}, timeout=30).raise_for_status(); assigned += 1
-        token = j.get("nextPageToken")
-        if not token:
-            break
+    # (until 15.12.2026 residents without a booking profile got the Koalendar page they last booked with; that gave some
+    # of them the wrong limit, e.g. ReNoir the 2-weekend page, so now the Patreon tier decides, see portal/slots.js planFor)
+    assigned = 0
 
     # accepted guest DJs: their Koalendar booking (matched by e-mail) becomes the air date of their mix
     booked_guests = book_guests(s, fs, events, now)
