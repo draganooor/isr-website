@@ -605,6 +605,11 @@ def main():
             print(paypal_archive.run(s, project))
         except Exception as e:
             print("paypal archive failed:", e)
+        try:  # push messages booked in Mission Control: check PayPal / prize ticket, mail ISR (paypal_push.py)
+            import paypal_push
+            print(paypal_push.run(s, project))
+        except Exception as e:
+            print("push messages failed:", e)
         try:  # PayPal donations of accepted guests → supporter booking link (paypal_donations.py)
             import paypal_donations
             print(paypal_donations.run(s, project))

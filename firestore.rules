@@ -158,6 +158,28 @@ service cloud.firestore {
       allow update: if subOk() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'slug', 'sub', 't']);
       allow delete: if admin();
     }
+    // paid push message for one of the resident's coming shows (tab "Push Message", Dragan 15.12.2026): the resident picks
+    // the show (upcoming.json = Google Calendar) and writes the text (max 140, sent 1:1), then pays with PayPal (order id
+    // on the document) or uses a push won on the prize wheel (spin = that ticket). scripts/paypal_push.py checks the payment
+    // or the ticket and sets status "paid"; ISR schedules it in the Radio King app for the show start and sets "scheduled".
+    // One document per show: id = <slug>_<YYYYMMDDHH of the show start, Ibiza time>.
+    match /pushes/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      function pushOk() { return resident() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
+        && id.matches(acc().slug + '_[0-9]{10}')
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'start', 'text', 'order', 'spin', 'status', 't'])
+        && request.resource.data.start is string && request.resource.data.start.size() <= 40
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 140
+        && (!('order' in request.resource.data) || (request.resource.data.order is string && request.resource.data.order.size() <= 64))
+        && (!('spin' in request.resource.data) || (request.resource.data.spin is string && request.resource.data.spin.size() <= 64))
+        && request.resource.data.status == 'new' && request.resource.data.t == request.time; }
+      allow create: if pushOk();
+      allow update: if admin() || (pushOk() && resource.data.uid == request.auth.uid && resource.data.status == 'new'
+        && !('order' in resource.data) && !('spin' in resource.data));
+      allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new'
+        && !('order' in resource.data) && !('spin' in resource.data));
+    }
     // PayPal donations seen by the calendar sync (paypal_donations.py); only ISR sees them
     match /donations/{id} {
       allow read, update, delete: if admin();

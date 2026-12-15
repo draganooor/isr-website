@@ -91,6 +91,7 @@
       <button role="tab" data-tab="mixcloud" aria-selected="false">Mixcloud</button>
       <button role="tab" data-tab="soundcloud" aria-selected="false">SoundCloud</button>
       <button role="tab" data-tab="archive" aria-selected="false">Your Show Archive</button>
+      <button role="tab" data-tab="push" aria-selected="false">Push Message</button>
     </div>
     <p class="mute small hidden" id="preNote">Our new website goes live soon. Until then you can get your page ready: bio, photo and links. Booking, shows, chat and tracks open on launch day.</p>
 
@@ -178,6 +179,19 @@
       </div>
     </div>
 
+    <div data-panel="push" class="hidden">
+      <div class="card">
+        <h2>Push message for your show</h2>
+        <p>Send a push message to everyone who has the Ibiza Stardust Radio app on their phone (iPhone and Android), right when your show starts. With one tap, your show starts playing inside the app. A great boost for your show!</p>
+        <p>Pick your show, write your message and pay with PayPal. €12 per show. You can book up to 2 hours before your show starts.</p>
+        <p class="mute small">Get the ISR app:</p>
+        <div class="actions"><a class="btn ghost" href="https://apps.apple.com/app/ibiza-stardust-radio/id6444895307" target="_blank" rel="noopener">App Store (iOS)</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.icreo.ibizastardustradio1" target="_blank" rel="noopener">Google Play (Android)</a></div>
+        <div id="pushBook" style="margin-top:16px"><p class="mute small">Loading…</p></div>
+        <p class="msg" id="pushMsg"></p>
+      </div>
+      <div class="card"><h2>Your push messages</h2><ul class="list" id="pushList"><li class="mute">No push messages booked yet.</li></ul></div>
+    </div>
+
     <div data-panel="book">
       <div class="card" id="bCard">
         <h2>Book your slot</h2>
@@ -236,6 +250,6 @@
 <p class="mute small" style="text-align:center;margin:32px 0"><a href="../legal/">Legal notice &amp; privacy</a></p>
 </main>
 <script src="../social.js?v=3"></script>
-<script type="module" src="app.js?v=39"></script>
+<script type="module" src="app.js?v=40"></script>
 </body>
 </html>
