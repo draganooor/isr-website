@@ -412,4 +412,5 @@ export const T = [
 /*409*/ "Ingen links endnu.",
 /*410*/ "Søg efter residents",
 /*411*/ "Kun betalende residents kan se dette community. Hold en venlig og respektfuld tone.",
+/*412*/ "Din næste residency-måned er på os: Patreon trækker den som normalt, og vi refunderer betalingen til dig inden for en uge. Vi giver dig besked.",
 ];

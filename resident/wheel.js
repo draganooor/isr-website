@@ -2,7 +2,8 @@
 // payment, everyone else on the 1st; payment is never mentioned). The prize was already drawn on the server (scripts/prize_wheel.py, odds in wheel.json); the wheel only turns to it. Spinning = spun: true on the
 // own ticket (firestore.rules, spins/{id}), allowed once and only while the ticket is valid.
 import { db, fsM, $, esc, niceError } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=14";
+import { t, LOC } from "./i18n.js?v=15";
+import { addDays, mondayOf } from "../portal/slots.js?v=8";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
 const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
@@ -139,7 +140,12 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
   return fsM.onSnapshot(fsM.query(fsM.collection(db, "spins"), fsM.where("uid", "==", me.uid)), s => {
     list = s.docs.map(d => ({ id: d.id, ...d.data() }));
     const bonus = {};
-    list.filter(x => !x.test && x.spun && x.prize === "slot" && x.bonusMonth).forEach(x => { bonus[x.bonusMonth] = (bonus[x.bonusMonth] || 0) + 1; });
+    // the extra slot counts for the month it was won in; if that month has no bookable day left (bookings start on
+    // Tuesday of next week), it moves to the next month so it can always be used
+    list.filter(x => !x.test && x.spun && x.prize === "slot" && x.bonusMonth).forEach(x => {
+      const d = (x.spunAt?.toDate?.() || new Date()).toISOString().slice(0, 10), fb = addDays(mondayOf(d), 8).slice(0, 7);
+      const m = fb > x.bonusMonth ? fb : x.bonusMonth; bonus[m] = (bonus[m] || 0) + 1;
+    });
     onBonus(bonus); draw();
   }, () => card.classList.add("hidden"));
 }

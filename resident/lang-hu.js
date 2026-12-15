@@ -412,4 +412,5 @@ export const T = [
 /*409*/ "Még nincsenek linkek.",
 /*410*/ "Rezidensek keresése",
 /*411*/ "Ezt a közösséget csak a fizető rezidensek látják. Kérjük, maradj barátságos és tisztelettudó.",
+/*412*/ "A következő rezidens hónapodat mi álljuk: a Patreon a szokásos módon levonja, és ezt a befizetést egy héten belül visszatérítjük neked. Szólunk majd.",
 ];

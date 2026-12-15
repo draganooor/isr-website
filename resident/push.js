@@ -4,7 +4,7 @@
 // the prize wheel. scripts/paypal_push.py checks the payment and mails ISR, who schedules it in the Radio King app for the
 // show start. One booking per show: pushes/<slug>_<YYYYMMDDHH> (firestore.rules).
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=14";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=15";
 
 const PRICE = "12.00";       // scripts/paypal_push.py PRICE
 const MAX = 140;             // Radio King: message max 140 characters

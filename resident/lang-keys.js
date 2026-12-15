@@ -413,4 +413,5 @@ export const KEYS = [
 /*409*/ "No links yet.",
 /*410*/ "Search residents",
 /*411*/ "Only paying residents can see this community. Please keep it friendly and respectful.",
+/*412*/ "Your next month of residency is on us: Patreon charges it as usual, and we refund that payment to you within a week. We'll let you know.",
 ];

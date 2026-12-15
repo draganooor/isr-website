@@ -11,7 +11,7 @@ saved in spins/{uid}_{YYYY-MM}. The wheel in the resident area (resident/wheel.j
 drawn; nobody can spin twice or pick a prize, and the Firestore rules only let the resident set spun = true on their own
 ticket. Runs with the Patreon logins every few minutes (patreon_logins.run). Which tickets exist is kept in
 private/spinIssued so it costs one read per run. wheel.json "live": false = test mode, nothing is issued."""
-import datetime as dt, json, os, secrets
+import datetime as dt, html, json, os, secrets
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -80,3 +80,62 @@ def issue(fs, acc, pay, uid_of, dry=False, today=None):
         keep = sorted(i for i in issued if i.rsplit("_", 1)[-1] >= (today - dt.timedelta(days=400)).strftime("%Y-%m"))
         fs.set("private/spinIssued", {"data": json.dumps(keep), "n": len(keep)}, merge=False)
     return f"prize wheel: {'would issue' if dry else 'issued'} {len(new)} spins" + (f" ({', '.join(sorted(new))})" if new else "")
+
+
+ISR = "info@ibizastardustradio.com"
+DE_MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
+
+
+def refund_plan(m, spun_on):
+    """What ISR refunds for a won free residency month (Dragan 15.12.2026: the NEXT month is free, ISR refunds that
+    Patreon payment by hand). m = the Patreon member or None. Returns (short line for the admin to-do, month YYYY-MM)."""
+    if not m:
+        return "Kein Patreon-Konto gefunden: nichts zu erstatten, Monat bei Bedarf anders gutschreiben.", ""
+    amount = f"{(m.get('paid') or 0) / 100:.2f} {m.get('currency') or ''}".strip()
+    if int(m.get("cadence") or 1) != 1:
+        return (f"Zahlt jährlich ({amount}, nächste Zahlung {m.get('next') or '?'}): keine Monatszahlung zum Erstatten, "
+                f"z. B. ein Zwölftel erstatten oder anders gutschreiben."), ""
+    nxt = m.get("next") or ""
+    if not nxt:
+        d = spun_on.replace(day=1) + dt.timedelta(days=32)
+        nxt = d.replace(day=min(int((m.get("charge") or "0000-00-01")[8:10] or 1), 28)).isoformat()
+    month = nxt[:7]
+    return (f"Patreon-Zahlung für {DE_MONTHS[int(month[5:7]) - 1]} {month[:4]} (fällig am {nxt}, {amount}) "
+            f"nach Eingang bei Patreon erstatten, spätestens eine Woche danach (so steht es im Gewinntext)."), month
+
+
+def refund_mail(x, m, line):
+    e = html.escape
+    names = ", ".join(n for n in (m or {}).get("names") or [] if n) or "?"
+    rows = [("DJ", x.get("name") or ""), ("Seite", x.get("slug") or "–"), ("Patreon-Name", names),
+            ("Patreon-Mail", (m or {}).get("email") or "–"), ("Patreon-Stufe", (m or {}).get("tier") or "–"),
+            ("Patreon-Mitglied-ID", (m or {}).get("id") or "–"), ("Gedreht am", (x.get("spunAt") or "")[:10] if isinstance(x.get("spunAt"), str) else "")]
+    text = "Glücksrad: Gratismonat Residency gewonnen.\n" + "\n".join(f"{k}: {v}" for k, v in rows) + f"\n\nZu tun: {line}\nDanach im Admin (Tab Glücksrad) auf „Erledigt ✓“."
+    body = ("<div style='font:15px/22px Helvetica,Arial,sans-serif;color:#222'><p>🎡 <b>Glücksrad: Gratismonat Residency gewonnen</b></p><p>"
+            + "<br>".join(f"{e(k)}: <b>{e(str(v))}</b>" for k, v in rows if v)
+            + f"</p><p><b>Zu tun:</b> {e(line)}</p><p>Danach im Admin (Tab Glücksrad) auf „Erledigt ✓“. Dem DJ kurz Bescheid geben, wenn erstattet ist.</p></div>")
+    return {"to": ISR, "kind": "wheel-residency", "message": {"subject": f"GLÜCKSRAD GRATISMONAT: {x.get('name')} – erstatten", "text": text, "html": body}}
+
+
+def notify(fs, pay, uid_of, dry=False):
+    """Free residency month won (spun, real ticket): mail info@ once with who it is on Patreon and which payment to refund,
+    and keep the same line on the ticket for the admin to-do (spins/{id}.refund)."""
+    try:
+        won = [(i, x) for i, x in fs.query("spins", "prize", "residency") if x.get("spun") and not x.get("test") and not x.get("notified")]
+    except Exception as e:
+        return f"prize wheel notify failed: {e}"
+    if not won:
+        return ""
+    by_uid = {}
+    for m in pay:
+        who = uid_of(m)
+        if who:
+            by_uid[who[0]] = m
+    now = dt.datetime.now(dt.timezone.utc)
+    for i, x in won:
+        m = by_uid.get(x.get("uid"))
+        line, month = refund_plan(m, now.date())
+        if not dry:
+            fs.add("mail", {**refund_mail(x, m, line), "t": now})
+            fs.set(f"spins/{i}", {"notified": now, "refund": line, "refundMonth": month})
+    return f"; free month mails: {len(won)}"
