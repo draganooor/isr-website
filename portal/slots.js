@@ -56,6 +56,7 @@ export const KOALENDAR = {
 const TIER_PROFILE = [
   [/12PM-3PM \(noon\)/i, "resident-noon"],
   [/^RISING STAR/i, "resident-4weekend"],
+  [/^EMERGING TALENT/i, "resident-4weekday"],
   [/^2 weekend slots\/month Fr-Su/i, "resident-2weekend"],
   [/^1 weekend slot\/month Fr-Su|^1 slot per month Fr-Su/i, "resident-1weekend"],
   [/^2 slots\/month Mo-Th/i, "resident-2weekday"],
@@ -92,6 +93,10 @@ export function planFor(cfg, profile, tier, byAdmin = false) {
   if (profile && (byAdmin || !own)) return profile;
   return own || tier || "";
 }
+// the two highest tiers (RISING STAR, EMERGING TALENT) book 1 slot every week instead of 4 a month, so months with five
+// weeks get five (Dragan 15.12.2026); also for residents ISR gives one of these profiles on the admin page (NYC OG DJ BONDS)
+export const WEEKLY = new Set(["resident-4weekend", "resident-4weekday"]);
+export const perWeek = tier => WEEKLY.has(tier) ? 1 : 0;
 // max bookings per calendar month for a tier (0 = no limit)
 export const tierMax = (cfg, tier) => +((tier && (cfg?.tiers?.[tier] || BUILTIN[tier])?.max) ?? cfg?.max ?? 0) || 0;
 export const tierHours = (cfg, tier) => (tier && (cfg?.tiers?.[tier] || BUILTIN[tier])?.hours) || cfg?.hours || DEFAULT.hours;

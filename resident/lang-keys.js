@@ -380,4 +380,6 @@ export const KEYS = [
 /*376*/ "ISR Merch",
 /*377*/ "Wear the station: shirts, hoodies, caps and bags with the Ibiza Stardust Radio logo. Our shop partner prints, ships and takes care of everything.",
 /*378*/ "Open the shop →",
+/*379*/ "You can book 1 slot per week ({used} booked this week).",
+/*380*/ "You've already booked a slot in this week. Cancel it first if you'd like a different time.",
 ];

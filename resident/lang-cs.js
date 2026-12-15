@@ -379,4 +379,6 @@ export const T = [
 /*376*/ "ISR Merch",
 /*377*/ "Noste naše rádio: trička, mikiny, kšiltovky a tašky s logem Ibiza Stardust Radio. Náš partner obchodu tiskne, posílá a o vše se postará.",
 /*378*/ "Otevřít obchod →",
+/*379*/ "Můžeš si rezervovat 1 slot týdně (tento týden rezervováno: {used}).",
+/*380*/ "Tento týden už máš rezervovaný slot. Pokud chceš jiný čas, nejdřív ho zruš.",
 ];
