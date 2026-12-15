@@ -10,6 +10,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../portal/portal.css">
 <link rel="stylesheet" href="../portal/community.css?v=1">
+<style>
+/* guest version (resident/guest.js): tabs residents only get a see-through stamp, the text under it stays readable */
+#portal.guest .tabs button.locked{position:relative;color:rgba(29,29,31,.5);border-style:dashed;overflow:visible}
+#portal.guest .tabs button.locked::after{content:attr(data-stamp);position:absolute;right:-6px;top:-9px;transform:rotate(-7deg);white-space:nowrap;
+  font:700 8.5px/1 Inter,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:rgba(196,48,43,.85);border:1.2px solid rgba(196,48,43,.6);border-radius:3px;padding:2px 4px;background:rgba(255,255,255,.8);pointer-events:none}
+#portal.guest .tabs{row-gap:14px;margin-top:28px}
+#portal.guest .tabs button.locked[aria-selected=true]{background:rgba(29,29,31,.08);color:rgba(29,29,31,.6);border-color:var(--ink)}
+.stampwrap{position:relative;opacity:.75}
+.stampwrap .stamp{position:absolute;right:4%;top:50%;transform:translateY(-50%) rotate(-12deg);font:700 22px/1 Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(196,48,43,.55);border:3px solid rgba(196,48,43,.45);border-radius:8px;padding:8px 14px;pointer-events:none;white-space:nowrap}
+@media (max-width:560px){.stampwrap .stamp{font-size:15px;right:2%}}
+</style>
 <style>.aired{display:flex;gap:10px;align-items:flex-start;margin:18px 0 0;font-weight:400;cursor:pointer}.aired input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#1d1d1f}.langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}</style>
 <script async src="https://plausible.io/js/pa-rRraWJuU1-Lz2gz2w1bWf.js"></script>
 <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
@@ -80,6 +92,7 @@
   <section id="portal" class="hidden">
     <h1 id="hello">Hi</h1>
     <p class="fans hidden" id="fans"></p>
+    <p class="hidden" id="guestNote">This is your Mission Control as a guest DJ. Book your slot and promote your show with a push message in our app. The other areas show what our Resident DJs can do.</p>
     <!-- the ISR app, for every resident on every tab (Dragan 15.12.2026) -->
     <div class="appline" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px"><span class="mute small">Get the ISR app:</span><a class="btn ghost" style="min-height:36px;padding:0 14px;font-size:14px" href="https://apps.apple.com/app/ibiza-stardust-radio/id6444895307" target="_blank" rel="noopener">App Store (iOS)</a><a class="btn ghost" style="min-height:36px;padding:0 14px;font-size:14px" href="https://play.google.com/store/apps/details?id=com.icreo.ibizastardustradio1" target="_blank" rel="noopener">Google Play (Android)</a></div>
     <div class="card hidden" id="wheelCard"></div>
@@ -195,6 +208,19 @@
       <div class="card"><h2>Your push messages</h2><ul class="list" id="pushList"><li class="mute">No push messages booked yet.</li></ul></div>
     </div>
 
+    <!-- guest DJs (resident/guest.js): their guest or Supporter slot, with the personal key from the mail -->
+    <div data-panel="gbook" class="hidden" id="gbPanel">
+      <div class="card hidden" id="gbDonate"></div>
+      <div class="card">
+        <h2 id="gbTitle">Book your slot</h2>
+        <p class="msg" id="gbMsg">Loading…</p>
+        <div class="hidden" id="gbPick"><p class="mute small" id="gbIntro"></p><div id="gbDays"></div></div>
+        <div class="hidden" id="gbAsk" style="margin:16px 0 0;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#fffaf0"></div>
+        <div class="hidden" id="gbDone"><h3 id="gbDoneH"></h3><p id="gbWhen"></p><p class="mute small" id="gbDoneP"></p></div>
+      </div>
+    </div>
+    <div data-panel="locked" class="hidden"><div class="card" id="lockedCard"></div></div>
+
     <div data-panel="book">
       <div class="card" id="bCard">
         <h2>Book your slot</h2>
@@ -265,6 +291,6 @@
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=47"></script>
+<script type="module" src="app.js?v=48"></script>
 </body>
 </html>

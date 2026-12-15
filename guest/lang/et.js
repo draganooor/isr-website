@@ -93,5 +93,7 @@ export const G = {
 "No connection. Please try again.": "Ühendus puudub. Palun proovi uuesti.",
 "Too many tries. Please wait a few minutes.": "Liiga palju katseid. Palun oota mõni minut.",
 "Not allowed. Please log in again.": "Pole lubatud. Palun logi uuesti sisse.",
-"Please check the email address.": "Palun kontrolli e-posti aadressi."
+"Please check the email address.": "Palun kontrolli e-posti aadressi.",
+"New: your own Mission Control. Book your slot and promote your show with a push message in our app.": "Uus: sinu oma Mission Control. Broneeri oma slot ja reklaami oma showd push-teatega meie äpis.",
+"Open Mission Control": "Ava Mission Control",
 };

@@ -107,7 +107,18 @@ def in_calendar(fs, p, up):
     if sl and sl.get("uid") == p.get("uid"):
         return True
     cb = fs.get(f"calbook/{p.get('uid')}") or {}
-    return any(x.get("date") == date and int(x.get("hour", -1)) == hour for x in cb.get("items") or [])
+    if any(x.get("date") == date and int(x.get("hour", -1)) == hour for x in cb.get("items") or []):
+        return True
+    # guest DJs (resident/guest.js): their guest / Supporter booking, by key or by the air date the calendar sync found
+    a = fs.get(f"access/{p.get('uid')}") or {}
+    if a.get("role") == "guest":
+        if sl and sl.get("guestKey") and sl.get("guestKey") == a.get("bookKey"):
+            return True
+        g = fs.get(f"guests/{a.get('gid')}") or {} if a.get("gid") else {}
+        if sl and sl.get("guestKey") and sl.get("guestKey") in (g.get("bookKey"), g.get("supporterKey")):
+            return True
+        return g.get("airDate") == date and str(g.get("airTime") or "")[:2] == f"{hour:02d}"
+    return False
 
 
 def all_docs(fs, coll):

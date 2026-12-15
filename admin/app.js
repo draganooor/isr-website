@@ -2,7 +2,7 @@
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
 import { welcomeMail } from "../portal/welcome-mail.js";
 import { requestDeclineMail } from "../portal/access-mail.js";
-import { startGuests } from "./guests.js?v=10";
+import { startGuests } from "./guests.js?v=11";
 import { startTracks, endTracks } from "./tracks.js?v=3";
 import { startWheel } from "./wheel.js?v=22";
 import { startPush } from "./push.js?v=2";
@@ -203,7 +203,8 @@ function start() {
   }));
   // people
   unsub.push(fsM.onSnapshot(fsM.collection(db, "access"), s => {
-    const l = docs(s).sort((a, b) => a.name.localeCompare(b.name));
+    // guest DJs have a login too (resident/guest.js), but they are no residents: not in this list
+    const l = docs(s).filter(a => a.role !== "guest").sort((a, b) => a.name.localeCompare(b.name));
     PEOPLE = l; drawGrid(); drawPeople();
   }));
   // self sign-ups waiting for ISR (resident/app.js, scripts/access_requests.py)

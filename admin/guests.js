@@ -28,6 +28,7 @@ function fillMailForm() {
 // Mails to guests go out from info@ (residents keep the default sender residents@)
 const GUEST_FROM = { from: "Ibiza Stardust Radio <info@ibizastardustradio.com>", replyTo: "info@ibizastardustradio.com" };
 const BOOK_PAGE = "https://guest.ibizastardustradio.com/book/";
+const MC_PAGE = SITE + "resident/";
 const newKey = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, "-").replace(/\//g, "_");
 async function bookLink(x, kind) {
   const field = kind === "guest" ? "bookKey" : "supporterKey";
@@ -38,7 +39,9 @@ async function bookLink(x, kind) {
     await fsM.updateDoc(fsM.doc(db, "guests", x.id), { [field]: key, ...(kind !== "guest" ? { supporterKind: kind } : {}) });
     x[field] = key; if (kind !== "guest") x.supporterKind = kind;
   }
-  return BOOK_PAGE + "?k=" + key;
+  // since 15.12.2026 the button opens the guest's own Mission Control (resident/guest.js): password, then booking and push.
+  // The old booking page (BOOK_PAGE + "?k=" + key) keeps working for links already sent.
+  return MC_PAGE + "?guest=" + key;
 }
 async function sendAccept(x) {
   const link = await bookLink(x, "guest");
@@ -214,6 +217,6 @@ const preview = make => () => {
 $("#gmPreview").addEventListener("click", preview(guestMail));
 $("#gmDeclinePreview").addEventListener("click", preview(declineMail));
 $("#gmResidentPreview").addEventListener("click", preview(residentMail));
-$("#gmReminderPreview").addEventListener("click", preview((c, v) => reminderMail(c, { ...v, date: "Monday, 1 March 2027", time: "11:00 – 12:00", slot: "Guest slot" })));
-$("#gmBookedPreview").addEventListener("click", preview((c, v) => bookedMail(c, { ...v, date: "Monday, 1 March 2027", time: "11:00 – 12:00" })));
+$("#gmReminderPreview").addEventListener("click", preview((c, v) => reminderMail(c, { ...v, date: "Monday, 1 March 2027", time: "11:00 – 12:00", slot: "Guest slot", mc: MC_PAGE + "?guest=preview#push" })));
+$("#gmBookedPreview").addEventListener("click", preview((c, v) => bookedMail(c, { ...v, date: "Monday, 1 March 2027", time: "11:00 – 12:00", mc: MC_PAGE + "?guest=preview#push" })));
 $("#gmSupporterPreview").addEventListener("click", preview((c, v) => supporterMail(c, { ...v, tier: "high" })));

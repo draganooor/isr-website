@@ -93,5 +93,7 @@ export const G = {
 "No connection. Please try again.": "Ei yhteyttä. Yritä uudelleen.",
 "Too many tries. Please wait a few minutes.": "Liian monta yritystä. Odota muutama minuutti.",
 "Not allowed. Please log in again.": "Ei sallittu. Kirjaudu uudelleen sisään.",
-"Please check the email address.": "Tarkista sähköpostiosoite."
+"Please check the email address.": "Tarkista sähköpostiosoite.",
+"New: your own Mission Control. Book your slot and promote your show with a push message in our app.": "Uutta: oma Mission Controlisi. Varaa slottisi ja mainosta showtasi push-viestillä sovelluksessamme.",
+"Open Mission Control": "Avaa Mission Control",
 };

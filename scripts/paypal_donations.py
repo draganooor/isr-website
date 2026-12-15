@@ -216,7 +216,7 @@ def run(s, project):
             kind, key = "supporter-" + tier, secrets.token_urlsafe(18)
             fs.set(f"guestBook/{key}", {"gid": gid, "name": g.get("name") or "", "title": g.get("title") or "", "email": g["email"],
                                         "kind": kind, "status": "open", "t": now}, merge=False)
-            link = BOOK_PAGE + "?k=" + key
+            link = SITE + "resident/?guest=" + key  # the guest's Mission Control (resident/guest.js), Supporter calendar
             fs.add("mail", {**GUEST_FROM, "to": g["email"], "kind": "guest-supporter", "t": now,
                             "message": render("supporter", cfg={**cfg, "supporterLowLink": link, "supporterHighLink": link},
                                               name=g.get("name"), title=g.get("title"), site=SITE, tier=tier)})

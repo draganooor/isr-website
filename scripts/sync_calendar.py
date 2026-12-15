@@ -189,6 +189,8 @@ def _logins(s, fs, now):
         for d in j.get("documents", []):
             f = {k: val(v) for k, v in d.get("fields", {}).items()}
             uid = d["name"].rsplit("/", 1)[1]
+            if f.get("role") == "guest":  # guest DJ logins (resident/guest.js) never get resident bookings
+                continue
             if f.get("email"):
                 by_mail[f["email"].strip().lower()] = uid
             for n in (f.get("name"), f.get("slug")):
@@ -439,10 +441,17 @@ def show_reminders(s, fs, now):
         f.set(f"guests/{gid}", {"reminderFor": g["airDate"]})  # mark first: never two reminders
         hour = int(str(g.get("airTime") or "0")[:2])
         msg = pp.render("reminder", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE, date=_when(g["airDate"]),
-                        time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", slot=SLOT_LABEL.get(g.get("bookedKind"), "Guest slot"))
+                        time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", slot=SLOT_LABEL.get(g.get("bookedKind"), "Guest slot"), mc=mc_link(g))
         f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-reminder", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
         n += 1
     return n
+
+
+def mc_link(g):
+    """The guest's own Mission Control, push tab (resident/guest.js): the link logs in / makes the guest login with their key."""
+    import paypal_donations as pp
+    key = g.get("supporterKey") or g.get("bookKey")
+    return f"{pp.SITE}resident/?guest={key}#push" if key else f"{pp.SITE}resident/#push"
 
 
 def booked_mail(s, fs, g, date, hour):
@@ -451,7 +460,7 @@ def booked_mail(s, fs, g, date, hour):
     f = pp.FS(s, "x"); f.base = fs
     cfg = f.get("config/guestMail") or {}
     msg = pp.render("booked", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE,
-                    date=_when(date), time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00")
+                    date=_when(date), time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", mc=mc_link(g))
     f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-booked", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
 
 
@@ -517,7 +526,7 @@ def show_reminders(s, fs, now):
         f.set(f"guests/{gid}", {"reminderFor": g["airDate"]})  # mark first: never two reminders
         hour = int(str(g.get("airTime") or "0")[:2])
         msg = pp.render("reminder", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE, date=_when(g["airDate"]),
-                        time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", slot=SLOT_LABEL.get(g.get("bookedKind"), "Guest slot"))
+                        time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", slot=SLOT_LABEL.get(g.get("bookedKind"), "Guest slot"), mc=mc_link(g))
         f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-reminder", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
         n += 1
     return n
@@ -529,7 +538,7 @@ def booked_mail(s, fs, g, date, hour):
     f = pp.FS(s, "x"); f.base = fs
     cfg = f.get("config/guestMail") or {}
     msg = pp.render("booked", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE,
-                    date=_when(date), time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00")
+                    date=_when(date), time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", mc=mc_link(g))
     f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-booked", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
 
 

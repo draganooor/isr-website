@@ -60,13 +60,16 @@ def run(s, project, ms=None, dry=False):
     gone_mail = {m["email"] for m in gone}
     gone_slugs = {p["slug"] for p in map(page_of, gone) if p} - pay_slugs
 
-    acc, token = [], None
+    acc, guests, token = [], {}, None
     while True:
         r = s.get(f"{fs.base}/access", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
         j = r.json()
         for d in j.get("documents", []):
             f = {k: (v.get("stringValue") if "stringValue" in v else v.get("booleanValue")) for k, v in d.get("fields", {}).items()}
             f["uid"] = d["name"].rsplit("/", 1)[1]; f["email"] = (f.get("email") or "").lower()
+            if f.get("role") == "guest":  # guest DJ login (resident/guest.js): no resident, see step 1
+                guests[f["email"]] = f
+                continue
             acc.append(f)
         token = j.get("nextPageToken")
         if not token:
@@ -121,9 +124,12 @@ def run(s, project, ms=None, dry=False):
                 c = s.post(f"{idt}/accounts", json={"email": m["email"], "password": secrets.token_urlsafe(24) + "Aa1!",
                                                    "emailVerified": True, "displayName": name}, timeout=30); c.raise_for_status()
                 uid = c.json()["localId"]
+            # a guest DJ who joins Patreon with the same email: the same login becomes a resident login (merge=False drops
+            # role "guest"); their guest slot stays a guest slot and their push credits stay with the login (Dragan 15.12.2026)
+            was_guest = m["email"] in guests
             fs.set(f"access/{uid}", {"slug": slug, "name": name, "email": m["email"], "isNew": new, "disabled": False,
-                                     "via": "patreon", "pid": m["id"], "t": now}, merge=False)
-            if not users and fresh(m):  # a new member: welcome mail with the way in, once (the login is made once)
+                                     "via": "patreon", "pid": m["id"], "t": now, **({"wasGuest": guests[m["email"]].get("gid") or True} if was_guest else {})}, merge=False)
+            if (not users or was_guest) and fresh(m):  # a new member: welcome mail with the way in, once (the login is made once)
                 fs.set(f"access/{uid}", {"welcomeAt": now})
                 fs.add("mail", {"to": m["email"], "kind": "welcome-patreon", "t": now,
                                 "message": render("welcome", name=name, link=f"{SITE}resident/", site=SITE, patreon=True, email=m["email"])})

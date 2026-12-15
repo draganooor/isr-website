@@ -93,5 +93,7 @@ export const G = {
 "No connection. Please try again.": "Nincs kapcsolat. Kérjük, próbáld újra.",
 "Too many tries. Please wait a few minutes.": "Túl sok próbálkozás. Kérjük, várj néhány percet.",
 "Not allowed. Please log in again.": "Nem engedélyezett. Kérjük, jelentkezz be újra.",
-"Please check the email address.": "Kérjük, ellenőrizd az e-mail-címet."
+"Please check the email address.": "Kérjük, ellenőrizd az e-mail-címet.",
+"New: your own Mission Control. Book your slot and promote your show with a push message in our app.": "Új: saját Mission Controlod. Foglald le a slotodat, és népszerűsítsd a show-dat egy push-értesítéssel az appunkban.",
+"Open Mission Control": "Mission Control megnyitása",
 };
