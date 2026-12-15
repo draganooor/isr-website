@@ -12,7 +12,7 @@ const ts = t => t?.toDate ? t.toDate() : new Date(t || 0);
 // the wheel's fields (wheel.json "fields"), all the same size, first one at the top (pointer). Dragan 15.12.2026:
 // 15 fields, 1 free residency month and 7 Show Archive / 7 push messages alternating. The chances come only from "odds".
 const LIVE = W.prizes.filter(p => p.odds > 0);
-const COLORS = { residency: { color: "#f8b030", gold: true, ink: "#1c1c1e" }, push: { color: "#1c1c1e", ink: "#f8b030" },
+const COLORS = { residency: { color: "#f8b030", gold: true, ink: "#1c1c1e" }, push: { color: "#3a3d42", ink: "#f8b030" },
   slot: { color: "#a6a6a6", ink: "#1c1c1e" }, archive: { color: "#e2e2e2", ink: "#1c1c1e" }, other: { color: "#d9d4cc", ink: "#1c1c1e" } };
 function segs() {
   const keys = (W.fields || LIVE.map(p => p.key)).filter(k => P[k]), w = 360 / keys.length;
@@ -21,7 +21,8 @@ function segs() {
   return keys.map((k, i) => ({ ...P[k], from: i * w, to: (i + 1) * w, ...(COLORS[k] || COLORS.other) }));
 }
 // metallic gold (Dragan 15.12.2026: "mehr wie Gold"): dark edges, light band, bright highlight in the middle.
-const GOLD = [[0, "#94620f"], [.22, "#d99a26"], [.42, "#ffe28a"], [.5, "#fff7d6"], [.6, "#f8c042"], [.82, "#c4861b"], [1, "#7e520c"]];
+// Dragan 15.12.: "wieder zu gelb" -> the logo yellow-gold with only a light shine, no dark brown edges; push anthracite.
+const GOLD = [[0, "#eaa21e"], [.25, "#f8b030"], [.44, "#ffdc6e"], [.5, "#fff0a8"], [.58, "#ffd04a"], [.8, "#f8b030"], [1, "#e9a11d"]];
 const stops = () => GOLD.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("");
 const GOLD_CSS = `linear-gradient(135deg,${GOLD.map(([o, c]) => `${c} ${o * 100}%`).join(",")})`;
 let uid = 0;
@@ -29,7 +30,7 @@ function svg() {
   const n = ++uid, g = `wg${n}`;
   const r = 150, c = 160, pt = deg => [c + r * Math.sin(deg * Math.PI / 180), c - r * Math.cos(deg * Math.PI / 180)];
   const pr = (deg, rr) => [c + rr * Math.sin(deg * Math.PI / 180), c - rr * Math.cos(deg * Math.PI / 180)];
-  const defs = [`<radialGradient id="${g}h" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff7d6"/><stop offset=".35" stop-color="#ffd76a"/><stop offset=".75" stop-color="#d99a26"/><stop offset="1" stop-color="#8a5a0d"/></radialGradient>`,
+  const defs = [`<radialGradient id="${g}h" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff0a8"/><stop offset=".35" stop-color="#ffd04a"/><stop offset=".75" stop-color="#f8b030"/><stop offset="1" stop-color="#e39a18"/></radialGradient>`,
     `<linearGradient id="${g}p" x1="0" y1="0" x2="1" y2="0">${stops()}</linearGradient>`];
   const all = segs();
   all.forEach((s, i) => { if (!s.gold) return; const [ax, ay] = pr(s.from, r * .7), [bx, by] = pr(s.to, r * .7);
