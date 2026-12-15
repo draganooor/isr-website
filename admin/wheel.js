@@ -1,7 +1,7 @@
 // Admin tab "Glücksrad": prizes residents won on the prize wheel (resident/wheel.js, drawn by scripts/prize_wheel.py).
 // "Zu erledigen" = spun and not done yet. Extra slots need nothing from ISR (they're added to the resident's booking limit).
 import { auth, db, fsM, $, esc, niceError, setMsg } from "../portal/fb.js";
-import { watchWheel } from "../resident/wheel.js?v=26";
+import { watchWheel } from "../resident/wheel.js?v=27";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
 const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
@@ -10,13 +10,13 @@ const fmtTs = t => t?.toDate ? t.toDate().toLocaleString("de-DE", { day: "numeri
 const ship = x => x.ship ? `Versand an: ${esc([x.ship.size && "Größe " + x.ship.size, x.ship.name, x.ship.address].filter(Boolean).join(" · "))}` : "Wartet auf Größe/Adresse vom DJ (gibt er im Glücksrad ein).";
 const TODO = {
   residency: x => (x.refund ? esc(x.refund) : "Nächsten Residency-Monat schenken: die nächste Patreon-Zahlung erstatten (Mail an info@ mit allen Angaben kommt in wenigen Minuten).") + " Dann dem DJ kurz Bescheid geben.",
-  push: () => "Eine zusätzliche Push-Nachricht an alle Hörer zur nächsten Show des DJs senden.",
+  push: () => "Läuft automatisch: 1 Free Credit für eine Push-Nachricht in Mission Control (Tab Push).",
   archive: () => "Läuft automatisch: Your Show Archive 31 Tage lang mit allen Shows.",
   slot: x => `Läuft automatisch: 1 Extra-Slot im ${esc(x.bonusMonth || "")}.`,
   shirt: x => "Resident-T-Shirt aus dem Shop verschicken. " + ship(x),
   cap: x => "Resident-Cappy aus dem Shop verschicken. " + ship(x)
 };
-const AUTO = ["slot", "archive"];
+const AUTO = ["slot", "archive", "push"];
 
 export function startWheel(unsub) {
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "spins"), fsM.orderBy("t", "desc"), fsM.limit(300)), s => {

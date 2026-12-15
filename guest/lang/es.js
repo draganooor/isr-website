@@ -93,5 +93,7 @@ export const G = {
 "No connection. Please try again.": "Sin conexión. Inténtalo de nuevo.",
 "Too many tries. Please wait a few minutes.": "Demasiados intentos. Espera unos minutos.",
 "Not allowed. Please log in again.": "No permitido. Vuelve a iniciar sesión.",
-"Please check the email address.": "Revisa la dirección de email."
+"Please check the email address.": "Revisa la dirección de email.",
+"New: your own Mission Control. Book your slot and promote your show with a push message in our app.": "Nuevo: tu propia Mission Control. Reserva tu slot y promociona tu show con una notificación push en nuestra app.",
+"Open Mission Control": "Abrir Mission Control",
 };

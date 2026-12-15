@@ -93,5 +93,7 @@ export const G = {
 "No connection. Please try again.": "Žádné připojení. Zkus to prosím znovu.",
 "Too many tries. Please wait a few minutes.": "Příliš mnoho pokusů. Počkej prosím pár minut.",
 "Not allowed. Please log in again.": "Není povoleno. Přihlas se prosím znovu.",
-"Please check the email address.": "Zkontroluj prosím e-mailovou adresu."
+"Please check the email address.": "Zkontroluj prosím e-mailovou adresu.",
+"New: your own Mission Control. Book your slot and promote your show with a push message in our app.": "Novinka: tvoje vlastní Mission Control. Rezervuj si slot a propaguj svou show push zprávou v naší aplikaci.",
+"Open Mission Control": "Otevřít Mission Control",
 };

@@ -11,8 +11,12 @@ service cloud.firestore {
     function admin() { return signedIn() && request.auth.token.email_verified == true
       && exists(/databases/$(db)/documents/admins/$(request.auth.token.email)); }
     function acc() { return get(/databases/$(db)/documents/access/$(request.auth.uid)).data; }
-    function resident() { return signedIn() && exists(/databases/$(db)/documents/access/$(request.auth.uid))
+    // any login of Mission Control that is not locked: residents, and guest DJs (access/{uid}.role "guest")
+    function member() { return signedIn() && exists(/databases/$(db)/documents/access/$(request.auth.uid))
       && acc().get('disabled', false) != true; }
+    // Resident DJs only. Guest DJs have their own login in Mission Control (Dragan 15.12.2026), but strictly apart: they
+    // can only book their guest slot (guestBook key) and push messages, nothing else a resident can do.
+    function resident() { return member() && acc().get('role', 'resident') != 'guest'; }
     function ownNew() { return resident() && request.resource.data.uid == request.auth.uid
       && request.resource.data.slug == acc().slug && request.resource.data.status == 'new' && capOk(); }
     // Instagram's caption limit
@@ -25,10 +29,31 @@ service cloud.firestore {
       allow read: if signedIn() && request.auth.token.email == email;
       allow write: if false;
     }
+    // a guestBook key of the logged-in DJ's email (the key travels only in the mail sent to that address)
+    function guestKey(k) { return get(/databases/$(db)/documents/guestBook/$(k)).data; }
+    function guestKeyOk(k) { return signedIn() && k is string && k.size() >= 20 && request.auth.token.email is string
+      && exists(/databases/$(db)/documents/guestBook/$(k))
+      && guestKey(k).email.lower() == request.auth.token.email.lower(); }
     // which login belongs to which resident page (written by the admin page)
     match /access/{uid} {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
       allow write: if admin();
+      // Guest DJs make their own login (resident/guest.js) with the personal key from the acceptance / supporter mail:
+      // only for the email that key was sent to, always role "guest", name and guest id taken from the key.
+      allow create: if guestKeyOk(request.resource.data.bookKey)
+        && request.auth.uid == uid && request.resource.data.keys().hasOnly(['role', 'gid', 'name', 'email', 'slug', 'bookKey', 'kind', 't'])
+        && request.resource.data.role == 'guest' && request.resource.data.t == request.time
+        && request.resource.data.gid == guestKey(request.resource.data.bookKey).gid
+        && request.resource.data.name == guestKey(request.resource.data.bookKey).name
+        && request.resource.data.kind == guestKey(request.resource.data.bookKey).kind
+        && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.slug == 'guest-' + request.resource.data.gid;
+      // a later key of the same guest (e.g. the Supporter slot after a donation) replaces the old one
+      allow update: if signedIn() && request.auth.uid == uid && resource.data.get('role', '') == 'guest'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bookKey', 'kind'])
+        && guestKeyOk(request.resource.data.bookKey)
+        && guestKey(request.resource.data.bookKey).gid == resource.data.gid
+        && request.resource.data.kind == guestKey(request.resource.data.bookKey).kind;
       // the resident clears their used invite after setting a password
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invite']) && !('invite' in request.resource.data);
@@ -115,7 +140,7 @@ service cloud.firestore {
     // guest DJ submissions from /guest (visitors are signed in anonymously, no account).
     // One document per mix; only ISR reads them all. The admin page approves, books and archives them.
     match /guests/{id} {
-      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid) || (member() && acc().get('gid', '') == id);
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'new' && request.resource.data.t == request.time
         && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'instagram', 'title', 'caption', 'path', 'fileName',
@@ -165,10 +190,11 @@ service cloud.firestore {
     // One document per show: id = <slug>_<YYYYMMDDHH of the show start, Ibiza time>.
     match /pushes/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
-      function pushOk() { return resident() && request.resource.data.uid == request.auth.uid
+      function pushOk() { return member() && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
         && id.matches(acc().slug + '_[0-9]{10}')
-        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'start', 'text', 'order', 'spin', 'status', 't'])
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'start', 'text', 'order', 'spin', 'credit', 'status', 't'])
+        && (!('credit' in request.resource.data) || request.resource.data.credit == true)
         && request.resource.data.start is string && request.resource.data.start.size() <= 40
         && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 140
         && (!('order' in request.resource.data) || (request.resource.data.order is string && request.resource.data.order.size() <= 64))
@@ -179,6 +205,22 @@ service cloud.firestore {
         && !('order' in resource.data) && !('spin' in resource.data));
       allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new'
         && !('order' in resource.data) && !('spin' in resource.data));
+    }
+    // push credits bought with PayPal in Mission Control (1 or a pack of 10, Dragan 15.12.2026); scripts/paypal_push.py
+    // checks the order with PayPal (custom_id "pushbuy:" + id) and sets status "paid"
+    match /pushBuys/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if member() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'pack', 'order', 'status', 't'])
+        && request.resource.data.pack in [1, 10] && request.resource.data.order is string && request.resource.data.order.size() <= 64
+        && request.resource.data.status == 'new' && request.resource.data.t == request.time;
+      allow update, delete: if admin();
+    }
+    // credits left per login {paid, free}, written only by scripts/paypal_push.py
+    match /pushCredits/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow write: if false;
     }
     // PayPal donations seen by the calendar sync (paypal_donations.py); only ISR sees them
     match /donations/{id} {

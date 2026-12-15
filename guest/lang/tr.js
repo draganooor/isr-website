@@ -93,5 +93,7 @@ export const G = {
 "No connection. Please try again.": "Bağlantı yok. Lütfen tekrar dene.",
 "Too many tries. Please wait a few minutes.": "Çok fazla deneme. Lütfen birkaç dakika bekle.",
 "Not allowed. Please log in again.": "İzin verilmedi. Lütfen tekrar giriş yap.",
-"Please check the email address.": "Lütfen e-posta adresini kontrol et."
+"Please check the email address.": "Lütfen e-posta adresini kontrol et.",
+"New: your own Mission Control. Book your slot and promote your show with a push message in our app.": "Yeni: kendi Mission Control'ün. Slotunu rezerve et ve uygulamamızda bir push bildirimiyle showunu tanıt.",
+"Open Mission Control": "Mission Control'ü aç",
 };

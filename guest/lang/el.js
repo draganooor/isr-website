@@ -93,5 +93,7 @@ export const G = {
 "No connection. Please try again.": "Δεν υπάρχει σύνδεση. Δοκίμασε ξανά.",
 "Too many tries. Please wait a few minutes.": "Πάρα πολλές προσπάθειες. Περίμενε λίγα λεπτά.",
 "Not allowed. Please log in again.": "Δεν επιτρέπεται. Συνδέσου ξανά.",
-"Please check the email address.": "Έλεγξε τη διεύθυνση email."
+"Please check the email address.": "Έλεγξε τη διεύθυνση email.",
+"New: your own Mission Control. Book your slot and promote your show with a push message in our app.": "Νέο: το δικό σου Mission Control. Κλείσε το slot σου και προώθησε το show σου με μια ειδοποίηση push στην εφαρμογή μας.",
+"Open Mission Control": "Άνοιξε το Mission Control",
 };
