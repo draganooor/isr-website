@@ -28,27 +28,27 @@ export const tierAhead = (cfg, tier) => +((tier && (cfg?.tiers?.[tier] || BUILTI
 const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const DAYS = (days, hours) => Object.fromEntries(days.map(d => [d, hours]));
 export const KOALENDAR = {
-  "resident-1weekday": { hours: DAYS([2, 3, 4], R(1, 23)), max: 1, notice: 7, ahead: 26 },
-  "resident-2weekday": { hours: DAYS([2, 3, 4], R(1, 23)), max: 2, notice: 7, ahead: 26 },
-  "resident-1weekend": { hours: DAYS([5, 6, 0], R(1, 23)), max: 1, notice: 7, ahead: 26 },
-  "resident-we1": { hours: DAYS([0, 1, 2, 3, 4, 5, 6].filter(d => d !== 1), R(1, 22)), max: 1, notice: 7, ahead: 26 },
-  "resident-we2": { hours: DAYS([0, 1, 2, 3, 4, 5, 6].filter(d => d !== 1), R(1, 22)), max: 2, notice: 7, ahead: 26 },
-  "resident-SUTHP1": { hours: DAYS([2, 3, 4, 0], R(1, 22)), max: 1, notice: 7, ahead: 26 },
-  "resident-SUTHP2": { hours: DAYS([2, 3, 4, 0], R(1, 22)), max: 2, notice: 7, ahead: 26 },
-  "resident-WEEKEND": { hours: DAYS([2, 3, 4, 5, 6, 0], R(1, 22)), max: 1, notice: 7, ahead: 26 },
-  "resident-MOTHP": { hours: DAYS([2, 3, 4], R(1, 22)), max: 1, notice: 7, ahead: 26 },
-  "resident-MOTHB": { hours: DAYS([2, 3, 4], R(10, 17)), max: 1, notice: 7, ahead: 26 },
-  "resident-noon": { hours: { 2: R(12, 15), ...DAYS([3, 4], R(1, 15)) }, max: 1, notice: 7, ahead: 26 },
-  "resident-MonTue": { hours: DAYS([2], R(10, 11)), max: 1, notice: 7, ahead: 26 },
-  "resident-RNig0": { hours: DAYS([3, 4, 5, 6, 0], R(1, 11)), max: 1, notice: 7, ahead: 26 },
-  "resident-RNig1": { hours: DAYS([3, 4, 5, 6, 0], R(1, 11)), max: 1, notice: 7, ahead: 26 },
-  "resident-RMid0": { hours: DAYS([2, 3, 4, 5, 6, 0], R(14, 16)), max: 1, notice: 7, ahead: 26 },
-  "resident-R.1": { hours: DAYS([2, 3, 4, 5, 6, 0], R(1, 18)), max: 1, notice: 7, ahead: 26 },
-  "resident-R.2": { hours: { 2: R(13, 23), ...DAYS([3, 4, 0], R(1, 23)) }, max: 1, notice: 7, ahead: 26 },
-  "resident-R.3": { hours: { 2: R(13, 23), ...DAYS([3, 4, 5, 6, 0], [...R(1, 11), ...R(13, 23)]) }, max: 1, notice: 7, ahead: 26 },
-  "resident-2weekend": { hours: DAYS([5, 6, 0], R(1, 23)), max: 2, notice: 7, ahead: 26 },
-  "resident-4weekday": { hours: DAYS([2, 3, 4], R(1, 23)), max: 4, notice: 7, ahead: 26 },
-  "resident-4weekend": { hours: DAYS([5, 6, 0], R(1, 23)), max: 4, notice: 7, ahead: 26 },
+  "resident-1weekday": { hours: DAYS([2, 3, 4], R(1, 23)), max: 1, notice: 7, ahead: 13 },
+  "resident-2weekday": { hours: DAYS([2, 3, 4], R(1, 23)), max: 2, notice: 7, ahead: 13 },
+  "resident-1weekend": { hours: DAYS([5, 6, 0], R(1, 23)), max: 1, notice: 7, ahead: 13 },
+  "resident-we1": { hours: DAYS([0, 1, 2, 3, 4, 5, 6].filter(d => d !== 1), R(1, 22)), max: 1, notice: 7, ahead: 13 },
+  "resident-we2": { hours: DAYS([0, 1, 2, 3, 4, 5, 6].filter(d => d !== 1), R(1, 22)), max: 2, notice: 7, ahead: 13 },
+  "resident-SUTHP1": { hours: DAYS([2, 3, 4, 0], R(1, 22)), max: 1, notice: 7, ahead: 13 },
+  "resident-SUTHP2": { hours: DAYS([2, 3, 4, 0], R(1, 22)), max: 2, notice: 7, ahead: 13 },
+  "resident-WEEKEND": { hours: DAYS([2, 3, 4, 5, 6, 0], R(1, 22)), max: 1, notice: 7, ahead: 13 },
+  "resident-MOTHP": { hours: DAYS([2, 3, 4], R(1, 22)), max: 1, notice: 7, ahead: 13 },
+  "resident-MOTHB": { hours: DAYS([2, 3, 4], R(10, 17)), max: 1, notice: 7, ahead: 13 },
+  "resident-noon": { hours: { 2: R(12, 15), ...DAYS([3, 4], R(1, 15)) }, max: 1, notice: 7, ahead: 13 },
+  "resident-MonTue": { hours: DAYS([2], R(10, 11)), max: 1, notice: 7, ahead: 13 },
+  "resident-RNig0": { hours: DAYS([3, 4, 5, 6, 0], R(1, 11)), max: 1, notice: 7, ahead: 13 },
+  "resident-RNig1": { hours: DAYS([3, 4, 5, 6, 0], R(1, 11)), max: 1, notice: 7, ahead: 13 },
+  "resident-RMid0": { hours: DAYS([2, 3, 4, 5, 6, 0], R(14, 16)), max: 1, notice: 7, ahead: 13 },
+  "resident-R.1": { hours: DAYS([2, 3, 4, 5, 6, 0], R(1, 18)), max: 1, notice: 7, ahead: 13 },
+  "resident-R.2": { hours: { 2: R(13, 23), ...DAYS([3, 4, 0], R(1, 23)) }, max: 1, notice: 7, ahead: 13 },
+  "resident-R.3": { hours: { 2: R(13, 23), ...DAYS([3, 4, 5, 6, 0], [...R(1, 11), ...R(13, 23)]) }, max: 1, notice: 7, ahead: 13 },
+  "resident-2weekend": { hours: DAYS([5, 6, 0], R(1, 23)), max: 2, notice: 7, ahead: 13 },
+  "resident-4weekday": { hours: DAYS([2, 3, 4], R(1, 23)), max: 4, notice: 7, ahead: 13 },
+  "resident-4weekend": { hours: DAYS([5, 6, 0], R(1, 23)), max: 4, notice: 7, ahead: 13 },
 };
 // Patreon tier title -> booking profile above, for residents without a profile set on the admin page. Without this a
 // Patreon title has no entry in config/slots.tiers, so its residents could book the station-wide standard hours with no
@@ -70,6 +70,8 @@ export const BUILTIN = {
   ...KOALENDAR,  // so the Koalendar profiles work even before "Koalendar-Profile anlegen" was pressed on the admin page
   "tier-R2": { ...KOALENDAR["resident-R.2"], max: 2 },
   "tier-R3": { ...KOALENDAR["resident-R.3"], max: 2 },
+  // "2xMonth-Residency Fr-Sun 7-10PM+LIVE (R4)": no Koalendar page, so the times of the tier name (shows start 19, 20, 21)
+  "tier-R4": { hours: DAYS([5, 6, 0], R(19, 21)), max: 2, notice: 7, ahead: 13 },
 };
 TIER_PROFILE.push(
   [/\(BASIC\)/i, "resident-RNig0"],
@@ -77,6 +79,7 @@ TIER_PROFILE.push(
   [/\(R2\)/i, "tier-R2"],
   [/Weekend Residency\s+R3/i, "tier-R3"],
   [/\(RMid1\.\d\)/i, "resident-RMid0"],
+  [/\(R4\)/i, "tier-R4"],
 );
 const prof = (cfg, t) => (t && (cfg?.tiers?.[t] || BUILTIN[t])) || null;
 // the profile whose hours/limits apply: the Patreon tier decides (its own entry in config/slots, else the matching
