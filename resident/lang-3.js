@@ -147,4 +147,6 @@ export const S3 = {
 "Price per year": ["Preis pro Jahr", "Precio al año", "Prezzo all'anno", "Prix par an", "Preço por ano", "Prijs per jaar"],
 "VAT {pct}%": ["MwSt. {pct} %", "IVA {pct} %", "IVA {pct}%", "TVA {pct} %", "IVA {pct} %", "Btw {pct}%"],
 "Total": ["Gesamt", "Total", "Totale", "Total", "Total", "Totaal"],
+"Swipe the wheel to spin it!": ["Wisch über das Rad, um es zu drehen!", "¡Desliza la rueda para girarla!", "Trascina la ruota per farla girare!", "Fais glisser la roue pour la lancer !", "Desliza a roda para a fazer girar!", "Veeg over het rad om het te laten draaien!"],
+"Give it a bit more swing!": ["Gib ihm etwas mehr Schwung!", "¡Dale un poco más de impulso!", "Dagli un po' più di slancio!", "Donne-lui un peu plus d'élan !", "Dá-lhe um pouco mais de balanço!", "Geef het wat meer zwung!"],
 };

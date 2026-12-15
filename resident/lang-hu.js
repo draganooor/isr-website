@@ -346,4 +346,6 @@ export const T = [
 /*343*/ "Éves ár",
 /*344*/ "Áfa {pct}%",
 /*345*/ "Összesen",
+/*346*/ "Húzd meg a kereket, hogy megpörgesd!",
+/*347*/ "Adj neki egy kicsit nagyobb lendületet!",
 ];
