@@ -1,6 +1,6 @@
 // Guest version of Mission Control (Dragan 15.12.2026). Accepted guest DJs get their own login (access/{uid}.role "guest",
 // made with the personal key from their acceptance mail, resident/app.js). They see the whole Mission Control, but only two
-// tabs work: "Book Your Slot" (their one guest slot, or the Supporter slot after a donation) and "Push Message" (credits).
+// tabs work: "Book Your Slot" (their one guest slot, or the Supporter slot after a donation), "Push Message" (credits) and "ISR Shop".
 // Every other tab carries an "Only for Residents" stamp and shows what Resident DJs can do there. Residency is by invitation:
 // we show it, we don't offer it. Guest slots stay strictly apart from resident slots (guestBook keys, firestore.rules).
 // Booking: guests/{gid} (readable by this login) holds bookKey (guest slot) and, after a donation, supporterKey: the
@@ -23,7 +23,6 @@ export const LOCKED = {
   mixcloud: ["Mixcloud", "Get your shows published on the Mixcloud channel of Ibiza Stardust Radio."],
   soundcloud: ["SoundCloud", "Get your shows uploaded and reposted on the SoundCloud channel of Ibiza Stardust Radio."],
   archive: ["Your Show Archive", "All your past shows in a player on your resident page, for your fans to listen again."],
-  merch: ["ISR Merch", "The ISR Resident merch line, only for our Resident DJs."],
 };
 export const STAMP = () => t("Only for Residents");
 

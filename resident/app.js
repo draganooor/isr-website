@@ -278,7 +278,7 @@ function watchFans() {
 document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
   // guests: their own booking panel, the push tab, and for everything else what residents can do there
-  const panel = !GUEST ? b.dataset.tab : b.dataset.tab === "book" ? "gbook" : b.dataset.tab === "push" ? "push" : "locked";
+  const panel = !GUEST ? b.dataset.tab : b.dataset.tab === "book" ? "gbook" : ["push", "merch"].includes(b.dataset.tab) ? b.dataset.tab : "locked";
   if (panel === "locked" && guestMod) $("#lockedCard").innerHTML = guestMod.lockedPanel(b.dataset.tab);
   document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== panel));
   if (COMM) b.dataset.tab === "community" ? COMM.show() : COMM.hide();
@@ -291,7 +291,7 @@ function guestMode(on) {
   $("#portal").classList.toggle("guest", on);
   $("#guestNote").classList.toggle("hidden", !on);
   document.querySelectorAll("[data-tab]").forEach(b => {
-    const lock = on && !["book", "push"].includes(b.dataset.tab);
+    const lock = on && !["book", "push", "merch"].includes(b.dataset.tab); // the shop is open to guests too (Dragan 15.12.2026)
     b.classList.toggle("locked", lock);
     if (lock) b.dataset.stamp = guestMod ? guestMod.STAMP() : t("Only for Residents"); else delete b.dataset.stamp;
   });
@@ -315,7 +315,7 @@ function fitStamps() {
 }
 addEventListener("resize", () => { if (GUEST) fitStamps(); });
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=1"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=2"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
