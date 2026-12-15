@@ -4,7 +4,7 @@ import { welcomeMail } from "../portal/welcome-mail.js";
 import { requestDeclineMail } from "../portal/access-mail.js";
 import { startGuests } from "./guests.js?v=11";
 import { startTracks, endTracks } from "./tracks.js?v=3";
-import { startWheel } from "./wheel.js?v=22";
+import { startWheel } from "./wheel.js?v=23";
 import { startPush } from "./push.js?v=2";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
