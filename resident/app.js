@@ -296,6 +296,7 @@ function guestMode(on) {
     if (lock) b.dataset.stamp = guestMod ? guestMod.STAMP() : t("Only for Residents"); else delete b.dataset.stamp;
   });
   if (on) { $("#fans").classList.add("hidden"); $("#wheelCard").classList.add("hidden"); requestAnimationFrame(fitStamps); document.fonts?.ready.then(fitStamps); }
+  requestAnimationFrame(() => evenTabs());
 }
 // "Only for Residents" always narrower than the shortest tab name, in every language (Dragan 15.12.2026): measure the
 // shortest name and the widest label, then size the label font to fit (between 5 and 9 px)
@@ -314,6 +315,33 @@ function fitStamps() {
   $("#portal").style.setProperty("--lkfs", fs.toFixed(2) + "px");
 }
 addEventListener("resize", () => { if (GUEST) fitStamps(); });
+// Symmetric tab rows (Dragan 15.12.2026): every row of tab buttons fills the width, with equal buttons. As many columns
+// as the widest button allows (2 on a phone), each button gets the same share; the arrow row and the guest top row stretch.
+function evenTabs() {
+  const tabs = $(".tabs");
+  if (!tabs || !tabs.offsetWidth) return;
+  const top = b => b.closest(".steps") && !GUEST || GUEST && ["book", "push", "merch"].includes(b.dataset.tab);
+  tabs.classList.remove("even");
+  const all = [...tabs.querySelectorAll("button[data-tab]")];
+  all.forEach(b => b.classList.toggle("cell", !top(b)));
+  const grid = all.filter(b => b.offsetParent && !top(b));
+  if (!grid.length) return;
+  const gap = parseFloat(getComputedStyle(tabs).columnGap) || 8, W = tabs.clientWidth;
+  const widest = Math.max(...grid.map(b => b.offsetWidth));
+  const cols = Math.max(1, Math.min(grid.length, Math.floor((W + gap) / (widest + gap))));
+  tabs.style.setProperty("--cols", cols);
+  tabs.classList.add("even");
+}
+{
+  let raf = 0;
+  const again = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(evenTabs); };
+  const tabs = $(".tabs");
+  if (tabs) {
+    new ResizeObserver(again).observe(tabs);
+    new MutationObserver(ms => { if (ms.some(m => m.target !== tabs)) again(); }).observe(tabs, { subtree: true, childList: true, characterData: true });
+    document.fonts?.ready.then(again);
+  }
+}
 async function startGuestMode() {
   try { guestMod = await import("./guest.js?v=2"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
