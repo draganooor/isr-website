@@ -7,20 +7,4 @@ X-WR-CALNAME:DJ Gmaj · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of DJ Gmaj on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
-BEGIN:VEVENT
-UID:dj-gmaj-20261215T1700@ibizastardustradio
-DTSTAMP:20261016T160000Z
-DTSTART:20261215T160000Z
-DTEND:20261215T170000Z
-SUMMARY:DJ Gmaj on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
-URL:https://ibizastardustradio.com/#dj-dj-gmaj
-LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:DJ Gmaj starts in 15 minutes
-END:VALARM
-END:VEVENT
 END:VCALENDAR
