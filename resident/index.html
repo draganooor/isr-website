@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../portal/portal.css">
+<link rel="stylesheet" href="../portal/community.css?v=1">
 <style>.aired{display:flex;gap:10px;align-items:flex-start;margin:18px 0 0;font-weight:400;cursor:pointer}.aired input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#1d1d1f}.langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}</style>
 <script async src="https://plausible.io/js/pa-rRraWJuU1-Lz2gz2w1bWf.js"></script>
 <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
@@ -88,6 +89,7 @@
         <button role="tab" data-tab="shows" aria-selected="false">Your Shows</button><span class="arr" aria-hidden="true">→</span>
         <button role="tab" data-tab="chat" aria-selected="false">Your Chat</button>
       </div>
+      <button role="tab" data-tab="community" aria-selected="false">Community</button>
       <button role="tab" data-tab="page" aria-selected="false">Your Page</button>
       <button role="tab" data-tab="tracks" aria-selected="false">Your Tracks</button>
       <button role="tab" data-tab="mixcloud" aria-selected="false">Mixcloud</button>
@@ -206,6 +208,9 @@
       <div class="card"><h2>Your booked slots</h2><ul class="list" id="bMine"><li class="mute">No slots booked yet.</li></ul></div>
     </div>
 
+    <!-- community chat of the paying residents (portal/community.js, Dragan 15.12.2026) -->
+    <div data-panel="community" class="hidden"><div id="community"></div></div>
+
     <div data-panel="chat" class="hidden">
       <div class="card">
         <h2>What listeners said during your sets</h2>
@@ -260,6 +265,6 @@
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=44"></script>
+<script type="module" src="app.js?v=45"></script>
 </body>
 </html>

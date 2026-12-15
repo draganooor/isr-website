@@ -303,6 +303,66 @@ service cloud.firestore {
       allow create: if admin() && request.resource.data.test == true && request.resource.data.uid == request.auth.uid;
       allow delete: if admin() && resource.data.test == true;
     }
+    // Community chat of the paying residents (portal/community.js, Dragan 15.12.2026). Only active logins (resident():
+    // access/{uid} not disabled, so whoever stops paying loses access) and ISR. ISR can mute or block a resident
+    // (communityMod/{uid}); #announcements is written by ISR only. Messages that break the house rules are stopped in the
+    // browser and only logged for ISR (communityBlocked).
+    function modDoc() { return /databases/$(db)/documents/communityMod/$(request.auth.uid); }
+    function commIn() { return resident() && (!exists(modDoc()) || get(modDoc()).data.get('banned', false) != true); }
+    function commWrite() { return commIn() && (!exists(modDoc())
+      || get(modDoc()).data.get('muteUntil', null) == null || get(modDoc()).data.muteUntil < request.time); }
+    function textOk(d) { return d.text is string && d.text.size() > 0 && d.text.size() <= 2000; }
+    match /community/{ch}/msgs/{id} {
+      allow read: if commIn() || admin();
+      allow create: if commWrite() && ch in ['general', 'collabs']
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'text', 't', 'reply'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.slug == acc().slug
+        && request.resource.data.name == acc().name && textOk(request.resource.data) && request.resource.data.t == request.time
+        && (!('reply' in request.resource.data) || (request.resource.data.reply is map && request.resource.data.reply.size() <= 3
+          && request.resource.data.reply.get('text', '') is string && request.resource.data.reply.get('text', '').size() <= 200));
+      allow create: if admin() && ch in ['announcements', 'general', 'collabs'] && request.resource.data.isr == true
+        && request.resource.data.uid == request.auth.uid && textOk(request.resource.data) && request.resource.data.t == request.time;
+      // own message: change the text
+      allow update: if commWrite() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited'])
+        && textOk(request.resource.data) && request.resource.data.edited == request.time;
+      // anyone in the community: one reaction of their own per message
+      allow update: if commIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['react'])
+        && request.resource.data.react is map && request.resource.data.react.size() <= 300
+        && request.resource.data.react.diff(resource.data.get('react', {})).affectedKeys().hasOnly([request.auth.uid])
+        && (!(request.auth.uid in request.resource.data.react)
+          || request.resource.data.react[request.auth.uid] in ['🔥', '🙌', '❤️', '😂', '👏', '🎧']);
+      allow delete: if (commIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if admin();
+    }
+    // newest message time per channel, for the unread mark (residents only touch the channels they can write in)
+    match /communityMeta/{doc} {
+      allow read: if commIn() || admin();
+      allow update: if commWrite() && doc == 'last'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['general', 'collabs'])
+        && request.resource.data.diff(resource.data).affectedKeys().size() == 1
+        && (request.resource.data.get('general', null) == resource.data.get('general', null) || request.resource.data.general == request.time)
+        && (request.resource.data.get('collabs', null) == resource.data.get('collabs', null) || request.resource.data.collabs == request.time);
+      allow write: if admin();
+    }
+    match /communityMembers/{uid} {
+      allow read: if commIn() || admin();
+      allow create, update: if commIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['slug', 'name', 't']) && request.resource.data.slug == acc().slug
+        && request.resource.data.name == acc().name && request.resource.data.t == request.time;
+      allow write: if admin();
+    }
+    match /communityMod/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow write: if admin();
+    }
+    match /communityBlocked/{id} {
+      allow create: if resident() && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'ch', 'text', 'why', 't'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.text is string
+        && request.resource.data.text.size() <= 2000 && request.resource.data.why is string && request.resource.data.why.size() <= 200
+        && request.resource.data.t == request.time;
+      allow read, delete: if admin();
+    }
     // a resident's own page text, photo and links, published straight away (no approval, Dragan 08.12.2026; sentences that
     // break the house rules are left out when saving, see resident/app.js cleanBio);
     // the public site reads it, the resident can only write the page of their own login

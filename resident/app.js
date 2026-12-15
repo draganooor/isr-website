@@ -1,6 +1,7 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LOC, PAYPAL_LOCALE, translatePage, languageMenu } from "./i18n.js?v=13";
+import { t, tn, LANG, LOC, PAYPAL_LOCALE, translatePage, languageMenu } from "./i18n.js?v=14";
+import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, firstBookable, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks, planFor, perWeek } from "../portal/slots.js?v=8";
 
 // language from the browser (resident/i18n.js): fixed texts of the page, plus the menu to change it
@@ -8,7 +9,7 @@ translatePage(); languageMenu($("#logout"));
 const setMsg = (el, s, k) => setMsg0(el, t(s), k);
 const niceError = e => { const s = niceError0(e), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };
 const show = id => ["loading", "welcome", "login", "signup", "nolink", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
-let me = null, acc = null, unsub = [];
+let me = null, acc = null, unsub = [], COMM = null;
 const FREQ = { weekly: "weekly", biweekly: "every two weeks", monthly: "monthly", once: "one-off" };
 const STATUS = { new: ["Received", "new"], done: ["In the schedule", "done"] };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -187,7 +188,7 @@ async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
   unsub.forEach(f => f()); unsub = []; me = u; acc = null; archLoaded = false; pushMod?.stopPush();
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
-  import("../portal/chat.js?v=10").then(m => m.stopChat()).catch(() => {});
+  import("../portal/chat.js?v=11").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) return show("login");
   show("loading");
@@ -202,9 +203,15 @@ async function onAuth(u) {
   show("portal"); watchLists(); loadPage(); startSlots();
   // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
   const deep = location.hash.slice(1); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
-  import("../portal/chat.js?v=10").then(m => m.watchChat(acc.slug)).catch(() => {});
-  import("./tracks.js?v=13").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
-  import("./wheel.js?v=24").then(m => unsub.push(m.watchWheel(me, b => { BONUS = b; tierInfo(); }))).catch(err => console.error(err));
+  import("../portal/chat.js?v=11").then(m => m.watchChat(acc.slug)).catch(() => {});
+  // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
+  import("../portal/community.js?v=1").then(m => {
+    const c = m.startCommunity({ root: $("#community"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC });
+    COMM = c; unsub.push(() => { c.stop(); if (COMM === c) COMM = null; });
+    if (document.querySelector('[data-tab="community"]').getAttribute("aria-selected") === "true") c.show();
+  }).catch(err => console.error(err));
+  import("./tracks.js?v=14").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./wheel.js?v=25").then(m => unsub.push(m.watchWheel(me, b => { BONUS = b; tierInfo(); }))).catch(err => console.error(err));
 }
 
 // Remember the languages of this resident's browser (first 5), so the daily Patreon sync can report a language
@@ -227,6 +234,7 @@ function watchFans() {
 document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
   document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== b.dataset.tab));
+  if (COMM) b.dataset.tab === "community" ? COMM.show() : COMM.hide();
 }));
 
 // pre-launch: until the new website is public, residents can only prepare their page; the other tabs are greyed out.
@@ -484,7 +492,7 @@ async function startArchive() {
 document.querySelector('[data-tab="archive"]').addEventListener("click", startArchive);
 // push message for one of the coming shows, paid with PayPal or won on the prize wheel (resident/push.js, Dragan 15.12.2026)
 let pushMod = null;
-document.querySelector('[data-tab="push"]').addEventListener("click", () => import("./push.js?v=2")
+document.querySelector('[data-tab="push"]').addEventListener("click", () => import("./push.js?v=3")
   .then(m => { pushMod = m; m.startPush(me, acc, unsub, MINE); }).catch(err => console.error(err)));
 
 // book your slot
@@ -774,20 +782,6 @@ function cleanBio(text) {
       removed.push(x.trim()); return false;
     }).join("").trim()).join("").replace(/\n{3,}/g, "\n\n").trim();
   return { bio, removed };
-}
-function pageRuleHit(text) {
-  const raw = String(text || "");
-  const isr = /(?:ibiza\s*)?stardust\s*(?:ibiza\s*)?radio|\bISR\b/i.test(raw);
-  const t = raw.replace(/(?:ibiza\s*)?stardust\s*(?:ibiza\s*)?radio/gi, " ").replace(/\bISR\b/g, " ");
-  // a named station ("Select Radio", "Radio Kosmos", "Voice FM", "98.7 FM") always; "radio stations" or "radio networks"
-  // only when the sentence isn't about ISR. A plain "radio shows" or "radio audiences" stays.
-  const named = t.match(/\b[A-Z][\w'&.-]*\s+(?:Radio|RADIO|FM|Fm)\b|\b(?:Radio|RADIO)\s+[A-Z][\w'&.-]*|\b\w+\.?fm\b|\b\w*radio\w*\.(?:com|net|org|it|de|es|fr|uk|co|fm|nl|be|ch|at)\b|\b\d{2,3}[.,]\d\s?(?:fm|mhz)\b|\bFM\b/);
-  const plain = !isr && t.match(/\b(?:webradio|radiostations?|radio\s*stations?|radio\s*networks?)\b/i);
-  const radio = named || plain;
-  if (radio) return `Anderes Radio erwähnt? („${radio[0].trim()}“)`;
-  const bad = t.match(/\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|dick|pussy|porn\w*|nude\w*|sex|nigg\w*|fag\w*|whore\w*|slut\w*|retard\w*|scheiss\w*|scheiß\w*|fick\w*|hure\w*|wichs\w*|puta\w*|mierda|cazzo|stronz\w*|merde|putain)\b/i);
-  if (bad) return `Anstößiges Wort? („${bad[0]}“)`;
-  return "";
 }
 // link fields from social.js (Instagram, SoundCloud, … Website); each is checked against its platform before sending
 const LINKS = window.ISR_LINKS;
