@@ -77,6 +77,7 @@
       <button role="tab" data-tab="promo" aria-selected="false">Promo<span class="n" id="nPromo" hidden></span></button>
       <button role="tab" data-tab="slots" aria-selected="false">Slots</button>
       <button role="tab" data-tab="wheel" aria-selected="false">Glücksrad<span class="n" id="nWheel" hidden></span></button>
+      <button role="tab" data-tab="push" aria-selected="false">Push<span class="n" id="nPush" hidden></span></button>
       <button role="tab" data-tab="people" aria-selected="false">Residents<span class="n" id="nReqs" hidden></span></button>
     </div>
 
@@ -214,6 +215,13 @@
       <div class="card"><h2>Gepostet</h2><ul class="list" id="promoDone"></ul></div>
     </div>
 
+    <div data-panel="push" class="hidden">
+      <div class="card"><h2>Push-Nachrichten zu erledigen</h2>
+        <p class="mute small">In Mission Control gebucht (PayPal 12 € oder Glücksrad-Gewinn). In der Radio-King-App zum Showstart laut Kalender einplanen, Text 1:1, Titel leer. Danach „Eingeplant ✓“.</p>
+        <ul class="list" id="pushTodo"><li class="mute">Lädt…</li></ul></div>
+      <div class="card"><h2>Verlauf</h2><ul class="list" id="pushLog"></ul></div>
+    </div>
+
     <div data-panel="wheel" class="hidden">
       <div class="card"><h2>Testbereich</h2>
         <p class="mute small" id="wheelMode"></p>
@@ -278,6 +286,6 @@
   </section>
 </main>
 <script src="../social.js?v=3"></script>
-<script type="module" src="app.js?v=26"></script>
+<script type="module" src="app.js?v=28"></script>
 </body>
 </html>
