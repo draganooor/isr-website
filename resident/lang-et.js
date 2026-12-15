@@ -348,4 +348,6 @@ export const T = [
 /*345*/ "Kokku",
 /*346*/ "Libista ratast, et seda keerutada!",
 /*347*/ "Anna sellele veidi rohkem hoogu!",
+/*348*/ "Sinu püsiaeg",
+/*349*/ "Broneeritud Koalendaris",
 ];

@@ -349,4 +349,6 @@ export const KEYS = [
 /*345*/ "Total",
 /*346*/ "Swipe the wheel to spin it!",
 /*347*/ "Give it a bit more swing!",
+/*348*/ "Your fixed slot",
+/*349*/ "Booked in Koalendar",
 ];

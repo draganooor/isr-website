@@ -348,4 +348,6 @@ export const T = [
 /*345*/ "Celkem",
 /*346*/ "Roztoč kolo přejetím prstu!",
 /*347*/ "Dej mu trochu víc švihu!",
+/*348*/ "Tvůj pevný slot",
+/*349*/ "Rezervováno v Koalendaru",
 ];

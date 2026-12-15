@@ -346,4 +346,8 @@ export const T = [
 /*343*/ "Yıllık fiyat",
 /*344*/ "KDV %{pct}",
 /*345*/ "Toplam",
+/*346*/ "Çarkı çevirmek için kaydır!",
+/*347*/ "Biraz daha hızlı çevir!",
+/*348*/ "Sabit slotun",
+/*349*/ "Koalendar'da rezerve edildi",
 ];

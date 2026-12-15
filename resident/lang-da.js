@@ -348,4 +348,6 @@ export const T = [
 /*345*/ "I alt",
 /*346*/ "Swipe hjulet for at dreje det!",
 /*347*/ "Giv det lidt mere fart!",
+/*348*/ "Dit faste slot",
+/*349*/ "Booket i Koalendar",
 ];
