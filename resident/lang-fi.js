@@ -346,4 +346,6 @@ export const T = [
 /*343*/ "Hinta vuodessa",
 /*344*/ "ALV {pct} %",
 /*345*/ "Yhteensä",
+/*346*/ "Pyyhkäise pyörää pyöräyttääksesi sen!",
+/*347*/ "Anna sille vähän enemmän vauhtia!",
 ];

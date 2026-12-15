@@ -346,4 +346,6 @@ export const T = [
 /*343*/ "Hind aastas",
 /*344*/ "Käibemaks {pct}%",
 /*345*/ "Kokku",
+/*346*/ "Libista ratast, et seda keerutada!",
+/*347*/ "Anna sellele veidi rohkem hoogu!",
 ];

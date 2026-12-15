@@ -346,4 +346,6 @@ export const T = [
 /*343*/ "Pris pr. år",
 /*344*/ "Moms {pct} %",
 /*345*/ "I alt",
+/*346*/ "Swipe hjulet for at dreje det!",
+/*347*/ "Giv det lidt mere fart!",
 ];

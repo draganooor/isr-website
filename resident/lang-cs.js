@@ -346,4 +346,6 @@ export const T = [
 /*343*/ "Cena za rok",
 /*344*/ "DPH {pct} %",
 /*345*/ "Celkem",
+/*346*/ "Roztoč kolo přejetím prstu!",
+/*347*/ "Dej mu trochu víc švihu!",
 ];

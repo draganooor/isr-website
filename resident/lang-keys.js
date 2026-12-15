@@ -347,4 +347,6 @@ export const KEYS = [
 /*343*/ "Price per year",
 /*344*/ "VAT {pct}%",
 /*345*/ "Total",
+/*346*/ "Swipe the wheel to spin it!",
+/*347*/ "Give it a bit more swing!",
 ];
