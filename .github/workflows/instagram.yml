@@ -30,7 +30,7 @@ jobs:
           git config user.email "isr-bot@users.noreply.github.com"
           [ -f instagram.json ] || exit 0
           git add instagram.json instagram-archive.json 2>/dev/null || git add instagram.json
-          git diff --cached --quiet || (git commit -qm "Update Instagram comments" && git pull --rebase -q && git push)
+          git diff --cached --quiet || (git commit -qm "Update Instagram comments" && bash scripts/push_with_retry.sh)
       - name: Renew the Instagram token (needs the GH_PAT secret)
         if: github.event.schedule == '23 3 * * 1' && env.HAS_PAT == 'yes'
         run: |
