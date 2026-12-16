@@ -40,7 +40,7 @@ export function startCommunity(opts) {
   let started = false, people = null, byUid = {}, bySlug = {}, igMap = {}, reply = null, editing = null, chUnsub = [];
 
   root.innerHTML = `<div class="card comm">
-    <div class="cboard hidden" aria-live="polite"><h3>🏆 ${esc(t("Prize wheel winners"))}</h3><ul></ul></div>
+    <div class="cboard" aria-live="polite"><h3>🏆 ${esc(t("Prize wheel winners"))}</h3><ul></ul></div>
     <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}<button type="button" data-ch="people">${esc(t("Residents"))}</button></div>
     <p class="mute small cinfo"></p>
     <div class="cpins hidden"></div>
@@ -60,9 +60,9 @@ export function startCommunity(opts) {
   const wheelP = fetch(new URL("../wheel.json", import.meta.url), { cache: "no-store" }).then(r => r.json()).then(w => Object.fromEntries(w.prizes.map(p => [p.key, p]))).catch(() => ({}));
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "communityWins"), fsM.orderBy("t", "desc"), fsM.limit(6)), async s => {
     const P = await wheelP, wins = s.docs.map(d => d.data()).filter(w => P[w.prize]);
-    const box = q(".cboard"); box.classList.toggle("hidden", !wins.length);
-    box.querySelector("ul").innerHTML = wins.map(w => `<li>🎉 ${t("{name} won {prize}", { name: `<b>${esc(w.name || "")}</b>`, prize: `<b>${esc(t(P[w.prize].label))}</b>` })} <span class="cbdate">${esc(new Date(ms(w.t, Date.now())).toLocaleDateString(LOC, { ...tz, day: "numeric", month: "short" }))}</span></li>`).join("");
-  }, () => {}));
+    const box = q(".cboard"); box.classList.remove("hidden");
+    box.querySelector("ul").innerHTML = (wins.length ? "" : `<li>${esc(t("No winners yet. Good luck with your spin!"))}</li>`) + wins.map(w => `<li>🎉 ${t("{name} won {prize}", { name: `<b>${esc(w.name || "")}</b>`, prize: `<b>${esc(t(P[w.prize].label))}</b>` })} <span class="cbdate">${esc(new Date(ms(w.t, Date.now())).toLocaleDateString(LOC, { ...tz, day: "numeric", month: "short" }))}</span></li>`).join("");
+  }, () => { q(".cboard").classList.add("hidden"); }));
   const list = q(".cmsgs"), form = q(".cform"), ta = form.querySelector("textarea"), note = q(".cnote"), bar = q(".cbar"), pop = q(".cpop");
   const setNote = (s, k = "err") => { note.textContent = s; note.className = "msg cnote " + (s ? k : ""); };
 
@@ -159,7 +159,7 @@ export function startCommunity(opts) {
       const el = root.querySelector(`[data-ch="${c.id}"] .n`); el.hidden = !un; el.textContent = "•";
       if (un) n++;
     }
-    if (tab) tab.innerHTML = esc(t(admin ? "Community" : "Community Chat")) + (n ? `<span class="n">${n}</span>` : "");
+    if (tab) tab.innerHTML = esc(t("Community")) + (n ? `<span class="n">${n}</span>` : "");
   }
   unsub.push(fsM.onSnapshot(fsM.doc(db, "communityMeta", "last"), d => { last = d.exists() ? d.data() : {}; badge(); }, () => {}));
   if (!admin) unsub.push(fsM.onSnapshot(fsM.doc(db, "communityMod", me.uid), d => { mod = d.exists() ? d.data() : {}; if (mod.banned) blocked(); else draw(); }, () => {}));

@@ -502,4 +502,5 @@ export const T = [
 /*499*/ "Tvoja stranica je sakrivena na našem sajtu dok ne dodaš dobru fotografiju: oštar portret na kome ti se lice jasno vidi.",
 /*500*/ "Dobitnici kola sreće",
 /*501*/ "{name} je osvojio/la {prize}",
+/*502*/ "Još nema dobitnika. Srećno sa okretanjem!",
 ];

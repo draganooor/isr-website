@@ -502,4 +502,5 @@ export const T = [
 /*499*/ "İyi bir fotoğraf ekleyene kadar sayfan sitemizde gizli: yüzünün net göründüğü keskin bir portre.",
 /*500*/ "Çarkıfelek kazananları",
 /*501*/ "{name} kazandı: {prize}",
+/*502*/ "Henüz kazanan yok. Çevirişinde bol şans!",
 ];

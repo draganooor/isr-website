@@ -2,7 +2,7 @@
 // payment, everyone else on the 1st; payment is never mentioned). The prize was already drawn on the server (scripts/prize_wheel.py, odds in wheel.json); the wheel only turns to it. Spinning = spun: true on the
 // own ticket (firestore.rules, spins/{id}), allowed once and only while the ticket is valid.
 import { db, fsM, $, esc, niceError } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=26";
+import { t, LOC } from "./i18n.js?v=27";
 import { addDays, mondayOf } from "../portal/slots.js?v=8";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
@@ -194,6 +194,11 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
       const d = (x.spunAt?.toDate?.() || new Date()).toISOString().slice(0, 10), fb = addDays(mondayOf(d), 8).slice(0, 7);
       const m = fb > x.bonusMonth ? fb : x.bonusMonth; bonus[m] = (bonus[m] || 0) + 1;
     });
+    // blackboard in the community: put this resident's own earlier wins on it if they are not there yet (the rule only lets
+    // a new entry in, so an existing one stays as it is)
+    if (!test) list.filter(x => !x.test && x.spun && x.prize !== "none" && P[x.prize] && !BOARDED.has(x.id)).forEach(x => { BOARDED.add(x.id);
+      fsM.getDoc(fsM.doc(db, "communityWins", x.id)).then(d => d.exists() ? null : fsM.setDoc(fsM.doc(db, "communityWins", x.id),
+        { uid: x.uid, name: x.name || "", prize: x.prize, t: fsM.serverTimestamp() })).catch(() => {}); });
     onBonus(bonus); draw();
   }, () => card.classList.add("hidden"));
 }
@@ -202,6 +207,7 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
 // wheel sound (Dragan 15.12.2026): the typical clack of the pointer, one tick per field, slowing down with the wheel.
 // Made with Web Audio (no file to load). iPhones only allow sound after a touch, so audio() runs in the touch handlers.
 let AC = null, NOISE = null;
+const BOARDED = new Set();
 // Dragan 16.12.2026 (no sound in Chrome): Chrome only unlocks sound when the finger is lifted (touchend / pointerup), not on
 // touch-down, so audio() also runs on every release and key press. On iPhones the ring/silent switch mutes web sound unless
 // the page asks for "playback" (iOS 17+), so the wheel does that, like a video or music player would.

@@ -502,4 +502,5 @@ export const T = [
 /*499*/ "Sinu leht on meie veebisaidil peidetud, kuni lisad hea foto: terava portree, kus su nägu on selgelt näha.",
 /*500*/ "Õnneratta võitjad",
 /*501*/ "{name} võitis: {prize}",
+/*502*/ "Võitjaid veel pole. Edu keerutamisel!",
 ];

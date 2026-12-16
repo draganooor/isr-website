@@ -502,4 +502,5 @@ export const T = [
 /*499*/ "Sivusi on piilotettu sivustoltamme, kunnes lisäät hyvän kuvan: tarkan muotokuvan, jossa kasvosi näkyvät selvästi.",
 /*500*/ "Onnenpyörän voittajat",
 /*501*/ "{name} voitti: {prize}",
+/*502*/ "Ei vielä voittajia. Onnea pyöräytykseen!",
 ];

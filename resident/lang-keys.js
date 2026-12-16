@@ -503,4 +503,5 @@ export const KEYS = [
 /*499*/ "Your page is hidden on our website until you add a good photo: a sharp portrait with your face clearly visible.",
 /*500*/ "Prize wheel winners",
 /*501*/ "{name} won {prize}",
+/*502*/ "No winners yet. Good luck with your spin!",
 ];

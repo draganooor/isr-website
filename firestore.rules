@@ -405,7 +405,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid', 'name', 'prize', 't'])
         && request.resource.data.uid == request.auth.uid && request.resource.data.name == spinOf(id).name
         && request.resource.data.prize == spinOf(id).prize && request.resource.data.t == request.time;
-      allow delete: if admin();
+      // ISR's admin page adds wins that are not on the board yet (admin/wheel.js)
+      allow create, delete: if admin();
     }
     match /communityMeta/{doc} {
       allow read: if commIn() || admin();
