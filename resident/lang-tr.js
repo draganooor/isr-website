@@ -471,4 +471,12 @@ export const T = [
 /*468*/ "Mağaza için 15 € hediye çeki",
 /*469*/ "Mağaza 15 €",
 /*470*/ "ISR merch mağazası için 15 € hediye çeki kazandın. Kodunu bir hafta içinde buraya ekleyeceğiz.",
+/*471*/ "ISR merch mağazası için 10 €'luk bir hediye çeki kazandın. Mağazamızdan istediğini sipariş et, sonra siparişini aşağıya gir: PayPal hesabına 10 €'ya kadar iade ediyoruz.",
+/*472*/ "ISR merch mağazası için 15 €'luk bir hediye çeki kazandın. Mağazamızdan istediğini sipariş et, sonra siparişini aşağıya gir: PayPal hesabına 15 €'ya kadar iade ediyoruz.",
+/*473*/ "Sipariş numarası",
+/*474*/ "Sipariş toplamı (€, kargo dahil)",
+/*475*/ "PayPal e-posta adresin",
+/*476*/ "İademi talep et",
+/*477*/ "Teşekkürler! Birkaç saat içinde PayPal hesabına ({email}) {amount} gönderiyoruz.",
+/*478*/ "İade edildi: {amount} PayPal hesabına ({email}) gönderildi ✓",
 ];

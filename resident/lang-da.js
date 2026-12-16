@@ -471,4 +471,12 @@ export const T = [
 /*468*/ "Gavekort på 15 € til shoppen",
 /*469*/ "Shop 15 €",
 /*470*/ "Du får et gavekort på 15 € til ISR's merch-shop. Vi tilføjer din kode her inden for en uge.",
+/*471*/ "Du får et gavekort på 10 € til ISR's merch-shop. Bestil hvad du vil i vores shop, og skriv din ordre nedenfor: vi refunderer op til 10 € til din PayPal.",
+/*472*/ "Du får et gavekort på 15 € til ISR's merch-shop. Bestil hvad du vil i vores shop, og skriv din ordre nedenfor: vi refunderer op til 15 € til din PayPal.",
+/*473*/ "Ordrenummer",
+/*474*/ "Ordrebeløb i € (inkl. fragt)",
+/*475*/ "Din PayPal-e-mail",
+/*476*/ "Anmod om refusion",
+/*477*/ "Tak! Vi sender {amount} til din PayPal ({email}) inden for få timer.",
+/*478*/ "Refunderet: {amount} sendt til din PayPal ({email}) ✓",
 ];

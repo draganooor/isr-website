@@ -74,7 +74,7 @@
    "short": "Shop €10",
    "label": "€10 shop voucher",
    "de": "10-€-Gutschein ISR-Shop",
-   "won": "You get a €10 voucher for the ISR merch shop. We'll add your code here within a week."
+   "won": "You get a €10 voucher for the ISR merch shop. Order anything in our shop, then enter your order below: we refund up to €10 to your PayPal."
   },
   {
    "key": "shop15",
@@ -82,7 +82,7 @@
    "short": "Shop €15",
    "label": "€15 shop voucher",
    "de": "15-€-Gutschein ISR-Shop",
-   "won": "You get a €15 voucher for the ISR merch shop. We'll add your code here within a week."
+   "won": "You get a €15 voucher for the ISR merch shop. Order anything in our shop, then enter your order below: we refund up to €15 to your PayPal."
   },
   {
    "key": "none",

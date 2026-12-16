@@ -2,7 +2,7 @@
 // payment, everyone else on the 1st; payment is never mentioned). The prize was already drawn on the server (scripts/prize_wheel.py, odds in wheel.json); the wheel only turns to it. Spinning = spun: true on the
 // own ticket (firestore.rules, spins/{id}), allowed once and only while the ticket is valid.
 import { db, fsM, $, esc, niceError } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=23";
+import { t, LOC } from "./i18n.js?v=24";
 import { addDays, mondayOf } from "../portal/slots.js?v=8";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
@@ -45,7 +45,23 @@ const odds = () => `<details class="small"><summary class="mute">${t("Prizes and
 // the text under a won prize; a yearly payer's free month extends the membership instead of a refund (Dragan 16.12.2026)
 const wonText = (x, p) => x.prize === "residency" && x.yearly ? t("Your next month of residency is on us: your yearly membership is extended by one month. Nothing to do for you.") : t(p.won);
 // €10 / €15 shop voucher: ISR enters the code in the admin tab (spins/{id}.code), the winner sees it here with a link to the shop
-const codeHTML = x => ["shop", "shop15"].includes(x.prize) && x.code ? `<div class="small">${t("Your voucher code: {code}", { code: `<b>${esc(x.code)}</b>` })} · <a href="${esc(window.ISR_SHOP_URL || "https://ibizastardustradio.myspreadshop.net/")}" target="_blank" rel="noopener">${t("Go to the shop")}</a></div>` : "";
+const VALUE = { shop: 10, shop15: 15 }; // € (wheel.json keys)
+const eur = n => Number(n).toLocaleString(LOC, { style: "currency", currency: "EUR" });
+// Dragan 16.12.2026: our own ISR voucher; the winner orders anything in the shop, enters order number, total and PayPal
+// address (spins/{id}.claim, once, firestore.rules) and scripts/shop_voucher.py refunds up to the voucher's value by PayPal.
+function codeHTML(x) {
+  if (!VALUE[x.prize]) return "";
+  const code = x.code || "ISR-" + x.id.slice(0, 6).toUpperCase(), shop = esc(window.ISR_SHOP_URL || "https://ibizastardustradio.myspreadshop.net/");
+  let h = `<div class="small">${t("Your voucher code: {code}", { code: `<b>${esc(code)}</b>` })} · <a href="${shop}" target="_blank" rel="noopener">${t("Go to the shop")}</a></div>`;
+  const c = x.claim, p = x.payout;
+  if (p && p.amount) return h + `<div class="small mute">${esc(t("Refunded: {amount} sent to your PayPal ({email}) ✓", { amount: eur(p.amount), email: c?.paypal || "" }))}</div>`;
+  if (c) return h + `<div class="small mute">${esc(t("Thanks! We'll send {amount} to your PayPal ({email}) within a few hours.", { amount: eur(Math.min(VALUE[x.prize], c.total)), email: c.paypal }))}</div>`;
+  return h + `<form class="shipform" data-claim="${esc(x.id)}">
+    <label>${t("Order number")}</label><input name="order" maxlength="40" autocomplete="off">
+    <label>${t("Order total in € (incl. shipping)")}</label><input name="total" inputmode="decimal" maxlength="10">
+    <label>${t("Your PayPal email")}</label><input name="paypal" type="email" maxlength="120" autocomplete="email">
+    <div class="actions"><button class="btn">${t("Request my refund")}</button></div><p class="msg"></p></form>`;
+}
 function shipHTML(x) {
   const p = P[x.prize];
   if (!p.ship) return "";
@@ -76,6 +92,18 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
       + odds();
   };
   card.onsubmit = async e => {
+    const cf = e.target.closest("[data-claim]");
+    if (cf) { // shop voucher: order number, total, PayPal address (once)
+      e.preventDefault();
+      const v = k => (cf.elements[k]?.value || "").trim(), msg = cf.querySelector(".msg");
+      const total = Math.round(parseFloat(v("total").replace(",", ".")) * 100) / 100;
+      const claim = { order: v("order").slice(0, 40), total, paypal: v("paypal").slice(0, 120) };
+      if (!claim.order || !(total > 0 && total < 10000) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(claim.paypal)) { msg.textContent = t("Please fill in all fields."); msg.className = "msg err"; return; }
+      cf.querySelector("button").disabled = true;
+      try { await fsM.updateDoc(fsM.doc(db, "spins", cf.dataset.claim), { claim, claimAt: fsM.serverTimestamp() }); }
+      catch (err) { cf.querySelector("button").disabled = false; msg.textContent = niceError(err); msg.className = "msg err"; }
+      return;
+    }
     const f = e.target.closest("[data-ship]");
     if (!f) return;
     e.preventDefault();

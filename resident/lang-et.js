@@ -471,4 +471,12 @@ export const T = [
 /*468*/ "15 € kinkekaart poodi",
 /*469*/ "Pood 15 €",
 /*470*/ "Saad 15 € kinkekaardi ISR-i merch-poodi. Lisame su koodi siia nädala jooksul.",
+/*471*/ "Saad ISR-i merch-poe 10 € kinkekaardi. Telli meie poest mida soovid ja sisesta siis oma tellimus allpool: maksame sulle kuni 10 € PayPali tagasi.",
+/*472*/ "Saad ISR-i merch-poe 15 € kinkekaardi. Telli meie poest mida soovid ja sisesta siis oma tellimus allpool: maksame sulle kuni 15 € PayPali tagasi.",
+/*473*/ "Tellimuse number",
+/*474*/ "Tellimuse summa eurodes (koos saatmisega)",
+/*475*/ "Sinu PayPali e-post",
+/*476*/ "Küsi raha tagasi",
+/*477*/ "Aitäh! Saadame {amount} mõne tunni jooksul sinu PayPali ({email}).",
+/*478*/ "Tagastatud: {amount} saadeti sinu PayPali ({email}) ✓",
 ];

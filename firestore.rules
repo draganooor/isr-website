@@ -346,6 +346,17 @@ service cloud.firestore {
         && request.resource.data.ship.keys().hasOnly(['name', 'address', 'size'])
         && request.resource.data.ship.name is string && request.resource.data.ship.name.size() <= 120
         && request.resource.data.ship.address is string && request.resource.data.ship.address.size() <= 600;
+      // shop voucher €10 / €15 (Dragan 16.12.2026): order number, order total and PayPal address, once, by the winner;
+      // scripts/shop_voucher.py refunds up to the voucher's value by PayPal
+      allow update: if signedIn() && resource.data.uid == request.auth.uid && resource.data.spun == true
+        && resource.data.prize in ['shop', 'shop15'] && !('claim' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claim', 'claimAt'])
+        && request.resource.data.claimAt == request.time && request.resource.data.claim is map
+        && request.resource.data.claim.keys().hasOnly(['order', 'total', 'paypal'])
+        && request.resource.data.claim.order is string && request.resource.data.claim.order.size() > 0 && request.resource.data.claim.order.size() <= 40
+        && request.resource.data.claim.total is number && request.resource.data.claim.total > 0 && request.resource.data.claim.total < 10000
+        && request.resource.data.claim.paypal is string && request.resource.data.claim.paypal.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && request.resource.data.claim.paypal.size() <= 120;
       // test spins for ISR's own login while the wheel is not live (admin tab Glücksrad); real tickets only come from the server
       allow create: if admin() && request.resource.data.test == true && request.resource.data.uid == request.auth.uid;
       allow delete: if admin() && resource.data.test == true;

@@ -472,4 +472,12 @@ export const KEYS = [
 /*468*/ "€15 shop voucher",
 /*469*/ "Shop €15",
 /*470*/ "You get a €15 voucher for the ISR merch shop. We'll add your code here within a week.",
+/*471*/ "You get a €10 voucher for the ISR merch shop. Order anything in our shop, then enter your order below: we refund up to €10 to your PayPal.",
+/*472*/ "You get a €15 voucher for the ISR merch shop. Order anything in our shop, then enter your order below: we refund up to €15 to your PayPal.",
+/*473*/ "Order number",
+/*474*/ "Order total in € (incl. shipping)",
+/*475*/ "Your PayPal email",
+/*476*/ "Request my refund",
+/*477*/ "Thanks! We'll send {amount} to your PayPal ({email}) within a few hours.",
+/*478*/ "Refunded: {amount} sent to your PayPal ({email}) ✓",
 ];
