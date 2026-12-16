@@ -159,7 +159,7 @@ export function startCommunity(opts) {
       const el = root.querySelector(`[data-ch="${c.id}"] .n`); el.hidden = !un; el.textContent = "•";
       if (un) n++;
     }
-    if (tab) tab.innerHTML = esc(t(admin ? "Community" : "Community Chat")) + (n ? `<span class="n">${n}</span>` : "");
+    if (tab) tab.innerHTML = esc(t("Community")) + (n ? `<span class="n">${n}</span>` : "");
   }
   unsub.push(fsM.onSnapshot(fsM.doc(db, "communityMeta", "last"), d => { last = d.exists() ? d.data() : {}; badge(); }, () => {}));
   if (!admin) unsub.push(fsM.onSnapshot(fsM.doc(db, "communityMod", me.uid), d => { mod = d.exists() ? d.data() : {}; if (mod.banned) blocked(); else draw(); }, () => {}));

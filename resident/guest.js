@@ -20,7 +20,7 @@ import { GUEST_MAIL } from "../portal/guest-mail.js";
 export const LOCKED = {
   shows: ["Your Shows", "Upload a new show for every slot, with your own Instagram caption, and choose when your promo goes out on @ibizastardustradio."],
   chat: ["Your Chat", "Read everything your listeners wrote in the live chat during your shows."],
-  community: ["Community Chat", "Chat with all Resident DJs of Ibiza Stardust Radio, find partners for collabs and get our news first."],
+  community: ["Community", "Chat with all Resident DJs of Ibiza Stardust Radio, find partners for collabs and get our news first."],
   page: ["Your Page", "Your own page on our website, with bio, photos, links and a follow button: your fans get a push message when you go live."],
   tracks: ["Your Tracks", "Send your own productions for our daily rotation and see how often they were played."],
   mixcloud: ["Mixcloud", "Get your shows published on the Mixcloud channel of Ibiza Stardust Radio."],
