@@ -185,6 +185,7 @@ def main():
         if (who in archive_of) or r.get("alwaysArchive"): r["archive"] = True
         else: r.pop("archive", None)
         r["active"] = bool(hit) or bool(r.get("alwaysActive"))  # alwaysActive: shown without a Patreon match (set by hand)
+        if r.get("duplicateOf"): r["active"] = False  # second entry of the same DJ (set by hand), never shown; nothing deleted
     n_on = sum(r["active"] for r in res)
     print(f"residents active: {n_on} of {len(res)}; active patrons without resident match: {len(act_ids - matched)}")
     print(f"show archive: {sum(1 for r in res if r.get('archive'))} residents; campaign currency {main_cur or 'unknown'}; higher amount in another currency: {len(unclear)}")
