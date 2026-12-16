@@ -139,6 +139,9 @@ nav:not(.solid) .live i{color:var(--ink)}
 .news small{font-size:13px;color:var(--mute)}
 .news p{margin:0;font-size:15px;color:var(--mute)}
 .news a:hover h3{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.newsf{display:flex;flex-wrap:wrap;gap:8px;margin:-12px 0 24px}
+.news small b{font-weight:500;color:var(--ink)}
+.newsmore{display:flex;justify-content:center;margin-top:28px}
 /* party */
 .party,#residents{background:var(--bg2)}
 #schedule+.band,#residents+.band{border-top:1px solid var(--line)}
@@ -450,7 +453,9 @@ footer a{margin-right:18px;text-decoration:none}
       <div><span class="eyebrow">From the scene</span><h2>News</h2></div>
       <p class="mute" style="margin:0;max-width:44ch">DJs, clubs, festivals and Ibiza. Updated automatically several times a day.</p>
     </div>
+    <div class="newsf" id="newsFilter" role="group" aria-label="News categories" hidden></div>
     <div class="news" id="newsGrid"><p class="mute">Loading news…</p></div>
+    <div class="newsmore"><button class="chip" id="newsMore" hidden></button></div>
   </div>
 </section>
 
@@ -850,8 +855,37 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
 
 // news
 const ago = ts => { const m = Math.round((Date.now() / 1000 - ts) / 60); if (m < 60) return m + " min ago"; const h = Math.round(m / 60); if (h < 36) return h + " h ago"; return Math.round(h / 24) + " days ago"; };
+// categories like a music magazine (Dragan, 16.12.2026): the headline decides first, the teaser only if the headline says nothing
+const NEWS_CATS = [
+  ["DJs & Music", /release|trance|techno|classic|track|album|single\b|remix|\bep\b|record|label|playlist|chart|most-played|spatial audio|collab|debut|\bmix\b|\bset\b/i],
+  ["Line-ups", /line-?up|announce|unveil|reveal|headline|b2b|residen|takeover|returns? to|programme|program\b/i],
+  ["Clubs & Parties", /ushua|amnesia|pacha|h[iï] ibiza|unvrs|dc-?10|circoloco|club|party|parties|opening|closing|new year|nye|festival|night/i],
+  ["Stars", /celebrit|famous|\bstars?\b|yacht|villa|holiday|vacation|messi|zidane|beckham|ronaldo|model|actor|actress|singer|rapper|influencer/i]
+];
+const newsCat = n => (NEWS_CATS.find(([, re]) => re.test(n.title)) || NEWS_CATS.find(([, re]) => re.test(n.teaser || "")) || ["Scene"])[0];
+// "3 h ago" for this week, a real date for older stories
+const newsWhen = ts => (Date.now() / 1000 - ts > 6 * 86400) ? new Date(ts * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ago(ts);
+const NEWS_HOME = 7;                 // big card + 6 = two full rows on a desktop
+let newsList = [], newsCatSel = "All", newsAll = false;
+function renderNews() {
+  const list = newsList.filter(n => newsCatSel === "All" || n.cat === newsCatSel);
+  const show = newsAll || newsCatSel !== "All" ? list : list.slice(0, NEWS_HOME);
+  $("#newsGrid").innerHTML = show.map(n => { const u = safeUrl(n.url), im = safeUrl(n.image); if (!u) return ""; return `<a href="${esc(u)}" target="_blank" rel="noopener"><div class="im" style="${im ? `background-image:url('${esc(im.replace(/&amp;/g, "&")).replace(/'/g, "")}'),url(img/logo-128.png)` : ""}"></div><small><b>${esc(n.cat)}</b> · ${esc(n.source)} · ${esc(newsWhen(n.ts))}</small><h3>${esc(n.title)}</h3>${n.teaser ? `<p>${esc(n.teaser)}</p>` : ""}</a>`; }).join("") || '<p class="mute">No news right now.</p>';
+  const more = $("#newsMore");
+  more.hidden = newsCatSel !== "All" || list.length <= NEWS_HOME;
+  more.textContent = newsAll ? "Show less" : `All news (${list.length})`;
+}
 getJSON("news.json").then(list => {
-  $("#newsGrid").innerHTML = list.slice(0, 21).map(n => { const u = safeUrl(n.url), im = safeUrl(n.image); if (!u) return ""; return `<a href="${esc(u)}" target="_blank" rel="noopener"><div class="im" style="${im ? `background-image:url('${esc(im.replace(/&amp;/g, "&")).replace(/'/g, "")}'),url(img/logo-128.png)` : ""}"></div><small>${esc(n.source)} · ${esc(ago(n.ts))}</small><h3>${esc(n.title)}</h3>${n.teaser ? `<p>${esc(n.teaser)}</p>` : ""}</a>`; }).join("") || '<p class="mute">No news right now.</p>';
+  newsList = list.slice(0, 21).map(n => ({ ...n, cat: newsCat(n) }));
+  const cats = ["All", ...NEWS_CATS.map(c => c[0]), "Scene"].filter(c => c === "All" || newsList.some(n => n.cat === c));
+  const f = $("#newsFilter");
+  if (cats.length > 2) {
+    f.innerHTML = cats.map(c => `<button class="chip" type="button" aria-pressed="${c === "All"}">${esc(c)}</button>`).join("");
+    f.hidden = false;
+    f.onclick = e => { const b = e.target.closest("button"); if (!b) return; newsCatSel = b.textContent; f.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderNews(); };
+  }
+  $("#newsMore").onclick = () => { newsAll = !newsAll; renderNews(); if (!newsAll) $("#news").scrollIntoView({ behavior: "smooth" }); };
+  renderNews();
 }).catch(() => { $("#newsGrid").innerHTML = '<p class="mute">News will appear here shortly.</p>'; });
 
 // "Follow" buttons (follow.js): listeners get a push message when this DJ has the next show
