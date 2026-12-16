@@ -629,13 +629,6 @@ def main():
                     print(out)
             except Exception as e:
                 print("track plays failed:", e)
-            try:  # who is listening right now (country, place, session), for the listener reports (listener_reports.py)
-                import listener_reports
-                out = listener_reports.poll(s, project)
-                if "not set" in out and _ == 0:
-                    print(out)
-            except Exception as e:
-                print("listener log failed:", e)
             try:  # self sign-up: confirmation links go out within a minute (access_requests.py)
                 import access_requests
                 out = access_requests.run(s, project)

@@ -28,8 +28,6 @@ jobs:
           PAYPAL_CLIENT_ID: ${{ secrets.PAYPAL_CLIENT_ID }}
           PAYPAL_SECRET: ${{ secrets.PAYPAL_SECRET }}
           PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
-          RK_LOGIN: ${{ secrets.RK_LOGIN }}
-          RK_PASSWORD: ${{ secrets.RK_PASSWORD }}
           LOOP_MINUTES: "330"
       - name: start the next job
         if: always()

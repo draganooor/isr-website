@@ -4,7 +4,8 @@ Radio King's own statistics only give unique listeners and sessions per hour, an
 listening hours per show). Its live list ("At the moment") has every listener on air right now: session, country, place
 (coordinates), how long the session has been running, the player. So:
 
-poll(): once a minute, the live list is written to listenerLive/{YYYY-MM-DD_HH} (Ibiza hour): per session the country,
+The minute-by-minute log is written on ISR's Windows server (C:/ISR-Uploader/radioking/listener_log.py, task
+"ISR Hoerer-Log", using the Radio King login that is already there) to listenerLive/{YYYY-MM-DD_HH} (Ibiza hour): per session the country,
 the place, the first and last minute it was on air, the player kind and a keyed hash of the IP address (to count a
 listener with several sessions once; the address itself is never stored), plus the number of listeners each minute.
 Sessions are started at "now - duration", so a few missed minutes (job change) cost nothing.
@@ -16,7 +17,9 @@ the top countries and cities (from the coordinates, offline with reverse_geocode
 address and are not always right, countries are reliable) and the players. The show in that hour comes from the
 calendar (schedule.json); "uid" is the resident who booked it (slots / calbook), so only they and ISR can read it.
 
-Radio King login: repository secrets RK_LOGIN and RK_PASSWORD (the Radio King manager account). Without them nothing runs.
+No Radio King login is needed here (Dragan: no new secrets on GitHub): Radio King's hourly unique listeners and sessions
+come with the log from the server ("rkU"/"rkS" in listenerLive), else our own count is used. poll() below is the same
+logic as the server script and only runs where RK_LOGIN/RK_PASSWORD are set (not on GitHub).
 Reports start with the first logged hour: nothing before can be rebuilt (Radio King keeps no per-listener history)."""
 import datetime as dt, hashlib, hmac, json, os, time
 from zoneinfo import ZoneInfo
@@ -188,12 +191,16 @@ def build(fs, start):
     mins = doc.get("m") or {}
     curve = [int(float(mins.get(f"{m:02d}", 0) or 0)) for m in range(60)]
     seen = [v for k, v in mins.items()]
-    rk_u = rk_s = None
-    try:  # Radio King's own hourly figures for that hour (they also count sessions shorter than a minute)
+    rk_u, rk_s = doc.get("rkU"), doc.get("rkS")  # Radio King's own hourly figures, added by the server
+    try:  # or asked here, where a Radio King login is available (not on GitHub)
+        if rk_u is not None or not enabled():
+            raise StopIteration
         q = {"start_date": start.isoformat(), "end_date": end.isoformat(), "interval": "hourly"}
         z = start.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:00:00Z")
         rk_u = next((p["number"] for p in rk("statistics/listener", **q).get("listeners_graph", []) if p.get("date") == z), None)
         rk_s = next((p["number"] for p in rk("statistics/session", **q).get("sessions_graph", []) if p.get("date") == z), None)
+    except StopIteration:
+        pass
     except Exception as e:
         print("listener reports: hourly figures failed:", e)
     show = show_at(start)
@@ -203,7 +210,8 @@ def build(fs, start):
         "name": show.get("name") or "", "type": show.get("type") or "",
         "uid": owner(fs, local.date().isoformat(), local.hour) if show.get("type", "").lower() != "guest" else "",
         "listeningHours": round(secs / 3600, 1),
-        "uniqueListeners": rk_u if rk_u is not None else len(users), "sessions": rk_s if rk_s is not None else len(rows),
+        "uniqueListeners": int(float(rk_u)) if rk_u is not None else len(users),
+        "sessions": int(float(rk_s)) if rk_s is not None else len(rows),
         "loggedListeners": len(users), "loggedSessions": len(rows),
         "peak": max(curve) if curve else 0,
         "average": round(sum(int(float(v)) for v in seen) / len(seen), 1) if seen else 0,
@@ -220,8 +228,6 @@ def build(fs, start):
 
 
 def run(s, project, now=None):
-    if not enabled():
-        return "listener reports: RK_LOGIN/RK_PASSWORD not set"
     now = now or dt.datetime.now(dt.timezone.utc)
     fs, made = FS(s, project), []
     top = now.astimezone(TZ).replace(minute=0, second=0, microsecond=0)
