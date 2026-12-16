@@ -96,7 +96,9 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
       await fsM.updateDoc(fsM.doc(db, "spins", x.id), { spun: true, spunAt: fsM.serverTimestamp() });
     } catch (err) { busy = false; box.style.pointerEvents = ""; msg.textContent = niceError(err); msg.className = "msg err"; return; }
     if (!test) window.plausible?.("Prize wheel spin", { props: { prize: x.prize } });
-    const hits = segs().filter(y => y.key === x.prize), s = hits[Math.floor(Math.random() * hits.length)], at = s.from + (s.to - s.from) * (0.2 + Math.random() * 0.6);
+    const all = segs(), hits = all.filter(y => y.key === x.prize), s = hits[Math.floor(Math.random() * hits.length)] || all[Math.floor(Math.random() * all.length)];
+    // a blank has no field (Dragan 16.12.2026): the wheel stops exactly on the line between two fields, so close
+    const at = hits.length ? s.from + (s.to - s.from) * (0.2 + Math.random() * 0.6) : s.from;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, turns = Math.min(9, 4 + Math.round(speed * 2));
     // end so that the field "at" is under the pointer at the top, after a few full turns in the swipe's direction
     const base = (((-at - rot) % 360) + 360) % 360, end = rot + (dir > 0 ? base + 360 * turns : base - 360 * (turns + 1));
