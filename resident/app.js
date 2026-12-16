@@ -249,7 +249,7 @@ async function onAuth(u) {
   const deep = location.hash.slice(1); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
   import("../portal/chat.js?v=16").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
-  import("../portal/community.js?v=2").then(m => {
+  import("../portal/community.js?v=3").then(m => {
     const c = m.startCommunity({ root: $("#community"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC });
     COMM = c; unsub.push(() => { c.stop(); if (COMM === c) COMM = null; });
     if (document.querySelector('[data-tab="community"]').getAttribute("aria-selected") === "true") c.show();

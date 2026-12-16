@@ -50,7 +50,7 @@ def members(tok):
                 hs = sorted([e for e in hs if e.get("currency_code")], key=lambda e: e.get("date") or "")
                 out.append({"id": m["id"], "status": a.get("patron_status"), "names": [a.get("full_name"), u.get("full_name"), u.get("vanity")],
                             "email": (a.get("email") or "").lower(), "tier": ent[-1]["title"].strip() if ent else "",
-                            "start": (a.get("pledge_relationship_start") or "")[:7],
+                            "start": (a.get("pledge_relationship_start") or "")[:7], "joined": (a.get("pledge_relationship_start") or "")[:10],
                             "charge": (a.get("last_charge_date") or "")[:10], "charge_status": a.get("last_charge_status") or "",
                             "paid": a.get("currently_entitled_amount_cents") or 0, "tier_cents": (ent[-1].get("amount_cents") or 0) if ent else 0,
                             "currency": hs[-1]["currency_code"] if hs else "",

@@ -61,20 +61,26 @@ export function startCommunity(opts) {
   // ---- people: public resident pages + everyone who opened the community (residents without a page too) ----
   async function loadPeople() {
     if (people) return people;
-    const [rs, mem, ig] = await Promise.all([
+    const [rs, mem, ig, jd] = await Promise.all([
       residents().catch(() => []),
       fsM.getDocs(fsM.collection(db, "communityMembers")).then(s => s.docs.map(d => ({ uid: d.id, ...d.data() }))).catch(() => []),
       fetch("../residents-instagram.json", { cache: "no-store" }).then(r => r.ok ? r.json() : {}).catch(() => ({})),
+      // day each paying resident joined on Patreon, also those without a page (scripts/patreon_logins.py)
+      fsM.getDoc(fsM.doc(db, "public", "joined")).then(d => d.exists() ? JSON.parse(d.data().data || "{}") : {}).catch(() => ({})),
     ]);
     igMap = ig || {};
     const out = new Map();
-    for (const r of rs) if (r.active !== false && r.slug) out.set(r.slug, { slug: r.slug, name: r.name, links: r.links || {}, photo: fbPhoto(r.photoUrl) || (r.photo ? "../" + r.photo : ""), page: !r.new || !!r.bio });
+    for (const r of rs) if (r.active !== false && r.slug) out.set(r.slug, { slug: r.slug, name: r.name, links: r.links || {}, photo: fbPhoto(r.photoUrl) || (r.photo ? "../" + r.photo : ""), page: !r.new || !!r.bio, since: r.since || "" });
     for (const m of mem) {
       const p = out.get(m.slug) || { slug: m.slug, name: m.name, links: {}, photo: "", page: false };
       p.uid = m.uid; p.seen = mt(m); out.set(m.slug, p); byUid[m.uid] = p;
     }
     // without a page and not seen in 90 days: probably not a resident any more
-    people = [...out.values()].filter(p => p.page || p.seen > Date.now() - 90 * 864e5).sort((a, b) => a.name.localeCompare(b.name));
+    // newest residents first (Dragan 16.12.2026): by the day they joined on Patreon, else the month from residents.json;
+    // residents without any date at the end, A–Z
+    const day = p => (jd || {})[p.slug] || (p.since ? p.since + "-01" : "");
+    people = [...out.values()].filter(p => p.page || p.seen > Date.now() - 90 * 864e5)
+      .sort((a, b) => day(b).localeCompare(day(a)) || String(a.name || "").localeCompare(String(b.name || "")));
     people.forEach(p => { bySlug[p.slug] = p; });
     return people;
   }
