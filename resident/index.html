@@ -42,6 +42,7 @@
   color:rgba(196,48,43,.55);border:3px solid rgba(196,48,43,.45);border-radius:8px;padding:8px 14px;pointer-events:none;white-space:nowrap}
 @media (max-width:560px){.stampwrap .stamp{font-size:15px;right:2%}}
 </style>
+<style>.gal{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.gal figure{margin:0;width:120px}.gal img{width:120px;aspect-ratio:4/5;object-fit:cover;border-radius:12px;display:block;background:#eee;border:3px solid transparent}.gal figure.main img{border-color:#1d1d1f}.gal figure.no img{opacity:.35}.gal figcaption{font-size:12px;line-height:1.3;margin-top:4px}.gal button{font:inherit;font-size:12px;padding:3px 8px;border-radius:8px;border:1px solid rgba(0,0,0,.2);background:#fff;cursor:pointer;margin:3px 3px 0 0}.galadd{display:inline-block;cursor:pointer;margin:4px 0 8px}.galadd[aria-disabled=true]{opacity:.4;pointer-events:none}</style>
 <style>.aired{display:flex;gap:10px;align-items:flex-start;margin:18px 0 0;font-weight:400;cursor:pointer}.aired input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#1d1d1f}.langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}</style>
 <script async src="https://plausible.io/js/pa-rRraWJuU1-Lz2gz2w1bWf.js"></script>
 <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
@@ -290,8 +291,12 @@
       <form class="card" id="pageForm">
         <h2>Your resident page</h2>
         <p class="mute small">Your changes go live as soon as you save.<a id="pageLink" href="../" hidden>See your page</a></p>
-        <img class="photo" id="curPhoto" alt="">
-        <label for="eFile">New photo (optional, portrait works best)</label><input id="eFile" type="file" accept="image/*,.heic">
+        <h3>Your photos</h3>
+        <p class="mute small">Upload up to 5 photos: real portraits, sharp, with your whole head in the picture and some space above it. We check every photo right away. Pick one as your page photo, we switch between all of them for your Instagram posters.</p>
+        <div class="gal" id="gal"></div>
+        <label class="btn ghost galadd" id="galAdd" for="eFile">+ Add photos</label><input id="eFile" type="file" accept="image/*,.heic" multiple hidden>
+        <progress id="gBar" max="1" hidden></progress>
+        <p class="msg" id="gMsg"></p>
         <label for="eBio">Bio</label><textarea id="eBio" maxlength="3000" style="min-height:200px"></textarea>
         <h3 style="margin-top:22px">Your links</h3>
         <p class="mute small">Fill in only what you use: each link shows up as an icon on your page. For Instagram, TikTok, YouTube, SoundCloud, Mixcloud, Twitch and Facebook your @name is enough.</p>
@@ -314,6 +319,6 @@
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=69"></script>
+<script type="module" src="app.js?v=70"></script>
 </body>
 </html>

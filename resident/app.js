@@ -1,7 +1,8 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LOC, PAYPAL_LOCALE, translatePage, languageMenu } from "./i18n.js?v=24";
+import { t, tn, LANG, LOC, PAYPAL_LOCALE, translatePage, languageMenu } from "./i18n.js?v=25";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
+import { MAX_PHOTOS, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, firstBookable, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks, planFor, perWeek } from "../portal/slots.js?v=8";
 
 // language from the browser (resident/i18n.js): fixed texts of the page, plus the menu to change it
@@ -875,6 +876,86 @@ $("#showList").addEventListener("click", async e => {
 
 // resident page
 let pending = null;
+// photos (Dragan 16.12.2026): up to 5, each checked on upload; the DJ picks the page photo, posters rotate between all approved
+let GAL = [], MAIN = "", OLDPHOTO = "", QUAL = {}, PICKS = {}, HIDDEN = {};
+const stOf = u => photoStatus(u, PICKS, QUAL);
+function drawGal() {
+  const g = $("#gal");
+  g.innerHTML = GAL.map((u, i) => {
+    const st = stOf(u), main = u === MAIN;
+    return `<figure class="${main ? "main" : ""} ${st === "no" ? "no" : ""}"><img src="${esc(u)}" alt="">
+      <figcaption>${st === "no" ? `<b style="color:#b00020">${esc(t("Not usable: please choose a sharp portrait with your whole head in the picture."))}</b><br>` : main ? `<b>${esc(t("Page photo"))}</b><br>` : ""}
+      ${!main && st !== "no" ? `<button type="button" data-gmain="${i}">${esc(t("Use as page photo"))}</button>` : ""}<button type="button" data-gdel="${i}">${esc(t("Remove"))}</button></figcaption></figure>`;
+  }).join("") || (OLDPHOTO ? `<figure class="main"><img src="${esc(OLDPHOTO)}" alt=""><figcaption>${esc(t("Your current page photo"))}</figcaption></figure>` : "");
+  if (MAIN && stOf(MAIN) === "no") setMsg($("#gMsg"), t("We can't use your page photo. Please pick another one or upload a new photo."), "err");
+  // page hidden until a good photo is in (photo-hidden.json, Dragan 16.12.2026); the site shows it again once the page photo passed
+  else if (acc.slug in HIDDEN && !(MAIN && ["ok", "top"].includes(stOf(MAIN)))) setMsg($("#gMsg"), t("Your page is hidden on our website until you add a good photo: a sharp portrait with your face clearly visible."), "err");
+  const full = GAL.length >= MAX_PHOTOS;
+  $("#galAdd").setAttribute("aria-disabled", full);
+  $("#galAdd").textContent = full ? t("5 of 5 photos") : t("+ Add photos");
+}
+// photos are saved right away (the rest of the page stays as published)
+async function savePhotos() {
+  if (MAIN && !GAL.includes(MAIN)) MAIN = "";
+  if (!MAIN || stOf(MAIN) === "no") MAIN = GAL.find(u => stOf(u) !== "no") || "";
+  // page never saved yet: take bio and links as shown in the form (from the site), so nothing gets lost
+  const p = pending || (() => {
+    const links = {};
+    for (const l of LINKS.LIST) { const v = LINKS.clean(l.key, $("#eL-" + l.key).value); if (v) links[l.key] = v; }
+    const c = cleanBio($("#eBio").value);
+    return { bio: c.bio, links, removed: c.removed.join("\n").slice(0, 3000) };
+  })();
+  await fsM.setDoc(fsM.doc(db, "pages", acc.slug), { uid: me.uid, slug: acc.slug, name: acc.name, bio: p.bio || "", links: p.links || {},
+    photoUrl: MAIN, photos: GAL, removed: p.removed || "", t: fsM.serverTimestamp() });
+  pending = { ...p, photoUrl: MAIN, photos: GAL };
+  drawGal();
+}
+const WHY = {
+  small: "\"{name}\" is too small. Please upload a bigger photo (at least 1000 pixels wide).",
+  noface: "\"{name}\": we can't see a face. Please upload a portrait where your face is clearly visible (no logo, artwork or photo from behind).",
+  cut: "\"{name}\": your head is cut off at the top. Please upload a photo with your whole head and some space above it.",
+  blurry: "\"{name}\" is blurry. Please upload a sharp photo."
+};
+$("#eFile").addEventListener("change", async e => {
+  const files = [...e.target.files]; e.target.value = "";
+  const msg = $("#gMsg"), bad = [];
+  if (!files.length) return;
+  if (GAL.length + files.length > MAX_PHOTOS) bad.push(t("You can have up to 5 photos. Remove one to add another."));
+  const { checkPhoto } = await import("../portal/photocheck.js?v=1");
+  $("#galAdd").setAttribute("aria-disabled", true);
+  let added = 0;
+  for (const f of files.slice(0, MAX_PHOTOS - GAL.length)) {
+    if (!/^image\//.test(typeOf(f))) { bad.push(t('"{name}" is not a photo. Please choose a JPG, PNG or HEIC photo.', { name: f.name })); continue; }
+    setMsg(msg, t("Checking \"{name}\"…", { name: f.name }));
+    const c = await checkPhoto(f).catch(() => ({ ok: true }));
+    if (!c.ok) { bad.push(t(WHY[c.reason] || WHY.noface, { name: f.name })); continue; }
+    try {
+      setMsg(msg, t("Uploading your photo… {p}%", { p: 0 }));
+      const blob = await shrink(f, 2400);
+      const path = await upload(`photos/${me.uid}/${Date.now()}.jpg`, blob, $("#gBar"), blob.type || "image/jpeg", p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
+      GAL.push(await stM.getDownloadURL(stM.ref(st, path))); added++;
+      await savePhotos();
+    } catch (err) { bad.push(niceError(err)); }
+  }
+  $("#gBar").hidden = true;
+  setMsg(msg, bad.length ? bad.join(" ") : added ? tn(added, "Photo added ✓", "{n} photos added ✓") : "", bad.length ? "err" : "ok");
+  drawGal();
+});
+$("#gal").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const msg = $("#gMsg");
+  try {
+    if (b.dataset.gmain) { MAIN = GAL[+b.dataset.gmain]; await savePhotos(); setMsg(msg, t("Saved! Your page is updated."), "ok"); }
+    if (b.dataset.gdel) {
+      if (!confirm(t("Remove this photo?"))) return;
+      const u = GAL.splice(+b.dataset.gdel, 1)[0];
+      await savePhotos();
+      const m = decodeURIComponent((u.split("/o/")[1] || "").split("?")[0]);
+      if (m.startsWith(`photos/${me.uid}/`)) await stM.deleteObject(stM.ref(st, m)).catch(() => {});
+      setMsg(msg, t("Photo removed."), "ok");
+    }
+  } catch (err) { setMsg(msg, niceError(err), "err"); }
+});
 async function loadPage() {
   const all = await residents().catch(() => []);
   const r = all.find(x => x.slug === acc.slug) || { name: acc.name };
@@ -884,8 +965,10 @@ async function loadPage() {
   const src = pending || r, links = src.links || {};
   $("#eBio").value = src.bio || "";
   for (const p of LINKS.LIST) $("#eL-" + p.key).value = links[p.key] || "";
-  const ph = fbPhoto(src.photoUrl) || fbPhoto(r.photoUrl) || (r.photo ? "../" + r.photo : "");
-  $("#curPhoto").src = ph; $("#curPhoto").classList.toggle("hidden", !ph);
+  GAL = pagePhotos(pending); MAIN = pending?.photoUrl || GAL[0] || "";
+  OLDPHOTO = fbPhoto(r.photoUrl) || (r.photo ? "../" + r.photo : "");
+  [QUAL, PICKS, HIDDEN] = await Promise.all([loadQuality(), loadPicks(acc.slug), fetch("../photo-hidden.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({}))]);
+  drawGal();
   $("#pageLink").href = "../#dj-" + encodeURIComponent(acc.slug);
 }
 // house rules (Dragan 08.12.2026): no other radio stations or radio residencies, nothing negative about ISR,
@@ -905,7 +988,7 @@ const LINKS = window.ISR_LINKS;
 $("#eLinks").innerHTML = LINKS.LIST.map(p => `<div><label for="eL-${p.key}">${esc(t(p.label))}</label><input id="eL-${p.key}" maxlength="300"${p.handle ? "" : ' inputmode="url"'} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${p.handle ? "@" : p.key === "website" ? "yourwebsite.com" : esc(t("Paste your {name} link", { name: p.label }))}"></div>`).join("");
 $("#pageForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const msg = $("#eMsg"), btn = $("#eBtn"), f = $("#eFile").files[0];
+  const msg = $("#eMsg"), btn = $("#eBtn");
   const links = {}, bad = [];
   for (const p of LINKS.LIST) {
     const inp = $("#eL-" + p.key), v = LINKS.clean(p.key, inp.value);
@@ -919,15 +1002,9 @@ $("#pageForm").addEventListener("submit", async e => {
   const { bio, removed } = cleanBio($("#eBio").value); // sentences that break the house rules are left out
   btn.disabled = true; setMsg(msg, "Saving…");
   try {
-    let photoUrl = pending?.photoUrl || "";
-    if (f) {
-      const blob = await shrink(f);
-      const photoPath = await upload(`photos/${me.uid}/${Date.now()}.jpg`, blob, $("#eBar"), "image/jpeg");
-      photoUrl = await stM.getDownloadURL(stM.ref(st, photoPath));
-    }
-    await fsM.setDoc(fsM.doc(db, "pages", acc.slug), { uid: me.uid, slug: acc.slug, name: acc.name, bio, links, photoUrl, removed: removed.join("\n").slice(0, 3000), t: fsM.serverTimestamp() });
+    await fsM.setDoc(fsM.doc(db, "pages", acc.slug), { uid: me.uid, slug: acc.slug, name: acc.name, bio, links, photoUrl: MAIN, photos: GAL, removed: removed.join("\n").slice(0, 3000), t: fsM.serverTimestamp() });
     setMsg(msg, removed.length ? tn(removed.length, "Saved! Your page is updated. We left out one sentence that can't be on your ISR page (other radio stations, or words we don't allow).", "Saved! Your page is updated. We left out {n} sentences that can't be on your ISR page (other radio stations, or words we don't allow).") : "Saved! Your page is updated.", "ok");
-    $("#eFile").value = ""; $("#eBar").hidden = true; loadPage();
+    $("#eBar").hidden = true; loadPage();
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });

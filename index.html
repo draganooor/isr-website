@@ -186,6 +186,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .pgrid .av{border-radius:20px;font-size:96px;aspect-ratio:4/5}
 .pgrid .av img{object-position:center 25%}
 .bio{white-space:pre-line;font-size:17px;max-width:66ch;margin-top:22px}
+.pgal{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.pgal img{width:96px;height:120px;object-fit:cover;border-radius:12px;display:block}
 .plinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .slink{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid currentColor;color:inherit;opacity:.75;transition:opacity .2s,transform .2s}
 .slink:hover,.slink:focus-visible{opacity:1;transform:translateY(-2px)}
@@ -524,6 +525,7 @@ footer a{margin-right:18px;text-decoration:none}
         <span class="eyebrow">Resident DJ · Ibiza Stardust Radio<span class="onair ponair">On air now</span></span>
         <h1 id="pName"></h1>
         <div class="bio" id="pBio"></div>
+        <div class="pgal" id="pGal" hidden></div>
         <div class="btns pbtns" style="margin-top:28px"><button class="fol" id="pFollow" data-follow hidden></button><span class="plinks" id="pLinks"></span></div>
         <div class="nextshows" id="pNext" hidden></div>
         <div class="nextshows" id="pArch" hidden></div>
@@ -990,6 +992,9 @@ function route() {
     $("#pName").textContent = r.name;
     const a = $("#pAv"); a.style.setProperty("--h", hue(r.name)); a.innerHTML = avHTML(r);
     $("#pBio").textContent = r.bio || `${r.name} is a resident DJ on Ibiza Stardust Radio.`;
+    const gal = (r.gallery || []).filter(fbUrl);
+    $("#pGal").hidden = !gal.length;
+    $("#pGal").innerHTML = gal.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(r.name)}" loading="lazy"${faceAttr(u)}></a>`).join("");
     drawIg(r); setFollow($("#pFollow"), r); drawNext(r); drawArchive(r);
     document.title = r.name + " · Ibiza Stardust Radio"; scrollTo(0, 0);
   } else { document.body.classList.remove("prof"); document.title = "Ibiza Stardust Radio"; }
@@ -1033,17 +1038,31 @@ $("#pArch").addEventListener("click", e => {
   const m = e.target.closest("[data-mcmore]"); if (m) { const r = ALL.find(x => "dj-" + x.slug === location.hash.slice(1)); return drawArchive(r, +m.dataset.mcmore); }
 });
 audio.addEventListener("play", () => { if (MCNOW) MCNOW.pause(); }); // the live stream pauses a past show
+// resident photos: same rules as portal/photos.js ("ok" | "top" | "check" | "no"; ISR's choice beats the automatic check)
+const photoId = url => { try { return decodeURIComponent(String(url).split("/o/")[1].split("?")[0]).split("/").pop().replace(/\.\w+$/, ""); } catch (e) { return ""; } };
+const photoStatus = (url, picks, quality) => (picks?.v || {})[photoId(url)] || quality?.[url]?.v || "new";
 // profile changes residents made in the resident area and ISR approved (Firestore, see firestore.rules)
 const residentEdits = () => getJSON("chat-config.json").then(c => Promise.all([
   getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/residents?key=${c.firebase.apiKey}`)
     .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({})),
   // pages residents publish themselves in the resident area (pages/{slug}), newest wins over older approved changes
   getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/pages?pageSize=500&key=${c.firebase.apiKey}`)
-    .then(d => d.documents || []).catch(() => [])
-])).then(([over, pages]) => {
-  const v = x => x == null ? null : "stringValue" in x ? x.stringValue : "mapValue" in x ? Object.fromEntries(Object.entries(x.mapValue.fields || {}).map(([k, y]) => [k, v(y)])) : null;
+    .then(d => d.documents || []).catch(() => []),
+  // ISR's choices per photo (admin tab "Fotos") and the automatic photo check (scripts/photo_quality.py)
+  getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/photoPicks?pageSize=500&key=${c.firebase.apiKey}`)
+    .then(d => Object.fromEntries((d.documents || []).map(x => [x.name.split("/").pop(), { v: Object.fromEntries(Object.entries(x.fields?.v?.mapValue?.fields || {}).map(([k, y]) => [k, y.stringValue])) }]))).catch(() => ({})),
+  getJSON("photo-quality.json").catch(() => ({}))
+])).then(([over, pages, picks, quality]) => {
+  const v = x => x == null ? null : "stringValue" in x ? x.stringValue : "mapValue" in x ? Object.fromEntries(Object.entries(x.mapValue.fields || {}).map(([k, y]) => [k, v(y)]))
+    : "arrayValue" in x ? (x.arrayValue.values || []).map(v) : null;
   for (const d of pages) {
-    const f = d.fields || {}, slug = d.name.split("/").pop(), p = { name: v(f.name), bio: v(f.bio) || "", links: v(f.links) || {}, photoUrl: v(f.photoUrl) || "" };
+    const f = d.fields || {}, slug = d.name.split("/").pop(), p = { name: v(f.name), bio: v(f.bio) || "", links: v(f.links) || {}, photoUrl: v(f.photoUrl) || "", photos: v(f.photos) || [] };
+    // resident photos (Dragan 16.12.2026): a page photo ISR blocked (or the automatic check refused) is not shown, the
+    // site keeps the older photo; the other approved photos show as a small gallery under the bio
+    const st = u => photoStatus(u, picks[slug], quality);
+    if (p.photoUrl && st(p.photoUrl) === "no") p.photoUrl = "";
+    p.gallery = p.photos.filter(u => u && u !== p.photoUrl && ["ok", "top"].includes(st(u)));
+    p.photoOk = !!p.photoUrl && ["ok", "top"].includes(st(p.photoUrl));
     over[slug] = { ...(over[slug] || {}), ...p, t: (over[slug] || {}).t || Date.parse(d.createTime) };
     if (!p.photoUrl) { if ((over[slug] || {}).photoUrl === "") delete over[slug].photoUrl; }
   }
@@ -1055,7 +1074,7 @@ const patreonNow = () => getJSON("chat-config.json").then(c => getJSON(`https://
 // day each paying resident joined on Patreon (scripts/patreon_logins.py, every few minutes): newest residents first
 const joinedNow = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/joined?key=${c.firebase.apiKey}`))
   .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
-Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("faces.json").catch(() => ({})), joinedNow()]).then(([d, over, pay, faces, jd]) => {
+Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("faces.json").catch(() => ({})), joinedNow(), getJSON("photo-hidden.json").catch(() => ({}))]).then(([d, over, pay, faces, jd, photoHidden]) => {
   FACES = faces;
   const known = new Set(d.map(r => r.slug));
   d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], name: r.name, bio: over[r.slug].bio || r.bio } : r)
@@ -1066,7 +1085,10 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("
   // residents who joined most recently first (Dragan 16.12.2026): the Patreon start day, else the month from residents.json,
   // else the day ISR added them in the resident area; residents without any date at the end, with a photo first, then A–Z
   const day = r => jd[r.slug] ? Date.parse(jd[r.slug]) : +(joined(r) || 0);
-  ALL = d.filter(r => r.active !== false && !TEST.has(r.slug))
+  // pages hidden until the DJ uploads a good photo (photo-hidden.json, Dragan 16.12.2026): back as soon as the new
+  // page photo passed the photo check or ISR approved it
+  const waitsForPhoto = r => r.slug in photoHidden && !r.photoOk;
+  ALL = d.filter(r => r.active !== false && !TEST.has(r.slug) && !waitsForPhoto(r))
     .sort((a, b) => day(b) - day(a) || (b.photo ? 1 : 0) - (a.photo ? 1 : 0) || String(a.name || "").localeCompare(String(b.name || "")));
   render(); route(); drawSchedule(); drawUpcoming(); drawSpot();
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });

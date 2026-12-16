@@ -28,6 +28,7 @@
   #toTop{position:fixed;right:16px;bottom:16px;z-index:50;width:44px;height:44px;border-radius:50%;border:0;
     background:#222;color:#fff;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
 </style>
+<style>.pgal{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 4px}.pgal figure{margin:0;width:170px}.pgal img{width:170px;aspect-ratio:4/5;object-fit:cover;border-radius:10px;border:3px solid transparent;display:block;background:#eee}.pgal figcaption{font-size:12px;line-height:1.4;margin-top:4px}</style>
 <style>.search{margin:0 0 14px}.search input{width:100%;box-sizing:border-box;padding:10px 14px;border-radius:999px;border:1px solid rgba(0,0,0,.15);font:inherit;font-size:16px}
   .search-hide{display:none!important}</style>
 <script>
@@ -80,6 +81,7 @@
       <button role="tab" data-tab="wheel" aria-selected="false">Glücksrad<span class="n" id="nWheel" hidden></span></button>
       <button role="tab" data-tab="push" aria-selected="false">Push<span class="n" id="nPush" hidden></span></button>
       <button role="tab" data-tab="people" aria-selected="false">Residents<span class="n" id="nReqs" hidden></span></button>
+      <button role="tab" data-tab="photos" aria-selected="false">Fotos<span class="n" id="nPhotos" hidden></span></button>
       <button role="tab" data-tab="community" aria-selected="false">Community</button>
       <button role="tab" data-tab="stats" aria-selected="false">Statistik</button>
     </div>
@@ -274,6 +276,12 @@
     </div>
 
     <!-- community chat of the residents (portal/community.js): post as ISR, pin, delete, mute or block -->
+    <div data-panel="photos" class="hidden">
+      <div class="card"><h2>Resident-Fotos</h2>
+        <p class="mute small">Bis zu 5 Fotos pro Resident aus „Your page“. Jedes Foto wird beim Hochladen und danach noch einmal automatisch geprüft (Gesicht, Größe, Platz über dem Kopf, Schärfe, Licht; Wert 0–100). <b>Top</b> = bestes Foto für die Poster (mehrere Top-Fotos wechseln sich ab), <b>OK</b> = gut, <b>Blockieren</b> = nicht verwendbar (als Seitenfoto wird dann das alte Foto gezeigt und der DJ sieht in Mission Control, dass er ein anderes wählen muss). Ohne Top-Foto nehmen die Poster nur das freigegebene Foto mit dem höchsten Wert. Schwarzer Rahmen = Seitenfoto.</p>
+        <ul class="list" id="photoList"><li class="mute">Lädt…</li></ul></div>
+    </div>
+
     <div data-panel="stats" class="hidden">
       <div class="card" id="statsBox"><h2>Website-Statistik</h2>
         <p class="mute small">Besucher, Quellen (Instagram, Google …), Seiten, Länder und Ziele (Play, Follow, Gast-Einsendungen, Gast-Buchungen, Resident-Logins) von ibizastardustradio.com, live aus Plausible. Ohne Cookies, nur Gesamtzahlen.</p>
@@ -312,6 +320,6 @@
   </section>
 </main>
 <script src="../social.js?v=3"></script>
-<script type="module" src="app.js?v=46"></script>
+<script type="module" src="app.js?v=47"></script>
 </body>
 </html>
