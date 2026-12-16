@@ -157,3 +157,26 @@ def notify(fs, pay, uid_of, dry=False):
             fs.add("mail", {**refund_mail(x, m, line), "t": now})
             fs.set(f"spins/{i}", {"notified": now, "refund": line, "refundMonth": month, **done})
     return f"; free month mails: {len(won)}"
+
+
+def board(fs, dry=False):
+    """Blackboard in the residents' community chat (Dragan 16.12.2026): every real win (no blanks, no tests) appears as
+    communityWins/{spin id} {uid, name, prize, t}. The winner's page writes it right after the spin (resident/wheel.js,
+    firestore.rules); this catches the ones that page missed. spins.board = done, so each spin is looked at once."""
+    try:
+        spun = [(i, x) for i, x in fs.query("spins", "spun", True) if not x.get("test") and not x.get("board")]
+    except Exception as e:
+        return f"; prize wheel board failed: {e}"
+    n = 0
+    for i, x in spun:
+        if x.get("prize") and x["prize"] != "none" and not fs.get(f"communityWins/{i}"):
+            try:
+                t = dt.datetime.fromisoformat(str(x.get("spunAt") or "").replace("Z", "+00:00"))
+            except ValueError:
+                t = dt.datetime.now(dt.timezone.utc)
+            if not dry:
+                fs.set(f"communityWins/{i}", {"uid": x.get("uid") or "", "name": x.get("name") or "", "prize": x["prize"], "t": t}, merge=False)
+            n += 1
+        if not dry:
+            fs.set(f"spins/{i}", {"board": True})
+    return f"; board: {n}" if n else ""

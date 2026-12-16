@@ -500,4 +500,6 @@ export const T = [
 /*497*/ "Eltávolítod ezt a fotót?",
 /*498*/ "Fotó eltávolítva.",
 /*499*/ "Az oldalad rejtve van a weboldalunkon, amíg nem töltesz fel egy jó fotót: egy éles portrét, amelyen jól látszik az arcod.",
+/*500*/ "A szerencsekerék nyertesei",
+/*501*/ "{name} nyereménye: {prize}",
 ];

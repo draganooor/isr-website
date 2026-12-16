@@ -394,6 +394,19 @@ service cloud.firestore {
       allow update, delete: if admin();
     }
     // newest message time per channel, for the unread mark (residents only touch the channels they can write in)
+    // blackboard in the community (Dragan 16.12.2026): prize wheel wins. The winner's page adds its own win right after the
+    // spin, only for a real, spun, non-blank ticket of their own, with the ticket's name and prize; the server adds missed ones
+    function spinOf(id) { return get(/databases/$(db)/documents/spins/$(id)).data; }
+    match /communityWins/{id} {
+      allow read: if commIn() || admin();
+      allow create: if signedIn() && exists(/databases/$(db)/documents/spins/$(id))
+        && spinOf(id).uid == request.auth.uid && spinOf(id).spun == true && spinOf(id).get('test', false) != true
+        && spinOf(id).prize != 'none'
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'prize', 't'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.name == spinOf(id).name
+        && request.resource.data.prize == spinOf(id).prize && request.resource.data.t == request.time;
+      allow delete: if admin();
+    }
     match /communityMeta/{doc} {
       allow read: if commIn() || admin();
       allow update: if commWrite() && doc == 'last'

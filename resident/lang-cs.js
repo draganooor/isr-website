@@ -500,4 +500,6 @@ export const T = [
 /*497*/ "Odebrat tuto fotku?",
 /*498*/ "Fotka odebrána.",
 /*499*/ "Tvoje stránka je na našem webu skrytá, dokud nepřidáš dobrou fotku: ostrý portrét, na kterém je dobře vidět tvůj obličej.",
+/*500*/ "Výherci kola štěstí",
+/*501*/ "{name} vyhrál(a) {prize}",
 ];

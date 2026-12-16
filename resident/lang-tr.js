@@ -500,4 +500,6 @@ export const T = [
 /*497*/ "Bu fotoğraf kaldırılsın mı?",
 /*498*/ "Fotoğraf kaldırıldı.",
 /*499*/ "İyi bir fotoğraf ekleyene kadar sayfan sitemizde gizli: yüzünün net göründüğü keskin bir portre.",
+/*500*/ "Çarkıfelek kazananları",
+/*501*/ "{name} kazandı: {prize}",
 ];

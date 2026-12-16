@@ -11,8 +11,8 @@
 // matched the donation. Before a guest books the free guest slot, we point out the donation once more (Dragan 15.12.2026);
 // the donation tiers are never named.
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t } from "./i18n.js?v=25";
-import { t as gt } from "../guest/i18n.js?v=5";
+import { t } from "./i18n.js?v=26";
+import { t as gt } from "../guest/i18n.js?v=6";
 import { mountBooking } from "../guest/booking.js?v=1";
 import { GUEST_MAIL } from "../portal/guest-mail.js";
 

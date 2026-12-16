@@ -501,4 +501,6 @@ export const KEYS = [
 /*497*/ "Remove this photo?",
 /*498*/ "Photo removed.",
 /*499*/ "Your page is hidden on our website until you add a good photo: a sharp portrait with your face clearly visible.",
+/*500*/ "Prize wheel winners",
+/*501*/ "{name} won {prize}",
 ];

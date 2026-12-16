@@ -2,7 +2,7 @@
 // payment, everyone else on the 1st; payment is never mentioned). The prize was already drawn on the server (scripts/prize_wheel.py, odds in wheel.json); the wheel only turns to it. Spinning = spun: true on the
 // own ticket (firestore.rules, spins/{id}), allowed once and only while the ticket is valid.
 import { db, fsM, $, esc, niceError } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=25";
+import { t, LOC } from "./i18n.js?v=26";
 import { addDays, mondayOf } from "../portal/slots.js?v=8";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
@@ -149,6 +149,8 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
         msg.innerHTML = `<b>🎉 ${t("You won: {prize}!", { prize: esc(t(p.label)) })}</b><br>${esc(wonText(x, p))}`; msg.className = "msg ok";
         if (!reduce) confetti();
         applause();
+        // blackboard in the community chat (Dragan 16.12.2026): "X won Y" for everyone; the server adds it if this fails
+        if (!test) fsM.setDoc(fsM.doc(db, "communityWins", x.id), { uid: x.uid, name: x.name || "", prize: x.prize, t: fsM.serverTimestamp() }).catch(() => {});
       }
       setTimeout(() => { busy = false; draw(); }, 7000);
     }, ms + 150);
