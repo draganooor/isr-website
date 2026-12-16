@@ -744,7 +744,10 @@
 "slug": "john-gabriel",
 "photo": "photos/john-gabriel.jpg",
 "bio": "Munich-based DJ, producer, and musical storyteller John Gabriel moves fluidly between house and techno, blending groove, energy, and emotional depth. His sets unfold as immersive journeys in which rhythm becomes connection and sound becomes storytelling, drawing the dancefloor into an experience that moves both the body and the heart.",
-"active": false
+"active": true,
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-03",
+"archive": true
 },
 {
 "name": "ESSE.",
