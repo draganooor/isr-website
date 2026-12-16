@@ -63,6 +63,14 @@ OPEN = "https://drive.google.com/open?id="
 CHUNK = 64 * 256 * 1024  # 16 MB, Drive wants multiples of 256 KB
 
 
+def photo_id(url):
+    """Stable id of a resident photo: its file name in Firebase Storage without extension (same as portal/photos.js)."""
+    try:
+        return requests.utils.unquote(url.split("/o/")[1].split("?")[0]).rsplit("/", 1)[-1].rsplit(".", 1)[0]
+    except Exception:
+        return ""
+
+
 def _val(v):
     for k in ("stringValue", "integerValue", "booleanValue", "doubleValue", "timestampValue"):
         if k in v:
@@ -75,6 +83,10 @@ def _val(v):
 
 
 def _enc(x):
+    if isinstance(x, dict):
+        return {"mapValue": {"fields": {k: _enc(v) for k, v in x.items()}}}
+    if isinstance(x, list):
+        return {"arrayValue": {"values": [_enc(v) for v in x]}}
     if isinstance(x, bool):
         return {"booleanValue": x}
     if isinstance(x, int):
@@ -326,6 +338,11 @@ class Archive:
                 uid, day, hm = sh.get("uid"), sh.get("airDate") or "", sh.get("airTime") or "00:00"
                 acc = (self.get(f"access/{uid}") or {}) if uid else {}
                 photo = next((p.get("driveLink") or "" for _, p in self.query("promo", "uid", uid) if p.get("showDate") == day), "") if uid else ""
+                if not photo and sh.get("slug"):  # no photo with the show: the best photo from "Your page" (Dragan 16.12.2026)
+                    try:
+                        photo = self.poster_photo(sh["slug"], conf)
+                    except Exception as e:
+                        print("poster photo failed:", sh.get("slug"), e)
                 up = dt.datetime.fromisoformat((sh.get("t") or dt.datetime.utcnow().isoformat() + "Z").replace("Z", "+00:00")).astimezone(ZoneInfo(TZ_NAME))
                 y, m, d = day.split("-")
                 row = self.next_row("A")
@@ -336,6 +353,46 @@ class Archive:
             return n
         finally:
             self.sheet, self.tab = sheet, tab
+
+    def poster_photo(self, slug, conf):
+        """Drive link of the poster photo from the resident's "Your page" photos (up to 5, Dragan 16.12.2026), or "".
+        Only the very best: photos ISR marked "top" in the admin tab "Fotos" take turns; without a "top" mark the approved
+        photo (ISR "ok", or the automatic check said "ok") with the highest score in photo-quality.json is used, alone.
+        Each photo is copied into "RE Mix-Cover" once (photoDrive/{slug}.drive)."""
+        page = self.get(f"pages/{slug}") or {}
+        photos = [u for u in (page.get("photos") or []) if u] or ([page["photoUrl"]] if page.get("photoUrl") else [])
+        if not photos:
+            return ""
+        if not hasattr(self, "_quality"):
+            self._quality = {}
+            for src in ("https://ibizastardustradio.com/photo-quality.json",):
+                try:
+                    self._quality = requests.get(src, timeout=30).json(); break
+                except Exception as e:
+                    print("photo-quality.json not readable:", e)
+            if not self._quality:
+                try:
+                    self._quality = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "photo-quality.json"), encoding="utf-8"))
+                except Exception:
+                    pass
+        picks = (self.get(f"photoPicks/{slug}") or {}).get("v") or {}
+        st = lambda u: picks.get(photo_id(u)) or (self._quality.get(u) or {}).get("v") or "new"
+        pool = [u for u in photos if st(u) == "top"]
+        if not pool:
+            ok = [u for u in photos if st(u) == "ok"]
+            pool = [max(ok, key=lambda u: (self._quality.get(u) or {}).get("score", 0))] if ok else []
+        if not pool:
+            return ""
+        mem = self.get(f"photoDrive/{slug}") or {}
+        turn = int(mem.get("next") or 0)
+        url = pool[turn % len(pool)]
+        drive = mem.get("drive") or {}
+        pid = photo_id(url)
+        if pid not in drive:
+            path = requests.utils.unquote(url.split("/o/")[1].split("?")[0])
+            drive[pid] = self.copy(path, f"{slug}_Foto-{pid}.jpg", conf.get("coverFolder") or COVER_FOLDER, "image/jpeg")[0]
+        self.patch(f"photoDrive/{slug}", {"next": turn + 1, "drive": drive})
+        return OPEN + drive[pid]
 
     def delete_row(self, n):
         """Removes sheet row n of the guest tab and moves the rows of later guests up by one."""

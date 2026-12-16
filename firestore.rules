@@ -424,10 +424,15 @@ service cloud.firestore {
     // a resident's own page text, photo and links, published straight away (no approval, Dragan 08.12.2026; sentences that
     // break the house rules are left out when saving, see resident/app.js cleanBio);
     // the public site reads it, the resident can only write the page of their own login
+    // up to 5 photos per resident under "Your page" (Dragan 16.12.2026), each one an upload in Firebase Storage
+    function fbUrl(u) { return u is string && u.size() <= 600 && u.matches('https://firebasestorage[.]googleapis[.]com/.+'); }
+    function photosOk(p) { return p is list && p.size() <= 5 && (p.size() < 1 || fbUrl(p[0])) && (p.size() < 2 || fbUrl(p[1]))
+      && (p.size() < 3 || fbUrl(p[2])) && (p.size() < 4 || fbUrl(p[3])) && (p.size() < 5 || fbUrl(p[4])); }
     match /pages/{slug} {
       allow read: if true;
       allow create, update: if resident() && slug == acc().slug
-        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'bio', 'links', 'photoUrl', 'removed', 't'])
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'bio', 'links', 'photoUrl', 'photos', 'removed', 't'])
+        && (!('photos' in request.resource.data) || photosOk(request.resource.data.photos))
         && request.resource.data.uid == request.auth.uid && request.resource.data.slug == slug
         && request.resource.data.name == acc().name
         && request.resource.data.bio is string && request.resource.data.bio.size() <= 3000
@@ -436,6 +441,16 @@ service cloud.firestore {
         && (request.resource.data.photoUrl == '' || request.resource.data.photoUrl.matches('https://firebasestorage[.]googleapis[.]com/.+'))
         && request.resource.data.t == request.time;
       allow write: if admin();
+    }
+    // ISR's own choice per resident photo (admin tab "Fotos"): v = {photo id: "ok" | "no"}; beats the automatic check
+    // (photo-quality.json). Public, so the site and Mission Control can hide a blocked page photo.
+    match /photoPicks/{slug} {
+      allow read: if true;
+      allow write: if admin();
+    }
+    // poster photo rotation (scripts/archive_drive.py): next turn and the Drive copy of each photo; only the server
+    match /photoDrive/{slug} {
+      allow read, write: if admin();
     }
     // approved profile changes the public site reads
     match /public/{doc} {

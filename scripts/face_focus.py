@@ -42,9 +42,11 @@ def sources():
     except Exception as e:  # Firestore down: do the local photos, the uploads come next run
         print("pages not readable:", e); docs = []
     for d in docs:
-        u = d.get("fields", {}).get("photoUrl", {}).get("stringValue", "")
-        if u.startswith("https://firebasestorage.googleapis.com/"):
-            out.append(u)
+        f = d.get("fields", {})
+        # the page photo and the other photos of "Your page" (up to 5, Dragan 16.12.2026; the others show as a small gallery)
+        for u in [f.get("photoUrl", {}).get("stringValue", "")] + [v.get("stringValue", "") for v in f.get("photos", {}).get("arrayValue", {}).get("values", [])]:
+            if u.startswith("https://firebasestorage.googleapis.com/"):
+                out.append(u)
     return list(dict.fromkeys(out))
 
 
