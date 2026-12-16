@@ -463,4 +463,9 @@ export const T = [
 /*460*/ "Meghívunk, hogy Resident DJ legyél",
 /*461*/ "Szívesen látnánk a Resident Teamünkben: saját műsorok minden hónapban, saját oldal a weboldalunkon, promóció az Instagramunkon és minden más, amit az alábbi füleken látsz.",
 /*462*/ "Válaszd ki a residencyd, és csatlakozz ennek a bejelentkezésnek az e-mail-címével ({email}). A Mission Controlod ezután magától Resident Mission Controllá válik.",
+/*463*/ "10 €-s utalvány a boltba",
+/*464*/ "Bolt 10 €",
+/*465*/ "10 €-s utalványt kapsz az ISR merch boltjába. A kódodat egy héten belül ide írjuk.",
+/*466*/ "Az utalványkódod: {code}",
+/*467*/ "Irány a bolt",
 ];

@@ -463,4 +463,9 @@ export const T = [
 /*460*/ "Du er inviteret til at blive Resident DJ",
 /*461*/ "Vi vil meget gerne have dig i vores Resident Team: dine egne shows hver måned, din egen side på vores website, promovering på vores Instagram og alt det andet, du ser i fanerne nedenfor.",
 /*462*/ "Vælg din residency og tilmeld dig med e-mailadressen fra dette login ({email}). Din Mission Control bliver så af sig selv til din Resident Mission Control.",
+/*463*/ "Gavekort på 10 € til shoppen",
+/*464*/ "Shop 10 €",
+/*465*/ "Du får et gavekort på 10 € til ISR's merch-shop. Vi tilføjer din kode her inden for en uge.",
+/*466*/ "Din gavekortkode: {code}",
+/*467*/ "Gå til shoppen",
 ];

@@ -1,7 +1,7 @@
 // Admin tab "Glücksrad": prizes residents won on the prize wheel (resident/wheel.js, drawn by scripts/prize_wheel.py).
 // "Zu erledigen" = spun and not done yet. Extra slots need nothing from ISR (they're added to the resident's booking limit).
 import { auth, db, fsM, $, esc, niceError, setMsg } from "../portal/fb.js";
-import { watchWheel } from "../resident/wheel.js?v=38";
+import { watchWheel } from "../resident/wheel.js?v=39";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
 const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
@@ -14,7 +14,8 @@ const TODO = {
   archive: () => "Läuft automatisch: Your Show Archive 31 Tage lang mit allen Shows.",
   slot: x => `Läuft automatisch: 1 Extra-Slot im ${esc(x.bonusMonth || "")}.`,
   shirt: x => "Resident-T-Shirt aus dem Shop verschicken. " + ship(x),
-  cap: x => "Resident-Cappy aus dem Shop verschicken. " + ship(x)
+  cap: x => "Resident-Cappy aus dem Shop verschicken. " + ship(x),
+  shop: () => "10-€-Gutschein im Shop anlegen (einmal einlösbar) und den Code hier eintragen. Der DJ sieht ihn dann im Glücksrad in Mission Control."
 };
 const AUTO = ["slot", "archive", "push", "none"]; // none = blank (Niete), nothing to do
 
@@ -30,7 +31,7 @@ function overview() {
   const n = {}; inMonth.forEach(x => n[x.prize] = (n[x.prize] || 0) + 1);
   $("#wheelSum").textContent = inMonth.length ? `${inMonth.length} Dreh(s): ` + Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) => `${(P[k] || {}).de || k} ${c}`).join(" · ") : "";
   const stand = x => x.prize === "none" ? "–" : AUTO.includes(x.prize) ? "automatisch" : x.status === "done" ? "erledigt ✓" : "<b>offen</b>";
-  $("#wheelLog").innerHTML = rows.map(x => `<tr style="border-top:1px solid #eee"><td>${esc(fmtTs(x.spunAt))}</td><td><b>${esc(x.name)}</b></td><td>${esc((P[x.prize] || {}).de || x.prize)}${x.prize === "residency" && x.yearly ? " (Jahreszahler, +1 Monat)" : ""}</td><td>${stand(x)}</td></tr>`).join("") || '<tr><td colspan="4" class="mute">Noch keine Gewinne.</td></tr>';
+  $("#wheelLog").innerHTML = rows.map(x => `<tr style="border-top:1px solid #eee"><td>${esc(fmtTs(x.spunAt))}</td><td><b>${esc(x.name)}</b></td><td>${esc((P[x.prize] || {}).de || x.prize)}${x.prize === "residency" && x.yearly ? " (Jahreszahler, +1 Monat)" : ""}${x.code ? " · Code " + esc(x.code) : ""}</td><td>${stand(x)}</td></tr>`).join("") || '<tr><td colspan="4" class="mute">Noch keine Gewinne.</td></tr>';
 }
 
 export function startWheel(unsub) {
@@ -43,7 +44,7 @@ export function startWheel(unsub) {
     const label = x => `${esc((P[x.prize] || {}).de || x.prize)}`;
     $("#wheelTodo").innerHTML = todo.map(x => `<li><h3>${esc(x.name)} · ${label(x)}${x.prize === "residency" ? ' <span class="pill late">Hauptpreis</span>' : ""}</h3>
       <div class="mute small">gedreht ${esc(fmtTs(x.spunAt))} · freigeschaltet ${esc(fmt(x.charge))}</div><p class="small">${(TODO[x.prize] || (() => ""))(x)}</p>
-      <div class="actions"><button class="btn ghost" data-wheeldone="${esc(x.id)}">Erledigt ✓</button></div></li>`).join("") || '<li class="mute">Nichts zu erledigen.</li>';
+      <div class="actions">${x.prize === "shop" ? `<input data-code="${esc(x.id)}" placeholder="Gutschein-Code" maxlength="60" value="${esc(x.code || "")}"><button class="btn" data-wheelcode="${esc(x.id)}">Code speichern ✓</button>` : `<button class="btn ghost" data-wheeldone="${esc(x.id)}">Erledigt ✓</button>`}</div></li>`).join("") || '<li class="mute">Nichts zu erledigen.</li>';
     $("#wheelWaiting").textContent = waiting.length ? `${waiting.length} Resident(s) haben ihren Dreh noch nicht genutzt.` : "";
     ALL = l; overview();
     const counts = W.prizes.filter(p => p.odds > 0).map(p => `${esc(p.de)}: ${p.odds} %`).join(" · ");
@@ -75,6 +76,15 @@ export function startWheel(unsub) {
     } catch (err) { setMsg($("#wheelTestMsg"), niceError(err, true), "err"); }
   };
   $("#wheelTodo").onclick = async e => {
+    const c = e.target.closest("[data-wheelcode]");
+    if (c) { // shop voucher: save the code, the winner sees it in Mission Control; that also marks it done
+      const code = ($(`[data-code="${c.dataset.wheelcode}"]`)?.value || "").trim();
+      if (!code) return alert("Bitte zuerst den Code eintragen.");
+      c.disabled = true;
+      try { await fsM.updateDoc(fsM.doc(db, "spins", c.dataset.wheelcode), { code, status: "done", doneAt: fsM.serverTimestamp() }); }
+      catch (err) { c.disabled = false; alert(niceError(err, true)); }
+      return;
+    }
     const b = e.target.closest("[data-wheeldone]");
     if (!b) return;
     b.disabled = true;

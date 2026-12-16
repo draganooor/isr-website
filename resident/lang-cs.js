@@ -463,4 +463,9 @@ export const T = [
 /*460*/ "Jsi zván stát se Resident DJ",
 /*461*/ "Rádi bychom tě měli v našem Resident Teamu: vlastní show každý měsíc, vlastní stránka na našem webu, propagace na našem Instagramu a všechno ostatní, co vidíš v záložkách níže.",
 /*462*/ "Vyber si svou rezidenci a připoj se s e-mailovou adresou tohoto přihlášení ({email}). Tvůj Mission Control se pak sám změní na tvůj Resident Mission Control.",
+/*463*/ "Poukázka 10 € do obchodu",
+/*464*/ "Obchod 10 €",
+/*465*/ "Získáváš poukázku 10 € do merch obchodu ISR. Tvůj kód sem doplníme do týdne.",
+/*466*/ "Tvůj kód poukázky: {code}",
+/*467*/ "Do obchodu",
 ];
