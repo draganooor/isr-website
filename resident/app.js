@@ -298,20 +298,17 @@ function guestMode(on) {
   if (on) { $("#fans").classList.add("hidden"); $("#wheelCard").classList.add("hidden"); requestAnimationFrame(fitStamps); document.fonts?.ready.then(fitStamps); }
   requestAnimationFrame(() => evenTabs());
 }
-// "Only for Residents" always narrower than the shortest tab name, in every language (Dragan 15.12.2026): measure the
-// shortest name and the widest label, then size the label font to fit (between 5 and 9 px)
+// "Only for Residents" as large as possible but always on one line (Dragan 16.12.2026): the widest label in this language
+// has to fit inside the narrowest locked tab; at most 12 px so it stays smaller than the tab name
 function fitStamps() {
-  const locked = [...document.querySelectorAll("#portal.guest .tabs button.locked")];
+  const locked = [...document.querySelectorAll("#portal.guest .tabs button.locked")].filter(b => b.offsetParent);
   if (!locked.length) return;
   const ctx = (fitStamps.c ||= document.createElement("canvas").getContext("2d"));
-  const name = b => { const r = document.createRange(); r.selectNodeContents(b); const w = [...b.childNodes].filter(n => n.nodeType === 3).map(n => { r.selectNodeContents(n); return r.getBoundingClientRect().width; }); return Math.max(0, ...w); };
-  const minName = Math.min(...locked.map(name).filter(w => w > 0));
+  const inner = Math.min(...locked.map(b => { const cs = getComputedStyle(b); return b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); }));
   ctx.font = "600 10px Inter, sans-serif";
-  // one line (Dragan 15.12.2026: not two rows), at most 92 % of the shortest name: font 4.5 to 8 px
-  const box = minName * 0.92 - 6; // 6 px = padding and border of the label
+  const box = inner - 10; // padding and border of the label plus a little air
   const text = Math.max(...locked.map(b => ctx.measureText(b.dataset.stamp || "").width)) * 0.98; // letter-spacing -0.2 px
-  const fs = Math.max(4.5, Math.min(8, 10 * box / text));
-  $("#portal").style.setProperty("--lkw", "none");
+  const fs = Math.max(4.5, Math.min(12, 10 * box / text));
   $("#portal").style.setProperty("--lkfs", fs.toFixed(2) + "px");
 }
 addEventListener("resize", () => { if (GUEST) fitStamps(); });
@@ -322,6 +319,7 @@ function evenTabs() {
   if (!tabs || !tabs.offsetWidth) return;
   const top = b => b.closest(".steps") && !GUEST || GUEST && ["book", "push", "merch"].includes(b.dataset.tab);
   tabs.classList.remove("even");
+  $("#portal").style.setProperty("--lkfs", "4.5px"); // the label must not widen the tabs while they are measured
   const all = [...tabs.querySelectorAll("button[data-tab]")];
   all.forEach(b => b.classList.toggle("cell", !top(b)));
   const grid = all.filter(b => b.offsetParent && !top(b));
@@ -331,6 +329,7 @@ function evenTabs() {
   const cols = Math.max(1, Math.min(grid.length, Math.floor((W + gap) / (widest + gap))));
   tabs.style.setProperty("--cols", cols);
   tabs.classList.add("even");
+  if (GUEST) fitStamps();
 }
 {
   let raf = 0;
