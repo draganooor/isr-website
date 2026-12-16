@@ -138,6 +138,8 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
     rot += d; drag.last = a; drag.t = now;
     setRot(drag.box.querySelector("#wheelRot"), rot); drag.tk(rot);
   };
+  // unlock sound on any tap or key in the card, so Chrome (which needs a finished touch) has it ready for the spin
+  ["touchend", "pointerup", "keydown"].forEach(ev => card.addEventListener(ev, () => { if (card.querySelector("[data-spin]")) audio(); }, { capture: true }));
   card.onpointerup = card.onpointercancel = e => {
     if (!drag) return;
     const { box, v, t: last } = drag; drag = null;
@@ -167,15 +169,22 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
 // wheel sound (Dragan 15.12.2026): the typical clack of the pointer, one tick per field, slowing down with the wheel.
 // Made with Web Audio (no file to load). iPhones only allow sound after a touch, so audio() runs in the touch handlers.
 let AC = null, NOISE = null;
+// Dragan 16.12.2026 (no sound in Chrome): Chrome only unlocks sound when the finger is lifted (touchend / pointerup), not on
+// touch-down, so audio() also runs on every release and key press. On iPhones the ring/silent switch mutes web sound unless
+// the page asks for "playback" (iOS 17+), so the wheel does that, like a video or music player would.
 function audio() {
   try {
+    if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
+  } catch { /* older browsers */ }
+  try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === "suspended") AC.resume();
+    if (AC.state !== "running") AC.resume();
     const b = AC.createBuffer(1, 1, 22050), src = AC.createBufferSource(); src.buffer = b; src.connect(AC.destination); src.start(0);
   } catch { AC = null; }
   return AC;
 }
 function tick(vol = 0.5) {
+  if (AC && AC.state === "suspended") AC.resume();
   if (!AC || AC.state !== "running") return;
   const n = Math.floor(AC.sampleRate * 0.03);
   if (!NOISE) { NOISE = AC.createBuffer(1, n, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6); }

@@ -255,7 +255,7 @@ async function onAuth(u) {
     if (document.querySelector('[data-tab="community"]').getAttribute("aria-selected") === "true") c.show();
   }).catch(err => console.error(err));
   import("./tracks.js?v=21").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
-  import("./wheel.js?v=37").then(m => unsub.push(m.watchWheel(me, b => { BONUS = b; tierInfo(); }))).catch(err => console.error(err));
+  import("./wheel.js?v=38").then(m => unsub.push(m.watchWheel(me, b => { BONUS = b; tierInfo(); }))).catch(err => console.error(err));
 }
 
 // Remember the languages of this resident's browser (first 5), so the daily Patreon sync can report a language
