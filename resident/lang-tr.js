@@ -448,4 +448,9 @@ export const T = [
 /*445*/ "Bu, misafir DJ olarak Mission Control'ün. Slotunu rezerve et ve uygulamamızda bir push bildirimiyle showunu tanıt. Diğer bölümler Resident DJ'lerimizin neler yapabildiğini gösteriyor.",
 /*446*/ "Bu e-postanın zaten bir girişi var. Şifrenle giriş yap ya da yeni bir şifre belirlemek için aşağıdaki linke dokun.",
 /*447*/ "Misafir girişinde bir sorun oluştu. Lütfen e-postamıza cevap ver, hallederiz.",
+/*448*/ "Topluluk Sohbeti",
+/*449*/ "Şovlarından biri için bir push mesajı: {price}, PayPal ile tek seferlik ödeme.",
+/*450*/ "Lütfen bu kimlikle info@ibizastardustradio.com adresine yaz: {id}",
+/*451*/ "Ödeme yapıldı ama kaydedemedik. Lütfen bu numarayla info@ibizastardustradio.com adresine yaz: {id}",
+/*452*/ "Şovunu seç, mesajını yaz ve PayPal ile tek seferlik öde. Şovun başlamadan 2 saat öncesine kadar rezervasyon yapabilirsin.",
 ];

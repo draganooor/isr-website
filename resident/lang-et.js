@@ -448,4 +448,9 @@ export const T = [
 /*445*/ "See on sinu Mission Control külalis-DJ-na. Broneeri oma slot ja reklaami oma showd push-teatega meie äpis. Teised osad näitavad, mida meie Resident DJ-d teha saavad.",
 /*446*/ "Sellel e-postil on juba sisselogimine. Logi sisse oma parooliga või puuduta allolevat linki, et uus määrata.",
 /*447*/ "Sinu külalise sisselogimisega läks midagi valesti. Vasta palun meie e-kirjale ja me lahendame selle.",
+/*448*/ "Kogukonna vestlus",
+/*449*/ "Üks push-teade ühele sinu saatele: {price}, ühekordne makse PayPaliga.",
+/*450*/ "Kirjuta aadressile info@ibizastardustradio.com selle ID-ga: {id}",
+/*451*/ "Makse on tehtud, kuid me ei saanud seda salvestada. Palun kirjuta aadressile info@ibizastardustradio.com selle ID-ga: {id}",
+/*452*/ "Vali oma saade, kirjuta sõnum ja maksa üks kord PayPaliga. Broneerida saad kuni 2 tundi enne saate algust.",
 ];

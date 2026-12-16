@@ -449,4 +449,9 @@ export const KEYS = [
 /*445*/ "This is your Mission Control as a guest DJ. Book your slot and promote your show with a push message in our app. The other areas show what our Resident DJs can do.",
 /*446*/ "This email already has a login. Log in with your password, or tap the link below to set a new one.",
 /*447*/ "Something went wrong with your guest login. Please reply to our email and we'll sort it out.",
+/*448*/ "Community Chat",
+/*449*/ "One push message for one of your shows: {price}, paid once with PayPal.",
+/*450*/ "Please write to info@ibizastardustradio.com with this id: {id}",
+/*451*/ "Payment done, but we couldn't save it. Please write to info@ibizastardustradio.com with this id: {id}",
+/*452*/ "Pick your show, write your message and pay once with PayPal. You can book up to 2 hours before your show starts.",
 ];

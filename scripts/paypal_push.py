@@ -195,7 +195,8 @@ def run(s, project):
                 res = "no credit left"
         elif p.get("order"):
             h = h or token()
-            res, how, kind = check_order(h, p["order"], pid), f"PayPal {PRICE} €, Order {p['order']}", "paypal"
+            # guest DJs pay each push once at the 1-push price (Dragan 16.12.2026); old 12 € bookings still pass
+            res, how, kind = check_order(h, p["order"], pid, price=PACKS["1"]), f"PayPal {PACKS['1']} € (einmalig), Order {p['order']}", "paypal"
         else:  # prize ticket from before the credits: counts as a free credit
             res, how, kind = check_spin(fs, p["spin"], p.get("uid")), "Glücksrad-Gewinn", "prize"
             if res == "prize already used" and a["free"] > 0:

@@ -1,6 +1,6 @@
 // Guest version of Mission Control (Dragan 15.12.2026). Accepted guest DJs get their own login (access/{uid}.role "guest",
 // made with the personal key from their acceptance mail, resident/app.js). They see the whole Mission Control, but only two
-// tabs work: "Book Your Slot" (their one guest slot, or the Supporter slot after a donation), "Push Message" (credits) and "ISR Shop".
+// tabs work: "Book Your Slot" (their one guest slot, or the Supporter slot after a donation), "Push Message" (one-time PayPal payment per push, no credits) and "ISR Shop".
 // Every other tab carries an "Only for Residents" stamp and shows what Resident DJs can do there. Residency is by invitation:
 // we show it, we don't offer it. Guest slots stay strictly apart from resident slots (guestBook keys, firestore.rules).
 // Booking: guests/{gid} (readable by this login) holds bookKey (guest slot) and, after a donation, supporterKey: the
@@ -8,7 +8,7 @@
 // matched the donation. Before a guest books the free guest slot, we point out the donation once more (Dragan 15.12.2026);
 // the donation tiers are never named.
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t } from "./i18n.js?v=17";
+import { t } from "./i18n.js?v=18";
 import { t as gt } from "../guest/i18n.js?v=3";
 import { mountBooking } from "../guest/booking.js?v=1";
 import { GUEST_MAIL } from "../portal/guest-mail.js";
@@ -17,7 +17,7 @@ import { GUEST_MAIL } from "../portal/guest-mail.js";
 export const LOCKED = {
   shows: ["Your Shows", "Upload a new show for every slot, with your own Instagram caption, and choose when your promo goes out on @ibizastardustradio."],
   chat: ["Your Chat", "Read everything your listeners wrote in the live chat during your shows."],
-  community: ["Community", "Chat with all Resident DJs of Ibiza Stardust Radio, find partners for collabs and get our news first."],
+  community: ["Community Chat", "Chat with all Resident DJs of Ibiza Stardust Radio, find partners for collabs and get our news first."],
   page: ["Your Page", "Your own page on our website, with bio, photos, links and a follow button: your fans get a push message when you go live."],
   tracks: ["Your Tracks", "Send your own productions for our daily rotation and see how often they were played."],
   mixcloud: ["Mixcloud", "Get your shows published on the Mixcloud channel of Ibiza Stardust Radio."],

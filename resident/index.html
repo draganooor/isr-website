@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="../portal/community.css?v=1">
 <style>
 /* symmetric tab rows (Dragan 15.12.2026): app.js evenTabs() sets --cols, every row fills the width with equal buttons */
+#portal.guest .rescredit,#portal:not(.guest) .guestonly{display:none}
 /* clearer tab borders (Dragan 15.12.2026): visible, but not thick or dark */
 #portal .tabs button{border-color:var(--ink)}
 #portal .tabs button[aria-selected=true]{border-color:var(--ink)}
@@ -121,7 +122,7 @@
         <button role="tab" data-tab="shows" aria-selected="false">Your Shows</button><span class="arr" aria-hidden="true">→</span>
         <button role="tab" data-tab="chat" aria-selected="false">Your Chat</button>
       </div>
-      <button role="tab" data-tab="community" aria-selected="false">Community</button>
+      <button role="tab" data-tab="community" aria-selected="false">Community Chat</button>
       <button role="tab" data-tab="page" aria-selected="false">Your Page</button>
       <button role="tab" data-tab="tracks" aria-selected="false">Your Tracks</button>
       <button role="tab" data-tab="archive" aria-selected="false">Your Show Archive</button>
@@ -220,7 +221,8 @@
       <div class="card">
         <h2>Push message for your show</h2>
         <p>Send a push message to everyone who has the Ibiza Stardust Radio app on their phone (iPhone and Android), right when your show starts. With one tap, your show starts playing inside the app. A great boost for your show!</p>
-        <p>Buy credits with PayPal, one at a time or as a pack of 10. Then pick your show, write your message and book it with 1 credit. You can book up to 2 hours before your show starts.</p>
+        <p class="guestonly">Pick your show, write your message and pay once with PayPal. You can book up to 2 hours before your show starts.</p>
+        <p class="rescredit">Buy credits with PayPal, one at a time or as a pack of 10. Then pick your show, write your message and book it with 1 credit. You can book up to 2 hours before your show starts.</p>
         <div id="pushBook" style="margin-top:16px"><p class="mute small">Loading…</p></div>
         <p class="msg" id="pushMsg"></p>
       </div>
@@ -310,6 +312,6 @@
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=59"></script>
+<script type="module" src="app.js?v=60"></script>
 </body>
 </html>
