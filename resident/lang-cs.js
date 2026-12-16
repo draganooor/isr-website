@@ -458,4 +458,5 @@ export const T = [
 /*455*/ "Tentokrát bez výhry",
 /*456*/ "Tentokrát ne. Další zatočení přijde příští měsíc, hodně štěstí!",
 /*457*/ "Tvůj příští měsíc rezidence jde za námi: tvoje roční členství se prodlouží o jeden měsíc. Nemusíš nic dělat.",
+/*458*/ "Bez výhry",
 ];

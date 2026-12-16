@@ -2,7 +2,7 @@
 // payment, everyone else on the 1st; payment is never mentioned). The prize was already drawn on the server (scripts/prize_wheel.py, odds in wheel.json); the wheel only turns to it. Spinning = spun: true on the
 // own ticket (firestore.rules, spins/{id}), allowed once and only while the ticket is valid.
 import { db, fsM, $, esc, niceError } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=20";
+import { t, LOC } from "./i18n.js?v=21";
 import { addDays, mondayOf } from "../portal/slots.js?v=8";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
@@ -13,8 +13,10 @@ const ts = t => t?.toDate ? t.toDate() : new Date(t || 0);
 // the wheel's fields (wheel.json "fields"), all the same size, first one at the top (pointer). Dragan 15.12.2026:
 // 15 fields, 1 free residency month and 7 Show Archive / 7 push messages alternating. The chances come only from "odds".
 const LIVE = W.prizes.filter(p => p.odds > 0);
-const COLORS = { residency: { color: "#f8b030", ink: "#1c1c1e" }, push: { color: "#3a3d42", ink: "#f8b030" },
-  slot: { color: "#a6a6a6", ink: "#1c1c1e" }, archive: { color: "#e2e2e2", ink: "#1c1c1e" }, none: { color: "#ffffff", ink: "#8a8a8a" }, other: { color: "#d9d4cc", ink: "#1c1c1e" } };
+// Dragan 16.12.2026: free month black (gold text), no prize red, push / archive / extra slot greys getting lighter
+const COLORS = { residency: { color: "#1c1c1e", ink: "#f8b030" }, none: { color: "#d7332b", ink: "#ffffff" },
+  push: { color: "#5d6066", ink: "#ffffff" }, archive: { color: "#a3a5a8", ink: "#1c1c1e" }, slot: { color: "#e4e4e4", ink: "#1c1c1e" },
+  other: { color: "#d9d4cc", ink: "#1c1c1e" } };
 function segs() {
   const keys = (W.fields || LIVE.map(p => p.key)).filter(k => P[k]), w = 360 / keys.length;
   // colours (Dragan 15.12.2026; gold = flat logo yellow #f8b030, push anthracite): one colour per prize from the logo (black, gold, white, cream), the free month gold; extra slot mid grey, archive light grey (Dragan 15.12.).

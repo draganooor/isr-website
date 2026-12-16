@@ -458,4 +458,5 @@ export const T = [
 /*455*/ "Ei voittoa tällä kertaa",
 /*456*/ "Ei tällä kertaa. Seuraava pyöräytyksesi tulee ensi kuussa, onnea!",
 /*457*/ "Seuraava residency-kuukautesi on meidän piikkiin: vuosijäsenyyttäsi jatketaan kuukaudella. Sinun ei tarvitse tehdä mitään.",
+/*458*/ "Ei voittoa",
 ];

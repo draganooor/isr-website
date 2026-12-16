@@ -458,4 +458,5 @@ export const T = [
 /*455*/ "Seekord auhinda pole",
 /*456*/ "Seekord mitte. Järgmine keerutus tuleb järgmisel kuul, edu!",
 /*457*/ "Sinu järgmine residency-kuu on meie kulul: sinu aastaliikmesust pikendatakse ühe kuu võrra. Sul pole vaja midagi teha.",
+/*458*/ "Auhinda pole",
 ];

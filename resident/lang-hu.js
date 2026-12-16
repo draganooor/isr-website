@@ -458,4 +458,5 @@ export const T = [
 /*455*/ "Ezúttal nincs nyeremény",
 /*456*/ "Ezúttal nem. A következő pörgetésed jövő hónapban jön, sok szerencsét!",
 /*457*/ "A következő rezidens hónapodat mi álljuk: az éves tagságod egy hónappal meghosszabbodik. Neked semmit sem kell tenned.",
+/*458*/ "Nincs nyeremény",
 ];
