@@ -1007,7 +1007,10 @@ const residentEdits = () => getJSON("chat-config.json").then(c => Promise.all([
 // who is paying on Patreon right now (scripts/patreon_logins.py, every few minutes): hides and shows resident pages
 const patreonNow = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/patreon?key=${c.firebase.apiKey}`))
   .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
-Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("faces.json").catch(() => ({}))]).then(([d, over, pay, faces]) => {
+// day each paying resident joined on Patreon (scripts/patreon_logins.py, every few minutes): newest residents first
+const joinedNow = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/joined?key=${c.firebase.apiKey}`))
+  .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
+Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("faces.json").catch(() => ({})), joinedNow()]).then(([d, over, pay, faces, jd]) => {
   FACES = faces;
   const known = new Set(d.map(r => r.slug));
   d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], name: r.name, bio: over[r.slug].bio || r.bio } : r)
@@ -1015,9 +1018,11 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("
   d.forEach(r => { r.new = isNew(r); if (r.slug in pay && !r.alwaysActive) r.active = pay[r.slug]; });
   // test accounts never show on the site, e.g. Dragan's resident test login "DJ Payment" (Dragan, 10.12.2026)
   const TEST = new Set(["dj-payment"]);
-  // new residents first, the newest of them at the very top (Dragan 16.12.2026)
-  ALL = d.filter(r => r.active !== false && !TEST.has(r.slug)).sort((a, b) => ((b.new ? 4 : 0) + (b.featured ? 2 : 0) + (b.photo ? 1 : 0)) - ((a.new ? 4 : 0) + (a.featured ? 2 : 0) + (a.photo ? 1 : 0))
-    || (a.new && b.new ? (joined(b) || 0) - (joined(a) || 0) : 0));
+  // residents who joined most recently first (Dragan 16.12.2026): the Patreon start day, else the month from residents.json,
+  // else the day ISR added them in the resident area; residents without any date at the end, with a photo first, then A–Z
+  const day = r => jd[r.slug] ? Date.parse(jd[r.slug]) : +(joined(r) || 0);
+  ALL = d.filter(r => r.active !== false && !TEST.has(r.slug))
+    .sort((a, b) => day(b) - day(a) || (b.photo ? 1 : 0) - (a.photo ? 1 : 0) || String(a.name || "").localeCompare(String(b.name || "")));
   render(); route(); drawSchedule(); drawUpcoming(); drawSpot();
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });
 }
