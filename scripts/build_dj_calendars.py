@@ -24,7 +24,7 @@ import requests
 from google.oauth2 import service_account
 from google.auth.transport.requests import Request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from notify_followers import matcher, val  # same name matching as the website and the push messages
+from notify_followers import matcher, val, nkey, ALIAS  # same name matching as the website and the push messages
 
 TZ = ZoneInfo("Europe/Madrid")
 CAL = os.environ.get("CALENDAR_ID", "ibizastardustradio@gmail.com")
@@ -151,8 +151,13 @@ def main():
                 d = s.get(f"{fs}/slots/{requests.utils.quote(sid, safe='')}", timeout=30)
                 slot_slug[sid] = val(d.json().get("fields", {}).get("slug", {})) if d.ok else None
             res = by.get(slot_slug[sid] or "")
-        res = res or find(" ".join(str(e.get("summary", "")).split()))
-        h = res and ig_handle(e.get("description"))
+        summ = " ".join(str(e.get("summary", "")).split())
+        res = res or find(summ)
+        # the handle only from bookings that name the resident exactly: a prefix match ("Dj Spacemonk" -> SpaceMonkey)
+        # is good enough for the show list, but would put another DJ's Instagram on the page
+        k = nkey(summ)
+        exact = res and (sid or k in (nkey(res["name"]), nkey(res["slug"])) or ALIAS.get(k) == res["slug"])
+        h = exact and ig_handle(e.get("description"))
         if h and e.get("created", "") >= ig.get(res["slug"], ("",))[0]:  # the newest booking wins
             ig[res["slug"]] = (e.get("created", ""), h)
         if res and b > now:
