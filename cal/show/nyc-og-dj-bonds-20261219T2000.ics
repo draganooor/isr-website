@@ -9,11 +9,10 @@ DTSTAMP:20261020T200000Z
 DTSTART:20261219T200000Z
 DTEND:20261219T210000Z
 SUMMARY:NYC OG DJ BONDS on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-nyc-og-dj-bonds
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:TENTATIVE
+DESCRIPTION:Listen live: https://ibizastardustradio.com/
+URL:https://ibizastardustradio.com/#dj-nyc-og-dj-bonds
+LOCATION:https://ibizastardustradio.com/
+STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M

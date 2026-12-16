@@ -7,21 +7,4 @@ X-WR-CALNAME:DJ Ellis Dee · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of DJ Ellis Dee on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
-BEGIN:VEVENT
-UID:dj-ellis-dee-20261216T1800@ibizastardustradio
-DTSTAMP:20261017T170000Z
-DTSTART:20261216T170000Z
-DTEND:20261216T180000Z
-SUMMARY:DJ Ellis Dee on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-dj-ellis-dee
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:TENTATIVE
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:DJ Ellis Dee starts in 15 minutes
-END:VALARM
-END:VEVENT
 END:VCALENDAR

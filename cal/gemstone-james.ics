@@ -7,20 +7,4 @@ X-WR-CALNAME:Gemstone James · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of Gemstone James on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
-BEGIN:VEVENT
-UID:gemstone-james-20261211T2300@ibizastardustradio
-DTSTAMP:20261012T220000Z
-DTSTART:20261211T220000Z
-DTEND:20261211T230000Z
-SUMMARY:Gemstone James on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-gemstone-james
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:Gemstone James starts in 15 minutes
-END:VALARM
-END:VEVENT
 END:VCALENDAR

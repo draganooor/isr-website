@@ -1,0 +1,111 @@
+{
+ "_": "Face boxes set by hand where the face finder (scripts/face_focus.py) misses the face or gets it wrong: [x0, y0, x1, y1] as fractions of the photo; null = no face, keep the default crop. Always wins over the face finder.",
+ "photos/akola.jpg": [
+  0.28,
+  0.12,
+  0.72,
+  0.62
+ ],
+ "photos/charles-m.jpg": [
+  0.35,
+  0.12,
+  0.65,
+  0.38
+ ],
+ "photos/coopstar.jpg": [
+  0.32,
+  0.04,
+  0.55,
+  0.24
+ ],
+ "photos/darl.jpg": [
+  0.45,
+  0.0,
+  0.65,
+  0.1
+ ],
+ "photos/dj-akoj.jpg": [
+  0.25,
+  0.12,
+  0.9,
+  0.85
+ ],
+ "photos/dj-ellis-dee.jpg": [
+  0.4,
+  0.15,
+  0.62,
+  0.45
+ ],
+ "photos/dj-mqz.jpg": [
+  0.3,
+  0.12,
+  0.5,
+  0.32
+ ],
+ "photos/dj-sol.jpg": [
+  0.36,
+  0.27,
+  0.5,
+  0.45
+ ],
+ "photos/franz-dettori.jpg": [
+  0.25,
+  0.3,
+  0.75,
+  0.75
+ ],
+ "photos/giannicatania.jpg": [
+  0.35,
+  0.15,
+  0.75,
+  0.7
+ ],
+ "photos/gregooz.jpg": [
+  0.42,
+  0.17,
+  0.58,
+  0.3
+ ],
+ "photos/husbeat.jpg": [
+  0.4,
+  0.3,
+  0.55,
+  0.45
+ ],
+ "photos/j-leao.jpg": [
+  0.6,
+  0.43,
+  0.78,
+  0.6
+ ],
+ "photos/john-alenca.jpg": [
+  0.45,
+  0.25,
+  0.75,
+  0.68
+ ],
+ "photos/matthew-mares.jpg": [
+  0.48,
+  0.22,
+  0.62,
+  0.45
+ ],
+ "photos/mr-taffu-dj.jpg": [
+  0.5,
+  0.12,
+  0.8,
+  0.6
+ ],
+ "photos/renoir.jpg": [
+  0.35,
+  0.05,
+  1.0,
+  0.95
+ ],
+ "photos/robert-james-perkins.jpg": [
+  0.32,
+  0.25,
+  0.68,
+  0.75
+ ]
+}

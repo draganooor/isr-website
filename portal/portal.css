@@ -11,7 +11,10 @@ a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 header{display:flex;align-items:center;gap:16px;padding:16px max(5vw,16px);border-bottom:1px solid var(--line);flex-wrap:wrap}
-header .home{text-decoration:none;font-weight:500;margin-right:auto}
+header .home{text-decoration:none;font-weight:500;margin-right:auto;display:inline-flex;align-items:center;gap:10px;cursor:pointer}
+/* ISR logo top left, links to the home page (Dragan 16.12.2026) */
+header .home img{width:40px;height:40px;border-radius:50%;flex:none;display:block}
+@media(max-width:380px){header .home span{display:none}}
 header .who{font-size:14px;color:var(--mute)}
 main{max-width:860px;margin:0 auto;padding:32px 16px 80px}
 .mute{color:var(--mute)}
@@ -101,3 +104,23 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 .slot.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 #sBooked{margin-bottom:4px}
 .fans{margin:-6px 0 18px;padding:12px 16px;border-radius:14px;background:var(--sage);font-size:15px}
+/* prize wheel (resident/wheel.js) */
+.wheelbox{max-width:320px;margin:8px auto;position:relative}.wheel{width:100%;height:auto;display:block}.wheel text{font:500 11px Inter,sans-serif;fill:#1c1c1e}.odds{list-style:none;padding:0;margin:8px 0}.odds .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;border:1px solid rgba(0,0,0,.1)}
+
+/* language menu in the header (portal/i18n.js) */
+.langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}
+.wheelbox[data-spin]{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.wheelbox[data-spin]:active{cursor:grabbing}.wheelhint{text-align:center}
+
+/* prize wheel hub: the sparkling ISR logo from the home page (index.html .glow), Dragan 16.12.2026 */
+.wheelhub{position:absolute;left:50%;top:50%;width:25%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle,#1d1a17 0,#0c0b0a 70%);box-shadow:0 0 0 1px rgba(251,190,72,.35),0 0 14px rgba(251,190,72,.45);--k:.5}
+.wheelhub img{position:absolute;inset:0;width:100%;height:100%}
+.wheelhub .l-text{animation:wh-breathe 3.2s ease-in-out infinite}
+.wheelhub .l-star{transform-origin:50% 23%;animation:wh-twinkle 2.4s ease-in-out infinite}
+.wheelhub .l-ring{animation:wh-spin 40s linear infinite,wh-flicker 1.6s steps(2) infinite}
+.wheelhub i{position:absolute;width:calc(var(--s)*var(--k,1));height:calc(var(--s)*var(--k,1));left:var(--x);top:var(--y);background:#fff6d8;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);opacity:0;animation:wh-spark var(--d) ease-in-out infinite;animation-delay:var(--t);filter:drop-shadow(0 0 6px #fbbe48)}
+@keyframes wh-breathe{0%,100%{filter:drop-shadow(0 0 4px rgba(251,190,72,.5))}50%{filter:drop-shadow(0 0 16px rgba(251,190,72,.95)) drop-shadow(0 0 30px rgba(251,190,72,.5))}}
+@keyframes wh-twinkle{0%,100%{transform:scale(1);filter:drop-shadow(0 0 6px rgba(255,214,120,.6))}50%{transform:scale(1.08);filter:drop-shadow(0 0 22px rgba(255,230,160,1)) drop-shadow(0 0 40px rgba(251,190,72,.7))}}
+@keyframes wh-spin{to{transform:rotate(360deg)}}
+@keyframes wh-flicker{50%{opacity:.55}}
+@keyframes wh-spark{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){.wheelhub *{animation:none!important}.wheelhub i{opacity:.8}}

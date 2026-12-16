@@ -1,18 +1,25 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
-import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg, upload, shrink, residents, niceError, typeOf } from "../portal/fb.js";
-import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, firstBookable, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks } from "../portal/slots.js?v=5";
+import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
+import { t, tn, LANG, LOC, PAYPAL_LOCALE, translatePage, languageMenu } from "./i18n.js?v=27";
+import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
+import { MAX_PHOTOS, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
+import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, firstBookable, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks, planFor, perWeek } from "../portal/slots.js?v=8";
 
+// language from the browser (resident/i18n.js): fixed texts of the page, plus the menu to change it
+translatePage(); languageMenu($("#logout"));
+const setMsg = (el, s, k) => setMsg0(el, t(s), k);
+const niceError = e => { const s = niceError0(e), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };
 const show = id => ["loading", "welcome", "login", "signup", "nolink", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
-let me = null, acc = null, unsub = [];
+let me = null, acc = null, unsub = [], COMM = null, GUEST = false, guestMod = null;
 const FREQ = { weekly: "weekly", biweekly: "every two weeks", monthly: "monthly", once: "one-off" };
 const STATUS = { new: ["Received", "new"], done: ["In the schedule", "done"] };
 const today = () => new Date().toISOString().slice(0, 10);
-const fmtDate = s => s ? new Date(s + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "";
+const fmtDate = s => s ? new Date(s + "T12:00:00").toLocaleDateString(LOC, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "";
 
 // login
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault(); setMsg($("#lMsg"), "");
-  try { await authM.signInWithEmailAndPassword(auth, $("#lEmail").value.trim(), $("#lPass").value); }
+  try { await authM.signInWithEmailAndPassword(auth, $("#lEmail").value.trim(), $("#lPass").value); window.plausible?.("Resident login"); }
   catch (err) { setMsg($("#lMsg"), niceError(err), "err"); }
 });
 // password links come from ISR's own address: pwreq/{id} is picked up by the calendar sync (scripts/password_links.py)
@@ -32,8 +39,8 @@ $("#uBack").addEventListener("click", () => me ? authM.signOut(auth) : show("log
 let DJS = null, pick = null;
 async function openSignup() {
   $("#uCreds").classList.toggle("hidden", !!me);
-  $("#uBack").textContent = me ? "Log out" : "Back to log in";
-  $("#uBtn").textContent = me ? "Send my request" : "Create my login";
+  $("#uBack").textContent = t(me ? "Log out" : "Back to log in");
+  $("#uBtn").textContent = t(me ? "Send my request" : "Create my login");
   if (!me && $("#lEmail").value) $("#uEmail").value = $("#lEmail").value.trim();
   show("signup"); $("#uDj").focus();
   if (!DJS) DJS = await fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(l => l.filter(r => r.active !== false).sort((a, b) => a.name.localeCompare(b.name))).catch(() => []);
@@ -45,7 +52,7 @@ $("#uDj").addEventListener("input", () => {
   pick = (DJS || []).find(r => norm(r.name) === q) || null;
   const hits = q && !pick ? (DJS || []).filter(r => norm(r.name).includes(q)).slice(0, 8) : [];
   $("#uDjs").innerHTML = hits.map(r => `<button type="button" class="btn ghost" data-pick="${esc(r.slug)}">${esc(r.name)}</button>`).join("");
-  $("#uHint").textContent = !q ? "" : pick ? "✓ That's your page." : hits.length ? "Tap your name." : "We can't find this name on our website. Send it anyway and ISR will check it.";
+  $("#uHint").textContent = t(!q ? "" : pick ? "✓ That's your page." : hits.length ? "Tap your name." : "We can't find this name on our website. Send it anyway and ISR will check it.");
 });
 $("#uDjs").addEventListener("click", e => {
   const r = (DJS || []).find(x => x.slug === e.target.dataset.pick);
@@ -101,16 +108,16 @@ function waiting(u) {
     hasReq = !!r;
     if (!r) return openSignup();
     $("#nlBody").innerHTML = r.status === "declined"
-      ? `<p>We couldn't link this login to a resident page. If you're a resident, please message us on <a href="https://www.instagram.com/ibizastardustradio" target="_blank" rel="noopener">Instagram</a> and we'll sort it out.</p>`
+      ? `<p>${t("We couldn't link this login to a resident page. If you're a resident, please message us on {ig} and we'll sort it out.", { ig: '<a href="https://www.instagram.com/ibizastardustradio" target="_blank" rel="noopener">Instagram</a>' })}</p>`
       : !r.verified && confirmed
-      ? `<p>Thanks for confirming your email! One moment, we're checking it…</p>`
+      ? `<p>${t("Thanks for confirming your email! One moment, we're checking it…")}</p>`
       : !r.verified
-      ? `<p>One last step: we're sending a link to <b>${esc(u.email)}</b> from residents@ibizastardustradio.com. Tap it to confirm your email, this page then moves on by itself.</p>
-         <p class="mute small">It can take a minute. Nothing there? Check your spam folder.</p>
-         <div class="actions"><button class="btn ghost" id="nlAgain"${r.resend ? " disabled" : ""}>${r.resend ? "New link on its way…" : "Send the link again"}</button></div>`
-      : `<p>Thanks, ${esc(r.name)}! We're linking your login to your resident page.</p>
-         <p class="mute">If this is the email of your Patreon membership, it happens by itself within a few minutes and this page opens on its own. Otherwise ISR confirms it by hand, usually within a day, and you get an email.</p>`;
-    if (r.status !== "declined") $("#nlBody").insertAdjacentHTML("beforeend", `<button type="button" class="linkbtn" id="nlFix">Wrong DJ name? Change it</button>`);
+      ? `<p>${t("One last step: we're sending a link to {email} from residents@ibizastardustradio.com. Tap it to confirm your email, this page then moves on by itself.", { email: `<b>${esc(u.email)}</b>` })}</p>
+         <p class="mute small">${t("It can take a minute. Nothing there? Check your spam folder.")}</p>
+         <div class="actions"><button class="btn ghost" id="nlAgain"${r.resend ? " disabled" : ""}>${t(r.resend ? "New link on its way…" : "Send the link again")}</button></div>`
+      : `<p>${t("Thanks, {name}! We're linking your login to your resident page.", { name: esc(r.name) })}</p>
+         <p class="mute">${t("If this is the email of your Patreon membership, it happens by itself within a few minutes and this page opens on its own. Otherwise ISR confirms it by hand, usually within a day, and you get an email.")}</p>`;
+    if (r.status !== "declined") $("#nlBody").insertAdjacentHTML("beforeend", `<button type="button" class="linkbtn" id="nlFix">${t("Wrong DJ name? Change it")}</button>`);
   }, () => openSignup()));
 }
 $("#nolink").addEventListener("click", async e => {
@@ -131,7 +138,7 @@ if (INVITE) {
   fsM.getDoc(fsM.doc(db, "invites", INVITE)).then(d => {
     if (!d.exists()) throw 0;
     invite = d.data();
-    $("#wHello").textContent = `Welcome, ${invite.name}`; $("#wEmail").textContent = invite.email;
+    $("#wHello").textContent = t("Welcome, {name}", { name: invite.name }); $("#wEmail").textContent = invite.email;
     show("welcome"); $("#wPass").focus();
   }).catch(() => {
     activating = false; history.replaceState(null, "", location.pathname);
@@ -145,6 +152,16 @@ $("#welcomeForm").addEventListener("submit", async e => {
   if (p.length < 8) return setMsg(msg, "Please use at least 8 characters.", "err");
   if (p !== $("#wPass2").value) return setMsg(msg, "The two passwords don't match.", "err");
   btn.disabled = true; setMsg(msg, "Saving…");
+  if (guestInvite) try {
+    const c = await authM.createUserWithEmailAndPassword(auth, String(guestInvite.email).trim().toLowerCase(), p);
+    activating = false; return onAuth(c.user);
+  } catch (err) {
+    btn.disabled = false;
+    if (err.code !== "auth/email-already-in-use") return setMsg(msg, niceError(err), "err");
+    // this email has a login already: log in with it (or get a password link), the guest link stays in this tab
+    activating = false; $("#lEmail").value = guestInvite.email; show("login"); $("#lPass").focus();
+    return setMsg($("#lMsg"), "This email already has a login. Log in with your password, or tap the link below to set a new one.", "ok");
+  }
   if (RESET) try {
     await authM.confirmPasswordReset(auth, RESET, p);
     const c = await authM.signInWithEmailAndPassword(auth, resetEmail, p);
@@ -168,7 +185,7 @@ if (RESET) {
   activating = true;
   authM.verifyPasswordResetCode(auth, RESET).then(email => {
     resetEmail = email;
-    $("#wHello").textContent = "Set your password"; $("#wEmail").textContent = email;
+    $("#wHello").textContent = t("Set your password"); $("#wEmail").textContent = email;
     show("welcome"); $("#wPass").focus();
   }).catch(() => {
     activating = false; history.replaceState(null, "", location.pathname);
@@ -177,25 +194,76 @@ if (RESET) {
   });
 }
 
+// Guest DJs (Dragan 15.12.2026): the button in the acceptance / supporter mail opens /resident/?guest=<key> (guestBook key).
+// New here: they choose a password for the email the key was sent to; that makes their login, and onAuth then links it as a
+// guest login (access/{uid}.role "guest", firestore.rules checks the key and the email). Already a login: log in, same thing.
+const GUESTKEY = (new URLSearchParams(location.search).get("guest") || "").replace(/[^\w-]/g, "");
+let guestInvite = null;
+if (GUESTKEY && !INVITE && !RESET) {
+  activating = true;
+  Promise.all([auth.authStateReady(), fsM.getDoc(fsM.doc(db, "guestBook", GUESTKEY))]).then(([, d]) => {
+    history.replaceState(null, "", location.pathname + location.hash);
+    if (!d.exists()) throw 0;
+    guestInvite = d.data();
+    const u = auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null;
+    if (u && u.email.toLowerCase() === String(guestInvite.email).toLowerCase()) { activating = false; return onAuth(u); }
+    if (u) authM.signOut(auth).catch(() => {});
+    $("#wHello").textContent = t("Welcome, {name}", { name: guestInvite.name }); $("#wEmail").textContent = guestInvite.email;
+    show("welcome"); $("#wPass").focus();
+  }).catch(() => {
+    activating = false; guestInvite = null;
+    setMsg($("#lMsg"), "This link was already used or has expired. Type your email below and tap the link to get a new one.", "err");
+    onAuth(auth.currentUser);
+  });
+}
+
 authM.onAuthStateChanged(auth, u => { if (!activating) onAuth(u); });
+let d0 = false;
 async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
-  unsub.forEach(f => f()); unsub = []; me = u; acc = null;
+  unsub.forEach(f => f()); unsub = []; me = u; acc = null; archLoaded = false; pushMod?.stopPush(); guestMode(false); d0 = false;
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
-  import("../portal/chat.js").then(m => m.stopChat()).catch(() => {});
+  import("../portal/chat.js?v=20").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) return show("login");
   show("loading");
   try {
     const d = await fsM.getDoc(fsM.doc(db, "access", u.uid));
+    d0 = d.exists();
     acc = d.exists() && !d.data().disabled ? d.data() : null;
   } catch (e) { acc = null; }
+  // guest link (?guest=…): make this login a guest login, or move it to the newer key (e.g. Supporter after a donation)
+  if (guestInvite && u.email.toLowerCase() === String(guestInvite.email).toLowerCase()) try {
+    const ref = fsM.doc(db, "access", u.uid);
+    if (!acc && !d0) { await fsM.setDoc(ref, { role: "guest", gid: guestInvite.gid, name: guestInvite.name, email: u.email.toLowerCase(), slug: "guest-" + guestInvite.gid, bookKey: GUESTKEY, kind: guestInvite.kind, t: fsM.serverTimestamp() }); window.plausible?.("Guest login"); }
+    else if (acc && acc.role === "guest" && acc.bookKey !== GUESTKEY && acc.gid === guestInvite.gid) await fsM.updateDoc(ref, { bookKey: GUESTKEY, kind: guestInvite.kind });
+    const d = await fsM.getDoc(ref); acc = d.exists() && !d.data().disabled ? d.data() : null;
+  } catch (e) { console.error(e); }
+  if (!acc && guestInvite) { show("login"); return setMsg($("#lMsg"), "Something went wrong with your guest login. Please reply to our email and we'll sort it out.", "err"); }
   if (!acc) return waiting(u);
-  $("#hello").textContent = "Hi " + acc.name; watchFans();
+  saveLangs(u.uid);
+  if (acc.role === "guest") return startGuestMode();
+  $("#hello").textContent = t("Hi {name}", { name: acc.name }); watchFans();
   $("#sDate").min = ibizaDay(); checkDeadline();
-  show("portal"); watchLists(); loadPage(); startSlots(); startArchive();
-  import("../portal/chat.js").then(m => m.watchChat(acc.slug)).catch(() => {});
-  import("./tracks.js?v=3").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  show("portal"); watchLists(); loadPage(); startSlots();
+  // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
+  const deep = location.hash.slice(1); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
+  import("../portal/chat.js?v=20").then(m => m.watchChat(acc.slug)).catch(() => {});
+  // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
+  import("../portal/community.js?v=6").then(m => {
+    const c = m.startCommunity({ root: $("#community"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC });
+    COMM = c; unsub.push(() => { c.stop(); if (COMM === c) COMM = null; });
+    if (document.querySelector('[data-tab="community"]').getAttribute("aria-selected") === "true") c.show();
+  }).catch(err => console.error(err));
+  import("./tracks.js?v=25").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./wheel.js?v=43").then(m => unsub.push(m.watchWheel(me, b => { BONUS = b; tierInfo(); }))).catch(err => console.error(err));
+}
+
+// Remember the languages of this resident's browser (first 5), so the daily Patreon sync can report a language
+// Mission Control doesn't speak yet (Dragan 13.12.2026: add every resident's language, translated by hand).
+function saveLangs(uid) {
+  const l = [...new Set((navigator.languages?.length ? navigator.languages : [navigator.language || ""]).map(x => String(x).slice(0, 2).toLowerCase()).filter(x => /^[a-z]{2}$/.test(x)))].slice(0, 5);
+  if (l.length && l.join() !== (acc.langs || []).join()) fsM.updateDoc(fsM.doc(db, "access", uid), { langs: l }).catch(() => {});
 }
 
 // listeners who follow this resident on the website (counted by the "Followers" GitHub Action)
@@ -203,21 +271,95 @@ function watchFans() {
   unsub.push(fsM.onSnapshot(fsM.doc(db, "public", "followers"), d => {
     const n = d.exists() ? +((d.data().counts || {})[acc.slug] || 0) : 0, el = $("#fans");
     el.classList.toggle("hidden", !n);
-    el.textContent = `🔔 ${n} listener${n === 1 ? "" : "s"} follow${n === 1 ? "s" : ""} you on the website. They get a push message when your show is announced on Monday and when you go live.`;
+    el.textContent = "🔔 " + tn(n, "{n} listener follows you on the website. They get a push message when your show is announced on Monday and when you go live.", "{n} listeners follow you on the website. They get a push message when your show is announced on Monday and when you go live.");
   }, () => {}));
 }
 
 // tabs
 document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
-  document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== b.dataset.tab));
+  // guests: their own booking panel, the push tab, and for everything else what residents can do there
+  const panel = !GUEST ? b.dataset.tab : b.dataset.tab === "book" ? "gbook" : ["push", "merch"].includes(b.dataset.tab) ? b.dataset.tab : "locked";
+  if (panel === "locked" && guestMod) $("#lockedCard").innerHTML = guestMod.lockedPanel(b.dataset.tab);
+  document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== panel));
+  if (COMM) b.dataset.tab === "community" ? COMM.show() : COMM.hide();
 }));
+
+// Guest version of Mission Control (resident/guest.js, Dragan 15.12.2026): same page, everything but booking and push
+// carries an "Only for Residents" stamp. Nothing of the resident area starts for a guest login.
+function guestMode(on) {
+  GUEST = on;
+  $("#portal").classList.toggle("guest", on);
+  $("#guestNote").classList.toggle("hidden", !on);
+  if (!on) $("#residentInvite").classList.add("hidden"); // only invited guests see it (resident/guest.js)
+  document.querySelectorAll("[data-tab]").forEach(b => {
+    const lock = on && !["book", "push", "merch"].includes(b.dataset.tab); // the shop is open to guests too (Dragan 15.12.2026)
+    b.classList.toggle("locked", lock);
+    if (lock) b.dataset.stamp = guestMod ? guestMod.STAMP() : t("Only for Residents"); else delete b.dataset.stamp;
+  });
+  if (on) { $("#fans").classList.add("hidden"); $("#wheelCard").classList.add("hidden"); requestAnimationFrame(fitStamps); document.fonts?.ready.then(fitStamps); }
+  requestAnimationFrame(() => evenTabs());
+}
+// "Only for Residents" as large as possible but always on one line (Dragan 16.12.2026): the widest label in this language
+// has to fit inside the narrowest locked tab; at most 12 px so it stays smaller than the tab name
+function fitStamps() {
+  const locked = [...document.querySelectorAll("#portal.guest .tabs button.locked")].filter(b => b.offsetParent);
+  if (!locked.length) return;
+  const ctx = (fitStamps.c ||= document.createElement("canvas").getContext("2d"));
+  const inner = Math.min(...locked.map(b => { const cs = getComputedStyle(b); return b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); }));
+  ctx.font = "600 10px Inter, sans-serif";
+  const box = inner - 10; // padding and border of the label plus a little air
+  const text = Math.max(...locked.map(b => ctx.measureText(b.dataset.stamp || "").width)) * 0.98; // letter-spacing -0.2 px
+  const fs = Math.max(4.5, Math.min(12, 10 * box / text));
+  $("#portal").style.setProperty("--lkfs", fs.toFixed(2) + "px");
+}
+addEventListener("resize", () => { if (GUEST) fitStamps(); });
+// Symmetric tab rows (Dragan 15.12.2026): every row of tab buttons fills the width, with equal buttons. As many columns
+// as the widest button allows (2 on a phone), each button gets the same share; the arrow row and the guest top row stretch.
+function evenTabs() {
+  const tabs = $(".tabs");
+  if (!tabs || !tabs.offsetWidth) return;
+  const top = b => b.closest(".steps") && !GUEST || GUEST && ["book", "push", "merch"].includes(b.dataset.tab);
+  tabs.classList.remove("even");
+  $("#portal").style.setProperty("--lkfs", "4.5px"); // the label must not widen the tabs while they are measured
+  const all = [...tabs.querySelectorAll("button[data-tab]")];
+  all.forEach(b => b.classList.toggle("cell", !top(b)));
+  const grid = all.filter(b => b.offsetParent && !top(b));
+  if (!grid.length) return;
+  const gap = parseFloat(getComputedStyle(tabs).columnGap) || 8, W = tabs.clientWidth;
+  const widest = Math.max(...grid.map(b => b.offsetWidth));
+  const cols = Math.max(1, Math.min(grid.length, Math.floor((W + gap) / (widest + gap))));
+  tabs.style.setProperty("--cols", cols);
+  tabs.classList.add("even");
+  if (GUEST) fitStamps();
+}
+{
+  let raf = 0;
+  const again = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(evenTabs); };
+  const tabs = $(".tabs");
+  if (tabs) {
+    new ResizeObserver(again).observe(tabs);
+    new MutationObserver(ms => { if (ms.some(m => m.target !== tabs)) again(); }).observe(tabs, { subtree: true, childList: true, characterData: true });
+    document.fonts?.ready.then(again);
+  }
+}
+async function startGuestMode() {
+  try { guestMod = await import("./guest.js?v=12"); } catch (e) { console.error(e); }
+  $("#hello").textContent = t("Hi {name}", { name: acc.name });
+  guestMode(true); show("portal");
+  const deep = location.hash.slice(1);
+  document.querySelector(`[data-tab="${deep === "push" ? "push" : "book"}"]`).click();
+  let booked = [];
+  guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); } });
+  // the push tab works like for residents, with the guest's booked show
+  import("./push.js?v=15").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
+}
 
 // pre-launch: until the new website is public, residents can only prepare their page; the other tabs are greyed out.
 // At launch: set PRELAUNCH to false (or delete this block and the #preNote line in index.html).
 const PRELAUNCH = false;
 if (PRELAUNCH) {
-  document.querySelectorAll("[data-tab]").forEach(b => { if (b.dataset.tab !== "page") { b.disabled = true; b.title = "Opens when our new website goes live"; } });
+  document.querySelectorAll("[data-tab]").forEach(b => { if (b.dataset.tab !== "page") { b.disabled = true; b.title = t("Opens when our new website goes live"); } });
   document.querySelector('[data-tab="page"]').click();
   $("#preNote").classList.remove("hidden");
 }
@@ -253,7 +395,7 @@ const countTags = t => ({ at: (t.match(/(^|\s)@[\w.]+/g) || []).length, hash: (t
 function updateCount() {
   const c = countTags($("#sCap").value), el = $("#sCount");
   const n = $("#sCap").value.length;
-  el.innerHTML = `Characters: <b class="${n > 2200 ? "warn" : ""}">${n} / 2200</b> · Artists tagged: <b class="${c.at > 20 ? "warn" : ""}">${c.at} / 20</b> · Hashtags: <b class="${c.hash > 5 ? "warn" : ""}">${c.hash} / 5</b>`;
+  el.innerHTML = `${t("Characters")}: <b class="${n > 2200 ? "warn" : ""}">${n} / 2200</b> · ${t("Artists tagged")}: <b class="${c.at > 20 ? "warn" : ""}">${c.at} / 20</b> · ${t("Hashtags")}: <b class="${c.hash > 5 ? "warn" : ""}">${c.hash} / 5</b>`;
   return c;
 }
 $("#sCap").addEventListener("input", updateCount); updateCount();
@@ -264,18 +406,60 @@ function deadlineFor(air) {
   d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); // Monday of the air week
   const monday = d.toISOString().slice(0, 10);
   d.setUTCDate(d.getUTCDate() - 1);
-  return { monday, sunday: d.toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }) };
+  return { monday, sunday: d.toLocaleDateString(LOC, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }) };
 }
 const isLate = air => !!air && ibizaDay() >= deadlineFor(air).monday;
 function checkDeadline() {
   const air = $("#sDate").value, box = $("#sLate");
   if (!isLate(air)) return box.classList.add("hidden");
-  box.innerHTML = `<b>The deadline for this show has passed.</b> Shows are due by Sunday midnight (Ibiza time) in the week before they air, so for this date the deadline was ${esc(deadlineFor(air).sunday)}. You can still submit it and we'll try to get it scheduled, but we can't promise. If it doesn't fit in, we'll play your last submission instead.`;
+  box.innerHTML = `<b>${t("The deadline for this show has passed.")}</b> ${t("Shows are due by Sunday midnight (Ibiza time) in the week before they air, so for this date the deadline was {date}. You can still submit it and we'll try to get it scheduled, but we can't promise. If it doesn't fit in, we'll play your last submission instead.", { date: esc(deadlineFor(air).sunday) })}`;
   box.classList.remove("hidden");
 }
 $("#sDate").addEventListener("change", checkDeadline);
-const ibizaClock = () => { const el = $("#sIbiza"); if (el) el.textContent = "Right now it's " + new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }) + " in Ibiza."; };
+const ibizaClock = () => { const el = $("#sIbiza"); if (el) el.textContent = t("Right now it's {time} in Ibiza.", { time: new Date().toLocaleTimeString(LOC, { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }) }); };
 ibizaClock(); setInterval(ibizaClock, 30000);
+// Instagram promo time (Dragan, 13.12.2026): residents choose day and time of their Instagram post themselves (Ibiza time).
+// Nothing chosen = standard: 3 days before the show, at the show time. The time goes with the show (postAt, "YYYY-MM-DDTHH:MM"
+// Ibiza time) into the sheet "2. Resident Promotion" (scripts/archive_drive.py), where the poster run takes it for Buffer.
+const IBZ = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+function ibizaToDate(day, hm) { // Ibiza wall time → Date
+  if (!/^\d{4}-\d\d-\d\d$/.test(day || "") || !/^\d\d:\d\d/.test(hm || "")) return null;
+  const want = Date.parse(`${day}T${hm.slice(0, 5)}:00Z`);
+  let t = want;
+  for (let i = 0; i < 3; i++) {
+    const p = Object.fromEntries(IBZ.formatToParts(new Date(t)).map(x => [x.type, x.value]));
+    t += want - Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+  }
+  return new Date(t);
+}
+const POST_LEAD = 2 * 3600e3, POST_BEFORE_SHOW = 3600e3; // earliest 2 h from now (poster needs preparing), latest 1 h before the show
+const fmtAt = (d, tz) => d.toLocaleString(LOC, { ...(tz ? { timeZone: tz } : {}), weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+// bold Ibiza time, plus the visitor's own time in small grey when it differs
+const atHTML = d => { const ibz = fmtAt(d, "Europe/Madrid"), own = fmtAt(d); return `<b>${t("{when} Ibiza time", { when: esc(ibz) })}</b>${own !== ibz ? ` <span class="mute small">${t("(= {when} your time)", { when: esc(own) })}</span>` : ""}`; };
+function postPlan() {
+  if ($("#sWhen").value !== "pick") return {};
+  const d = $("#sPostDate").value, h = $("#sPostTime").value, at = ibizaToDate(d, h), show = ibizaToDate($("#sDate").value, $("#sTime").value);
+  if (!at) return { err: "Please choose the day and time for your Instagram post, or go with the standard (3 days before your show)." };
+  if (at.getTime() < Date.now() + POST_LEAD) return { err: "Please choose a post time at least 2 hours from now, so we can prepare your poster.", at };
+  if (show && at.getTime() > show.getTime() - POST_BEFORE_SHOW) return { err: "Your promo has to go out at least 1 hour before your show starts.", at };
+  return { postAt: `${d}T${h.slice(0, 5)}`, at };
+}
+function drawPostInfo() {
+  const pick = $("#sWhen").value === "pick", el = $("#sPostInfo"), air = $("#sDate").value;
+  $("#sPostBox").classList.toggle("hidden", !pick);
+  $("#sPostDate").min = ibizaDay(); if (air) $("#sPostDate").max = air; else $("#sPostDate").removeAttribute("max");
+  if (pick) {
+    const p = postPlan();
+    el.innerHTML = p.at ? (p.err ? `<span class="warn">${esc(t(p.err))}</span>` : t("Your promo goes out on {when}.", { when: atHTML(p.at) })) : esc(t("Choose a day and time between now and 1 hour before your show."));
+    return;
+  }
+  const show = ibizaToDate(air, $("#sTime").value);
+  if (!show) return el.innerHTML = "";
+  const std = new Date(show.getTime() - 3 * 864e5);
+  el.innerHTML = std.getTime() > Date.now() + POST_LEAD ? t("Standard: your promo goes out on {when}.", { when: atHTML(std) }) : esc(t("Standard: 3 days before is already past, so your promo goes out as soon as possible."));
+}
+["#sWhen", "#sPostDate", "#sPostTime", "#sDate", "#sTime"].forEach(id => { $(id).addEventListener("change", drawPostInfo); $(id).addEventListener("input", drawPostInfo); });
+drawPostInfo();
 // "" = ready MP3 192 kbps, "convert" = will be turned into one, otherwise an error text
 async function checkAudio(f) {
   if (f.size > 1.6e9) return "This file is bigger than 1.5 GB. Please upload your show of about 60 minutes.";
@@ -296,15 +480,15 @@ function startJob(f, convert) {
   const fmsg = $("#sFileMsg"), bar = $("#sBar");
   const j = { orig: f.name, converted: convert, cancelled: false, abort: new AbortController(), done: false };
   $("#sBtn").disabled = true;
-  $("#sCancel").textContent = "Cancel upload"; $("#sCancel").classList.remove("hidden");
+  $("#sCancel").textContent = t("Cancel upload"); $("#sCancel").classList.remove("hidden");
   const show = (text, p, kind = "") => { if (j.cancelled) return; setMsg(fmsg, text, kind); bar.hidden = false; if (p == null) bar.removeAttribute("value"); else bar.value = p; };
   j.promise = (async () => {
     let out = f;
     if (convert) {
-      show("Uploading… 0%", 0);
+      show(t("Uploading… {p}%", { p: 0 }), 0);
       try {
         const { toMp3 } = await import("../portal/convert.js");
-        out = await toMp3(f, { signal: j.abort.signal, onProgress: p => show(`Uploading… ${Math.round(p * 50)}%`, p / 2) });
+        out = await toMp3(f, { signal: j.abort.signal, onProgress: p => show(t("Uploading… {p}%", { p: Math.round(p * 50) }), p / 2) });
       } catch (err) {
         if (j.cancelled) throw err;
         console.error(err);
@@ -315,13 +499,13 @@ function startJob(f, convert) {
     }
     const path = `shows/${me.uid}/${Date.now()}-${safeName(out.name)}`;
     const base = convert ? 0.5 : 0, part = convert ? 0.5 : 1;
-    show(`Uploading… ${Math.round(base * 100)}%`, base);
+    show(t("Uploading… {p}%", { p: Math.round(base * 100) }), base);
     j.task = stM.uploadBytesResumable(stM.ref(st, path), out, { contentType: "audio/mpeg" });
     await new Promise((ok, fail) => j.task.on("state_changed",
-      s => { const p = base + part * (s.totalBytes ? s.bytesTransferred / s.totalBytes : 0); show(`Uploading… ${Math.round(p * 100)}%`, p); }, fail, ok));
+      s => { const p = base + part * (s.totalBytes ? s.bytesTransferred / s.totalBytes : 0); show(t("Uploading… {p}%", { p: Math.round(p * 100) }), p); }, fail, ok));
     j.path = path; j.out = out; j.done = true;
     show("Upload complete ✓", 1, "ok");
-    if (job === j) { $("#sBtn").disabled = false; $("#sCancel").textContent = "Remove this file"; }
+    if (job === j) { $("#sBtn").disabled = false; $("#sCancel").textContent = t("Remove this file"); }
     return j;
   })();
   j.promise.catch(err => { if (!j.cancelled) { $("#sCancel").classList.add("hidden"); setMsg(fmsg, err.message?.startsWith("Sorry") || err.message?.startsWith("This show") ? err.message : niceError(err), "err"); bar.hidden = true; } });
@@ -349,7 +533,9 @@ $("#showForm").addEventListener("submit", async e => {
   const c = updateCount(), photo = $("#pFiles").files[0];
   if (c.at > 20) return setMsg(msg, "Please tag at most 20 artists in your caption.", "err");
   if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
-  if (photo && (photo.size > 3e8 || !/^image\//.test(typeOf(photo)))) return setMsg(msg, `"${photo.name}" is not a photo. Please choose a JPG, PNG or HEIC photo.`, "err");
+  const plan = postPlan();
+  if (plan.err) return setMsg(msg, plan.err, "err");
+  if (photo && (photo.size > 3e8 || !/^image\//.test(typeOf(photo)))) return setMsg(msg, t('"{name}" is not a photo. Please choose a JPG, PNG or HEIC photo.', { name: photo.name }), "err");
   btn.disabled = true;
   const j = job;
   try {
@@ -359,15 +545,15 @@ $("#showForm").addEventListener("submit", async e => {
     const caption = $("#sCap").value.trim();
     // the promo photo goes to ISR's promo list (with the caption), so the Instagram post can be prepared from there
     if (photo) {
-      setMsg(msg, "Uploading your photo… 0%");
-      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(photo.name)}`, photo, $("#sBar"), typeOf(photo), p => setMsg(msg, `Uploading your photo… ${Math.round(p * 100)}%`));
+      setMsg(msg, t("Uploading your photo… {p}%", { p: 0 }));
+      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(photo.name)}`, photo, $("#sBar"), typeOf(photo), p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
       await fsM.addDoc(fsM.collection(db, "promo"), {
-        uid: me.uid, slug: acc.slug, name: acc.name, caption, instagram: "", showDate: $("#sDate").value,
+        uid: me.uid, slug: acc.slug, name: acc.name, caption, instagram: "", showDate: $("#sDate").value, ...(plan.postAt ? { postAt: plan.postAt } : {}),
         files: [{ path: ppath, name: photo.name, type: typeOf(photo) }], status: "new", t: fsM.serverTimestamp()
       });
     }
     await fsM.addDoc(fsM.collection(db, "shows"), {
-      uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), caption, airDate: $("#sDate").value, airTime: $("#sTime").value, ...(isLate($("#sDate").value) ? { late: true } : {}),
+      uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), caption, airDate: $("#sDate").value, airTime: $("#sTime").value, ...(isLate($("#sDate").value) ? { late: true } : {}), ...(plan.postAt ? { postAt: plan.postAt } : {}),
       path: j.path, fileName: j.out.name, ...(j.converted ? { converted: true, origName: j.orig } : {}),
       size: j.out.size, status: "new", t: fsM.serverTimestamp()
     });
@@ -375,43 +561,86 @@ $("#showForm").addEventListener("submit", async e => {
     setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
     $("#sLate").classList.add("hidden"); $("#sDate").value = "";
     $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; $("#pFiles").value = ""; updateCount();
+    $("#sWhen").value = ""; $("#sPostDate").value = ""; $("#sPostTime").value = ""; drawPostInfo();
     $("#sBar").hidden = true; setMsg($("#sFileMsg"), ""); $("#sCancel").classList.add("hidden");
     return; // stays disabled until the next file is uploaded
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });
 
-// show archive: on when scripts/mixcloud_archive.py lists this resident's shows in public/archive (the add-on, or every
-// paying resident during the free launch month), or with the add-on ("archive": true in residents.json) before the first upload
-function startArchive() {
-  Promise.all([fetch("../residents.json", { cache: "no-store" }).then(r => r.json()),
-               fsM.getDoc(fsM.doc(db, "public", "archive")).then(d => JSON.parse((d.exists() && d.data().data) || "{}")).catch(() => ({}))]).then(([l, arch]) => {
-    const r = l.find(x => x.slug === acc.slug) || {}, page = `../#dj-${encodeURIComponent(acc.slug)}`, n = (arch[acc.slug] || []).length;
-    $("#archInfo").innerHTML = r.archive || n
-      ? `<p>Your show archive is on ✓ Listeners can replay your 3 latest ISR shows right on your resident page. New shows appear there a few hours after they aired.${r.archive ? "" : " It's free for all residents during the launch month."}</p>
-         <div class="actions"><a class="btn ghost" href="${page}" target="_blank" rel="noopener">Open your resident page</a></div>`
-      : `<p>Let listeners replay your 3 latest ISR shows right on your resident page, each one with its own player.</p>
-         <p><b>How to add it:</b> pay €5 more per month on Patreon and keep your tier. On Patreon open <b>Your membership</b>, tap <b>Edit</b>, then <b>Edit</b> next to your payment amount, choose <b>Custom amount</b> and enter your current tier price plus €5. The archive switches on within a day.</p>
-         <p class="mute small">Joined through the Patreon iPhone app? There a custom amount isn't possible. Please write to residents@ibizastardustradio.com and we'll find a way.</p>
-         <div class="actions"><a class="btn" href="https://www.patreon.com/ibizastardustradio" target="_blank" rel="noopener">Open Patreon</a></div>`;
-  }).catch(() => { $("#archInfo").innerHTML = '<p class="mute">Could not load right now. Please try again later.</p>'; });
+// show archive as a PayPal subscription (€10 a month, Dragan 13.12.2026): PayPal's subscribe button with ISR's plan and the
+// resident's slug as custom_id; scripts/paypal_archive.py checks the subscription with PayPal and unlocks all shows
+let archLoaded = false;
+async function startArchive() {
+  if (archLoaded) return; archLoaded = true;
+  const box = $("#archBook"), msg = $("#archMsg"), ref = fsM.doc(db, "archiveSubs", acc.slug);
+  try {
+    const [conf, mine] = await Promise.all([fsM.getDoc(fsM.doc(db, "public", "paypalArchive")).then(d => d.data() || {}),
+                                            fsM.getDoc(ref).then(d => d.data() || null).catch(() => null)]);
+    if (mine?.active) { box.innerHTML = `<p><b>${t("Your show archive is booked ✓")}</b> ${t("All your shows appear on your resident page. You can manage or cancel the subscription in your PayPal account.")}</p>`; return; }
+    if (mine?.sub && mine.checkedSub !== mine.sub) { box.innerHTML = `<p><b>${t("Thanks!")}</b> ${t("We are checking your subscription with PayPal. Your archive switches on within a few minutes.")}</p>`; return; }
+    if (!conf.clientId || !conf.planId) { box.innerHTML = `<p class="mute small">${t("Booking opens in a few minutes. Please try again later.")}</p>`; return; }
+    await new Promise((ok, bad) => { const sc = document.createElement("script"); sc.onload = ok; sc.onerror = bad;
+      sc.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(conf.clientId)}&vault=true&intent=subscription&currency=EUR${PAYPAL_LOCALE ? "&locale=" + PAYPAL_LOCALE : ""}`;
+      document.head.appendChild(sc); });
+    box.innerHTML = `<label for="archPlan">${t("Payment")}</label><select id="archPlan" style="max-width:360px"><option value="m">${t("€9.90 a month")}</option>${conf.planYearId ? `<option value="y">${t("€99 a year (2 months free)")}</option>` : ""}</select>
+      <table id="archSum" class="small" style="max-width:360px;width:100%;margin-top:12px;border-collapse:collapse"></table>
+      <div id="archPP" style="max-width:360px;margin-top:12px"></div>`;
+    // net price, VAT and total of the chosen plan, right before paying (Dragan 13.12.2026); PayPal adds the same VAT
+    const eur = x => new Intl.NumberFormat(LOC, { style: "currency", currency: "EUR" }).format(x);
+    const sum = () => {
+      const y = $("#archPlan").value === "y", net = +(y ? conf.priceYear : conf.price) || (y ? 99 : 9.9), pct = +conf.tax || 0;
+      const vat = Math.round(net * pct) / 100, row = (a, b, bold, faint) => `<tr${bold ? ' style="font-weight:700;border-top:1px solid currentColor"' : faint ? ' class="mute" style="font-size:.85em"' : ""}><td style="padding:3px 0">${a}</td><td style="text-align:right">${b}</td></tr>`;
+      $("#archSum").innerHTML = row(y ? t("Price per year") : t("Price per month"), eur(net)) + (pct ? row(t("VAT {pct}%", { pct }), eur(vat), false, true) : "") + row(t("Total"), eur(net + vat), true);
+    };
+    $("#archPlan").addEventListener("change", sum); sum();
+    window.paypal.Buttons({
+      style: { shape: "pill", label: "subscribe" },
+      createSubscription: (data, actions) => actions.subscription.create({ plan_id: $("#archPlan").value === "y" ? conf.planYearId : conf.planId, custom_id: acc.slug }),
+      onApprove: async data => {
+        try {
+          await fsM.setDoc(ref, { uid: me.uid, slug: acc.slug, sub: data.subscriptionID, t: fsM.serverTimestamp() }, { merge: true });
+          box.innerHTML = `<p><b>${t("Thanks!")}</b> ${t("Your subscription is in. Your archive switches on within a few minutes.")}</p>`;
+        } catch (err) { setMsg(msg, t("Payment done, but we couldn't save it. Please write to residents@ibizastardustradio.com with this id: {id}", { id: data.subscriptionID }), "err"); }
+      },
+      onError: () => setMsg(msg, "PayPal could not start. Please try again later.", "err")
+    }).render("#archPP");
+  } catch (err) { box.innerHTML = `<p class="mute">${t("Could not load right now. Please try again later.")}</p>`; }
 }
+document.querySelector('[data-tab="archive"]').addEventListener("click", () => { if (!GUEST) startArchive(); });
+// push message for one of the coming shows, paid with PayPal or won on the prize wheel (resident/push.js, Dragan 15.12.2026)
+let pushMod = null;
+document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=15")
+  .then(m => { pushMod = m; m.startPush(me, acc, unsub, MINE); }).catch(err => console.error(err)); });
 
 // book your slot
 let SLOTCFG = DEFAULT, BUSY = new Set(), MONTH = null, SEL = null, TAKEN = {}, weekUnsub = null, MINE = [], ALLMINE = [], TIER = "";
-// booking profile set by ISR for this resident wins over the Patreon tier
-const PLAN = () => acc?.profile || TIER;
+// booking profile set by ISR for this resident wins over the Patreon tier; the tier on the login (set by the Patreon
+// sync, also for new residents without a page) wins over the one in residents.json
+const PLAN = () => planFor(SLOTCFG, acc?.profile, acc?.tier || TIER, acc?.profileBy === "admin");
+// extra slots won on the prize wheel (resident/wheel.js): { "YYYY-MM": n } on top of the monthly maximum
+let BONUS = {};
+const maxFor = month => { if (perWeek(PLAN())) return 0; const m = tierMax(SLOTCFG, PLAN()); return m ? m + (BONUS[month] || 0) : 0; };
+// weekly profiles: is the Monday–Sunday week of this date already full? (prize-wheel extra slots of that month still allowed)
+const weekFull = date => {
+  const w = perWeek(PLAN()); if (!w) return false;
+  const inWeek = ALLMINE.filter(m => mondayOf(m.date) === mondayOf(date)).length;
+  if (inWeek < w) return false;
+  const month = date.slice(0, 7), mine = ALLMINE.filter(m => m.date.slice(0, 7) === month);
+  const extra = mine.length - new Set(mine.map(m => mondayOf(m.date))).size;
+  return extra >= (BONUS[month] || 0);
+};
 // a slot must be at least "notice" days away
 const tooSoon = (date, h) => { const n = ibizaNow(), d = tierNotice(SLOTCFG, PLAN()); return `${date}_${pad(h)}` <= `${addDays(n.date, d)}_${pad(n.hour)}`; };
-const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
-const shortDay = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
+const shortDay = d => new Date(d + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
 // the resident's own clock time for an Ibiza hour, only as a hint for DJs abroad (Dragan, 09.12.2026: bold times stay Ibiza time)
 function localTime(date, hour) {
   const guess = new Date(`${date}T${pad(hour)}:00:00Z`);
   const ibz = +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "2-digit", hourCycle: "h23" }).format(guess);
   const real = new Date(guess.getTime() - ((ibz - hour + 24) % 24) * 3600e3);
   if (Intl.DateTimeFormat().resolvedOptions().timeZone === "Europe/Madrid" || real.getHours() === +hour) return "";
-  return "= " + real.toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" }) + " your time";
+  return t("= {when} your time", { when: real.toLocaleString(LOC, { weekday: "short", hour: "2-digit", minute: "2-digit" }) });
 }
 const ltHTML = (date, hour) => { const lt = localTime(date, +hour); return lt ? `<br><span class="mute small">${esc(lt)}</span>` : ""; };
 function startSlots() {
@@ -421,18 +650,32 @@ function startSlots() {
   // hours already taken in the station's Google Calendar (kept up to date by the calendar sync)
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "busy"), d => { BUSY = new Set(d.exists() ? d.data().hours || [] : []); if (MONTH && $("#bCal").childElementCount) drawCal(); }, () => {}));
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "slots"), d => { SLOTCFG = d.exists() ? { ...DEFAULT, ...d.data() } : DEFAULT; watchWeek(); }, () => watchWeek()));
+  // bookings in the station calendar that were not made here (Koalendar, fixed slots): calbook/{uid}, from the calendar sync
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "calbook", me.uid), d => {
+    CALMINE = (d.exists() ? d.data().items || [] : []).map(x => ({ id: `${x.date}_${pad(x.hour)}`, date: x.date, hour: +x.hour, cal: true, fixed: !!x.fixed }));
+    showMine();
+  }, () => {}));
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("uid", "==", me.uid)), s => {
-    ALLMINE = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    SLOTMINE = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    showMine();
+  }));
+  unsub.push(() => weekUnsub && weekUnsub());
+}
+let SLOTMINE = [], CALMINE = [];
+function showMine() {
+    const own = new Set(SLOTMINE.map(x => `${x.date}_${pad(x.hour)}`));
+    ALLMINE = [...SLOTMINE, ...CALMINE.filter(x => !own.has(x.id))];
     MINE = ALLMINE.filter(x => !isPast(x.date, x.hour)).sort((a, b) => a.id < b.id ? -1 : 1);
+    pushMod?.setBooked(MINE);
+    // residents with a fixed slot (black in the calendar) don't book: no booking calendar, only their dates (Dragan 15.12.2026)
+    $("#bCard").hidden = CALMINE.some(x => x.fixed && !isPast(x.date, x.hour));
     tierInfo();
     $("#bMine").innerHTML = MINE.map(x => { const c = calendarLinks(x.date, x.hour);
-      return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} (Ibiza time)${ltHTML(x.date, x.hour)}
-      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">Add to Google Calendar</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">Apple / Outlook calendar</a>${isLate(x.date) ? `<span class="mute small">Fixed, the cancel deadline has passed</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">Cancel</button>`}</div></li>`; }).join("") || '<li class="mute">No slots booked yet.</li>';
+      return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}${ltHTML(x.date, x.hour)}
+      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">${t("Add to Google Calendar")}</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">${t("Apple / Outlook calendar")}</a>${x.cal ? `<span class="mute small">${t(x.fixed ? "Your fixed slot" : "Booked in Koalendar")}</span>` : isLate(x.date) ? `<span class="mute small">${t("Fixed, the cancel deadline has passed")}</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">${t("Cancel")}</button>`}</div></li>`; }).join("") || `<li class="mute">${t("No slots booked yet.")}</li>`;
     if (MONTH && $("#bCal").childElementCount) drawCal();
     $("#sBooked").classList.toggle("hidden", !MINE.length);
     $("#sBookedList").innerHTML = MINE.map(x => `<button type="button" class="slot" data-use="${esc(x.id)}">${esc(shortDay(x.date))} · ${pad(x.hour)}:00</button>`).join("");
-  }));
-  unsub.push(() => weekUnsub && weekUnsub());
 }
 // month calendar like Koalendar: bookable days highlighted, everything else greyed out
 const monthEnd = m => addDays(addDays(m + "-01", 31).slice(0, 7) + "-01", -1);
@@ -444,7 +687,7 @@ function watchWeek() {
   const from = MONTH + "-01", to = monthEnd(MONTH);
   $("#bPrev").disabled = MONTH <= ibizaNow().date.slice(0, 7);
   $("#bNext").disabled = to >= lastBookable();
-  $("#bMonth").textContent = new Date(from + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" });
+  $("#bMonth").textContent = new Date(from + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", month: "long", year: "numeric" });
   tierInfo();
   weekUnsub = fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", from), fsM.where("date", "<=", to)), s => {
     TAKEN = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
@@ -454,30 +697,35 @@ function watchWeek() {
 }
 const isOpen = date => freeHours(date).length > 0;
 const hasMine = date => ALLMINE.some(m => m.date === date && !isPast(m.date, m.hour));
+// weekday heads Monday to Sunday in the resident's language (1 Jan 2024 was a Monday)
+const DOW = LANG === "en" ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+  : [1, 2, 3, 4, 5, 6, 7].map(d => { const s = new Date(Date.UTC(2024, 0, d, 12)).toLocaleDateString(LOC, { timeZone: "UTC", weekday: "short" }).replace(/\./g, ""); return s.charAt(0).toUpperCase() + s.slice(1, 3); });
 function drawCal() {
   const from = MONTH + "-01", to = monthEnd(MONTH), lead = (weekday(from) + 6) % 7;
-  let html = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(d => `<div class="dow">${d}</div>`).join("") + "<div></div>".repeat(lead);
+  let html = DOW.map(d => `<div class="dow">${esc(d)}</div>`).join("") + "<div></div>".repeat(lead);
   for (let date = from; date <= to; date = addDays(date, 1)) {
     const open = isOpen(date), mine = hasMine(date), n = +date.slice(8);
-    html += `<button type="button" class="d${open ? " open" : ""}${mine ? " has" : ""}${date === SEL ? " sel" : ""}" ${open || mine ? `data-day="${date}"` : "disabled"} aria-label="${esc(dayLabel(date))}${open ? "" : ", not bookable"}">${n}</button>`;
+    html += `<button type="button" class="d${open ? " open" : ""}${mine ? " has" : ""}${date === SEL ? " sel" : ""}" ${open || mine ? `data-day="${date}"` : "disabled"} aria-label="${esc(dayLabel(date))}${open ? "" : esc(t(", not bookable"))}">${n}</button>`;
   }
   $("#bCal").innerHTML = html;
   drawTimes();
 }
 function drawTimes() {
-  if (!SEL) { $("#bTimes").innerHTML = `<p class="mute small">${[...document.querySelectorAll("#bCal .d.open")].length ? "Pick one of the highlighted days." : "No bookable days this month."}</p>`; return; }
+  if (!SEL) { $("#bTimes").innerHTML = `<p class="mute small">${t([...document.querySelectorAll("#bCal .d.open")].length ? "Pick one of the highlighted days." : "No bookable days this month.")}</p>`; return; }
   const hours = [...new Set([...dayHours(SEL), ...ALLMINE.filter(m => m.date === SEL && !isPast(m.date, m.hour)).map(m => +m.hour)])].sort((a, b) => a - b);
   $("#bTimes").innerHTML = `<div class="day"><h3>${esc(dayLabel(SEL))}</h3><div class="slotpick">${hours.map(h => {
-    const id = slotId(SEL, h), t = TAKEN[id];
-    if (t && t.uid === me.uid) return isLate(SEL) ? `<button type="button" class="slot mine" disabled>${pad(h)}:00 · yours ✓${ltHTML(SEL, h)}</button>` : `<button type="button" class="slot mine" data-unbook="${id}">${pad(h)}:00 · yours ✓${ltHTML(SEL, h)}</button>`;
-    if (t || BUSY.has(id)) return `<button type="button" class="slot" disabled>${pad(h)}:00${ltHTML(SEL, h)}</button>`;
+    const id = slotId(SEL, h), tk = TAKEN[id];
+    if (tk && tk.uid === me.uid) return isLate(SEL) ? `<button type="button" class="slot mine" disabled>${pad(h)}:00 · ${t("yours ✓")}${ltHTML(SEL, h)}</button>` : `<button type="button" class="slot mine" data-unbook="${id}">${pad(h)}:00 · ${t("yours ✓")}${ltHTML(SEL, h)}</button>`;
+    if (tk || BUSY.has(id)) return `<button type="button" class="slot" disabled>${pad(h)}:00${ltHTML(SEL, h)}</button>`;
     return `<button type="button" class="slot" data-book="${id}">${pad(h)}:00${ltHTML(SEL, h)}</button>`;
   }).join("")}</div></div>`;
 }
 $("#bCal").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { SEL = b.dataset.day; drawCal(); } });
 function tierInfo() {
-  const max = tierMax(SLOTCFG, PLAN()), month = ibizaNow().date.slice(0, 7), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
-  $("#bTier").textContent = (max ? `You can book ${max} slot${max > 1 ? "s" : ""} per month (${used} booked this month). ` : "") + "Slots can be booked from Tuesday of next week on (Mondays are reserved).";
+  const month = ibizaNow().date.slice(0, 7), max = maxFor(month), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
+  const nb = Object.entries(BONUS).filter(([m, n]) => n && m >= month).map(([m, n]) => tn(n, "{n} extra slot in {month}", "{n} extra slots in {month}", { month: new Date(m + "-15T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", month: "long" }) }) + " 🎡").join(", ");
+  const pw = perWeek(PLAN()), wUsed = ALLMINE.filter(m => mondayOf(m.date) === mondayOf(ibizaNow().date)).length;
+  $("#bTier").textContent = (pw ? t("You can book 1 slot per week ({used} booked this week).", { used: wUsed }) + " " : "") + (max ? tn(max, "You can book {n} slot this month ({used} booked).", "You can book {n} slots this month ({used} booked).", { used }) + " " : "") + (nb ? t("Prize wheel: {list}.", { list: nb }) + " " : "") + t("Slots can be booked from Tuesday of next week on (Mondays are reserved).");
 }
 $("#bPrev").addEventListener("click", () => { MONTH = addDays(MONTH + "-01", -1).slice(0, 7); SEL = null; watchWeek(); });
 $("#bNext").addEventListener("click", () => { MONTH = addDays(monthEnd(MONTH), 1).slice(0, 7); SEL = null; watchWeek(); });
@@ -487,14 +735,15 @@ document.addEventListener("click", async e => {
   const msg = $("#bMsg");
   if (b.dataset.use) {
     const x = MINE.find(m => m.id === b.dataset.use);
-    if (x) { $("#sDate").value = x.date; $("#sTime").value = `${pad(x.hour)}:00`; checkDeadline(); }
+    if (x) { $("#sDate").value = x.date; $("#sTime").value = `${pad(x.hour)}:00`; checkDeadline(); drawPostInfo(); }
     return;
   }
   if (b.dataset.book) {
     const [date, hour] = b.dataset.book.split("_");
-    const max = tierMax(SLOTCFG, PLAN()), month = date.slice(0, 7), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
-    if (max && used >= max) return setMsg(msg, `You've already booked ${used} of ${max} slot${max > 1 ? "s" : ""} for ${new Date(date + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", month: "long" })}. Cancel one first if you'd like a different time.`, "err");
-    if (!confirm(`Book ${dayLabel(date)}, ${hourLabel(hour)} (Ibiza time)?`)) return;
+    const month = date.slice(0, 7), max = maxFor(month), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
+    if (max && used >= max) return setMsg(msg, tn(max, "You've already booked {used} of {n} slot for {month}. Cancel one first if you'd like a different time.", "You've already booked {used} of {n} slots for {month}. Cancel one first if you'd like a different time.", { used, month: new Date(date + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", month: "long" }) }), "err");
+    if (weekFull(date)) return setMsg(msg, t("You've already booked a slot in this week. Cancel it first if you'd like a different time."), "err");
+    if (!confirm(t("Book {day}, {hour} (Ibiza time)?", { day: dayLabel(date), hour: hourLabel(hour) }))) return;
     b.disabled = true;
     try {
       await fsM.runTransaction(db, async tx => {
@@ -502,7 +751,7 @@ document.addEventListener("click", async e => {
         if ((await tx.get(ref)).exists()) throw new Error("taken");
         tx.set(ref, { uid: me.uid, slug: acc.slug, name: acc.name, date, hour, t: fsM.serverTimestamp() });
       });
-      setMsg(msg, `Booked: ${dayLabel(date)}, ${hourLabel(hour)} ✓`, "ok");
+      setMsg(msg, t("Booked: {day}, {hour} ✓", { day: dayLabel(date), hour: hourLabel(hour) }), "ok");
     } catch (err) {
       b.disabled = false;
       setMsg(msg, err.message === "taken" || err.code === "permission-denied" ? "Sorry, someone else just booked this slot. Please pick another one." : niceError(err), "err");
@@ -510,8 +759,8 @@ document.addEventListener("click", async e => {
   }
   if (b.dataset.unbook) {
     const [date, hour] = b.dataset.unbook.split("_");
-    if (isLate(date)) return setMsg(msg, `This slot can't be cancelled any more: slots can only be cancelled until Sunday midnight (Ibiza time) in the week before. Please write to us in Your Chat if something came up.`, "err");
-    if (!confirm(`Cancel your slot on ${dayLabel(date)}, ${hourLabel(hour)}?`)) return;
+    if (isLate(date)) return setMsg(msg, "This slot can't be cancelled any more: slots can only be cancelled until Sunday midnight (Ibiza time) in the week before. Please write to us in Your Chat if something came up.", "err");
+    if (!confirm(t("Cancel your slot on {day}, {hour}?", { day: dayLabel(date), hour: hourLabel(hour) }))) return;
     try { await fsM.deleteDoc(fsM.doc(db, "slots", b.dataset.unbook)); setMsg(msg, "Slot cancelled.", "ok"); }
     catch (err) { setMsg(msg, niceError(err), "err"); }
   }
@@ -522,9 +771,10 @@ function watchLists() {
   const sorted = s => s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.t?.seconds || 9e9) - (a.t?.seconds || 9e9));
   unsub.push(fsM.onSnapshot(mine("shows"), s => {
     const l = sorted(s);
-    $("#showList").innerHTML = l.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(STATUS[x.status]?.[0] || x.status)}</span></h3>
-      <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.origName || x.fileName)}</div>
-      ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">Delete this upload</button>` : ""}</li>`).join("") || '<li class="mute">No shows uploaded yet.</li>';
+    $("#showList").innerHTML = l.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(t(STATUS[x.status]?.[0] || x.status))}</span></h3>
+      <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(t(FREQ[x.freq] || "")) : ""} · ${esc(x.origName || x.fileName)}</div>
+      <div class="mute small">${t("Instagram promo:")} ${x.postAt && ibizaToDate(...x.postAt.split("T")) ? atHTML(ibizaToDate(...x.postAt.split("T"))) : esc(t("3 days before your show (standard)"))}</div>
+      ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">${t("Delete this upload")}</button>` : ""}</li>`).join("") || `<li class="mute">${t("No shows uploaded yet.")}</li>`;
   }));
   unsub.push(fsM.onSnapshot(mine("publish"), s => {
     PUBS = sorted(s); drawPubs();
@@ -544,20 +794,20 @@ const PUBTEXT = {
   soundcloud: ["SoundCloud", "Would you like a mix on our SoundCloud channel, or your own SoundCloud set reposted by us? Send it here and we'll take care of it within a few hours. Your DJ name is added to the title for you.", "Your SoundCloud uploads and reposts"] };
 function drawPubs() {
     $("#pubList").innerHTML = PUBS.filter(x => (x.kind === "mixcloud") === (PUBTAB === "mixcloud")).map(x => {
-      const st = x.status === "done" ? [`Online ✓`, "done"] : x.status === "error" ? ["Please send it again", ""] : ["Received", "new"];
-      const what = x.kind === "repost" ? "Repost on SoundCloud" : `Upload to ${PUBKIND[x.kind] || x.kind}`;
+      const st = x.status === "done" ? [t("Online ✓"), "done"] : x.status === "error" ? [t("Please send it again"), ""] : [t("Received"), "new"];
+      const what = x.kind === "repost" ? t("Repost on SoundCloud") : t("Upload to {where}", { where: PUBKIND[x.kind] || x.kind });
       return `<li><h3>${esc(x.kind === "repost" ? (x.link || "").replace(/^https:\/\/(www\.|m\.)?/, "").split("?")[0] : x.title)} <span class="pill ${st[1]}">${esc(st[0])}</span></h3>
-        <div class="mute small">${esc(what)}${x.host ? ` · host: ${esc(x.host)}${x.hostTagged ? " ✓ (accept the invite on Mixcloud)" : ""}` : ""}${x.t ? " · " + esc(new Date(x.t.seconds * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })) : ""}</div>
-        ${x.url ? `<a class="linkbtn" href="${esc(x.url)}" target="_blank" rel="noopener">Open on ${x.kind === "mixcloud" ? "Mixcloud" : "SoundCloud"}</a>` : ""}
-        ${x.status === "new" && !x.sheetRow ? `<button class="linkbtn" data-del-pub="${esc(x.id)}">Delete this request</button>` : ""}</li>`;
-    }).join("") || '<li class="mute">Nothing sent yet.</li>';
+        <div class="mute small">${esc(what)}${x.host ? ` · ${t("host")}: ${esc(x.host)}${x.hostTagged ? " " + esc(t("✓ (accept the invite on Mixcloud)")) : ""}` : ""}${x.t ? " · " + esc(new Date(x.t.seconds * 1000).toLocaleDateString(LOC, { day: "numeric", month: "short", year: "numeric" })) : ""}</div>
+        ${x.url ? `<a class="linkbtn" href="${esc(x.url)}" target="_blank" rel="noopener">${t("Open on {where}", { where: x.kind === "mixcloud" ? "Mixcloud" : "SoundCloud" })}</a>` : ""}
+        ${x.status === "new" && !x.sheetRow ? `<button class="linkbtn" data-del-pub="${esc(x.id)}">${t("Delete this request")}</button>` : ""}</li>`;
+    }).join("") || `<li class="mute">${t("Nothing sent yet.")}</li>`;
 }
 document.querySelectorAll('[data-tab="mixcloud"], [data-tab="soundcloud"]').forEach(b => b.addEventListener("click", () => {
   PUBTAB = b.dataset.tab;
   const panel = document.querySelector(`[data-panel="${PUBTAB}"]`), list = $("#pubList").closest(".card");
   if ($("#pubForm").parentElement !== panel) { panel.append($("#pubForm"), list); setMsg($("#pMsg"), ""); }
   const [h, intro, lh] = PUBTEXT[PUBTAB];
-  $("#pHead").textContent = h; $("#pIntro").textContent = intro; $("#pListHead").textContent = lh;
+  $("#pHead").textContent = h; $("#pIntro").textContent = t(intro); $("#pListHead").textContent = t(lh);
   $("#pKindBox").classList.toggle("hidden", PUBTAB !== "soundcloud");
   fillPub(); drawPubs();
 }));
@@ -567,7 +817,7 @@ function fillPub() {
   $("#pDesc").maxLength = kind === "soundcloud" ? 4000 : 1000;
   $("#pHostBox").classList.toggle("hidden", kind !== "mixcloud");
 }
-$("#pIntro").textContent = PUBTEXT.mixcloud[1]; fillPub();
+$("#pIntro").textContent = t(PUBTEXT.mixcloud[1]); fillPub();
 // "mixcloud.com/name", "https://www.mixcloud.com/name/" or "@name" → "name"
 const mcUser = v => v.trim().replace(/^https?:\/\/(www\.|m\.)?/i, "").replace(/^mixcloud\.com\//i, "").replace(/^@/, "").split(/[/?#]/)[0];
 $("#pKind").addEventListener("change", fillPub);
@@ -586,21 +836,21 @@ $("#pubForm").addEventListener("submit", async e => {
   const file = $("#pFile").files[0], cover = $("#pCover").files[0];
   const title = $("#pTitle").value.trim(), genre = $("#pGenre").value.split(",").map(x => x.trim()).filter(Boolean).slice(0, 5).join(", "), description = $("#pDesc").value.trim();
   if (!file) return setMsg(msg, "Please choose the audio file of your mix.", "err");
-  if (!/^audio\//.test(typeOf(file)) || file.size > 1.6e9) return setMsg(msg, `"${file.name}" is not an audio file we can take. Please choose an MP3, WAV, AIFF or FLAC up to 1.5 GB.`, "err");
+  if (!/^audio\//.test(typeOf(file)) || file.size > 1.6e9) return setMsg(msg, t('"{name}" is not an audio file we can take. Please choose an MP3, WAV, AIFF or FLAC up to 1.5 GB.', { name: file.name }), "err");
   if (!title) return setMsg(msg, "Please give your mix a name.", "err");
   if (!genre) return setMsg(msg, "Please add the genre.", "err");
   if (!description) return setMsg(msg, "Please write a description.", "err");
-  if (!cover || !/^image\//.test(typeOf(cover))) return setMsg(msg, cover ? `"${cover.name}" is not a picture. Please choose a JPG or PNG.` : "Please add a cover picture.", "err");
+  if (!cover || !/^image\//.test(typeOf(cover))) return setMsg(msg, cover ? t('"{name}" is not a picture. Please choose a JPG or PNG.', { name: cover.name }) : "Please add a cover picture.", "err");
   const host = kind === "mixcloud" ? mcUser($("#pHost").value) : "";
   if (host && !/^[\w.-]{1,60}$/.test(host)) return setMsg(msg, "Please enter only your Mixcloud username, as in mixcloud.com/your-name.", "err");
   btn.disabled = true;
   try {
     const doc = { ...base, title, genre, description: description.slice(0, $("#pDesc").maxLength), fileName: file.name, ...(host ? { host } : {}) };
-    setMsg(msg, "Uploading your mix… 0%");
-    doc.path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(file.name)}`, file, $("#pBar"), typeOf(file), p => setMsg(msg, `Uploading your mix… ${Math.round(p * 100)}%`));
+    setMsg(msg, t("Uploading your mix… {p}%", { p: 0 }));
+    doc.path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(file.name)}`, file, $("#pBar"), typeOf(file), p => setMsg(msg, t("Uploading your mix… {p}%", { p: Math.round(p * 100) })));
     doc.coverPath = await upload(`promo/${me.uid}/${Date.now()}-cover.jpg`, await shrink(cover, 3000), null, "image/jpeg");
     await fsM.addDoc(fsM.collection(db, "publish"), doc);
-    setMsg(msg, `Thanks! Your mix goes on ${PUBKIND[kind]} within a few hours. You'll find the link below.`, "ok");
+    setMsg(msg, t("Thanks! Your mix goes on {where} within a few hours. You'll find the link below.", { where: PUBKIND[kind] }), "ok");
     for (const id of ["pFile", "pCover", "pTitle", "pGenre", "pDesc", "pHost"]) $("#" + id).value = "";
     $("#pAired").checked = false;
     $("#pBar").hidden = true;
@@ -608,7 +858,7 @@ $("#pubForm").addEventListener("submit", async e => {
   btn.disabled = false;
 });
 $("#pubList").addEventListener("click", async e => {
-  const id = e.target.dataset.delPub; if (!id || !confirm("Delete this request?")) return;
+  const id = e.target.dataset.delPub; if (!id || !confirm(t("Delete this request?"))) return;
   const x = PUBS.find(p => p.id === id) || {};
   try {
     for (const path of [x.path, x.coverPath]) if (path) await stM.deleteObject(stM.ref(st, path)).catch(() => {});
@@ -616,7 +866,7 @@ $("#pubList").addEventListener("click", async e => {
   } catch (err) { alert(niceError(err)); }
 });
 $("#showList").addEventListener("click", async e => {
-  const id = e.target.dataset.delShow; if (!id || !confirm("Delete this upload?")) return;
+  const id = e.target.dataset.delShow; if (!id || !confirm(t("Delete this upload?"))) return;
   try {
     const d = await fsM.getDoc(fsM.doc(db, "shows", id));
     if (d.exists() && d.data().path) await stM.deleteObject(stM.ref(st, d.data().path)).catch(() => {});
@@ -626,21 +876,100 @@ $("#showList").addEventListener("click", async e => {
 
 // resident page
 let pending = null;
+// photos (Dragan 16.12.2026): up to 5, each checked on upload; the DJ picks the page photo, posters rotate between all approved
+let GAL = [], MAIN = "", OLDPHOTO = "", QUAL = {}, PICKS = {}, HIDDEN = {};
+const stOf = u => photoStatus(u, PICKS, QUAL);
+function drawGal() {
+  const g = $("#gal");
+  g.innerHTML = GAL.map((u, i) => {
+    const st = stOf(u), main = u === MAIN;
+    return `<figure class="${main ? "main" : ""} ${st === "no" ? "no" : ""}"><img src="${esc(u)}" alt="">
+      <figcaption>${st === "no" ? `<b style="color:#b00020">${esc(t("Not usable: please choose a sharp portrait with your whole head in the picture."))}</b><br>` : main ? `<b>${esc(t("Page photo"))}</b><br>` : ""}
+      ${!main && st !== "no" ? `<button type="button" data-gmain="${i}">${esc(t("Use as page photo"))}</button>` : ""}<button type="button" data-gdel="${i}">${esc(t("Remove"))}</button></figcaption></figure>`;
+  }).join("") || (OLDPHOTO ? `<figure class="main"><img src="${esc(OLDPHOTO)}" alt=""><figcaption>${esc(t("Your current page photo"))}</figcaption></figure>` : "");
+  if (MAIN && stOf(MAIN) === "no") setMsg($("#gMsg"), t("We can't use your page photo. Please pick another one or upload a new photo."), "err");
+  // page hidden until a good photo is in (photo-hidden.json, Dragan 16.12.2026); the site shows it again once the page photo passed
+  else if (acc.slug in HIDDEN && !(MAIN && ["ok", "top"].includes(stOf(MAIN)))) setMsg($("#gMsg"), t("Your page is hidden on our website until you add a good photo: a sharp portrait with your face clearly visible."), "err");
+  const full = GAL.length >= MAX_PHOTOS;
+  $("#galAdd").setAttribute("aria-disabled", full);
+  $("#galAdd").textContent = full ? t("5 of 5 photos") : t("+ Add photos");
+}
+// photos are saved right away (the rest of the page stays as published)
+async function savePhotos() {
+  if (MAIN && !GAL.includes(MAIN)) MAIN = "";
+  if (!MAIN || stOf(MAIN) === "no") MAIN = GAL.find(u => stOf(u) !== "no") || "";
+  // page never saved yet: take bio and links as shown in the form (from the site), so nothing gets lost
+  const p = pending || (() => {
+    const links = {};
+    for (const l of LINKS.LIST) { const v = LINKS.clean(l.key, $("#eL-" + l.key).value); if (v) links[l.key] = v; }
+    const c = cleanBio($("#eBio").value);
+    return { bio: c.bio, links, removed: c.removed.join("\n").slice(0, 3000) };
+  })();
+  await fsM.setDoc(fsM.doc(db, "pages", acc.slug), { uid: me.uid, slug: acc.slug, name: acc.name, bio: p.bio || "", links: p.links || {},
+    photoUrl: MAIN, photos: GAL, removed: p.removed || "", t: fsM.serverTimestamp() });
+  pending = { ...p, photoUrl: MAIN, photos: GAL };
+  drawGal();
+}
+const WHY = {
+  small: "\"{name}\" is too small. Please upload a bigger photo (at least 1000 pixels wide).",
+  noface: "\"{name}\": we can't see a face. Please upload a portrait where your face is clearly visible (no logo, artwork or photo from behind).",
+  cut: "\"{name}\": your head is cut off at the top. Please upload a photo with your whole head and some space above it.",
+  blurry: "\"{name}\" is blurry. Please upload a sharp photo."
+};
+$("#eFile").addEventListener("change", async e => {
+  const files = [...e.target.files]; e.target.value = "";
+  const msg = $("#gMsg"), bad = [];
+  if (!files.length) return;
+  if (GAL.length + files.length > MAX_PHOTOS) bad.push(t("You can have up to 5 photos. Remove one to add another."));
+  const { checkPhoto } = await import("../portal/photocheck.js?v=1");
+  $("#galAdd").setAttribute("aria-disabled", true);
+  let added = 0;
+  for (const f of files.slice(0, MAX_PHOTOS - GAL.length)) {
+    if (!/^image\//.test(typeOf(f))) { bad.push(t('"{name}" is not a photo. Please choose a JPG, PNG or HEIC photo.', { name: f.name })); continue; }
+    setMsg(msg, t("Checking \"{name}\"…", { name: f.name }));
+    const c = await checkPhoto(f).catch(() => ({ ok: true }));
+    if (!c.ok) { bad.push(t(WHY[c.reason] || WHY.noface, { name: f.name })); continue; }
+    try {
+      setMsg(msg, t("Uploading your photo… {p}%", { p: 0 }));
+      const blob = await shrink(f, 2400);
+      const path = await upload(`photos/${me.uid}/${Date.now()}.jpg`, blob, $("#gBar"), blob.type || "image/jpeg", p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
+      GAL.push(await stM.getDownloadURL(stM.ref(st, path))); added++;
+      await savePhotos();
+    } catch (err) { bad.push(niceError(err)); }
+  }
+  $("#gBar").hidden = true;
+  setMsg(msg, bad.length ? bad.join(" ") : added ? tn(added, "Photo added ✓", "{n} photos added ✓") : "", bad.length ? "err" : "ok");
+  drawGal();
+});
+$("#gal").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const msg = $("#gMsg");
+  try {
+    if (b.dataset.gmain) { MAIN = GAL[+b.dataset.gmain]; await savePhotos(); setMsg(msg, t("Saved! Your page is updated."), "ok"); }
+    if (b.dataset.gdel) {
+      if (!confirm(t("Remove this photo?"))) return;
+      const u = GAL.splice(+b.dataset.gdel, 1)[0];
+      await savePhotos();
+      const m = decodeURIComponent((u.split("/o/")[1] || "").split("?")[0]);
+      if (m.startsWith(`photos/${me.uid}/`)) await stM.deleteObject(stM.ref(st, m)).catch(() => {});
+      setMsg(msg, t("Photo removed."), "ok");
+    }
+  } catch (err) { setMsg(msg, niceError(err), "err"); }
+});
 async function loadPage() {
   const all = await residents().catch(() => []);
   const r = all.find(x => x.slug === acc.slug) || { name: acc.name };
-  // a change waiting for ISR's check (edits/{uid}), otherwise the page as published (pages/{slug})
+  // the page as published (pages/{slug}); changes go live straight away, no approval (Dragan 08.12.2026)
   const pg = await fsM.getDoc(fsM.doc(db, "pages", acc.slug)).catch(() => null);
-  const ed = await fsM.getDoc(fsM.doc(db, "edits", me.uid)).catch(() => null), waiting = ed && ed.exists() && ed.data().status === "pending"
-    && !(pg && pg.exists() && (pg.data().t?.toMillis?.() || 0) >= (ed.data().t?.toMillis?.() || 0)) ? ed.data() : null;
-  pending = waiting || (pg && pg.exists() ? pg.data() : null);
+  pending = pg && pg.exists() ? pg.data() : null;
   const src = pending || r, links = src.links || {};
   $("#eBio").value = src.bio || "";
   for (const p of LINKS.LIST) $("#eL-" + p.key).value = links[p.key] || "";
-  const ph = fbPhoto(src.photoUrl) || fbPhoto(r.photoUrl) || (r.photo ? "../" + r.photo : "");
-  $("#curPhoto").src = ph; $("#curPhoto").classList.toggle("hidden", !ph);
+  GAL = pagePhotos(pending); MAIN = pending?.photoUrl || GAL[0] || "";
+  OLDPHOTO = fbPhoto(r.photoUrl) || (r.photo ? "../" + r.photo : "");
+  [QUAL, PICKS, HIDDEN] = await Promise.all([loadQuality(), loadPicks(acc.slug), fetch("../photo-hidden.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({}))]);
+  drawGal();
   $("#pageLink").href = "../#dj-" + encodeURIComponent(acc.slug);
-  setMsg($("#pendingNote"), waiting ? "Your last changes are waiting for a quick check by ISR. You can still edit them." : "");
 }
 // house rules (Dragan 08.12.2026): no other radio stations or radio residencies, nothing negative about ISR,
 // nothing sexual or insulting. Pages go live without approval; sentences that break a rule are simply left out
@@ -654,26 +983,12 @@ function cleanBio(text) {
     }).join("").trim()).join("").replace(/\n{3,}/g, "\n\n").trim();
   return { bio, removed };
 }
-function pageRuleHit(text) {
-  const raw = String(text || "");
-  const isr = /(?:ibiza\s*)?stardust\s*(?:ibiza\s*)?radio|\bISR\b/i.test(raw);
-  const t = raw.replace(/(?:ibiza\s*)?stardust\s*(?:ibiza\s*)?radio/gi, " ").replace(/\bISR\b/g, " ");
-  // a named station ("Select Radio", "Radio Kosmos", "Voice FM", "98.7 FM") always; "radio stations" or "radio networks"
-  // only when the sentence isn't about ISR. A plain "radio shows" or "radio audiences" stays.
-  const named = t.match(/\b[A-Z][\w'&.-]*\s+(?:Radio|RADIO|FM|Fm)\b|\b(?:Radio|RADIO)\s+[A-Z][\w'&.-]*|\b\w+\.?fm\b|\b\w*radio\w*\.(?:com|net|org|it|de|es|fr|uk|co|fm|nl|be|ch|at)\b|\b\d{2,3}[.,]\d\s?(?:fm|mhz)\b|\bFM\b/);
-  const plain = !isr && t.match(/\b(?:webradio|radiostations?|radio\s*stations?|radio\s*networks?)\b/i);
-  const radio = named || plain;
-  if (radio) return `Anderes Radio erwähnt? („${radio[0].trim()}“)`;
-  const bad = t.match(/\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|dick|pussy|porn\w*|nude\w*|sex|nigg\w*|fag\w*|whore\w*|slut\w*|retard\w*|scheiss\w*|scheiß\w*|fick\w*|hure\w*|wichs\w*|puta\w*|mierda|cazzo|stronz\w*|merde|putain)\b/i);
-  if (bad) return `Anstößiges Wort? („${bad[0]}“)`;
-  return "";
-}
 // link fields from social.js (Instagram, SoundCloud, … Website); each is checked against its platform before sending
 const LINKS = window.ISR_LINKS;
-$("#eLinks").innerHTML = LINKS.LIST.map(p => `<div><label for="eL-${p.key}">${p.label}</label><input id="eL-${p.key}" maxlength="300"${p.handle ? "" : ' inputmode="url"'} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${p.handle ? "@" : p.key === "website" ? "yourwebsite.com" : "Paste your " + p.label + " link"}"></div>`).join("");
+$("#eLinks").innerHTML = LINKS.LIST.map(p => `<div><label for="eL-${p.key}">${esc(t(p.label))}</label><input id="eL-${p.key}" maxlength="300"${p.handle ? "" : ' inputmode="url"'} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${p.handle ? "@" : p.key === "website" ? "yourwebsite.com" : esc(t("Paste your {name} link", { name: p.label }))}"></div>`).join("");
 $("#pageForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const msg = $("#eMsg"), btn = $("#eBtn"), f = $("#eFile").files[0];
+  const msg = $("#eMsg"), btn = $("#eBtn");
   const links = {}, bad = [];
   for (const p of LINKS.LIST) {
     const inp = $("#eL-" + p.key), v = LINKS.clean(p.key, inp.value);
@@ -681,21 +996,15 @@ $("#pageForm").addEventListener("submit", async e => {
     if (v === null) bad.push(p); else if (v) links[p.key] = v;
   }
   if (bad.length) {
-    setMsg(msg, "Please check: " + bad.map(p => p.label + (p.domains.length ? ` (needs a ${p.domains[0]} link)` : " (not a web address)")).join(", "), "err");
+    setMsg(msg, t("Please check:") + " " + bad.map(p => t(p.label) + " " + (p.domains.length ? t("(needs a {domain} link)", { domain: p.domains[0] }) : t("(not a web address)"))).join(", "), "err");
     $("#eL-" + bad[0].key).focus(); return;
   }
   const { bio, removed } = cleanBio($("#eBio").value); // sentences that break the house rules are left out
   btn.disabled = true; setMsg(msg, "Saving…");
   try {
-    let photoUrl = pending?.photoUrl || "";
-    if (f) {
-      const blob = await shrink(f);
-      const photoPath = await upload(`photos/${me.uid}/${Date.now()}.jpg`, blob, $("#eBar"), "image/jpeg");
-      photoUrl = await stM.getDownloadURL(stM.ref(st, photoPath));
-    }
-    await fsM.setDoc(fsM.doc(db, "pages", acc.slug), { uid: me.uid, slug: acc.slug, name: acc.name, bio, links, photoUrl, removed: removed.join("\n").slice(0, 3000), t: fsM.serverTimestamp() });
-    setMsg(msg, removed.length ? `Saved! Your page is updated. We left out ${removed.length === 1 ? "one sentence" : removed.length + " sentences"} that can't be on your ISR page (other radio stations, or words we don't allow).` : "Saved! Your page is updated.", "ok");
-    $("#eFile").value = ""; $("#eBar").hidden = true; loadPage();
+    await fsM.setDoc(fsM.doc(db, "pages", acc.slug), { uid: me.uid, slug: acc.slug, name: acc.name, bio, links, photoUrl: MAIN, photos: GAL, removed: removed.join("\n").slice(0, 3000), t: fsM.serverTimestamp() });
+    setMsg(msg, removed.length ? tn(removed.length, "Saved! Your page is updated. We left out one sentence that can't be on your ISR page (other radio stations, or words we don't allow).", "Saved! Your page is updated. We left out {n} sentences that can't be on your ISR page (other radio stations, or words we don't allow).") : "Saved! Your page is updated.", "ok");
+    $("#eBar").hidden = true; loadPage();
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });

@@ -4,10 +4,10 @@ Works with both kinds of Meta token, stored as the repository secret IG_TOKEN:
 - a system user token from the "Unified Login" setup (new apps, never expires) -> graph.facebook.com
 - an Instagram Login user token (older apps, 60 days) -> graph.instagram.com
 The Instagram account is found automatically; set the repository variable IG_USER_ID if that fails.
-Each set is announced with its own Instagram post that carries the hashtag #isrlive (change it with the
-repository variable IG_HASHTAG). The ticker shows the comments of the newest such post automatically.
-If no post has the hashtag, comments from the newest posts are used. The optional variable IG_MEDIA_ID pins
-one post instead. If a live video is running, its comments come first.
+Only the DJ posters count (Dragan, 12.12.2026): every recent post that has the DJ as collaborator (or @-mentions
+them in the caption) is read, and each comment carries the handles of its post ("h"). The website chat then shows
+only the comments under the poster of the DJ who is on air. Other posts are ignored.
+The optional variable IG_MEDIA_ID pins one post instead (its comments count for every DJ).
 """
 import json, os, re, sys, unicodedata
 from datetime import datetime, timezone
@@ -19,10 +19,10 @@ API = FB
 TOKEN = os.environ.get("IG_TOKEN", "").strip()
 IG_USER = os.environ.get("IG_USER_ID", "").strip()
 PIN = os.environ.get("IG_MEDIA_ID", "").strip()
-TAG = (os.environ.get("IG_HASHTAG", "").strip() or "isrlive").lstrip("#").lower()
-SCAN = 25          # newest posts searched for the announcement hashtag
-POSTS = 3          # newest posts to read when no post has the hashtag
-KEEP = 300         # comments written to instagram.json (a whole show fits)
+SCAN = 40          # newest posts searched for DJ posters
+MAX_AGE_DAYS = 10  # posters go up 3 days before the show; older posts are not read
+MENTION = re.compile(r"@([A-Za-z0-9._]{1,30})")
+KEEP = 1000        # comments written to instagram.json (several shows fit)
 ARCHIVE_DAYS = 120 # instagram-archive.json keeps comments this long so DJs can read them per set
 
 
@@ -113,31 +113,41 @@ def main():
         return
     me = account()
     username = me.get("username") or "ibizastardustradio"
-    found, post = [], ""
+    found, posts = [], []
 
-    # comments from a running live video come first (not available for every account type)
-    try:
-        live = get(f"{me['id']}/live_media", fields="id,permalink").get("data", [])
-        for m in live[:1]:
-            found += comments(m["id"])
-            post = m.get("permalink", post)
-    except Exception as e:
-        print("live_media not available:", e)
+    def handles(m):
+        h = set()
+        try:
+            for c in get(f"{m['id']}/collaborators", fields="username").get("data", []):
+                if c.get("username"):
+                    h.add(c["username"].lower())
+        except Exception as e:
+            print("collaborators not available for", m.get("permalink"), e)
+        h |= {x.lower().rstrip(".") for x in MENTION.findall(m.get("caption") or "")}
+        h.discard(username.lower())
+        return sorted(h)
 
     if PIN:
-        m = get(PIN, fields="id,permalink")
-        found += comments(m["id"])
-        post = post or m.get("permalink", "")
+        m = get(PIN, fields="id,permalink,timestamp")
+        picked = [(m, ["*"])]
     else:
         media = get(f"{me['id']}/media", fields="id,permalink,timestamp,comments_count,caption", limit=SCAN).get("data", [])
-        tagged = [m for m in media if re.search(rf"#{re.escape(TAG)}\b", m.get("caption") or "", re.I)]
-        picked = tagged[:1] or media[:POSTS]
-        print(f"Using {'#' + TAG + ' post' if tagged else 'newest posts'}:", [m.get("permalink") for m in picked])
-        for m in picked:
-            if m.get("comments_count", 1):
-                found += comments(m["id"])
-        if picked:
-            post = post or picked[0].get("permalink", "")
+        cutoff = datetime.now(timezone.utc).timestamp() - MAX_AGE_DAYS * 86400
+        picked = []
+        for m in media:
+            try:
+                if datetime.fromisoformat(iso(m.get("timestamp", ""))).timestamp() < cutoff:
+                    continue
+            except Exception:
+                pass
+            h = handles(m)
+            if h:
+                picked.append((m, h))
+        print("DJ posters:", [(m.get("permalink"), h) for m, h in picked])
+    for m, h in picked:
+        posts.append({"url": m.get("permalink", ""), "h": h, "ts": iso(m.get("timestamp", ""))})
+        if m.get("comments_count", 1):
+            found += [dict(c, _h=h, _post=m.get("permalink", "")) for c in comments(m["id"])]
 
     seen, items = set(), []
     for c in sorted(found, key=lambda c: c.get("timestamp", ""), reverse=True):
@@ -145,12 +155,12 @@ def main():
         if not text or not user or c["id"] in seen or user.lower() == username.lower() or not ok(text, user):
             continue
         seen.add(c["id"])
-        items.append({"id": c["id"], "user": user, "text": text[:200], "ts": iso(c.get("timestamp", ""))})
+        items.append({"id": c["id"], "user": user, "text": text[:200], "ts": iso(c.get("timestamp", "")), "h": c["_h"], "post": c["_post"]})
         if len(items) >= KEEP:
             break
 
     archive(items)
-    out = {"profile": f"https://www.instagram.com/{username}", "post": post, "items": items}
+    out = {"profile": f"https://www.instagram.com/{username}", "posts": posts, "items": items}
     try:
         old = json.load(open("instagram.json", encoding="utf-8"))
         old.pop("updated", None)

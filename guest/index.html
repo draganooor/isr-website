@@ -8,10 +8,17 @@
 <link rel="icon" type="image/png" href="../img/favicon-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal/portal.css">
+<link rel="stylesheet" href="../portal/portal.css?v=3">
+<script async src="https://plausible.io/js/pa-rRraWJuU1-Lz2gz2w1bWf.js"></script>
+<script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({autoCapturePageviews:false});
+// count a visit only after 2 s on the visible page or the first tap/scroll/key, so 0-1 s hits (bots, link previews) stay out
+(function(){var sent=0,t,ev=["pointerdown","keydown","scroll","touchstart"];function pv(){if(sent)return;sent=1;clearTimeout(t);ev.forEach(function(e){removeEventListener(e,pv,true)});plausible("pageview")}
+function arm(){if(document.visibilityState==="visible"&&!t)t=setTimeout(pv,2000)}ev.forEach(function(e){addEventListener(e,pv,{capture:true,passive:true})});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible"){clearTimeout(t);t=0}else arm()});arm()})();</script>
+<style>.langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}</style>
 </head>
 <body>
-<header><span class="home">Ibiza Stardust Radio</span><a class="small mute" href="../resident/">Resident login</a></header>
+<header><a class="home" href="../" aria-label="Ibiza Stardust Radio – home page"><img src="../img/logo-128.png" alt="" width="40" height="40"><span>Ibiza Stardust Radio</span></a><a class="small mute" href="../resident/">Mission Control</a></header>
 <main>
   <span class="mute small">Ibiza Stardust Radio · Guest DJs</span>
   <h1>Play a guest show</h1>
@@ -49,9 +56,9 @@
     <label for="gExp">Experience as a DJ</label>
     <select id="gExp" required>
       <option value="">Please choose…</option>
-      <option>under 1 year</option>
-      <option>1 - 5 years</option>
-      <option>more than 5 years</option>
+      <option value="under 1 year">under 1 year</option>
+      <option value="1 - 5 years">1 - 5 years</option>
+      <option value="more than 5 years">more than 5 years</option>
     </select>
 
     <label for="gCap">Instagram caption</label>
@@ -69,8 +76,8 @@
     <p>Your mix is with us. Our team reviews it. You will receive our decision by email. Due to the high number of submissions, it can take up to 4 weeks until you receive our decision. Please also check your spam folder.</p>
     <p class="mute small">Each DJ can play one guest show with us. If our team feels you'd be a great fit, your guest submission can also lead to an invitation to join us as a Resident DJ.</p>
   </div>
-<p class="mute small" style="text-align:center;margin:32px 0"><a href="https://beta.ibizastardustradio.com/legal/">Legal notice &amp; privacy</a></p>
+<p class="mute small" style="text-align:center;margin:32px 0"><a href="https://ibizastardustradio.com/legal/">Legal notice &amp; privacy</a></p>
 </main>
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=10"></script>
 </body>
 </html>

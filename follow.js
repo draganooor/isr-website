@@ -138,7 +138,7 @@ async function follow(slug, name, b) {
   try {
     const perm = await Notification.requestPermission(); // first, while the tap still counts
     if (perm !== "granted") return toast(perm === "denied" ? "Notifications are blocked for this site. Allow them in your browser settings, then tap Follow again." : "Please allow notifications so we can tell you when the next show is on.");
-    follows.add(slug); save(); paint();
+    follows.add(slug); save(); paint(); window.plausible?.("Follow", { props: { dj: slug } });
     try { localStorage.removeItem(PENDING); } catch (e) {}
     await sync();
     toast(`Done! We'll send you a message when ${name} has the next show.`);

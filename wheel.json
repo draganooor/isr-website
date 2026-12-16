@@ -1,0 +1,105 @@
+{
+ "_note": "Prize wheel in Mission Control (scripts/prize_wheel.py draws, resident/wheel.js shows, admin/wheel.js lists the wins). One spin a month for every login (monthly Patreon payers right after their payment, everyone else on the 1st), valid 'days' days. odds = percent, they add up to 100. Change odds or prizes here only (texts: add translations in resident/lang-*.js). live=false: test mode, no spins issued and residents see nothing; ISR tests in the admin tab Glücksrad. Order (Dragan 16.12.): counter-clockwise from the top free month, no prize, push, archive, extra slot (x3); colours free month black, no prize red, push/archive/extra slot greys getting lighter. Blanks (Dragan 16.12.): prize 'none', one field each instead of one push / extra slot / archive field; free month stays 2 %, the rest 24.5 % each. Dragan 16.12. afternoon: extra slot 40 %, push / archive / blank 19.33 % each (rest split evenly). Then (same day): blank 10 %, extra slot 35 %, push / archive 16.5 % each, free month 2 %, NEW €10 shop voucher 20 % and €15 shop voucher 9 %, blank only 1 % (ISR enters the voucher code in the admin tab, the DJ sees it in Mission Control). 7 fields, each prize once (Dragan 16.12.: too many fields): counter-clockwise from the top free month, no prize, push, shop €10, extra slot, archive, shop €15 (Dragan: shop €10 and archive swapped). fields = the wheel's equal fields in order from the top (Dragan 15.12.: 15 fields, the free residency month 3 times evenly spread, push / extra slot / Show Archive alternating in between; the free month still wins only 2 % in total); the chances come only from odds. Prizes with odds 0 are no longer drawn and stay only so earlier wins still show. Colours (Dragan 15.12.): fields black and white alternating, only the free month gold like the logo (#f8b030).",
+ "live": true,
+ "from": "2026-12-12",
+ "days": 30,
+ "prizes": [
+  {
+   "key": "residency",
+   "odds": 2,
+   "color": "#f8b030",
+   "short": "Free month",
+   "label": "Free residency month",
+   "de": "Gratismonat Residency",
+   "won": "Your next month of residency is on us: Patreon charges it as usual, and we refund that payment to you within a week. We'll let you know."
+  },
+  {
+   "key": "archive",
+   "odds": 16.5,
+   "color": "#ffffff",
+   "short": "Archive",
+   "label": "Free Show Archive month",
+   "de": "Gratismonat Your Show Archive",
+   "won": "Your Show Archive is free for one month: all your shows as players on your resident page. It switches on within the next hour."
+  },
+  {
+   "key": "push",
+   "odds": 16.5,
+   "color": "#ffffff",
+   "short": "Push",
+   "label": "Free push message",
+   "de": "Kostenlose Push-Nachricht in der App",
+   "won": "You get one free credit for a push message in our app. Use it in the tab Push Message for any of your coming shows."
+  },
+  {
+   "key": "shirt",
+   "odds": 0,
+   "color": "#ffffff",
+   "short": "T-shirt",
+   "label": "Resident T-shirt",
+   "de": "Resident-T-Shirt aus dem Shop",
+   "ship": true,
+   "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "won": "You won a Resident T-shirt from our shop! Tell us your size and where to send it."
+  },
+  {
+   "key": "cap",
+   "odds": 0,
+   "color": "#ffffff",
+   "short": "Cap",
+   "label": "Resident cap",
+   "de": "Resident-Cappy aus dem Shop",
+   "ship": true,
+   "won": "You won a Resident cap from our shop! Tell us where to send it."
+  },
+  {
+   "key": "slot",
+   "odds": 35,
+   "color": "#ffffff",
+   "short": "Extra slot",
+   "label": "Extra slot this month",
+   "de": "Extra-Slot im laufenden Monat",
+   "won": "You can book one extra slot this month. It's already added in Book Your Slot."
+  },
+  {
+   "key": "shop",
+   "odds": 20,
+   "short": "Shop €10",
+   "label": "€10 shop voucher",
+   "de": "10-€-Gutschein ISR-Shop",
+   "won": "You get a €10 voucher for the ISR merch shop. Order anything in our shop, then enter your order below: we refund up to €10 to your PayPal."
+  },
+  {
+   "key": "shop15",
+   "odds": 9,
+   "short": "Shop €15",
+   "label": "€15 shop voucher",
+   "de": "15-€-Gutschein ISR-Shop",
+   "won": "You get a €15 voucher for the ISR merch shop. Order anything in our shop, then enter your order below: we refund up to €15 to your PayPal."
+  },
+  {
+   "key": "none",
+   "odds": 1,
+   "short": "No prize",
+   "label": "No prize this time",
+   "de": "Niete",
+   "won": "Not this time. Your next spin comes next month, good luck!"
+  }
+ ],
+ "fields": [
+  "residency",
+  "shop15",
+  "archive",
+  "slot",
+  "shop",
+  "push",
+  "none"
+ ]
+}

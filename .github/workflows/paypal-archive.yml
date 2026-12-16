@@ -1,0 +1,25 @@
+name: PayPal show archive plans
+# Runs scripts/paypal_archive.py once right after a change (new price or VAT), so the PayPal plans don't wait for the
+# next calendar sync job (that one runs it every 5 minutes anyway). Logs show counts only, no names or emails.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/paypal_archive.py]
+permissions:
+  contents: read
+jobs:
+  plans:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests google-auth
+      - run: cd scripts && python -u -c "import sync_calendar as c, paypal_archive as p; s, project = c.session(); print(p.run(s, project))"
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          PAYPAL_CLIENT_ID: ${{ secrets.PAYPAL_CLIENT_ID }}
+          PAYPAL_SECRET: ${{ secrets.PAYPAL_SECRET }}

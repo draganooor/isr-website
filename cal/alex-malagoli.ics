@@ -8,31 +8,15 @@ X-WR-CALDESC:Upcoming shows of ALEX MALAGOLI on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:alex-malagoli-20261212T0100@ibizastardustradio
-DTSTAMP:20261013T000000Z
-DTSTART:20261212T000000Z
-DTEND:20261212T010000Z
-SUMMARY:ALEX MALAGOLI on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-alex-malagoli
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:ALEX MALAGOLI starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:alex-malagoli-20261224T0200@ibizastardustradio
 DTSTAMP:20261025T010000Z
 DTSTART:20261224T010000Z
 DTEND:20261224T020000Z
 SUMMARY:ALEX MALAGOLI on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-alex-malagoli
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-alex-malagoli
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -46,10 +30,10 @@ DTSTAMP:20261103T220000Z
 DTSTART:20270102T220000Z
 DTEND:20270102T230000Z
 SUMMARY:ALEX MALAGOLI on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-alex-malagoli
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-alex-malagoli
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -63,10 +47,10 @@ DTSTAMP:20261122T020000Z
 DTSTART:20270121T020000Z
 DTEND:20270121T030000Z
 SUMMARY:ALEX MALAGOLI on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-alex-malagoli
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-alex-malagoli
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -80,10 +64,10 @@ DTSTAMP:20261208T190000Z
 DTSTART:20270206T190000Z
 DTEND:20270206T200000Z
 SUMMARY:ALEX MALAGOLI on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-alex-malagoli
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-alex-malagoli
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -97,10 +81,10 @@ DTSTAMP:20270105T210000Z
 DTSTART:20270306T210000Z
 DTEND:20270306T220000Z
 SUMMARY:ALEX MALAGOLI on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-alex-malagoli
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-alex-malagoli
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY

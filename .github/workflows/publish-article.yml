@@ -1,0 +1,31 @@
+name: Publish article
+# ISR Stories (Dragan, 16.12.2026): Claude's weekly task writes a short story in our own words and starts this action.
+# Input: the story as JSON (see scripts/build_articles.py), base64-encoded. Checks it, adds it to articles.json, builds the pages, pushes.
+on:
+  workflow_dispatch:
+    inputs:
+      article_b64: {description: "Story as base64-encoded JSON", required: true}
+permissions:
+  contents: write
+concurrency: {group: publish-article}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests pillow
+      - name: Add story
+        env:
+          ARTICLE_B64: ${{ inputs.article_b64 }}
+        run: |
+          printf '%s' "$ARTICLE_B64" | base64 -d > /tmp/article.json
+          python scripts/build_articles.py --add /tmp/article.json
+      - run: |
+          git config user.name "isr-bot"
+          git config user.email "isr-bot@users.noreply.github.com"
+          git add articles.json news/
+          git commit -m "ISR Story: $(python -c "import json;print(json.load(open('/tmp/article.json'))['title'])")"
+          bash scripts/push_with_retry.sh

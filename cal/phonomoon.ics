@@ -8,15 +8,16 @@ X-WR-CALDESC:Upcoming shows of Phonomoon on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:phonomoon-20261211T2200@ibizastardustradio
-DTSTAMP:20261012T210000Z
-DTSTART:20261211T210000Z
-DTEND:20261211T220000Z
+UID:phonomoon-20270129T2300@ibizastardustradio
+DTSTAMP:20261130T220000Z
+DTSTART:20270129T220000Z
+DTEND:20270129T230000Z
 SUMMARY:Phonomoon on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-phonomoon
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:CONFIRMED
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-phonomoon
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M

@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:dj-ronybee-20270310T2000@ibizastardustradio
+DTSTAMP:20270109T190000Z
+DTSTART:20270310T190000Z
+DTEND:20270310T200000Z
+SUMMARY:DJ RonybEE on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dj-ronybee
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ RonybEE starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

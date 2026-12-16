@@ -6,6 +6,7 @@ on:
       mode: {description: "live = apply, dry = only report", required: true, default: live, type: choice, options: [live, dry]}
 permissions:
   contents: write
+  issues: write
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -17,6 +18,22 @@ jobs:
           PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
           DRY: ${{ inputs.mode == 'dry' && '1' || '' }}
+      - name: languages of residents that Mission Control doesn't speak yet
+        if: inputs.mode != 'dry'
+        continue-on-error: true
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/resident_langs.py
+          [ -s /tmp/newlangs.txt ] || exit 0
+          while read code n; do
+            title="New resident language: $code"
+            open=$(gh api "repos/${{ github.repository }}/issues?state=open&per_page=100" --jq "[.[] | select(.title == \"$title\")] | length")
+            [ "$open" = "0" ] || continue
+            gh api "repos/${{ github.repository }}/issues" -f title="$title" -f body="$n active resident login(s) use a browser in the language \`$code\`, which Mission Control (resident/) doesn't speak yet. Rule (13.12.2026): add it, translated by hand (not by machine): a new resident/lang-$code.js in the order of resident/lang-keys.js, plus the entry in LANGS, FILES and LOCALE in resident/i18n.js." >/dev/null
+            echo "opened: $title"
+          done < /tmp/newlangs.txt
       - name: encrypt match report
         run: |
           if [ -f /tmp/report.json ]; then
@@ -31,5 +48,5 @@ jobs:
       - if: inputs.mode != 'dry'
         run: |
           git config user.name "isr-bot"; git config user.email "actions@users.noreply.github.com"
-          git add residents.json
-          git diff --cached --quiet || (git commit -qm "Patreon sync" && git pull --rebase -q && git push)
+          git add residents.json tiers.json 2>/dev/null; git add residents.json
+          git diff --cached --quiet || (git commit -qm "Patreon sync" && bash scripts/push_with_retry.sh)

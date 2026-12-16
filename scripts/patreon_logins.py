@@ -2,8 +2,9 @@
 
 The rule (sync_patreon.paying): every paying patron has a working login, nobody else gets one through Patreon.
 - Paying patron without a login: a login is created with the Patreon email and a random password nobody knows, linked
-  to their resident page, or as a new resident (isNew) if there is none yet. No email is sent: the DJ asks for a
-  "set your password" link on /resident (password_links.py). New residents stay off the website until ISR approves a profile.
+  to their resident page, or as a new resident (isNew) if there is none yet. A brand-new member (joined this or last
+  month, no Firebase account before) gets the welcome mail (portal/welcome-mail.js, patreon mode) once, instead of the
+  old Patreon instructions; they set their password with "Forgot password" on /resident (password_links.py).
 - Declined (by the bank or the DJ): login locked right away (access/{uid}.disabled, disabledBy "patreon"),
   unlocked again by itself once a charge goes through.
 - Cancelled: login stays until the membership runs out (sync_patreon.expiry), locked on that day.
@@ -11,8 +12,8 @@ The rule (sync_patreon.paying): every paying patron has a working login, nobody 
 Logins ISR locked by hand on the admin page are never unlocked here, and logins that have nothing to do with Patreon
 (e.g. a test login, or a page marked alwaysActive) are left alone."""
 import datetime as dt, json, os, re, secrets, unicodedata
-from sync_patreon import members, nkey, paying
-from paypal_donations import FS
+from sync_patreon import members, nkey, paying, load_extra
+from paypal_donations import FS, render, SITE
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -32,6 +33,7 @@ def run(s, project, ms=None, dry=False):
         from sync_calendar import session
         s, project = session()
     fs = FS(s, project)
+    load_extra(fs)  # prize wheel: yearly memberships extended by won free months (sync_patreon.EXTRA)
     idt = f"https://identitytoolkit.googleapis.com/v1/projects/{project}"
     ms = ms if ms is not None else members(tok)
     res = json.load(open(os.path.join(ROOT, "residents.json"), encoding="utf-8"))
@@ -59,25 +61,52 @@ def run(s, project, ms=None, dry=False):
     gone_mail = {m["email"] for m in gone}
     gone_slugs = {p["slug"] for p in map(page_of, gone) if p} - pay_slugs
 
-    acc, token = [], None
+    acc, guests, token = [], {}, None
     while True:
         r = s.get(f"{fs.base}/access", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
         j = r.json()
         for d in j.get("documents", []):
             f = {k: (v.get("stringValue") if "stringValue" in v else v.get("booleanValue")) for k, v in d.get("fields", {}).items()}
             f["uid"] = d["name"].rsplit("/", 1)[1]; f["email"] = (f.get("email") or "").lower()
+            if f.get("role") == "guest":  # guest DJ login (resident/guest.js): no resident, see step 1
+                guests[f["email"]] = f
+                continue
             acc.append(f)
         token = j.get("nextPageToken")
         if not token:
             break
     acc_mail, acc_slug = {a["email"] for a in acc}, {a.get("slug") for a in acc}
     now = dt.datetime.now(dt.timezone.utc)
-    created, locked, unlocked = [], [], []
+    # logins remember their Patreon member id ("pid"), so a DJ who changes the email on Patreon (e.g. takes over an account
+    # someone else made for them as a gift) keeps the same login instead of getting a second one. Older logins get it
+    # filled in from the email they were made with.
+    mid_of_mail = {m["email"]: m["id"] for m in ms if m["email"]}
+    for a in acc:
+        if not a.get("pid") and mid_of_mail.get(a["email"]):
+            a["pid"] = mid_of_mail[a["email"]]
+            if not dry: fs.set(f"access/{a['uid']}", {"pid": a["pid"]})
+    acc_pid = {a["pid"]: a for a in acc if a.get("pid")}
+    pay_pid = {m["id"] for m in pay}
+    gone_pid = {m["id"] for m in gone}
+    # email changed on Patreon: the login moves to the new email (same login, same page), so the DJ signs in with it
+    moved = []
+    for m in pay:
+        a = acc_pid.get(m["id"])
+        if a and a.get("uid") and a["email"] != m["email"] and m["email"] not in acc_mail:
+            if not dry:
+                u = s.post(f"{idt}/accounts:update", json={"localId": a["uid"], "email": m["email"], "emailVerified": True}, timeout=30)
+                if not u.ok:  # e.g. the new email already has another login: ISR sorts that out by hand
+                    print("patreon logins: could not move a login to its new email:", a.get("slug"), u.status_code); continue
+                fs.set(f"access/{a['uid']}", {"email": m["email"]})
+            acc_mail.discard(a["email"]); acc_mail.add(m["email"]); a["email"] = m["email"]; moved.append(a.get("slug"))
+    created, locked, unlocked, welcomed = [], [], [], []
+    prev = (now.replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")
+    fresh = lambda m: (m.get("start") or "") >= prev  # joined this or last month (start is YYYY-MM)
 
     # 1. every paying patron has a login
     for m in pay:
         p = page_of(m)
-        if m["email"] in acc_mail or (p and p["slug"] in acc_slug):
+        if m["email"] in acc_mail or (p and p["slug"] in acc_slug) or m["id"] in acc_pid:
             continue
         if p:
             slug, name, new = p["slug"], p["name"], False
@@ -96,10 +125,31 @@ def run(s, project, ms=None, dry=False):
                 c = s.post(f"{idt}/accounts", json={"email": m["email"], "password": secrets.token_urlsafe(24) + "Aa1!",
                                                    "emailVerified": True, "displayName": name}, timeout=30); c.raise_for_status()
                 uid = c.json()["localId"]
+            # a guest DJ who joins Patreon with the same email: the same login becomes a resident login (merge=False drops
+            # role "guest"); their guest slot stays a guest slot and their push credits stay with the login (Dragan 15.12.2026)
+            was_guest = m["email"] in guests
             fs.set(f"access/{uid}", {"slug": slug, "name": name, "email": m["email"], "isNew": new, "disabled": False,
-                                     "via": "patreon", "t": now}, merge=False)
+                                     "via": "patreon", "pid": m["id"], "t": now, **({"wasGuest": guests[m["email"]].get("gid") or True} if was_guest else {})}, merge=False)
+            if (not users or was_guest) and fresh(m):  # a new member: welcome mail with the way in, once (the login is made once)
+                fs.set(f"access/{uid}", {"welcomeAt": now})
+                fs.add("mail", {"to": m["email"], "kind": "welcome-patreon", "t": now,
+                                "message": render("welcome", name=name, link=f"{SITE}resident/", site=SITE, patreon=True, email=m["email"])})
+                welcomed.append(slug)
         acc_mail.add(m["email"]); acc_slug.add(slug); created.append(slug)
-        acc.append({"email": m["email"], "slug": slug, "name": name})
+        acc.append({"email": m["email"], "slug": slug, "name": name, "pid": m["id"]})
+
+    # 1b. the Patreon tier on every paying patron's login (access/{uid}.tier): the booking calendar on /resident takes the
+    # bookable hours and slots per month from it. residents.json only has residents with a page, so without this a new
+    # resident fell back to the station-wide standard hours (Yugothebishop booked Wed 22:00 on a noon tier, 11.12.2026).
+    tiers = {}
+    for m in pay:
+        if m.get("tier"):
+            tiers.setdefault(m["email"], m["tier"])
+    for a in acc:
+        t = tiers.get(a["email"])
+        if a.get("uid") and t and a.get("tier") != t:
+            if not dry: fs.set(f"access/{a['uid']}", {"tier": t})
+            a["tier"] = t
 
     # 2. lock / unlock
     for a in acc:
@@ -107,8 +157,9 @@ def run(s, project, ms=None, dry=False):
         page = by_slug.get(slug) or {}
         if page.get("alwaysActive"):
             continue
-        ok = mail in pay_mail or slug in pay_slugs
-        off = not ok and (mail in gone_mail or slug in gone_slugs)
+        pid = a.get("pid")
+        ok = mail in pay_mail or slug in pay_slugs or (pid in pay_pid)
+        off = not ok and (mail in gone_mail or slug in gone_slugs or (pid in gone_pid))
         if off and not a.get("disabled"):
             locked.append(slug)
             if not dry: fs.set(f"access/{a['uid']}", {"disabled": True, "disabledBy": "patreon"})
@@ -122,7 +173,7 @@ def run(s, project, ms=None, dry=False):
     paid = {}
     for m in pay:
         p = page_of(m)
-        a = by_mail.get(m["email"]) or {}
+        a = by_mail.get(m["email"]) or acc_pid.get(m["id"]) or {}
         slug = (p or {}).get("slug") or a.get("slug")
         if not slug or (a.get("disabled") and a.get("disabledBy") != "patreon"):
             continue  # locked by ISR by hand
@@ -137,14 +188,48 @@ def run(s, project, ms=None, dry=False):
     data = json.dumps(paid, sort_keys=True, ensure_ascii=False)
     if not dry and (fs.get("private/paying") or {}).get("data") != data:
         fs.set("private/paying", {"data": data, "n": len(paid)}, merge=False)
+    # 2b'. day each paying resident joined (start of their Patreon membership, also those without a page): the residents
+    # list in the community chat shows the newest residents first (Dragan 16.12.2026). public/joined = {slug: "YYYY-MM-DD"}
+    joined = {}
+    for m in pay:
+        p = page_of(m)
+        a = by_mail.get(m["email"]) or acc_pid.get(m["id"]) or {}
+        slug = (p or {}).get("slug") or a.get("slug")
+        if slug and re.match(r"^\d{4}-\d{2}-\d{2}$", m.get("joined") or ""):
+            joined[slug] = max(joined.get(slug, ""), m["joined"])
+    for r in res:  # matched by the page name only (same rule as residents.json)
+        mid = manual_rev.get(r["slug"]) if manual_rev.get(r["slug"]) in pay_ids else next((pay_keys[k] for k in (nkey(r["name"]), nkey(r["slug"])) if k in pay_keys), None)
+        m = next((x for x in ms if x["id"] == mid), None) if mid and r["slug"] not in joined else None
+        if m and re.match(r"^\d{4}-\d{2}-\d{2}$", m.get("joined") or ""):
+            joined[r["slug"]] = m["joined"]
+    jdata = json.dumps(joined, sort_keys=True)
+    if not dry and joined and (fs.get("public/joined") or {}).get("data") != jdata:
+        fs.set("public/joined", {"data": jdata, "n": len(joined)}, merge=False)
+
+    # 2c. prize wheel: one spin a month for every login, right after the payment for monthly payers (scripts/prize_wheel.py)
+    by_slug_acc = {a.get("slug"): a for a in acc if a.get("slug") and a.get("uid")}
+
+    def uid_of(m):
+        a = by_mail.get(m["email"]) if by_mail.get(m["email"], {}).get("uid") else by_slug_acc.get((page_of(m) or {}).get("slug"))
+        if not a or not a.get("uid") or (a.get("disabled") and a.get("disabledBy") != "patreon"):
+            return None
+        return a["uid"], a.get("slug") or "", a.get("name") or ""
+    try:
+        import prize_wheel
+        wheel = prize_wheel.issue(fs, acc, pay, uid_of, dry=dry)
+        wheel += prize_wheel.notify(fs, pay, uid_of, dry=dry)
+        wheel += prize_wheel.board(fs, dry=dry)
+    except Exception as e:
+        wheel = f"prize wheel failed: {e}"
 
     # 3. resident pages on the website follow the same rule within minutes: public/patreon = {slug: shown?}, applied by
     # index.html over residents.json (which the daily Patreon sync updates as well). New residents appear only once ISR
     # approved their profile; this only hides them again when they stop paying.
     vis = {r["slug"]: (r["slug"] in pay_slugs) for r in res if not r.get("alwaysActive")}
     for a in acc:
-        if a.get("slug") and a["slug"] not in by_slug and (a["email"] in pay_mail or a["email"] in gone_mail):
-            vis[a["slug"]] = a["email"] in pay_mail  # logins without anything to do with Patreon (tests) stay untouched
+        pid = a.get("pid")
+        if a.get("slug") and a["slug"] not in by_slug and (a["email"] in pay_mail or a["email"] in gone_mail or pid in pay_pid or pid in gone_pid):
+            vis[a["slug"]] = a["email"] in pay_mail or pid in pay_pid  # logins without anything to do with Patreon (tests) stay untouched
     vis.update({slug: True for slug in created})
     cur = (fs.get("public/patreon") or {}).get("data")
     changed = cur != json.dumps(vis, sort_keys=True)
@@ -157,5 +242,5 @@ def run(s, project, ms=None, dry=False):
     if dry:  # resident page names are public anyway
         print("pages that would change:", sorted(k for k, v in vis.items() if v != bool(was(k)) and k in by_slug))
     w = "would be " if dry else ""
-    return (f"patreon logins: {len(pay)} paying, {w}created {len(created)}, {w}locked {len(locked)}, {w}unlocked {len(unlocked)}, pages {w}hidden {hidden}, {w}shown again {shown}"
+    return (f"patreon logins: {len(pay)} paying, {w}created {len(created)} ({len(welcomed)} welcome mails), {w}moved to a new email {len(moved)}, {w}locked {len(locked)}, {w}unlocked {len(unlocked)}, pages {w}hidden {hidden}, {w}shown again {shown}; {wheel}"
             )

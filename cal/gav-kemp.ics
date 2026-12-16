@@ -7,4 +7,21 @@ X-WR-CALNAME:Gav Kemp · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of Gav Kemp on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:gav-kemp-20261227T1200@ibizastardustradio
+DTSTAMP:20261028T110000Z
+DTSTART:20261227T110000Z
+DTEND:20261227T120000Z
+SUMMARY:Gav Kemp on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-gav-kemp
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Gav Kemp starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

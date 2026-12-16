@@ -3,25 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Resident area · Ibiza Stardust Radio</title>
+<title>Mission Control · Ibiza Stardust Radio</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="../img/favicon-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal/portal.css">
-<style>.aired{display:flex;gap:10px;align-items:flex-start;margin:18px 0 0;font-weight:400;cursor:pointer}.aired input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#1d1d1f}</style>
+<link rel="stylesheet" href="../portal/portal.css?v=3">
+<link rel="stylesheet" href="../portal/community.css?v=2">
+<style>
+/* symmetric tab rows (Dragan 15.12.2026): app.js evenTabs() sets --cols, every row fills the width with equal buttons */
+#portal.guest .rescredit,#portal:not(.guest) .guestonly{display:none}
+/* clearer tab borders (Dragan 15.12.2026): visible, but not thick or dark */
+#portal .tabs button{border-color:var(--ink)}
+#portal .tabs button[aria-selected=true]{border-color:var(--ink)}
+#portal .tabs.even button.cell{flex:1 1 calc(100% / var(--cols, 2) - 10px);justify-content:center}
+#portal:not(.guest) .tabs.even .steps{flex:1 1 100%}
+#portal:not(.guest) .tabs.even .steps button{flex:1 1 auto}
+#portal.guest .tabs.even [data-tab=book],#portal.guest .tabs.even [data-tab=push],#portal.guest .tabs.even [data-tab=merch]{flex:1 1 auto}
+/* guest version (resident/guest.js): tabs residents only get a see-through stamp, the text under it stays readable */
+/* guests: Book Your Slot, Push Message and ISR Shop in the first row, no arrows (Dragan 15.12.2026) */
+#portal.guest .tabs .steps{display:contents}
+#portal.guest .tabs .arr{display:none}
+#portal.guest .tabs [data-tab]{order:10}
+#portal.guest .tabs [data-tab=book]{order:1}
+#portal.guest .tabs [data-tab=push]{order:2}
+#portal.guest .tabs [data-tab=merch]{order:3}
+#portal.guest .tabs [data-tab=tracks],#portal.guest .tabs [data-tab=archive]{order:11}
+#portal.guest .tabs::before{content:"";order:4;flex-basis:100%;height:0}
+#portal.guest .tabs .steps button{padding:0 18px;font-size:inherit}
+@media (max-width:480px){#portal.guest .tabs{gap:6px}#portal.guest .tabs button,#portal.guest .tabs .steps button{padding:0 11px;font-size:14px}}
+@media (max-width:374px){#portal.guest .tabs button,#portal.guest .tabs .steps button{padding:0 8px;font-size:13px}}
+#portal.guest .tabs button.locked{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding-top:5px;padding-bottom:5px;color:rgba(29,29,31,.5);border-color:rgba(29,29,31,.3)}
+#portal.guest .tabs button.locked::after{content:attr(data-stamp);display:block;margin-top:2px;white-space:nowrap;
+  font:600 var(--lkfs,6px)/1.15 Inter,sans-serif;letter-spacing:-.02em;color:rgba(196,48,43,.85);border:1px solid rgba(196,48,43,.5);border-radius:3px;padding:1px 2px;pointer-events:none}
+#portal.guest .tabs button.locked[aria-selected=true]{background:rgba(29,29,31,.08);color:rgba(29,29,31,.6);border-color:var(--ink)}
+.stampwrap{position:relative;opacity:.75}
+.stampwrap .stamp{position:absolute;right:4%;top:50%;transform:translateY(-50%) rotate(-12deg);font:700 22px/1 Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(196,48,43,.55);border:3px solid rgba(196,48,43,.45);border-radius:8px;padding:8px 14px;pointer-events:none;white-space:nowrap}
+@media (max-width:560px){.stampwrap .stamp{font-size:15px;right:2%}}
+</style>
+<style>.gal{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.gal figure{margin:0;width:120px}.gal img{width:120px;aspect-ratio:4/5;object-fit:cover;border-radius:12px;display:block;background:#eee;border:3px solid transparent}.gal figure.main img{border-color:#1d1d1f}.gal figure.no img{opacity:.35}.gal figcaption{font-size:12px;line-height:1.3;margin-top:4px}.gal button{font:inherit;font-size:12px;padding:3px 8px;border-radius:8px;border:1px solid rgba(0,0,0,.2);background:#fff;cursor:pointer;margin:3px 3px 0 0}.galadd{display:inline-block;cursor:pointer;margin:4px 0 8px}.galadd[aria-disabled=true]{opacity:.4;pointer-events:none}</style>
+<style>.aired{display:flex;gap:10px;align-items:flex-start;margin:18px 0 0;font-weight:400;cursor:pointer}.aired input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#1d1d1f}.langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}</style>
+<script async src="https://plausible.io/js/pa-rRraWJuU1-Lz2gz2w1bWf.js"></script>
+<script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({autoCapturePageviews:false});
+// count a visit only after 2 s on the visible page or the first tap/scroll/key, so 0-1 s hits (bots, link previews) stay out
+(function(){var sent=0,t,ev=["pointerdown","keydown","scroll","touchstart"];function pv(){if(sent)return;sent=1;clearTimeout(t);ev.forEach(function(e){removeEventListener(e,pv,true)});plausible("pageview")}
+function arm(){if(document.visibilityState==="visible"&&!t)t=setTimeout(pv,2000)}ev.forEach(function(e){addEventListener(e,pv,{capture:true,passive:true})});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible"){clearTimeout(t);t=0}else arm()});arm()})();</script>
 </head>
 <body>
-<header><span class="home">Ibiza Stardust Radio</span><span class="who" id="who"></span><button class="btn ghost hidden" id="logout">Log out</button></header>
+<header><a class="home" href="../" aria-label="Ibiza Stardust Radio – home page"><img src="../img/logo-128.png" alt="" width="40" height="40"><span>Ibiza Stardust Radio</span></a><span class="who" id="who"></span><button class="btn ghost hidden" id="logout">Log out</button></header>
 <main>
   <p class="mute" id="loading">Loading…</p>
 
   <!-- login -->
   <!-- first visit from the welcome email -->
   <section id="welcome" class="hidden">
-    <span class="mute small">Ibiza Stardust Radio · Resident area</span>
+    <span class="mute small">Ibiza Stardust Radio · Mission Control</span>
     <h1 id="wHello">Welcome</h1>
-    <p>Choose a password for your resident area. You'll log in with <b id="wEmail"></b> from now on.</p>
+    <p>Choose a password for Mission Control. From now on you log in with this email: <b id="wEmail"></b></p>
     <form class="card" id="welcomeForm">
       <label for="wPass">New password (at least 8 characters)</label><input id="wPass" type="password" autocomplete="new-password" minlength="8" required>
       <label for="wPass2">Repeat password</label><input id="wPass2" type="password" autocomplete="new-password" minlength="8" required>
@@ -31,7 +71,7 @@
   </section>
 
   <section id="login" class="hidden">
-    <h1>Resident area</h1>
+    <h1>Mission Control</h1>
     <p class="mute">Book your slots, upload your shows with your Instagram caption, get your own tracks into our daily rotation, read your chats, keep your resident page up to date and much more.</p>
     <form class="card" id="loginForm">
       <label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email" required>
@@ -77,16 +117,26 @@
   <section id="portal" class="hidden">
     <h1 id="hello">Hi</h1>
     <p class="fans hidden" id="fans"></p>
+    <p class="hidden" id="guestNote">This is your Mission Control as a guest DJ. Book your slot and promote your show with a push message in our app. The other areas show what our Resident DJs can do.</p>
+    <!-- the ISR app, for every resident on every tab (Dragan 15.12.2026) -->
+    <div class="appline" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px"><span class="mute small">Get the ISR app:</span><a class="btn ghost" style="min-height:36px;padding:0 14px;font-size:14px" href="https://apps.apple.com/app/ibiza-stardust-radio/id6444895307" target="_blank" rel="noopener">iOS</a><a class="btn ghost" style="min-height:36px;padding:0 14px;font-size:14px" href="https://play.google.com/store/apps/details?id=com.icreo.ibizastardustradio1" target="_blank" rel="noopener">Android</a></div>
+    <div class="card hidden" id="wheelCard"></div>
+    <!-- invited guests only (resident/guest.js, Dragan 16.12.2026): the way to become a Resident DJ -->
+    <div class="card hidden" id="residentInvite"></div>
     <div class="tabs" role="tablist">
       <div class="steps">
         <button role="tab" data-tab="book" aria-selected="true">Book Your Slot</button><span class="arr" aria-hidden="true">→</span>
         <button role="tab" data-tab="shows" aria-selected="false">Your Shows</button><span class="arr" aria-hidden="true">→</span>
         <button role="tab" data-tab="chat" aria-selected="false">Your Chat</button>
       </div>
+      <button role="tab" data-tab="community" aria-selected="false">Community</button>
       <button role="tab" data-tab="page" aria-selected="false">Your Page</button>
       <button role="tab" data-tab="tracks" aria-selected="false">Your Tracks</button>
+      <button role="tab" data-tab="archive" aria-selected="false">Your Show Archive</button>
       <button role="tab" data-tab="mixcloud" aria-selected="false">Mixcloud</button>
       <button role="tab" data-tab="soundcloud" aria-selected="false">SoundCloud</button>
+      <button role="tab" data-tab="merch" aria-selected="false">ISR Shop</button>
+      <button role="tab" data-tab="push" aria-selected="false">Push Message</button>
     </div>
     <p class="mute small hidden" id="preNote">Our new website goes live soon. Until then you can get your page ready: bio, photo and links. Booking, shows, chat and tracks open on launch day.</p>
 
@@ -111,12 +161,19 @@
         <p class="mute small hint">Write something personal about the mix and say hi to your fans. Tag up to 20 artists whose music you play: when they find out their track is in your set, they often tune in and comment on Instagram, which is great for the algorithm, and sometimes they follow you back. Use up to 5 hashtags.</p>
         <textarea id="sCap" maxlength="2200" required rows="7" placeholder="Hey family! This week's mix is…&#10;&#10;@artist1 @artist2 @artist3&#10;&#10;#ibizastardustradio #deephouse"></textarea>
         <p class="mute small" id="sCount"></p>
+        <label for="sWhen">When should your promo go out on Instagram?</label>
+        <p class="mute small hint">We post your poster with your caption on @ibizastardustradio. If you don't choose, it goes out 3 days before your show, at your show time.</p>
+        <select id="sWhen"><option value="">3 days before my show (standard)</option><option value="pick">I'll choose the day and time</option></select>
+        <div class="row hidden" id="sPostBox">
+          <div><label for="sPostDate">Post date</label><input id="sPostDate" type="date"></div>
+          <div><label for="sPostTime">Post time (Ibiza time)</label><input id="sPostTime" type="time" step="900"></div>
+        </div>
+        <p class="mute small hint" id="sPostInfo"></p>
         <datalist id="genreList"><option value="Afro House"><option value="Deep House"><option value="Melodic House"><option value="Melodic Techno"><option value="Organic House"><option value="Progressive House"><option value="Tech House"><option value="Techno"><option value="House"><option value="Nu Disco"><option value="Indie Dance"><option value="Soulful House"><option value="Funky House"><option value="Balearic"><option value="Downtempo"><option value="Chill Out"><option value="Lounge"><option value="Electronica"></datalist>
         <div class="actions"><button class="btn" id="sBtn" disabled>Submit</button></div>
         <p class="msg" id="sMsg"></p>
       </form>
       <div class="card"><h2>Your uploads</h2><ul class="list" id="showList"><li class="mute">No shows uploaded yet.</li></ul></div>
-      <div class="card" id="archCard"><h2>Your show archive</h2><div id="archInfo"><p class="mute">Loading…</p></div></div>
     </div>
 
     <!-- one form for both tabs: app.js moves it into the open tab (Mixcloud upload, or SoundCloud upload / repost) -->
@@ -156,8 +213,44 @@
     <div data-panel="soundcloud" class="hidden">
     </div>
 
-    <div data-panel="book">
+    <div data-panel="archive" class="hidden">
       <div class="card">
+        <h2>Your show archive</h2>
+        <p>Would you like all your shows to appear as a podcast on your resident page? You can book this as an extra service for €9.90 a month, or for €99 a year: pay yearly and get 2 months free.</p>
+        <p>Right now your 3 latest shows are unlocked for a 30-day trial.</p>
+        <p>If you decide to keep this feature for good, you can book it here.</p>
+        <div id="archBook"><p class="mute small">Loading…</p></div>
+        <p class="msg" id="archMsg"></p>
+      </div>
+    </div>
+
+    <div data-panel="push" class="hidden">
+      <div class="card">
+        <h2>Push message for your show</h2>
+        <p>Send a push message to everyone who has the Ibiza Stardust Radio app on their phone (iPhone and Android), right when your show starts. With one tap, your show starts playing inside the app. A great boost for your show!</p>
+        <p class="guestonly">Pick your show, write your message and pay once with PayPal. You can book up to 2 hours before your show starts.</p>
+        <p class="rescredit">Buy credits with PayPal, one at a time or as a pack of 10. Then pick your show, write your message and book it with 1 credit. You can book up to 2 hours before your show starts.</p>
+        <div id="pushBook" style="margin-top:16px"><p class="mute small">Loading…</p></div>
+        <p class="msg" id="pushMsg"></p>
+      </div>
+      <div class="card"><h2>Your push messages</h2><ul class="list" id="pushList"><li class="mute">No push messages booked yet.</li></ul></div>
+    </div>
+
+    <!-- guest DJs (resident/guest.js): their guest or Supporter slot, with the personal key from the mail -->
+    <div data-panel="gbook" class="hidden" id="gbPanel">
+      <div class="card hidden" id="gbDonate"></div>
+      <div class="card">
+        <h2 id="gbTitle">Book your slot</h2>
+        <p class="msg" id="gbMsg">Loading…</p>
+        <div class="hidden" id="gbPick"><p class="mute small" id="gbIntro"></p><div id="gbDays"></div></div>
+        <div class="hidden" id="gbAsk" style="margin:16px 0 0;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#fffaf0"></div>
+        <div class="hidden" id="gbDone"><h3 id="gbDoneH"></h3><p id="gbWhen"></p><p class="mute small" id="gbDoneP"></p></div>
+      </div>
+    </div>
+    <div data-panel="locked" class="hidden"><div class="card" id="lockedCard"></div></div>
+
+    <div data-panel="book">
+      <div class="card" id="bCard">
         <h2>Book your slot</h2>
         <p class="mute small">Pick a day, then a time. All times are Ibiza time. You can cancel a slot until Sunday midnight in the week before it, after that it's fixed.</p>
         <p class="small" id="bTier"></p>
@@ -168,6 +261,9 @@
       </div>
       <div class="card"><h2>Your booked slots</h2><ul class="list" id="bMine"><li class="mute">No slots booked yet.</li></ul></div>
     </div>
+
+    <!-- community chat of the paying residents (portal/community.js, Dragan 15.12.2026) -->
+    <div data-panel="community" class="hidden"><div id="community"></div></div>
 
     <div data-panel="chat" class="hidden">
       <div class="card">
@@ -199,9 +295,12 @@
       <form class="card" id="pageForm">
         <h2>Your resident page</h2>
         <p class="mute small">Your changes go live as soon as you save.<a id="pageLink" href="../" hidden>See your page</a></p>
-        <p class="msg" id="pendingNote"></p>
-        <img class="photo" id="curPhoto" alt="">
-        <label for="eFile">New photo (optional, portrait works best)</label><input id="eFile" type="file" accept="image/*,.heic">
+        <h3>Your photos</h3>
+        <p class="mute small">Upload up to 5 photos: real portraits, sharp, with your whole head in the picture and some space above it. We check every photo right away. Pick one as your page photo, we switch between all of them for your Instagram posters.</p>
+        <div class="gal" id="gal"></div>
+        <label class="btn ghost galadd" id="galAdd" for="eFile">+ Add photos</label><input id="eFile" type="file" accept="image/*,.heic" multiple hidden>
+        <progress id="gBar" max="1" hidden></progress>
+        <p class="msg" id="gMsg"></p>
         <label for="eBio">Bio</label><textarea id="eBio" maxlength="3000" style="min-height:200px"></textarea>
         <h3 style="margin-top:22px">Your links</h3>
         <p class="mute small">Fill in only what you use: each link shows up as an icon on your page. For Instagram, TikTok, YouTube, SoundCloud, Mixcloud, Twitch and Facebook your @name is enough.</p>
@@ -211,10 +310,19 @@
         <p class="msg" id="eMsg"></p>
       </form>
     </div>
+
+    <div data-panel="merch" class="hidden">
+      <div class="card">
+        <h2>ISR Shop</h2>
+        <p>Wear the station: shirts, hoodies, caps and bags with the Ibiza Stardust Radio logo. Our shop partner prints, ships and takes care of everything.</p>
+        <div class="actions"><a class="btn" href="https://ibizastardustradio.myspreadshop.net/" data-shop target="_blank" rel="noopener">Open the shop →</a></div>
+      </div>
+    </div>
   </section>
 <p class="mute small" style="text-align:center;margin:32px 0"><a href="../legal/">Legal notice &amp; privacy</a></p>
 </main>
 <script src="../social.js?v=3"></script>
-<script type="module" src="app.js?v=21"></script>
+<script src="../shop.js?v=1"></script>
+<script type="module" src="app.js?v=73"></script>
 </body>
 </html>

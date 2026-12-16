@@ -21,6 +21,12 @@ ul{padding-left:20px}
 .back{display:inline-block;margin-bottom:28px;text-decoration:none;color:var(--mute)}
 address{font-style:normal}
 </style>
+<script async src="https://plausible.io/js/pa-rRraWJuU1-Lz2gz2w1bWf.js"></script>
+<script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({autoCapturePageviews:false});
+// count a visit only after 2 s on the visible page or the first tap/scroll/key, so 0-1 s hits (bots, link previews) stay out
+(function(){var sent=0,t,ev=["pointerdown","keydown","scroll","touchstart"];function pv(){if(sent)return;sent=1;clearTimeout(t);ev.forEach(function(e){removeEventListener(e,pv,true)});plausible("pageview")}
+function arm(){if(document.visibilityState==="visible"&&!t)t=setTimeout(pv,2000)}ev.forEach(function(e){addEventListener(e,pv,{capture:true,passive:true})});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible"){clearTimeout(t);t=0}else arm()});arm()})();</script>
 </head>
 <body>
 <main>
@@ -51,7 +57,10 @@ Spain
 
 <h3>Visiting the website</h3>
 <p>When you open the site, your browser sends technical data such as your IP address, browser type and the time of the request. This is needed to deliver the pages and keep them secure (Art. 6(1)(f) GDPR). The site is hosted by GitHub Pages (GitHub Inc., USA), which processes this data on our behalf.</p>
-<p>We do not use advertising or tracking cookies and no analytics service.</p>
+<p>We do not use advertising or tracking cookies.</p>
+
+<h3>Visitor statistics</h3>
+<p>To see how the site is used, we use Plausible Analytics (Plausible Insights OÜ, Estonia, servers in the EU). Plausible sets no cookies, stores nothing on your device and does not create profiles. Your IP address is only used to compute a daily changing anonymous code and the country, and is never stored. We only see aggregated figures such as visitor numbers, pages, the website or campaign you came from, and how often actions like playing the stream, following a DJ or sending a mix happen. Legal basis is our legitimate interest in improving the site (Art. 6(1)(f) GDPR).</p>
 
 <h3>Listening to the radio</h3>
 <p>When you press play, the audio stream is delivered by our streaming provider, which receives your IP address and player information to send you the stream. We use anonymous, aggregated figures from it, such as the countries our listeners are in. We cannot identify individual listeners from them.</p>

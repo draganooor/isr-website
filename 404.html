@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ibiza Stardust Radio</title><meta name="robots" content="noindex">
+<style>body{margin:0;background:#0c0b0a;color:#e9e4dc;font:16px/1.5 Manrope,Helvetica,Arial,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center}a{color:#fbbe48}</style>
+</head><body><p>Taking you to Ibiza Stardust Radio…<br><a href="/">Open the website</a></p>
+<script>
+// Old links from the previous website (e.g. /team/dj-name, /residents/name, /resident-name) land here after the switch
+// to the new site (17.12.2026). If the last part of the address names a resident, open that resident's profile,
+// otherwise the start page. Known sections of the old site go to their new place.
+(async () => {
+  const norm = s => decodeURIComponent(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "");
+  const parts = location.pathname.split("/").filter(Boolean);
+  const last = norm(parts[parts.length - 1]), first = norm(parts[0]);
+  const SECTIONS = { schedule: "/#schedule", program: "/#schedule", programme: "/#schedule", sendeplan: "/#schedule",
+    guest: "/guest/", guests: "/guest/", submit: "/guest/", join: "/join/", residency: "/join/", resident: "/resident/",
+    login: "/resident/", legal: "/legal/", impressum: "/legal/", imprint: "/legal/", privacy: "/legal/", terms: "/terms/" };
+  let to = "/";
+  try {
+    const rs = await (await fetch("/residents.json", { cache: "no-store" })).json();
+    const hit = last && rs.find(r => r.active !== false && (norm(r.slug) === last || norm(r.name) === last ||
+      norm(r.name).replace(/^dj/, "") === last.replace(/^dj/, "")));
+    if (hit) to = "/#dj-" + hit.slug;
+    else if (SECTIONS[last]) to = SECTIONS[last];
+    else if (SECTIONS[first]) to = SECTIONS[first];
+  } catch (e) { if (SECTIONS[last]) to = SECTIONS[last]; }
+  location.replace(to);
+})();
+</script></body></html>

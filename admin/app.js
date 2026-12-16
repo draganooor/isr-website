@@ -1,9 +1,13 @@
-// Admin page for Dragan: new shows, promo material, profile approvals, resident invitations.
+// Admin page for Dragan: new shows, promo material, resident invitations. Profile changes need no approval (Dragan 08.12.2026).
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
 import { welcomeMail } from "../portal/welcome-mail.js";
 import { requestDeclineMail } from "../portal/access-mail.js";
-import { startGuests } from "./guests.js?v=10";
+import { startGuests } from "./guests.js?v=12";
 import { startTracks, endTracks } from "./tracks.js?v=3";
+import { startWheel } from "./wheel.js?v=36";
+import { startPush } from "./push.js?v=2";
+import { startStats } from "./stats.js?v=2";
+import { startPhotos } from "./photos.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
@@ -47,6 +51,7 @@ authM.onAuthStateChanged(auth, async u => {
 document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
   document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== b.dataset.tab));
+  if (COMM) b.dataset.tab === "community" ? COMM.show() : COMM.hide();
 }));
 const badge = (id, n) => { $(id).hidden = !n; $(id).textContent = n; };
 const docs = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -69,7 +74,7 @@ function drawHours(cfg) {
 }
 function drawGrid() {
   const tier = $("#tierSel").value, hours = tier ? tierHours(SCFG, tier) : (SCFG.hours || DEFAULT.hours);
-  const who = [...new Set([...PEOPLE.filter(p => p.profile === tier).map(p => p.name), ...(TIERS[tier] || [])])];
+  const who = [...new Set([...PEOPLE.filter(p => p.profileBy === "admin" && p.profile === tier).map(p => p.name), ...(TIERS[tier] || [])])];
   $("#tierWho").textContent = tier ? (who.length ? "Mit diesem Profil: " + who.join(", ") : "Gerade kein Resident mit diesem Profil.") : "";
   $("#weeksAhead").value = tierAhead(SCFG, tier);
   $("#tierNotice").value = tierNotice(SCFG, tier);
@@ -81,7 +86,7 @@ $("#tierSel").addEventListener("change", drawGrid);
 function drawPeople() {
     const opts = cur => `<option value="">Automatisch (Patreon-Tier)</option>` + profileNames().map(n => `<option value="${esc(n)}"${n === cur ? " selected" : ""}>${esc(n)}</option>`).join("");
     $("#people").innerHTML = PEOPLE.map(x => `<li><b>${esc(x.name)}</b> <span class="mute small">${esc(x.email)}</span>${x.disabled ? ' <span class="pill">gesperrt</span>' : ""}
-      <label class="small">Buchungsprofil <select data-profile="${esc(x.id)}">${opts(x.profile || "")}</select></label>
+      <label class="small">Buchungsprofil <select data-profile="${esc(x.id)}">${opts(x.profileBy === "admin" ? x.profile || "" : "")}</select></label>
       <div class="actions"><button class="btn ghost" data-resend="${esc(x.id)}">${x.invite ? "Willkommensmail erneut senden" : "Passwort-Link senden"}</button>${x.invite ? `<button class="btn ghost" data-copylink="${esc(inviteLink(x.invite))}">Link kopieren</button>` : ""}<button class="btn ${x.disabled ? "ghost" : "bad"}" data-toggle="${esc(x.id)}">${x.disabled ? "Wieder freischalten" : "Zugang sperren"}</button></div></li>`).join("") || '<li class="mute">Noch niemand eingeladen.</li>';
 }
 const profileNames = () => [...new Set([...Object.keys(TIERS), ...Object.keys(SCFG.tiers || {})])].sort();
@@ -121,14 +126,30 @@ $("#blockForm").addEventListener("submit", async e => {
   } catch (err) { setMsg($("#blMsg"), err.code ? niceError(err, true) : err.message, "err"); }
 });
 
+// community chat: same view as the residents, plus moderation; ISR's fixed texts in German (resident/lang-3.js, column 0)
+let COMM = null;
+async function startComm() {
+  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=6"), import("../resident/lang-3.js?v=18")]);
+  const t = (s, v) => { let o = (S3[s] || [])[0] || s; if (v) o = o.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m); return o; };
+  const tab = document.querySelector('[data-tab="community"]');
+  COMM = startCommunity({ root: $("#community"), tab, me: auth.currentUser, acc: null, admin: true, t, tn: (n, a, b) => t(n === 1 ? a : b, { n }), LOC: "de-DE" });
+  const c = COMM; unsub.push(() => { c.stop(); if (COMM === c) COMM = null; });
+  if (tab.getAttribute("aria-selected") === "true") COMM.show();
+}
+
 function start() {
   startGuests(unsub); // guest DJ mixes (admin/guests.js)
   startTracks(unsub); // residents' tracks for the daily rotation (admin/tracks.js)
+  startWheel(unsub); // prize wheel wins (admin/wheel.js)
+  startPush(unsub); // push messages booked in Mission Control (admin/push.js)
+  startStats(unsub); // website statistics from Plausible (admin/stats.js)
+  startPhotos(unsub); // residents' photos from "Your page" (admin/photos.js)
+  startComm(); // community chat of the residents (portal/community.js)
   // slots
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", ibizaNow().date), fsM.orderBy("date"), fsM.limit(300)), s => {
     const l = docs(s).sort((a, b) => a.id < b.id ? -1 : 1);
     $("#slotList").innerHTML = l.map(x => `<li><b>${esc(fmtDate(x.date))}</b> · ${esc(hourLabel(x.hour))} · ${x.blocked ? '<span class="pill">gesperrt</span>' + (x.reservedFor ? ` für ${esc(x.reservedFor)}` : "") : esc(x.name)}
-      <button class="linkbtn" data-freeslot="${esc(x.id)}">${x.blocked ? "Entsperren" : "Freigeben"}</button></li>`).join("") || '<li class="mute">Noch keine Buchungen.</li>';
+      <button class="linkbtn" data-freeslot="${esc(x.id)}">${x.blocked ? "Entsperren" : "Stornieren"}</button></li>`).join("") || '<li class="mute">Noch keine Buchungen.</li>';
   }));
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "slots"), d => drawHours(d.exists() ? { ...DEFAULT, ...d.data() } : DEFAULT)));
   // Google Drive archive (scripts/archive_drive.py does the copying)
@@ -171,7 +192,7 @@ function start() {
     badge("#nPromo", nw.length);
     PROMO = Object.fromEntries(l.map(x => [x.id, x]));
     $("#promoNew").innerHTML = nw.map(x => `<li><h3>${esc(x.name)}${x.showDate ? " · Show am " + esc(fmtDate(x.showDate)) : ""}</h3>
-      <div class="mute small">${x.instagram ? esc(x.instagram) + " · " : ""}gesendet ${esc(fmtTs(x.t))}</div>
+      <div class="mute small">${x.instagram ? esc(x.instagram) + " · " : ""}gesendet ${esc(fmtTs(x.t))} · Instagram-Post: ${x.postAt ? "<b>" + esc(fmtDate(x.postAt.slice(0, 10)) + ", " + x.postAt.slice(11, 16)) + " Uhr Ibiza-Zeit</b> (Wunsch des DJs)" : "3 Tage vorher (Standard)"}</div>
       <div class="pre">${esc(x.caption)}</div><div class="thumbs" data-files="${esc(x.id)}"></div>
       <div class="actions"><button class="btn ghost" data-copytext="${esc(x.id)}">Text kopieren</button><button class="btn ghost" data-posted="${esc(x.id)}">Gepostet ✓</button></div></li>`).join("") || '<li class="mute">Keine neue Promo.</li>';
     $("#promoDone").innerHTML = done.map(x => `<li><b>${esc(x.name)}</b> <span class="mute small">· ${esc(fmtTs(x.t))} · ${(x.files || []).length} Datei(en)</span> <button class="linkbtn" data-delpromo="${esc(x.id)}">Dateien löschen</button></li>`).join("") || '<li class="mute">Noch nichts.</li>';
@@ -184,25 +205,10 @@ function start() {
       }))).join("");
     }
   }));
-  // profile edits
-  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "edits"), fsM.where("status", "==", "pending")), async s => {
-    const l = docs(s);
-    badge("#nEdits", l.length);
-    EDITS = Object.fromEntries(l.map(x => [x.id, x]));
-    const site = await siteData();
-    $("#editList").innerHTML = l.map(x => {
-      const cur = site[x.slug] || {}, links = Object.entries(x.links || {}).filter(([, v]) => v);
-      const curPh = fbPhoto(cur.photoUrl) || (cur.photo ? "../" + cur.photo : "");
-      return `<li><h3>${esc(x.name)}</h3><div class="mute small">eingereicht ${esc(fmtTs(x.t))}</div>${x.flag ? `<p class="small" style="color:var(--bad)">Zur Prüfung, weil: ${esc(x.flag)}</p>` : ""}
-      <div class="cmp"><div><b class="small">Jetzt</b>${curPh ? `<img class="photo" src="${esc(curPh)}" alt="">` : ""}<div class="pre">${esc(cur.bio || "(keine Bio)")}</div></div>
-      <div><b class="small">Neu</b>${x.photoUrl ? `<img class="photo" src="${esc(fbPhoto(x.photoUrl))}" alt="">` : ""}<div class="pre">${esc(x.bio || "(keine Bio)")}</div>
-      ${links.length ? `<p class="small">${links.map(([k, v]) => `${window.ISR_LINKS?.icon(k) || ""} ${esc(window.ISR_LINKS?.BY[k]?.label || k)}: <a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`).join("<br>")}</p>` : ""}</div></div>
-      <div class="actions"><button class="btn" data-approve="${esc(x.id)}">Freigeben</button><button class="btn bad" data-reject="${esc(x.id)}">Ablehnen</button></div></li>`;
-    }).join("") || '<li class="mute">Nichts zu prüfen.</li>';
-  }));
   // people
   unsub.push(fsM.onSnapshot(fsM.collection(db, "access"), s => {
-    const l = docs(s).sort((a, b) => a.name.localeCompare(b.name));
+    // guest DJs have a login too (resident/guest.js), but they are no residents: not in this list
+    const l = docs(s).filter(a => a.role !== "guest").sort((a, b) => a.name.localeCompare(b.name));
     PEOPLE = l; drawGrid(); drawPeople();
   }));
   // self sign-ups waiting for ISR (resident/app.js, scripts/access_requests.py)
@@ -219,7 +225,7 @@ function start() {
     DJS = d.filter(r => r.active !== false).sort((a, b) => a.name.localeCompare(b.name));
   });
 }
-let SHOWS = {}, PROMO = {}, EDITS = {};
+let SHOWS = {}, PROMO = {};
 
 // pick a resident while typing (iPhones don't show datalists well); unknown names become new residents
 const slugify = s => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -228,7 +234,7 @@ $("#iDj").addEventListener("input", () => {
   const q = $("#iDj").value.trim().toLowerCase();
   const hits = q ? DJS.filter(r => r.name.toLowerCase().includes(q)).slice(0, 8) : [];
   $("#djs").innerHTML = findDj(q) ? "" : hits.map(r => `<button type="button" class="btn ghost" data-pick="${esc(r.name)}">${esc(r.name)}</button>`).join("");
-  $("#djHint").textContent = !q ? "" : findDj(q) ? "✓ Resident gefunden." : hits.length ? "Tippe auf den passenden Namen, oder lade unter diesem Namen einen neuen Resident ein." : "Neuer Resident: bekommt eine eigene Seite, sobald du sein Profil freigibst.";
+  $("#djHint").textContent = !q ? "" : findDj(q) ? "✓ Resident gefunden." : hits.length ? "Tippe auf den passenden Namen, oder lade unter diesem Namen einen neuen Resident ein." : "Neuer Resident: bekommt eine eigene Seite, sobald er sie im Resident-Bereich unter „Your page“ ausfüllt.";
 });
 $("#djs").addEventListener("click", e => { const n = e.target.dataset.pick; if (n) { $("#iDj").value = n; $("#iDj").dispatchEvent(new Event("input")); } });
 
@@ -250,7 +256,7 @@ const readOverrides = async () => {
 document.addEventListener("change", async e => {
   const sel = e.target.closest("[data-profile]");
   if (!sel) return;
-  try { await fsM.updateDoc(fsM.doc(db, "access", sel.dataset.profile), sel.value ? { profile: sel.value } : { profile: fsM.deleteField() }); }
+  try { await fsM.updateDoc(fsM.doc(db, "access", sel.dataset.profile), sel.value ? { profile: sel.value, profileBy: "admin" } : { profile: fsM.deleteField(), profileBy: fsM.deleteField() }); }
   catch (err) { alert(niceError(err, true)); }
 });
 document.addEventListener("click", async e => {
@@ -259,7 +265,7 @@ document.addEventListener("click", async e => {
   try {
     if (d.dl) { t.disabled = true; location.href = await url(d.dl); t.disabled = false; }
     if (d.copy) { await navigator.clipboard.writeText(SHOWS[d.copy].caption || SHOWS[d.copy].tracklist); t.textContent = "Kopiert ✓"; }
-    if (d.freeslot) { if (!confirm("Diesen Slot wieder freigeben?")) return; await fsM.deleteDoc(fsM.doc(db, "slots", d.freeslot)); }
+    if (d.freeslot) { if (!confirm(t.textContent.trim() === "Entsperren" ? "Sperre aufheben? Der Slot ist dann wieder frei buchbar." : "Diese Buchung stornieren? Der Termin verschwindet auch aus dem Google-Kalender, der DJ bekommt keine Mail.")) return; await fsM.deleteDoc(fsM.doc(db, "slots", d.freeslot)); }
     if (d.copytext) { const p = PROMO[d.copytext]; await navigator.clipboard.writeText(p.caption + (p.instagram ? "\n\n" + p.instagram : "")); t.textContent = "Kopiert ✓"; }
     if (d.aired) {
       if (!confirm("Show ist bei Radio King? Die Datei wird dann hier gelöscht.")) return;
@@ -280,14 +286,6 @@ document.addEventListener("click", async e => {
       await Promise.all((p.files || []).map(f => stM.deleteObject(stM.ref(st, f.path)).catch(() => {})));
       await fsM.deleteDoc(fsM.doc(db, "promo", d.delpromo));
     }
-    if (d.approve) {
-      // goes live like a change the resident published themselves (pages/{slug})
-      const x = EDITS[d.approve]; t.disabled = true;
-      const ref = fsM.doc(db, "pages", x.slug), prev = await fsM.getDoc(ref).then(p => p.exists() ? p.data() : {}).catch(() => ({}));
-      await fsM.setDoc(ref, { uid: x.uid || d.approve, slug: x.slug, name: x.name, bio: x.bio || "", links: x.links || {}, photoUrl: x.photoUrl || prev.photoUrl || "", t: fsM.serverTimestamp() });
-      await fsM.updateDoc(fsM.doc(db, "edits", d.approve), { status: "approved", doneAt: fsM.serverTimestamp() });
-    }
-    if (d.reject) { if (confirm("Änderung ablehnen?")) await fsM.updateDoc(fsM.doc(db, "edits", d.reject), { status: "rejected", doneAt: fsM.serverTimestamp() }); }
     if (d.reqok) {
       t.disabled = true;
       const ref = fsM.doc(db, "requests", d.reqok), x = (await fsM.getDoc(ref)).data();

@@ -1,12 +1,13 @@
 // Resident area: what listeners wrote in the live chat (and on the #isrlive Instagram post) during each of the DJ's sets.
 // Sets and messages live in the Realtime Database written by ../chat.js; Instagram comments come from ../instagram-archive.json.
 import { app, $, esc } from "./fb.js";
+import { t, tn, LOC } from "../resident/i18n.js?v=27";
 const db = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
 const base = db.getDatabase(app);
 const GRACE = 15 * 60000;
 const tz = { timeZone: "Europe/Madrid" };
-const day = t => new Date(t).toLocaleDateString("en-GB", { ...tz, weekday: "short", day: "numeric", month: "short", year: "numeric" });
-const hm = t => new Date(t).toLocaleTimeString("en-GB", { ...tz, hour: "2-digit", minute: "2-digit" });
+const day = t => new Date(t).toLocaleDateString(LOC, { ...tz, weekday: "short", day: "numeric", month: "short", year: "numeric" });
+const hm = t => new Date(t).toLocaleTimeString(LOC, { ...tz, hour: "2-digit", minute: "2-digit" });
 const seenKey = slug => "isr-chat-seen-" + slug;
 const getSeen = slug => { try { return +localStorage.getItem(seenKey(slug)) || 0; } catch (e) { return 0; } };
 const setSeen = (slug, t) => { try { localStorage.setItem(seenKey(slug), String(t)); } catch (e) {} };
@@ -26,11 +27,11 @@ export function watchChat(slug) {
         ...ig.filter(c => c.t >= s.start - 5 * 60000 && c.t <= end + GRACE)].sort((a, b) => a.t - b.t);
       const n = items.filter(m => m.t > seen).length; fresh += n;
       return `<li><h3>${esc(day(s.start))} · ${esc(hm(s.start))}${s.end ? "–" + esc(hm(s.end)) : ""}
-        <span class="pill">${items.length} message${items.length === 1 ? "" : "s"}</span>${n ? `<span class="pill new">${n} new</span>` : ""}</h3>
+        <span class="pill">${tn(items.length, "{n} message", "{n} messages")}</span>${n ? `<span class="pill new">${t("{n} new", { n })}</span>` : ""}</h3>
         ${items.length ? `<ul class="msgs">${items.map(m => `<li${m.t > seen ? ' class="fresh"' : ""}>${m.ig ? IG : ""}<b>${esc(m.n)}</b> ${esc(m.m)} <time>${esc(hm(m.t))}</time></li>`).join("")}</ul>`
-          : '<p class="mute small">Nobody wrote during this set.</p>'}</li>`;
-    }).join("") || '<li class="mute">No live sets with chat yet. The chat opens on the website while your show is on air.</li>';
-    tab.innerHTML = "Your Chat" + (fresh ? `<span class="n" aria-label="${fresh} new">${fresh}</span>` : "");
+          : `<p class="mute small">${t("Nobody wrote during this set.")}</p>`}</li>`;
+    }).join("") || `<li class="mute">${t("No live sets with chat yet. The chat opens on the website while your show is on air.")}</li>`;
+    tab.innerHTML = esc(t("Your Chat")) + (fresh ? `<span class="n" aria-label="${esc(t("{n} new", { n: fresh }))}">${fresh}</span>` : "");
   };
   const q = db.query(db.ref(base, "sets"), db.orderByChild("slug"), db.equalTo(slug));
   const unSets = db.onValue(q, snap => {
@@ -40,7 +41,7 @@ export function watchChat(slug) {
       draw();
     });
     draw();
-  }, () => { box.innerHTML = '<li class="mute">The chat archive could not be loaded right now.</li>'; });
+  }, () => { box.innerHTML = `<li class="mute">${t("The chat archive could not be loaded right now.")}</li>`; });
   fetch("../instagram-archive.json", { cache: "no-store" }).then(r => r.ok ? r.json() : []).then(l => {
     ig = (Array.isArray(l) ? l : []).map(c => ({ n: "@" + String(c.user || "").slice(0, 30), m: String(c.text || "").slice(0, 200), t: Date.parse(c.ts) || 0, ig: true }));
     draw();

@@ -11,7 +11,7 @@ import datetime as dt, json, os, subprocess, secrets
 import requests
 
 PP = os.environ.get("PAYPAL_API", "https://api-m.paypal.com")
-SITE = "https://beta.ibizastardustradio.com/"  # new site on the beta subdomain since 10.12.2026 (Dragan)
+SITE = "https://ibizastardustradio.com/"  # main address since the switch on 17.12.2026 (beta subdomain before)
 HIGH = 20.0
 
 
@@ -127,6 +127,20 @@ def match_by_name(everyone, donor, note):
     return strong, weak
 
 
+_archive = {"subs": None}
+
+
+def archive_sub(fs, sub):
+    """True for a subscription of the show archive (archiveSubs, see paypal_archive.py)."""
+    if _archive["subs"] is None:
+        try:
+            import paypal_archive
+            _archive["subs"] = {(d.get("sub") or "").strip() for _, d in paypal_archive.subs(fs)}
+        except Exception:
+            _archive["subs"] = set()
+    return sub in _archive["subs"]
+
+
 def first_payment(fs, ti):
     """True for a one-off payment and for the very first payment of a PayPal subscription (that one counts as a
     donation); False for the follow-up payments of a subscription. A subscription we haven't seen yet is checked
@@ -137,6 +151,8 @@ def first_payment(fs, ti):
     sub, tx = ti.get("paypal_reference_id"), ti.get("transaction_id")
     if not sub:
         return True  # PayPal didn't say which subscription: treat it like a donation, it shows on the admin page if unmatched
+    if archive_sub(fs, sub):
+        return False  # show archive subscription (paypal_archive.py): never a donation
     known = fs.get(f"paypalSubs/{sub}")
     if known:
         return known.get("firstTx") == tx
@@ -171,6 +187,8 @@ def run(s, project):
         tx, amount = ti.get("transaction_id"), float(ti.get("transaction_amount", {}).get("value") or 0)
         if not tx or amount <= 0 or ti.get("transaction_status") not in (None, "S"):
             continue  # only money that came in
+        if (ti.get("custom_field") or "").startswith(("push:", "pushbuy:")):
+            continue  # push message booked in Mission Control (paypal_push.py): not a donation
         if not first_payment(fs, ti):
             continue  # follow-up payments of a PayPal subscription are not donations (Dragan, 08.12.2026)
         if fs.get(f"donations/{tx}"):
@@ -198,7 +216,7 @@ def run(s, project):
             kind, key = "supporter-" + tier, secrets.token_urlsafe(18)
             fs.set(f"guestBook/{key}", {"gid": gid, "name": g.get("name") or "", "title": g.get("title") or "", "email": g["email"],
                                         "kind": kind, "status": "open", "t": now}, merge=False)
-            link = BOOK_PAGE + "?k=" + key
+            link = SITE + "resident/?guest=" + key  # the guest's Mission Control (resident/guest.js), Supporter calendar
             fs.add("mail", {**GUEST_FROM, "to": g["email"], "kind": "guest-supporter", "t": now,
                             "message": render("supporter", cfg={**cfg, "supporterLowLink": link, "supporterHighLink": link},
                                               name=g.get("name"), title=g.get("title"), site=SITE, tier=tier)})

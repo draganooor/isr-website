@@ -1,0 +1,23 @@
+name: Admin inbox
+# Passes an admin-only value (e.g. the Plausible shared link for the admin tab "Statistik") into Firestore
+# adminconfig/{doc} encrypted, so it never shows in this public repo or log. See scripts/admin_inbox.py.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/admin-inbox.yml", "admin-inbox/**"]
+concurrency: {group: admin-inbox, cancel-in-progress: false}
+permissions:
+  contents: read
+jobs:
+  inbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/admin_inbox.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
