@@ -1015,7 +1015,9 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("
   d.forEach(r => { r.new = isNew(r); if (r.slug in pay && !r.alwaysActive) r.active = pay[r.slug]; });
   // test accounts never show on the site, e.g. Dragan's resident test login "DJ Payment" (Dragan, 10.12.2026)
   const TEST = new Set(["dj-payment"]);
-  ALL = d.filter(r => r.active !== false && !TEST.has(r.slug)).sort((a, b) => ((b.new ? 4 : 0) + (b.featured ? 2 : 0) + (b.photo ? 1 : 0)) - ((a.new ? 4 : 0) + (a.featured ? 2 : 0) + (a.photo ? 1 : 0)));
+  // new residents first, the newest of them at the very top (Dragan 16.12.2026)
+  ALL = d.filter(r => r.active !== false && !TEST.has(r.slug)).sort((a, b) => ((b.new ? 4 : 0) + (b.featured ? 2 : 0) + (b.photo ? 1 : 0)) - ((a.new ? 4 : 0) + (a.featured ? 2 : 0) + (a.photo ? 1 : 0))
+    || (a.new && b.new ? (joined(b) || 0) - (joined(a) || 0) : 0));
   render(); route(); drawSchedule(); drawUpcoming(); drawSpot();
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });
 }

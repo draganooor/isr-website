@@ -188,6 +188,23 @@ def run(s, project, ms=None, dry=False):
     data = json.dumps(paid, sort_keys=True, ensure_ascii=False)
     if not dry and (fs.get("private/paying") or {}).get("data") != data:
         fs.set("private/paying", {"data": data, "n": len(paid)}, merge=False)
+    # 2b'. day each paying resident joined (start of their Patreon membership, also those without a page): the residents
+    # list in the community chat shows the newest residents first (Dragan 16.12.2026). public/joined = {slug: "YYYY-MM-DD"}
+    joined = {}
+    for m in pay:
+        p = page_of(m)
+        a = by_mail.get(m["email"]) or acc_pid.get(m["id"]) or {}
+        slug = (p or {}).get("slug") or a.get("slug")
+        if slug and re.match(r"^\d{4}-\d{2}-\d{2}$", m.get("joined") or ""):
+            joined[slug] = max(joined.get(slug, ""), m["joined"])
+    for r in res:  # matched by the page name only (same rule as residents.json)
+        mid = manual_rev.get(r["slug"]) if manual_rev.get(r["slug"]) in pay_ids else next((pay_keys[k] for k in (nkey(r["name"]), nkey(r["slug"])) if k in pay_keys), None)
+        m = next((x for x in ms if x["id"] == mid), None) if mid and r["slug"] not in joined else None
+        if m and re.match(r"^\d{4}-\d{2}-\d{2}$", m.get("joined") or ""):
+            joined[r["slug"]] = m["joined"]
+    jdata = json.dumps(joined, sort_keys=True)
+    if not dry and joined and (fs.get("public/joined") or {}).get("data") != jdata:
+        fs.set("public/joined", {"data": jdata, "n": len(joined)}, merge=False)
 
     # 2c. prize wheel: one spin a month for every login, right after the payment for monthly payers (scripts/prize_wheel.py)
     by_slug_acc = {a.get("slug"): a for a in acc if a.get("slug") and a.get("uid")}
