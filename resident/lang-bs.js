@@ -463,4 +463,12 @@ export const T = [
 /*460*/ "Pozvan si da postaneš Resident DJ",
 /*461*/ "Voljeli bismo te imati u našem Resident timu: vlastite emisije svaki mjesec, vlastita stranica na našoj web stranici, promocija na našem Instagramu i sve ostalo što vidiš u karticama ispod.",
 /*462*/ "Izaberi svoju rezidenciju i pridruži se s e-mail adresom ove prijave ({email}). Tvoj Mission Control tada sam postaje tvoj Resident Mission Control.",
+/*463*/ "Vaučer od 10 € za prodavnicu",
+/*464*/ "Shop 10 €",
+/*465*/ "Dobijaš vaučer od 10 € za ISR merch prodavnicu. Tvoj kod ćemo dodati ovdje u roku od sedmicu dana.",
+/*466*/ "Tvoj kod vaučera: {code}",
+/*467*/ "U prodavnicu",
+/*468*/ "Vaučer od 15 € za prodavnicu",
+/*469*/ "Shop 15 €",
+/*470*/ "Dobijaš vaučer od 15 € za ISR merch prodavnicu. Tvoj kod ćemo dodati ovdje u roku od sedmicu dana.",
 ];

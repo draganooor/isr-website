@@ -463,4 +463,12 @@ export const T = [
 /*460*/ "Resident DJ olmaya davetlisin",
 /*461*/ "Seni Resident Team'imizde görmek isteriz: her ay kendi şovların, web sitemizde kendi sayfan, Instagram'ımızda tanıtım ve aşağıdaki sekmelerde gördüğün her şey.",
 /*462*/ "Residency'ni seç ve bu girişin e-posta adresiyle ({email}) katıl. Mission Control'ün o zaman kendiliğinden Resident Mission Control'ün olur.",
+/*463*/ "Mağaza için 10 € hediye çeki",
+/*464*/ "Mağaza 10 €",
+/*465*/ "ISR merch mağazası için 10 € hediye çeki kazandın. Kodunu bir hafta içinde buraya ekleyeceğiz.",
+/*466*/ "Hediye çeki kodun: {code}",
+/*467*/ "Mağazaya git",
+/*468*/ "Mağaza için 15 € hediye çeki",
+/*469*/ "Mağaza 15 €",
+/*470*/ "ISR merch mağazası için 15 € hediye çeki kazandın. Kodunu bir hafta içinde buraya ekleyeceğiz.",
 ];

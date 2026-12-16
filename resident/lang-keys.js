@@ -464,4 +464,12 @@ export const KEYS = [
 /*460*/ "You're invited to become a Resident DJ",
 /*461*/ "We'd love to have you in our Resident Team: your own shows every month, your own page on our website, promotion on our Instagram and everything else you see in the tabs below.",
 /*462*/ "Choose your residency and join with the email address of this login ({email}). Your Mission Control then becomes your resident Mission Control by itself.",
+/*463*/ "€10 shop voucher",
+/*464*/ "Shop €10",
+/*465*/ "You get a €10 voucher for the ISR merch shop. We'll add your code here within a week.",
+/*466*/ "Your voucher code: {code}",
+/*467*/ "Go to the shop",
+/*468*/ "€15 shop voucher",
+/*469*/ "Shop €15",
+/*470*/ "You get a €15 voucher for the ISR merch shop. We'll add your code here within a week.",
 ];

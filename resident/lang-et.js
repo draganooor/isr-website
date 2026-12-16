@@ -463,4 +463,12 @@ export const T = [
 /*460*/ "Oled kutsutud saama Resident DJ-ks",
 /*461*/ "Meil oleks hea meel näha sind meie Resident Teamis: oma saated igal kuul, oma leht meie veebilehel, promo meie Instagramis ja kõik muu, mida näed allolevatel vahelehtedel.",
 /*462*/ "Vali oma residency ja liitu selle sisselogimise e-posti aadressiga ({email}). Sinu Mission Control muutub siis ise sinu Resident Mission Controliks.",
+/*463*/ "10 € kinkekaart poodi",
+/*464*/ "Pood 10 €",
+/*465*/ "Saad 10 € kinkekaardi ISR-i merch-poodi. Lisame su koodi siia nädala jooksul.",
+/*466*/ "Sinu kinkekaardi kood: {code}",
+/*467*/ "Poodi",
+/*468*/ "15 € kinkekaart poodi",
+/*469*/ "Pood 15 €",
+/*470*/ "Saad 15 € kinkekaardi ISR-i merch-poodi. Lisame su koodi siia nädala jooksul.",
 ];

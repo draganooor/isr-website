@@ -463,4 +463,12 @@ export const T = [
 /*460*/ "Sinut on kutsuttu Resident DJ:ksi",
 /*461*/ "Haluaisimme sinut mukaan Resident Teamiimme: omat showt joka kuukausi, oma sivu verkkosivuillamme, promootiota Instagramissamme ja kaikki muu, mitä näet alla olevilla välilehdillä.",
 /*462*/ "Valitse residencysi ja liity tämän kirjautumisen sähköpostiosoitteella ({email}). Mission Controlisi muuttuu silloin itsestään Resident Mission Controliksi.",
+/*463*/ "10 € lahjakortti kauppaan",
+/*464*/ "Kauppa 10 €",
+/*465*/ "Saat 10 € lahjakortin ISR:n merch-kauppaan. Lisäämme koodisi tänne viikon sisällä.",
+/*466*/ "Lahjakorttisi koodi: {code}",
+/*467*/ "Kauppaan",
+/*468*/ "15 € lahjakortti kauppaan",
+/*469*/ "Kauppa 15 €",
+/*470*/ "Saat 15 € lahjakortin ISR:n merch-kauppaan. Lisäämme koodisi tänne viikon sisällä.",
 ];
