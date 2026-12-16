@@ -1,7 +1,7 @@
 // Admin tab "Glücksrad": prizes residents won on the prize wheel (resident/wheel.js, drawn by scripts/prize_wheel.py).
 // "Zu erledigen" = spun and not done yet. Extra slots need nothing from ISR (they're added to the resident's booking limit).
 import { auth, db, fsM, $, esc, niceError, setMsg } from "../portal/fb.js";
-import { watchWheel } from "../resident/wheel.js?v=32";
+import { watchWheel } from "../resident/wheel.js?v=33";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
 const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
@@ -16,7 +16,7 @@ const TODO = {
   shirt: x => "Resident-T-Shirt aus dem Shop verschicken. " + ship(x),
   cap: x => "Resident-Cappy aus dem Shop verschicken. " + ship(x)
 };
-const AUTO = ["slot", "archive", "push"];
+const AUTO = ["slot", "archive", "push", "none"]; // none = blank (Niete), nothing to do
 
 export function startWheel(unsub) {
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "spins"), fsM.orderBy("t", "desc"), fsM.limit(300)), s => {

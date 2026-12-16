@@ -453,4 +453,8 @@ export const T = [
 /*450*/ "Lütfen bu kimlikle info@ibizastardustradio.com adresine yaz: {id}",
 /*451*/ "Ödeme yapıldı ama kaydedemedik. Lütfen bu numarayla info@ibizastardustradio.com adresine yaz: {id}",
 /*452*/ "Şovunu seç, mesajını yaz ve PayPal ile tek seferlik öde. Şovun başlamadan 2 saat öncesine kadar rezervasyon yapabilirsin.",
+/*453*/ "Bu ayki çevirme hakkın hazır!",
+/*454*/ "Bir dahaki sefere",
+/*455*/ "Bu sefer ödül yok",
+/*456*/ "Bu sefer olmadı. Bir sonraki çevirme hakkın gelecek ay, bol şans!",
 ];

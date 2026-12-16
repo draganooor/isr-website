@@ -454,4 +454,8 @@ export const KEYS = [
 /*450*/ "Please write to info@ibizastardustradio.com with this id: {id}",
 /*451*/ "Payment done, but we couldn't save it. Please write to info@ibizastardustradio.com with this id: {id}",
 /*452*/ "Pick your show, write your message and pay once with PayPal. You can book up to 2 hours before your show starts.",
+/*453*/ "Your spin for this month is ready!",
+/*454*/ "Next time",
+/*455*/ "No prize this time",
+/*456*/ "Not this time. Your next spin comes next month, good luck!",
 ];

@@ -453,4 +453,8 @@ export const T = [
 /*450*/ "Skriv til info@ibizastardustradio.com med dette id: {id}",
 /*451*/ "Betalingen er gennemført, men vi kunne ikke gemme den. Skriv til info@ibizastardustradio.com med dette id: {id}",
 /*452*/ "Vælg dit show, skriv din besked og betal én gang med PayPal. Du kan booke op til 2 timer før dit show starter.",
+/*453*/ "Dit spin for denne måned er klar!",
+/*454*/ "Næste gang",
+/*455*/ "Ingen gevinst denne gang",
+/*456*/ "Ikke denne gang. Dit næste spin kommer næste måned, held og lykke!",
 ];

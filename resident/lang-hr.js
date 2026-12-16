@@ -453,4 +453,8 @@ export const T = [
 /*450*/ "Piši na info@ibizastardustradio.com s ovim ID-om: {id}",
 /*451*/ "Plaćanje je obavljeno, ali ga nismo mogli spremiti. Molimo piši na info@ibizastardustradio.com s ovim brojem: {id}",
 /*452*/ "Odaberi svoj show, napiši poruku i plati jednokratno putem PayPala. Rezervirati možeš do 2 sata prije početka svog showa.",
+/*453*/ "Tvoje okretanje za ovaj mjesec je spremno!",
+/*454*/ "Sljedeći put",
+/*455*/ "Ovaj put bez nagrade",
+/*456*/ "Ovaj put ne. Tvoje sljedeće okretanje stiže idući mjesec, sretno!",
 ];

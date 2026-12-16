@@ -453,4 +453,8 @@ export const T = [
 /*450*/ "Napiš prosím na info@ibizastardustradio.com s tímto ID: {id}",
 /*451*/ "Platba proběhla, ale nepodařilo se ji uložit. Napiš prosím na info@ibizastardustradio.com s tímto ID: {id}",
 /*452*/ "Vyber svou show, napiš zprávu a zaplať jednorázově přes PayPal. Rezervovat můžeš až 2 hodiny před začátkem své show.",
+/*453*/ "Tvoje zatočení na tento měsíc je připravené!",
+/*454*/ "Příště",
+/*455*/ "Tentokrát bez výhry",
+/*456*/ "Tentokrát ne. Další zatočení přijde příští měsíc, hodně štěstí!",
 ];

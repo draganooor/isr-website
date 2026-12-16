@@ -2,7 +2,7 @@
 // payment, everyone else on the 1st; payment is never mentioned). The prize was already drawn on the server (scripts/prize_wheel.py, odds in wheel.json); the wheel only turns to it. Spinning = spun: true on the
 // own ticket (firestore.rules, spins/{id}), allowed once and only while the ticket is valid.
 import { db, fsM, $, esc, niceError } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=18";
+import { t, LOC } from "./i18n.js?v=19";
 import { addDays, mondayOf } from "../portal/slots.js?v=8";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
@@ -14,7 +14,7 @@ const ts = t => t?.toDate ? t.toDate() : new Date(t || 0);
 // 15 fields, 1 free residency month and 7 Show Archive / 7 push messages alternating. The chances come only from "odds".
 const LIVE = W.prizes.filter(p => p.odds > 0);
 const COLORS = { residency: { color: "#f8b030", ink: "#1c1c1e" }, push: { color: "#3a3d42", ink: "#f8b030" },
-  slot: { color: "#a6a6a6", ink: "#1c1c1e" }, archive: { color: "#e2e2e2", ink: "#1c1c1e" }, other: { color: "#d9d4cc", ink: "#1c1c1e" } };
+  slot: { color: "#a6a6a6", ink: "#1c1c1e" }, archive: { color: "#e2e2e2", ink: "#1c1c1e" }, none: { color: "#ffffff", ink: "#8a8a8a" }, other: { color: "#d9d4cc", ink: "#1c1c1e" } };
 function segs() {
   const keys = (W.fields || LIVE.map(p => p.key)).filter(k => P[k]), w = 360 / keys.length;
   // colours (Dragan 15.12.2026; gold = flat logo yellow #f8b030, push anthracite): one colour per prize from the logo (black, gold, white, cream), the free month gold; extra slot mid grey, archive light grey (Dragan 15.12.).
@@ -30,7 +30,7 @@ function svg() {
     return `<path d="M${c},${c} L${x1},${y1} A${r},${r} 0 ${big} 1 ${x2},${y2} Z" fill="${esc(s.color)}" stroke="#d99a26" stroke-width="1.5"/>${label}`;
   }).join("")}<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#1c1c1e" stroke-width="3"/><circle cx="${c}" cy="${c}" r="26" fill="#f8b030" stroke="#1c1c1e" stroke-width="3"/></g><path d="M${c - 12},4 L${c + 12},4 L${c},30 Z" fill="#f8b030" stroke="#1c1c1e" stroke-width="2"/></svg>`;
 }
-const odds = () => `<details class="small"><summary class="mute">${t("Prizes and chances")}</summary><ul class="odds">${LIVE.map(p =>
+const odds = () => `<details class="small"><summary class="mute">${t("Prizes and chances")}</summary><ul class="odds">${LIVE.filter(p => p.key !== "none").map(p =>
   `<li><span class="dot" style="background:${esc((COLORS[p.key] || COLORS.other).color)}"></span>${esc(t(p.label))}</li>`).join("")}</ul>
   <p class="mute small">${t("The prize is drawn by our server, the wheel only shows it. One spin a month for every DJ with a Mission Control login. Spin within {days} days. Prizes can't be swapped or paid out in cash. Prizes and chances can change for future spins.", { days: W.days })}</p></details>`;
 
@@ -53,11 +53,11 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
     if (busy || drag) return;
     rot = 0;
     const now = Date.now(), open = list.filter(x => !!x.test === test).filter(x => !x.spun && ts(x.until) > now).sort((a, b) => a.charge < b.charge ? -1 : 1)[0];
-    const won = list.filter(x => !!x.test === test && x.spun && P[x.prize]).sort((a, b) => a.charge < b.charge ? 1 : -1).slice(0, 6);
+    const won = list.filter(x => !!x.test === test && x.spun && P[x.prize] && x.prize !== "none").sort((a, b) => a.charge < b.charge ? 1 : -1).slice(0, 6);
     card.classList.toggle("hidden", !test && !open && !won.length);
     if (!open && !won.length) { card.innerHTML = test ? '<p class="mute small">No test spin yet. Tap "Test-Dreh anlegen".</p>' : ""; return; }
     card.innerHTML = `<h2>🎡 ${t("Prize wheel")}${test ? " · TEST" : ""}</h2>` + (open
-      ? `<p>${t("Your spin for this month is ready! Every spin wins something.")}</p>
+      ? `<p>${t("Your spin for this month is ready!")}</p>
          <div class="wheelbox" data-spin="${esc(open.id)}" tabindex="0" role="button" aria-label="${esc(t("Spin the wheel"))}">${svg()}</div>
          <p class="mute small wheelhint">👆 ${t("Swipe the wheel to spin it!")}</p><p class="msg" id="spinMsg"></p>`
       : `<p class="mute small">${t("Your next spin comes next month.")}</p>`)
@@ -104,9 +104,13 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
     };
     if (ms) requestAnimationFrame(follow);
     setTimeout(() => {
-      msg.innerHTML = `<b>🎉 ${t("You won: {prize}!", { prize: esc(t(p.label)) })}</b><br>${esc(t(p.won))}`; msg.className = "msg ok";
-      if (!reduce) confetti();
-      applause();
+      if (x.prize === "none") { // blank (Dragan 16.12.2026): no confetti, no applause
+        msg.innerHTML = `<b>${esc(t(p.label))}</b><br>${esc(t(p.won))}`; msg.className = "msg";
+      } else {
+        msg.innerHTML = `<b>🎉 ${t("You won: {prize}!", { prize: esc(t(p.label)) })}</b><br>${esc(t(p.won))}`; msg.className = "msg ok";
+        if (!reduce) confetti();
+        applause();
+      }
       setTimeout(() => { busy = false; draw(); }, 7000);
     }, ms + 150);
   }
