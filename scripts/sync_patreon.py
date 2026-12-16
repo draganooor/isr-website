@@ -58,19 +58,42 @@ def members(tok):
             url = (d.get("links") or {}).get("next")
     return out
 
-def expiry(m):
-    """Day a membership runs out after a cancellation: the last paid charge plus one billing period (Patreon bills on the
-    join date, monthly or yearly, and members keep their benefits until the next billing date)."""
+# extra months on top of the paid period, by Patreon member id (prize wheel: a yearly payer who wins the free residency
+# month gets the membership extended by one month, Dragan 16.12.2026). Kept in Firestore private/extraMonths, loaded
+# by load_extra() before paying() is used.
+EXTRA = {}
+
+
+def load_extra(fs=None):
+    try:
+        if fs is None:
+            from sync_calendar import session
+            from paypal_donations import FS
+            fs = FS(*session())
+        EXTRA.clear(); EXTRA.update(json.loads((fs.get("private/extraMonths") or {}).get("data") or "{}"))
+    except Exception as e:
+        print("extra months not readable:", e)
+    return EXTRA
+
+
+def add_months(iso, n):
     import datetime as dt
-    if m.get("next"):
-        return m["next"]
-    if m["charge_status"] != "Paid" or not re.match(r"^\d{4}-\d{2}-\d{2}$", m["charge"] or ""):
-        return ""
-    d = dt.date.fromisoformat(m["charge"]); n = int(m.get("cadence") or 1)
+    d = dt.date.fromisoformat(iso)
     y, mo = divmod(d.month - 1 + n, 12)
     y, mo = d.year + y, mo + 1
     last = [31, 29 if y % 4 == 0 and (y % 100 or y % 400 == 0) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1]
     return dt.date(y, mo, min(d.day, last)).isoformat()
+
+
+def expiry(m):
+    """Day a membership runs out after a cancellation: the last paid charge plus one billing period (Patreon bills on the
+    join date, monthly or yearly, and members keep their benefits until the next billing date)."""
+    extra = int(EXTRA.get(m.get("id"), 0) or 0)
+    if m.get("next"):
+        return add_months(m["next"], extra) if extra else m["next"]
+    if m["charge_status"] != "Paid" or not re.match(r"^\d{4}-\d{2}-\d{2}$", m["charge"] or ""):
+        return ""
+    return add_months(m["charge"], int(m.get("cadence") or 1) + extra)
 
 
 def paying(m, today=None):
@@ -119,6 +142,7 @@ def main():
     ms = members(tok)
     import datetime as dt
     dry = os.environ.get("DRY") == "1"
+    load_extra()
     active = [m for m in ms if paying(m)]
     print(f"patreon members: {len(ms)}, paying: {len(active)} (cancelled, until their membership runs out: "
           f"{sum(m['status'] == 'former_patron' for m in active)}){' [dry run: nothing is changed]' if dry else ''}")

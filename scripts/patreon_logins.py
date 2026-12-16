@@ -12,7 +12,7 @@ The rule (sync_patreon.paying): every paying patron has a working login, nobody 
 Logins ISR locked by hand on the admin page are never unlocked here, and logins that have nothing to do with Patreon
 (e.g. a test login, or a page marked alwaysActive) are left alone."""
 import datetime as dt, json, os, re, secrets, unicodedata
-from sync_patreon import members, nkey, paying
+from sync_patreon import members, nkey, paying, load_extra
 from paypal_donations import FS, render, SITE
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -33,6 +33,7 @@ def run(s, project, ms=None, dry=False):
         from sync_calendar import session
         s, project = session()
     fs = FS(s, project)
+    load_extra(fs)  # prize wheel: yearly memberships extended by won free months (sync_patreon.EXTRA)
     idt = f"https://identitytoolkit.googleapis.com/v1/projects/{project}"
     ms = ms if ms is not None else members(tok)
     res = json.load(open(os.path.join(ROOT, "residents.json"), encoding="utf-8"))

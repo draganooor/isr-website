@@ -70,6 +70,7 @@ def issue(fs, acc, pay, uid_of, dry=False, today=None):
         return f"prize wheel: starts {w['from']}"
     month = today.strftime("%Y-%m")
     issued = set(json.loads((fs.get("private/spinIssued") or {}).get("data") or "[]"))
+    yearly = {who[0] for who in (uid_of(m) for m in pay if int(m.get("cadence") or 1) != 1) if who}
     new = []
     for uid, (slug, name, opened) in plan(acc, pay, uid_of, today).items():
         tid = f"{uid}_{month}"
@@ -79,7 +80,8 @@ def issue(fs, acc, pay, uid_of, dry=False, today=None):
         until = dt.date.fromisoformat(opened) + dt.timedelta(days=w["days"])
         doc = {"uid": uid, "slug": slug, "name": name, "month": month, "charge": opened, "prize": p["key"],
                "until": dt.datetime.combine(until, dt.time(23, 59), dt.timezone.utc), "spun": False, "status": "open",
-               "t": dt.datetime.now(dt.timezone.utc), "bonusMonth": month if p["key"] == "slot" else ""}
+               "t": dt.datetime.now(dt.timezone.utc), "bonusMonth": month if p["key"] == "slot" else "",
+               "yearly": uid in yearly}  # free month for yearly payers = membership one month longer (Dragan 16.12.)
         if not dry:
             fs.set(f"spins/{tid}", doc, merge=False)
         issued.add(tid); new.append(p["key"])
@@ -100,8 +102,9 @@ def refund_plan(m, spun_on):
         return "Kein Patreon-Konto gefunden: nichts zu erstatten, Monat bei Bedarf anders gutschreiben.", ""
     amount = f"{(m.get('paid') or 0) / 100:.2f} {m.get('currency') or ''}".strip()
     if int(m.get("cadence") or 1) != 1:
-        return (f"Zahlt jährlich ({amount}, nächste Zahlung {m.get('next') or '?'}): keine Monatszahlung zum Erstatten, "
-                f"z. B. ein Zwölftel erstatten oder anders gutschreiben."), ""
+        return (f"Zahlt jährlich ({amount}, nächste Zahlung {m.get('next') or '?'}): Mitgliedschaft wird automatisch um "
+                f"1 Monat verlängert (Zugang zu Mission Control und Seite bleibt 1 Monat länger, falls das Jahr nicht verlängert "
+                f"wird). Bei Patreon selbst ist nichts zu tun, nichts erstatten."), "yearly"
     nxt = m.get("next") or ""
     if not nxt:
         d = spun_on.replace(day=1) + dt.timedelta(days=32)
@@ -117,11 +120,13 @@ def refund_mail(x, m, line):
     rows = [("DJ", x.get("name") or ""), ("Seite", x.get("slug") or "–"), ("Patreon-Name", names),
             ("Patreon-Mail", (m or {}).get("email") or "–"), ("Patreon-Stufe", (m or {}).get("tier") or "–"),
             ("Patreon-Mitglied-ID", (m or {}).get("id") or "–"), ("Gedreht am", (x.get("spunAt") or "")[:10] if isinstance(x.get("spunAt"), str) else "")]
-    text = "Glücksrad: Gratismonat Residency gewonnen.\n" + "\n".join(f"{k}: {v}" for k, v in rows) + f"\n\nZu tun: {line}\nDanach im Admin (Tab Glücksrad) auf „Erledigt ✓“."
+    auto = "automatisch um" in line
+    after = "Läuft automatisch, im Admin schon erledigt." if auto else "Danach im Admin (Tab Glücksrad) auf „Erledigt ✓“."
+    text = "Glücksrad: Gratismonat Residency gewonnen.\n" + "\n".join(f"{k}: {v}" for k, v in rows) + f"\n\nZu tun: {line}\n{after}"
     body = ("<div style='font:15px/22px Helvetica,Arial,sans-serif;color:#222'><p>🎡 <b>Glücksrad: Gratismonat Residency gewonnen</b></p><p>"
             + "<br>".join(f"{e(k)}: <b>{e(str(v))}</b>" for k, v in rows if v)
-            + f"</p><p><b>Zu tun:</b> {e(line)}</p><p>Danach im Admin (Tab Glücksrad) auf „Erledigt ✓“. Dem DJ kurz Bescheid geben, wenn erstattet ist.</p></div>")
-    return {"to": ISR, "kind": "wheel-residency", "message": {"subject": f"GLÜCKSRAD GRATISMONAT: {x.get('name')} – erstatten", "text": text, "html": body}}
+            + f"</p><p><b>Zu tun:</b> {e(line)}</p><p>{e(after)}{'' if auto else ' Dem DJ kurz Bescheid geben, wenn erstattet ist.'}</p></div>")
+    return {"to": ISR, "kind": "wheel-residency", "message": {"subject": f"GLÜCKSRAD GRATISMONAT: {x.get('name')} – {'1 Monat verlängert' if auto else 'erstatten'}", "text": text, "html": body}}
 
 
 def notify(fs, pay, uid_of, dry=False):
@@ -143,6 +148,12 @@ def notify(fs, pay, uid_of, dry=False):
         m = by_uid.get(x.get("uid"))
         line, month = refund_plan(m, now.date())
         if not dry:
+            done = {}
+            if month == "yearly":  # one more month on the membership (sync_patreon.EXTRA / expiry())
+                ex = json.loads((fs.get("private/extraMonths") or {}).get("data") or "{}")
+                ex[m["id"]] = int(ex.get(m["id"], 0) or 0) + 1
+                fs.set("private/extraMonths", {"data": json.dumps(ex, sort_keys=True), "n": len(ex)}, merge=False)
+                done = {"status": "done", "doneAt": now, "refundMonth": ""}
             fs.add("mail", {**refund_mail(x, m, line), "t": now})
-            fs.set(f"spins/{i}", {"notified": now, "refund": line, "refundMonth": month})
+            fs.set(f"spins/{i}", {"notified": now, "refund": line, "refundMonth": month, **done})
     return f"; free month mails: {len(won)}"

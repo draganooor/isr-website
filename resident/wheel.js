@@ -2,7 +2,7 @@
 // payment, everyone else on the 1st; payment is never mentioned). The prize was already drawn on the server (scripts/prize_wheel.py, odds in wheel.json); the wheel only turns to it. Spinning = spun: true on the
 // own ticket (firestore.rules, spins/{id}), allowed once and only while the ticket is valid.
 import { db, fsM, $, esc, niceError } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=19";
+import { t, LOC } from "./i18n.js?v=20";
 import { addDays, mondayOf } from "../portal/slots.js?v=8";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
@@ -35,6 +35,8 @@ const odds = () => `<details class="small"><summary class="mute">${t("Prizes and
   <p class="mute small">${t("The prize is drawn by our server, the wheel only shows it. One spin a month for every DJ with a Mission Control login. Spin within {days} days. Prizes can't be swapped or paid out in cash. Prizes and chances can change for future spins.", { days: W.days })}</p></details>`;
 
 // T-shirt / cap: the winner tells us size and shipping address once (spins/{id}.ship, firestore.rules)
+// the text under a won prize; a yearly payer's free month extends the membership instead of a refund (Dragan 16.12.2026)
+const wonText = (x, p) => x.prize === "residency" && x.yearly ? t("Your next month of residency is on us: your yearly membership is extended by one month. Nothing to do for you.") : t(p.won);
 function shipHTML(x) {
   const p = P[x.prize];
   if (!p.ship) return "";
@@ -61,7 +63,7 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
          <div class="wheelbox" data-spin="${esc(open.id)}" tabindex="0" role="button" aria-label="${esc(t("Spin the wheel"))}">${svg()}</div>
          <p class="mute small wheelhint">👆 ${t("Swipe the wheel to spin it!")}</p><p class="msg" id="spinMsg"></p>`
       : `<p class="mute small">${t("Your next spin comes next month.")}</p>`)
-      + (won.length ? `<h3>${t("Your prizes")}</h3><ul class="list">${won.map(x => `<li><b>${esc(t(P[x.prize].label))}</b> <span class="mute small">· ${esc(fmt(x.charge))}${x.status === "done" ? " · " + t("done ✓") : ""}</span><div class="small">${esc(t(P[x.prize].won))}</div>${shipHTML(x)}</li>`).join("")}</ul>` : "")
+      + (won.length ? `<h3>${t("Your prizes")}</h3><ul class="list">${won.map(x => `<li><b>${esc(t(P[x.prize].label))}</b> <span class="mute small">· ${esc(fmt(x.charge))}${x.status === "done" ? " · " + t("done ✓") : ""}</span><div class="small">${esc(wonText(x, P[x.prize]))}</div>${shipHTML(x)}</li>`).join("")}</ul>` : "")
       + odds();
   };
   card.onsubmit = async e => {
@@ -107,7 +109,7 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
       if (x.prize === "none") { // blank (Dragan 16.12.2026): no confetti, no applause
         msg.innerHTML = `<b>${esc(t(p.label))}</b><br>${esc(t(p.won))}`; msg.className = "msg";
       } else {
-        msg.innerHTML = `<b>🎉 ${t("You won: {prize}!", { prize: esc(t(p.label)) })}</b><br>${esc(t(p.won))}`; msg.className = "msg ok";
+        msg.innerHTML = `<b>🎉 ${t("You won: {prize}!", { prize: esc(t(p.label)) })}</b><br>${esc(wonText(x, p))}`; msg.className = "msg ok";
         if (!reduce) confetti();
         applause();
       }
