@@ -502,4 +502,5 @@ export const T = [
 /*499*/ "Tvoje stránka je na našem webu skrytá, dokud nepřidáš dobrou fotku: ostrý portrét, na kterém je dobře vidět tvůj obličej.",
 /*500*/ "Výherci kola štěstí",
 /*501*/ "{name} vyhrál(a) {prize}",
+/*502*/ "Zatím žádní výherci. Hodně štěstí při točení!",
 ];

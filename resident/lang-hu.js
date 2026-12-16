@@ -502,4 +502,5 @@ export const T = [
 /*499*/ "Az oldalad rejtve van a weboldalunkon, amíg nem töltesz fel egy jó fotót: egy éles portrét, amelyen jól látszik az arcod.",
 /*500*/ "A szerencsekerék nyertesei",
 /*501*/ "{name} nyereménye: {prize}",
+/*502*/ "Még nincs nyertes. Sok szerencsét a pörgetéshez!",
 ];
