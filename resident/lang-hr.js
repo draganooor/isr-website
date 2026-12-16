@@ -471,4 +471,12 @@ export const T = [
 /*468*/ "Bon od 15 € za trgovinu",
 /*469*/ "Shop 15 €",
 /*470*/ "Dobivaš bon od 15 € za ISR merch trgovinu. Tvoj kod dodat ćemo ovdje u roku od tjedan dana.",
+/*471*/ "Dobivaš bon od 10 € za ISR merch trgovinu. Naruči što želiš u našoj trgovini, a zatim ispod upiši svoju narudžbu: vratit ćemo ti do 10 € na tvoj PayPal.",
+/*472*/ "Dobivaš bon od 15 € za ISR merch trgovinu. Naruči što želiš u našoj trgovini, a zatim ispod upiši svoju narudžbu: vratit ćemo ti do 15 € na tvoj PayPal.",
+/*473*/ "Broj narudžbe",
+/*474*/ "Ukupan iznos narudžbe u € (s dostavom)",
+/*475*/ "Tvoj PayPal e-mail",
+/*476*/ "Zatraži povrat",
+/*477*/ "Hvala! U roku od nekoliko sati poslat ćemo {amount} na tvoj PayPal ({email}).",
+/*478*/ "Vraćeno: {amount} poslano na tvoj PayPal ({email}) ✓",
 ];

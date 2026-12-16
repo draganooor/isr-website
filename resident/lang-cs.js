@@ -471,4 +471,12 @@ export const T = [
 /*468*/ "Poukázka 15 € do obchodu",
 /*469*/ "Obchod 15 €",
 /*470*/ "Získáváš poukázku 15 € do merch obchodu ISR. Tvůj kód sem doplníme do týdne.",
+/*471*/ "Získáváš poukaz na 10 € do merch obchodu ISR. Objednej si v našem obchodě, co chceš, a pak níže zadej svou objednávku: vrátíme ti až 10 € na tvůj PayPal.",
+/*472*/ "Získáváš poukaz na 15 € do merch obchodu ISR. Objednej si v našem obchodě, co chceš, a pak níže zadej svou objednávku: vrátíme ti až 15 € na tvůj PayPal.",
+/*473*/ "Číslo objednávky",
+/*474*/ "Celková cena objednávky v € (vč. dopravy)",
+/*475*/ "Tvůj e-mail pro PayPal",
+/*476*/ "Požádat o vrácení peněz",
+/*477*/ "Díky! Během pár hodin ti pošleme {amount} na tvůj PayPal ({email}).",
+/*478*/ "Vráceno: {amount} odesláno na tvůj PayPal ({email}) ✓",
 ];

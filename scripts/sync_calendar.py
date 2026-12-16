@@ -601,6 +601,11 @@ def main():
             print(paypal_push.run(s, project))
         except Exception as e:
             print("push messages failed:", e)
+        try:  # prize wheel shop vouchers: refund the order by PayPal payout (shop_voucher.py)
+            import shop_voucher
+            print(shop_voucher.run(s, project))
+        except Exception as e:
+            print("shop vouchers failed:", e)
         try:  # PayPal donations of accepted guests → supporter booking link (paypal_donations.py)
             import paypal_donations
             print(paypal_donations.run(s, project))

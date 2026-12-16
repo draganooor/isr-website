@@ -471,4 +471,12 @@ export const T = [
 /*468*/ "15 €-s utalvány a boltba",
 /*469*/ "Bolt 15 €",
 /*470*/ "15 €-s utalványt kapsz az ISR merch boltjába. A kódodat egy héten belül ide írjuk.",
+/*471*/ "Egy 10 €-s utalványt kapsz az ISR merch boltjába. Rendelj bármit a boltunkban, majd add meg lent a rendelésedet: legfeljebb 10 €-t visszautalunk a PayPalodra.",
+/*472*/ "Egy 15 €-s utalványt kapsz az ISR merch boltjába. Rendelj bármit a boltunkban, majd add meg lent a rendelésedet: legfeljebb 15 €-t visszautalunk a PayPalodra.",
+/*473*/ "Rendelésszám",
+/*474*/ "Rendelés végösszege €-ban (szállítással)",
+/*475*/ "PayPal e-mail-címed",
+/*476*/ "Visszatérítést kérek",
+/*477*/ "Köszönjük! Néhány órán belül küldünk {amount} összeget a PayPalodra ({email}).",
+/*478*/ "Visszatérítve: {amount} elküldve a PayPalodra ({email}) ✓",
 ];

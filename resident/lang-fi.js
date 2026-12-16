@@ -471,4 +471,12 @@ export const T = [
 /*468*/ "15 € lahjakortti kauppaan",
 /*469*/ "Kauppa 15 €",
 /*470*/ "Saat 15 € lahjakortin ISR:n merch-kauppaan. Lisäämme koodisi tänne viikon sisällä.",
+/*471*/ "Saat 10 € lahjakortin ISR:n merch-kauppaan. Tilaa kaupastamme mitä haluat ja syötä sitten tilauksesi alle: hyvitämme sinulle enintään 10 € PayPaliin.",
+/*472*/ "Saat 15 € lahjakortin ISR:n merch-kauppaan. Tilaa kaupastamme mitä haluat ja syötä sitten tilauksesi alle: hyvitämme sinulle enintään 15 € PayPaliin.",
+/*473*/ "Tilausnumero",
+/*474*/ "Tilauksen summa euroina (sis. toimituksen)",
+/*475*/ "PayPal-sähköpostisi",
+/*476*/ "Pyydä hyvitystä",
+/*477*/ "Kiitos! Lähetämme {amount} PayPaliisi ({email}) muutaman tunnin sisällä.",
+/*478*/ "Hyvitetty: {amount} lähetetty PayPaliisi ({email}) ✓",
 ];
