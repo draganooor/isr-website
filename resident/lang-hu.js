@@ -448,4 +448,9 @@ export const T = [
 /*445*/ "Ez a Mission Controlod vendég DJ-ként. Foglald le a slotodat, és népszerűsítsd a show-dat egy push-értesítéssel az appunkban. A többi rész azt mutatja meg, mit tehetnek a Resident DJ-jeink.",
 /*446*/ "Ehhez az e-mailhez már tartozik belépés. Jelentkezz be a jelszavaddal, vagy koppints az alábbi linkre egy új beállításához.",
 /*447*/ "Valami hiba történt a vendégbelépéseddel. Válaszolj az e-mailünkre, és elintézzük.",
+/*448*/ "Közösségi chat",
+/*449*/ "Egy push üzenet az egyik műsorodhoz: {price}, egyszeri fizetés PayPallal.",
+/*450*/ "Írj a info@ibizastardustradio.com címre ezzel az azonosítóval: {id}",
+/*451*/ "A fizetés megtörtént, de nem tudtuk elmenteni. Kérjük, írj a info@ibizastardustradio.com címre ezzel az azonosítóval: {id}",
+/*452*/ "Válaszd ki a műsorod, írd meg az üzeneted, és fizess egyszer PayPallal. Legkésőbb 2 órával a műsorod kezdete előtt foglalhatsz.",
 ];

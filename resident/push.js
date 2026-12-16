@@ -4,8 +4,10 @@
 // "pushbuy:" + id); a push won on the prize wheel is one extra "free credit". Booking a push uses 1 credit
 // (pushes/<slug>_<YYYYMMDDHH>, credit: true). scripts/paypal_push.py checks the payments, keeps the balance in
 // pushCredits/{uid} (paid / free left) and mails ISR, who schedules the push in the Radio King app for the show start.
+// Guest DJs (Dragan, 16.12.2026): no credits, every push is a one-time PayPal payment of the 1-push price
+// (pushes/<slug>_<YYYYMMDDHH> with the PayPal order, custom_id "push:" + id, checked by scripts/paypal_push.py).
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=17";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=18";
 
 const PACKS = { 1: "11.90", 10: "99.00" }; // fallback; the real prices come from public/pushShop (scripts/paypal_push.py PACKS)
 const MAX = 140;             // Radio King: message max 140 characters
@@ -44,6 +46,8 @@ let started = false, loaded = false, SHOWS = [], MINE = [], CRED = { paid: 0, fr
 export function startPush(me, acc, unsub, booked) {
   if (booked) BOOKED = booked;
   if (started) return; started = true;
+  const GUEST = acc.role === "guest";
+  const writeUs = id => GUEST ? t("Please write to info@ibizastardustradio.com with this id: {id}", { id }) : t("Please write to residents@ibizastardustradio.com with this id: {id}", { id });
   const box = $("#pushBook"), msg = $("#pushMsg");
   const say = (s, k) => { msg.textContent = s; msg.className = "msg " + (k || ""); };
   // own bookings, live
@@ -51,8 +55,8 @@ export function startPush(me, acc, unsub, booked) {
     MINE = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.start < b.start ? -1 : 1);
     drawList(); drawForm();
   }, () => {}));
-  // credits left (written by the server only)
-  unsub.push(fsM.onSnapshot(fsM.doc(db, "pushCredits", me.uid), d => {
+  // credits left (written by the server only; guests pay each push once and have no credits)
+  if (!GUEST) unsub.push(fsM.onSnapshot(fsM.doc(db, "pushCredits", me.uid), d => {
     CRED = { paid: 0, free: 0, ...(d.exists() ? d.data() : {}) }; drawForm();
   }, () => {}));
   fetch("../upcoming.json", { cache: "no-store" }).then(r => r.json()).then(u => { SHOWS = u[acc.slug] || []; loaded = true; drawForm(); })
@@ -67,7 +71,7 @@ export function startPush(me, acc, unsub, booked) {
         : x.problem ? `<span class="pill late">${t("Payment not found")}</span>` : `<span class="pill new">${t("Checking payment…")}</span>`;
       return `<li><b>${esc(dayTime(x.start))}</b> ${st}${x.how === "free" || x.how === "prize" ? ` <span class="pill">${t("Free credit")}</span>` : ""}
         <div class="small" style="white-space:pre-wrap">${esc(x.text)}</div>
-        ${x.problem && x.problem !== "no credit left" ? `<div class="mute small">${t("Please write to residents@ibizastardustradio.com with this id: {id}", { id: x.order || x.id })}</div>`
+        ${x.problem && x.problem !== "no credit left" ? `<div class="mute small">${writeUs(x.order || x.id)}</div>`
           : x.status === "new" ? "" : `<div class="mute small">${t("Goes out to all app listeners when your show starts.")}</div>`}</li>`;
     }).join("") || `<li class="mute">${t("No push messages booked yet.")}</li>`;
   }
@@ -85,6 +89,20 @@ export function startPush(me, acc, unsub, booked) {
       const cur = $("#pushShow").value;
       $("#pushShow").innerHTML = opts;
       if (open.some(x => x.start === cur)) $("#pushShow").value = cur;
+    } else if (GUEST) {
+      box.innerHTML = `<p class="mute small hint" id="pushPrice"></p>
+      <h3 style="margin-top:20px">${t("Book your push message")}</h3>
+      <p class="latebox hidden" id="pushNone"></p>
+      <label for="pushShow">${t("Your show")}</label>
+      <select id="pushShow">${opts}</select>
+      <label for="pushText">${t("Your message (max. 140 characters)")}</label>
+      <p class="mute small hint">${t("We send it exactly as you write it. Tip: say who you are and what your listeners can expect.")}</p>
+      <textarea id="pushText" maxlength="${MAX}" rows="3"></textarea>
+      <p class="mute small" id="pushCount"></p>
+      <div id="pushPP" style="max-width:360px;margin-top:12px"></div>`;
+      const cnt = () => { $("#pushCount").textContent = `${$("#pushText").value.length} / ${MAX}`; };
+      $("#pushText").addEventListener("input", cnt); cnt();
+      paypalOnce();
     } else {
       box.innerHTML = `<p style="font-size:18px;margin:0 0 6px"><b id="pushCred"></b> <span class="pill hidden" id="pushFreeN"></span></p>
       <p class="mute small hint">${t("One credit = one push message for one of your shows.")}</p>
@@ -112,6 +130,12 @@ export function startPush(me, acc, unsub, booked) {
       });
       paypalButtons();
     }
+    if (GUEST) {
+      $("#pushNone").textContent = open.length ? "" : t("No coming show without a push message. Book a slot first: new bookings show up here within an hour.");
+      $("#pushNone").classList.toggle("hidden", !!open.length);
+      $("#pushPP").classList.toggle("hidden", !open.length);
+      return;
+    }
     const n = left(), free = Math.min(+CRED.free || 0, n);
     $("#pushCred").textContent = t("Your credits: {n}", { n });
     $("#pushFreeN").textContent = free ? `${free} × ${t("Free credit")}` : "";
@@ -134,6 +158,49 @@ export function startPush(me, acc, unsub, booked) {
     const id = pid(acc.slug, start), data = { uid: me.uid, slug: acc.slug, name: acc.name, start, text, status: "new", t: fsM.serverTimestamp(), ...extra };
     try { await fsM.setDoc(fsM.doc(db, "pushes", id), data); return id; }
     catch (err) { say(t("This show already has a push message."), "err"); return null; }
+  }
+
+  // PayPal SDK and settings, shared by the credit shop and the guests' one-time payment
+  async function sdk() {
+    const [pp, shop] = await Promise.all([conf || fsM.getDoc(fsM.doc(db, "public", "paypalArchive")).then(d => d.data() || {}),
+                                         fsM.getDoc(fsM.doc(db, "public", "pushShop")).then(d => d.data() || {}).catch(() => ({}))]);
+    conf = pp;
+    return { packs: { ...PACKS, ...(shop.packs || {}) } };
+  }
+  // guests: pay one push right when booking it; the booking is saved with the order after the payment
+  async function paypalOnce() {
+    try {
+      const { packs } = await sdk(), price = packs[1];
+      $("#pushPrice").textContent = t("One push message for one of your shows: {price}, paid once with PayPal.", { price: eur(+price) });
+      if (!conf.clientId) { $("#pushPP").innerHTML = `<p class="mute small">${t("Booking opens in a few minutes. Please try again later.")}</p>`; return; }
+      ppReady = ppReady || new Promise((ok, bad) => { const sc = document.createElement("script"); sc.onload = ok; sc.onerror = bad;
+        sc.dataset.namespace = "paypalPush";
+        sc.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(conf.clientId)}&intent=capture&currency=EUR${PAYPAL_LOCALE ? "&locale=" + PAYPAL_LOCALE : ""}`;
+        document.head.appendChild(sc); });
+      await ppReady;
+      let start = "", text = "", id = "";
+      window.paypalPush.Buttons({
+        style: { shape: "pill", label: "pay" },
+        onClick: (data, actions) => {
+          start = $("#pushShow").value; text = $("#pushText").value;
+          if (!start) { say(t("Please choose your show."), "err"); return actions.reject(); }
+          if (!text.trim()) { say(t("Please write your message."), "err"); return actions.reject(); }
+          if (MINE.some(x => x.start.slice(0, 13) === start.slice(0, 13))) { say(t("This show already has a push message."), "err"); return actions.reject(); }
+          id = pid(acc.slug, start); say(""); return actions.resolve();
+        },
+        createOrder: (data, actions) => actions.order.create({
+          purchase_units: [{ custom_id: "push:" + id, description: "ISR push message", amount: { currency_code: "EUR", value: price } }],
+          application_context: { shipping_preference: "NO_SHIPPING", brand_name: "Ibiza Stardust Radio" } }),
+        onApprove: async (data, actions) => {
+          try { await actions.order.capture(); } catch (e) { say(t("PayPal could not start. Please try again later."), "err"); return; }
+          try {
+            await fsM.setDoc(fsM.doc(db, "pushes", id), { uid: me.uid, slug: acc.slug, name: acc.name, start, text, order: data.orderID, status: "new", t: fsM.serverTimestamp() });
+            say(t("Thanks! Your push message is booked."), "ok"); reset();
+          } catch (err) { say(t("Payment done, but we couldn't save it. Please write to info@ibizastardustradio.com with this id: {id}", { id: data.orderID }), "err"); }
+        },
+        onError: () => say(t("PayPal could not start. Please try again later."), "err")
+      }).render("#pushPP");
+    } catch (err) { $("#pushPP").innerHTML = `<p class="mute small">${t("Could not load right now. Please try again later.")}</p>`; }
   }
 
   async function paypalButtons() {

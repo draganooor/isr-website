@@ -135,7 +135,7 @@ A few days before your show we will publish your poster on our Instagram page an
 
 If you want to give your show a real boost, you can book a push message that is going be pushed to more than 12,000 of users of our iOS and Android radio app when the show starts! The app users are going to see the message on their phone screen when the show starts and will just have to click on the message to tune in live!
 
-Unfortunately, we cannot offer this service for free because the sending of the push messages is pricey, one push message costs 0,1 cent. But we still want to give you the chance to promote your show the best way possible. That's why we are passing this to you at cost price: €11.90 for one push message, or €99 for a pack of 10.
+Unfortunately, we cannot offer this service for free because the sending of the push messages is pricey, one push message costs 0,1 cent. But we still want to give you the chance to promote your show the best way possible. That's why we are passing this to you at cost price: €11.90 per push message, paid once.
 
 You book it in your Mission Control, in the tab Push Message:
 
@@ -151,7 +151,7 @@ Promote your show with Push Messages!
 
 If you want to give your show a real boost, you can book a push message that is going be pushed to more than 12,000 of users of our iOS and Android radio app when the show starts! The app users are going to see the message on their phone screen when the show starts and will just have to click on the message to tune in live!
 
-Unfortunately, we cannot offer this service for free because the sending of the push messages is pricey, one push message costs 0,1 cent. But we still want to give you the chance to promote your show the best way possible. That's why we are passing this to you at cost price: €11.90 for one push message, or €99 for a pack of 10.
+Unfortunately, we cannot offer this service for free because the sending of the push messages is pricey, one push message costs 0,1 cent. But we still want to give you the chance to promote your show the best way possible. That's why we are passing this to you at cost price: €11.90 per push message, paid once.
 
 You book it in your Mission Control, in the tab Push Message:
 
@@ -197,14 +197,14 @@ export function reminderMail(cfg, { name, title, site, date, time, slot, mc }) {
   return render(fill(c.reminderSubject, v), pushPart(fill(c.reminderText, v), mc), site, pushButton(mc), "Your show", "Your show is coming up");
 }
 
-// Push messages are booked in Mission Control with credits since 15.12.2026 (guests too, resident/guest.js), no more Stripe
+// Push messages are booked in Mission Control since 15.12.2026, no more Stripe; guests pay each push once with PayPal (16.12.2026)
 // link. mc = the guest's own Mission Control link (resident/?guest=<key>#push). Texts saved on the admin page before that
 // still carry the Stripe paragraph and the old price: both are swapped here, so no old link goes out.
 const STRIPE = /To book the service just click on the payment link:\s*\n\s*https:\/\/buy\.stripe\.com\/\S+/g;
 function pushPart(text, mc) {
   if (!mc) return text.replace(/\n*\[push-button\]/g, "");
   return text.replace(STRIPE, "You book it in your Mission Control, in the tab Push Message:\n\n[push-button]")
-    .replace("That's why we are passing this to you at the cost price of €12!", "That's why we are passing this to you at cost price: €11.90 for one push message, or €99 for a pack of 10.");
+    .replace("That's why we are passing this to you at the cost price of €12!", "That's why we are passing this to you at cost price: €11.90 per push message, paid once.");
 }
 const pushButton = mc => mc ? { push: [mc, "Book your push message", false] } : {};
 

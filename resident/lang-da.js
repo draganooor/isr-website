@@ -448,4 +448,9 @@ export const T = [
 /*445*/ "Dette er din Mission Control som gæste-DJ. Book dit slot, og promovér dit show med en push-besked i vores app. De andre områder viser, hvad vores Resident DJs kan.",
 /*446*/ "Denne e-mail har allerede et login. Log ind med din adgangskode, eller tryk på linket nedenfor for at vælge en ny.",
 /*447*/ "Noget gik galt med dit gæstelogin. Svar på vores e-mail, så ordner vi det.",
+/*448*/ "Community-chat",
+/*449*/ "Én push-besked til et af dine shows: {price}, betales én gang med PayPal.",
+/*450*/ "Skriv til info@ibizastardustradio.com med dette id: {id}",
+/*451*/ "Betalingen er gennemført, men vi kunne ikke gemme den. Skriv til info@ibizastardustradio.com med dette id: {id}",
+/*452*/ "Vælg dit show, skriv din besked og betal én gang med PayPal. Du kan booke op til 2 timer før dit show starter.",
 ];
