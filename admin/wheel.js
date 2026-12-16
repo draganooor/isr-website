@@ -1,7 +1,7 @@
 // Admin tab "Glücksrad": prizes residents won on the prize wheel (resident/wheel.js, drawn by scripts/prize_wheel.py).
 // "Zu erledigen" = spun and not done yet. Extra slots need nothing from ISR (they're added to the resident's booking limit).
 import { auth, db, fsM, $, esc, niceError, setMsg } from "../portal/fb.js";
-import { watchWheel } from "../resident/wheel.js?v=35";
+import { watchWheel } from "../resident/wheel.js?v=37";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
 const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
@@ -18,19 +18,34 @@ const TODO = {
 };
 const AUTO = ["slot", "archive", "push", "none"]; // none = blank (Niete), nothing to do
 
+// "Wer hat was gewonnen" (Dragan 16.12.2026): every real spin of the chosen month, blanks optional
+let ALL = [];
+const monthDe = m => new Date(m + "-15T12:00:00Z").toLocaleDateString("de-DE", { timeZone: "UTC", month: "long", year: "numeric" });
+function overview() {
+  const spun = ALL.filter(x => x.spun), sel = $("#wheelMonth"), blanks = $("#wheelBlanks").checked;
+  const months = [...new Set(spun.map(x => x.month).filter(Boolean))].sort().reverse();
+  const cur = months.includes(sel.value) ? sel.value : "";
+  sel.innerHTML = '<option value="">Alle Monate</option>' + months.map(m => `<option value="${esc(m)}"${m === cur ? " selected" : ""}>${esc(monthDe(m))}</option>`).join("");
+  const inMonth = spun.filter(x => !cur || x.month === cur), rows = inMonth.filter(x => blanks || x.prize !== "none");
+  const n = {}; inMonth.forEach(x => n[x.prize] = (n[x.prize] || 0) + 1);
+  $("#wheelSum").textContent = inMonth.length ? `${inMonth.length} Dreh(s): ` + Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) => `${(P[k] || {}).de || k} ${c}`).join(" · ") : "";
+  const stand = x => x.prize === "none" ? "–" : AUTO.includes(x.prize) ? "automatisch" : x.status === "done" ? "erledigt ✓" : "<b>offen</b>";
+  $("#wheelLog").innerHTML = rows.map(x => `<tr style="border-top:1px solid #eee"><td>${esc(fmtTs(x.spunAt))}</td><td><b>${esc(x.name)}</b></td><td>${esc((P[x.prize] || {}).de || x.prize)}${x.prize === "residency" && x.yearly ? " (Jahreszahler, +1 Monat)" : ""}</td><td>${stand(x)}</td></tr>`).join("") || '<tr><td colspan="4" class="mute">Noch keine Gewinne.</td></tr>';
+}
+
 export function startWheel(unsub) {
+  $("#wheelMonth").onchange = overview; $("#wheelBlanks").onchange = overview;
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "spins"), fsM.orderBy("t", "desc"), fsM.limit(300)), s => {
     const l = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => !x.test), now = Date.now();
     const todo = l.filter(x => x.spun && x.status !== "done" && !AUTO.includes(x.prize));
     const waiting = l.filter(x => !x.spun && (x.until?.toDate?.() || 0) > now);
-    const log = l.filter(x => x.spun && (x.status === "done" || AUTO.includes(x.prize))).slice(0, 60);
     $("#nWheel").hidden = !todo.length; $("#nWheel").textContent = todo.length;
     const label = x => `${esc((P[x.prize] || {}).de || x.prize)}`;
     $("#wheelTodo").innerHTML = todo.map(x => `<li><h3>${esc(x.name)} · ${label(x)}${x.prize === "residency" ? ' <span class="pill late">Hauptpreis</span>' : ""}</h3>
       <div class="mute small">gedreht ${esc(fmtTs(x.spunAt))} · freigeschaltet ${esc(fmt(x.charge))}</div><p class="small">${(TODO[x.prize] || (() => ""))(x)}</p>
       <div class="actions"><button class="btn ghost" data-wheeldone="${esc(x.id)}">Erledigt ✓</button></div></li>`).join("") || '<li class="mute">Nichts zu erledigen.</li>';
     $("#wheelWaiting").textContent = waiting.length ? `${waiting.length} Resident(s) haben ihren Dreh noch nicht genutzt.` : "";
-    $("#wheelLog").innerHTML = log.map(x => `<li><b>${esc(x.name)}</b> · ${label(x)} <span class="mute small">· ${esc(fmtTs(x.spunAt))}${x.status === "done" ? " · erledigt" : ""}</span></li>`).join("") || '<li class="mute">Noch nichts.</li>';
+    ALL = l; overview();
     const counts = W.prizes.filter(p => p.odds > 0).map(p => `${esc(p.de)}: ${p.odds} %`).join(" · ");
     $("#wheelOdds").textContent = `Chancen (wheel.json): ${counts}. Ein Dreh pro Monat für jeden Login (Zahlende direkt nach der Zahlung, alle anderen am Monatsersten) ab ${fmt(W.from)}, ${W.days} Tage gültig.`;
   }, err => { $("#wheelTodo").innerHTML = `<li class="mute">${esc(niceError(err, true))}</li>`; }));

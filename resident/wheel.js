@@ -13,24 +13,28 @@ const ts = t => t?.toDate ? t.toDate() : new Date(t || 0);
 // the wheel's fields (wheel.json "fields"), all the same size, first one at the top (pointer). Dragan 15.12.2026:
 // 15 fields, 1 free residency month and 7 Show Archive / 7 push messages alternating. The chances come only from "odds".
 const LIVE = W.prizes.filter(p => p.odds > 0);
-// Dragan 16.12.2026: free month black (gold text), no prize red, push / archive / extra slot greys getting lighter
-const COLORS = { residency: { color: "#1c1c1e", ink: "#f8b030" }, none: { color: "#d7332b", ink: "#ffffff" },
-  push: { color: "#5d6066", ink: "#ffffff" }, archive: { color: "#a3a5a8", ink: "#1c1c1e" }, slot: { color: "#e4e4e4", ink: "#1c1c1e" },
-  other: { color: "#d9d4cc", ink: "#1c1c1e" } };
+// Dragan 16.12.2026: free month green, no prize red, push / archive / extra slot greys getting lighter, white text everywhere
+const COLORS = { residency: { color: "#1f9d55", ink: "#ffffff" }, none: { color: "#d7332b", ink: "#ffffff" },
+  push: { color: "#4a4d53", ink: "#ffffff" }, archive: { color: "#7b7e84", ink: "#ffffff" }, slot: { color: "#aeb1b6", ink: "#ffffff" },
+  other: { color: "#d9d4cc", ink: "#ffffff" } };
 function segs() {
   const keys = (W.fields || LIVE.map(p => p.key)).filter(k => P[k]), w = 360 / keys.length;
   // colours (Dragan 15.12.2026; gold = flat logo yellow #f8b030, push anthracite): one colour per prize from the logo (black, gold, white, cream), the free month gold; extra slot mid grey, archive light grey (Dragan 15.12.).
   // Kept here, not in wheel.json, so a cached page never mixes old colours with new fields.
   return keys.map((k, i) => ({ ...P[k], from: i * w, to: (i + 1) * w, ...(COLORS[k] || COLORS.other) }));
 }
+// the sparkling ISR logo from the home page in the middle of the wheel (Dragan 16.12.2026); it stays still while the wheel turns
+const img = f => new URL(`../img/${f}`, import.meta.url).href;
+const SPARKS = [[8, 14, 18, 2.6, 0], [86, 10, 14, 3.1, .7], [92, 62, 20, 2.2, 1.3], [2, 70, 12, 2.8, 1.9], [70, 2, 10, 2.4, .4], [20, 92, 16, 3.4, 1.1], [78, 88, 12, 2.5, 2.2], [34, 4, 9, 2, 1.6]];
+const hub = () => `<span class="wheelhub glow" aria-hidden="true"><img class="l-ring" src="${img("logo-ring.png")}" alt=""><img class="l-text" src="${img("logo-text.png")}" alt=""><img class="l-star" src="${img("logo-star.png")}" alt="">${SPARKS.map(([x, y, sz, d, tt]) => `<i style="--x:${x}%;--y:${y}%;--s:${sz}px;--d:${d}s;--t:${tt}s"></i>`).join("")}</span>`;
 function svg() {
   const r = 150, c = 160, pt = deg => [c + r * Math.sin(deg * Math.PI / 180), c - r * Math.cos(deg * Math.PI / 180)];
   const all = segs();
   return `<svg viewBox="0 0 320 320" class="wheel" id="wheelSvg" aria-hidden="true"><g id="wheelRot">${all.map((s, i) => {
     const [x1, y1] = pt(s.from), [x2, y2] = pt(s.to), mid = (s.from + s.to) / 2, big = s.to - s.from > 180 ? 1 : 0;
-    const label = `<text transform="rotate(${mid} ${c} ${c}) translate(${c} ${c - r * .6}) rotate(90)" text-anchor="middle" dominant-baseline="middle"${s.ink ? ` style="fill:${esc(s.ink)}"` : ""}>${esc(t(s.short || s.label))}</text>`;
+    const label = `<text transform="rotate(${mid} ${c} ${c}) translate(${c} ${c - r * .6}) rotate(90)" text-anchor="middle" dominant-baseline="middle"${s.ink ? ` style="fill:${esc(s.ink)};stroke:rgba(0,0,0,.35);stroke-width:.8px;paint-order:stroke"` : ""}>${esc(t(s.short || s.label))}</text>`;
     return `<path d="M${c},${c} L${x1},${y1} A${r},${r} 0 ${big} 1 ${x2},${y2} Z" fill="${esc(s.color)}" stroke="#d99a26" stroke-width="1.5"/>${label}`;
-  }).join("")}<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#1c1c1e" stroke-width="3"/><circle cx="${c}" cy="${c}" r="26" fill="#f8b030" stroke="#1c1c1e" stroke-width="3"/></g><path d="M${c - 12},4 L${c + 12},4 L${c},30 Z" fill="#f8b030" stroke="#1c1c1e" stroke-width="2"/></svg>`;
+  }).join("")}<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#1c1c1e" stroke-width="3"/><circle cx="${c}" cy="${c}" r="38" fill="#0c0b0a" stroke="#f8b030" stroke-width="2"/></g><path d="M${c - 12},4 L${c + 12},4 L${c},30 Z" fill="#f8b030" stroke="#1c1c1e" stroke-width="2"/></svg>`;
 }
 const odds = () => `<details class="small"><summary class="mute">${t("Prizes and chances")}</summary><ul class="odds">${LIVE.filter(p => p.key !== "none").map(p =>
   `<li><span class="dot" style="background:${esc((COLORS[p.key] || COLORS.other).color)}"></span>${esc(t(p.label))}</li>`).join("")}</ul>
@@ -62,7 +66,7 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
     if (!open && !won.length) { card.innerHTML = test ? '<p class="mute small">No test spin yet. Tap "Test-Dreh anlegen".</p>' : ""; return; }
     card.innerHTML = `<h2>🎡 ${t("Prize wheel")}${test ? " · TEST" : ""}</h2>` + (open
       ? `<p>${t("Your spin for this month is ready!")}</p>
-         <div class="wheelbox" data-spin="${esc(open.id)}" tabindex="0" role="button" aria-label="${esc(t("Spin the wheel"))}">${svg()}</div>
+         <div class="wheelbox" data-spin="${esc(open.id)}" tabindex="0" role="button" aria-label="${esc(t("Spin the wheel"))}">${svg()}${hub()}</div>
          <p class="mute small wheelhint">👆 ${t("Swipe the wheel to spin it!")}</p><p class="msg" id="spinMsg"></p>`
       : `<p class="mute small">${t("Your next spin comes next month.")}</p>`)
       + (won.length ? `<h3>${t("Your prizes")}</h3><ul class="list">${won.map(x => `<li><b>${esc(t(P[x.prize].label))}</b> <span class="mute small">· ${esc(fmt(x.charge))}${x.status === "done" ? " · " + t("done ✓") : ""}</span><div class="small">${esc(wonText(x, P[x.prize]))}</div>${shipHTML(x)}</li>`).join("")}</ul>` : "")
