@@ -1,6 +1,6 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LOC, PAYPAL_LOCALE, translatePage, languageMenu } from "./i18n.js?v=21";
+import { t, tn, LANG, LOC, PAYPAL_LOCALE, translatePage, languageMenu } from "./i18n.js?v=22";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, firstBookable, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks, planFor, perWeek } from "../portal/slots.js?v=8";
 
@@ -290,6 +290,7 @@ function guestMode(on) {
   GUEST = on;
   $("#portal").classList.toggle("guest", on);
   $("#guestNote").classList.toggle("hidden", !on);
+  if (!on) $("#residentInvite").classList.add("hidden"); // only invited guests see it (resident/guest.js)
   document.querySelectorAll("[data-tab]").forEach(b => {
     const lock = on && !["book", "push", "merch"].includes(b.dataset.tab); // the shop is open to guests too (Dragan 15.12.2026)
     b.classList.toggle("locked", lock);
@@ -342,7 +343,7 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=6"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=7"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
