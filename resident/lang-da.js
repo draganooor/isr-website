@@ -457,4 +457,5 @@ export const T = [
 /*454*/ "Næste gang",
 /*455*/ "Ingen gevinst denne gang",
 /*456*/ "Ikke denne gang. Dit næste spin kommer næste måned, held og lykke!",
+/*457*/ "Din næste residency-måned er på os: dit årlige medlemskab forlænges med en måned. Du skal ikke gøre noget.",
 ];

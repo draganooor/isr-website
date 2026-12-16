@@ -458,4 +458,5 @@ export const KEYS = [
 /*454*/ "Next time",
 /*455*/ "No prize this time",
 /*456*/ "Not this time. Your next spin comes next month, good luck!",
+/*457*/ "Your next month of residency is on us: your yearly membership is extended by one month. Nothing to do for you.",
 ];

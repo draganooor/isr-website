@@ -457,4 +457,5 @@ export const T = [
 /*454*/ "Bir dahaki sefere",
 /*455*/ "Bu sefer ödül yok",
 /*456*/ "Bu sefer olmadı. Bir sonraki çevirme hakkın gelecek ay, bol şans!",
+/*457*/ "Bir sonraki residency ayın bizden: yıllık üyeliğin bir ay uzatılıyor. Senin bir şey yapmana gerek yok.",
 ];

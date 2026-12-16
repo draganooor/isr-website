@@ -457,4 +457,5 @@ export const T = [
 /*454*/ "Sledeći put",
 /*455*/ "Ovaj put bez nagrade",
 /*456*/ "Ovaj put ne. Tvoje sledeće okretanje stiže sledećeg meseca, srećno!",
+/*457*/ "Tvoj sledeći mesec rezidencije je na nama: tvoje godišnje članstvo produžava se za jedan mesec. Ne moraš ništa da radiš.",
 ];
