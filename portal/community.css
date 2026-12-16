@@ -68,3 +68,12 @@
 .cmod{border-top:1px solid var(--line);margin-top:16px;padding-top:10px}
 .pill.late{background:#f3d2cd}
 @media(max-width:600px){.comm{padding:12px 10px}.cmsgs{height:62vh;padding:6px 2px}.cm{padding:6px 4px}}
+
+/* blackboard with the prize wheel wins (Dragan 16.12.2026): chalk on a dark green board in a wooden frame */
+.cboard{background:#25342b;color:#f4f1e8;border:6px solid #8a5a2b;border-radius:8px;padding:10px 14px 8px;margin:0 0 14px;box-shadow:inset 0 0 24px rgba(0,0,0,.45);font-family:"Chalkboard SE","Comic Sans MS",Manrope,sans-serif}
+.cboard h3{margin:0 0 6px;font-size:15px;color:#fff;letter-spacing:.02em}
+.cboard ul{list-style:none;margin:0;padding:0}
+.cboard li{padding:4px 0;border-top:1px dashed rgba(244,241,232,.25);font-size:14px;line-height:1.35}
+.cboard li:first-child{border-top:0}
+.cboard b{color:#ffe08a;font-weight:600}
+.cboard .cbdate{opacity:.6;font-size:12px;margin-left:4px}

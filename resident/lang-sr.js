@@ -500,4 +500,6 @@ export const T = [
 /*497*/ "Ukloniti ovu fotografiju?",
 /*498*/ "Fotografija uklonjena.",
 /*499*/ "Tvoja stranica je sakrivena na našem sajtu dok ne dodaš dobru fotografiju: oštar portret na kome ti se lice jasno vidi.",
+/*500*/ "Dobitnici kola sreće",
+/*501*/ "{name} je osvojio/la {prize}",
 ];

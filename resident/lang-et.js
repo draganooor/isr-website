@@ -500,4 +500,6 @@ export const T = [
 /*497*/ "Kas eemaldada see foto?",
 /*498*/ "Foto eemaldatud.",
 /*499*/ "Sinu leht on meie veebisaidil peidetud, kuni lisad hea foto: terava portree, kus su nägu on selgelt näha.",
+/*500*/ "Õnneratta võitjad",
+/*501*/ "{name} võitis: {prize}",
 ];
