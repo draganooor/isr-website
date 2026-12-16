@@ -453,4 +453,8 @@ export const T = [
 /*450*/ "Kirjoita osoitteeseen info@ibizastardustradio.com tällä tunnuksella: {id}",
 /*451*/ "Maksu onnistui, mutta emme pystyneet tallentamaan sitä. Kirjoita osoitteeseen info@ibizastardustradio.com tällä tunnuksella: {id}",
 /*452*/ "Valitse showsi, kirjoita viestisi ja maksa kerran PayPalilla. Voit varata viimeistään 2 tuntia ennen showsi alkua.",
+/*453*/ "Tämän kuun pyöräytyksesi on valmiina!",
+/*454*/ "Ensi kerralla",
+/*455*/ "Ei voittoa tällä kertaa",
+/*456*/ "Ei tällä kertaa. Seuraava pyöräytyksesi tulee ensi kuussa, onnea!",
 ];

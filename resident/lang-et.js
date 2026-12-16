@@ -453,4 +453,8 @@ export const T = [
 /*450*/ "Kirjuta aadressile info@ibizastardustradio.com selle ID-ga: {id}",
 /*451*/ "Makse on tehtud, kuid me ei saanud seda salvestada. Palun kirjuta aadressile info@ibizastardustradio.com selle ID-ga: {id}",
 /*452*/ "Vali oma saade, kirjuta sõnum ja maksa üks kord PayPaliga. Broneerida saad kuni 2 tundi enne saate algust.",
+/*453*/ "Selle kuu keerutus on valmis!",
+/*454*/ "Järgmine kord",
+/*455*/ "Seekord auhinda pole",
+/*456*/ "Seekord mitte. Järgmine keerutus tuleb järgmisel kuul, edu!",
 ];

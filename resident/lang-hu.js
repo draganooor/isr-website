@@ -453,4 +453,8 @@ export const T = [
 /*450*/ "Írj a info@ibizastardustradio.com címre ezzel az azonosítóval: {id}",
 /*451*/ "A fizetés megtörtént, de nem tudtuk elmenteni. Kérjük, írj a info@ibizastardustradio.com címre ezzel az azonosítóval: {id}",
 /*452*/ "Válaszd ki a műsorod, írd meg az üzeneted, és fizess egyszer PayPallal. Legkésőbb 2 órával a műsorod kezdete előtt foglalhatsz.",
+/*453*/ "Megvan az e havi pörgetésed!",
+/*454*/ "Legközelebb",
+/*455*/ "Ezúttal nincs nyeremény",
+/*456*/ "Ezúttal nem. A következő pörgetésed jövő hónapban jön, sok szerencsét!",
 ];
