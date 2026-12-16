@@ -115,6 +115,18 @@
    "end": "2026-12-23T16:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/asiich-20261223T1400.ics"
+  },
+  {
+   "start": "2027-01-20T15:00:00+01:00",
+   "end": "2027-01-20T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/asiich-20270120T1400.ics"
+  },
+  {
+   "start": "2027-02-11T15:00:00+01:00",
+   "end": "2027-02-11T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/asiich-20270211T1400.ics"
   }
  ],
  "b-a-r-t-w": [
@@ -1691,6 +1703,12 @@
    "end": "2027-05-19T23:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/sevenminds-20270519T2000.ics"
+  },
+  {
+   "start": "2027-06-16T22:00:00+02:00",
+   "end": "2027-06-16T23:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/sevenminds-20270616T2000.ics"
   }
  ],
  "shyamasutra": [

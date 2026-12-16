@@ -108,4 +108,21 @@ TRIGGER:-PT15M
 DESCRIPTION:SevenMindS starts in 15 minutes
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:sevenminds-20270616T2200@ibizastardustradio
+DTSTAMP:20270417T200000Z
+DTSTART:20270616T200000Z
+DTEND:20270616T210000Z
+SUMMARY:SevenMindS on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-sevenminds
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:SevenMindS starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR
