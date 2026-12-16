@@ -731,7 +731,7 @@ function drawSchedule() {
 }
 // match a calendar name to a resident: ignore case, accents, dots, spaces and a leading "DJ"
 const nkey = x => { const k = String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); return k.replace(/^dj/, "") || k; };
-const ALIAS = { gio: "dj-g-i-o-giovanni" }; // calendar name -> resident slug, for spellings that differ
+const ALIAS = { gio: "dj-g-i-o-giovanni", jonviz: "jon-viz", jonathanvizcuna: "jon-viz" }; // calendar name -> resident slug, for spellings that differ
 const NO_PREFIX = new Set(["dave"]); // other DJs that must not match a longer resident name by prefix ("Dj Dave" is not "Dj Dave Foxx")
 const findDJ = name => {
   const k = nkey(name); if (!k) return null;

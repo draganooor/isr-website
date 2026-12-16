@@ -29,7 +29,7 @@ CAL = os.environ.get("CALENDAR_ID", "ibizastardustradio@gmail.com")
 ANNOUNCE_HOUR = int(os.environ.get("ANNOUNCE_HOUR") or 12)
 DRY = os.environ.get("DRY_RUN") == "1"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ALIAS = {"gio": "dj-g-i-o-giovanni"}  # calendar name -> resident slug (same list as in index.html)
+ALIAS = {"gio": "dj-g-i-o-giovanni", "jonviz": "jon-viz", "jonathanvizcuna": "jon-viz"}  # calendar name -> resident slug (same list as in index.html)
 # calendar names of other DJs that must not match a longer resident name by prefix (same list as in index.html):
 # "Dj Dave" (Davide Mascoli) is a different resident than "Dj Dave Foxx"
 NO_PREFIX = {"dave"}

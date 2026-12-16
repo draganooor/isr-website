@@ -1010,9 +1010,10 @@
 {
 "name": "DJ Jon.Viz",
 "slug": "dj-jon-viz",
+"duplicateOf": "jon-viz",
 "photo": "photos/dj-jon-viz-2.jpg",
 "bio": "Jon.Viz (Jonathan Vizcuna) is known for creating unforgettable, high-energy performances with his unique musical taste and elegant mixing technique. A Venezuelan DJ with European influences, he expertly navigates various house music styles, currently focusing on Jazz, Latin & Afro House.",
-"active": true,
+"active": false,
 "tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
 "since": "2025-08"
 },
