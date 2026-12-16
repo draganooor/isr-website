@@ -141,7 +141,8 @@ nav:not(.solid) .live i{color:var(--ink)}
 .news a:hover h3{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .newsf{display:flex;flex-wrap:wrap;gap:8px;margin:-12px 0 24px}
 .news small b{font-weight:500;color:var(--ink)}
-.newsmore{display:flex;justify-content:center;margin-top:28px}
+.newsmore{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:28px}
+.newsmore a.chip{display:inline-flex;align-items:center;text-decoration:none}
 /* party */
 .party,#residents{background:var(--bg2)}
 #schedule+.band,#residents+.band{border-top:1px solid var(--line)}
@@ -455,7 +456,7 @@ footer a{margin-right:18px;text-decoration:none}
     </div>
     <div class="newsf" id="newsFilter" role="group" aria-label="News categories" hidden></div>
     <div class="news" id="newsGrid"><p class="mute">Loading news…</p></div>
-    <div class="newsmore"><button class="chip" id="newsMore" hidden></button></div>
+    <div class="newsmore"><button class="chip" id="newsMore" hidden></button><a class="chip" id="newsStories" href="news/" hidden>ISR Stories</a></div>
   </div>
 </section>
 
@@ -864,19 +865,29 @@ const NEWS_CATS = [
 ];
 const newsCat = n => (NEWS_CATS.find(([, re]) => re.test(n.title)) || NEWS_CATS.find(([, re]) => re.test(n.teaser || "")) || ["Scene"])[0];
 // "3 h ago" for this week, a real date for older stories
-const newsWhen = ts => (Date.now() / 1000 - ts > 6 * 86400) ? new Date(ts * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ago(ts);
+const newsDate = ts => new Date(ts * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const newsWhen = ts => (Date.now() / 1000 - ts > 6 * 86400) ? newsDate(ts) : ago(Math.min(ts, Date.now() / 1000));
 const NEWS_HOME = 7;                 // big card + 6 = two full rows on a desktop
 let newsList = [], newsCatSel = "All", newsAll = false;
 function renderNews() {
   const list = newsList.filter(n => newsCatSel === "All" || n.cat === newsCatSel);
   const show = newsAll || newsCatSel !== "All" ? list : list.slice(0, NEWS_HOME);
-  $("#newsGrid").innerHTML = show.map(n => { const u = safeUrl(n.url), im = safeUrl(n.image); if (!u) return ""; return `<a href="${esc(u)}" target="_blank" rel="noopener"><div class="im" style="${im ? `background-image:url('${esc(im.replace(/&amp;/g, "&")).replace(/'/g, "")}'),url(img/logo-128.png)` : ""}"></div><small><b>${esc(n.cat)}</b> · ${esc(n.source)} · ${esc(newsWhen(n.ts))}</small><h3>${esc(n.title)}</h3>${n.teaser ? `<p>${esc(n.teaser)}</p>` : ""}</a>`; }).join("") || '<p class="mute">No news right now.</p>';
+  $("#newsGrid").innerHTML = show.map(n => { const u = n.isr ? n.url : safeUrl(n.url), im = safeUrl(n.image); if (!u) return ""; return `<a href="${esc(u)}"${n.isr ? "" : ' target="_blank" rel="noopener"'}><div class="im" style="${im ? `background-image:url('${esc(im.replace(/&amp;/g, "&")).replace(/'/g, "")}'),url(img/logo-128.png)` : ""}"></div><small><b>${esc(n.cat)}</b> · ${n.isr ? "<b>ISR Story</b>" : esc(n.source)} · ${esc(n.isr ? newsDate(n.ts) : newsWhen(n.ts))}</small><h3>${esc(n.title)}</h3>${n.teaser ? `<p>${esc(n.teaser)}</p>` : ""}</a>`; }).join("") || '<p class="mute">No news right now.</p>';
   const more = $("#newsMore");
   more.hidden = newsCatSel !== "All" || list.length <= NEWS_HOME;
   more.textContent = newsAll ? "Show less" : `All news (${list.length})`;
 }
-getJSON("news.json").then(list => {
+// ISR Stories (Dragan, 16.12.2026): our own short articles. The newest one from the last 14 days goes right after the pinned stories
+const isrStories = getJSON("articles.json").catch(() => []);
+const newsPins = getJSON("news-pinned.json").catch(() => []);
+Promise.all([getJSON("news.json"), isrStories, newsPins]).then(([list, stories, pins]) => {
   newsList = list.slice(0, 21).map(n => ({ ...n, cat: newsCat(n) }));
+  if (stories.length) $("#newsStories").hidden = false;
+  const st = stories[0], sts = st ? Date.parse(st.date + "T12:00:00Z") / 1000 : 0;
+  if (st && Date.now() / 1000 - sts < 14 * 86400) {
+    const nPins = pins.filter(p => p.until > Date.now() / 1000 && newsList.some(n => n.url === p.url)).length;
+    newsList.splice(nPins, 0, { isr: true, url: `news/${encodeURIComponent(st.slug)}/`, title: st.title, teaser: st.teaser, image: st.image, ts: sts, cat: st.cat });
+  }
   const cats = ["All", ...NEWS_CATS.map(c => c[0]), "Scene"].filter(c => c === "All" || newsList.some(n => n.cat === c));
   const f = $("#newsFilter");
   if (cats.length > 2) {
