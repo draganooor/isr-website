@@ -468,4 +468,7 @@ export const T = [
 /*465*/ "Získáváš poukázku 10 € do merch obchodu ISR. Tvůj kód sem doplníme do týdne.",
 /*466*/ "Tvůj kód poukázky: {code}",
 /*467*/ "Do obchodu",
+/*468*/ "Poukázka 15 € do obchodu",
+/*469*/ "Obchod 15 €",
+/*470*/ "Získáváš poukázku 15 € do merch obchodu ISR. Tvůj kód sem doplníme do týdne.",
 ];

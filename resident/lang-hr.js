@@ -468,4 +468,7 @@ export const T = [
 /*465*/ "Dobivaš bon od 10 € za ISR merch trgovinu. Tvoj kod dodat ćemo ovdje u roku od tjedan dana.",
 /*466*/ "Tvoj kod bona: {code}",
 /*467*/ "U trgovinu",
+/*468*/ "Bon od 15 € za trgovinu",
+/*469*/ "Shop 15 €",
+/*470*/ "Dobivaš bon od 15 € za ISR merch trgovinu. Tvoj kod dodat ćemo ovdje u roku od tjedan dana.",
 ];

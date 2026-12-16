@@ -468,4 +468,7 @@ export const T = [
 /*465*/ "Saat 10 € lahjakortin ISR:n merch-kauppaan. Lisäämme koodisi tänne viikon sisällä.",
 /*466*/ "Lahjakorttisi koodi: {code}",
 /*467*/ "Kauppaan",
+/*468*/ "15 € lahjakortti kauppaan",
+/*469*/ "Kauppa 15 €",
+/*470*/ "Saat 15 € lahjakortin ISR:n merch-kauppaan. Lisäämme koodisi tänne viikon sisällä.",
 ];

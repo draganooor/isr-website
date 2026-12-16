@@ -469,4 +469,7 @@ export const KEYS = [
 /*465*/ "You get a €10 voucher for the ISR merch shop. We'll add your code here within a week.",
 /*466*/ "Your voucher code: {code}",
 /*467*/ "Go to the shop",
+/*468*/ "€15 shop voucher",
+/*469*/ "Shop €15",
+/*470*/ "You get a €15 voucher for the ISR merch shop. We'll add your code here within a week.",
 ];

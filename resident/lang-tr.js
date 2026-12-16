@@ -468,4 +468,7 @@ export const T = [
 /*465*/ "ISR merch mağazası için 10 € hediye çeki kazandın. Kodunu bir hafta içinde buraya ekleyeceğiz.",
 /*466*/ "Hediye çeki kodun: {code}",
 /*467*/ "Mağazaya git",
+/*468*/ "Mağaza için 15 € hediye çeki",
+/*469*/ "Mağaza 15 €",
+/*470*/ "ISR merch mağazası için 15 € hediye çeki kazandın. Kodunu bir hafta içinde buraya ekleyeceğiz.",
 ];

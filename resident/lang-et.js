@@ -468,4 +468,7 @@ export const T = [
 /*465*/ "Saad 10 € kinkekaardi ISR-i merch-poodi. Lisame su koodi siia nädala jooksul.",
 /*466*/ "Sinu kinkekaardi kood: {code}",
 /*467*/ "Poodi",
+/*468*/ "15 € kinkekaart poodi",
+/*469*/ "Pood 15 €",
+/*470*/ "Saad 15 € kinkekaardi ISR-i merch-poodi. Lisame su koodi siia nädala jooksul.",
 ];

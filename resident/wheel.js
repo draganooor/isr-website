@@ -16,7 +16,7 @@ const LIVE = W.prizes.filter(p => p.odds > 0);
 // Dragan 16.12.2026: free month green, no prize red, push / archive / extra slot greys getting lighter, white text everywhere
 const COLORS = { residency: { color: "#1f9d55", ink: "#ffffff" }, none: { color: "#d7332b", ink: "#ffffff" },
   push: { color: "#4a4d53", ink: "#ffffff" }, archive: { color: "#7b7e84", ink: "#ffffff" }, slot: { color: "#aeb1b6", ink: "#ffffff" },
-  shop: { color: "#c8901f", ink: "#ffffff" }, // €10 shop voucher (Dragan 16.12.2026): ISR gold
+  shop: { color: "#c8901f", ink: "#ffffff" }, shop15: { color: "#9a6a12", ink: "#ffffff" }, // shop vouchers €10 / €15 (Dragan 16.12.2026): ISR gold, darker for €15
   other: { color: "#d9d4cc", ink: "#ffffff" } };
 function segs() {
   const keys = (W.fields || LIVE.map(p => p.key)).filter(k => P[k]), w = 360 / keys.length;
@@ -44,8 +44,8 @@ const odds = () => `<details class="small"><summary class="mute">${t("Prizes and
 // T-shirt / cap: the winner tells us size and shipping address once (spins/{id}.ship, firestore.rules)
 // the text under a won prize; a yearly payer's free month extends the membership instead of a refund (Dragan 16.12.2026)
 const wonText = (x, p) => x.prize === "residency" && x.yearly ? t("Your next month of residency is on us: your yearly membership is extended by one month. Nothing to do for you.") : t(p.won);
-// €10 shop voucher: ISR enters the code in the admin tab (spins/{id}.code), the winner sees it here with a link to the shop
-const codeHTML = x => x.prize === "shop" && x.code ? `<div class="small">${t("Your voucher code: {code}", { code: `<b>${esc(x.code)}</b>` })} · <a href="${esc(window.ISR_SHOP_URL || "https://ibizastardustradio.myspreadshop.net/")}" target="_blank" rel="noopener">${t("Go to the shop")}</a></div>` : "";
+// €10 / €15 shop voucher: ISR enters the code in the admin tab (spins/{id}.code), the winner sees it here with a link to the shop
+const codeHTML = x => ["shop", "shop15"].includes(x.prize) && x.code ? `<div class="small">${t("Your voucher code: {code}", { code: `<b>${esc(x.code)}</b>` })} · <a href="${esc(window.ISR_SHOP_URL || "https://ibizastardustradio.myspreadshop.net/")}" target="_blank" rel="noopener">${t("Go to the shop")}</a></div>` : "";
 function shipHTML(x) {
   const p = P[x.prize];
   if (!p.ship) return "";

@@ -468,4 +468,7 @@ export const T = [
 /*465*/ "10 €-s utalványt kapsz az ISR merch boltjába. A kódodat egy héten belül ide írjuk.",
 /*466*/ "Az utalványkódod: {code}",
 /*467*/ "Irány a bolt",
+/*468*/ "15 €-s utalvány a boltba",
+/*469*/ "Bolt 15 €",
+/*470*/ "15 €-s utalványt kapsz az ISR merch boltjába. A kódodat egy héten belül ide írjuk.",
 ];

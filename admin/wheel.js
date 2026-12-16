@@ -15,7 +15,8 @@ const TODO = {
   slot: x => `Läuft automatisch: 1 Extra-Slot im ${esc(x.bonusMonth || "")}.`,
   shirt: x => "Resident-T-Shirt aus dem Shop verschicken. " + ship(x),
   cap: x => "Resident-Cappy aus dem Shop verschicken. " + ship(x),
-  shop: () => "10-€-Gutschein im Shop anlegen (einmal einlösbar) und den Code hier eintragen. Der DJ sieht ihn dann im Glücksrad in Mission Control."
+  shop: () => "10-€-Gutschein im Shop anlegen (einmal einlösbar) und den Code hier eintragen. Der DJ sieht ihn dann im Glücksrad in Mission Control.",
+  shop15: () => "15-€-Gutschein im Shop anlegen (einmal einlösbar) und den Code hier eintragen. Der DJ sieht ihn dann im Glücksrad in Mission Control."
 };
 const AUTO = ["slot", "archive", "push", "none"]; // none = blank (Niete), nothing to do
 
@@ -44,7 +45,7 @@ export function startWheel(unsub) {
     const label = x => `${esc((P[x.prize] || {}).de || x.prize)}`;
     $("#wheelTodo").innerHTML = todo.map(x => `<li><h3>${esc(x.name)} · ${label(x)}${x.prize === "residency" ? ' <span class="pill late">Hauptpreis</span>' : ""}</h3>
       <div class="mute small">gedreht ${esc(fmtTs(x.spunAt))} · freigeschaltet ${esc(fmt(x.charge))}</div><p class="small">${(TODO[x.prize] || (() => ""))(x)}</p>
-      <div class="actions">${x.prize === "shop" ? `<input data-code="${esc(x.id)}" placeholder="Gutschein-Code" maxlength="60" value="${esc(x.code || "")}"><button class="btn" data-wheelcode="${esc(x.id)}">Code speichern ✓</button>` : `<button class="btn ghost" data-wheeldone="${esc(x.id)}">Erledigt ✓</button>`}</div></li>`).join("") || '<li class="mute">Nichts zu erledigen.</li>';
+      <div class="actions">${["shop", "shop15"].includes(x.prize) ? `<input data-code="${esc(x.id)}" placeholder="Gutschein-Code" maxlength="60" value="${esc(x.code || "")}"><button class="btn" data-wheelcode="${esc(x.id)}">Code speichern ✓</button>` : `<button class="btn ghost" data-wheeldone="${esc(x.id)}">Erledigt ✓</button>`}</div></li>`).join("") || '<li class="mute">Nichts zu erledigen.</li>';
     $("#wheelWaiting").textContent = waiting.length ? `${waiting.length} Resident(s) haben ihren Dreh noch nicht genutzt.` : "";
     ALL = l; overview();
     const counts = W.prizes.filter(p => p.odds > 0).map(p => `${esc(p.de)}: ${p.odds} %`).join(" · ");

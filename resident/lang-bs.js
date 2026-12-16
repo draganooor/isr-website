@@ -468,4 +468,7 @@ export const T = [
 /*465*/ "Dobijaš vaučer od 10 € za ISR merch prodavnicu. Tvoj kod ćemo dodati ovdje u roku od sedmicu dana.",
 /*466*/ "Tvoj kod vaučera: {code}",
 /*467*/ "U prodavnicu",
+/*468*/ "Vaučer od 15 € za prodavnicu",
+/*469*/ "Shop 15 €",
+/*470*/ "Dobijaš vaučer od 15 € za ISR merch prodavnicu. Tvoj kod ćemo dodati ovdje u roku od sedmicu dana.",
 ];
