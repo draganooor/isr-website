@@ -935,6 +935,14 @@
    "ics": "cal/show/gatto-20261219T0000.ics"
   }
  ],
+ "gav-kemp": [
+  {
+   "start": "2026-12-27T12:00:00+01:00",
+   "end": "2026-12-27T13:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/gav-kemp-20261227T1100.ics"
+  }
+ ],
  "green-mirror": [
   {
    "start": "2026-12-29T20:00:00+01:00",
