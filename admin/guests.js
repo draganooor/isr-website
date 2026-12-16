@@ -216,7 +216,7 @@ const preview = make => () => {
 };
 $("#gmPreview").addEventListener("click", preview(guestMail));
 $("#gmDeclinePreview").addEventListener("click", preview(declineMail));
-$("#gmResidentPreview").addEventListener("click", preview(residentMail));
+$("#gmResidentPreview").addEventListener("click", preview((c, v) => residentMail(c, { ...v, mc: MC_PAGE + "?guest=preview" })));
 $("#gmReminderPreview").addEventListener("click", preview((c, v) => reminderMail(c, { ...v, date: "Monday, 1 March 2027", time: "11:00 – 12:00", slot: "Guest slot", mc: MC_PAGE + "?guest=preview#push" })));
 $("#gmBookedPreview").addEventListener("click", preview((c, v) => bookedMail(c, { ...v, date: "Monday, 1 March 2027", time: "11:00 – 12:00", mc: MC_PAGE + "?guest=preview#push" })));
 $("#gmSupporterPreview").addEventListener("click", preview((c, v) => supporterMail(c, { ...v, tier: "high" })));

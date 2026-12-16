@@ -460,4 +460,8 @@ export const KEYS = [
 /*456*/ "Not this time. Your next spin comes next month, good luck!",
 /*457*/ "Your next month of residency is on us: your yearly membership is extended by one month. Nothing to do for you.",
 /*458*/ "No prize",
+/*459*/ "Become a Resident",
+/*460*/ "You're invited to become a Resident DJ",
+/*461*/ "We'd love to have you in our Resident Team: your own shows every month, your own page on our website, promotion on our Instagram and everything else you see in the tabs below.",
+/*462*/ "Choose your residency and join with the email address of this login ({email}). Your Mission Control then becomes your resident Mission Control by itself.",
 ];

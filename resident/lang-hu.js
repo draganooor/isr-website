@@ -459,4 +459,8 @@ export const T = [
 /*456*/ "Ezúttal nem. A következő pörgetésed jövő hónapban jön, sok szerencsét!",
 /*457*/ "A következő rezidens hónapodat mi álljuk: az éves tagságod egy hónappal meghosszabbodik. Neked semmit sem kell tenned.",
 /*458*/ "Nincs nyeremény",
+/*459*/ "Legyél Resident",
+/*460*/ "Meghívunk, hogy Resident DJ legyél",
+/*461*/ "Szívesen látnánk a Resident Teamünkben: saját műsorok minden hónapban, saját oldal a weboldalunkon, promóció az Instagramunkon és minden más, amit az alábbi füleken látsz.",
+/*462*/ "Válaszd ki a residencyd, és csatlakozz ennek a bejelentkezésnek az e-mail-címével ({email}). A Mission Controlod ezután magától Resident Mission Controllá válik.",
 ];

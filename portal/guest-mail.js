@@ -62,13 +62,13 @@ Big love,
 Ibiza Stardust Radio`,
   supporterLabel: "Book your Supporter slot",
   residentSubject: "{name}, become a Resident DJ on Ibiza Stardust Radio",
-  residentLabel: "See the memberships on Patreon",
-  residentLink: "https://www.patreon.com/ibizastardustradio",
+  residentLabel: "Open your Mission Control",
+  residentLink: "", // empty = the guest's own Mission Control (mc), since 16.12.2026 residency starts there
   residentText: `Hey {name}!
 
-## Become Resident DJ by joining our Patreon program
+## Become a Resident DJ on Ibiza Stardust Radio
 
-We would like to invite you to our Patreon program for Resident DJs. We offer this membership only to the DJs who we think would fit perfectly in our team.
+We would like to invite you to become a Resident DJ on Ibiza Stardust Radio. We offer this residency only to the DJs who we think would fit perfectly in our team.
 
 The reason why we started this program is based on our own experience as DJs and music producers. We know how important it is to play regularly, to get feedback and be able to show your work to the world. A DJ Residency at a radio station is the perfect setup that can help you to develop as a DJ, to get response from your fans, get followers, and most important - play on a regular basis!
 
@@ -105,11 +105,13 @@ We have 250.000 unique monthly listeners, which makes us one of the most popular
 
 Our Resident Team currently consists of more than 250 Resident DJs from Spain, Italy, UK, Ireland, Netherlands, Germany, Australia, Brazil, Canada, USA, Japan, India, Dubai, Czech Republic, South Korea, Chile, France and more.
 
-We only have a few free slots. If there are no spots available at the moment, we recommend checking our Patreon page regularly.
+## How to become a Resident
 
-You will find an overview over different memberships here:
+If you want to become a Resident DJ, just log into your Mission Control. You now have the option to become a Resident there directly.
 
 [resident-button]
+
+We only have a few free slots. If there are no spots available at the moment, we recommend checking your Mission Control again soon.
 
 We hope to welcome you in our Resident Team soon!
 
@@ -214,10 +216,16 @@ export function declineMail(cfg, { name, title, site }) {
   return render(fill(c.declineSubject, { name, title }), fill(c.declineText, { name, title }), site, {}, "Your submission", "Thank you for your mix");
 }
 
-// 3 days after the acceptance: invitation to the Patreon resident program (sent by the calendar sync, scripts/resident_invites.py)
-export function residentMail(cfg, { name, title, site }) {
+// 3 days after the acceptance: invitation to become a Resident DJ (sent by the calendar sync, scripts/resident_invites.py).
+// Since 16.12.2026 (Dragan) the way in is the guest's own Mission Control (mc = resident/?guest=<key>), where invited guests
+// get a "Become a Resident" button (resident/guest.js); no more Patreon link in the mail. Texts saved on the admin page
+// before that still point to Patreon: those parts fall back to the defaults, so no old Patreon invitation goes out.
+const OLD = x => /patreon/i.test(String(x || ""));
+export function residentMail(cfg, { name, title, site, mc }) {
   const c = merged(cfg);
-  return render(fill(c.residentSubject, { name, title }), fill(c.residentText, { name, title }), site, { resident: [c.residentLink, c.residentLabel, true] }, "Residency", "Become a Resident DJ");
+  for (const k of ["residentText", "residentLabel", "residentLink"]) if (OLD(c[k])) c[k] = GUEST_MAIL[k];
+  const link = c.residentLink || mc || site + "resident/";
+  return render(fill(c.residentSubject, { name, title }), fill(c.residentText, { name, title }), site, { resident: [link, c.residentLabel, true] }, "Residency", "Become a Resident DJ");
 }
 
 // Two looks: guests get the plain light layout in the friendly IBIZA blue of the logo; Resident DJs (opts.theme "gold")

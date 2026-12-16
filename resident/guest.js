@@ -2,13 +2,16 @@
 // made with the personal key from their acceptance mail, resident/app.js). They see the whole Mission Control, but only two
 // tabs work: "Book Your Slot" (their one guest slot, or the Supporter slot after a donation), "Push Message" (one-time PayPal payment per push, no credits) and "ISR Shop".
 // Every other tab carries an "Only for Residents" stamp and shows what Resident DJs can do there. Residency is by invitation:
-// we show it, we don't offer it. Guest slots stay strictly apart from resident slots (guestBook keys, firestore.rules).
+// we show it, we don't offer it. Once ISR has invited the guest (guests/{gid}.residentInviteAt, the invitation mail from
+// scripts/resident_invites.py), a card above the tabs and every locked tab offer "Become a Resident" (Dragan 16.12.2026):
+// it opens our page /join/ with the residencies; joining with the email of this login turns it into a resident login
+// (scripts/patreon_logins.py). Guest slots stay strictly apart from resident slots (guestBook keys, firestore.rules).
 // Booking: guests/{gid} (readable by this login) holds bookKey (guest slot) and, after a donation, supporterKey: the
 // Supporter key always wins, so the calendar switches by itself once paypal_donations.py (or ISR on the admin page) has
 // matched the donation. Before a guest books the free guest slot, we point out the donation once more (Dragan 15.12.2026);
 // the donation tiers are never named.
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t } from "./i18n.js?v=21";
+import { t } from "./i18n.js?v=22";
 import { t as gt } from "../guest/i18n.js?v=3";
 import { mountBooking } from "../guest/booking.js?v=1";
 import { GUEST_MAIL } from "../portal/guest-mail.js";
@@ -29,10 +32,24 @@ export const STAMP = () => t("Only for Residents");
 export function lockedPanel(tab) {
   const [name, what] = LOCKED[tab] || ["", ""];
   return `<div class="stampwrap"><h2>${esc(t(name))}</h2><p>${esc(t(what))}</p><span class="stamp" aria-hidden="true">${esc(STAMP())}</span></div>
-    <p class="mute small">${esc(t("This area is for the Resident DJs of Ibiza Stardust Radio. Residency is by invitation only."))}</p>`;
+    <p class="mute small">${esc(t("This area is for the Resident DJs of Ibiza Stardust Radio. Residency is by invitation only."))}</p>
+    ${invited() ? `<div class="actions"><a class="btn" href="${JOIN}">${esc(t("Become a Resident"))}</a></div>` : ""}`;
 }
 
-let KEY = "", GDOC = null, CFG = null, BOOKED = null;
+let KEY = "", GDOC = null, CFG = null, BOOKED = null, EMAIL = "";
+const JOIN = "../join/#tiers";
+const invited = () => !!GDOC?.residentInviteAt;
+
+// the invitation card above the tabs, only after ISR invited this guest
+function invite() {
+  const box = $("#residentInvite"); if (!box) return;
+  box.classList.toggle("hidden", !invited());
+  if (!invited()) return;
+  box.innerHTML = `<h2>${esc(t("You're invited to become a Resident DJ"))}</h2>
+    <p>${esc(t("We'd love to have you in our Resident Team: your own shows every month, your own page on our website, promotion on our Instagram and everything else you see in the tabs below."))}</p>
+    <p class="mute small">${esc(t("Choose your residency and join with the email address of this login ({email}). Your Mission Control then becomes your resident Mission Control by itself.", { email: EMAIL }))}</p>
+    <div class="actions"><a class="btn" href="${JOIN}">${esc(t("Become a Resident"))}</a></div>`;
+}
 
 // shows of this guest for the push tab: the booked hour from the booking key, or the air date the calendar sync found
 function shows() {
@@ -47,7 +64,7 @@ function shows() {
 }
 
 export function startGuest({ me, acc, unsub, onShows }) {
-  KEY = ""; GDOC = null; BOOKED = null;
+  KEY = ""; GDOC = null; BOOKED = null; EMAIL = me?.email || acc.email || "";
   const root = $("#gbPanel");
   const els = { root, msg: $("#gbMsg"), pick: $("#gbPick"), days: $("#gbDays"), done: $("#gbDone"), when: $("#gbWhen"), title: $("#gbTitle") };
   $("#gbDoneH").textContent = gt("You're booked ✨"); $("#gbDoneP").textContent = gt("Your mix is already with us, there's nothing else to upload.");
@@ -67,7 +84,7 @@ export function startGuest({ me, acc, unsub, onShows }) {
   };
   // the guest's own submission: keys and air date, live (a donation switches to the Supporter key by itself)
   if (acc.gid) unsub.push(fsM.onSnapshot(fsM.doc(db, "guests", acc.gid), d => {
-    GDOC = d.exists() ? d.data() : {};
+    GDOC = d.exists() ? d.data() : {}; invite();
     mount(GDOC.supporterKey || GDOC.bookKey || acc.bookKey); tell();
   }, () => mount(acc.bookKey)));
   else mount(acc.bookKey);

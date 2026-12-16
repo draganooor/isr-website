@@ -1,7 +1,7 @@
 // Resident area: what listeners wrote in the live chat (and on the #isrlive Instagram post) during each of the DJ's sets.
 // Sets and messages live in the Realtime Database written by ../chat.js; Instagram comments come from ../instagram-archive.json.
 import { app, $, esc } from "./fb.js";
-import { t, tn, LOC } from "../resident/i18n.js?v=21";
+import { t, tn, LOC } from "../resident/i18n.js?v=22";
 const db = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
 const base = db.getDatabase(app);
 const GRACE = 15 * 60000;

@@ -459,4 +459,8 @@ export const T = [
 /*456*/ "Seekord mitte. Järgmine keerutus tuleb järgmisel kuul, edu!",
 /*457*/ "Sinu järgmine residency-kuu on meie kulul: sinu aastaliikmesust pikendatakse ühe kuu võrra. Sul pole vaja midagi teha.",
 /*458*/ "Auhinda pole",
+/*459*/ "Hakka Residentiks",
+/*460*/ "Oled kutsutud saama Resident DJ-ks",
+/*461*/ "Meil oleks hea meel näha sind meie Resident Teamis: oma saated igal kuul, oma leht meie veebilehel, promo meie Instagramis ja kõik muu, mida näed allolevatel vahelehtedel.",
+/*462*/ "Vali oma residency ja liitu selle sisselogimise e-posti aadressiga ({email}). Sinu Mission Control muutub siis ise sinu Resident Mission Controliks.",
 ];
