@@ -10,7 +10,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../portal/portal.css?v=3">
 <script async src="https://plausible.io/js/pa-rRraWJuU1-Lz2gz2w1bWf.js"></script>
-<script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
+<script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({autoCapturePageviews:false});
+// count a visit only after 2 s on the visible page or the first tap/scroll/key, so 0-1 s hits (bots, link previews) stay out
+(function(){var sent=0,t,ev=["pointerdown","keydown","scroll","touchstart"];function pv(){if(sent)return;sent=1;clearTimeout(t);ev.forEach(function(e){removeEventListener(e,pv,true)});plausible("pageview")}
+function arm(){if(document.visibilityState==="visible"&&!t)t=setTimeout(pv,2000)}ev.forEach(function(e){addEventListener(e,pv,{capture:true,passive:true})});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible"){clearTimeout(t);t=0}else arm()});arm()})();</script>
 <style>.langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}</style>
 </head>
 <body>

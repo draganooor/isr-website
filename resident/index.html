@@ -45,7 +45,11 @@
 <style>.gal{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.gal figure{margin:0;width:120px}.gal img{width:120px;aspect-ratio:4/5;object-fit:cover;border-radius:12px;display:block;background:#eee;border:3px solid transparent}.gal figure.main img{border-color:#1d1d1f}.gal figure.no img{opacity:.35}.gal figcaption{font-size:12px;line-height:1.3;margin-top:4px}.gal button{font:inherit;font-size:12px;padding:3px 8px;border-radius:8px;border:1px solid rgba(0,0,0,.2);background:#fff;cursor:pointer;margin:3px 3px 0 0}.galadd{display:inline-block;cursor:pointer;margin:4px 0 8px}.galadd[aria-disabled=true]{opacity:.4;pointer-events:none}</style>
 <style>.aired{display:flex;gap:10px;align-items:flex-start;margin:18px 0 0;font-weight:400;cursor:pointer}.aired input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#1d1d1f}.langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}</style>
 <script async src="https://plausible.io/js/pa-rRraWJuU1-Lz2gz2w1bWf.js"></script>
-<script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
+<script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({autoCapturePageviews:false});
+// count a visit only after 2 s on the visible page or the first tap/scroll/key, so 0-1 s hits (bots, link previews) stay out
+(function(){var sent=0,t,ev=["pointerdown","keydown","scroll","touchstart"];function pv(){if(sent)return;sent=1;clearTimeout(t);ev.forEach(function(e){removeEventListener(e,pv,true)});plausible("pageview")}
+function arm(){if(document.visibilityState==="visible"&&!t)t=setTimeout(pv,2000)}ev.forEach(function(e){addEventListener(e,pv,{capture:true,passive:true})});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible"){clearTimeout(t);t=0}else arm()});arm()})();</script>
 </head>
 <body>
 <header><a class="home" href="../" aria-label="Ibiza Stardust Radio – home page"><img src="../img/logo-128.png" alt="" width="40" height="40"><span>Ibiza Stardust Radio</span></a><span class="who" id="who"></span><button class="btn ghost hidden" id="logout">Log out</button></header>
