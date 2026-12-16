@@ -29,4 +29,4 @@ jobs:
         run: |
           git config user.name "isr-bot"; git config user.email "actions@users.noreply.github.com"
           git add faces.json scripts/faces-seen.json
-          git diff --cached --quiet || (git commit -qm "Face focus for new resident photos" && git pull --rebase -q && git push)
+          git diff --cached --quiet || (git commit -qm "Face focus for new resident photos" && bash scripts/push_with_retry.sh)
