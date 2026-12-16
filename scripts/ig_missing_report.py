@@ -61,4 +61,10 @@ for p in sorted(miss, key=lambda x: str(x["name"]).lower()):
             hits.append((st, summ, ig_handle(d), (line.group(1).replace("\n", " | ")[:110] if line else ""), bool(r and r["slug"] == p["slug"])))
     hits.sort(reverse=True)
     print(f"\n## {p['slug']} | {p['name']} | page={p['page']} | links={sorted(p['links'])} | events={len(hits)}")
-    for h in hits[:6]: print("   ", h)
+    agg = {}
+    for h in hits:
+        if h[2]:
+            a = agg.setdefault((h[2].lower(), h[4]), [0, h[0], h[1]]); a[0] += 1
+    for (hh, own), (n, last, summ) in sorted(agg.items(), key=lambda x: x[1][1], reverse=True): print(f"    {hh} own={own} n={n} last={last} as={summ}")
+    own = [h for h in hits if h[4]]
+    print("    own events:", len(own), "first:", own[-1][0] if own else "-", "with any instagram text:", sum(1 for h in own if h[3]))
