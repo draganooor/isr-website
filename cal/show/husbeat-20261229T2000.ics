@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:husbeat-20261229T2100@ibizastardustradio
+DTSTAMP:20261030T200000Z
+DTSTART:20261229T200000Z
+DTEND:20261229T210000Z
+SUMMARY:Husbeat on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-husbeat
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Husbeat starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

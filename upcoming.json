@@ -995,6 +995,12 @@
  ],
  "husbeat": [
   {
+   "start": "2026-12-29T21:00:00+01:00",
+   "end": "2026-12-29T22:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/husbeat-20261229T2000.ics"
+  },
+  {
    "start": "2027-01-21T20:00:00+01:00",
    "end": "2027-01-21T21:00:00+01:00",
    "fixed": false,
@@ -1851,6 +1857,12 @@
    "end": "2027-01-26T19:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/soulmates-20270126T1700.ics"
+  },
+  {
+   "start": "2027-02-23T18:00:00+01:00",
+   "end": "2027-02-23T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/soulmates-20270223T1700.ics"
   }
  ],
  "spacemonkey": [
