@@ -237,12 +237,6 @@
  ],
  "david-cee": [
   {
-   "start": "2026-12-17T22:00:00+01:00",
-   "end": "2026-12-17T23:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/david-cee-20261217T2100.ics"
-  },
-  {
    "start": "2027-01-14T22:00:00+01:00",
    "end": "2027-01-14T23:00:00+01:00",
    "fixed": false,
@@ -537,6 +531,12 @@
    "end": "2027-01-07T22:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/dj-du-jour-20270107T2000.ics"
+  },
+  {
+   "start": "2027-02-18T15:00:00+01:00",
+   "end": "2027-02-18T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-du-jour-20270218T1400.ics"
   }
  ],
  "dj-erikk-raphael": [
