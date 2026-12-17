@@ -503,4 +503,7 @@ export const T = [
 /*500*/ "Výherci kola štěstí",
 /*501*/ "{name} vyhrál(a) {prize}",
 /*502*/ "Zatím žádní výherci. Hodně štěstí při točení!",
+/*503*/ "Poukázka 5 € do obchodu",
+/*504*/ "Obchod 5 €",
+/*505*/ "Získáváš poukázku 5 € do merch obchodu ISR. Objednej si v našem obchodě cokoli a pak níže zadej svou objednávku: vrátíme ti až 5 € na tvůj PayPal.",
 ];

@@ -503,4 +503,7 @@ export const T = [
 /*500*/ "Çarkıfelek kazananları",
 /*501*/ "{name} kazandı: {prize}",
 /*502*/ "Henüz kazanan yok. Çevirişinde bol şans!",
+/*503*/ "Mağaza için 5 € hediye çeki",
+/*504*/ "Mağaza 5 €",
+/*505*/ "ISR merch mağazası için 5 € hediye çeki kazandın. Mağazamızdan istediğini sipariş et, ardından siparişini aşağıya gir: PayPal hesabına 5 €'ya kadar iade ediyoruz.",
 ];
