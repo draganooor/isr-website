@@ -2,7 +2,10 @@
 
 Runs once when page-fixes.json changes on main (.github/workflows/page-fixes.yml). Only the fields listed are written to
 pages/{slug} (merge), everything else the resident published stays. The resident can change it again under "Your page" at
-any time; nothing here runs on a schedule, so no sync puts the old value back."""
+any time; nothing here runs on a schedule, so no sync puts the old value back.
+A new "name" is also written to the DJ's login (access/{uid}.name) and community entry (communityMembers/{uid}.name):
+"Your page" saves pages/{slug}.name from the login's name, and Mission Control greets and lists the DJ with it, so
+without this the old name came back the next time the DJ saved their page (DJ Storm, 17.12.2026)."""
 import json, os
 from sync_calendar import session
 from paypal_donations import FS
@@ -26,6 +29,12 @@ def main():
             print(f"{slug}: set {', '.join(todo)}")
         else:
             print(f"{slug}: already up to date")
+        if "name" in fields:
+            for coll in ("access", "communityMembers"):
+                for doc_id, d in fs.query(coll, "slug", slug):
+                    if d.get("name") != fields["name"]:
+                        fs.set(f"{coll}/{doc_id}", {"name": fields["name"]})
+                        print(f"{slug}: set name on {coll}/{doc_id[:6]}…")
 
 
 if __name__ == "__main__":
