@@ -663,6 +663,12 @@
    "end": "2026-12-20T23:00:00+01:00",
    "fixed": true,
    "ics": "cal/show/dj-mapj-20261220T2100.ics"
+  },
+  {
+   "start": "2027-01-24T22:00:00+01:00",
+   "end": "2027-01-24T23:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-mapj-20270124T2100.ics"
   }
  ],
  "dj-pleasure": [
