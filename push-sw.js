@@ -2,6 +2,8 @@
 // Firebase Cloud Messaging as data only, so the text is written here with the listener's own time zone.
 // data.kind = "week" (the shows of the coming days, sent once the week is fixed) or "live" (a show starts now);
 // data.shows = JSON list of { n: DJ name, s: resident slug, t: start time (ISO) }.
+// data.kind = "comm": community chat of the residents in Mission Control (scripts/community_push.py), with ready
+// title/body in the resident's language plus url (/resident/#community-<channel>) and tag (one per channel).
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 
@@ -32,16 +34,22 @@ self.addEventListener("push", e => {
       url = base + "#schedule";
     }
     tag = "week-" + (d.week || "");
-  } else if (d.title) { title = d.title; body = d.body || ""; }
+  } else if (d.title) {
+    title = d.title; body = d.body || "";
+    try { const u = new URL(d.url || "", base); if (d.url && u.origin === self.location.origin) url = u.href; } catch (err) {}
+    if (d.tag) tag = d.tag;
+  }
   else if (j.notification && j.notification.title) { title = j.notification.title; body = j.notification.body || ""; }
-  e.waitUntil(self.registration.showNotification(title, { body, tag, icon: base + "img/logo-512.png", badge: base + "img/favicon-64.png", data: { url } }));
+  e.waitUntil(self.registration.showNotification(title, { body, tag, renotify: d.kind === "comm", icon: base + "img/logo-512.png", badge: base + "img/favicon-64.png", data: { url } }));
 });
 
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || self.registration.scope;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
-    const w = list.find(c => c.url.startsWith(self.registration.scope));
+    // a window of the same page first (e.g. Mission Control for community messages), else any window of the site
+    const path = new URL(url).pathname;
+    const w = list.find(c => new URL(c.url).pathname === path) || list.find(c => c.url.startsWith(self.registration.scope));
     if (!w) return self.clients.openWindow(url);
     return w.focus().then(c => (c && c.navigate ? c.navigate(url).catch(() => c) : c));
   }));

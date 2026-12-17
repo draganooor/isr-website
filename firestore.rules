@@ -435,6 +435,21 @@ service cloud.firestore {
         && request.resource.data.t == request.time;
       allow read, delete: if admin();
     }
+    // push notifications of the community (Dragan 17.12.2026, portal/community-push.js, sent by scripts/community_push.py):
+    // each resident keeps their own devices (push tokens), their choice per channel and the texts in their language
+    match /communityPush/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if resident() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['tokens', 'prefs', 'texts', 'lang', 't'])
+        && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 10
+        && request.resource.data.prefs is map && request.resource.data.prefs.keys().hasOnly(['announcements', 'general', 'collabs'])
+        && request.resource.data.prefs.get('announcements', 'all') in ['all', 'off']
+        && request.resource.data.prefs.get('general', 'mentions') in ['all', 'mentions', 'off']
+        && request.resource.data.prefs.get('collabs', 'mentions') in ['all', 'mentions', 'off']
+        && request.resource.data.texts is map && request.resource.data.texts.keys().hasOnly(['announcements', 'general', 'collabs', 'mention', 'reply'])
+        && request.resource.data.t == request.time;
+      allow read, write: if admin();
+    }
     // a resident's own page text, photo and links, published straight away (no approval, Dragan 08.12.2026; sentences that
     // break the house rules are left out when saving, see resident/app.js cleanBio);
     // the public site reads it, the resident can only write the page of their own login

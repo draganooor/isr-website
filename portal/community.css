@@ -68,3 +68,14 @@
 .cmod{border-top:1px solid var(--line);margin-top:16px;padding-top:10px}
 .pill.late{background:#f3d2cd}
 @media(max-width:600px){.comm{padding:12px 10px}.cmsgs{height:62vh;padding:6px 2px}.cm{padding:6px 4px}}
+/* push notifications (portal/community-push.js) */
+.ctabs .cbell{margin-left:auto;padding:0 12px;opacity:.55}
+.ctabs .cbell.on{opacity:1}
+.cpushbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;font-size:14px}
+.cpushbar.hidden{display:none}
+.cpushbar .actions{display:flex;align-items:center;gap:10px;margin:0}
+.cpushbar .btn.small{min-height:34px;padding:0 14px;font-size:14px}
+.cpushprefs{display:grid;gap:10px;margin:16px 0 6px}
+.cpushprefs label{display:grid;gap:4px;font-size:14.5px}
+.cpushprefs label span{white-space:nowrap}
+.cpushprefs select{width:100%}
