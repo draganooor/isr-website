@@ -1,12 +1,12 @@
 """One-off (17.12.2026, Dragan approved mail A + direct send): launch mail A to every paying Patreon resident,
-one mail each from residents@, starting 19:00 UTC (20:00 Ibiza), spread over ~1 hour. Skips addresses already sent."""
+one mail each from residents@, starting 18:30 UTC (19:30 Ibiza), spread over ~1 hour. Skips addresses already sent."""
 import base64, datetime as dt, html as H, json, os, sys, time
 sys.path.insert(0, os.path.dirname(__file__))
 import requests, paypal_donations as pp
 from sync_patreon import members, paying
 from google.oauth2 import service_account
 from google.auth.transport.requests import Request
-KIND, START = "launch-a", dt.datetime(2026, 12, 17, 19, 0, tzinfo=dt.timezone.utc)
+KIND, START = "launch-a", dt.datetime(2026, 12, 17, 18, 30, tzinfo=dt.timezone.utc)
 d = os.path.dirname(__file__)
 tpl = open(os.path.join(d, "oneoff_launch_a.html"), encoding="utf-8").read()
 icon = base64.b64encode(open(os.path.join(d, "oneoff_wheel_icon.png"), "rb").read()).decode()
@@ -18,7 +18,7 @@ for m in members(os.environ["PATREON_TOKEN"].strip()):
     rows.append((e, (full.split(" ")[0] if full else "").strip() or "there"))
 print("recipients:", len(rows))
 wait = (START - dt.datetime.now(dt.timezone.utc)).total_seconds()
-if wait > 0: print(f"waiting {wait/60:.0f} min until 19:00 UTC"); time.sleep(wait)
+if wait > 0: print(f"waiting {wait/60:.0f} min until 18:30 UTC"); time.sleep(wait)
 info = json.loads(os.environ["GCP_SA_KEY"])
 cr = service_account.Credentials.from_service_account_info(info, scopes=["https://www.googleapis.com/auth/datastore"])
 def fs():
