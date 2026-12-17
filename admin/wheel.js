@@ -1,7 +1,7 @@
 // Admin tab "Glücksrad": prizes residents won on the prize wheel (resident/wheel.js, drawn by scripts/prize_wheel.py).
 // "Zu erledigen" = spun and not done yet. Extra slots need nothing from ISR (they're added to the resident's booking limit).
 import { auth, db, fsM, $, esc, niceError, setMsg } from "../portal/fb.js";
-import { watchWheel } from "../resident/wheel.js?v=44";
+import { watchWheel } from "../resident/wheel.js?v=45";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
 const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
@@ -16,7 +16,9 @@ const TODO = {
   shirt: x => "Resident-T-Shirt aus dem Shop verschicken. " + ship(x),
   cap: x => "Resident-Cappy aus dem Shop verschicken. " + ship(x),
   shop: x => voucher(x, 10),
-  shop15: x => voucher(x, 15)
+  shop15: x => voucher(x, 15),
+  shop5: x => voucher(x, 5),
+  shop10: x => voucher(x, 10)
 };
 // shop vouchers (Dragan 16.12.2026): the DJ orders in the shop and enters order number, total and PayPal address in
 // Mission Control; scripts/shop_voucher.py refunds up to the value by PayPal payout. Nothing to do unless a problem shows.
@@ -29,7 +31,7 @@ function voucher(x, v) {
   const prob = x.problem ? ` <b style="color:var(--bad)">Problem: ${esc(x.problem)}</b>` : "";
   return head + claim + pay + prob;
 }
-const isVoucher = x => ["shop", "shop15"].includes(x.prize);
+const isVoucher = x => ["shop", "shop15", "shop5", "shop10"].includes(x.prize);
 const AUTO = ["slot", "archive", "push", "none"]; // none = blank (Niete), nothing to do
 
 // "Wer hat was gewonnen" (Dragan 16.12.2026): every real spin of the chosen month, blanks optional

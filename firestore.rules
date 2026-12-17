@@ -349,7 +349,7 @@ service cloud.firestore {
       // shop voucher €10 / €15 (Dragan 16.12.2026): order number, order total and PayPal address, once, by the winner;
       // scripts/shop_voucher.py refunds up to the voucher's value by PayPal
       allow update: if signedIn() && resource.data.uid == request.auth.uid && resource.data.spun == true
-        && resource.data.prize in ['shop', 'shop15'] && !('claim' in resource.data)
+        && resource.data.prize in ['shop', 'shop15', 'shop5', 'shop10'] && !('claim' in resource.data)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claim', 'claimAt'])
         && request.resource.data.claimAt == request.time && request.resource.data.claim is map
         && request.resource.data.claim.keys().hasOnly(['order', 'total', 'paypal'])

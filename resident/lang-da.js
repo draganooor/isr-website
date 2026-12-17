@@ -503,4 +503,7 @@ export const T = [
 /*500*/ "Vindere på lykkehjulet",
 /*501*/ "{name} vandt {prize}",
 /*502*/ "Ingen vindere endnu. Held og lykke med dit spin!",
+/*503*/ "Gavekort på 5 € til shoppen",
+/*504*/ "Shop 5 €",
+/*505*/ "Du får et gavekort på 5 € til ISR's merch-shop. Bestil hvad du vil i vores shop, og indtast derefter din ordre nedenfor: vi refunderer op til 5 € til din PayPal.",
 ];

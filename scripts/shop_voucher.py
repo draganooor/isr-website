@@ -12,7 +12,7 @@ import datetime as dt, os
 import requests
 import paypal_donations as pp
 
-VALUE = {"shop": 10.0, "shop15": 15.0}
+VALUE = {"shop": 10.0, "shop15": 15.0, "shop5": 5.0, "shop10": 10.0}  # shop5/shop10 since 17.12.2026 (Dragan), the others for earlier wins
 PP = pp.PP
 
 

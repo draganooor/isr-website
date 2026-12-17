@@ -2,7 +2,7 @@
 // payment, everyone else on the 1st; payment is never mentioned). The prize was already drawn on the server (scripts/prize_wheel.py, odds in wheel.json); the wheel only turns to it. Spinning = spun: true on the
 // own ticket (firestore.rules, spins/{id}), allowed once and only while the ticket is valid.
 import { db, fsM, $, esc, niceError } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=27";
+import { t, LOC } from "./i18n.js?v=28";
 import { addDays, mondayOf } from "../portal/slots.js?v=8";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
@@ -16,7 +16,7 @@ const LIVE = W.prizes.filter(p => p.odds > 0);
 // Dragan 16.12.2026: free month green, no prize red, push / archive / extra slot greys getting lighter, white text everywhere
 const COLORS = { residency: { color: "#1f9d55", ink: "#ffffff" }, none: { color: "#d7332b", ink: "#ffffff" },
   push: { color: "#4a4d53", ink: "#ffffff" }, archive: { color: "#7b7e84", ink: "#ffffff" }, slot: { color: "#aeb1b6", ink: "#ffffff" },
-  shop: { color: "#c8901f", ink: "#ffffff" }, shop15: { color: "#9a6a12", ink: "#ffffff" }, // shop vouchers €10 / €15 (Dragan 16.12.2026): ISR gold, darker for €15
+  shop: { color: "#c8901f", ink: "#ffffff" }, shop15: { color: "#9a6a12", ink: "#ffffff" }, shop5: { color: "#c8901f", ink: "#ffffff" }, shop10: { color: "#9a6a12", ink: "#ffffff" }, // shop vouchers €10 / €15 (Dragan 16.12.2026): ISR gold, darker for €15
   other: { color: "#d9d4cc", ink: "#ffffff" } };
 function segs() {
   const keys = (W.fields || LIVE.map(p => p.key)).filter(k => P[k]), w = 360 / keys.length;
@@ -45,7 +45,7 @@ const odds = () => `<details class="small"><summary class="mute">${t("Prizes and
 // the text under a won prize; a yearly payer's free month extends the membership instead of a refund (Dragan 16.12.2026)
 const wonText = (x, p) => x.prize === "residency" && x.yearly ? t("Your next month of residency is on us: your yearly membership is extended by one month. Nothing to do for you.") : t(p.won);
 // €10 / €15 shop voucher: ISR enters the code in the admin tab (spins/{id}.code), the winner sees it here with a link to the shop
-const VALUE = { shop: 10, shop15: 15 }; // € (wheel.json keys)
+const VALUE = { shop: 10, shop15: 15, shop5: 5, shop10: 10 }; // € (wheel.json keys; shop5 / shop10 since 17.12.2026, the others for earlier wins)
 const eur = n => Number(n).toLocaleString(LOC, { style: "currency", currency: "EUR" });
 // Dragan 16.12.2026: our own ISR voucher; the winner orders anything in the shop, enters order number, total and PayPal
 // address (spins/{id}.claim, once, firestore.rules) and scripts/shop_voucher.py refunds up to the voucher's value by PayPal.
