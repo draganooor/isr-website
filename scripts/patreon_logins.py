@@ -218,7 +218,6 @@ def run(s, project, ms=None, dry=False):
         import prize_wheel
         wheel = prize_wheel.issue(fs, acc, pay, uid_of, dry=dry)
         wheel += prize_wheel.notify(fs, pay, uid_of, dry=dry)
-        wheel += prize_wheel.board(fs, dry=dry)
     except Exception as e:
         wheel = f"prize wheel failed: {e}"
 

@@ -149,8 +149,6 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
         msg.innerHTML = `<b>🎉 ${t("You won: {prize}!", { prize: esc(t(p.label)) })}</b><br>${esc(wonText(x, p))}`; msg.className = "msg ok";
         if (!reduce) confetti();
         applause();
-        // blackboard in the community chat (Dragan 16.12.2026): "X won Y" for everyone; the server adds it if this fails
-        if (!test) fsM.setDoc(fsM.doc(db, "communityWins", x.id), { uid: x.uid, name: x.name || "", prize: x.prize, t: fsM.serverTimestamp() }).catch(() => {});
       }
       setTimeout(() => { busy = false; draw(); }, 7000);
     }, ms + 150);
@@ -194,11 +192,6 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
       const d = (x.spunAt?.toDate?.() || new Date()).toISOString().slice(0, 10), fb = addDays(mondayOf(d), 8).slice(0, 7);
       const m = fb > x.bonusMonth ? fb : x.bonusMonth; bonus[m] = (bonus[m] || 0) + 1;
     });
-    // blackboard in the community: put this resident's own earlier wins on it if they are not there yet (the rule only lets
-    // a new entry in, so an existing one stays as it is)
-    if (!test) list.filter(x => !x.test && x.spun && x.prize !== "none" && P[x.prize] && !BOARDED.has(x.id)).forEach(x => { BOARDED.add(x.id);
-      fsM.getDoc(fsM.doc(db, "communityWins", x.id)).then(d => d.exists() ? null : fsM.setDoc(fsM.doc(db, "communityWins", x.id),
-        { uid: x.uid, name: x.name || "", prize: x.prize, t: fsM.serverTimestamp() })).catch(() => {}); });
     onBonus(bonus); draw();
   }, () => card.classList.add("hidden"));
 }
@@ -207,7 +200,6 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
 // wheel sound (Dragan 15.12.2026): the typical clack of the pointer, one tick per field, slowing down with the wheel.
 // Made with Web Audio (no file to load). iPhones only allow sound after a touch, so audio() runs in the touch handlers.
 let AC = null, NOISE = null;
-const BOARDED = new Set();
 // Dragan 16.12.2026 (no sound in Chrome): Chrome only unlocks sound when the finger is lifted (touchend / pointerup), not on
 // touch-down, so audio() also runs on every release and key press. On iPhones the ring/silent switch mutes web sound unless
 // the page asks for "playback" (iOS 17+), so the wheel does that, like a video or music player would.
