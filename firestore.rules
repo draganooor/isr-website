@@ -521,6 +521,24 @@ service cloud.firestore {
     match /photoDrive/{slug} {
       allow read, write: if admin();
     }
+    // activity log of Mission Control (Dragan 17.12.2026, portal/activity.js; admin tab "Protokoll"): residents and guest
+    // DJs add entries about themselves only, ISR's admin page adds its own actions; nobody changes an entry, only ISR reads them
+    match /activity/{id} {
+      allow read, delete: if admin();
+      allow create: if member() && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'role', 'kind', 'text', 'ref', 't'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.slug == acc().slug
+        && request.resource.data.name == acc().name
+        && request.resource.data.role == (acc().get('role', 'resident') == 'guest' ? 'guest' : 'resident')
+        && request.resource.data.kind in ['open', 'login', 'signup', 'booking', 'cancel', 'show', 'page', 'photo', 'track',
+             'publish', 'push', 'wheel', 'archive', 'chat']
+        && request.resource.data.text is string && request.resource.data.text.size() <= 400
+        && request.resource.data.ref is string && request.resource.data.ref.size() <= 300
+        && request.resource.data.t == request.time;
+      allow create: if admin() && request.resource.data.keys().hasOnly(['uid', 'email', 'role', 'kind', 'text', 'ref', 'tslug', 'tname', 't'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.role == 'admin'
+        && request.resource.data.text is string && request.resource.data.text.size() <= 400
+        && request.resource.data.t == request.time;
+    }
     // approved profile changes the public site reads
     match /public/{doc} {
       allow read: if true;

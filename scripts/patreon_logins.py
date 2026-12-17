@@ -14,6 +14,7 @@ Logins ISR locked by hand on the admin page are never unlocked here, and logins 
 import datetime as dt, json, os, re, secrets, unicodedata
 from sync_patreon import members, nkey, paying, load_extra
 from paypal_donations import FS, render, SITE
+from activity_log import log as act
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -135,6 +136,9 @@ def run(s, project, ms=None, dry=False):
                 fs.add("mail", {"to": m["email"], "kind": "welcome-patreon", "t": now,
                                 "message": render("welcome", name=name, link=f"{SITE}resident/", site=SITE, patreon=True, email=m["email"])})
                 welcomed.append(slug)
+        if not dry:
+            act(fs, "account", "Login angelegt (zahlt auf Patreon)" + (", Willkommens-Mail verschickt" if slug in welcomed else ""),
+                uid=uid, slug=slug, name=name, ref=f"access/{uid}")
         acc_mail.add(m["email"]); acc_slug.add(slug); created.append(slug)
         acc.append({"email": m["email"], "slug": slug, "name": name, "pid": m["id"]})
 
@@ -162,10 +166,16 @@ def run(s, project, ms=None, dry=False):
         off = not ok and (mail in gone_mail or slug in gone_slugs or (pid in gone_pid))
         if off and not a.get("disabled"):
             locked.append(slug)
-            if not dry: fs.set(f"access/{a['uid']}", {"disabled": True, "disabledBy": "patreon"})
+            if not dry:
+                fs.set(f"access/{a['uid']}", {"disabled": True, "disabledBy": "patreon"})
+                act(fs, "account", "Login gesperrt: Patreon-Zahlung abgelehnt oder Mitgliedschaft beendet", uid=a["uid"], slug=slug,
+                    name=a.get("name", ""), ref=f"access/{a['uid']}")
         elif ok and a.get("disabled") and a.get("disabledBy") == "patreon":
             unlocked.append(slug)
-            if not dry: fs.set(f"access/{a['uid']}", {"disabled": False, "disabledBy": ""})
+            if not dry:
+                fs.set(f"access/{a['uid']}", {"disabled": False, "disabledBy": ""})
+                act(fs, "account", "Login wieder freigeschaltet: Patreon-Zahlung ist durchgegangen", uid=a["uid"], slug=slug,
+                    name=a.get("name", ""), ref=f"access/{a['uid']}")
     # 2b. every paying resident, also those without a page yet, for basic offers that all paying residents get alike
     # (the show archive's free month, mixcloud_archive.py). Kept in private/ (no rule lets anyone read it, only this
     # server): {slug: {"n": name, "k": [name keys from Patreon and the page, to find their old shows in Drive]}}.

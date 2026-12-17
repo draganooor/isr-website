@@ -1,13 +1,54 @@
 // Shared Firebase setup for the resident area and the admin page.
 // Uses the same Firebase project as the live chat (config in chat-config.json).
 const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
-const [appM, authM, fsM, stM] = await Promise.all(["app", "auth", "firestore", "storage"].map(m => import(`${SDK}firebase-${m}.js`)));
+const [appM, authM, fsRaw, stM] = await Promise.all(["app", "auth", "firestore", "storage"].map(m => import(`${SDK}firebase-${m}.js`)));
+// Activity log (Dragan 17.12.2026, portal/activity.js): every successful write of Mission Control and the admin page is
+// reported to onWrite's listener, which turns the ones that matter into an entry of activity/. fsM is the Firestore SDK
+// with setDoc/addDoc/updateDoc/deleteDoc, batches and transactions wrapped for that; fsRaw is the plain SDK.
+let WRITE_HOOK = null;
+export const onWrite = f => { WRITE_HOOK = f; };
+const report = ops => { if (WRITE_HOOK) for (const o of ops) try { WRITE_HOOK(o); } catch (e) { console.error(e); } };
+const pathOf = r => r && r.path || "";
+const fieldsOf = a => { // updateDoc(ref, {…}) or updateDoc(ref, "field", value, …)
+  if (a.length < 2) return a[0];
+  const o = {}; for (let i = 0; i + 1 < a.length; i += 2) o[String(a[i])] = a[i + 1]; return o;
+};
+const fsM = {
+  ...fsRaw,
+  setDoc: (ref, data, o) => fsRaw.setDoc(ref, data, o).then(r => (report([{ op: "set", path: pathOf(ref), data, merge: !!o?.merge }]), r)),
+  addDoc: (col, data) => fsRaw.addDoc(col, data).then(r => (report([{ op: "add", path: pathOf(r), data }]), r)),
+  updateDoc: (ref, ...a) => fsRaw.updateDoc(ref, ...a).then(r => (report([{ op: "update", path: pathOf(ref), data: fieldsOf(a) }]), r)),
+  deleteDoc: ref => fsRaw.deleteDoc(ref).then(r => (report([{ op: "delete", path: pathOf(ref), data: null }]), r)),
+  writeBatch: d => {
+    const b = fsRaw.writeBatch(d), ops = [];
+    const w = {
+      set: (ref, data, o) => (b.set(ref, data, o), ops.push({ op: "set", path: pathOf(ref), data, merge: !!o?.merge }), w),
+      update: (ref, ...a) => (b.update(ref, ...a), ops.push({ op: "update", path: pathOf(ref), data: fieldsOf(a) }), w),
+      delete: ref => (b.delete(ref), ops.push({ op: "delete", path: pathOf(ref), data: null }), w),
+      commit: () => b.commit().then(r => (report(ops), r)),
+    };
+    return w;
+  },
+  runTransaction: (d, fn, o) => {
+    let ops = [];
+    return fsRaw.runTransaction(d, tx => {
+      ops = [];  // a transaction can run more than once; only the last try counts
+      const w = {
+        get: ref => tx.get(ref),
+        set: (ref, data, op) => (tx.set(ref, data, op), ops.push({ op: "set", path: pathOf(ref), data, merge: !!op?.merge }), w),
+        update: (ref, ...a) => (tx.update(ref, ...a), ops.push({ op: "update", path: pathOf(ref), data: fieldsOf(a) }), w),
+        delete: ref => (tx.delete(ref), ops.push({ op: "delete", path: pathOf(ref), data: null }), w),
+      };
+      return fn(w);
+    }, o).then(r => (report(ops), r));
+  },
+};
 export const cfg = (await fetch("../chat-config.json", { cache: "no-store" }).then(r => r.json())).firebase;
 export const app = appM.initializeApp(cfg);
 export const auth = authM.getAuth(app);
 export const db = fsM.getFirestore(app);
 export const st = stM.getStorage(app);
-export { appM, authM, fsM, stM };
+export { appM, authM, fsM, fsRaw, stM };
 
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

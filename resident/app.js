@@ -3,6 +3,7 @@ import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as
 import { t, tn, LANG, LOC, PAYPAL_LOCALE, translatePage, languageMenu } from "./i18n.js?v=31";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
+import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, firstBookable, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks, planFor, perWeek } from "../portal/slots.js?v=8";
 
 // language from the browser (resident/i18n.js): fixed texts of the page, plus the menu to change it
@@ -11,6 +12,7 @@ const setMsg = (el, s, k) => setMsg0(el, t(s), k);
 const niceError = e => { const s = niceError0(e), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };
 const show = id => ["loading", "welcome", "login", "signup", "nolink", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
 let me = null, acc = null, unsub = [], COMM = null, GUEST = false, guestMod = null;
+let LOGIN_HOW = ""; // activity log: how the login that is starting now came about (password, new password, …)
 const FREQ = { weekly: "weekly", biweekly: "every two weeks", monthly: "monthly", once: "one-off" };
 const STATUS = { new: ["Received", "new"], done: ["In the schedule", "done"] };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -19,8 +21,9 @@ const fmtDate = s => s ? new Date(s + "T12:00:00").toLocaleDateString(LOC, { wee
 // login
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault(); setMsg($("#lMsg"), "");
+  LOGIN_HOW = "Angemeldet (E-Mail und Passwort)";
   try { await authM.signInWithEmailAndPassword(auth, $("#lEmail").value.trim(), $("#lPass").value); window.plausible?.("Resident login"); }
-  catch (err) { setMsg($("#lMsg"), niceError(err), "err"); }
+  catch (err) { LOGIN_HOW = ""; setMsg($("#lMsg"), niceError(err), "err"); }
 });
 // password links come from ISR's own address: pwreq/{id} is picked up by the calendar sync (scripts/password_links.py)
 const askPasswordLink = email => fsM.addDoc(fsM.collection(db, "pwreq"), { email: email.trim().toLowerCase(), t: fsM.serverTimestamp() });
@@ -154,6 +157,7 @@ $("#welcomeForm").addEventListener("submit", async e => {
   btn.disabled = true; setMsg(msg, "Saving…");
   if (guestInvite) try {
     const c = await authM.createUserWithEmailAndPassword(auth, String(guestInvite.email).trim().toLowerCase(), p);
+    LOGIN_HOW = "Gast-Login erstellt (Passwort gewählt)";
     activating = false; return onAuth(c.user);
   } catch (err) {
     btn.disabled = false;
@@ -165,12 +169,14 @@ $("#welcomeForm").addEventListener("submit", async e => {
   if (RESET) try {
     await authM.confirmPasswordReset(auth, RESET, p);
     const c = await authM.signInWithEmailAndPassword(auth, resetEmail, p);
+    LOGIN_HOW = "Neues Passwort gesetzt und angemeldet";
     history.replaceState(null, "", location.pathname);
     activating = false; return onAuth(c.user);
   } catch (err) { btn.disabled = false; return setMsg(msg, niceError(err), "err"); }
   try {
     const c = await authM.signInWithEmailAndPassword(auth, invite.email, invite.pw);
     await authM.updatePassword(c.user, p);
+    LOGIN_HOW = "Passwort über den Willkommens-Link gesetzt und angemeldet";
     await fsM.deleteDoc(fsM.doc(db, "invites", INVITE)).catch(() => {});
     await fsM.updateDoc(fsM.doc(db, "access", c.user.uid), { invite: fsM.deleteField() }).catch(() => {});
     history.replaceState(null, "", location.pathname);
@@ -221,7 +227,7 @@ authM.onAuthStateChanged(auth, u => { if (!activating) onAuth(u); });
 let d0 = false;
 async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
-  unsub.forEach(f => f()); unsub = []; me = u; acc = null; archLoaded = false; pushMod?.stopPush(); guestMode(false); d0 = false;
+  unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); guestMode(false); d0 = false;
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
   import("../portal/chat.js?v=22").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
@@ -242,6 +248,11 @@ async function onAuth(u) {
   if (!acc && guestInvite) { show("login"); return setMsg($("#lMsg"), "Something went wrong with your guest login. Please reply to our email and we'll sort it out.", "err"); }
   if (!acc) return waiting(u);
   saveLangs(u.uid);
+  // activity log for ISR's admin page (portal/activity.js): who did what in Mission Control
+  startActivity({ uid: u.uid, slug: acc.slug || "", name: acc.name || "", role: acc.role === "guest" ? "guest" : "resident" });
+  if (LOGIN_HOW) { logActivity("login", LOGIN_HOW + (acc.role === "guest" ? " (Gast)" : "")); try { localStorage.setItem("isr-act-open-" + u.uid, String(Date.now())); } catch (e) {} }
+  else logOpened();
+  LOGIN_HOW = "";
   if (acc.role === "guest") return startGuestMode();
   $("#hello").textContent = t("Hi {name}", { name: acc.name }); watchFans();
   $("#sDate").min = ibizaDay(); checkDeadline();
@@ -992,6 +1003,7 @@ async function loadPage() {
   // the page as published (pages/{slug}); changes go live straight away, no approval (Dragan 08.12.2026)
   const pg = await fsM.getDoc(fsM.doc(db, "pages", acc.slug)).catch(() => null);
   pending = pg && pg.exists() ? pg.data() : null;
+  seedActivity("pages/" + acc.slug, pending); // the activity log names what changed (photos, bio, links)
   const src = pending || r, links = src.links || {};
   $("#eBio").value = src.bio || "";
   for (const p of LINKS.LIST) $("#eL-" + p.key).value = links[p.key] || "";
