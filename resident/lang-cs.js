@@ -523,4 +523,6 @@ export const T = [
 /*520*/ "{name} ti odpověděl v #{channel}",
 /*521*/ "Teď ne",
 /*522*/ "Uloženo ✓",
+/*523*/ "Již odvysíláno",
+/*524*/ "Všechny tvé sloty na tento měsíc jsou zarezervované.",
 ];
