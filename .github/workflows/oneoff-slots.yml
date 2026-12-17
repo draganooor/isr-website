@@ -15,3 +15,4 @@ jobs:
       - run: python -u tmpcheck/slots.py
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
