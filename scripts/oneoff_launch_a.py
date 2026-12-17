@@ -1,5 +1,5 @@
 """One-off (17.12.2026, Dragan approved mail A + direct send): launch mail A to every paying Patreon resident,
-one mail each from residents@, starting 18:30 UTC (19:30 Ibiza), spread over ~1 hour. Skips addresses already sent."""
+one mail each from residents@, starting 18:30 UTC (19:30 Ibiza), spread over ~30 minutes. Skips addresses already sent."""
 import base64, datetime as dt, html as H, json, os, sys, time
 sys.path.insert(0, os.path.dirname(__file__))
 import requests, paypal_donations as pp
@@ -28,7 +28,7 @@ f = fs()
 done = {(m.get("to") or "").lower() for _, m in f.query("mail", "kind", KIND)}
 todo = [r for r in rows if r[0] not in done]
 print("already sent:", len(done), "to send now:", len(todo))
-gap = 3600 / max(len(todo), 1)
+gap = 1680 / max(len(todo), 1)
 for i, (to, name) in enumerate(todo):
     if i and i % 60 == 0: f = fs()
     f.add("mail", {"to": to, "kind": KIND, "t": dt.datetime.now(dt.timezone.utc), "message": {
