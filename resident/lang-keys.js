@@ -504,4 +504,7 @@ export const KEYS = [
 /*500*/ "Prize wheel winners",
 /*501*/ "{name} won {prize}",
 /*502*/ "No winners yet. Good luck with your spin!",
+/*503*/ "€5 shop voucher",
+/*504*/ "Shop €5",
+/*505*/ "You get a €5 voucher for the ISR merch shop. Order anything in our shop, then enter your order below: we refund up to €5 to your PayPal.",
 ];

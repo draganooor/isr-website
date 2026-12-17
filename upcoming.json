@@ -115,6 +115,18 @@
    "end": "2026-12-23T16:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/asiich-20261223T1400.ics"
+  },
+  {
+   "start": "2027-01-20T15:00:00+01:00",
+   "end": "2027-01-20T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/asiich-20270120T1400.ics"
+  },
+  {
+   "start": "2027-02-11T15:00:00+01:00",
+   "end": "2027-02-11T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/asiich-20270211T1400.ics"
   }
  ],
  "b-a-r-t-w": [
@@ -1093,6 +1105,12 @@
    "ics": "cal/show/jan-syre-20261224T1800.ics"
   },
   {
+   "start": "2026-12-29T23:00:00+01:00",
+   "end": "2026-12-30T00:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/jan-syre-20261229T2200.ics"
+  },
+  {
    "start": "2026-12-31T19:00:00+01:00",
    "end": "2026-12-31T20:00:00+01:00",
    "fixed": false,
@@ -1587,6 +1605,12 @@
  ],
  "phonomoon": [
   {
+   "start": "2026-12-25T16:00:00+01:00",
+   "end": "2026-12-25T17:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/phonomoon-20261225T1500.ics"
+  },
+  {
    "start": "2027-01-29T23:00:00+01:00",
    "end": "2027-01-30T00:00:00+01:00",
    "fixed": false,
@@ -1657,12 +1681,6 @@
  ],
  "sevenminds": [
   {
-   "start": "2026-12-16T22:00:00+01:00",
-   "end": "2026-12-16T23:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/sevenminds-20261216T2100.ics"
-  },
-  {
    "start": "2027-01-20T22:00:00+01:00",
    "end": "2027-01-20T23:00:00+01:00",
    "fixed": false,
@@ -1691,6 +1709,12 @@
    "end": "2027-05-19T23:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/sevenminds-20270519T2000.ics"
+  },
+  {
+   "start": "2027-06-16T22:00:00+02:00",
+   "end": "2027-06-16T23:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/sevenminds-20270616T2000.ics"
   }
  ],
  "shyamasutra": [
@@ -1743,6 +1767,12 @@
    "end": "2026-12-31T22:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/simone-p-20261231T2000.ics"
+  },
+  {
+   "start": "2027-01-28T18:00:00+01:00",
+   "end": "2027-01-28T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/simone-p-20270128T1700.ics"
   }
  ],
  "sir-phelentine": [

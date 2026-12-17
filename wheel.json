@@ -1,5 +1,5 @@
 {
- "_note": "Prize wheel in Mission Control (scripts/prize_wheel.py draws, resident/wheel.js shows, admin/wheel.js lists the wins). One spin a month for every login (monthly Patreon payers right after their payment, everyone else on the 1st), valid 'days' days. odds = percent, they add up to 100. Change odds or prizes here only (texts: add translations in resident/lang-*.js). live=false: test mode, no spins issued and residents see nothing; ISR tests in the admin tab Glücksrad. Order (Dragan 16.12.): counter-clockwise from the top free month, no prize, push, archive, extra slot (x3); colours free month black, no prize red, push/archive/extra slot greys getting lighter. Blanks (Dragan 16.12.): prize 'none', one field each instead of one push / extra slot / archive field; free month stays 2 %, the rest 24.5 % each. Dragan 16.12. afternoon: extra slot 40 %, push / archive / blank 19.33 % each (rest split evenly). Then (same day): blank 10 %, extra slot 35 %, push / archive 16.5 % each, free month 2 %, NEW €10 shop voucher 20 % and €15 shop voucher 9 %, blank only 1 % (ISR enters the voucher code in the admin tab, the DJ sees it in Mission Control). 7 fields, each prize once (Dragan 16.12.: too many fields): counter-clockwise from the top free month, no prize, push, shop €10, extra slot, archive, shop €15 (Dragan: shop €10 and archive swapped). fields = the wheel's equal fields in order from the top (Dragan 15.12.: 15 fields, the free residency month 3 times evenly spread, push / extra slot / Show Archive alternating in between; the free month still wins only 2 % in total); the chances come only from odds. Prizes with odds 0 are no longer drawn and stay only so earlier wins still show. Colours (Dragan 15.12.): fields black and white alternating, only the free month gold like the logo (#f8b030).",
+ "_note": "Prize wheel in Mission Control (scripts/prize_wheel.py draws, resident/wheel.js shows, admin/wheel.js lists the wins). One spin a month for every login (monthly Patreon payers right after their payment, everyone else on the 1st), valid 'days' days. odds = percent, they add up to 100. Change odds or prizes here only (texts: add translations in resident/lang-*.js). live=false: test mode, no spins issued and residents see nothing; ISR tests in the admin tab Glücksrad. Order (Dragan 16.12.): counter-clockwise from the top free month, no prize, push, archive, extra slot (x3); colours free month black, no prize red, push/archive/extra slot greys getting lighter. Blanks (Dragan 16.12.): prize 'none', one field each instead of one push / extra slot / archive field; free month stays 2 %, the rest 24.5 % each. Dragan 16.12. afternoon: extra slot 40 %, push / archive / blank 19.33 % each (rest split evenly). Then (same day): blank 10 %, extra slot 35 %, push / archive 16.5 % each, free month 2 %, NEW €10 shop voucher 20 % and €15 shop voucher 9 %, blank only 1 % (ISR enters the voucher code in the admin tab, the DJ sees it in Mission Control). 7 fields, each prize once (Dragan 16.12.: too many fields): counter-clockwise from the top free month, no prize, push, shop €10, extra slot, archive, shop €15 (Dragan: shop €10 and archive swapped). fields = the wheel's equal fields in order from the top (Dragan 15.12.: 15 fields, the free residency month 3 times evenly spread, push / extra slot / Show Archive alternating in between; the free month still wins only 2 % in total); the chances come only from odds. Prizes with odds 0 are no longer drawn and stay only so earlier wins still show. Colours (Dragan 15.12.): fields black and white alternating, only the free month gold like the logo (#f8b030). Dragan 17.12.: blank 25 %, extra slot 29 %, shop €10 20 %, shop €15 9 %, archive 8.5 %, push 6.5 %, free month 2 %. Dragan 17.12. afternoon: vouchers are now €5 (shop5, 20 %) and €10 (shop10, 9 %); the old keys shop (€10) and shop15 (€15) stay with odds 0 so earlier wins keep their value.",
  "live": true,
  "from": "2026-12-12",
  "days": 30,
@@ -15,7 +15,7 @@
   },
   {
    "key": "archive",
-   "odds": 16.5,
+   "odds": 8.5,
    "color": "#ffffff",
    "short": "Archive",
    "label": "Free Show Archive month",
@@ -24,7 +24,7 @@
   },
   {
    "key": "push",
-   "odds": 16.5,
+   "odds": 6.5,
    "color": "#ffffff",
    "short": "Push",
    "label": "Free push message",
@@ -61,7 +61,7 @@
   },
   {
    "key": "slot",
-   "odds": 35,
+   "odds": 29,
    "color": "#ffffff",
    "short": "Extra slot",
    "label": "Extra slot this month",
@@ -70,7 +70,7 @@
   },
   {
    "key": "shop",
-   "odds": 20,
+   "odds": 0,
    "short": "Shop €10",
    "label": "€10 shop voucher",
    "de": "10-€-Gutschein ISR-Shop",
@@ -78,15 +78,31 @@
   },
   {
    "key": "shop15",
-   "odds": 9,
+   "odds": 0,
    "short": "Shop €15",
    "label": "€15 shop voucher",
    "de": "15-€-Gutschein ISR-Shop",
    "won": "You get a €15 voucher for the ISR merch shop. Order anything in our shop, then enter your order below: we refund up to €15 to your PayPal."
   },
   {
+   "key": "shop5",
+   "odds": 20,
+   "short": "Shop €5",
+   "label": "€5 shop voucher",
+   "de": "5-€-Gutschein ISR-Shop",
+   "won": "You get a €5 voucher for the ISR merch shop. Order anything in our shop, then enter your order below: we refund up to €5 to your PayPal."
+  },
+  {
+   "key": "shop10",
+   "odds": 9,
+   "short": "Shop €10",
+   "label": "€10 shop voucher",
+   "de": "10-€-Gutschein ISR-Shop",
+   "won": "You get a €10 voucher for the ISR merch shop. Order anything in our shop, then enter your order below: we refund up to €10 to your PayPal."
+  },
+  {
    "key": "none",
-   "odds": 1,
+   "odds": 25,
    "short": "No prize",
    "label": "No prize this time",
    "de": "Niete",
@@ -95,10 +111,10 @@
  ],
  "fields": [
   "residency",
-  "shop15",
+  "shop10",
   "archive",
   "slot",
-  "shop",
+  "shop5",
   "push",
   "none"
  ]

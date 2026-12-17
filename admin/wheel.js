@@ -1,7 +1,7 @@
 // Admin tab "Glücksrad": prizes residents won on the prize wheel (resident/wheel.js, drawn by scripts/prize_wheel.py).
 // "Zu erledigen" = spun and not done yet. Extra slots need nothing from ISR (they're added to the resident's booking limit).
 import { auth, db, fsM, $, esc, niceError, setMsg } from "../portal/fb.js";
-import { watchWheel } from "../resident/wheel.js?v=43";
+import { watchWheel } from "../resident/wheel.js?v=45";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
 const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
@@ -16,7 +16,9 @@ const TODO = {
   shirt: x => "Resident-T-Shirt aus dem Shop verschicken. " + ship(x),
   cap: x => "Resident-Cappy aus dem Shop verschicken. " + ship(x),
   shop: x => voucher(x, 10),
-  shop15: x => voucher(x, 15)
+  shop15: x => voucher(x, 15),
+  shop5: x => voucher(x, 5),
+  shop10: x => voucher(x, 10)
 };
 // shop vouchers (Dragan 16.12.2026): the DJ orders in the shop and enters order number, total and PayPal address in
 // Mission Control; scripts/shop_voucher.py refunds up to the value by PayPal payout. Nothing to do unless a problem shows.
@@ -29,12 +31,11 @@ function voucher(x, v) {
   const prob = x.problem ? ` <b style="color:var(--bad)">Problem: ${esc(x.problem)}</b>` : "";
   return head + claim + pay + prob;
 }
-const isVoucher = x => ["shop", "shop15"].includes(x.prize);
+const isVoucher = x => ["shop", "shop15", "shop5", "shop10"].includes(x.prize);
 const AUTO = ["slot", "archive", "push", "none"]; // none = blank (Niete), nothing to do
 
 // "Wer hat was gewonnen" (Dragan 16.12.2026): every real spin of the chosen month, blanks optional
 let ALL = [];
-const BOARD = new Set();
 const monthDe = m => new Date(m + "-15T12:00:00Z").toLocaleDateString("de-DE", { timeZone: "UTC", month: "long", year: "numeric" });
 function overview() {
   const spun = ALL.filter(x => x.spun), sel = $("#wheelMonth"), blanks = $("#wheelBlanks").checked;
@@ -61,10 +62,6 @@ export function startWheel(unsub) {
       <div class="actions"><button class="btn ghost" data-wheeldone="${esc(x.id)}">Erledigt ✓</button></div></li>`).join("") || '<li class="mute">Nichts zu erledigen.</li>';
     $("#wheelWaiting").textContent = waiting.length ? `${waiting.length} Resident(s) haben ihren Dreh noch nicht genutzt.` : "";
     ALL = l; overview();
-    // blackboard in the community (Dragan 16.12.2026): add real wins that are not on it yet (communityWins, firestore.rules)
-    l.filter(x => x.spun && x.prize !== "none" && P[x.prize] && !BOARD.has(x.id)).forEach(x => { BOARD.add(x.id);
-      fsM.getDoc(fsM.doc(db, "communityWins", x.id)).then(d => d.exists() ? null : fsM.setDoc(fsM.doc(db, "communityWins", x.id),
-        { uid: x.uid || "", name: x.name || "", prize: x.prize, t: x.spunAt || fsM.serverTimestamp() })).catch(() => {}); });
     const counts = W.prizes.filter(p => p.odds > 0).map(p => `${esc(p.de)}: ${p.odds} %`).join(" · ");
     $("#wheelOdds").textContent = `Chancen (wheel.json): ${counts}. Ein Dreh pro Monat für jeden Login (Zahlende direkt nach der Zahlung, alle anderen am Monatsersten) ab ${fmt(W.from)}, ${W.days} Tage gültig.`;
   }, err => { $("#wheelTodo").innerHTML = `<li class="mute">${esc(niceError(err, true))}</li>`; }));

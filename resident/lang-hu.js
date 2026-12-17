@@ -503,4 +503,7 @@ export const T = [
 /*500*/ "A szerencsekerék nyertesei",
 /*501*/ "{name} nyereménye: {prize}",
 /*502*/ "Még nincs nyertes. Sok szerencsét a pörgetéshez!",
+/*503*/ "5 €-s utalvány a boltba",
+/*504*/ "Bolt 5 €",
+/*505*/ "5 €-s utalványt kapsz az ISR merch boltjába. Rendelj bármit a boltunkból, majd add meg lent a rendelésedet: legfeljebb 5 €-t visszautalunk a PayPalodra.",
 ];

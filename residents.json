@@ -1818,7 +1818,9 @@
 "slug": "messy-jordan",
 "photo": "photos/messy-jordan.jpg",
 "bio": "Introducing Messy Jordan, a resident DJ at Ibiza Stardust Radio who brings the island’s energy to life with his dynamic, genre-blending sets. Known for his expertise in house music—particularly tech house—Messy Jordan takes listeners on a journey each month, creating a soundscape that’s as versatile as it is captivating.\n\nAs the Assistant Manager of Fleet DJs’ EDM division, Messy Jordan brings years of experience and an extensive library of tracks that fuse classic and cutting-edge sounds. His sets feature seamless mixes of house, tech house, and genre-spanning remixes that keep audiences engaged and moving.\n\nWith a passion for fresh sounds and creative fusion, Messy Jordan’s monthly show is a true celebration of Ibiza’s vibrant spirit. Tune in to experience the pulse of the island and get lost in the music.",
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-09"
 },
 {
 "name": "Andrea Guarino",
