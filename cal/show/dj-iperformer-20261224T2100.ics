@@ -8,7 +8,7 @@ UID:dj-iperformer-20261224T2200@ibizastardustradio
 DTSTAMP:20261025T210000Z
 DTSTART:20261224T210000Z
 DTEND:20261224T220000Z
-SUMMARY:DJ / IPerformer on Ibiza Stardust Radio
+SUMMARY:DJ IPerformer on Ibiza Stardust Radio
 DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
  w is confirmed on the Monday of its week.
 URL:https://ibizastardustradio.com/#dj-dj-iperformer
@@ -17,7 +17,7 @@ STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M
-DESCRIPTION:DJ / IPerformer starts in 15 minutes
+DESCRIPTION:DJ IPerformer starts in 15 minutes
 END:VALARM
 END:VEVENT
 END:VCALENDAR

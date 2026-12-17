@@ -1,0 +1,22 @@
+name: Page fixes
+# Writes changes a DJ asked for (page-fixes.json) into their page in Firestore, once, when the file changes on main.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["page-fixes.json", "scripts/page_fixes.py", ".github/workflows/page-fixes.yml"]
+concurrency: {group: page-fixes, cancel-in-progress: false}
+permissions:
+  contents: read
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/page_fixes.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}

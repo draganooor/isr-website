@@ -4,15 +4,16 @@ PRODID:-//Ibiza Stardust Radio//DJ shows//EN
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
-UID:shyamasutra-20261217T1600@ibizastardustradio
-DTSTAMP:20261018T150000Z
-DTSTART:20261217T150000Z
-DTEND:20261217T160000Z
+UID:shyamasutra-20270617T1600@ibizastardustradio
+DTSTAMP:20270418T140000Z
+DTSTART:20270617T140000Z
+DTEND:20270617T150000Z
 SUMMARY:shyamasutra on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
 URL:https://ibizastardustradio.com/#dj-shyamasutra
 LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
+STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M
