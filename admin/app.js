@@ -8,6 +8,8 @@ import { startWheel } from "./wheel.js?v=39";
 import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";
 import { startPhotos } from "./photos.js?v=1";
+import { startActivity, stopActivity } from "../portal/activity.js?v=1";
+import { startLog } from "./activity.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
@@ -27,7 +29,7 @@ $("#logout").addEventListener("click", () => authM.signOut(auth));
 
 authM.onAuthStateChanged(auth, async u => {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
-  unsub.forEach(f => f()); unsub = [];
+  unsub.forEach(f => f()); unsub = []; stopActivity();
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) { try { localStorage.removeItem("isrPreview"); } catch {} return show("login"); } // logged out: homepage empty again
   show("loading");
@@ -45,6 +47,7 @@ authM.onAuthStateChanged(auth, async u => {
     $("#logout2").onclick = () => authM.signOut(auth);
     return show("noadmin");
   }
+  startActivity({ uid: u.uid, email: u.email.toLowerCase(), role: "admin" }); // admin actions go into the activity log
   show("portal"); start();
 });
 
@@ -144,6 +147,7 @@ function start() {
   startPush(unsub); // push messages booked in Mission Control (admin/push.js)
   startStats(unsub); // website statistics from Plausible (admin/stats.js)
   startPhotos(unsub); // residents' photos from "Your page" (admin/photos.js)
+  startLog(unsub); // activity log of Mission Control (admin/activity.js)
   startComm(); // community chat of the residents (portal/community.js)
   // slots
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", ibizaNow().date), fsM.orderBy("date"), fsM.limit(300)), s => {
