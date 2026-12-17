@@ -556,6 +556,11 @@ def main():
             print("sync failed:", e)
             if not limit:
                 raise
+        try:  # server-side booking limits for Mission Control: tier hours, slots per month, counts (booking_rules.py)
+            import booking_rules
+            print(booking_rules.run(s, project))
+        except Exception as e:
+            print("booking rules failed:", e)
         try:  # copy new show uploads into ISR's Google Drive and the uploads sheet (archive_drive.py)
             import archive_drive
             print(archive_drive.run(s, project))

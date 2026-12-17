@@ -292,12 +292,52 @@ service cloud.firestore {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
       allow write: if false;
     }
+    // server-side booking limit (Dragan 17.12.2026: "Ich muss sicher sein, dass jeder das bucht, was er buchen darf"):
+    // bookrules/{uid} (hours per weekday and slots per month of the resident's tier, prize-wheel extra slots included) and
+    // bookcount/{uid}_{YYYY-MM} (bookings of that month, Koalendar and fixed slots included) come from
+    // scripts/booking_rules.py. A resident's slot is only created on an hour of their tier and together with raising the
+    // month's count by one to at most the limit. Logins the script has not seen yet (no bookrules) keep the page's check.
+    function slotPath(id) { return /databases/$(db)/documents/slots/$(id); }
+    function limitOk(id) {
+      let rp = /databases/$(db)/documents/bookrules/$(request.auth.uid);
+      return !exists(rp) || limitWith(get(rp).data, request.resource.data, id);
+    }
+    function limitWith(r, d, id) {
+      let m = d.date[0:7];
+      let cp = /databases/$(db)/documents/bookcount/$(request.auth.uid + '_' + m);
+      let dow = string(timestamp.date(int(d.date[0:4]), int(d.date[5:7]), int(d.date[8:10])).dayOfWeek());
+      return d.hour is string && d.hour in r.hours.get(dow, [])
+        && existsAfter(cp) && getAfter(cp).data.last == id
+        && getAfter(cp).data.n == (exists(cp) ? get(cp).data.n : 0) + 1
+        && getAfter(cp).data.n <= r.max.get(m, 0);
+    }
+    match /bookrules/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow write: if false;
+    }
+    // a resident changes their own count only by one, and only together with booking (+1) or cancelling (-1) a slot of
+    // their own in that month in the same write; ISR's script sets the true count every few minutes
+    match /bookcount/{cid} {
+      allow read: if admin() || (signedIn() && cid.matches(request.auth.uid + '_[0-9]{4}-[0-9]{2}'));
+      allow create, update: if resident() && cid.matches(request.auth.uid + '_[0-9]{4}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['n', 'last']) && request.resource.data.last is string
+        && request.resource.data.last.size() < 20
+        && ((request.resource.data.n == (resource == null ? 0 : resource.data.n) + 1
+             && !exists(slotPath(request.resource.data.last)) && existsAfter(slotPath(request.resource.data.last))
+             && getAfter(slotPath(request.resource.data.last)).data.uid == request.auth.uid
+             && cid == request.auth.uid + '_' + getAfter(slotPath(request.resource.data.last)).data.date[0:7])
+          || (resource != null && request.resource.data.n == resource.data.n - 1
+             && exists(slotPath(request.resource.data.last)) && !existsAfter(slotPath(request.resource.data.last))
+             && get(slotPath(request.resource.data.last)).data.uid == request.auth.uid
+             && cid == request.auth.uid + '_' + get(slotPath(request.resource.data.last)).data.date[0:7]));
+      allow delete: if false;
+    }
     match /slots/{id} {
       allow read: if admin() || resident();
       allow create: if admin() || guestSlot(id) || (resident() && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && !('blocked' in request.resource.data)
         && id == request.resource.data.date + '_' + request.resource.data.hour
-        && bookableDate(request.resource.data.date, false));
+        && bookableDate(request.resource.data.date, false) && limitOk(id));
       // residents can cancel until the submission deadline: Sunday midnight (Ibiza time) before the slot's week
       allow delete: if admin() || (resident() && resource.data.uid == request.auth.uid && request.time < cancelDeadline(resource.data.date));
       allow update: if admin();
