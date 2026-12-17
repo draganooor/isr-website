@@ -523,4 +523,6 @@ export const T = [
 /*520*/ "{name} svarede dig i #{channel}",
 /*521*/ "Ikke nu",
 /*522*/ "Gemt ✓",
+/*523*/ "Allerede sendt",
+/*524*/ "Alle dine slots for denne måned er booket.",
 ];

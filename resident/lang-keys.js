@@ -524,4 +524,6 @@ export const KEYS = [
 /*520*/ "{name} replied to you in #{channel}",
 /*521*/ "Not now",
 /*522*/ "Saved ✓",
+/*523*/ "Already aired",
+/*524*/ "All your slots for this month are booked.",
 ];

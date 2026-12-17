@@ -1,0 +1,21 @@
+name: booking rules
+# Writes the server-side booking limits once right away (the calendar sync then keeps them up to date every 5 minutes).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/booking_rules.py", "scripts/booking_rules.mjs", "portal/slots.js", "firestore.rules"]
+permissions: {contents: read}
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "20"}
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/booking_rules.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}

@@ -8,6 +8,7 @@ import { startWheel } from "./wheel.js?v=39";
 import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";
 import { startPhotos } from "./photos.js?v=1";
+import { startTierTest } from "./tiertest.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
@@ -144,6 +145,7 @@ function start() {
   startPush(unsub); // push messages booked in Mission Control (admin/push.js)
   startStats(unsub); // website statistics from Plausible (admin/stats.js)
   startPhotos(unsub); // residents' photos from "Your page" (admin/photos.js)
+  if (!window.__tt) { window.__tt = 1; startTierTest(); } // booking calendar per tier, test view (admin/tiertest.js)
   startComm(); // community chat of the residents (portal/community.js)
   // slots
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", ibizaNow().date), fsM.orderBy("date"), fsM.limit(300)), s => {

@@ -523,4 +523,6 @@ export const T = [
 /*520*/ "{name} vastasi sinulle kanavalla #{channel}",
 /*521*/ "Ei nyt",
 /*522*/ "Tallennettu ✓",
+/*523*/ "Jo lähetetty",
+/*524*/ "Kaikki tämän kuun slottisi on varattu.",
 ];

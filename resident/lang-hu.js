@@ -523,4 +523,6 @@ export const T = [
 /*520*/ "{name} válaszolt neked a(z) #{channel} csatornán",
 /*521*/ "Most nem",
 /*522*/ "Mentve ✓",
+/*523*/ "Már leadva",
+/*524*/ "Az összes e havi slotod le van foglalva.",
 ];
