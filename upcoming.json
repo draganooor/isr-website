@@ -117,6 +117,12 @@
    "ics": "cal/show/asiich-20261223T1400.ics"
   },
   {
+   "start": "2026-12-30T12:00:00+01:00",
+   "end": "2026-12-30T13:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/asiich-20261230T1100.ics"
+  },
+  {
    "start": "2027-01-20T15:00:00+01:00",
    "end": "2027-01-20T16:00:00+01:00",
    "fixed": false,
@@ -300,12 +306,6 @@
   }
  ],
  "dj-bk": [
-  {
-   "start": "2026-12-17T18:00:00+01:00",
-   "end": "2026-12-17T19:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dj-bk-20261217T1700.ics"
-  },
   {
    "start": "2027-01-07T18:00:00+01:00",
    "end": "2027-01-07T19:00:00+01:00",
@@ -1237,12 +1237,6 @@
  ],
  "kas-money": [
   {
-   "start": "2026-12-17T19:00:00+01:00",
-   "end": "2026-12-17T20:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/kas-money-20261217T1800.ics"
-  },
-  {
    "start": "2027-01-28T11:00:00+01:00",
    "end": "2027-01-28T12:00:00+01:00",
    "fixed": false,
@@ -1605,6 +1599,14 @@
    "ics": "cal/show/nyc-og-dj-bonds-20270612T1900.ics"
   }
  ],
+ "p-la-cangri-boss-of-the-block": [
+  {
+   "start": "2026-12-31T04:00:00+01:00",
+   "end": "2026-12-31T05:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/p-la-cangri-boss-of-the-block-20261231T0300.ics"
+  }
+ ],
  "paul-scenic": [
   {
    "start": "2026-12-30T15:00:00+01:00",
@@ -1673,6 +1675,12 @@
    "end": "2026-12-19T21:00:00+01:00",
    "fixed": true,
    "ics": "cal/show/roggen-20261219T1900.ics"
+  },
+  {
+   "start": "2026-12-25T13:00:00+01:00",
+   "end": "2026-12-25T14:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/roggen-20261225T1200.ics"
   }
  ],
  "scottie-hart": [
@@ -1959,6 +1967,20 @@
    "end": "2026-12-19T17:00:00+01:00",
    "fixed": true,
    "ics": "cal/show/spee-deejay-20261219T1500.ics"
+  }
+ ],
+ "stas": [
+  {
+   "start": "2026-12-24T23:00:00+01:00",
+   "end": "2026-12-25T00:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/stas-20261224T2200.ics"
+  },
+  {
+   "start": "2026-12-31T01:00:00+01:00",
+   "end": "2026-12-31T02:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/stas-20261231T0000.ics"
   }
  ],
  "the-housekeeper": [
