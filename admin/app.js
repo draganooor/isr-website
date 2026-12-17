@@ -9,7 +9,7 @@ import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";
 import { startPhotos } from "./photos.js?v=1";
 import { startActivity, stopActivity } from "../portal/activity.js?v=1";
-import { startLog } from "./activity.js?v=1";
+import { startLog } from "./activity.js?v=2";
 import { startTierTest } from "./tiertest.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 

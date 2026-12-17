@@ -21,6 +21,8 @@ const fmt = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Madrid", weekda
 const msOf = x => x?.toMillis ? x.toMillis() : x instanceof Date ? +x : typeof x === "string" && x ? Date.parse(x) || 0 : typeof x === "number" ? x : 0;
 const cut = (s, n = 120) => { s = String(s ?? "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
 const q = s => `„${cut(s, 100)}“`;
+const dayFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" });
+const dayOf = ms => dayFmt.format(ms); // "2026-12-17", Ibiza time
 const norm = s => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 let ALL = [], LIMIT = 400, SHOW = 300, loaded = false, loading = false, PRIZE = {};
@@ -137,9 +139,17 @@ async function load() {
   draw();
 }
 
+// a day older than what is loaded: load older entries (up to 3000 per source) before showing it
+function needOlder(day) {
+  if (!day || !ALL.length || loading || LIMIT >= 3000) return false;
+  if (dayOf(ALL[ALL.length - 1].ms) < day) return false;
+  LIMIT = Math.min(3000, LIMIT * 2); load(); return true;
+}
+
 function draw() {
-  const dj = norm($("#logDj").value.trim()), kind = $("#logKind").value, who = $("#logWho").value;
-  const l = ALL.filter(e => (!kind || e.kind === kind) && (!who || e.role === who) && (!dj || norm(e.name).includes(dj) || norm(e.slug).includes(dj)));
+  const dj = norm($("#logDj").value.trim()), kind = $("#logKind").value, who = $("#logWho").value, day = $("#logDay").value;
+  if (needOlder(day)) return;
+  const l = ALL.filter(e => (!kind || e.kind === kind) && (!who || e.role === who) && (!day || dayOf(e.ms) === day) && (!dj || norm(e.name).includes(dj) || norm(e.slug).includes(dj)));
   $("#logList").innerHTML = l.slice(0, SHOW).map(e => `<li style="padding:8px 0" data-search="${esc(e.slug)}"><div class="small"><b>${esc(fmt.format(e.ms))}</b> · <span class="pill">${esc(KIND[e.kind] || e.kind)}</span> · <b>${esc(e.name || "?")}</b> <span class="mute">(${esc(WHO[e.role] || e.role)})</span></div>
     <div class="small" style="margin-top:2px">${esc(e.text)}</div></li>`).join("") || '<li class="mute">Keine Einträge für diese Auswahl.</li>';
   $("#logMore").classList.toggle("hidden", l.length <= SHOW);
@@ -153,7 +163,7 @@ export function startLog(unsub) {
   const open = () => { if (!loaded) load(); };
   tab.addEventListener("click", open);
   if (tab.getAttribute("aria-selected") === "true") open();
-  ["input", "change"].forEach(ev => ["#logDj", "#logKind", "#logWho"].forEach(s => $(s).addEventListener(ev, () => { SHOW = 300; draw(); })));
+  ["input", "change"].forEach(ev => ["#logDj", "#logKind", "#logWho", "#logDay"].forEach(s => $(s).addEventListener(ev, () => { SHOW = 300; draw(); })));
   $("#logReload").onclick = () => load();
   $("#logMore").onclick = () => { SHOW += 300; draw(); };
   $("#logOlder").onclick = () => { LIMIT = Math.min(3000, LIMIT * 2); load(); };
