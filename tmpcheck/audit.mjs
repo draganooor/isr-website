@@ -32,3 +32,5 @@ for (const [uid, m] of Object.entries(per)) {
   if (issues.length) { n++; console.log(`RES ${a.name || "?"} [${a.slug || uid.slice(0,6)}] Stufe='${a.tier || ""}' Profil=${plan} max=${pw ? "1/Woche" : max}\n   - ` + issues.join("\n   - ")); }
 }
 console.log("residents with bookings:", Object.keys(per).length, "with issues:", n);
+const su = Object.entries(D.access).find(([u, a]) => a.slug === "st-rm")?.[0];
+console.log("STRM SPINS", JSON.stringify(D.spins.filter(x => x.uid === su).map(({ uid, ...x }) => x)));
