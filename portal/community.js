@@ -16,8 +16,8 @@ import { ruleHit } from "./rules.js?v=1";
 
 export const CHANNELS = [
   { id: "announcements", label: "Announcements", info: "Only Ibiza Stardust Radio posts here. News and important info for all residents.", isrOnly: true },
-  { id: "general", label: "General", info: "Talk with the other residents: music, gear, gigs, ideas." },
-  { id: "collabs", label: "Collabs", info: "Looking for a B2B partner, a remix, a vocalist or a gig swap? Post it here." },
+  { id: "general", label: "Resident Chat", info: "Talk with the other residents: music, gear, gigs, ideas." },
+  { id: "collabs", label: "Collab Chat", info: "Looking for a B2B partner, a remix, a vocalist or a gig swap? Post it here." },
 ];
 const REACT = ["🔥", "🙌", "❤️", "😂", "👏", "🎧"];
 const PAGE = 60, MAXLEN = 2000;
