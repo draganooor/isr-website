@@ -11,8 +11,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "20"}
       - run: pip install -q requests google-auth
-      - run: python -u tmpcheck/slots.py
+      - run: python -u tmpcheck/dump.py
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
-          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
+      - run: echo '{"type":"module"}' > portal/package.json && TZ=Europe/Madrid node tmpcheck/audit.mjs
