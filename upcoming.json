@@ -371,6 +371,12 @@
    "end": "2027-06-03T19:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/dj-bk-20270603T1600.ics"
+  },
+  {
+   "start": "2027-06-17T18:00:00+02:00",
+   "end": "2027-06-17T19:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/dj-bk-20270617T1600.ics"
   }
  ],
  "dj-cuccino": [
@@ -1001,14 +1007,6 @@
    "ics": "cal/show/heidi-b-20261230T2200.ics"
   }
  ],
- "hellaehill": [
-  {
-   "start": "2026-12-17T17:00:00+01:00",
-   "end": "2026-12-17T18:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/hellaehill-20261217T1600.ics"
-  }
- ],
  "husbeat": [
   {
    "start": "2026-12-29T21:00:00+01:00",
@@ -1149,6 +1147,12 @@
    "ics": "cal/show/john-alenca-20261219T2100.ics"
   },
   {
+   "start": "2026-12-25T15:00:00+01:00",
+   "end": "2026-12-25T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/john-alenca-20261225T1400.ics"
+  },
+  {
    "start": "2026-12-26T22:00:00+01:00",
    "end": "2026-12-26T23:00:00+01:00",
    "fixed": false,
@@ -1201,6 +1205,18 @@
    "end": "2027-02-20T23:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/john-alenca-20270220T2100.ics"
+  },
+  {
+   "start": "2027-03-06T23:00:00+01:00",
+   "end": "2027-03-07T00:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/john-alenca-20270306T2200.ics"
+  },
+  {
+   "start": "2027-03-13T22:00:00+01:00",
+   "end": "2027-03-13T23:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/john-alenca-20270313T2100.ics"
   }
  ],
  "john-gabriel": [
@@ -1712,12 +1728,6 @@
   }
  ],
  "shyamasutra": [
-  {
-   "start": "2026-12-17T16:00:00+01:00",
-   "end": "2026-12-17T17:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/shyamasutra-20261217T1500.ics"
-  },
   {
    "start": "2027-01-21T16:00:00+01:00",
    "end": "2027-01-21T17:00:00+01:00",

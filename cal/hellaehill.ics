@@ -7,20 +7,4 @@ X-WR-CALNAME:HELLÄHILL · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of HELLÄHILL on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
-BEGIN:VEVENT
-UID:hellaehill-20261217T1700@ibizastardustradio
-DTSTAMP:20261018T160000Z
-DTSTART:20261217T160000Z
-DTEND:20261217T170000Z
-SUMMARY:HELLÄHILL on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
-URL:https://ibizastardustradio.com/#dj-hellaehill
-LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:HELLÄHILL starts in 15 minutes
-END:VALARM
-END:VEVENT
 END:VCALENDAR
