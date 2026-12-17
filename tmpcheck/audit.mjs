@@ -34,3 +34,8 @@ for (const [uid, m] of Object.entries(per)) {
 console.log("residents with bookings:", Object.keys(per).length, "with issues:", n);
 const su = Object.entries(D.access).find(([u, a]) => a.slug === "st-rm")?.[0];
 console.log("STRM SPINS", JSON.stringify(D.spins.filter(x => x.uid === su).map(({ uid, ...x }) => x)));
+console.log("CFG keys", Object.keys(cfg), "cfg.max", cfg.max, "tiers in cfg", Object.keys(cfg.tiers || {}).length);
+for (const [id, s] of Object.entries(D.slots)) if (s.slug === "ibra-p") console.log("IBRA SLOT", id, s.t);
+let nolim = 0;
+for (const [u, a] of Object.entries(D.access)) { if (a.role === "guest" || a.disabled === true) continue; const p = planFor(cfg, a.profile, a.tier, a.profileBy === "admin"); if (!tierMax(cfg, p) && !perWeek(p)) { nolim++; console.log("NOLIMIT", a.slug, "tier=", a.tier, "profile=", a.profile); } }
+console.log("logins without limit:", nolim);
