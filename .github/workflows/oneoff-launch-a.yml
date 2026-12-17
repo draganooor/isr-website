@@ -1,0 +1,21 @@
+name: One-off launch mail A
+# One-off (17.12.2026, Dragan approved). Runs on the thread branch only; deleted after use.
+on:
+  push:
+    branches: [claude/project-thread-qtkkib]
+    paths: [.github/workflows/oneoff-launch-a.yml]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/oneoff_launch_a.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
