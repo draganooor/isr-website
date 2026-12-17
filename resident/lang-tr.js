@@ -523,4 +523,6 @@ export const T = [
 /*520*/ "{name}, #{channel} kanalında sana yanıt verdi",
 /*521*/ "Şimdi değil",
 /*522*/ "Kaydedildi ✓",
+/*523*/ "Yayınlandı",
+/*524*/ "Bu ayki tüm slotların rezerve edildi.",
 ];

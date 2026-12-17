@@ -523,4 +523,6 @@ export const T = [
 /*520*/ "{name} ti je odgovorio u #{channel}",
 /*521*/ "Ne sada",
 /*522*/ "Spremljeno ✓",
+/*523*/ "Već emitirano",
+/*524*/ "Svi tvoji slotovi za ovaj mjesec su rezervirani.",
 ];

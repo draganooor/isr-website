@@ -324,4 +324,6 @@ export const S3 = {
 "{name} replied to you in #{channel}": ["{name} hat dir in #{channel} geantwortet", "{name} te respondió en #{channel}", "{name} ti ha risposto in #{channel}", "{name} t'a répondu dans #{channel}", "{name} respondeu-te em #{channel}", "{name} reageerde op je in #{channel}"],
 "Not now": ["Nicht jetzt", "Ahora no", "Non ora", "Pas maintenant", "Agora não", "Niet nu"],
 "Saved ✓": ["Gespeichert ✓", "Guardado ✓", "Salvato ✓", "Enregistré ✓", "Guardado ✓", "Opgeslagen ✓"],
+"Already aired": ["Bereits gesendet", "Ya emitido", "Già trasmesso", "Déjà diffusé", "Já emitido", "Al uitgezonden"],
+"All your slots for this month are booked.": ["Alle deine Slots für diesen Monat sind gebucht.", "Todos tus slots de este mes están reservados.", "Tutti i tuoi slot di questo mese sono prenotati.", "Tous vos créneaux de ce mois sont réservés.", "Todos os seus slots deste mês estão reservados.", "Al je slots voor deze maand zijn geboekt."],
 };
