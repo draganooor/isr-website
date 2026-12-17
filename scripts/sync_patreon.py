@@ -28,7 +28,7 @@ def members(tok):
         base = {"include": "user,currently_entitled_tiers", "fields[member]": "full_name,email,patron_status,pledge_relationship_start,last_charge_date,last_charge_status,currently_entitled_amount_cents,pledge_cadence,next_charge_date",
                 "fields[user]": "full_name,vanity", "fields[tier]": "title,amount_cents", "page[count]": 500}
         # the pledge history tells the currency the patron pays in (amounts are in the patron's currency, tier prices in the campaign's)
-        hist = {**base, "include": base["include"] + ",pledge_history", "fields[pledge-event]": "currency_code,date"}
+        hist = {**base, "include": base["include"] + ",pledge_history", "fields[pledge-event]": "currency_code,date,tier_title,type,payment_status"}
         params = hist
         while url:
             try:
@@ -54,6 +54,8 @@ def members(tok):
                             "charge": (a.get("last_charge_date") or "")[:10], "charge_status": a.get("last_charge_status") or "",
                             "paid": a.get("currently_entitled_amount_cents") or 0, "tier_cents": (ent[-1].get("amount_cents") or 0) if ent else 0,
                             "currency": hs[-1]["currency_code"] if hs else "",
+                            # last tier seen in the pledge history: a former patron has no entitled tier any more (resident_lookup.py)
+                            "last_tier": next((e["tier_title"].strip() for e in reversed(hs) if (e.get("tier_title") or "").strip()), ""),
                             "cadence": a.get("pledge_cadence") or 1, "next": (a.get("next_charge_date") or "")[:10]})
             url = (d.get("links") or {}).get("next")
     return out
