@@ -85,6 +85,14 @@
    "ics": "cal/show/amaro-20261223T2100.ics"
   }
  ],
+ "amy-alexander": [
+  {
+   "start": "2026-12-30T01:00:00+01:00",
+   "end": "2026-12-30T02:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/amy-alexander-20261230T0000.ics"
+  }
+ ],
  "andreas-fischer": [
   {
    "start": "2026-12-24T10:00:00+01:00",
