@@ -6,10 +6,17 @@
 <title>Mission Control · Ibiza Stardust Radio</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="../img/favicon-64.png">
+<!-- Mission Control as a Home Screen app: on iPhone/iPad web push only works there (community notifications) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mission Control">
+<meta name="theme-color" content="#f8f6f2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../portal/portal.css?v=3">
-<link rel="stylesheet" href="../portal/community.css?v=3">
+<link rel="stylesheet" href="../portal/community.css?v=4">
 <style>
 /* symmetric tab rows (Dragan 15.12.2026): app.js evenTabs() sets --cols, every row fills the width with equal buttons */
 #portal.guest .rescredit,#portal:not(.guest) .guestonly{display:none}
