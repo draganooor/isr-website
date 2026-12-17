@@ -765,8 +765,13 @@ document.addEventListener("click", async e => {
     try {
       await fsM.runTransaction(db, async tx => {
         const ref = fsM.doc(db, "slots", b.dataset.book);
-        if ((await tx.get(ref)).exists()) throw new Error("taken");
+        // the month's booking count goes up in the same write: the server only accepts the slot within the limit
+        // (firestore.rules limitOk, scripts/booking_rules.py)
+        const cref = fsM.doc(db, "bookcount", `${me.uid}_${month}`);
+        const [cur, cnt] = [await tx.get(ref), await tx.get(cref)];
+        if (cur.exists()) throw new Error("taken");
         tx.set(ref, { uid: me.uid, slug: acc.slug, name: acc.name, date, hour, t: fsM.serverTimestamp() });
+        tx.set(cref, { n: (cnt.exists() ? +cnt.data().n || 0 : 0) + 1, last: b.dataset.book });
       });
       setMsg(msg, t("Booked: {day}, {hour} ✓", { day: dayLabel(date), hour: hourLabel(hour) }), "ok");
     } catch (err) {
@@ -778,7 +783,15 @@ document.addEventListener("click", async e => {
     const [date, hour] = b.dataset.unbook.split("_");
     if (isLate(date)) return setMsg(msg, "This slot can't be cancelled any more: slots can only be cancelled until Sunday midnight (Ibiza time) in the week before. Please write to us in Your Chat if something came up.", "err");
     if (!confirm(t("Cancel your slot on {day}, {hour}?", { day: dayLabel(date), hour: hourLabel(hour) }))) return;
-    try { await fsM.deleteDoc(fsM.doc(db, "slots", b.dataset.unbook)); setMsg(msg, "Slot cancelled.", "ok"); }
+    try {
+      // the month's booking count goes down again with the cancellation (only if there is one to lower)
+      await fsM.runTransaction(db, async tx => {
+        const cref = fsM.doc(db, "bookcount", `${me.uid}_${date.slice(0, 7)}`), cnt = await tx.get(cref);
+        tx.delete(fsM.doc(db, "slots", b.dataset.unbook));
+        if (cnt.exists() && (+cnt.data().n || 0) > 0) tx.set(cref, { n: +cnt.data().n - 1, last: b.dataset.unbook });
+      });
+      setMsg(msg, "Slot cancelled.", "ok");
+    }
     catch (err) { setMsg(msg, niceError(err), "err"); }
   }
 });
