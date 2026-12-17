@@ -269,6 +269,12 @@
    "end": "2026-12-20T20:00:00+01:00",
    "fixed": true,
    "ics": "cal/show/deep-k-20261220T1800.ics"
+  },
+  {
+   "start": "2027-01-21T14:00:00+01:00",
+   "end": "2027-01-21T15:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/deep-k-20270121T1300.ics"
   }
  ],
  "dennis-feldmann": [
@@ -277,6 +283,18 @@
    "end": "2026-12-27T17:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/dennis-feldmann-20261227T1500.ics"
+  },
+  {
+   "start": "2027-01-30T17:00:00+01:00",
+   "end": "2027-01-30T18:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dennis-feldmann-20270130T1600.ics"
+  },
+  {
+   "start": "2027-02-27T17:00:00+01:00",
+   "end": "2027-02-27T18:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dennis-feldmann-20270227T1600.ics"
   }
  ],
  "dj-akoj": [
@@ -541,14 +559,12 @@
    "end": "2026-12-29T16:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/dj-eve-lin-20261229T1400.ics"
-  }
- ],
- "dj-g-i-o-giovanni": [
+  },
   {
-   "start": "2026-12-17T21:00:00+01:00",
-   "end": "2026-12-17T22:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dj-g-i-o-giovanni-20261217T2000.ics"
+   "start": "2026-12-31T10:00:00+01:00",
+   "end": "2026-12-31T11:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-eve-lin-20261231T0900.ics"
   }
  ],
  "dj-iperformer": [
@@ -1056,12 +1072,6 @@
   }
  ],
  "il-parlongo": [
-  {
-   "start": "2026-12-17T20:00:00+01:00",
-   "end": "2026-12-17T21:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/il-parlongo-20261217T1900.ics"
-  },
   {
    "start": "2027-01-20T18:00:00+01:00",
    "end": "2027-01-20T19:00:00+01:00",
@@ -1638,6 +1648,12 @@
   }
  ],
  "pm2am": [
+  {
+   "start": "2026-12-30T10:00:00+01:00",
+   "end": "2026-12-30T11:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/pm2am-20261230T0900.ics"
+  },
   {
    "start": "2026-12-31T15:00:00+01:00",
    "end": "2026-12-31T16:00:00+01:00",
