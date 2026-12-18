@@ -532,4 +532,7 @@ export const T = [
 /*529*/ "Svi koji imaju aplikaciju Ibiza Stardust Radio dobiju tvoju poruku tačno kad počinje tvoj show. Jednim dodirom tvoj show svira u aplikaciji.",
 /*530*/ "Push poruka rezervisana ✓",
 /*531*/ "Dodaj push poruku",
+/*532*/ "Dobijaš jedan dodatni slot kao kredit koji nikad ne ističe. Rezerviši ga u Book Your Slot kad god želiš.",
+/*533*/ "preostao ti je {n} dodatni slot, rezerviši ga kad želiš",
+/*534*/ "preostalo ti je {n} dodatnih slotova, rezerviši ih kad želiš",
 ];

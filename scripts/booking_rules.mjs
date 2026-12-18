@@ -14,12 +14,25 @@ const cfg = { ...S.DEFAULT, ...(IN.cfg || {}) };
 const months = [];  // this month and the next 6 (booking runs at most ~3 months ahead)
 for (let d = IN.today.slice(0, 7) + "-15", i = 0; i < 7; i++, d = S.addDays(d, 30)) months.push(d.slice(0, 7));
 const uniq = [...new Set(months)];
-// prize-wheel extra slots, same as resident/wheel.js: the month it was won, or the next one if no bookable day was left
-const bonus = {};
+// prize-wheel extra slots (Dragan 18.12.2026: a credit that never expires), same count as resident/app.js wheelCredit:
+// bookings above the tier's limit in any month since the first win use them up, the rest can go on top of any month
+const wins = {};
 for (const x of IN.spins || []) {
-  if (x.test || !x.spun || x.prize !== "slot" || !x.bonusMonth) continue;
-  const d = (x.spunAt || "").slice(0, 10) || x.bonusMonth + "-01", fb = S.addDays(S.mondayOf(d), 8).slice(0, 7);
-  const m = fb > x.bonusMonth ? fb : x.bonusMonth; (bonus[x.uid] ||= {})[m] = (bonus[x.uid][m] || 0) + 1;
+  if (x.test || !x.spun || x.prize !== "slot") continue;
+  (wins[x.uid] ||= []).push(x.bonusMonth || (x.spunAt || "").slice(0, 7) || IN.today.slice(0, 7));
+}
+function credit(uid, plan) {
+  const used = {}; let left = (wins[uid] || []).length;
+  if (!left) return { used, left: 0 };
+  const w = S.perWeek(plan), base = S.tierMax(cfg, plan), from = [...wins[uid]].sort()[0], by = {};
+  for (const d of IN.booked?.[uid] || []) { const m = d.slice(0, 7); if (m >= from) (by[m] ||= []).push(d); }
+  for (const [m, ds] of Object.entries(by)) {
+    let over = 0;
+    if (w) { const wk = {}; ds.forEach(d => { wk[S.mondayOf(d)] = (wk[S.mondayOf(d)] || 0) + 1; }); over = Object.values(wk).reduce((a, n) => a + Math.max(0, n - w), 0); }
+    else if (base) over = Math.max(0, ds.length - base);
+    if (over) { used[m] = over; left -= over; }
+  }
+  return { used, left: Math.max(0, left) };
 }
 // weekly tiers book one slot per Monday–Sunday week: a month holds as many as weeks starting in it or before it
 const weeksIn = m => { const s = new Set(); for (let d = m + "-01"; d.startsWith(m); d = S.addDays(d, 1)) s.add(S.mondayOf(d)); return s.size; };
@@ -32,10 +45,10 @@ for (const [uid, a] of Object.entries(IN.access || {})) {
     const date = S.addDays("2024-01-01", dow - 1);  // 1 Jan 2024 was a Monday
     hours[dow] = S.hoursFor(cfg, date, plan).map(S.pad);
   }
-  const max = {};
+  const max = {}, cr = credit(uid, plan);
   for (const m of uniq) {
     const base = S.perWeek(plan) ? weeksIn(m) : S.tierMax(cfg, plan);
-    max[m] = base ? base + (bonus[uid]?.[m] || 0) : 99;  // 99 = no limit (logins without tier or profile, e.g. ISR's own)
+    max[m] = base ? base + (cr.used[m] || 0) + cr.left : 99;  // 99 = no limit (logins without tier or profile, e.g. ISR's own)
   }
   rules[uid] = { hours, max };
   for (const m of uniq) counts[`${uid}_${m}`] = (IN.booked?.[uid] || []).filter(d => d.startsWith(m)).length;

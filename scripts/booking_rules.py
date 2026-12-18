@@ -19,6 +19,7 @@ from paypal_donations import FS, _val
 
 _SEEN = {}   # bookcount id -> value read in the last run
 _RULES = {}  # uid -> last written rules
+WHEEL_FROM = "2026-12-01"  # the prize wheel went live on 15.12.2026
 
 
 def _all(s, fs, coll):
@@ -49,16 +50,18 @@ def run(s, project):
     fs = FS(s, project)
     today = dt.datetime.now(TZ).date().isoformat()
     month0 = today[:7] + "-01"
+    # prize-wheel extra slots never expire (Dragan 18.12.2026): bookings since the wheel started show how many are used
+    since = min(month0, WHEEL_FROM)
     access = {u: {k: a.get(k) for k in ("tier", "profile", "profileBy", "role", "disabled")} for u, a in _all(s, fs, "access")}
     cfg = fs.get("config/slots") or {}
     spins = [{k: f.get(k) for k in ("uid", "prize", "spun", "spunAt", "bonusMonth", "test")} for _, f in _all(s, fs, "spins")]
     booked = {}
     for sid, f in _all(s, fs, "slots"):
-        if f.get("uid") and not f.get("guestKey") and not f.get("blocked") and (f.get("date") or "") >= month0:
+        if f.get("uid") and not f.get("guestKey") and not f.get("blocked") and (f.get("date") or "") >= since:
             booked.setdefault(f["uid"], set()).add(sid)
     for uid, f in _all(s, fs, "calbook"):
         for x in f.get("items") or []:
-            if (x.get("date") or "") >= month0:
+            if (x.get("date") or "") >= since:
                 booked.setdefault(uid, set()).add(f"{x['date']}_{int(x['hour']):02d}")
     data = {"today": today, "access": access, "cfg": cfg, "spins": spins,
             "booked": {u: sorted(v[:10] for v in ids) for u, ids in booked.items()}}

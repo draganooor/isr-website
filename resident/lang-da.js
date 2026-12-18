@@ -532,4 +532,7 @@ export const T = [
 /*529*/ "Alle med Ibiza Stardust Radio-appen får din besked, lige når dit show starter. Med ét tryk spiller dit show i appen.",
 /*530*/ "Push-besked booket ✓",
 /*531*/ "Tilføj en push-besked",
+/*532*/ "Du får et ekstra slot som kredit, der aldrig udløber. Book det i Book Your Slot, når du vil.",
+/*533*/ "{n} ekstra slot tilbage, book det når du vil",
+/*534*/ "{n} ekstra slots tilbage, book dem når du vil",
 ];
