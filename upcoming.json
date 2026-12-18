@@ -961,6 +961,12 @@
    "end": "2027-01-17T21:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/djette-mfk-20270117T1900.ics"
+  },
+  {
+   "start": "2027-01-31T19:00:00+01:00",
+   "end": "2027-01-31T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/djette-mfk-20270131T1800.ics"
   }
  ],
  "dr-gee": [
@@ -1172,12 +1178,6 @@
   }
  ],
  "james-bidwell": [
-  {
-   "start": "2026-12-18T21:00:00+01:00",
-   "end": "2026-12-18T22:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/james-bidwell-20261218T2000.ics"
-  },
   {
    "start": "2027-01-29T21:00:00+01:00",
    "end": "2027-01-29T22:00:00+01:00",
@@ -1809,6 +1809,12 @@
    "end": "2026-12-31T04:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/sal-corson-20261231T0200.ics"
+  },
+  {
+   "start": "2027-01-27T18:00:00+01:00",
+   "end": "2027-01-27T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/sal-corson-20270127T1700.ics"
   }
  ],
  "scottie-hart": [
