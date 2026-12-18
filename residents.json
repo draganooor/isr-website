@@ -384,7 +384,9 @@
 "slug": "chucks-rsa",
 "photo": "photos/chucks-rsa.jpg",
 "bio": "Chucks RSA is a South African DJ, music producer, radio host and entrepreneur with a passion for music, broadcasting, and artist development.\n\nOwner of Ndou Records, Chucks RSA continues to contribute to the growth of South Africa’s music scene by creating opportunities for emerging talent and championing authentic local sounds. Through his work behind the decks, in the studio, on radio, and in music business, Chucks RSA has established himself as a versatile and driven force in the entertainment industry.",
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-04"
 },
 {
 "name": "Juanjo Muro",
