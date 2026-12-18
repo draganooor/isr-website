@@ -7,8 +7,13 @@ Each cover of a show between today and next Monday is copied once into Firebase 
 photos/ path is public, see storage.rules) with a download token, and the list {"YYYY-MM-DDTHH:MM": url} (Ibiza time)
 goes to the public Firestore document public/covers. The homepage looks up a slot's start there.
 Only the image and the air time are published: no names, e-mails or other details from the sheet.
+
+Guest shows have no row in that sheet, so a guest slot of the public schedule (public/schedule, type "Guest") gets the
+portrait the guest sent in with the mix (Firestore "guests", Drive id in photoDriveId/photoLink): first the guest booked
+for exactly that air time, else the newest guest whose DJ name is the calendar name, else the newest row of that name in
+"3. Guest Submissions" (column N). Dragan, 18.12.2026: the guest MMZ showed only the station logo.
 """
-import datetime as dt, json, uuid
+import datetime as dt, json, re, unicodedata, uuid
 import requests
 import archive_drive
 import mixcloud_archive
@@ -28,7 +33,7 @@ class Covers(mixcloud_archive.Mixcloud):
         m = self.g.get(f"{archive_drive.DRIVE}/drive/v3/files/{cid}", params={"fields": "mimeType,size", "supportsAllDrives": "true"}, timeout=30)
         m.raise_for_status(); m = m.json()
         mime = m.get("mimeType", "")
-        if not mime.startswith("image/") or int(m.get("size") or 0) > MAX_BYTES:
+        if not mime.startswith("image/") or mime in ("image/heic", "image/heif") or int(m.get("size") or 0) > MAX_BYTES:
             return ""
         b = self.g.get(f"{archive_drive.DRIVE}/drive/v3/files/{cid}", params={"alt": "media", "supportsAllDrives": "true"}, timeout=60)
         b.raise_for_status()
@@ -63,10 +68,74 @@ class Covers(mixcloud_archive.Mixcloud):
             if url:
                 _DONE[cid] = url
                 out[key] = url  # a later row (re-upload) for the same air time wins
+        for key, cid in self.guest_covers(today, last, set(out)):
+            url = _DONE.get(cid) or next((u for k, u in old.items() if k == key and cid in u), "")
+            if not url:
+                try:
+                    url = self.copy(cid, key); new += 1
+                except Exception as e:
+                    print(f"covers: guest {key} not copied: {e}")
+                    continue
+            if url:
+                _DONE[cid] = url
+                out[key] = url
         data = json.dumps(dict(sorted(out.items())), ensure_ascii=False)
         if data != json.dumps(dict(sorted(old.items())), ensure_ascii=False):
             self.patch("public/covers", {"json": data})
         return f"covers: {len(out)} shows, {new} new"
+
+    def guest_covers(self, today, last, have):
+        """[(air time "YYYY-MM-DDTHH:MM", Drive id of the guest's portrait)] for guest slots between today and next Monday
+        that have no cover yet."""
+        try:
+            slots = json.loads((self.get("public/schedule") or {}).get("json") or "{}").get("slots") or []
+        except Exception:
+            return []
+        want = [(x["start"][:16], x.get("name") or "") for x in slots if (x.get("type") or "").lower() == "guest"
+                and today.isoformat() <= (x.get("start") or "")[:10] <= last.isoformat() and x["start"][:16] not in have]
+        if not want:
+            return []
+        r = self.s.post(self.fs + ":runQuery", json={"structuredQuery": {"from": [{"collectionId": "guests"}]}}, timeout=60)
+        r.raise_for_status()
+        guests = [{k: archive_drive._val(v) for k, v in d["document"].get("fields", {}).items()} for d in r.json() if d.get("document")]
+        guests = [g for g in guests if g.get("status") != "declined" and photo_id(g)]
+        guests.sort(key=lambda g: str(g.get("t") or ""), reverse=True)  # newest first
+        out = []
+        for key, name in want:
+            day, hm = key.split("T")
+            g = next((g for g in guests if g.get("airDate") == day and (g.get("airTime") or "")[:5] == hm), None) \
+                or next((g for g in guests if nkey(g.get("name")) and nkey(g.get("name")) == nkey(name)), None)
+            cid = photo_id(g) if g else self.sheet_photo(name)
+            if cid:
+                out.append((key, cid))
+        return out
+
+    def sheet_photo(self, name):
+        """Portrait of a guest only handled in "3. Guest Submissions" (old way, no document in "guests"): the newest row
+        whose DJ name (column F) is the calendar name, photo link in column N."""
+        if not hasattr(self, "_gs"):
+            self._gs = []
+            try:
+                conf = self.get("config/drive") or {}
+                sid = conf.get("guestSheetId") or archive_drive.GUEST_SHEET_ID
+                tab = conf.get("guestSheetTab") or archive_drive.SHEET_TAB
+                r = self.g.get(f"{archive_drive.SHEETS}/v4/spreadsheets/{sid}/values/'{tab}'!F:N", timeout=60); r.raise_for_status()
+                self._gs = [(nkey(v[0]), photo_id({"photoLink": v[8]})) for v in r.json().get("values", []) if len(v) > 8]
+            except Exception as e:
+                print("covers: guest sheet not readable:", e)
+        k = nkey(name)
+        return next((cid for n, cid in reversed(self._gs) if k and n == k and cid), "")
+
+
+def nkey(x):
+    """Name key like the homepage's: no case, accents, dots or spaces, no leading "DJ"."""
+    k = re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFD", str(x or "")).encode("ascii", "ignore").decode().lower())
+    return re.sub(r"^dj", "", k) or k
+
+
+def photo_id(g):
+    m = re.search(r"(?:id=|/d/)([\w-]{20,})", g.get("photoLink") or "")
+    return g.get("photoDriveId") or (m.group(1) if m else "")
 
 
 def run(s, project):
