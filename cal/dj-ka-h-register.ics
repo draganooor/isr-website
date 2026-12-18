@@ -126,4 +126,38 @@ TRIGGER:-PT15M
 DESCRIPTION:DJ Ka$h Register starts in 15 minutes
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:dj-ka-h-register-20270306T2000@ibizastardustradio
+DTSTAMP:20270105T190000Z
+DTSTART:20270306T190000Z
+DTEND:20270306T200000Z
+SUMMARY:DJ Ka$h Register on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dj-ka-h-register
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Ka$h Register starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-ka-h-register-20270314T1800@ibizastardustradio
+DTSTAMP:20270113T170000Z
+DTSTART:20270314T170000Z
+DTEND:20270314T180000Z
+SUMMARY:DJ Ka$h Register on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dj-ka-h-register
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Ka$h Register starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

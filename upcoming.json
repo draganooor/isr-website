@@ -655,6 +655,18 @@
    "end": "2027-02-28T19:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/dj-ka-h-register-20270228T1700.ics"
+  },
+  {
+   "start": "2027-03-06T20:00:00+01:00",
+   "end": "2027-03-06T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-ka-h-register-20270306T1900.ics"
+  },
+  {
+   "start": "2027-03-14T18:00:00+01:00",
+   "end": "2027-03-14T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-ka-h-register-20270314T1700.ics"
   }
  ],
  "dj-karl-donovan": [
