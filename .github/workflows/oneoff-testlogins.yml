@@ -1,0 +1,28 @@
+name: One-off find test logins
+# One-off (18.12.2026, Dragan asked). Runs on the thread branch only; deleted after use. Read-only, output encrypted.
+on:
+  push:
+    branches: [claude/project-thread-wgatcb]
+    paths: [.github/workflows/oneoff-testlogins.yml, scripts/oneoff_testlogins.py]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/oneoff_testlogins.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
+      - name: encrypt
+        run: |
+          openssl rand -out /tmp/k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/lookup.json -out r.enc -pass file:/tmp/k.bin
+          openssl pkeyutl -encrypt -pubin -inkey scripts/cleanup-pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k.bin -out r.key.enc
+          echo "REPORT-KEY $(base64 -w0 r.key.enc)"; echo "REPORT-DATA $(base64 -w0 r.enc)"
+          rm -f /tmp/lookup.json /tmp/k.bin
