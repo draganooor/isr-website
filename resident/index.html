@@ -130,6 +130,8 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
     <!-- the ISR app, for every resident on every tab (Dragan 15.12.2026) -->
     <div class="appline" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px"><span class="mute small">Get the ISR app:</span><a class="btn ghost" style="min-height:36px;padding:0 14px;font-size:14px" href="https://apps.apple.com/app/ibiza-stardust-radio/id6444895307" target="_blank" rel="noopener">iOS</a><a class="btn ghost" style="min-height:36px;padding:0 14px;font-size:14px" href="https://play.google.com/store/apps/details?id=com.icreo.ibizastardustradio1" target="_blank" rel="noopener">Android</a></div>
     <div class="card hidden" id="wheelCard"></div>
+    <!-- push message banner from 7 days before a show without one (resident/app.js drawPushNudge, Dragan 18.12.2026) -->
+    <div class="card hidden" id="pushNudge" style="background:#fbeee7"></div>
     <!-- invited guests only (resident/guest.js, Dragan 16.12.2026): the way to become a Resident DJ -->
     <div class="card hidden" id="residentInvite"></div>
     <div class="tabs" role="tablist">
@@ -267,6 +269,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <div class="cal" id="bCal" role="grid"></div>
         <div id="bTimes"></div>
         <p class="msg" id="bMsg"></p>
+        <div class="latebox hidden" id="bPushTip" style="background:var(--bg2);color:inherit"></div>
       </div>
       <div class="card"><h2>Your booked slots</h2><ul class="list" id="bMine"><li class="mute">No slots booked yet.</li></ul></div>
     </div>
@@ -332,6 +335,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=79"></script>
+<script type="module" src="app.js?v=80"></script>
 </body>
 </html>

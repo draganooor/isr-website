@@ -525,4 +525,11 @@ export const T = [
 /*522*/ "Mentve ✓",
 /*523*/ "Már leadva",
 /*524*/ "Az összes e havi slotod le van foglalva.",
+/*525*/ "Közeleg a show-d: {day}, {hour} (ibizai idő)",
+/*526*/ "Adj neki lendületet egy push üzenettel: mindenkihez eljut, akinek megvan az Ibiza Stardust Radio app, pont amikor a show-d kezdődik. Egy koppintással a show-d szól az appban.",
+/*527*/ "Most nem",
+/*528*/ "Adj lendületet ennek a show-nak egy push üzenettel",
+/*529*/ "Mindenki, akinek megvan az Ibiza Stardust Radio app, pont a show-d kezdetekor megkapja az üzenetedet. Egy koppintással a show-d szól az appban.",
+/*530*/ "Push üzenet lefoglalva ✓",
+/*531*/ "Push üzenet hozzáadása",
 ];

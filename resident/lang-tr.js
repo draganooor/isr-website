@@ -525,4 +525,11 @@ export const T = [
 /*522*/ "Kaydedildi ✓",
 /*523*/ "Yayınlandı",
 /*524*/ "Bu ayki tüm slotların rezerve edildi.",
+/*525*/ "Şovun yaklaşıyor: {day}, {hour} (İbiza saati)",
+/*526*/ "Bir push bildirimiyle ona ivme kazandır: şovun başladığı anda Ibiza Stardust Radio uygulaması olan herkese gider. Tek dokunuşla şovun uygulamada çalar.",
+/*527*/ "Şimdi değil",
+/*528*/ "Bu şova bir push bildirimiyle ivme kazandır",
+/*529*/ "Ibiza Stardust Radio uygulaması olan herkes mesajını şovun başladığı anda alır. Tek dokunuşla şovun uygulamada çalar.",
+/*530*/ "Push bildirimi rezerve edildi ✓",
+/*531*/ "Push bildirimi ekle",
 ];
