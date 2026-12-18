@@ -19,6 +19,7 @@ State: private/communityPush {t: newest message time handled}. The first run onl
 The DJs' words are sent exactly as written (never translated or changed)."""
 import datetime as dt, re
 import paypal_donations as pp
+import app_push
 
 CHANNELS = ("announcements", "general", "collabs")
 DEFAULT = {"announcements": "all", "general": "mentions", "collabs": "mentions"}
@@ -141,8 +142,11 @@ def run(s, project, dry=False):
                 for tok in list(sub["tokens"]):
                     if dry:
                         print("would send", uid, tok[:10], title, "|", body); sent += 1; continue
-                    msg = {"token": tok, "data": data, "webpush": {"headers": {"Urgency": "high", "TTL": "86400"},
-                                                                   "notification": {"title": title, "body": body, "tag": data["tag"]}}}
+                    if app_push.is_app(tok):  # ISR app: native notification, the tap opens the channel
+                        msg = app_push.message(tok, title, body, 86400, url=data["url"], tag=data["tag"], data={"kind": "comm"})
+                    else:
+                        msg = {"token": tok, "data": data, "webpush": {"headers": {"Urgency": "high", "TTL": "86400"},
+                                                                       "notification": {"title": title, "body": body, "tag": data["tag"]}}}
                     r = s.post(fcm, json={"message": msg}, timeout=30)
                     if r.ok:
                         sent += 1
