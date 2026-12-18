@@ -1,8 +1,9 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LOC, PAYPAL_LOCALE, translatePage, languageMenu } from "./i18n.js?v=29";
+import { t, tn, LANG, LOC, PAYPAL_LOCALE, translatePage, languageMenu } from "./i18n.js?v=33";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
+import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, firstBookable, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks, planFor, perWeek } from "../portal/slots.js?v=8";
 
 // language from the browser (resident/i18n.js): fixed texts of the page, plus the menu to change it
@@ -11,6 +12,7 @@ const setMsg = (el, s, k) => setMsg0(el, t(s), k);
 const niceError = e => { const s = niceError0(e), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };
 const show = id => ["loading", "welcome", "login", "signup", "nolink", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
 let me = null, acc = null, unsub = [], COMM = null, GUEST = false, guestMod = null;
+let LOGIN_HOW = ""; // activity log: how the login that is starting now came about (password, new password, …)
 const FREQ = { weekly: "weekly", biweekly: "every two weeks", monthly: "monthly", once: "one-off" };
 const STATUS = { new: ["Received", "new"], done: ["In the schedule", "done"] };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -19,8 +21,9 @@ const fmtDate = s => s ? new Date(s + "T12:00:00").toLocaleDateString(LOC, { wee
 // login
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault(); setMsg($("#lMsg"), "");
+  LOGIN_HOW = "Angemeldet (E-Mail und Passwort)";
   try { await authM.signInWithEmailAndPassword(auth, $("#lEmail").value.trim(), $("#lPass").value); window.plausible?.("Resident login"); }
-  catch (err) { setMsg($("#lMsg"), niceError(err), "err"); }
+  catch (err) { LOGIN_HOW = ""; setMsg($("#lMsg"), niceError(err), "err"); }
 });
 // password links come from ISR's own address: pwreq/{id} is picked up by the calendar sync (scripts/password_links.py)
 const askPasswordLink = email => fsM.addDoc(fsM.collection(db, "pwreq"), { email: email.trim().toLowerCase(), t: fsM.serverTimestamp() });
@@ -154,6 +157,7 @@ $("#welcomeForm").addEventListener("submit", async e => {
   btn.disabled = true; setMsg(msg, "Saving…");
   if (guestInvite) try {
     const c = await authM.createUserWithEmailAndPassword(auth, String(guestInvite.email).trim().toLowerCase(), p);
+    LOGIN_HOW = "Gast-Login erstellt (Passwort gewählt)";
     activating = false; return onAuth(c.user);
   } catch (err) {
     btn.disabled = false;
@@ -165,12 +169,14 @@ $("#welcomeForm").addEventListener("submit", async e => {
   if (RESET) try {
     await authM.confirmPasswordReset(auth, RESET, p);
     const c = await authM.signInWithEmailAndPassword(auth, resetEmail, p);
+    LOGIN_HOW = "Neues Passwort gesetzt und angemeldet";
     history.replaceState(null, "", location.pathname);
     activating = false; return onAuth(c.user);
   } catch (err) { btn.disabled = false; return setMsg(msg, niceError(err), "err"); }
   try {
     const c = await authM.signInWithEmailAndPassword(auth, invite.email, invite.pw);
     await authM.updatePassword(c.user, p);
+    LOGIN_HOW = "Passwort über den Willkommens-Link gesetzt und angemeldet";
     await fsM.deleteDoc(fsM.doc(db, "invites", INVITE)).catch(() => {});
     await fsM.updateDoc(fsM.doc(db, "access", c.user.uid), { invite: fsM.deleteField() }).catch(() => {});
     history.replaceState(null, "", location.pathname);
@@ -221,9 +227,9 @@ authM.onAuthStateChanged(auth, u => { if (!activating) onAuth(u); });
 let d0 = false;
 async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
-  unsub.forEach(f => f()); unsub = []; me = u; acc = null; archLoaded = false; pushMod?.stopPush(); guestMode(false); d0 = false;
+  unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); guestMode(false); d0 = false;
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
-  import("../portal/chat.js?v=22").then(m => m.stopChat()).catch(() => {});
+  import("../portal/chat.js?v=23").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) return show("login");
   show("loading");
@@ -242,21 +248,29 @@ async function onAuth(u) {
   if (!acc && guestInvite) { show("login"); return setMsg($("#lMsg"), "Something went wrong with your guest login. Please reply to our email and we'll sort it out.", "err"); }
   if (!acc) return waiting(u);
   saveLangs(u.uid);
+  // activity log for ISR's admin page (portal/activity.js): who did what in Mission Control
+  startActivity({ uid: u.uid, slug: acc.slug || "", name: acc.name || "", role: acc.role === "guest" ? "guest" : "resident" });
+  if (LOGIN_HOW) { logActivity("login", LOGIN_HOW + (acc.role === "guest" ? " (Gast)" : "")); try { localStorage.setItem("isr-act-open-" + u.uid, String(Date.now())); } catch (e) {} }
+  else logOpened();
+  LOGIN_HOW = "";
   if (acc.role === "guest") return startGuestMode();
   $("#hello").textContent = t("Hi {name}", { name: acc.name }); watchFans();
   $("#sDate").min = ibizaDay(); checkDeadline();
   show("portal"); watchLists(); loadPage(); startSlots();
   // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
-  const deep = location.hash.slice(1); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
-  import("../portal/chat.js?v=22").then(m => m.watchChat(acc.slug)).catch(() => {});
+  // /resident/#community-general opens a channel of the community (link in its push notifications)
+  const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
+  import("../portal/chat.js?v=23").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
-  import("../portal/community.js?v=9").then(m => {
-    const c = m.startCommunity({ root: $("#community"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC });
+  import("../portal/community.js?v=12").then(m => {
+    const c = m.startCommunity({ root: $("#community"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG });
+    const ch = location.hash.match(/^#community-(\w+)/); if (ch) c.go(ch[1]);
     COMM = c; unsub.push(() => { c.stop(); if (COMM === c) COMM = null; });
     if (document.querySelector('[data-tab="community"]').getAttribute("aria-selected") === "true") c.show();
   }).catch(err => console.error(err));
-  import("./tracks.js?v=27").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
-  import("./wheel.js?v=46").then(m => unsub.push(m.watchWheel(me, b => { BONUS = b; tierInfo(); }))).catch(err => console.error(err));
+  import("./tracks.js?v=30").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./wheel.js?v=49").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }))).catch(err => console.error(err));
+  watchPushNudge();
 }
 
 // Remember the languages of this resident's browser (first 5), so the daily Patreon sync can report a language
@@ -274,6 +288,12 @@ function watchFans() {
     el.textContent = "🔔 " + tn(n, "{n} listener follows you on the website. They get a push message when your show is announced on Monday and when you go live.", "{n} listeners follow you on the website. They get a push message when your show is announced on Monday and when you go live.");
   }, () => {}));
 }
+
+// a tap on a community notification while Mission Control is already open only changes the address after the #
+addEventListener("hashchange", () => {
+  const ch = location.hash.match(/^#community-(\w+)/); if (!ch || !COMM || GUEST) return;
+  document.querySelector('[data-tab="community"]')?.click(); COMM.go(ch[1]);
+});
 
 // tabs
 document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
@@ -344,7 +364,7 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=14"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=17"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
@@ -352,7 +372,7 @@ async function startGuestMode() {
   let booked = [];
   guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); } });
   // the push tab works like for residents, with the guest's booked show
-  import("./push.js?v=17").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
+  import("./push.js?v=20").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
 }
 
 // pre-launch: until the new website is public, residents can only prepare their page; the other tabs are greyed out.
@@ -610,25 +630,97 @@ async function startArchive() {
 document.querySelector('[data-tab="archive"]').addEventListener("click", () => { if (!GUEST) startArchive(); });
 // push message for one of the coming shows, paid with PayPal or won on the prize wheel (resident/push.js, Dragan 15.12.2026)
 let pushMod = null;
-document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=17")
+document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=20")
   .then(m => { pushMod = m; m.startPush(me, acc, unsub, MINE); }).catch(err => console.error(err)); });
+
+// Push message advertised inside Mission Control (Dragan 18.12.2026, instead of the two Koalendar emails: after the
+// booking and about a week before the show): 1) a box right after a booking, 2) a button at every coming show in
+// "Your booked slots", 3) a banner at the top from 7 days before a show without a push message (can be closed per show).
+// Every button opens the tab Push Message with that show already chosen.
+let PUSHED = new Map(); // "YYYY-MM-DDTHH" → push of this resident (booked or being checked)
+const pushKey = id => id.replace("_", "T");
+const NUDGE_DAYS = 7, PUSH_LEAD = 2 * 3600e3; // the push tab only offers shows at least 2 hours away (resident/push.js LEAD)
+// start of a show (Ibiza time) as a real moment
+const showStart = x => {
+  const guess = new Date(`${x.date}T${pad(x.hour)}:00:00Z`);
+  const p = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Madrid", timeZoneName: "longOffset" }).formatToParts(guess);
+  const o = ((p.find(y => y.type === "timeZoneName") || {}).value || "GMT+01:00").match(/([+-])(\d\d):(\d\d)/);
+  return guess.getTime() - (o ? (o[1] === "-" ? -1 : 1) * (+o[2] * 60 + +o[3]) * 6e4 : 36e5);
+};
+const pushable = x => showStart(x) - Date.now() > PUSH_LEAD && !PUSHED.has(pushKey(x.id));
+const nudgeOff = id => { try { return localStorage.getItem(`isr-pushnudge-${me?.uid}-${id}`) === "1"; } catch (e) { return false; } };
+function watchPushNudge() {
+  PUSHED = new Map();
+  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "pushes"), fsM.where("uid", "==", me.uid)), s => {
+    PUSHED = new Map(s.docs.map(d => d.data()).filter(x => x.start && (x.status !== "new" || x.order || x.spin || x.credit)).map(x => [x.start.slice(0, 13), x]));
+    showMine();
+  }, () => {}));
+}
+function drawPushNudge() {
+  const el = $("#pushNudge"); if (!el) return;
+  const x = !GUEST && MINE.find(x => pushable(x) && showStart(x) - Date.now() < NUDGE_DAYS * 864e5 && !nudgeOff(x.id));
+  el.classList.toggle("hidden", !x);
+  if (!x) { el.innerHTML = ""; return; }
+  el.innerHTML = `<p style="margin:0 0 6px"><b>📲 ${t("Your show is coming up: {day}, {hour} (Ibiza time)", { day: esc(dayLabel(x.date)), hour: esc(hourLabel(x.hour)) })}</b></p>
+    <p class="mute small" style="margin:0">${t("Boost it with a push message: it goes out to everyone with the Ibiza Stardust Radio app, right when your show starts. With one tap, your show plays inside the app.")}</p>
+    <div class="actions"><button type="button" class="btn" data-pushfor="${esc(x.id)}">${t("Book your push message")}</button><button type="button" class="linkbtn" data-nudgeoff="${esc(x.id)}">${t("Not now")}</button></div>`;
+}
+// right after a booking
+let TIP = "";
+function pushTip(id) {
+  const el = $("#bPushTip"); if (!el) return;
+  TIP = id = id && !PUSHED.has(pushKey(id)) ? id : "";
+  el.classList.toggle("hidden", !id);
+  el.innerHTML = id ? `<p style="margin:0 0 6px"><b>📲 ${t("Boost this show with a push message")}</b></p>
+    <p class="mute small" style="margin:0">${t("Everyone with the Ibiza Stardust Radio app gets your message right when your show starts. With one tap, your show plays inside the app.")}</p>
+    <div class="actions"><button type="button" class="btn" data-pushfor="${esc(id)}">${t("Book your push message")}</button></div>` : "";
+}
+const pushCell = x => PUSHED.has(pushKey(x.id)) ? (PUSHED.get(pushKey(x.id)).problem ? "" : `<span class="pill done">${t("Push message booked ✓")}</span>`)
+  : pushable(x) ? `<button type="button" class="btn ghost" data-pushfor="${esc(x.id)}">📲 ${t("Add a push message")}</button>` : "";
+document.addEventListener("click", e => {
+  const off = e.target.closest("[data-nudgeoff]");
+  if (off) { try { localStorage.setItem(`isr-pushnudge-${me?.uid}-${off.dataset.nudgeoff}`, "1"); } catch (err) {} drawPushNudge(); return; }
+  const b = e.target.closest("[data-pushfor]"); if (!b) return;
+  const key = pushKey(b.dataset.pushfor);
+  logActivity("push nudge", key);
+  window.plausible?.("Push nudge");
+  document.querySelector('[data-tab="push"]').click();
+  import("./push.js?v=20").then(m => m.preselect(key)).catch(err => console.error(err));
+  document.querySelector('[data-tab="push"]').scrollIntoView({ behavior: "smooth", block: "start" });
+});
 
 // book your slot
 let SLOTCFG = DEFAULT, BUSY = new Set(), MONTH = null, SEL = null, TAKEN = {}, weekUnsub = null, MINE = [], ALLMINE = [], TIER = "";
 // booking profile set by ISR for this resident wins over the Patreon tier; the tier on the login (set by the Patreon
 // sync, also for new residents without a page) wins over the one in residents.json
 const PLAN = () => planFor(SLOTCFG, acc?.profile, acc?.tier || TIER, acc?.profileBy === "admin");
-// extra slots won on the prize wheel (resident/wheel.js): { "YYYY-MM": n } on top of the monthly maximum
-let BONUS = {};
-const maxFor = month => { if (perWeek(PLAN())) return 0; const m = tierMax(SLOTCFG, PLAN()); return m ? m + (BONUS[month] || 0) : 0; };
-// weekly profiles: is the Monday–Sunday week of this date already full? (prize-wheel extra slots of that month still allowed)
+// extra slots won on the prize wheel (resident/wheel.js; Dragan 18.12.2026: a credit that never expires, booked whenever
+// the DJ likes). WINS = months they were won in. Bookings above the tier's limit in any month since the first win use
+// them up; whatever is left can go on top of any month. Same count as scripts/booking_rules.mjs (server limit).
+let WINS = [];
+function wheelCredit() {
+  const used = {}; let left = WINS.length;
+  if (!left) return { used, left: 0 };
+  const plan = PLAN(), w = perWeek(plan), base = tierMax(SLOTCFG, plan), from = [...WINS].sort()[0], by = {};
+  ALLMINE.forEach(x => { const m = x.date.slice(0, 7); if (m >= from) (by[m] ||= []).push(x.date); });
+  for (const [m, ds] of Object.entries(by)) {
+    let over = 0;
+    if (w) { const wk = {}; ds.forEach(d => { wk[mondayOf(d)] = (wk[mondayOf(d)] || 0) + 1; }); over = Object.values(wk).reduce((a, n) => a + Math.max(0, n - w), 0); }
+    else if (base) over = Math.max(0, ds.length - base);
+    if (over) { used[m] = over; left -= over; }
+  }
+  return { used, left: Math.max(0, left) };
+}
+const extraFor = month => { const c = wheelCredit(); return (c.used[month] || 0) + c.left; };
+const maxFor = month => { if (perWeek(PLAN())) return 0; const m = tierMax(SLOTCFG, PLAN()); return m ? m + extraFor(month) : 0; };
+// weekly profiles: is the Monday–Sunday week of this date already full? (prize-wheel extra slots still allowed)
 const weekFull = date => {
   const w = perWeek(PLAN()); if (!w) return false;
   const inWeek = ALLMINE.filter(m => mondayOf(m.date) === mondayOf(date)).length;
   if (inWeek < w) return false;
   const month = date.slice(0, 7), mine = ALLMINE.filter(m => m.date.slice(0, 7) === month);
   const extra = mine.length - new Set(mine.map(m => mondayOf(m.date))).size;
-  return extra >= (BONUS[month] || 0);
+  return extra >= extraFor(month);
 };
 // a slot must be at least "notice" days away
 const tooSoon = (date, h) => { const n = ibizaNow(), d = tierNotice(SLOTCFG, PLAN()); return `${date}_${pad(h)}` <= `${addDays(n.date, d)}_${pad(n.hour)}`; };
@@ -666,14 +758,20 @@ function showMine() {
     const own = new Set(SLOTMINE.map(x => `${x.date}_${pad(x.hour)}`));
     ALLMINE = [...SLOTMINE, ...CALMINE.filter(x => !own.has(x.id))];
     MINE = ALLMINE.filter(x => !isPast(x.date, x.hour)).sort((a, b) => a.id < b.id ? -1 : 1);
+    // shows of this month that already aired count towards the monthly limit, so they are listed too (greyed out);
+    // without them "1 slot this month (2 booked)" stood next to "No slots booked yet" (St:rM, 17.12.2026)
+    const month = ibizaNow().date.slice(0, 7);
+    const AIRED = ALLMINE.filter(x => isPast(x.date, x.hour) && x.date.slice(0, 7) === month).sort((a, b) => a.id < b.id ? -1 : 1);
     pushMod?.setBooked(MINE);
     // residents with a fixed slot (black in the calendar) don't book: no booking calendar, only their dates (Dragan 15.12.2026)
     $("#bCard").hidden = CALMINE.some(x => x.fixed && !isPast(x.date, x.hour));
     tierInfo();
     $("#bMine").innerHTML = MINE.map(x => { const c = calendarLinks(x.date, x.hour);
       return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}${ltHTML(x.date, x.hour)}
-      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">${t("Add to Google Calendar")}</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">${t("Apple / Outlook calendar")}</a>${x.cal ? `<span class="mute small">${t(x.fixed ? "Your fixed slot" : "Booked in Koalendar")}</span>` : isLate(x.date) ? `<span class="mute small">${t("Fixed, the cancel deadline has passed")}</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">${t("Cancel")}</button>`}</div></li>`; }).join("") || `<li class="mute">${t("No slots booked yet.")}</li>`;
+      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">${t("Add to Google Calendar")}</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">${t("Apple / Outlook calendar")}</a>${x.cal ? `<span class="mute small">${t(x.fixed ? "Your fixed slot" : "Booked in Koalendar")}</span>` : isLate(x.date) ? `<span class="mute small">${t("Fixed, the cancel deadline has passed")}</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">${t("Cancel")}</button>`}${pushCell(x)}</div></li>`; }).join("") + AIRED.map(x => `<li class="mute"><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}<br><span class="small">${t("Already aired")}</span></li>`).join("")
+      || `<li class="mute">${t("No slots booked yet.")}</li>`;
     if (MONTH && $("#bCal").childElementCount) drawCal();
+    drawPushNudge(); if (TIP) pushTip(TIP);
     $("#sBooked").classList.toggle("hidden", !MINE.length);
     $("#sBookedList").innerHTML = MINE.map(x => `<button type="button" class="slot" data-use="${esc(x.id)}">${esc(shortDay(x.date))} · ${pad(x.hour)}:00</button>`).join("");
 }
@@ -695,7 +793,11 @@ function watchWeek() {
     drawCal();
   }, err => setMsg($("#bMsg"), niceError(err), "err"));
 }
-const isOpen = date => freeHours(date).length > 0;
+// a day is only highlighted while the resident may still book in it: monthly limit (Patreon tier + prize-wheel extra
+// slots) and, for the weekly tiers, the week. Before, days stayed highlighted with the limit used up and only the tap said
+// no, so it looked as if one more slot was allowed (St:rM, 17.12.2026)
+const monthFull = date => { const m = date.slice(0, 7), max = maxFor(m); return !!max && ALLMINE.filter(x => x.date.slice(0, 7) === m).length >= max; };
+const isOpen = date => !monthFull(date) && !weekFull(date) && freeHours(date).length > 0;
 const hasMine = date => ALLMINE.some(m => m.date === date && !isPast(m.date, m.hour));
 // weekday heads Monday to Sunday in the resident's language (1 Jan 2024 was a Monday)
 const DOW = LANG === "en" ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
@@ -711,7 +813,7 @@ function drawCal() {
   drawTimes();
 }
 function drawTimes() {
-  if (!SEL) { $("#bTimes").innerHTML = `<p class="mute small">${t([...document.querySelectorAll("#bCal .d.open")].length ? "Pick one of the highlighted days." : "No bookable days this month.")}</p>`; return; }
+  if (!SEL) { $("#bTimes").innerHTML = `<p class="mute small">${t([...document.querySelectorAll("#bCal .d.open")].length ? "Pick one of the highlighted days." : monthFull(MONTH + "-01") ? "All your slots for this month are booked." : "No bookable days this month.")}</p>`; return; }
   const hours = [...new Set([...dayHours(SEL), ...ALLMINE.filter(m => m.date === SEL && !isPast(m.date, m.hour)).map(m => +m.hour)])].sort((a, b) => a - b);
   $("#bTimes").innerHTML = `<div class="day"><h3>${esc(dayLabel(SEL))}</h3><div class="slotpick">${hours.map(h => {
     const id = slotId(SEL, h), tk = TAKEN[id];
@@ -722,8 +824,8 @@ function drawTimes() {
 }
 $("#bCal").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { SEL = b.dataset.day; drawCal(); } });
 function tierInfo() {
-  const month = ibizaNow().date.slice(0, 7), max = maxFor(month), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
-  const nb = Object.entries(BONUS).filter(([m, n]) => n && m >= month).map(([m, n]) => tn(n, "{n} extra slot in {month}", "{n} extra slots in {month}", { month: new Date(m + "-15T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", month: "long" }) }) + " 🎡").join(", ");
+  const month = ibizaNow().date.slice(0, 7), cr = wheelCredit(), max = maxFor(month) && maxFor(month) - cr.left, used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
+  const nb = cr.left ? tn(cr.left, "{n} extra slot left, book it whenever you like", "{n} extra slots left, book them whenever you like") + " 🎡" : "";
   const pw = perWeek(PLAN()), wUsed = ALLMINE.filter(m => mondayOf(m.date) === mondayOf(ibizaNow().date)).length;
   $("#bTier").textContent = (pw ? t("You can book 1 slot per week ({used} booked this week).", { used: wUsed }) + " " : "") + (max ? tn(max, "You can book {n} slot this month ({used} booked).", "You can book {n} slots this month ({used} booked).", { used }) + " " : "") + (nb ? t("Prize wheel: {list}.", { list: nb }) + " " : "") + t("Slots can be booked from Tuesday of next week on (Mondays are reserved).");
 }
@@ -748,10 +850,16 @@ document.addEventListener("click", async e => {
     try {
       await fsM.runTransaction(db, async tx => {
         const ref = fsM.doc(db, "slots", b.dataset.book);
-        if ((await tx.get(ref)).exists()) throw new Error("taken");
+        // the month's booking count goes up in the same write: the server only accepts the slot within the limit
+        // (firestore.rules limitOk, scripts/booking_rules.py)
+        const cref = fsM.doc(db, "bookcount", `${me.uid}_${month}`);
+        const [cur, cnt] = [await tx.get(ref), await tx.get(cref)];
+        if (cur.exists()) throw new Error("taken");
         tx.set(ref, { uid: me.uid, slug: acc.slug, name: acc.name, date, hour, t: fsM.serverTimestamp() });
+        tx.set(cref, { n: (cnt.exists() ? +cnt.data().n || 0 : 0) + 1, last: b.dataset.book });
       });
       setMsg(msg, t("Booked: {day}, {hour} ✓", { day: dayLabel(date), hour: hourLabel(hour) }), "ok");
+      pushTip(b.dataset.book);
     } catch (err) {
       b.disabled = false;
       setMsg(msg, err.message === "taken" || err.code === "permission-denied" ? "Sorry, someone else just booked this slot. Please pick another one." : niceError(err), "err");
@@ -761,7 +869,15 @@ document.addEventListener("click", async e => {
     const [date, hour] = b.dataset.unbook.split("_");
     if (isLate(date)) return setMsg(msg, "This slot can't be cancelled any more: slots can only be cancelled until Sunday midnight (Ibiza time) in the week before. Please write to us in Your Chat if something came up.", "err");
     if (!confirm(t("Cancel your slot on {day}, {hour}?", { day: dayLabel(date), hour: hourLabel(hour) }))) return;
-    try { await fsM.deleteDoc(fsM.doc(db, "slots", b.dataset.unbook)); setMsg(msg, "Slot cancelled.", "ok"); }
+    try {
+      // the month's booking count goes down again with the cancellation (only if there is one to lower)
+      await fsM.runTransaction(db, async tx => {
+        const cref = fsM.doc(db, "bookcount", `${me.uid}_${date.slice(0, 7)}`), cnt = await tx.get(cref);
+        tx.delete(fsM.doc(db, "slots", b.dataset.unbook));
+        if (cnt.exists() && (+cnt.data().n || 0) > 0) tx.set(cref, { n: +cnt.data().n - 1, last: b.dataset.unbook });
+      });
+      setMsg(msg, "Slot cancelled.", "ok");
+    }
     catch (err) { setMsg(msg, niceError(err), "err"); }
   }
 });
@@ -962,6 +1078,7 @@ async function loadPage() {
   // the page as published (pages/{slug}); changes go live straight away, no approval (Dragan 08.12.2026)
   const pg = await fsM.getDoc(fsM.doc(db, "pages", acc.slug)).catch(() => null);
   pending = pg && pg.exists() ? pg.data() : null;
+  seedActivity("pages/" + acc.slug, pending); // the activity log names what changed (photos, bio, links)
   const src = pending || r, links = src.links || {};
   $("#eBio").value = src.bio || "";
   for (const p of LINKS.LIST) $("#eL-" + p.key).value = links[p.key] || "";

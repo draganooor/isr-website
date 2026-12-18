@@ -9,6 +9,7 @@
 <link rel="icon" type="image/png" href="img/favicon-64.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="app-bridge.js?v=1"></script>
 <meta property="og:image" content="img/logo-512.png">
 <meta name="theme-color" content="#222222">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -476,7 +477,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
     <div class="album" id="album24" role="tabpanel" aria-labelledby="tab24">
     <div class="ph">
       <div><span class="eyebrow">2024 · Ibiza</span><h2>Resident Party Ibiza 2024</h2></div>
-      <p class="mute" style="margin:0">Once again our residents came together on the island and played back to back from the afternoon until late into the night, high above the harbour of Ibiza. A few impressions from 2024. <span style="white-space:nowrap">Photos: Ekatarina Siewer</span></p>
+      <p class="mute" style="margin:0">Once again our residents came together on the island and played back to back from the afternoon until late into the night, high above the harbour of Ibiza. A few impressions from 2024. <span style="white-space:nowrap">Photos: Barbara Siewer</span></p>
     </div>
     <div class="gal" id="gal24" tabindex="0" aria-label="Party photos 2024">
       <figure class="w"><img src="img/party-2024/01.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1068" loading="lazy" decoding="async"></figure>
@@ -1086,8 +1087,8 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("
   d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], name: r.name, bio: over[r.slug].bio || r.bio } : r)
     .concat(Object.entries(over).filter(([k, o]) => !known.has(k) && o.name).map(([slug, o]) => ({ ...o, slug, featured: true, joinedAt: o.added || o.t }))); // residents added in the resident area
   d.forEach(r => { r.new = isNew(r); if (r.slug in pay && !r.alwaysActive) r.active = pay[r.slug]; });
-  // test accounts never show on the site, e.g. Dragan's resident test login "DJ Payment" (Dragan, 10.12.2026)
-  const TEST = new Set(["dj-payment"]);
+  // the test login never shows on the site (Mission Control test login "ISR Test", Dragan 18.12.2026, scripts/test_login.py)
+  const TEST = new Set(["isr-test"]);
   // residents who joined most recently first (Dragan 16.12.2026): the Patreon start day, else the month from residents.json,
   // else the day ISR added them in the resident area; residents without any date at the end, with a photo first, then A–Z
   const day = r => jd[r.slug] ? Date.parse(jd[r.slug]) : +(joined(r) || 0);
@@ -1253,7 +1254,7 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("
   b.addEventListener("click", () => { const open = !box.classList.contains("shown"); set(open); const inner = box.querySelector(".open"); if (inner && (inner.getAttribute("aria-expanded") === "true") !== open) inner.click(); });
 })();
 </script>
-<script type="module" src="follow.js?v=3"></script>
+<script type="module" src="follow.js?v=4"></script>
 <script type="module" src="likes.js?v=1"></script>
 </body>
 </html>

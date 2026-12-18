@@ -1,7 +1,7 @@
 // Admin tab "Glücksrad": prizes residents won on the prize wheel (resident/wheel.js, drawn by scripts/prize_wheel.py).
-// "Zu erledigen" = spun and not done yet. Extra slots need nothing from ISR (they're added to the resident's booking limit).
+// "Zu erledigen" = spun and not done yet. Extra slots need nothing from ISR (a credit on top of the resident's booking limit, no expiry).
 import { auth, db, fsM, $, esc, niceError, setMsg } from "../portal/fb.js";
-import { watchWheel } from "../resident/wheel.js?v=46";
+import { watchWheel } from "../resident/wheel.js?v=49";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
 const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
@@ -12,7 +12,7 @@ const TODO = {
   residency: x => (x.refund ? esc(x.refund) : "Nächsten Residency-Monat schenken: die nächste Patreon-Zahlung erstatten (Mail an info@ mit allen Angaben kommt in wenigen Minuten).") + " Dann dem DJ kurz Bescheid geben.",
   push: () => "Läuft automatisch: 1 Free Credit für eine Push-Nachricht in Mission Control (Tab Push).",
   archive: () => "Läuft automatisch: Your Show Archive 31 Tage lang mit allen Shows.",
-  slot: x => `Läuft automatisch: 1 Extra-Slot im ${esc(x.bonusMonth || "")}.`,
+  slot: () => "Läuft automatisch: 1 Extra-Slot als Guthaben, der DJ bucht ihn, wann er will.",
   shirt: x => "Resident-T-Shirt aus dem Shop verschicken. " + ship(x),
   cap: x => "Resident-Cappy aus dem Shop verschicken. " + ship(x),
   shop: x => voucher(x, 10),

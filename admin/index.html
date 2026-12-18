@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../portal/portal.css?v=3">
-<link rel="stylesheet" href="../portal/community.css?v=3">
+<link rel="stylesheet" href="../portal/community.css?v=4">
 </head>
 <body>
 <style>
@@ -59,7 +59,7 @@
   <section id="login" class="hidden">
     <h1>Admin</h1>
     <form class="card" id="loginForm">
-      <label for="lEmail">E-Mail</label><input id="lEmail" type="email" autocomplete="email" required>
+      <label for="lEmail">E-Mail</label><input id="lEmail" type="email" autocomplete="username" required>
       <label for="lPass">Passwort</label><input id="lPass" type="password" autocomplete="current-password" required>
       <div class="actions"><button class="btn">Anmelden</button></div>
       <p class="msg" id="lMsg"></p>
@@ -84,6 +84,7 @@
       <button role="tab" data-tab="photos" aria-selected="false">Fotos<span class="n" id="nPhotos" hidden></span></button>
       <button role="tab" data-tab="community" aria-selected="false">Community</button>
       <button role="tab" data-tab="stats" aria-selected="false">Statistik</button>
+      <button role="tab" data-tab="log" aria-selected="false">Protokoll</button>
     </div>
 
     <div class="search"><input type="search" id="adminSearch" placeholder="Suchen: DJ-Name, Name, E-Mail, Instagram, Titel …" autocomplete="off"></div>
@@ -245,6 +246,26 @@
     </div>
 
     <div data-panel="slots" class="hidden">
+      <div class="card" id="ttCard"><h2>Test: Buchungskalender je Stufe</h2>
+        <p class="mute small">Zeigt den Buchungskalender genau so, wie ein Resident dieser Patreon-Stufe ihn in Mission Control sieht (gleicher Code). Es wird nichts gebucht. Buchungen anderer Residents sind hier nicht eingezeichnet.</p>
+        <label for="ttTier">Patreon-Stufe</label><select id="ttTier"></select>
+        <div class="row">
+          <div><label for="ttBooked">Diesen Monat schon gebucht</label><input id="ttBooked" type="number" min="0" max="9" value="0"></div>
+          <div><label><input type="checkbox" id="ttBonus"> Glücksrad: Extra-Slot gewonnen (diesen Monat)</label>
+            <label><input type="checkbox" id="ttFixed"> Hat feste Slots (schwarz im Kalender)</label></div>
+        </div>
+        <p class="small" id="ttInfo"></p>
+        <p class="mute small" id="ttFixedNote" hidden>Residents mit festen Slots sehen keinen Buchungskalender, nur ihre Termine unter „Your booked slots“.</p>
+        <div id="ttCalWrap">
+          <div class="weeknav"><button type="button" class="btn ghost" id="ttPrev" aria-label="Voriger Monat">‹</button><b id="ttMonth"></b><button type="button" class="btn ghost" id="ttNext" aria-label="Nächster Monat">›</button></div>
+          <div class="cal" id="ttCal" role="grid"></div>
+          <div id="ttTimes"></div>
+        </div>
+      </div>
+      <div class="card"><h2>Soll je Stufe zum Abhaken</h2>
+        <p class="mute small">Startzeiten der Shows in Ibiza-Zeit. Stufe antippen = oben im Test-Kalender öffnen. Häkchen werden nur in diesem Browser gespeichert.</p>
+        <div style="overflow-x:auto"><table class="small" id="ttTable" style="border-collapse:collapse;width:100%"></table></div>
+      </div>
       <div class="card"><h2>Gebuchte Slots</h2>
         <p class="mute small">Alle Zeiten in Ibiza-Zeit. „Stornieren“ löscht die Buchung (auch im Google-Kalender), der Slot ist dann wieder frei. „Entsperren“ hebt eine Sperre oder Reservierung auf.</p>
         <ul class="list" id="slotList"></ul></div>
@@ -295,6 +316,21 @@
       </div>
     </div>
 
+    <div data-panel="log" class="hidden">
+      <div class="card"><h2>Protokoll</h2>
+        <p class="mute small">Alles, was in Mission Control passiert, neueste zuerst, Zeiten in Ibiza-Zeit: Logins, Buchungen und Stornos, Show-Uploads, Page und Fotos, Tracks, Mixcloud/SoundCloud, Push, Glücksrad, Show-Archiv, Chat, Gast-Einreichungen, verschickte Mails und was im Admin getan wurde. Einträge vor dem 18.12.2026 stammen aus den gespeicherten Daten (Stornos, gelöschte Uploads und einzelne Logins von früher sind darin nicht mehr enthalten).</p>
+        <div class="row" style="flex-wrap:wrap;gap:10px">
+          <div style="flex:2;min-width:200px"><label for="logDj">DJ</label><input id="logDj" list="logDjs" placeholder="Alle DJs" autocomplete="off"><datalist id="logDjs"></datalist></div>
+          <div style="flex:1;min-width:160px"><label for="logKind">Art</label><select id="logKind"></select></div>
+          <div style="flex:1;min-width:150px"><label for="logDay">Tag</label><input id="logDay" type="date"></div>
+          <div style="flex:1;min-width:140px"><label for="logWho">Wer</label><select id="logWho"><option value="">Alle</option><option value="resident">Residents</option><option value="guest">Gäste</option><option value="admin">Admin / ISR</option><option value="system">System (Server, Mails)</option></select></div>
+        </div>
+        <div class="actions"><button type="button" class="btn ghost" id="logReload">Aktualisieren</button><span class="mute small" id="logInfo"></span></div>
+        <ul class="list" id="logList"><li class="mute">Wird beim Öffnen des Tabs geladen…</li></ul>
+        <div class="actions"><button type="button" class="btn ghost hidden" id="logMore">Mehr anzeigen</button><button type="button" class="btn ghost hidden" id="logOlder">Ältere Einträge laden</button></div>
+      </div>
+    </div>
+
     <div data-panel="community" class="hidden">
       <p class="mute small">Du schreibst hier als „Ibiza Stardust Radio“. In #announcements kann nur ISR schreiben. Bei jeder Nachricht: Anpinnen, Löschen. Auf einen Namen tippen: 24 Std. / 7 Tage stummschalten oder sperren. Nachrichten gegen die Hausregeln werden gar nicht erst gepostet und landen unten unter „Blockierte Nachrichten“.</p>
       <div id="community"></div>
@@ -315,11 +351,12 @@
         <div class="actions"><button class="btn" id="iBtn">Einladen</button></div>
         <p class="msg" id="iMsg"></p>
       </form>
+      <div class="card"><h2>Test-Login</h2><div id="testLogin"></div></div>
       <div class="card"><h2>Residents mit Zugang</h2><ul class="list" id="people"></ul></div>
     </div>
   </section>
 </main>
 <script src="../social.js?v=3"></script>
-<script type="module" src="app.js?v=54"></script>
+<script type="module" src="app.js?v=61"></script>
 </body>
 </html>

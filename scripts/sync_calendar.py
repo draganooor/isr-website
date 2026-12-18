@@ -556,6 +556,11 @@ def main():
             print("sync failed:", e)
             if not limit:
                 raise
+        try:  # server-side booking limits for Mission Control: tier hours, slots per month, counts (booking_rules.py)
+            import booking_rules
+            print(booking_rules.run(s, project))
+        except Exception as e:
+            print("booking rules failed:", e)
         try:  # copy new show uploads into ISR's Google Drive and the uploads sheet (archive_drive.py)
             import archive_drive
             print(archive_drive.run(s, project))
@@ -616,6 +621,11 @@ def main():
             print(track_plays.run(s, project))
         except Exception as e:
             print("rotation tracks failed:", e)
+        try:  # push notifications for the residents' community chat (community_push.py)
+            import community_push
+            print(community_push.run(s, project))
+        except Exception as e:
+            print("community push failed:", e)
         i += 1
         if time.time() - t0 + 300 > limit:
             break
@@ -643,6 +653,13 @@ def main():
                     print(out)
             except Exception as e:
                 print("password links failed:", e)
+            try:  # community chat notifications go out within a minute (community_push.py)
+                import community_push
+                out = community_push.run(s, project)
+                if "nothing new" not in out:
+                    print(out)
+            except Exception as e:
+                print("community push failed:", e)
 
 
 if __name__ == "__main__":

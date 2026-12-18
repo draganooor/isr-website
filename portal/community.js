@@ -36,11 +36,12 @@ export function startCommunity(opts) {
   const day = v => new Date(v).toLocaleDateString(LOC, { ...tz, weekday: "long", day: "numeric", month: "long" });
   const hm = v => new Date(v).toLocaleTimeString(LOC, { ...tz, hour: "2-digit", minute: "2-digit" });
 
-  let cur = "general", msgs = [], pins = [], limit = PAGE, last = {}, open = false, mod = {}, mods = {};
+  let cur = "general", first = "general", msgs = [], pins = [], limit = PAGE, last = {}, open = false, mod = {}, mods = {};
   let started = false, people = null, byUid = {}, bySlug = {}, igMap = {}, reply = null, editing = null, chUnsub = [];
 
   root.innerHTML = `<div class="card comm">
-    <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}<button type="button" data-ch="people">${esc(t("Residents"))}</button></div>
+    <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}<button type="button" data-ch="people">${esc(t("Residents"))}</button>${admin ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
+    <div class="cpushbar hidden"></div>
     <p class="mute small cinfo"></p>
     <div class="cpins hidden"></div>
     <div class="cbody">
@@ -316,6 +317,16 @@ export function startCommunity(opts) {
   });
 
 
+  // ---- push notifications (portal/community-push.js, Dragan 17.12.2026); residents only, loaded with the tab ----
+  if (!admin) {
+    const bell = q(".cbell");
+    import("./community-push.js?v=2").then(m => {
+      const p = m.startCommunityPush({ me, t, LANG: opts.LANG, channels: CHANNELS, bar: q(".cpushbar"), pop: pop,
+        onState: on => bell.classList.toggle("on", on) });
+      bell.addEventListener("click", () => p.open());
+    }).catch(err => { console.error(err); bell.hidden = true; });
+  }
+
   // ---- admin: blocked messages and who is muted or blocked ----
   if (admin) {
     // residents may only update the unread-mark document, so ISR's admin page creates it once
@@ -345,14 +356,16 @@ export function startCommunity(opts) {
     show() {
       open = true;
       if (!started) {
-        started = true; pick("general");
+        started = true; pick(first);
         loadPeople().then(() => draw()).catch(() => {});
-        if (!admin) fsM.setDoc(fsM.doc(db, "communityMembers", me.uid), { slug: acc.slug, name: acc.name, t: fsM.serverTimestamp() }).catch(() => {});
+        if (!admin && !acc.test) fsM.setDoc(fsM.doc(db, "communityMembers", me.uid), { slug: acc.slug, name: acc.name, t: fsM.serverTimestamp() }).catch(() => {});
       }
       if (cur !== "people") { draw(); list.scrollTop = list.scrollHeight; }
       badge();
     },
     hide() { open = false; badge(); },
+    // open a channel, e.g. from a push notification (/resident/#community-general)
+    go(ch) { if (!CHANNELS.some(c => c.id === ch)) ch = "general"; if (started) pick(ch); else first = ch; },
     stop() { stopChannel(); unsub.forEach(f => f()); },
   };
 }

@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:dennis-feldmann-20270227T1700@ibizastardustradio
+DTSTAMP:20261229T160000Z
+DTSTART:20270227T160000Z
+DTEND:20270227T170000Z
+SUMMARY:Dennis Feldmann on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dennis-feldmann
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Dennis Feldmann starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

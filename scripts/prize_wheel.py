@@ -81,14 +81,29 @@ def issue(fs, acc, pay, uid_of, dry=False, today=None):
         doc = {"uid": uid, "slug": slug, "name": name, "month": month, "charge": opened, "prize": p["key"],
                "until": dt.datetime.combine(until, dt.time(23, 59), dt.timezone.utc), "spun": False, "status": "open",
                "t": dt.datetime.now(dt.timezone.utc), "bonusMonth": month if p["key"] == "slot" else "",
-               "yearly": uid in yearly}  # free month for yearly payers = membership one month longer (Dragan 16.12.)
+               "yearly": uid in yearly, "odds": json.dumps(sorted((q["key"], q["odds"]) for q in w["prizes"] if q["odds"]))}  # free month for yearly payers = membership one month longer (Dragan 16.12.)
         if not dry:
             fs.set(f"spins/{tid}", doc, merge=False)
         issued.add(tid); new.append(p["key"])
+    # Dragan 17.12.2026: the prize is drawn when the spin opens, so spins opened before an odds change still carried the
+    # old odds (no shop vouchers in December). Spins not turned yet are drawn again whenever the odds change; nobody has
+    # seen their prize, so this is fair. "odds" on the ticket = the odds it was drawn with.
+    sig = json.dumps(sorted((p["key"], p["odds"]) for p in w["prizes"] if p["odds"]))
+    redrawn = 0
+    try:
+        for tid, x in fs.query("spins", "month", month):
+            if x.get("spun") or x.get("test") or x.get("odds") == sig or str(x.get("until") or "") < dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"):
+                continue
+            p = draw(w["prizes"])
+            if not dry:
+                fs.set(f"spins/{tid}", {"prize": p["key"], "odds": sig, "bonusMonth": month if p["key"] == "slot" else ""})
+            redrawn += 1
+    except Exception as e:
+        print("prize wheel redraw failed:", e)
     if new and not dry:
         keep = sorted(i for i in issued if i.rsplit("_", 1)[-1] >= (today - dt.timedelta(days=400)).strftime("%Y-%m"))
         fs.set("private/spinIssued", {"data": json.dumps(keep), "n": len(keep)}, merge=False)
-    return f"prize wheel: {'would issue' if dry else 'issued'} {len(new)} spins" + (f" ({', '.join(sorted(new))})" if new else "")
+    return f"prize wheel: {'would issue' if dry else 'issued'} {len(new)} spins" + (f" ({', '.join(sorted(new))})" if new else "") + (f", redrawn {redrawn} open spins (new odds)" if redrawn else "")
 
 
 ISR = "info@ibizastardustradio.com"
