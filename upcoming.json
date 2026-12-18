@@ -963,6 +963,14 @@
    "ics": "cal/show/djette-mfk-20270117T1900.ics"
   }
  ],
+ "dr-gee": [
+  {
+   "start": "2027-01-05T21:00:00+01:00",
+   "end": "2027-01-05T22:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dr-gee-20270105T2000.ics"
+  }
+ ],
  "dworak": [
   {
    "start": "2026-12-19T18:00:00+01:00",
