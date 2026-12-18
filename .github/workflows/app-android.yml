@@ -28,7 +28,8 @@ jobs:
       - name: google-services.json
         env:
           GS: ${{ secrets.GOOGLE_SERVICES_JSON }}
-        run: if [ -n "$GS" ]; then printf '%s' "$GS" > app/android/app/google-services.json; else echo "no GOOGLE_SERVICES_JSON secret yet: build without push"; fi
+        run: |
+          if [ -n "$GS" ]; then printf '%s' "$GS" > app/android/app/google-services.json; else echo "no GOOGLE_SERVICES_JSON secret yet, building without push"; fi
       - name: Build test APK
         working-directory: app/android
         run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
