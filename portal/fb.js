@@ -44,7 +44,8 @@ const fsM = {
   },
 };
 export const cfg = (await fetch("../chat-config.json", { cache: "no-store" }).then(r => r.json())).firebase;
-export const app = appM.initializeApp(cfg);
+// the admin keeps its own login (Dragan 18.12.): a Mission Control, guest or anonymous login on the same site no longer logs the admin out
+export const app = /\/admin\//.test(location.pathname) ? appM.initializeApp(cfg, "isr-admin") : appM.initializeApp(cfg);
 export const auth = authM.getAuth(app);
 export const db = fsM.getFirestore(app);
 export const st = stM.getStorage(app);
