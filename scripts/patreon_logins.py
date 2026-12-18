@@ -93,6 +93,8 @@ def run(s, project, ms=None, dry=False):
     moved = []
     for m in pay:
         a = acc_pid.get(m["id"])
+        if a and a.get("emailBy") == "admin":  # ISR set another login email by hand (e.g. Patreon only has an Apple relay address)
+            continue
         if a and a.get("uid") and a["email"] != m["email"] and m["email"] not in acc_mail:
             if not dry:
                 u = s.post(f"{idt}/accounts:update", json={"localId": a["uid"], "email": m["email"], "emailVerified": True}, timeout=30)
@@ -149,8 +151,9 @@ def run(s, project, ms=None, dry=False):
     for m in pay:
         if m.get("tier"):
             tiers.setdefault(m["email"], m["tier"])
+    tier_pid = {m["id"]: m["tier"] for m in pay if m.get("tier")}
     for a in acc:
-        t = tiers.get(a["email"])
+        t = tiers.get(a["email"]) or tier_pid.get(a.get("pid"))
         if a.get("uid") and t and a.get("tier") != t:
             if not dry: fs.set(f"access/{a['uid']}", {"tier": t})
             a["tier"] = t
