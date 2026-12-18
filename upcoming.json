@@ -249,6 +249,14 @@
    "ics": "cal/show/david-cee-20270114T2100.ics"
   }
  ],
+ "dee-j-pava": [
+  {
+   "start": "2027-01-05T14:00:00+01:00",
+   "end": "2027-01-05T15:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dee-j-pava-20270105T1300.ics"
+  }
+ ],
  "deeafro": [
   {
    "start": "2026-12-24T13:00:00+01:00",
