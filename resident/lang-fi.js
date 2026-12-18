@@ -532,4 +532,7 @@ export const T = [
 /*529*/ "Kaikki, joilla on Ibiza Stardust Radio -sovellus, saavat viestisi juuri kun showsi alkaa. Yhdellä napautuksella showsi soi sovelluksessa.",
 /*530*/ "Push-viesti varattu ✓",
 /*531*/ "Lisää push-viesti",
+/*532*/ "Saat yhden lisäslotin hyvityksenä, joka ei koskaan vanhene. Varaa se Book Your Slot -kohdassa milloin haluat.",
+/*533*/ "{n} lisäslotti jäljellä, varaa se milloin haluat",
+/*534*/ "{n} lisäslottia jäljellä, varaa ne milloin haluat",
 ];

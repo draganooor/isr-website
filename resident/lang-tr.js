@@ -532,4 +532,7 @@ export const T = [
 /*529*/ "Ibiza Stardust Radio uygulaması olan herkes mesajını şovun başladığı anda alır. Tek dokunuşla şovun uygulamada çalar.",
 /*530*/ "Push bildirimi rezerve edildi ✓",
 /*531*/ "Push bildirimi ekle",
+/*532*/ "Hiç sona ermeyen bir kredi olarak bir ekstra slot kazanıyorsun. Book Your Slot bölümünden istediğin zaman rezerve et.",
+/*533*/ "{n} ekstra slotun kaldı, istediğin zaman rezerve et",
+/*534*/ "{n} ekstra slotun kaldı, istediğin zaman rezerve et",
 ];

@@ -533,4 +533,7 @@ export const KEYS = [
 /*529*/ "Everyone with the Ibiza Stardust Radio app gets your message right when your show starts. With one tap, your show plays inside the app.",
 /*530*/ "Push message booked ✓",
 /*531*/ "Add a push message",
+/*532*/ "You get one extra slot as a credit that never expires. Book it in Book Your Slot whenever you like.",
+/*533*/ "{n} extra slot left, book it whenever you like",
+/*534*/ "{n} extra slots left, book them whenever you like",
 ];

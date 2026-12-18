@@ -532,4 +532,7 @@ export const T = [
 /*529*/ "Mindenki, akinek megvan az Ibiza Stardust Radio app, pont a show-d kezdetekor megkapja az üzenetedet. Egy koppintással a show-d szól az appban.",
 /*530*/ "Push üzenet lefoglalva ✓",
 /*531*/ "Push üzenet hozzáadása",
+/*532*/ "Kapsz egy extra slotot jóváírásként, amely soha nem jár le. Foglald le a Book Your Slot részben, amikor csak szeretnéd.",
+/*533*/ "{n} extra slotod maradt, foglald le, amikor szeretnéd",
+/*534*/ "{n} extra slotod maradt, foglald le őket, amikor szeretnéd",
 ];

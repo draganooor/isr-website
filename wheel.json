@@ -64,9 +64,9 @@
    "odds": 29,
    "color": "#ffffff",
    "short": "Extra slot",
-   "label": "Extra slot this month",
-   "de": "Extra-Slot im laufenden Monat",
-   "won": "You can book one extra slot this month. It's already added in Book Your Slot."
+   "label": "Extra slot",
+   "de": "Extra-Slot",
+   "won": "You get one extra slot as a credit that never expires. Book it in Book Your Slot whenever you like."
   },
   {
    "key": "shop",
