@@ -358,7 +358,7 @@ export function startCommunity(opts) {
       if (!started) {
         started = true; pick(first);
         loadPeople().then(() => draw()).catch(() => {});
-        if (!admin) fsM.setDoc(fsM.doc(db, "communityMembers", me.uid), { slug: acc.slug, name: acc.name, t: fsM.serverTimestamp() }).catch(() => {});
+        if (!admin && !acc.test) fsM.setDoc(fsM.doc(db, "communityMembers", me.uid), { slug: acc.slug, name: acc.name, t: fsM.serverTimestamp() }).catch(() => {});
       }
       if (cur !== "people") { draw(); list.scrollTop = list.scrollHeight; }
       badge();
