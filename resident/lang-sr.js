@@ -525,4 +525,11 @@ export const T = [
 /*522*/ "Sačuvano ✓",
 /*523*/ "Već emitovano",
 /*524*/ "Svi tvoji slotovi za ovaj mesec su rezervisani.",
+/*525*/ "Tvoj show se bliži: {day}, {hour} (vreme na Ibici)",
+/*526*/ "Daj mu podsticaj push porukom: stiže svima koji imaju aplikaciju Ibiza Stardust Radio, tačno kad počinje tvoj show. Jednim dodirom tvoj show svira u aplikaciji.",
+/*527*/ "Ne sada",
+/*528*/ "Daj ovom showu podsticaj push porukom",
+/*529*/ "Svi koji imaju aplikaciju Ibiza Stardust Radio dobiju tvoju poruku tačno kad počinje tvoj show. Jednim dodirom tvoj show svira u aplikaciji.",
+/*530*/ "Push poruka rezervisana ✓",
+/*531*/ "Dodaj push poruku",
 ];

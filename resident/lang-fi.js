@@ -525,4 +525,11 @@ export const T = [
 /*522*/ "Tallennettu ✓",
 /*523*/ "Jo lähetetty",
 /*524*/ "Kaikki tämän kuun slottisi on varattu.",
+/*525*/ "Showsi lähestyy: {day}, {hour} (Ibizan aikaa)",
+/*526*/ "Anna sille vauhtia push-viestillä: se lähtee kaikille, joilla on Ibiza Stardust Radio -sovellus, juuri kun showsi alkaa. Yhdellä napautuksella showsi soi sovelluksessa.",
+/*527*/ "Ei nyt",
+/*528*/ "Anna tälle showlle vauhtia push-viestillä",
+/*529*/ "Kaikki, joilla on Ibiza Stardust Radio -sovellus, saavat viestisi juuri kun showsi alkaa. Yhdellä napautuksella showsi soi sovelluksessa.",
+/*530*/ "Push-viesti varattu ✓",
+/*531*/ "Lisää push-viesti",
 ];

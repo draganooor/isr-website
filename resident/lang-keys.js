@@ -526,4 +526,11 @@ export const KEYS = [
 /*522*/ "Saved ✓",
 /*523*/ "Already aired",
 /*524*/ "All your slots for this month are booked.",
+/*525*/ "Your show is coming up: {day}, {hour} (Ibiza time)",
+/*526*/ "Boost it with a push message: it goes out to everyone with the Ibiza Stardust Radio app, right when your show starts. With one tap, your show plays inside the app.",
+/*527*/ "Not now",
+/*528*/ "Boost this show with a push message",
+/*529*/ "Everyone with the Ibiza Stardust Radio app gets your message right when your show starts. With one tap, your show plays inside the app.",
+/*530*/ "Push message booked ✓",
+/*531*/ "Add a push message",
 ];

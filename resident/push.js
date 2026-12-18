@@ -7,7 +7,7 @@
 // Guest DJs (Dragan, 16.12.2026): no credits, every push is a one-time PayPal payment of the 1-push price
 // (pushes/<slug>_<YYYYMMDDHH> with the PayPal order, custom_id "push:" + id, checked by scripts/paypal_push.py).
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=31";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=32";
 
 const PACKS = { 1: "11.90", 10: "99.00" }; // fallback; the real prices come from public/pushShop (scripts/paypal_push.py PACKS)
 const MAX = 140;             // Radio King: message max 140 characters
@@ -40,6 +40,14 @@ function shows() {
   return [...all.values()].sort((a, b) => a.start < b.start ? -1 : 1);
 }
 export function setBooked(list) { BOOKED = list || []; redraw(); }
+// a show chosen from a push button elsewhere in Mission Control ("YYYY-MM-DDTHH", Ibiza time): picked in the form as soon as it's there
+let PRE = "";
+export function preselect(key) { PRE = key || ""; redraw(); applyPre(); }
+function applyPre() {
+  const sel = $("#pushShow"); if (!PRE || !sel) return;
+  const o = [...sel.options].find(x => x.value.slice(0, 13) === PRE);
+  if (o) { sel.value = o.value; PRE = ""; $("#pushText")?.focus({ preventScroll: true }); }
+}
 
 let started = false, loaded = false, SHOWS = [], MINE = [], CRED = { paid: 0, free: 0 }, ppReady = null, conf = null;
 
@@ -134,6 +142,7 @@ export function startPush(me, acc, unsub, booked) {
       $("#pushNone").textContent = open.length ? "" : t("No coming show without a push message. Book a slot first: new bookings show up here within an hour.");
       $("#pushNone").classList.toggle("hidden", !!open.length);
       $("#pushPP").classList.toggle("hidden", !open.length);
+      applyPre();
       return;
     }
     const n = left(), free = Math.min(+CRED.free || 0, n);
@@ -144,6 +153,7 @@ export function startPush(me, acc, unsub, booked) {
     $("#pushNone").classList.toggle("hidden", !!open.length);
     $("#pushBookBtn").disabled = !open.length || !n;
     $("#pushNoCred").classList.toggle("hidden", !!n);
+    applyPre();
   }
   redraw = drawForm;
 
@@ -238,4 +248,4 @@ export function startPush(me, acc, unsub, booked) {
   }
 }
 
-export function stopPush() { started = loaded = false; redraw = () => {}; BOOKED = []; SHOWS = []; MINE = []; CRED = { paid: 0, free: 0 }; }
+export function stopPush() { started = loaded = false; PRE = ""; redraw = () => {}; BOOKED = []; SHOWS = []; MINE = []; CRED = { paid: 0, free: 0 }; }

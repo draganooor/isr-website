@@ -1,6 +1,6 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LOC, PAYPAL_LOCALE, translatePage, languageMenu } from "./i18n.js?v=31";
+import { t, tn, LANG, LOC, PAYPAL_LOCALE, translatePage, languageMenu } from "./i18n.js?v=32";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=1";
@@ -268,8 +268,9 @@ async function onAuth(u) {
     COMM = c; unsub.push(() => { c.stop(); if (COMM === c) COMM = null; });
     if (document.querySelector('[data-tab="community"]').getAttribute("aria-selected") === "true") c.show();
   }).catch(err => console.error(err));
-  import("./tracks.js?v=28").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
-  import("./wheel.js?v=47").then(m => unsub.push(m.watchWheel(me, b => { BONUS = b; tierInfo(); }))).catch(err => console.error(err));
+  import("./tracks.js?v=29").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./wheel.js?v=48").then(m => unsub.push(m.watchWheel(me, b => { BONUS = b; tierInfo(); }))).catch(err => console.error(err));
+  watchPushNudge();
 }
 
 // Remember the languages of this resident's browser (first 5), so the daily Patreon sync can report a language
@@ -363,7 +364,7 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=15"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=16"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
@@ -371,7 +372,7 @@ async function startGuestMode() {
   let booked = [];
   guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); } });
   // the push tab works like for residents, with the guest's booked show
-  import("./push.js?v=18").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
+  import("./push.js?v=19").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
 }
 
 // pre-launch: until the new website is public, residents can only prepare their page; the other tabs are greyed out.
@@ -629,8 +630,64 @@ async function startArchive() {
 document.querySelector('[data-tab="archive"]').addEventListener("click", () => { if (!GUEST) startArchive(); });
 // push message for one of the coming shows, paid with PayPal or won on the prize wheel (resident/push.js, Dragan 15.12.2026)
 let pushMod = null;
-document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=18")
+document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=19")
   .then(m => { pushMod = m; m.startPush(me, acc, unsub, MINE); }).catch(err => console.error(err)); });
+
+// Push message advertised inside Mission Control (Dragan 18.12.2026, instead of the two Koalendar emails: after the
+// booking and about a week before the show): 1) a box right after a booking, 2) a button at every coming show in
+// "Your booked slots", 3) a banner at the top from 7 days before a show without a push message (can be closed per show).
+// Every button opens the tab Push Message with that show already chosen.
+let PUSHED = new Map(); // "YYYY-MM-DDTHH" → push of this resident (booked or being checked)
+const pushKey = id => id.replace("_", "T");
+const NUDGE_DAYS = 7, PUSH_LEAD = 2 * 3600e3; // the push tab only offers shows at least 2 hours away (resident/push.js LEAD)
+// start of a show (Ibiza time) as a real moment
+const showStart = x => {
+  const guess = new Date(`${x.date}T${pad(x.hour)}:00:00Z`);
+  const p = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Madrid", timeZoneName: "longOffset" }).formatToParts(guess);
+  const o = ((p.find(y => y.type === "timeZoneName") || {}).value || "GMT+01:00").match(/([+-])(\d\d):(\d\d)/);
+  return guess.getTime() - (o ? (o[1] === "-" ? -1 : 1) * (+o[2] * 60 + +o[3]) * 6e4 : 36e5);
+};
+const pushable = x => showStart(x) - Date.now() > PUSH_LEAD && !PUSHED.has(pushKey(x.id));
+const nudgeOff = id => { try { return localStorage.getItem(`isr-pushnudge-${me?.uid}-${id}`) === "1"; } catch (e) { return false; } };
+function watchPushNudge() {
+  PUSHED = new Map();
+  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "pushes"), fsM.where("uid", "==", me.uid)), s => {
+    PUSHED = new Map(s.docs.map(d => d.data()).filter(x => x.start && (x.status !== "new" || x.order || x.spin || x.credit)).map(x => [x.start.slice(0, 13), x]));
+    showMine();
+  }, () => {}));
+}
+function drawPushNudge() {
+  const el = $("#pushNudge"); if (!el) return;
+  const x = !GUEST && MINE.find(x => pushable(x) && showStart(x) - Date.now() < NUDGE_DAYS * 864e5 && !nudgeOff(x.id));
+  el.classList.toggle("hidden", !x);
+  if (!x) { el.innerHTML = ""; return; }
+  el.innerHTML = `<p style="margin:0 0 6px"><b>📲 ${t("Your show is coming up: {day}, {hour} (Ibiza time)", { day: esc(dayLabel(x.date)), hour: esc(hourLabel(x.hour)) })}</b></p>
+    <p class="mute small" style="margin:0">${t("Boost it with a push message: it goes out to everyone with the Ibiza Stardust Radio app, right when your show starts. With one tap, your show plays inside the app.")}</p>
+    <div class="actions"><button type="button" class="btn" data-pushfor="${esc(x.id)}">${t("Book your push message")}</button><button type="button" class="linkbtn" data-nudgeoff="${esc(x.id)}">${t("Not now")}</button></div>`;
+}
+// right after a booking
+let TIP = "";
+function pushTip(id) {
+  const el = $("#bPushTip"); if (!el) return;
+  TIP = id = id && !PUSHED.has(pushKey(id)) ? id : "";
+  el.classList.toggle("hidden", !id);
+  el.innerHTML = id ? `<p style="margin:0 0 6px"><b>📲 ${t("Boost this show with a push message")}</b></p>
+    <p class="mute small" style="margin:0">${t("Everyone with the Ibiza Stardust Radio app gets your message right when your show starts. With one tap, your show plays inside the app.")}</p>
+    <div class="actions"><button type="button" class="btn" data-pushfor="${esc(id)}">${t("Book your push message")}</button></div>` : "";
+}
+const pushCell = x => PUSHED.has(pushKey(x.id)) ? (PUSHED.get(pushKey(x.id)).problem ? "" : `<span class="pill done">${t("Push message booked ✓")}</span>`)
+  : pushable(x) ? `<button type="button" class="btn ghost" data-pushfor="${esc(x.id)}">📲 ${t("Add a push message")}</button>` : "";
+document.addEventListener("click", e => {
+  const off = e.target.closest("[data-nudgeoff]");
+  if (off) { try { localStorage.setItem(`isr-pushnudge-${me?.uid}-${off.dataset.nudgeoff}`, "1"); } catch (err) {} drawPushNudge(); return; }
+  const b = e.target.closest("[data-pushfor]"); if (!b) return;
+  const key = pushKey(b.dataset.pushfor);
+  logActivity("push nudge", key);
+  window.plausible?.("Push nudge");
+  document.querySelector('[data-tab="push"]').click();
+  import("./push.js?v=19").then(m => m.preselect(key)).catch(err => console.error(err));
+  document.querySelector('[data-tab="push"]').scrollIntoView({ behavior: "smooth", block: "start" });
+});
 
 // book your slot
 let SLOTCFG = DEFAULT, BUSY = new Set(), MONTH = null, SEL = null, TAKEN = {}, weekUnsub = null, MINE = [], ALLMINE = [], TIER = "";
@@ -695,9 +752,10 @@ function showMine() {
     tierInfo();
     $("#bMine").innerHTML = MINE.map(x => { const c = calendarLinks(x.date, x.hour);
       return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}${ltHTML(x.date, x.hour)}
-      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">${t("Add to Google Calendar")}</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">${t("Apple / Outlook calendar")}</a>${x.cal ? `<span class="mute small">${t(x.fixed ? "Your fixed slot" : "Booked in Koalendar")}</span>` : isLate(x.date) ? `<span class="mute small">${t("Fixed, the cancel deadline has passed")}</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">${t("Cancel")}</button>`}</div></li>`; }).join("") + AIRED.map(x => `<li class="mute"><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}<br><span class="small">${t("Already aired")}</span></li>`).join("")
+      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">${t("Add to Google Calendar")}</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">${t("Apple / Outlook calendar")}</a>${x.cal ? `<span class="mute small">${t(x.fixed ? "Your fixed slot" : "Booked in Koalendar")}</span>` : isLate(x.date) ? `<span class="mute small">${t("Fixed, the cancel deadline has passed")}</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">${t("Cancel")}</button>`}${pushCell(x)}</div></li>`; }).join("") + AIRED.map(x => `<li class="mute"><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}<br><span class="small">${t("Already aired")}</span></li>`).join("")
       || `<li class="mute">${t("No slots booked yet.")}</li>`;
     if (MONTH && $("#bCal").childElementCount) drawCal();
+    drawPushNudge(); if (TIP) pushTip(TIP);
     $("#sBooked").classList.toggle("hidden", !MINE.length);
     $("#sBookedList").innerHTML = MINE.map(x => `<button type="button" class="slot" data-use="${esc(x.id)}">${esc(shortDay(x.date))} · ${pad(x.hour)}:00</button>`).join("");
 }
@@ -785,6 +843,7 @@ document.addEventListener("click", async e => {
         tx.set(cref, { n: (cnt.exists() ? +cnt.data().n || 0 : 0) + 1, last: b.dataset.book });
       });
       setMsg(msg, t("Booked: {day}, {hour} ✓", { day: dayLabel(date), hour: hourLabel(hour) }), "ok");
+      pushTip(b.dataset.book);
     } catch (err) {
       b.disabled = false;
       setMsg(msg, err.message === "taken" || err.code === "permission-denied" ? "Sorry, someone else just booked this slot. Please pick another one." : niceError(err), "err");
