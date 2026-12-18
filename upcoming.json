@@ -1803,6 +1803,14 @@
    "ics": "cal/show/roggen-20261225T1200.ics"
   }
  ],
+ "sal-corson": [
+  {
+   "start": "2026-12-31T03:00:00+01:00",
+   "end": "2026-12-31T04:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/sal-corson-20261231T0200.ics"
+  }
+ ],
  "scottie-hart": [
   {
    "start": "2026-12-27T22:00:00+01:00",
