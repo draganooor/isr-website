@@ -225,6 +225,12 @@
    "end": "2027-02-04T18:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/cfbt-20270204T1600.ics"
+  },
+  {
+   "start": "2027-03-04T19:00:00+01:00",
+   "end": "2027-03-04T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/cfbt-20270304T1800.ics"
   }
  ],
  "chester-c": [
