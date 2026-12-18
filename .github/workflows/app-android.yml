@@ -1,0 +1,38 @@
+name: ISR app (Android test build)
+# Builds the Android app (app/) as an installable test APK whenever the app changes, or by hand from the Actions tab.
+# The APK appears under the run's "Artifacts". Push messages need app/android/app/google-services.json
+# (Firebase console → project isr-chat → Android app com.icreo.ibizastardustradio1); the secret
+# GOOGLE_SERVICES_JSON (the file's content) is written there before the build if it exists.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["app/**", ".github/workflows/app-android.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install and sync
+        working-directory: app
+        run: npm ci && npx cap sync android
+      - name: google-services.json
+        env:
+          GS: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: if [ -n "$GS" ]; then printf '%s' "$GS" > app/android/app/google-services.json; else echo "no GOOGLE_SERVICES_JSON secret yet: build without push"; fi
+      - name: Build test APK
+        working-directory: app/android
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: isr-app-android-test
+          path: app/android/app/build/outputs/apk/debug/*.apk

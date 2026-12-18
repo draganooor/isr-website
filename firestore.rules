@@ -345,7 +345,9 @@ service cloud.firestore {
     // listeners who follow residents for push messages (no account; the document id is the browser's push token).
     // Nobody can read them; the "Followers" GitHub Action sends the messages with the service account.
     match /follows/{token} {
-      allow create, update: if signedIn() && request.resource.data.keys().hasOnly(['token', 'slugs', 't'])
+      // app: true = token of the ISR app (native push), see app-bridge.js
+      allow create, update: if signedIn() && request.resource.data.keys().hasOnly(['token', 'slugs', 't', 'app'])
+        && request.resource.data.get('app', true) == true
         && request.resource.data.token == token && token.size() < 400
         && request.resource.data.slugs is list && request.resource.data.slugs.size() <= 300
         && request.resource.data.t == request.time;
@@ -477,6 +479,17 @@ service cloud.firestore {
     }
     // push notifications of the community (Dragan 17.12.2026, portal/community-push.js, sent by scripts/community_push.py):
     // each resident keeps their own devices (push tokens), their choice per channel and the texts in their language
+    // every install of the ISR app with notifications allowed (app-bridge.js); app-wide pushes go to this list
+    match /appDevices/{token} {
+      allow create, update: if signedIn() && request.resource.data.keys().hasOnly(['token', 'platform', 'lang', 'tz', 't'])
+        && request.resource.data.token == token && token.size() < 400
+        && request.resource.data.platform in ['ios', 'android']
+        && request.resource.data.lang is string && request.resource.data.lang.size() <= 12
+        && request.resource.data.tz is string && request.resource.data.tz.size() <= 60
+        && request.resource.data.t == request.time;
+      allow delete: if signedIn();
+    }
+
     match /communityPush/{uid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if resident() && request.auth.uid == uid

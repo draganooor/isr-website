@@ -9,6 +9,7 @@
 <link rel="icon" type="image/png" href="img/favicon-64.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="app-bridge.js?v=1"></script>
 <meta property="og:image" content="img/logo-512.png">
 <meta name="theme-color" content="#222222">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1253,7 +1254,7 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("
   b.addEventListener("click", () => { const open = !box.classList.contains("shown"); set(open); const inner = box.querySelector(".open"); if (inner && (inner.getAttribute("aria-expanded") === "true") !== open) inner.click(); });
 })();
 </script>
-<script type="module" src="follow.js?v=3"></script>
+<script type="module" src="follow.js?v=4"></script>
 <script type="module" src="likes.js?v=1"></script>
 </body>
 </html>
