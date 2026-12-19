@@ -18,6 +18,7 @@
 // After an edit the translation counts only once trSrc matches the new text again (about a minute later).
 import { db, fsM, $, esc, fbPhoto, residents } from "./fb.js";
 import { ruleHit } from "./rules.js?v=1";
+import { LANGS } from "./i18n.js?v=11";
 
 export const CHANNELS = [
   { id: "announcements", label: "Announcements", info: "Only Ibiza Stardust Radio posts here. News and important info for all residents.", isrOnly: true },
@@ -366,6 +367,25 @@ export function startCommunity(opts) {
     });
   }
 
+  // one-time note when a resident opens the chat for the first time after the translations went live (Dragan 19.12.2026):
+  // everything is shown in their language, they can write in it, announcements too. Remembered in communityMembers/{uid}.langNote
+  // (per account, so it comes once, not once per device); the test login keeps it in this browser only.
+  const NOTE_LS = `isr-comm-langnote-${me.uid}`;
+  function langNote(seen) {
+    if (admin || seen) return;
+    if (acc.test) { try { if (localStorage.getItem(NOTE_LS)) return; } catch (e) {} }
+    pop.querySelector(".card").innerHTML = `<div class="clang"><h3>${esc(t("Your chat and all of Mission Control now speak your language"))} 🌍</h3>
+      <p>${esc(t("Every message here is shown in the language you chose in Mission Control: {lang}.", { lang: LANGS[L] || L }))}</p>
+      <p>${esc(t("And here's the best part: you can write in any language you like, including your chosen one. Everyone else reads your messages in theirs."))}</p>
+      <p>${esc(t("This takes communication among residents, and between residents and our team, to the absolute highest level and reduces misunderstandings to zero."))}</p>
+      <p>${esc(t("We don't know of any other platform worldwide that communicates like this. That makes us truly unique and absolutely state of the art."))}</p>
+      <p>${esc(t("From now on, all our communication with you runs in your language, including every announcement in the Announcements channel."))}</p>
+      <div class="actions"><button type="button" class="btn" data-close>${esc(t("Got it"))}</button></div></div>`;
+    pop.dataset.uid = ""; pop.classList.remove("hidden");
+    if (acc.test) { try { localStorage.setItem(NOTE_LS, "1"); } catch (e) {} return; }
+    fsM.setDoc(fsM.doc(db, "communityMembers", me.uid), { slug: acc.slug, name: acc.name, langNote: true, t: fsM.serverTimestamp() }, { merge: true }).catch(() => {});
+  }
+
   // the messages are only loaded once the tab is opened (Firestore reads), the unread mark costs one read per login
   return {
     show() {
@@ -373,7 +393,14 @@ export function startCommunity(opts) {
       if (!started) {
         started = true; pick(first);
         loadPeople().then(() => draw()).catch(() => {});
-        if (!admin && !acc.test) fsM.setDoc(fsM.doc(db, "communityMembers", me.uid), { slug: acc.slug, name: acc.name, t: fsM.serverTimestamp() }).catch(() => {});
+        if (!admin && !acc.test) {
+          const ref = fsM.doc(db, "communityMembers", me.uid);
+          fsM.getDoc(ref).then(d => d.exists() && d.data().langNote === true, () => false).then(seen => {
+            langNote(seen);
+            if (!seen) return; // langNote() already wrote the member doc
+            return fsM.setDoc(ref, { slug: acc.slug, name: acc.name, t: fsM.serverTimestamp() }, { merge: true });
+          }).catch(() => {});
+        } else langNote(false);
       }
       if (cur !== "people") { draw(); list.scrollTop = list.scrollHeight; }
       badge();

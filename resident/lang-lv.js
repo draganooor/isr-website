@@ -548,4 +548,11 @@ export const T = [
 /*545*/ "Izvēlies savu valodu",
 /*546*/ "Mission Control, kopienas saruna un visas mūsu ziņas tev (e-pasts un Instagram) būs šajā valodā. To vari jebkurā laikā mainīt izvēlnē augšā.",
 /*547*/ "Turpināt",
+/*548*/ "Tava tērzēšana un viss Mission Control tagad runā tavā valodā",
+/*549*/ "Katra ziņa šeit tiek rādīta valodā, ko izvēlējies Mission Control: {lang}.",
+/*550*/ "Un tagad pats labākais: vari rakstīt jebkurā valodā, arī savā izvēlētajā. Visi pārējie tavas ziņas lasa savā valodā.",
+/*551*/ "Mēs nezinām nevienu citu platformu pasaulē, kas sazinātos šādi. Tas mūs padara patiesi unikālus un absolūti modernus.",
+/*552*/ "No šī brīža visa mūsu saziņa ar tevi notiek tavā valodā, ieskaitot katru paziņojumu kanālā “Paziņojumi”.",
+/*553*/ "Skaidrs",
+/*554*/ "Tas paceļ saziņu starp rezidentiem, kā arī starp rezidentiem un mūsu komandu, absolūti augstākajā līmenī un samazina pārpratumus līdz nullei.",
 ];

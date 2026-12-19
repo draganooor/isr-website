@@ -471,7 +471,7 @@ service cloud.firestore {
     match /communityMembers/{uid} {
       allow read: if commIn() || admin();
       allow create, update: if commIn() && uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['slug', 'name', 't']) && request.resource.data.slug == acc().slug
+        && request.resource.data.keys().hasOnly(['slug', 'name', 't', 'langNote']) && request.resource.data.slug == acc().slug
         && request.resource.data.name == acc().name && request.resource.data.t == request.time;
       allow write: if admin();
     }
