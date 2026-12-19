@@ -742,12 +742,14 @@ function drawSchedule() {
 const nkey = x => { const k = String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); return k.replace(/^dj/, "") || k; };
 const ALIAS = { gio: "dj-g-i-o-giovanni", jonviz: "jon-viz", jonathanvizcuna: "jon-viz" }; // calendar name -> resident slug, for spellings that differ
 const NO_PREFIX = new Set(["dave"]); // other DJs that must not match a longer resident name by prefix ("Dj Dave" is not "Dj Dave Foxx")
-const findDJ = name => {
+// live: also residents whose page is hidden for the photo (WAIT): while their show runs, photo and bio show as usual (Dragan 19.12.2026)
+const findDJ = (name, live) => {
   const k = nkey(name); if (!k) return null;
-  if (ALIAS[k]) return ALL.find(a => a.slug === ALIAS[k]) || null;
-  const hit = ALL.find(a => nkey(a.name) === k || nkey(a.slug) === k); if (hit) return hit;
+  const P = live ? ALL.concat(WAIT) : ALL;
+  if (ALIAS[k]) return P.find(a => a.slug === ALIAS[k]) || null;
+  const hit = P.find(a => nkey(a.name) === k || nkey(a.slug) === k); if (hit) return hit;
   if (k.length < 3 || NO_PREFIX.has(k)) return null;
-  const pre = ALL.filter(a => nkey(a.name).startsWith(k)); return pre.length === 1 ? pre[0] : null;
+  const pre = P.filter(a => nkey(a.name).startsWith(k)); return pre.length === 1 ? pre[0] : null;
 };
 // player card: only DJ shows that RadioKing already has queued, with the cover the DJ submitted. Nothing from RadioKing, nothing shown.
 const showName = a => clean(a).split(/\t|\s+-\s+(?=resident|guest)/i)[0].trim();
@@ -795,11 +797,11 @@ const PREVIEW = new URLSearchParams(location.search).get("onair");
 let spotKey = "";
 function liveShow() {
   const now = Date.now();
-  if (PREVIEW) { const r = ALL.find(a => a.slug === PREVIEW); if (r) return { name: r.name, r, start: now - 20 * 60000, end: now + 40 * 60000, type: "Resident" }; }
+  if (PREVIEW) { const r = ALL.concat(WAIT).find(a => a.slug === PREVIEW); if (r) return { name: r.name, r, start: now - 20 * 60000, end: now + 40 * 60000, type: "Resident" }; }
   const x = SCHED && SCHED.slots.find(x => now >= new Date(x.start) && now < new Date(x.end));
-  if (x) return { name: x.name, r: findDJ(x.name), start: +new Date(x.start), end: +new Date(x.end), type: x.type };
+  if (x) return { name: x.name, r: findDJ(x.name, true), start: +new Date(x.start), end: +new Date(x.end), type: x.type };
   if (RK_NOW && /resident|guest/i.test(RK_NOW.artist || "")) { // a DJ show that is not (yet) in the calendar
-    const name = showName(RK_NOW.artist), r = findDJ(name);
+    const name = showName(RK_NOW.artist), r = findDJ(name, true);
     if (name) return { name, r, start: RK_NOW.started_at ? +new Date(RK_NOW.started_at) : 0, end: RK_NOW.end_at ? +new Date(RK_NOW.end_at) : 0, type: /guest/i.test(RK_NOW.artist) ? "Guest" : "Resident" };
   }
   return null;
@@ -954,7 +956,7 @@ function drawNext(r, box = $("#pNext"), max = 6) {
   box.hidden = false;
 }
 // residents
-let ALL = [], shown = 18, onlyNew = false; // first 18 residents, "Show more" shows all the rest (Dragan, 11.12.2026)
+let ALL = [], WAIT = [], shown = 18, onlyNew = false; // first 18 residents, "Show more" shows all the rest (Dragan, 11.12.2026)
 const fbUrl = u => typeof u === "string" && u.startsWith("https://firebasestorage.googleapis.com/") ? u : "";
 // small web copy of a photo a resident uploaded (scripts/web_photos.py, photo-web.json): the uploads are straight from
 // the camera, up to 3024x4032 and several MB, and on the iPhone dozens of them at once stayed grey or showed a "?"
@@ -999,7 +1001,9 @@ $("#more").addEventListener("click", () => { shown = Infinity; render(); });
 $("#back").addEventListener("click", () => { location.hash = "residents"; });
 function route() {
   const h = location.hash.slice(1);
-  const r = h.startsWith("dj-") && ALL.find(x => "dj-" + x.slug === h);
+  // a page hidden for the photo opens only while that DJ is on air (Dragan 19.12.2026)
+  const L = h.startsWith("dj-") && WAIT.some(x => "dj-" + x.slug === h) && liveShow();
+  const r = h.startsWith("dj-") && (ALL.find(x => "dj-" + x.slug === h) || (L && L.r && "dj-" + L.r.slug === h ? L.r : null));
   if (r) {
     document.body.classList.add("prof");
     $("#pName").textContent = r.name;
@@ -1063,7 +1067,7 @@ const residentEdits = () => getJSON("chat-config.json").then(c => Promise.all([
     .then(d => d.documents || []).catch(() => []),
   // ISR's choices per photo (admin tab "Fotos") and the automatic photo check (scripts/photo_quality.py)
   getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/photoPicks?pageSize=500&key=${c.firebase.apiKey}`)
-    .then(d => Object.fromEntries((d.documents || []).map(x => [x.name.split("/").pop(), { v: Object.fromEntries(Object.entries(x.fields?.v?.mapValue?.fields || {}).map(([k, y]) => [k, y.stringValue])) }]))).catch(() => ({})),
+    .then(d => Object.fromEntries((d.documents || []).map(x => [x.name.split("/").pop(), { t: Date.parse(x.fields?.t?.timestampValue || 0) || 0, v: Object.fromEntries(Object.entries(x.fields?.v?.mapValue?.fields || {}).map(([k, y]) => [k, y.stringValue])) }]))).catch(() => ({})),
   getJSON("photo-quality.json").catch(() => ({}))
 ])).then(([over, pages, picks, quality]) => {
   const v = x => x == null ? null : "stringValue" in x ? x.stringValue : "mapValue" in x ? Object.fromEntries(Object.entries(x.mapValue.fields || {}).map(([k, y]) => [k, v(y)]))
@@ -1073,11 +1077,13 @@ const residentEdits = () => getJSON("chat-config.json").then(c => Promise.all([
     // resident photos (Dragan 16.12.2026): a page photo ISR blocked (or the automatic check refused) is not shown, the
     // site keeps the older photo; the other approved photos show as a small gallery under the bio
     const st = u => photoStatus(u, picks[slug], quality);
+    p.photoChosen = p.photoUrl; // the DJ's own choice, shown anyway while only signed-in residents show (signedNow)
     if (p.photoUrl && st(p.photoUrl) === "no") p.photoUrl = "";
     p.gallery = p.photos.filter(u => u && u !== p.photoUrl && ["ok", "top"].includes(st(u)));
     p.photoOk = !!p.photoUrl && ["ok", "top"].includes(st(p.photoUrl));
     p.photoPick = p.photoUrl ? ((picks[slug] || {}).v || {})[photoId(p.photoUrl)] || "" : ""; // ISR's own choice
     p.photoTime = +photoId(p.photoUrl) || 0; // upload time (ms), the photo's file name
+    p.pickTime = (picks[slug] || {}).t || 0; // when ISR last chose in the admin tab "Fotos"
     over[slug] = { ...(over[slug] || {}), ...p, t: (over[slug] || {}).t || Date.parse(d.createTime) };
     if (!p.photoUrl) { if ((over[slug] || {}).photoUrl === "") delete over[slug].photoUrl; }
   }
@@ -1089,7 +1095,11 @@ const patreonNow = () => getJSON("chat-config.json").then(c => getJSON(`https://
 // day each paying resident joined on Patreon (scripts/patreon_logins.py, every few minutes): newest residents first
 const joinedNow = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/joined?key=${c.firebase.apiKey}`))
   .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
-Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("faces.json").catch(() => ({})), joinedNow(), getJSON("photo-hidden.json").catch(() => ({})), getJSON("photo-web.json").catch(() => ({}))]).then(([d, over, pay, faces, jd, photoHidden, webCopies]) => {
+// residents who signed in to Mission Control (scripts/signed_in.py, every 15 min). Dragan 19.12.2026: until most residents
+// have signed in, only their pages show, whatever the photo; the others stay hidden until they sign in. null = rule off.
+const signedNow = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/signedin?key=${c.firebase.apiKey}`))
+  .then(d => new Set(JSON.parse(d.fields.data.stringValue || "[]"))).catch(() => null);
+Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("faces.json").catch(() => ({})), joinedNow(), getJSON("photo-hidden.json").catch(() => ({})), getJSON("photo-web.json").catch(() => ({})), signedNow()]).then(([d, over, pay, faces, jd, photoHidden, webCopies, signed]) => {
   FACES = faces; WEB = webCopies;
   const known = new Set(d.map(r => r.slug));
   d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], name: r.name, bio: over[r.slug].bio || r.bio } : r)
@@ -1104,12 +1114,19 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("
   // pages hidden until the DJ uploads a good photo (photo-hidden.json, Dragan 16.12.2026): back as soon as the new
   // page photo passed the photo check or ISR approved it
   // only a photo uploaded after the page was hidden counts (or one ISR approved by hand in the admin tab "Fotos")
-  const waitsForPhoto = r => r.slug in photoHidden && !(["ok", "top"].includes(r.photoPick)
+  // (a choice ISR made before the page was hidden doesn't count either: the stricter standard of 19.12.2026 came later)
+  const waitsForPhoto = r => r.slug in photoHidden && !((["ok", "top"].includes(r.photoPick) && r.pickTime > Date.parse(photoHidden[r.slug] || 0))
     || (r.photoOk && r.photoTime > Date.parse(photoHidden[r.slug] || 0)));
   // no photo at all to show (none uploaded, or the only one blocked): page hidden until a good photo is there
   // (Dragan 19.12.2026: "solange kein gutes Foto da ist, einfach das Profil ausblenden"), back by itself once it is
   const noPhoto = r => !(fbUrl(r.photoUrl) || localUrl(r.photo));
-  ALL = d.filter(r => r.active !== false && !TEST.has(r.slug) && !waitsForPhoto(r) && !noPhoto(r))
+  // while only signed-in residents show: their page with the photo they chose, even one the photo check refused; El Figo always
+  // (Dragan 19.12.2026, he is the absolute exception)
+  if (signed) d.forEach(r => { if (signed.has(r.slug) && !fbUrl(r.photoUrl) && fbUrl(r.photoChosen)) r.photoUrl = r.photoChosen; });
+  const shows = r => signed ? (signed.has(r.slug) || r.slug === "el-figo") : !waitsForPhoto(r);
+  const real = r => r.active !== false && !TEST.has(r.slug) && !noPhoto(r);
+  WAIT = d.filter(r => real(r) && !shows(r)); // their show still gets photo and bio while it runs (findDJ live)
+  ALL = d.filter(r => real(r) && shows(r))
     .sort((a, b) => day(b) - day(a) || (b.photo ? 1 : 0) - (a.photo ? 1 : 0) || String(a.name || "").localeCompare(String(b.name || "")));
   render(); route(); drawSchedule(); drawUpcoming(); drawSpot();
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });

@@ -1038,7 +1038,7 @@ function drawGal() {
   }).join("") || (OLDPHOTO ? `<figure class="main"><img src="${esc(OLDPHOTO)}" alt=""><figcaption>${esc(t("Your current page photo"))}</figcaption></figure>` : "");
   if (MAIN && stOf(MAIN) === "no") setMsg($("#gMsg"), t("We can't use your page photo. Please pick another one or upload a new photo."), "err");
   // page hidden until a good photo is in (photo-hidden.json, Dragan 16.12.2026); the site shows it again once the page photo passed
-  else if (acc.slug in HIDDEN && !(MAIN && (["ok", "top"].includes((PICKS?.v || {})[photoId(MAIN)])
+  else if (acc.slug in HIDDEN && !(MAIN && ((["ok", "top"].includes((PICKS?.v || {})[photoId(MAIN)]) && (PICKS?.t?.toMillis?.() || 0) > Date.parse(HIDDEN[acc.slug] || 0))
     || (["ok", "top"].includes(stOf(MAIN)) && +photoId(MAIN) > Date.parse(HIDDEN[acc.slug] || 0))))) setMsg($("#gMsg"), t("Your page is hidden on our website until you add a good photo: a sharp portrait with your face clearly visible."), "err");
   const full = GAL.length >= MAX_PHOTOS;
   $("#galAdd").setAttribute("aria-disabled", full);
@@ -1118,7 +1118,11 @@ async function loadPage() {
   for (const p of LINKS.LIST) $("#eL-" + p.key).value = links[p.key] || "";
   GAL = pagePhotos(pending); MAIN = pending?.photoUrl || GAL[0] || "";
   OLDPHOTO = fbPhoto(r.photoUrl) || (r.photo ? "../" + r.photo : "");
-  [QUAL, PICKS, HIDDEN] = await Promise.all([loadQuality(), loadPicks(acc.slug), fetch("../photo-hidden.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({}))]);
+  let signedRule;
+  [QUAL, PICKS, HIDDEN, signedRule] = await Promise.all([loadQuality(), loadPicks(acc.slug), fetch("../photo-hidden.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({})),
+    fsM.getDoc(fsM.doc(db, "public", "signedin")).then(d => d.exists()).catch(() => false)]);
+  // while the website shows only signed-in residents, whatever the photo (Dragan 19.12.2026), this DJ's page is online
+  if (signedRule) HIDDEN = {};
   drawGal();
   $("#pageLink").href = "../#dj-" + encodeURIComponent(acc.slug);
 }
