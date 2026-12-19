@@ -329,7 +329,7 @@ function previewMode(on) {
   PREVIEW = on;
   $("#portal").classList.toggle("preview", on);
   $("#previewNote").classList.toggle("hidden", !on);
-  $("#previewTiers").classList.toggle("hidden", !on);
+  $("#previewTiers").classList.add("hidden");  // residencies only after a tap on "Become a resident again" (Dragan 19.12.2026)
   document.querySelectorAll("[data-panel] > .pvlock").forEach(x => x.remove());
   if (on) document.querySelectorAll("[data-panel]").forEach(p => {
     if (OPEN_PANELS.includes(p.dataset.panel) || ["gbook", "locked"].includes(p.dataset.panel)) return;
@@ -358,7 +358,8 @@ function startPreview(u) {
 function previewOver(u) {
   $("#peBody").innerHTML = `<p>${esc(t("Your preview of Mission Control has ended. We'd love to have you back on Ibiza Stardust Radio!"))}</p>
     <p>${esc(t("Rejoin as a resident on Patreon and this login becomes your full Mission Control within a few minutes, nothing else to do."))}</p>
-    <div id="peTiers"></div>`;
+    <div class="actions"><button type="button" class="btn" data-pvtiers>${esc(t("Become a resident again"))}</button></div>
+    <div id="peTiers" class="hidden"></div>`;
   previewTiers($("#peTiers"));
   show("previewEnd");
   unsub.push(fsM.onSnapshot(fsM.doc(db, "access", u.uid), d => {
@@ -402,7 +403,9 @@ function previewTiers(box) {
 document.addEventListener("click", e => {
   if (!e.target.closest("[data-pvtiers]")) return;
   $("#pvToast")?.classList.remove("on");
-  $("#previewTiers").scrollIntoView({ behavior: "smooth", block: "start" });
+  const box = $("#previewEnd").offsetParent ? $("#peTiers") : $("#previewTiers");
+  box.classList.remove("hidden");
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
 // preview: what would change something only says "Only for Residents" (the server refuses it anyway). Panels other than
