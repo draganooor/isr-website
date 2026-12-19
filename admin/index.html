@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../portal/portal.css?v=5">
-<link rel="stylesheet" href="../portal/community.css?v=8">
+<link rel="stylesheet" href="../portal/community.css?v=10">
 </head>
 <body>
 <style>
@@ -79,13 +79,13 @@
   <section id="portal" class="hidden">
     <div class="card" id="signups" hidden><p class="mute small">Mission-Control-Anmeldungen laden…</p></div>
     <div class="tabs" role="tablist">
-      <button role="tab" data-tab="community" aria-selected="false">Community</button>
+      <button role="tab" data-tab="community" aria-selected="true">Community</button>
       <button role="tab" data-tab="guests" aria-selected="false">Gäste<span class="n" id="nGuests" hidden></span></button>
       <button role="tab" data-tab="tracks" aria-selected="false">Tracks<span class="n" id="nTracks" hidden></span></button>
       <button role="tab" data-tab="stats" aria-selected="false">Statistik</button>
       <button role="tab" data-tab="log" aria-selected="false">Protokoll</button>
       <button role="tab" data-tab="wheel" aria-selected="false">Glücksrad<span class="n" id="nWheel" hidden></span></button>
-      <button role="tab" data-tab="shows" aria-selected="true">Shows<span class="n" id="nShows" hidden></span></button>
+      <button role="tab" data-tab="shows" aria-selected="false">Shows<span class="n" id="nShows" hidden></span></button>
       <button role="tab" data-tab="promo" aria-selected="false">Promo<span class="n" id="nPromo" hidden></span></button>
       <button role="tab" data-tab="slots" aria-selected="false">Slots</button>
       <button role="tab" data-tab="push" aria-selected="false">Push<span class="n" id="nPush" hidden></span></button>
@@ -95,7 +95,7 @@
 
     <div class="search"><input type="search" id="adminSearch" placeholder="Suchen: DJ-Name, Name, E-Mail, Instagram, Titel …" autocomplete="off"></div>
 
-    <div data-panel="shows">
+    <div data-panel="shows" class="hidden">
       <div class="card"><h2>Neue Shows</h2>
         <p class="mute small">Herunterladen, bei Radio King hochladen, dann „Programmiert“ tippen. Die Datei wird dann hier gelöscht, damit kein Speicher kostet.</p>
         <ul class="list" id="showsNew"></ul></div>
@@ -237,7 +237,7 @@
     <div data-panel="wheel" class="hidden">
       <div class="card"><h2>Gewinne zu erledigen</h2><p class="mute small" id="wheelWaiting"></p><ul class="list" id="wheelTodo"><li class="mute">Lädt…</li></ul></div>
       <details class="card" id="wheelWins"><summary style="cursor:pointer"><h2 style="display:inline">Wer hat was gewonnen</h2> <span class="mute small">(antippen zum Aufklappen)</span></summary>
-        <div class="actions"><select id="wheelMonth" aria-label="Monat"></select><label class="small"><input type="checkbox" id="wheelBlanks"> Nieten zeigen</label></div>
+        <div class="actions"><select id="wheelMonth" aria-label="Monat"></select></div>
         <p class="small" id="wheelSum"></p>
         <div style="overflow-x:auto"><table class="small" style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left"><th>Gedreht</th><th>DJ</th><th>Gewinn</th><th>Stand</th></tr></thead><tbody id="wheelLog"><tr><td colspan="4" class="mute">Lädt…</td></tr></tbody></table></div>
         <p class="mute small" id="wheelOdds"></p></details>
@@ -252,6 +252,26 @@
     </div>
 
     <div data-panel="slots" class="hidden">
+      <div class="card" id="ttCard"><h2>Test: Buchungskalender je Stufe</h2>
+        <p class="mute small">Zeigt den Buchungskalender genau so, wie ein Resident dieser Patreon-Stufe ihn in Mission Control sieht (gleicher Code). Es wird nichts gebucht. Buchungen anderer Residents sind hier nicht eingezeichnet.</p>
+        <label for="ttTier">Patreon-Stufe</label><select id="ttTier"></select>
+        <div class="row">
+          <div><label for="ttBooked">Diesen Monat schon gebucht</label><input id="ttBooked" type="number" min="0" max="9" value="0"></div>
+          <div><label><input type="checkbox" id="ttBonus"> Glücksrad: Extra-Slot gewonnen (diesen Monat)</label>
+            <label><input type="checkbox" id="ttFixed"> Hat feste Slots (schwarz im Kalender)</label></div>
+        </div>
+        <p class="small" id="ttInfo"></p>
+        <p class="mute small" id="ttFixedNote" hidden>Residents mit festen Slots sehen keinen Buchungskalender, nur ihre Termine unter „Your booked slots“.</p>
+        <div id="ttCalWrap">
+          <div class="weeknav"><button type="button" class="btn ghost" id="ttPrev" aria-label="Voriger Monat">‹</button><b id="ttMonth"></b><button type="button" class="btn ghost" id="ttNext" aria-label="Nächster Monat">›</button></div>
+          <div class="cal" id="ttCal" role="grid"></div>
+          <div id="ttTimes"></div>
+        </div>
+      </div>
+      <div class="card"><h2>Soll je Stufe zum Abhaken</h2>
+        <p class="mute small">Startzeiten der Shows in Ibiza-Zeit. Stufe antippen = oben im Test-Kalender öffnen. Häkchen werden nur in diesem Browser gespeichert.</p>
+        <div style="overflow-x:auto"><table class="small" id="ttTable" style="border-collapse:collapse;width:100%"></table></div>
+      </div>
       <div class="card"><h2>Gebuchte Slots</h2>
         <p class="mute small">Alle Zeiten in Ibiza-Zeit. „Stornieren“ löscht die Buchung (auch im Google-Kalender), der Slot ist dann wieder frei. „Entsperren“ hebt eine Sperre oder Reservierung auf.</p>
         <ul class="list" id="slotList"></ul></div>
@@ -317,7 +337,7 @@
       </div>
     </div>
 
-    <div data-panel="community" class="hidden">
+    <div data-panel="community">
       <p class="mute small">Du schreibst hier als „Ibiza Stardust Radio“. In #announcements kann nur ISR schreiben. Bei jeder Nachricht: Anpinnen, Löschen. Auf einen Namen tippen: 24 Std. / 7 Tage stummschalten oder sperren. Nachrichten gegen die Hausregeln werden gar nicht erst gepostet und landen unten unter „Blockierte Nachrichten“.</p>
       <div id="community"></div>
       <details id="trKeySet" class="card" style="margin-top:16px"><summary class="small">Chat-Übersetzung: Claude-API-Schlüssel</summary>
@@ -344,11 +364,12 @@
         <p class="msg" id="iMsg"></p>
       </form>
       <div class="card"><h2>Test-Login</h2><div id="testLogin"></div></div>
+      <div class="card"><h2>Probezugänge Ex-Residents</h2><p class="mute small">14 Tage Mission Control zum Ansehen (Chat und Buchungskalender nur lesen). Wer wieder auf Patreon beitritt, bekommt automatisch den vollen Zugang.</p><div id="previews"></div></div>
       <div class="card"><h2>Residents mit Zugang</h2><ul class="list" id="people"></ul></div>
     </div>
   </section>
 </main>
 <script src="../social.js?v=3"></script>
-<script type="module" src="app.js?v=77"></script>
+<script type="module" src="app.js?v=89"></script>
 </body>
 </html>

@@ -16,7 +16,21 @@
 // to each message. A post (not your own) in another language than the reader's simply shows the translation, no hint and no
 // "show original" (Dragan 19.12.: everyone writes and reads in their own language); the stored text stays exactly as written.
 // After an edit the translation counts only once trSrc matches the new text again (about a minute later).
-import { db, fsM, $, esc, fbPhoto, residents } from "./fb.js";
+//
+// Photos (Dragan 19.12.2026): residents can post a photo in Resident Chat and Collab Chat (not in Announcements, ISR can
+// everywhere). The browser makes it smaller first (longest side 1600 px, JPEG), then it goes to Firebase Storage
+// community/{channel}/{uid}/{file} (storage.rules) and the message gets
+//   img    {path, url, w, h}; text may then be "" (a photo without words). Deleting the message also deletes the file.
+//
+// Watchdog (Dragan 19.12.2026: "Alles muss positiv sein"): every message of a resident, text and photo, is checked by
+// Claude on the server (scripts/community_moderate.py, within seconds) against ISR's chat rules: no other radios or
+// platforms, nothing negative about ISR, nothing negative, too personal, political, racist, sarcastic or mocking.
+//   chk    true on every new resident message (firestore.rules insist), also set again after an edit
+//   ok     set by the server only: true = fine, false = blocked; why = short German reason for ISR
+// Until the check is done and when blocked, only the sender and ISR see the message. Blocked ones are also listed for
+// ISR under "Blockierte Nachrichten" (communityBlocked) with "Freigeben". Older messages (no chk) stay as they were.
+// The quick word check in the browser (portal/rules.js) still stops obvious cases before they are even sent.
+import { db, fsM, $, esc, fbPhoto, residents, st, stM } from "./fb.js";
 import { ruleHit } from "./rules.js?v=1";
 import { LANGS } from "./i18n.js?v=12";
 
@@ -27,17 +41,25 @@ export const CHANNELS = [
 ];
 const REACT = ["🔥", "🙌", "❤️", "😂", "👏", "🎧"];
 const PAGE = 60, MAXLEN = 2000;
+const IMG_MAX = 1600, IMG_BYTES = 2.5 * 1024 * 1024; // longest side in px, upper limit after making it smaller
 const tz = { timeZone: "Europe/Madrid" };
 const IG_BASE = "https://instagram.com/";
 
 // opts: { root, tab, me (Firebase user), acc ({slug, name}, null for ISR), admin (bool), t, tn, LOC, unsub (array) }
 export function startCommunity(opts) {
   const { root, tab, me, acc, admin, t, LOC } = opts, L = opts.LANG || "en";
+  // preview of Mission Control for former residents (Dragan 19.12.2026): they read everything, but write, react and
+  // get notifications only once they are residents again (firestore.rules preview(): reading only)
+  const RO = !!opts.readOnly;
   const GROUP = { hr: "hbs", bs: "hbs", sr: "hbs" }; // Croatian, Bosnian, Serbian readers understand each other's posts
   const g = l => GROUP[l] || l;
   // translation of a message for this reader ("" = show the original)
   const trOf = m => (m && m.uid !== me.uid && m.tr && m.trSrc === m.text && m.trLang && g(m.trLang) !== g(L) && typeof m.tr[L] === "string") ? m.tr[L] : "";
   const shown = m => trOf(m) || m.text;
+  // what stands for a message in pins and quotes: its text, or "📷 Photo" for a photo without words
+  const label = m => shown(m) || (m.img ? "📷 " + t("Photo") : "");
+  // resident messages wait for the server's check (ok); until then and when blocked only the sender and ISR see them
+  const visible = m => typeof m.text === "string" && (!m.chk || m.ok === true || m.uid === me.uid || admin);
   const unsub = [];
   const seenKey = ch => `isr-comm-seen-${me.uid}-${ch}`;
   const getSeen = ch => { try { return +localStorage.getItem(seenKey(ch)) || 0; } catch (e) { return 0; } };
@@ -48,10 +70,11 @@ export function startCommunity(opts) {
   const hm = v => new Date(v).toLocaleTimeString(LOC, { ...tz, hour: "2-digit", minute: "2-digit" });
 
   let cur = "general", first = "general", msgs = [], pins = [], limit = PAGE, last = {}, open = false, mod = {}, mods = {};
+  let approve = async () => {}; // ISR only, set below
   let started = false, people = null, byUid = {}, bySlug = {}, igMap = {}, reply = null, editing = null, chUnsub = [];
 
-  root.innerHTML = `<div class="card comm">
-    <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}<button type="button" data-ch="people">${esc(t("Residents"))}</button>${admin ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
+  root.innerHTML = `<div class="card comm">${admin ? '<div class="cadmin"></div>' : ""}
+    <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}<button type="button" data-ch="people">${esc(t("Residents"))}</button>${admin || RO ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
     <div class="cpushbar hidden"></div>
     <p class="mute small cinfo"></p>
     <div class="ctip hidden"><span>🌍 ${esc(t("The whole chat appears in your chosen language. You can write in any language you like, including your chosen language. The other chat members see what you write in their own language."))}</span><button type="button" class="btn ghost">${esc(t("Got it"))}</button></div>
@@ -59,16 +82,17 @@ export function startCommunity(opts) {
     <div class="cbody">
       <div class="cmsgs" aria-live="polite"></div>
       <div class="cbar hidden"><span></span><button type="button" class="linkbtn" aria-label="${esc(t("Close"))}" title="${esc(t("Close"))}">✕</button></div>
-      <form class="cform"><textarea rows="1" maxlength="${MAXLEN}" placeholder="${esc(t("Write a message…"))}"></textarea><button class="btn">${esc(t("Send"))}</button></form>
+      <div class="cimgpre hidden"><img alt=""><button type="button" class="linkbtn" aria-label="${esc(t("Close"))}" title="${esc(t("Close"))}">✕</button></div>
+      <form class="cform"><label class="cphoto" title="${esc(t("Add a photo"))}" aria-label="${esc(t("Add a photo"))}">📷<input type="file" accept="image/*" hidden></label><textarea rows="1" maxlength="${MAXLEN}" placeholder="${esc(t("Write a message…"))}"></textarea><button class="btn">${esc(t("Send"))}</button></form>
       <div class="cmention hidden"></div>
       <p class="msg cnote"></p>
     </div>
     <div class="cpeople hidden"><input type="search" placeholder="${esc(t("Search residents"))}"><ul class="list"></ul></div>
-    ${admin ? '<div class="cadmin"></div>' : `<p class="mute small">${esc(t("Only paying residents can see this community. Please keep it friendly and respectful."))}</p>`}
+    ${admin ? "" : RO ? `<p class="mute small">${esc(t("Preview: you can read the chats. Writing is only for residents."))}</p>` : `<p class="mute small">${esc(t("Only paying residents can see this community. Please keep it friendly and respectful."))}</p>`}
   </div>
   <div class="cpop hidden" role="dialog" aria-modal="true"><div class="card"></div></div>`;
   const q = s => root.querySelector(s);
-  const list = q(".cmsgs"), form = q(".cform"), ta = form.querySelector("textarea"), note = q(".cnote"), bar = q(".cbar"), pop = q(".cpop");
+  const list = q(".cmsgs"), form = q(".cform"), ta = form.querySelector("textarea"), sendBtn = form.querySelector("button.btn"), photoIn = form.querySelector(".cphoto input"), pre = q(".cimgpre"), note = q(".cnote"), bar = q(".cbar"), pop = q(".cpop");
   const setNote = (s, k = "err") => { note.textContent = s; note.className = "msg cnote " + (s ? k : ""); };
 
   // ---- people: public resident pages + everyone who opened the community (residents without a page too) ----
@@ -117,28 +141,54 @@ export function startCommunity(opts) {
     const myR = (m.react || {})[me.uid];
     const name = m.isr ? "Ibiza Stardust Radio" : m.name;
     const canWrite = !(CHANNELS.find(c => c.id === cur).isrOnly && !admin);
-    return `${newDay ? `<div class="cday">${esc(day(at))}</div>` : ""}<div class="cm${same ? " same" : ""}${m.isr ? " isr" : ""}${m.pinned ? " pinned" : ""}" data-id="${esc(m.id)}">
+    return `${newDay ? `<div class="cday">${esc(day(at))}</div>` : ""}<div class="cm${same ? " same" : ""}${m.isr ? " isr" : ""}${m.chk && m.ok !== true ? " unchecked" : ""}${m.pinned ? " pinned" : ""}" data-id="${esc(m.id)}">
       ${same ? '<span class="cav sp"></span>' : m.isr ? '<img class="cav" src="../img/favicon-64.png" alt="">' : `<button type="button" class="cavb" data-who="${esc(m.uid)}" data-slug="${esc(m.slug)}">${avatar(p, m.name)}</button>`}
       <div class="cmain">
         ${same ? "" : `<div class="chead">${m.isr ? `<b>${esc(name)}</b> <span class="pill done">ISR</span>` : `<button type="button" class="cname" data-who="${esc(m.uid)}" data-slug="${esc(m.slug)}">${esc(name)}</button>`} <time>${esc(hm(at))}</time>${m.pinned ? ` <span class="pill new">📌 ${esc(t("Pinned"))}</span>` : ""}</div>`}
         ${m.reply ? `<button type="button" class="cquote" data-jump="${esc(m.reply.id || "")}"><b>${esc(m.reply.name || "")}</b> ${esc(String(quoted(m.reply)).slice(0, 140))}</button>` : ""}
-        <div class="ctext">${fmt(shown(m))}${m.edited ? ` <span class="mute small">(${esc(t("edited"))})</span>` : ""}</div>
+        ${imgHtml(m, mine)}
+        ${shown(m) || m.edited ? `<div class="ctext">${fmt(shown(m))}${m.edited ? ` <span class="mute small">(${esc(t("edited"))})</span>` : ""}</div>` : ""}
+        ${checkHtml(m, mine)}
         ${Object.keys(counts).length ? `<div class="creact">${Object.entries(counts).map(([e, n]) => `<button type="button" data-react="${e}"${myR === e ? ' class="on"' : ""}>${e} ${n}</button>`).join("")}</div>` : ""}
-        <div class="cact">
+        ${RO ? "" : `<div class="cact">
           <span class="cpick hidden">${REACT.map(e => `<button type="button" data-react="${e}">${e}</button>`).join("")}</span>
           <button type="button" data-a="react" aria-label="${esc(t("React"))}" title="${esc(t("React"))}">☺︎+</button>
           ${canWrite ? `<button type="button" data-a="reply">${esc(t("Reply"))}</button>` : ""}
           ${mine ? `<button type="button" data-a="edit">${esc(t("Edit"))}</button>` : ""}
           ${mine || admin ? `<button type="button" data-a="del">${esc(t("Delete"))}</button>` : ""}
           ${admin ? `<button type="button" data-a="pin">${m.pinned ? "Lösen" : "Anpinnen"}</button>` : ""}
-        </div>
+          ${admin && m.chk && m.ok !== true ? `<button type="button" data-a="approve">Freigeben</button>` : ""}
+        </div>`}
       </div></div>`;
   }
 
   // the quoted text of a reply, in the reader's language when the quoted message is loaded and translated
   function quoted(rp) {
     const o = msgs.find(x => x.id === rp.id) || pins.find(x => x.id === rp.id);
-    return (o && trOf(o)) || rp.text || "";
+    return (o && (trOf(o) || label(o))) || rp.text || "📷";
+  }
+  // a photo in a message; pending or blocked ones only reach the sender and ISR (see visible)
+  function imgHtml(m, mine) {
+    const im = m.img; if (!im || typeof im.url !== "string" || !fbPhoto(im.url)) return "";
+    const w = Math.round(+im.w || 0), h = Math.round(+im.h || 0);
+    return `<button type="button" class="cimg${m.ok === false ? " blocked" : ""}" data-img="${esc(im.url)}"><img src="${esc(im.url)}" alt=""${w && h ? ` width="${w}" height="${h}"` : ""} loading="lazy"></button>`;
+  }
+  // state of the server's check, only for the sender and ISR
+  function checkHtml(m, mine) {
+    if (!m.chk || m.ok === true || !(mine || admin)) return "";
+    if (m.ok === false) return admin ? `<p class="small"><span class="pill late">Blockiert${m.why ? ": " + esc(m.why) : ""}</span> <span class="mute">Nur du und der DJ sehen den Beitrag.</span></p>`
+      : `<p class="msg err small">${esc(t("This message can't be posted in the community."))}</p>`;
+    if (admin) return `<p class="mute small">Wird geprüft, die anderen sehen den Beitrag noch nicht.</p>`;
+    return m.img ? `<p class="mute small">${esc(t("Your photo is being checked. The others will see it in a few seconds."))}</p>` : "";
+  }
+  function bigImg(url) {
+    const box = document.createElement("div");
+    box.className = "cpop cbig"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+    box.innerHTML = `<img src="${esc(url)}" alt=""><button type="button" class="btn ghost" data-close>${esc(t("Close"))}</button>`;
+    const close = () => { box.remove(); document.removeEventListener("keydown", esc_); };
+    const esc_ = e => { if (e.key === "Escape") close(); };
+    box.addEventListener("click", close); document.addEventListener("keydown", esc_);
+    document.body.appendChild(box);
   }
   function draw() {
     if (!started) return;
@@ -150,11 +200,11 @@ export function startCommunity(opts) {
     list.dataset.drawn = "1";
     const pb = q(".cpins");
     pb.classList.toggle("hidden", !pins.length);
-    pb.innerHTML = pins.map(m => `<button type="button" data-jump="${esc(m.id)}">📌 <b>${esc(m.isr ? "Ibiza Stardust Radio" : m.name)}</b> ${esc(shown(m).slice(0, 160))}${shown(m).length > 160 ? "…" : ""}</button>`).join("");
+    pb.innerHTML = pins.map(m => `<button type="button" data-jump="${esc(m.id)}">📌 <b>${esc(m.isr ? "Ibiza Stardust Radio" : m.name)}</b> ${esc(label(m).slice(0, 160))}${label(m).length > 160 ? "…" : ""}</button>`).join("");
     const muted = !admin && (mod.banned || ms(mod.muteUntil || 0) > Date.now());
-    const closed = !!ch.isrOnly && !admin;
+    const closed = (!!ch.isrOnly && !admin) || RO;
     form.classList.toggle("hidden", closed);
-    ta.disabled = muted; form.querySelector("button").disabled = muted;
+    ta.disabled = muted; sendBtn.disabled = muted; photoIn.disabled = muted;
     const mutedText = t("You can't write in the community right now.");
     if (muted) setNote(mutedText); else if (note.textContent === mutedText) setNote("");
     // the newest message is read; the server time in communityMeta can be a moment later than the one seen here
@@ -184,10 +234,10 @@ export function startCommunity(opts) {
     stopChannel();
     const col = fsM.collection(db, "community", cur, "msgs");
     chUnsub.push(fsM.onSnapshot(fsM.query(col, fsM.orderBy("t", "desc"), fsM.limit(limit)), s => {
-      msgs = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(m => typeof m.text === "string").reverse(); draw();
+      msgs = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(visible).reverse(); draw();
     }, () => { list.innerHTML = `<p class="mute">${esc(t("The community could not be loaded right now."))}</p>`; }));
     chUnsub.push(fsM.onSnapshot(fsM.query(col, fsM.where("pinned", "==", true)), s => {
-      pins = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(m => typeof m.text === "string").sort((a, b) => mt(b) - mt(a)); draw();
+      pins = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(visible).sort((a, b) => mt(b) - mt(a)); draw();
     }, () => {}));
   }
   function pick(ch) {
@@ -249,8 +299,10 @@ export function startCommunity(opts) {
     const more = e.target.closest(".cmore button"); if (more) { limit += PAGE; list.dataset.drawn = "1"; return watchChannel(); }
     const who = e.target.closest("[data-who],[data-slug]"); if (who && (who.classList.contains("cname") || who.classList.contains("cavb"))) return card(who.dataset.who, who.dataset.slug);
     const jump = e.target.closest("[data-jump]"); if (jump) return jumpTo(jump.dataset.jump);
+    const big = e.target.closest("[data-img]"); if (big) return bigImg(big.dataset.img);
     const row = e.target.closest(".cm"); if (!row) return;
     const m = msgs.find(x => x.id === row.dataset.id); if (!m) return;
+    if (RO) { if (!e.target.closest("a,button")) row.classList.toggle("open"); return; } // reading only
     const ref = fsM.doc(db, "community", cur, "msgs", m.id);
     const r = e.target.closest("[data-react]");
     if (r) {
@@ -261,8 +313,14 @@ export function startCommunity(opts) {
     const a = e.target.closest("[data-a]")?.dataset.a;
     if (a === "react") return row.querySelector(".cpick").classList.toggle("hidden");
     if (a === "reply") { editing = null; reply = { id: m.id, name: m.isr ? "Ibiza Stardust Radio" : m.name, text: m.text.slice(0, 140) }; showBar(t("Replying to {name}", { name: reply.name })); return ta.focus(); }
-    if (a === "edit") { reply = null; editing = m.id; ta.value = m.text; showBar(t("Editing your message")); grow(); return ta.focus(); }
-    if (a === "del") { if (confirm(t("Delete this message?"))) fsM.deleteDoc(ref).catch(err => setNote(err.message || String(err))); return; }
+    if (a === "edit") { reply = null; dropPhoto(); editing = m.id; ta.value = m.text; showBar(t("Editing your message")); grow(); return ta.focus(); }
+    if (a === "del") {
+      if (confirm(t("Delete this message?"))) fsM.deleteDoc(ref).then(() => {
+        if (m.img?.path) stM.deleteObject(stM.ref(st, m.img.path)).catch(() => {}); // the photo goes with it
+      }).catch(err => setNote(err.message || String(err)));
+      return;
+    }
+    if (a === "approve" && admin) return approve(cur, m.id).catch(err => setNote(err.message || String(err)));
     if (a === "pin" && admin) return fsM.updateDoc(ref, { pinned: !m.pinned }).catch(err => setNote(err.message || String(err)));
     if (!e.target.closest("a,button")) row.classList.toggle("open"); // phones: tap a message to show its buttons
   });
@@ -300,42 +358,95 @@ export function startCommunity(opts) {
     q(".cmention").classList.add("hidden");
   });
 
+  // ---- photos: made smaller in the browser before the upload ----
+  let photo = null; // {blob, w, h, url}
+  function dropPhoto() { if (photo) URL.revokeObjectURL(photo.url); photo = null; pre.classList.add("hidden"); photoIn.value = ""; }
+  pre.querySelector("button").addEventListener("click", dropPhoto);
+  async function shrink(file) {
+    let src;
+    try { src = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+    catch (e) { // older Safari: through an <img>
+      const u = URL.createObjectURL(file);
+      try { src = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; }); }
+      finally { URL.revokeObjectURL(u); }
+    }
+    const W = src.width || src.naturalWidth, H = src.height || src.naturalHeight;
+    if (!W || !H) throw new Error("no image");
+    const k = Math.min(1, IMG_MAX / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(src, 0, 0, w, h);
+    if (src.close) src.close();
+    let blob = null;
+    for (const qy of [0.85, 0.72, 0.6]) {
+      blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", qy));
+      if (blob && blob.size <= IMG_BYTES) break;
+    }
+    if (!blob || blob.size > IMG_BYTES) throw new Error("too big");
+    return { blob, w, h, url: URL.createObjectURL(blob) };
+  }
+  photoIn.addEventListener("change", async () => {
+    const f = photoIn.files && photoIn.files[0]; if (!f) return;
+    if (editing) clearBar();
+    setNote(t("Loading…"), "");
+    try {
+      const p = await shrink(f);
+      dropPhoto(); photo = p;
+      pre.querySelector("img").src = p.url; pre.classList.remove("hidden"); setNote(""); ta.focus();
+    } catch (err) {
+      console.error(err); dropPhoto(); setNote(t("This file can't be used as a photo. Please choose a JPG or PNG."));
+    }
+  });
+
   let sending = false;
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const text = ta.value.replace(/\s+$/, "").replace(/^\s*\n/, "");
-    if (!text.trim() || sending) return;
+    if ((!text.trim() && !(photo && !editing)) || sending) return;
     const ch = cur;
-    if (!admin) {
-      const why = ruleHit(text);
-      if (why) {
-        fsM.addDoc(fsM.collection(db, "communityBlocked"), { uid: me.uid, slug: acc.slug, name: acc.name, ch, text: text.slice(0, MAXLEN), why, t: fsM.serverTimestamp() }).catch(() => {});
-        return setNote(t("This message can't be posted in the community."));
-      }
+    // quick word check (portal/rules.js): a new message that breaks it is stored already blocked, so ISR can still
+    // release it on the admin page; an edit that breaks it is not saved
+    const why = admin ? "" : ruleHit(text);
+    if (why && editing) {
+      fsM.addDoc(fsM.collection(db, "communityBlocked"), { uid: me.uid, slug: acc.slug, name: acc.name, ch, text: text.slice(0, MAXLEN), why, t: fsM.serverTimestamp() }).catch(() => {});
+      return setNote(t("This message can't be posted in the community."));
     }
-    sending = true; form.querySelector("button").disabled = true;
+    sending = true; sendBtn.disabled = true;
     try {
+      let img = null;
+      if (photo && !editing) {
+        setNote(t("Uploading photo…"), "");
+        const path = `community/${ch}/${me.uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`, r = stM.ref(st, path);
+        await stM.uploadBytes(r, photo.blob, { contentType: "image/jpeg" });
+        img = { path, url: await stM.getDownloadURL(r), w: photo.w, h: photo.h };
+      }
       if (editing) {
-        await fsM.updateDoc(fsM.doc(db, "community", ch, "msgs", editing), { text, edited: fsM.serverTimestamp() });
+        // an edited message is checked again (ISR's own messages are never checked)
+        await fsM.updateDoc(fsM.doc(db, "community", ch, "msgs", editing), admin ? { text, edited: fsM.serverTimestamp() }
+          : { text, edited: fsM.serverTimestamp(), chk: true, ok: fsM.deleteField(), why: fsM.deleteField() });
       } else {
         const d = admin ? { uid: me.uid, slug: "", name: "Ibiza Stardust Radio", isr: true, text, t: fsM.serverTimestamp() }
           : { uid: me.uid, slug: acc.slug, name: acc.name, text, t: fsM.serverTimestamp() };
         if (reply) d.reply = reply;
-        await fsM.addDoc(fsM.collection(db, "community", ch, "msgs"), d);
-        const lr = fsM.doc(db, "communityMeta", "last");
+        if (img) d.img = img;
+        if (!admin) d.chk = true; // checked by the server before the others see it
+        if (why) { d.ok = false; d.why = why; }
+        const nr = await fsM.addDoc(fsM.collection(db, "community", ch, "msgs"), d);
+        if (why) fsM.addDoc(fsM.collection(db, "communityBlocked"), { uid: me.uid, slug: acc.slug, name: acc.name, ch, text: text.slice(0, MAXLEN), why,
+          msg: nr.id, ...(img ? { img: img.url } : {}), t: fsM.serverTimestamp() }).catch(() => {});
+        const lr = fsM.doc(db, "communityMeta", "last"); // also wakes the server's check right away
         (admin ? fsM.setDoc(lr, { [ch]: fsM.serverTimestamp() }, { merge: true }) : fsM.updateDoc(lr, { [ch]: fsM.serverTimestamp() })).catch(() => {});
       }
-      ta.value = ""; editing = null; clearBar(); setNote("");
+      ta.value = ""; editing = null; clearBar(); setNote(""); if (img) dropPhoto();
       list.scrollTop = list.scrollHeight;
     } catch (err) {
       setNote(err.code === "permission-denied" ? t("You can't write in the community right now.") : (err.message || String(err)));
     }
-    sending = false; form.querySelector("button").disabled = false;
+    sending = false; sendBtn.disabled = false;
   });
 
 
   // ---- push notifications (portal/community-push.js, Dragan 17.12.2026); residents only, loaded with the tab ----
-  if (!admin) {
+  if (!admin && !RO) {
     const bell = q(".cbell");
     import("./community-push.js?v=2").then(m => {
       const p = m.startCommunityPush({ me, t, LANG: opts.LANG, channels: CHANNELS, bar: q(".cpushbar"), pop: pop,
@@ -349,21 +460,69 @@ export function startCommunity(opts) {
     // residents may only update the unread-mark document, so ISR's admin page creates it once
     fsM.getDoc(fsM.doc(db, "communityMeta", "last")).then(d => d.exists() || fsM.setDoc(d.ref, { general: fsM.serverTimestamp() })).catch(() => {});
     const box = q(".cadmin");
-    let blockedList = [];
+    let blockedList = [], follow = {};
+    // "Claude soll klären" (Dragan 19.12.2026): the case goes to communityFollowup, the sync job puts it into the
+    // Google Sheet "ISR Chat – zu klären", Claude writes to the DJ on Instagram and reports back (status, result)
+    unsub.push(fsM.onSnapshot(fsM.collection(db, "communityFollowup"), s => { follow = {}; s.forEach(d => { follow[d.id] = d.data(); }); drawAdmin(); }, () => {}));
+    const followHtml = b => {
+      const f = follow[b.id]; if (!f) return "";
+      const done = /erledigt|geklärt/i.test(f.status || "");
+      return `<p class="small"><span class="pill ${done ? "done" : "new"}">${done ? "Geklärt" : "Mario klärt per Instagram"}</span>${f.result ? " " + esc(f.result) : ""}</p>`;
+    };
+    // blocked messages in German for ISR (Dragan 19.12.2026): the translation the server made for the message
+    // (tr.de, scripts/community_translate.py, a few seconds after sending), original text underneath
+    const trMsg = {}, trWatch = {};
+    const watchTr = () => {
+      for (const b of blockedList) if (b.msg && b.ch && !trWatch[b.msg]) {
+        trWatch[b.msg] = fsM.onSnapshot(fsM.doc(db, "community", b.ch, "msgs", b.msg), d => { trMsg[b.msg] = d.exists() ? d.data() : null; drawAdmin(); }, () => {});
+        unsub.push(trWatch[b.msg]);
+      }
+    };
+    const blockedText = b => {
+      if (!b.text) return "";
+      // German from the server (scripts/community_moderate.py adds de to every blocked entry, old ones too)
+      if (typeof b.de === "string") return b.de && b.de.trim() !== b.text.trim() ? `<p class="pre">${esc(b.de)}</p><p class="mute small pre">Original: ${esc(b.text)}</p>` : `<p class="pre">${esc(b.text)}</p>`;
+      const m = b.msg ? trMsg[b.msg] : null;
+      const de = m && m.trSrc === b.text && m.tr && typeof m.tr.de === "string" ? m.tr.de : "";
+      if (m && m.trSrc === b.text && (m.trLang === "de" || m.trLang === "")) return `<p class="pre">${esc(b.text)}</p>`;
+      if (de && de !== b.text) return `<p class="pre">${esc(de)}</p><p class="mute small pre">Original: ${esc(b.text)}</p>`;
+      if (m && m.trSrc !== b.text && m.text === b.text) return `<p class="pre">${esc(b.text)}</p><p class="mute small">Übersetzung kommt in ein paar Sekunden …</p>`;
+      return `<p class="pre">${esc(b.text)}</p><p class="mute small">Übersetzung kommt in ein paar Sekunden …</p>`;
+    };
+    // release a blocked message (Dragan 19.12.2026): everyone sees it, its entry in the blocked list goes away
+    approve = async (ch, id) => {
+      try { await fsM.updateDoc(fsM.doc(db, "community", ch, "msgs", id), { ok: true, why: fsM.deleteField() }); }
+      catch (err) { if (err.code !== "not-found") throw err; } // deleted in the meantime
+      await Promise.all(blockedList.filter(b => b.msg === id).map(b => fsM.deleteDoc(fsM.doc(db, "communityBlocked", b.id))));
+    };
     const drawAdmin = () => {
       const active = Object.entries(mods).filter(([, m]) => m.banned || ms(m.muteUntil || 0) > Date.now());
-      box.innerHTML = `<h3 style="margin-top:24px">Gesperrt / stumm</h3><ul class="list">${active.map(([uid, m]) => `<li><button type="button" class="cname" data-who="${esc(uid)}" data-slug="${esc(m.slug || "")}">${esc(m.name || uid)}</button> <span class="pill ${m.banned ? "late" : ""}">${m.banned ? "gesperrt" : "stumm bis " + esc(new Date(ms(m.muteUntil)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</span></li>`).join("") || '<li class="mute small">Niemand.</li>'}</ul>
-        <h3 style="margin-top:24px">Blockierte Nachrichten (Hausregeln)</h3><p class="mute small">Diese Nachrichten wurden nicht gepostet. Der DJ sah nur „kann nicht gepostet werden“.</p>
+      // blocked messages first, right at the top of the tab (Dragan 19.12.2026: "damit ich das direkt sehe")
+      box.innerHTML = `<h3 style="margin-top:0">Blockierte Nachrichten (Chat-Regeln)${blockedList.length ? ` <span class="pill late">${blockedList.length}</span>` : ""}</h3><p class="mute small">Die KI-Prüfung und der Wortfilter halten alles zurück, was nicht positiv ist oder gegen die Regeln verstößt. Die anderen sehen diese Beiträge nicht, der DJ sieht nur „kann nicht gepostet werden“. „Freigeben“ zeigt den Beitrag allen.</p>
         <ul class="list">${blockedList.map(b => `<li><b>${esc(b.name)}</b> · #${esc(b.ch)} · ${esc(new Date(mt(b)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))} <span class="pill late">${esc(b.why)}</span>
-          <p class="pre">${esc(b.text)}</p><div class="actions"><button type="button" class="btn ghost" data-who="${esc(b.uid)}" data-slug="${esc(b.slug)}" data-prof>Profil / stummschalten</button><button type="button" class="btn ghost" data-unblock="${esc(b.id)}">Erledigt</button></div></li>`).join("") || '<li class="mute small">Keine.</li>'}</ul>`;
+          ${blockedText(b)}${followHtml(b)}${fbPhoto(b.img) ? `<button type="button" class="cimg" data-img="${esc(b.img)}"><img src="${esc(b.img)}" alt="" loading="lazy"></button>` : ""}<div class="actions">${follow[b.id] ? "" : `<button type="button" class="btn ghost" data-follow="${esc(b.id)}">Mario soll klären</button>`}<button type="button" class="btn ghost" data-who="${esc(b.uid)}" data-slug="${esc(b.slug)}" data-prof>Profil / stummschalten</button>${b.msg ? `<button type="button" class="btn" data-release="${esc(b.id)}">Freigeben</button>` : ""}<button type="button" class="btn ghost" data-unblock="${esc(b.id)}">${b.msg ? "Blockiert lassen" : "Erledigt"}</button></div></li>`).join("") || '<li class="mute small">Keine.</li>'}</ul>
+        <h3 style="margin-top:24px">Gesperrt / stumm</h3><ul class="list">${active.map(([uid, m]) => `<li><button type="button" class="cname" data-who="${esc(uid)}" data-slug="${esc(m.slug || "")}">${esc(m.name || uid)}</button> <span class="pill ${m.banned ? "late" : ""}">${m.banned ? "gesperrt" : "stumm bis " + esc(new Date(ms(m.muteUntil)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</span></li>`).join("") || '<li class="mute small">Niemand.</li>'}</ul>
+`;
     };
     unsub.push(fsM.onSnapshot(fsM.collection(db, "communityMod"), s => { mods = {}; s.forEach(d => { mods[d.id] = d.data(); }); drawAdmin(); }, () => {}));
     unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "communityBlocked"), fsM.orderBy("t", "desc"), fsM.limit(50)), s => {
-      blockedList = s.docs.map(d => ({ id: d.id, ...d.data() })); drawAdmin();
+      blockedList = s.docs.map(d => ({ id: d.id, ...d.data() })); watchTr(); drawAdmin();
       if (opts.onBlocked) opts.onBlocked(blockedList.length);
     }, () => {}));
     box.addEventListener("click", e => {
       const u = e.target.closest("[data-unblock]"); if (u) return fsM.deleteDoc(fsM.doc(db, "communityBlocked", u.dataset.unblock)).catch(err => alert(err.message || err));
+      const fo = e.target.closest("[data-follow]");
+      if (fo) {
+        const b = blockedList.find(x => x.id === fo.dataset.follow); if (!b) return;
+        fo.disabled = true;
+        fsM.setDoc(fsM.doc(db, "communityFollowup", b.id), { uid: b.uid || "", slug: b.slug || "", name: b.name || "", ch: b.ch || "",
+          text: b.text || "", de: b.de || "", why: b.why || "", msg: b.msg || "", by: me.email || "", status: "neu", t: fsM.serverTimestamp() })
+          .catch(err => { fo.disabled = false; alert(err.message || err); });
+        return;
+      }
+      const rel = e.target.closest("[data-release]");
+      if (rel) { const b = blockedList.find(x => x.id === rel.dataset.release); if (b) approve(b.ch, b.msg).catch(err => alert(err.message || err)); return; }
+      const big = e.target.closest("[data-img]"); if (big) return bigImg(big.dataset.img);
       const w = e.target.closest("[data-who]"); if (w) card(w.dataset.who, w.dataset.slug);
     });
   }
@@ -375,7 +534,7 @@ export function startCommunity(opts) {
     const box = q(".ctip"); box.classList.remove("hidden");
     box.querySelector("button").onclick = () => {
       box.classList.add("hidden");
-      if (acc.test) { try { localStorage.setItem(TIP_LS, "1"); } catch (e) {} return; }
+      if (acc.test || RO) { try { localStorage.setItem(TIP_LS, "1"); } catch (e) {} return; }
       fsM.setDoc(fsM.doc(db, "communityMembers", me.uid), { slug: acc.slug, name: acc.name, chatTip: true, t: fsM.serverTimestamp() }, { merge: true }).catch(() => {});
     };
   }
@@ -387,11 +546,11 @@ export function startCommunity(opts) {
       if (!started) {
         started = true; pick(first);
         loadPeople().then(() => draw()).catch(() => {});
-        if (!admin && !acc.test) {
+        if (!admin && !acc.test && !RO) {
           const ref = fsM.doc(db, "communityMembers", me.uid);
           fsM.getDoc(ref).then(d => { if (!(d.exists() && d.data().chatTip === true)) chatTip(); }, () => {});
           fsM.setDoc(ref, { slug: acc.slug, name: acc.name, t: fsM.serverTimestamp() }, { merge: true }).catch(() => {});
-        } else if (acc?.test) { try { if (!localStorage.getItem(TIP_LS)) chatTip(); } catch (e) {} }
+        } else if (acc?.test || RO) { try { if (!localStorage.getItem(TIP_LS)) chatTip(); } catch (e) {} }
       }
       if (cur !== "people") { draw(); list.scrollTop = list.scrollHeight; }
       badge();

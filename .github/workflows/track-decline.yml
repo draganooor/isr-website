@@ -1,0 +1,21 @@
+name: Decline tracks (Claude pre-selection)
+# Dragan, 19.12.2026: Claude declines submitted tracks that clearly don't fit (singing, no radio edit, wrong style, bad master).
+# Same as "Ablehnen" on the admin page: no mail, files deleted. Started by Claude with the track ids.
+on:
+  workflow_dispatch:
+    inputs:
+      ids: {description: "Firestore track ids, comma separated", required: true}
+permissions:
+  contents: read
+jobs:
+  decline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q requests google-auth numpy
+      - run: python -u scripts/track_decline.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          TRACK_IDS: ${{ inputs.ids }}

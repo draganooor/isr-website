@@ -1,7 +1,7 @@
 // Admin tab "Glücksrad": prizes residents won on the prize wheel (resident/wheel.js, drawn by scripts/prize_wheel.py).
 // "Zu erledigen" = spun and not done yet. Extra slots need nothing from ISR (a credit on top of the resident's booking limit, no expiry).
 import { auth, db, fsM, $, esc, niceError, setMsg } from "../portal/fb.js";
-import { watchWheel } from "../resident/wheel.js?v=52";
+import { watchWheel } from "../resident/wheel.js?v=53";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
 const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
@@ -34,15 +34,15 @@ function voucher(x, v) {
 const isVoucher = x => ["shop", "shop15", "shop5", "shop10"].includes(x.prize);
 const AUTO = ["slot", "archive", "push", "none"]; // none = blank (Niete), nothing to do
 
-// "Wer hat was gewonnen" (Dragan 16.12.2026): every real spin of the chosen month, blanks optional
+// "Wer hat was gewonnen" (Dragan 16.12.2026): every real spin of the chosen month, blanks always shown (Dragan 19.12.2026)
 let ALL = [];
 const monthDe = m => new Date(m + "-15T12:00:00Z").toLocaleDateString("de-DE", { timeZone: "UTC", month: "long", year: "numeric" });
 function overview() {
-  const spun = ALL.filter(x => x.spun), sel = $("#wheelMonth"), blanks = $("#wheelBlanks").checked;
+  const spun = ALL.filter(x => x.spun), sel = $("#wheelMonth");
   const months = [...new Set(spun.map(x => x.month).filter(Boolean))].sort().reverse();
   const cur = months.includes(sel.value) ? sel.value : "";
   sel.innerHTML = '<option value="">Alle Monate</option>' + months.map(m => `<option value="${esc(m)}"${m === cur ? " selected" : ""}>${esc(monthDe(m))}</option>`).join("");
-  const inMonth = spun.filter(x => !cur || x.month === cur), rows = inMonth.filter(x => blanks || x.prize !== "none");
+  const inMonth = spun.filter(x => !cur || x.month === cur), rows = inMonth;
   const n = {}; inMonth.forEach(x => n[x.prize] = (n[x.prize] || 0) + 1);
   $("#wheelSum").textContent = inMonth.length ? `${inMonth.length} Dreh(s): ` + Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) => `${(P[k] || {}).de || k} ${c}`).join(" · ") : "";
   const stand = x => x.prize === "none" ? "–" : isVoucher(x) ? (x.payout ? `erstattet ${eur(x.payout.amount)} ✓` : x.problem ? "<b>Problem</b>" : x.claim ? "Erstattung läuft" : "wartet auf Bestellung") : AUTO.includes(x.prize) ? "automatisch" : x.status === "done" ? "erledigt ✓" : "<b>offen</b>";
@@ -50,7 +50,7 @@ function overview() {
 }
 
 export function startWheel(unsub) {
-  $("#wheelMonth").onchange = overview; $("#wheelBlanks").onchange = overview;
+  $("#wheelMonth").onchange = overview;
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "spins"), fsM.orderBy("t", "desc"), fsM.limit(300)), s => {
     const l = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => !x.test), now = Date.now();
     const todo = l.filter(x => x.spun && x.status !== "done" && !AUTO.includes(x.prize) && (!isVoucher(x) || x.problem));

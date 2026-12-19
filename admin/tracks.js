@@ -19,7 +19,8 @@ function item(x, actions, extra = "") {
   return `<li><div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
     <img alt="" data-timg="${esc(x.id)}" style="width:96px;height:96px;border-radius:10px;object-fit:cover;background:var(--bg2)">
     <div style="flex:1 1 260px"><h3>${esc(x.artist || x.name)} – ${esc(x.title)}</h3>
-    <div class="mute small">Resident ${esc(x.name)} · ${mb(x.size || 0)} · eingereicht ${esc(fmtTs(x.t))}${x.origName ? ` · Original: ${esc(x.origName)}` : ""}</div>${extra}</div></div>
+    <div class="mute small">Resident ${esc(x.name)} · ${mb(x.size || 0)} · eingereicht ${esc(fmtTs(x.t))}${x.origName ? ` · Original: ${esc(x.origName)}` : ""}</div>
+    <div class="small">${x.releaseLink ? `Release: <a href="${esc(x.releaseLink)}" target="_blank" rel="noopener">${esc(x.releaseLink.replace(/^https:\/\/(www\.)?/, "").slice(0, 70))}</a>${x.masteredBy ? ` · Mastering: ${esc(x.masteredBy)}` : ""}${x.rightsOk ? " · Rechte inkl. Samples bestätigt" : ""}` : '<span class="mute">Kein Release-Link (vor dem 19.12. eingereicht)</span>'}</div>${extra}</div></div>
     <div data-tplayer="${esc(x.id)}"></div>
     <div class="actions">${actions}</div></li>`;
 }
@@ -54,7 +55,7 @@ export function startTracks(unsub) {
       || '<li class="mute">Keine neuen Tracks.</li>';
     $("#tracksOk").innerHTML = ok.map(x => item(x,
       `<button class="btn" data-tdl="${esc(x.id)}">Herunterladen</button>${x.driveLink ? `<a class="btn ghost" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}<button class="btn ghost" data-trot="${esc(x.id)}">In Rotation ✓</button>`,
-      `<p class="small">Zusage geschickt ${esc(fmtTs(x.approvedAt))}. Bei Radio King in den Ordner <b>Music</b> hochladen, dann „In Rotation ✓“ tippen. Titel, DJ-Name und Cover sind schon in der Datei.</p>`)).join("")
+      `<p class="small">Zusage geschickt ${esc(fmtTs(x.approvedAt))}. Claude lädt den Track von selbst bei Radio King in den Ordner <b>Music</b>. Sobald er zum ersten Mal läuft, rutscht er hier automatisch nach „In Rotation“. Die Knöpfe brauchst du nur, falls du es selbst machen willst.</p>`)).join("")
       || '<li class="mute">Nichts hochzuladen.</li>';
     $("#tracksRot").innerHTML = rot.map(x => `<li><b>${esc(x.artist || x.name)} – ${esc(x.title)}</b> <span class="mute small">· ${x.plays ? `${x.plays}× gespielt, zuletzt ${esc(fmtTs(x.lastPlayedAt))}` : "noch nicht gespielt"}</span>
       <div class="actions"><button class="btn ghost bad" data-tend="${esc(x.id)}">Aus Rotation nehmen</button></div></li>`).join("")

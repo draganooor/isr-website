@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:il-parlongo-20270318T2200@ibizastardustradio
+DTSTAMP:20270117T210000Z
+DTSTART:20270318T210000Z
+DTEND:20270318T220000Z
+SUMMARY:il_parlongo on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-il-parlongo
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:il_parlongo starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

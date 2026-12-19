@@ -49,7 +49,9 @@ def when(iso):
 def poll(s, project, now=None):
     fs = FS(s, project)
     if time.time() - _cache["t"] > 240:  # the list of tracks in rotation changes rarely
-        _cache["tracks"], _cache["t"] = fs.query("tracks", "status", "rotation"), time.time()
+        # "approved" too: Claude's uploader on the server puts accepted tracks into Radio King's folder "Music" by itself;
+        # the first time one is on air it moves to "rotation" here, so nobody has to tap "In Rotation" (Dragan, 19.12.2026)
+        _cache["tracks"], _cache["t"] = fs.query("tracks", "status", "rotation") + fs.query("tracks", "status", "approved"), time.time()
     if not _cache["tracks"]:
         return "track plays: none in rotation"
     r = requests.get(RK + "current", timeout=20); r.raise_for_status()
@@ -59,9 +61,14 @@ def poll(s, project, now=None):
         return "track plays: nothing new"
     tid, x = hit
     fresh = fs.get(f"tracks/{tid}") or {}
-    if fresh.get("status") != "rotation" or fresh.get("lastPlayStart") == cur["started_at"]:
+    if fresh.get("status") not in ("rotation", "approved") or fresh.get("lastPlayStart") == cur["started_at"]:
         return "track plays: nothing new"
     start = when(cur["started_at"])
+    if fresh.get("status") == "approved":  # first play: it is in the rotation now (same as "In Rotation ✓" on the admin page)
+        moved = {"status": "rotation", "rotationAt": start, "rotationBy": "radioking"}
+        if fresh.get("driveLink") and fresh.get("path"):  # the copy in Drive stays, the upload in Firebase goes
+            delete_file(fs.s, fresh["path"]); moved["path"] = ""
+        fs.set(f"tracks/{tid}", moved); x.update(status="rotation")
     # every play, shown with date and time under the track in "Your Tracks"
     log = [when(v) if isinstance(v, str) else v for v in (fresh.get("playLog") or []) if v][-(KEEP - 1):] + [start]
     plays = int(float(fresh.get("plays") or 0)) + 1

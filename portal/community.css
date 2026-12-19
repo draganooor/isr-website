@@ -87,3 +87,18 @@
 .cpushprefs label{display:grid;gap:4px;font-size:14.5px}
 .cpushprefs label span{white-space:nowrap}
 .cpushprefs select{width:100%}
+/* photos in the chat (Dragan 19.12.2026) */
+.cphoto{flex:none;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:20px;cursor:pointer}
+.cphoto:hover{background:var(--bg2)}
+.cphoto:has(input:disabled){opacity:.4;pointer-events:none}
+.cimgpre{display:flex;align-items:flex-start;gap:6px;margin-top:8px}
+.cimgpre.hidden{display:none}
+.cimgpre img{max-height:110px;max-width:160px;border-radius:10px;border:1px solid var(--line);object-fit:cover}
+.cimgpre .linkbtn{padding:2px 8px;text-decoration:none;font-size:16px}
+.cimg{display:block;border:0;padding:0;background:none;margin:6px 0 2px;cursor:zoom-in;max-width:min(100%,360px)}
+.cimg img{display:block;max-width:100%;height:auto;max-height:360px;width:auto;border-radius:12px;border:1px solid var(--line);background:var(--bg2)}
+.cimg.blocked img{opacity:.55;outline:3px solid #c0392b;outline-offset:-3px}
+.cpop.cbig{background:rgba(0,0,0,.85);grid-template-rows:1fr auto;gap:12px;cursor:zoom-out}
+.cpop.cbig img{max-width:100%;max-height:calc(100vh - 110px);border-radius:8px;align-self:center;justify-self:center}
+.cpop.cbig .btn{justify-self:center;background:#fff}
+.cadmin{margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--line)}

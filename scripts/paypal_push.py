@@ -9,6 +9,7 @@ This script
 1. checks every new purchase with PayPal itself (completed, the pack's price in EUR, custom_id) and sets it "paid",
 2. books new pushes when a credit is left (free credits first; status "paid", how "free" or "credit"), else marks them
    "no credit left"; older bookings paid directly (order) or with a prize ticket (spin, before the credits) still work,
+   Emerging Talent and Rising Star get one paid credit per paid month on top (tierPush/{id}, patreon_logins.tier_push),
 3. keeps the balance in pushCredits/{uid} {paid, free} (Mission Control shows it; only this script writes it),
 4. mails ISR (info@) each booking: show start (Ibiza time), DJ, Instagram handle and the text. The half-hourly Instagram
    DM round reads that mail in the ISR mailbox and schedules the push in the Radio King app for the show start (calendar
@@ -171,6 +172,9 @@ def run(s, project):
     for _, b in buys:
         if b.get("status") == "paid":
             acct(b.get("uid"))["paid"] += int(b.get("pack") or 0)
+    # one push credit per paid month included in the two highest residencies (tierPush, written by patreon_logins.py)
+    for _, x in all_docs(fs, "tierPush"):
+        acct(x.get("uid"))["paid"] += 1
     this_month = now.astimezone(IBIZA).strftime("%Y-%m")
     for sid, x in spins:
         # won from 19.12.2026 on: usable from the month after the win (Dragan: all prizes but the shop vouchers)

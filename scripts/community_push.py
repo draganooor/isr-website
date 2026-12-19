@@ -92,7 +92,17 @@ def run(s, project, dry=False):
     every = [m for ms in msgs.values() for m in ms]
     if not every:
         return "community push: nothing new"
+    # chat watchdog (community_moderate.py): a message still being checked holds back everything after it until the
+    # next run; blocked messages (ok false) never go out
+    wait = [m["_t"] for m in every if m.get("chk") is True and "ok" not in m]
+    if wait:
+        cut = min(wait)
+        msgs = {ch: [m for m in ms if m["_t"] < cut] for ch, ms in msgs.items()}
+        every = [m for ms in msgs.values() for m in ms]
+        if not every:
+            return "community push: waiting for the check"
     newest = max(every, key=lambda m: m["_t"])["_raw"]
+    msgs = {ch: [m for m in ms if m.get("ok") is not False] for ch, ms in msgs.items()}
 
     subs = {u: d for u, d in listall(fs, "communityPush").items() if isinstance(d.get("tokens"), list) and d["tokens"]}
     sent, dead = 0, {}
@@ -108,7 +118,7 @@ def run(s, project, dry=False):
         fcm = f"https://fcm.googleapis.com/v1/projects/{project}/messages:send"
         for uid, sub in subs.items():
             acc = fs.get(f"access/{uid}")
-            if not acc or acc.get("disabled") or acc.get("role") == "guest" or (mods.get(uid) or {}).get("banned"):
+            if not acc or acc.get("disabled") or acc.get("role") in ("guest", "preview") or (mods.get(uid) or {}).get("banned"):
                 continue
             prefs = {**DEFAULT, **(sub.get("prefs") or {})}
             texts = sub.get("texts") or {}
@@ -136,6 +146,8 @@ def run(s, project, dry=False):
                 else:
                     title = f"{who} · {label}"
                 body = re.sub(r"\s+", " ", pick["text"]).strip()
+                if pick.get("img"):  # a photo: the camera in front, or alone without words
+                    body = ("📷 " + body).strip()
                 if len(body) > MAX_BODY:
                     body = body[:MAX_BODY - 1].rstrip() + "…"
                 data = {"kind": "comm", "title": title, "body": body, "url": URL + ch, "tag": "comm-" + ch}
