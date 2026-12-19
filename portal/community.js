@@ -367,25 +367,6 @@ export function startCommunity(opts) {
     });
   }
 
-  // one-time note when a resident opens the chat for the first time after the translations went live (Dragan 19.12.2026):
-  // everything is shown in their language, they can write in it, announcements too. Remembered in communityMembers/{uid}.langNote
-  // (per account, so it comes once, not once per device); the test login keeps it in this browser only.
-  const NOTE_LS = `isr-comm-langnote-${me.uid}`;
-  function langNote(seen) {
-    if (admin || seen) return;
-    if (acc.test) { try { if (localStorage.getItem(NOTE_LS)) return; } catch (e) {} }
-    pop.querySelector(".card").innerHTML = `<div class="clang"><h3>${esc(t("Your chat and all of Mission Control now speak your language"))} 🌍</h3>
-      <p>${esc(t("Every message here is shown in the language you chose in Mission Control: {lang}.", { lang: LANGS[L] || L }))}</p>
-      <p>${esc(t("And here's the best part: you can write in any language you like, including your chosen one. Everyone else reads your messages in theirs."))}</p>
-      <p>${esc(t("This takes communication among residents, and between residents and our team, to the absolute highest level and reduces misunderstandings to zero."))}</p>
-      <p>${esc(t("We don't know of any other platform worldwide that communicates like this. That makes us truly unique and absolutely state of the art."))}</p>
-      <p>${esc(t("From now on, all our communication with you runs in your language, including every announcement in the Announcements channel."))}</p>
-      <div class="actions"><button type="button" class="btn" data-close>${esc(t("Got it"))}</button></div></div>`;
-    pop.dataset.uid = ""; pop.classList.remove("hidden");
-    if (acc.test) { try { localStorage.setItem(NOTE_LS, "1"); } catch (e) {} return; }
-    fsM.setDoc(fsM.doc(db, "communityMembers", me.uid), { slug: acc.slug, name: acc.name, langNote: true, t: fsM.serverTimestamp() }, { merge: true }).catch(() => {});
-  }
-
   // the messages are only loaded once the tab is opened (Firestore reads), the unread mark costs one read per login
   return {
     show() {
@@ -393,14 +374,7 @@ export function startCommunity(opts) {
       if (!started) {
         started = true; pick(first);
         loadPeople().then(() => draw()).catch(() => {});
-        if (!admin && !acc.test) {
-          const ref = fsM.doc(db, "communityMembers", me.uid);
-          fsM.getDoc(ref).then(d => d.exists() && d.data().langNote === true, () => false).then(seen => {
-            langNote(seen);
-            if (!seen) return; // langNote() already wrote the member doc
-            return fsM.setDoc(ref, { slug: acc.slug, name: acc.name, t: fsM.serverTimestamp() }, { merge: true });
-          }).catch(() => {});
-        } else langNote(false);
+        if (!admin && !acc.test) fsM.setDoc(fsM.doc(db, "communityMembers", me.uid), { slug: acc.slug, name: acc.name, t: fsM.serverTimestamp() }, { merge: true }).catch(() => {});
       }
       if (cur !== "people") { draw(); list.scrollTop = list.scrollHeight; }
       badge();
@@ -410,4 +384,31 @@ export function startCommunity(opts) {
     go(ch) { if (!CHANNELS.some(c => c.id === ch)) ch = "general"; if (started) pick(ch); else first = ch; },
     stop() { stopChannel(); unsub.forEach(f => f()); },
   };
+}
+
+// One-time note about the languages (Dragan 19.12.2026): shown in Mission Control right after the DJ picked their language
+// (or, for DJs who picked it before, the next time Mission Control opens), in that language: the chat and all of Mission
+// Control speak it, they can write in any language, announcements too. Once per account: communityMembers/{uid}.langNote
+// (the member doc is written with merge everywhere, so the flag stays); the test login keeps it in this browser only.
+export async function languageNote({ me, acc, t, LANG }) {
+  const L = LANG || "en", key = `isr-comm-langnote-${me.uid}`;
+  const ref = fsM.doc(db, "communityMembers", me.uid);
+  if (acc.test) { try { if (localStorage.getItem(key)) return; } catch (e) {} }
+  else {
+    const seen = await fsM.getDoc(ref).then(d => d.exists() && d.data().langNote === true, () => true); // can't read: don't nag
+    if (seen) return;
+  }
+  const box = document.createElement("div");
+  box.className = "cpop"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+  box.innerHTML = `<div class="card"><div class="clang"><h3>${esc(t("Your chat and all of Mission Control now speak your language"))} 🌍</h3>
+      <p>${esc(t("Every message here is shown in the language you chose in Mission Control: {lang}.", { lang: LANGS[L] || L }))}</p>
+      <p>${esc(t("And here's the best part: you can write in any language you like, including your chosen one. Everyone else reads your messages in theirs."))}</p>
+      <p>${esc(t("This takes communication among residents, and between residents and our team, to the absolute highest level and reduces misunderstandings to zero."))}</p>
+      <p>${esc(t("We don't know of any other platform worldwide that communicates like this. That makes us truly unique and absolutely state of the art."))}</p>
+      <p>${esc(t("From now on, all our communication with you runs in your language, including every announcement in the Announcements channel."))}</p>
+      <div class="actions"><button type="button" class="btn" data-close>${esc(t("Got it"))}</button></div></div></div>`;
+  box.addEventListener("click", e => { if (e.target === box || e.target.closest("[data-close]")) box.remove(); });
+  document.body.appendChild(box);
+  if (acc.test) { try { localStorage.setItem(key, "1"); } catch (e) {} return; }
+  fsM.setDoc(ref, { slug: acc.slug, name: acc.name, langNote: true, t: fsM.serverTimestamp() }, { merge: true }).catch(() => {});
 }
