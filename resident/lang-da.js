@@ -555,4 +555,5 @@ export const T = [
 /*552*/ "Fra nu af foregår al vores kommunikation med dig på dit sprog, også alle meddelelser i kanalen \"Meddelelser\".",
 /*553*/ "Forstået",
 /*554*/ "Det løfter kommunikationen mellem residents indbyrdes, og mellem residents og vores team, til det absolut højeste niveau og reducerer misforståelser til nul.",
+/*555*/ "Community / Chats",
 ];

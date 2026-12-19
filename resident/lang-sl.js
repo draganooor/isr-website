@@ -555,4 +555,5 @@ export const T = [
 /*552*/ "Od zdaj naprej vsa naša komunikacija s tabo poteka v tvojem jeziku, tudi vsako obvestilo v kanalu »Obvestila«.",
 /*553*/ "Razumem",
 /*554*/ "To dvigne komunikacijo med rezidenti ter med rezidenti in našo ekipo na absolutno najvišjo raven in zmanjša nesporazume na nič.",
+/*555*/ "Skupnost / Klepeti",
 ];

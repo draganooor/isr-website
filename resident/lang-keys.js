@@ -556,4 +556,5 @@ export const KEYS = [
 /*552*/ "From now on, all our communication with you runs in your language, including every announcement in the Announcements channel.",
 /*553*/ "Got it",
 /*554*/ "This takes communication among residents, and between residents and our team, to the absolute highest level and reduces misunderstandings to zero.",
+/*555*/ "Community / Chats",
 ];
