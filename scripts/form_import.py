@@ -61,11 +61,33 @@ def stamp(x):
     return d.astimezone(dt.timezone.utc).isoformat().replace("+00:00", "Z")
 
 
+# logins made under the Patreon name instead of the DJ's page, moved to their page once (one login per DJ, like Messy
+# Jordan on 16.12.2026): login slug -> page slug (patreon-map.json already links the member to that page)
+MOVE = {"gabriel": "john-gabriel"}  # John Gabriel pays as "Gabriel" (19.12.2026)
+
+
+def move_logins(s, fs):
+    pages = {r["slug"]: r for r in json.load(open(os.path.join(os.path.dirname(__file__), "..", "residents.json")))}
+    acc = dict(_all(s, fs, "access"))
+    out = []
+    for old, new in MOVE.items():
+        if any(a.get("slug") == new for a in acc.values()) or new not in pages:
+            continue  # already moved (or the page is gone)
+        for u, a in acc.items():
+            if a.get("slug") == old:
+                fs.set(f"access/{u}", {"slug": new, "name": pages[new]["name"], "isNew": False})
+                for d, c in fs.query("communityMembers", "slug", old):
+                    fs.set(f"communityMembers/{d}", {"slug": new, "name": pages[new]["name"]})
+                out.append(f"{old} -> {new}")
+    return out
+
+
 def run(s, project, dry=False):
     fs = FS(s, project)
     now = dt.datetime.now(sc.TZ); today = now.date().isoformat(); last = (now + dt.timedelta(days=400)).date().isoformat()
     acc = {u: a for u, a in _all(s, fs, "access") if a.get("role") != "guest"}
     by_mail = {(a.get("email") or "").strip().lower(): u for u, a in acc.items() if a.get("email")}
+    by_pid = {a["pid"]: u for u, a in acc.items() if a.get("pid")}
     names = {}
     for u, a in acc.items():
         for n in (a.get("name"), a.get("slug")):
@@ -101,7 +123,7 @@ def run(s, project, dry=False):
             skipped += 1; continue  # written by Mission Control: already a show
         tm = re.match(r"^\s*(\d{1,2}):(\d{2})", row[5] or "")
         hour = int(tm.group(1)) if tm else None
-        uid = by_mail.get(row[8].strip().lower()) or (hour is not None and owner.get(f"{day}_{hour:02d}"))
+        uid = by_mail.get(row[8].strip().lower()) or sc.alias_uid({"by_pid": by_pid}, row[8]) or (hour is not None and owner.get(f"{day}_{hour:02d}"))
         if not uid:
             us = names.get(nkey(row[1])) or set()
             uid = next(iter(us)) if len(us) == 1 else None
@@ -136,5 +158,6 @@ if __name__ == "__main__":
     s, project = sc.session()
     dry = os.environ.get("DRY") == "1"
     if not dry:
+        print("logins moved to their page:", move_logins(s, FS(s, project)))
         print("calendar bookings:", refresh_calbook(s, project, dt.datetime.now(sc.TZ)))
     print(run(s, project, dry=dry))
