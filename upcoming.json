@@ -1483,6 +1483,14 @@
    "ics": "cal/show/marwood-20261231T1600.ics"
   }
  ],
+ "matthew-mares": [
+  {
+   "start": "2027-01-13T19:00:00+01:00",
+   "end": "2027-01-13T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/matthew-mares-20270113T1800.ics"
+  }
+ ],
  "maxim-beller": [
   {
    "start": "2026-12-31T23:00:00+01:00",
@@ -1749,6 +1757,12 @@
    "end": "2027-06-12T22:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/nyc-og-dj-bonds-20270612T1900.ics"
+  },
+  {
+   "start": "2027-06-19T21:00:00+02:00",
+   "end": "2027-06-19T22:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/nyc-og-dj-bonds-20270619T1900.ics"
   }
  ],
  "p-la-cangri-boss-of-the-block": [
@@ -1829,12 +1843,6 @@
  ],
  "roggen": [
   {
-   "start": "2026-12-19T20:00:00+01:00",
-   "end": "2026-12-19T21:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/roggen-20261219T1900.ics"
-  },
-  {
    "start": "2026-12-25T13:00:00+01:00",
    "end": "2026-12-25T14:00:00+01:00",
    "fixed": false,
@@ -1867,6 +1875,14 @@
    "end": "2027-01-01T21:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/scottie-hart-20270101T1900.ics"
+  }
+ ],
+ "scotty-bounce": [
+  {
+   "start": "2027-01-05T01:00:00+01:00",
+   "end": "2027-01-05T02:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/scotty-bounce-20270105T0000.ics"
   }
  ],
  "sevenminds": [
