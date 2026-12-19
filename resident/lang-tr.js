@@ -541,4 +541,5 @@ export const T = [
 /*538*/ "Show Archive'in önümüzdeki ayın tamamında ücretsiz: tüm şovların rezidans sayfanda oynatıcı olarak. Rezidansın aktif olduğu sürece ayın 1'inde otomatik olarak açılır.",
 /*539*/ "Uygulamamızda bir push mesajı için bir ücretsiz kredi kazanıyorsun. Önümüzdeki ayın 1'inden itibaren hazır: rezidansın aktif olduğu sürece Push Message sekmesinde yaklaşan şovlarından biri için kullan.",
 /*540*/ "Hiç sona ermeyen ve önümüzdeki aydan itibaren kullanılabilen bir kredi olarak bir ekstra slot kazanıyorsun. Book Your Slot bölümünden istediğin zaman, o ayki normal slotuna ek olarak rezerve et. Aktif bir rezidans gerekir: rezidansın sona ererse rezerve edilen ekstra slot iptal edilir.",
+/*541*/ "Tebrikler, bir sonraki rezidans ayın bizden! Rezidansın o ay hâlâ aktif olduğu sürece bunu sana ondan sonraki ay iade ediyoruz.",
 ];

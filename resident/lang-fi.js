@@ -541,4 +541,5 @@ export const T = [
 /*538*/ "Show Archive on ilmainen koko seuraavan kuukauden: kaikki showsi soittimina resident-sivullasi. Se kytkeytyy automaattisesti päälle kuun 1. päivä, kunhan residencysi on aktiivinen.",
 /*539*/ "Saat yhden ilmaisen krediitin push-viestiin sovelluksessamme. Se on käytettävissä ensi kuun 1. päivästä alkaen: käytä sitä Push Message -välilehdellä mihin tahansa tulevaan showhusi, kunhan residencysi on aktiivinen.",
 /*540*/ "Saat yhden lisäslotin hyvityksenä, joka ei koskaan vanhene ja on käytettävissä ensi kuusta alkaen. Varaa se Book Your Slot -kohdassa milloin haluat, tavallisen slottisi lisäksi sinä kuukautena. Se vaatii aktiivisen residencyn: jos residencysi päättyy, varattu lisäslotti perutaan.",
+/*541*/ "Onnittelut, seuraava residency-kuukautesi on meidän piikkiimme! Hyvitämme sen sinulle sitä seuraavana kuukautena, kunhan residencysi on silloin yhä aktiivinen.",
 ];

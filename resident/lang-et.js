@@ -541,4 +541,5 @@ export const T = [
 /*538*/ "Sinu Show Archive on terve järgmise kuu tasuta: kõik su saated mängijatena su residendilehel. See lülitub automaatselt sisse kuu 1. päeval, kui su residentsus on aktiivne.",
 /*539*/ "Saad ühe tasuta krediidi tõukesõnumiks meie rakenduses. See on valmis järgmise kuu 1. päevast: kasuta seda vahekaardil Push Message mõne oma tuleva saate jaoks, kui su residentsus on aktiivne.",
 /*540*/ "Saad ühe lisaslot'i krediidina, mis ei aegu kunagi ja on kasutatav alates järgmisest kuust. Broneeri see Book Your Slot all, millal iganes soovid, lisaks oma tavalisele slot'ile sel kuul. Selleks on vaja aktiivset residentsust: kui su residentsus lõpeb, tühistatakse broneeritud lisaslot.",
+/*541*/ "Palju õnne, sinu järgmine residentsuse kuu on meie kulul! Maksame selle sulle tagasi ülejärgmisel kuul, kui su residentsus on sel kuul veel aktiivne.",
 ];
