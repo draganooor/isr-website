@@ -17,7 +17,7 @@ jobs:
       - run: python -u oneoff/chat_cleanup.py 2>&1 | tee /tmp/out.txt
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
-          DRY: "1"
+          DRY: "0"
       - run: |
           cp /tmp/out.txt oneoff/result.txt
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
