@@ -24,4 +24,21 @@ TRIGGER:-PT15M
 DESCRIPTION:Green Mirror starts in 15 minutes
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:green-mirror-20270120T1400@ibizastardustradio
+DTSTAMP:20261121T130000Z
+DTSTART:20270120T130000Z
+DTEND:20270120T140000Z
+SUMMARY:Green Mirror on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-green-mirror
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Green Mirror starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR
