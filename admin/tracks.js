@@ -19,7 +19,8 @@ function item(x, actions, extra = "") {
   return `<li><div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
     <img alt="" data-timg="${esc(x.id)}" style="width:96px;height:96px;border-radius:10px;object-fit:cover;background:var(--bg2)">
     <div style="flex:1 1 260px"><h3>${esc(x.artist || x.name)} – ${esc(x.title)}</h3>
-    <div class="mute small">Resident ${esc(x.name)} · ${mb(x.size || 0)} · eingereicht ${esc(fmtTs(x.t))}${x.origName ? ` · Original: ${esc(x.origName)}` : ""}</div>${extra}</div></div>
+    <div class="mute small">Resident ${esc(x.name)} · ${mb(x.size || 0)} · eingereicht ${esc(fmtTs(x.t))}${x.origName ? ` · Original: ${esc(x.origName)}` : ""}</div>
+    <div class="small">${x.releaseLink ? `Release: <a href="${esc(x.releaseLink)}" target="_blank" rel="noopener">${esc(x.releaseLink.replace(/^https:\/\/(www\.)?/, "").slice(0, 70))}</a>${x.rightsOk ? " · Rechte inkl. Samples bestätigt" : ""}` : '<span class="mute">Kein Release-Link (vor dem 19.12. eingereicht)</span>'}</div>${extra}</div></div>
     <div data-tplayer="${esc(x.id)}"></div>
     <div class="actions">${actions}</div></li>`;
 }
