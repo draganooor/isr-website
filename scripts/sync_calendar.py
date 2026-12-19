@@ -632,6 +632,13 @@ def main():
             print(community_push.run(s, project))
         except Exception as e:
             print("community push failed:", e)
+        try:  # blocked chat messages ISR wants cleared up on Instagram -> Google Sheet (community_followup.py)
+            import community_followup
+            out = community_followup.run(s, project)
+            if "nothing to do" not in out:
+                print(out)
+        except Exception as e:
+            print("chat follow-up failed:", e)
         i += 1
         if time.time() - t0 + 300 > limit:
             break

@@ -460,7 +460,15 @@ export function startCommunity(opts) {
     // residents may only update the unread-mark document, so ISR's admin page creates it once
     fsM.getDoc(fsM.doc(db, "communityMeta", "last")).then(d => d.exists() || fsM.setDoc(d.ref, { general: fsM.serverTimestamp() })).catch(() => {});
     const box = q(".cadmin");
-    let blockedList = [];
+    let blockedList = [], follow = {};
+    // "Claude soll klären" (Dragan 19.12.2026): the case goes to communityFollowup, the sync job puts it into the
+    // Google Sheet "ISR Chat – zu klären", Claude writes to the DJ on Instagram and reports back (status, result)
+    unsub.push(fsM.onSnapshot(fsM.collection(db, "communityFollowup"), s => { follow = {}; s.forEach(d => { follow[d.id] = d.data(); }); drawAdmin(); }, () => {}));
+    const followHtml = b => {
+      const f = follow[b.id]; if (!f) return "";
+      const done = /erledigt|geklärt/i.test(f.status || "");
+      return `<p class="small"><span class="pill ${done ? "done" : "new"}">${done ? "Geklärt" : "Claude klärt per Instagram"}</span>${f.result ? " " + esc(f.result) : ""}</p>`;
+    };
     // blocked messages in German for ISR (Dragan 19.12.2026): the translation the server made for the message
     // (tr.de, scripts/community_translate.py, a few seconds after sending), original text underneath
     const trMsg = {}, trWatch = {};
@@ -492,7 +500,7 @@ export function startCommunity(opts) {
       // blocked messages first, right at the top of the tab (Dragan 19.12.2026: "damit ich das direkt sehe")
       box.innerHTML = `<h3 style="margin-top:0">Blockierte Nachrichten (Chat-Regeln)${blockedList.length ? ` <span class="pill late">${blockedList.length}</span>` : ""}</h3><p class="mute small">Die KI-Prüfung und der Wortfilter halten alles zurück, was nicht positiv ist oder gegen die Regeln verstößt. Die anderen sehen diese Beiträge nicht, der DJ sieht nur „kann nicht gepostet werden“. „Freigeben“ zeigt den Beitrag allen.</p>
         <ul class="list">${blockedList.map(b => `<li><b>${esc(b.name)}</b> · #${esc(b.ch)} · ${esc(new Date(mt(b)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))} <span class="pill late">${esc(b.why)}</span>
-          ${blockedText(b)}${fbPhoto(b.img) ? `<button type="button" class="cimg" data-img="${esc(b.img)}"><img src="${esc(b.img)}" alt="" loading="lazy"></button>` : ""}<div class="actions"><button type="button" class="btn ghost" data-who="${esc(b.uid)}" data-slug="${esc(b.slug)}" data-prof>Profil / stummschalten</button>${b.msg ? `<button type="button" class="btn" data-release="${esc(b.id)}">Freigeben</button>` : ""}<button type="button" class="btn ghost" data-unblock="${esc(b.id)}">${b.msg ? "Blockiert lassen" : "Erledigt"}</button></div></li>`).join("") || '<li class="mute small">Keine.</li>'}</ul>
+          ${blockedText(b)}${followHtml(b)}${fbPhoto(b.img) ? `<button type="button" class="cimg" data-img="${esc(b.img)}"><img src="${esc(b.img)}" alt="" loading="lazy"></button>` : ""}<div class="actions">${follow[b.id] ? "" : `<button type="button" class="btn ghost" data-follow="${esc(b.id)}">Claude soll klären</button>`}<button type="button" class="btn ghost" data-who="${esc(b.uid)}" data-slug="${esc(b.slug)}" data-prof>Profil / stummschalten</button>${b.msg ? `<button type="button" class="btn" data-release="${esc(b.id)}">Freigeben</button>` : ""}<button type="button" class="btn ghost" data-unblock="${esc(b.id)}">${b.msg ? "Blockiert lassen" : "Erledigt"}</button></div></li>`).join("") || '<li class="mute small">Keine.</li>'}</ul>
         <h3 style="margin-top:24px">Gesperrt / stumm</h3><ul class="list">${active.map(([uid, m]) => `<li><button type="button" class="cname" data-who="${esc(uid)}" data-slug="${esc(m.slug || "")}">${esc(m.name || uid)}</button> <span class="pill ${m.banned ? "late" : ""}">${m.banned ? "gesperrt" : "stumm bis " + esc(new Date(ms(m.muteUntil)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</span></li>`).join("") || '<li class="mute small">Niemand.</li>'}</ul>
 `;
     };
@@ -503,6 +511,15 @@ export function startCommunity(opts) {
     }, () => {}));
     box.addEventListener("click", e => {
       const u = e.target.closest("[data-unblock]"); if (u) return fsM.deleteDoc(fsM.doc(db, "communityBlocked", u.dataset.unblock)).catch(err => alert(err.message || err));
+      const fo = e.target.closest("[data-follow]");
+      if (fo) {
+        const b = blockedList.find(x => x.id === fo.dataset.follow); if (!b) return;
+        fo.disabled = true;
+        fsM.setDoc(fsM.doc(db, "communityFollowup", b.id), { uid: b.uid || "", slug: b.slug || "", name: b.name || "", ch: b.ch || "",
+          text: b.text || "", de: b.de || "", why: b.why || "", msg: b.msg || "", by: me.email || "", status: "neu", t: fsM.serverTimestamp() })
+          .catch(err => { fo.disabled = false; alert(err.message || err); });
+        return;
+      }
       const rel = e.target.closest("[data-release]");
       if (rel) { const b = blockedList.find(x => x.id === rel.dataset.release); if (b) approve(b.ch, b.msg).catch(err => alert(err.message || err)); return; }
       const big = e.target.closest("[data-img]"); if (big) return bigImg(big.dataset.img);
