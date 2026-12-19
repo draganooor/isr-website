@@ -563,4 +563,6 @@ export const T = [
 /*560*/ "Hanya sesi ini",
 /*561*/ "Batal",
 /*562*/ "Baru di Mission Control",
+/*563*/ "Putaran berikutnya datang paling lambat {date}.",
+/*564*/ "Belum kali ini. Semoga beruntung di putaran berikutnya!",
 ];

@@ -563,4 +563,6 @@ export const T = [
 /*560*/ "Tik šiai sesijai",
 /*561*/ "Atšaukti",
 /*562*/ "Naujienos Mission Control",
+/*563*/ "Kitas tavo sukimas bus vėliausiai {date}.",
+/*564*/ "Šį kartą ne. Sėkmės kitą kartą sukant!",
 ];

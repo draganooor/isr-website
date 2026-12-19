@@ -564,4 +564,6 @@ export const KEYS = [
 /*560*/ "Only this session",
 /*561*/ "Cancel the language change",
 /*562*/ "New in Mission Control",
+/*563*/ "Your next spin comes by {date} at the latest.",
+/*564*/ "Not this time. Good luck with your next spin!",
 ];

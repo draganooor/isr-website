@@ -61,6 +61,29 @@ def plan(acc, pay, uid_of, today):
     return out
 
 
+def first_next(today):
+    return (today.replace(day=1) + dt.timedelta(days=32)).replace(day=1)
+
+
+def next_spins(pay, uid_of, today):
+    """uid -> the latest day of the next spin, "YYYY-MM-DD" (Dragan 19.12.2026: show the day, not "next month"): monthly
+    Patreon payers = their next charge (old residents the 1st, new ones since Nov. 2026 the day they joined) + 7 days, as
+    the spin opens once that payment is through. Yearly payers and logins without Patreon: the 1st of next month."""
+    out = {}
+    for m in pay:
+        who = uid_of(m)
+        if not who or int(m.get("cadence") or 1) != 1:
+            continue
+        try:
+            d = dt.date.fromisoformat((m.get("next") or "")[:10])
+        except ValueError:
+            continue
+        if d <= today:
+            continue
+        out[who[0]] = (d + dt.timedelta(days=7)).isoformat()
+    return out
+
+
 def issue(fs, acc, pay, uid_of, dry=False, today=None):
     w = load()
     if not w.get("live"):
@@ -90,8 +113,13 @@ def issue(fs, acc, pay, uid_of, dry=False, today=None):
     # seen their prize, so this is fair. "odds" on the ticket = the odds it was drawn with.
     sig = json.dumps(sorted((p["key"], p["odds"]) for p in w["prizes"] if p["odds"]))
     redrawn = 0
+    nxt = next_spins(pay, uid_of, today)
     try:
         for tid, x in fs.query("spins", "month", month):
+            # the day shown in Mission Control for the next spin (Dragan 19.12.2026): next Patreon charge + 7 days
+            n = nxt.get(x.get("uid")) or first_next(today).isoformat()
+            if not x.get("test") and x.get("nextSpin") != n and not dry:
+                fs.set(f"spins/{tid}", {"nextSpin": n})
             if x.get("spun") or x.get("test") or x.get("odds") == sig or str(x.get("until") or "") < dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"):
                 continue
             p = draw(w["prizes"])

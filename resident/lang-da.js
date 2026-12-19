@@ -563,4 +563,6 @@ export const T = [
 /*560*/ "Kun denne session",
 /*561*/ "Annuller",
 /*562*/ "Nyt i Mission Control",
+/*563*/ "Dit næste spin kommer senest {date}.",
+/*564*/ "Ikke denne gang. Held og lykke med dit næste spin!",
 ];

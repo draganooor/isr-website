@@ -364,4 +364,6 @@ export const S3 = {
 "Only this session": ["Nur diese Sitzung", "Solo esta sesión", "Solo questa sessione", "Seulement cette session", "Só esta sessão", "Alleen deze sessie"],
 "Cancel the language change": ["Abbrechen", "Cancelar", "Annulla", "Annuler", "Cancelar", "Annuleren"],
 "New in Mission Control": ["Neu in Mission Control", "Novedades en Mission Control", "Novità in Mission Control", "Nouveau dans Mission Control", "Novidades no Mission Control", "Nieuw in Mission Control"],
+"Your next spin comes by {date} at the latest.": ["Dein nächster Dreh kommt spätestens am {date}.", "Tu próximo giro llega como muy tarde el {date}.", "Il tuo prossimo giro arriva al più tardi il {date}.", "Ton prochain tour arrive au plus tard le {date}.", "O teu próximo giro chega o mais tardar a {date}.", "Je volgende draai komt uiterlijk op {date}."],
+"Not this time. Good luck with your next spin!": ["Diesmal nicht. Viel Glück beim nächsten Dreh!", "Esta vez no. ¡Mucha suerte en tu próximo giro!", "Non questa volta. In bocca al lupo per il prossimo giro!", "Pas cette fois. Bonne chance pour ton prochain tour !", "Desta vez não. Boa sorte no próximo giro!", "Deze keer niet. Veel geluk bij je volgende draai!"],
 };

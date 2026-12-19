@@ -563,4 +563,6 @@ export const T = [
 /*560*/ "Csak erre a munkamenetre",
 /*561*/ "Mégse",
 /*562*/ "Újdonságok a Mission Controlban",
+/*563*/ "A következő pörgetésed legkésőbb {date} érkezik.",
+/*564*/ "Most nem. Sok szerencsét a következő pörgetéshez!",
 ];
