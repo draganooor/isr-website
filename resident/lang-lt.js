@@ -610,4 +610,8 @@ export const T = [
 /*607*/ "Laimės ratas",
 /*608*/ "Mūsų kasmetinis rezidentų vakarėlis Ibizoje",
 /*609*/ "Visas laikas nurodytas Ibizos laiku.",
+/*610*/ "1 push pranešimas per mėnesį visiems programėlės naudotojams (daugiau nei 10 000), vertė 11,90 €",
+/*611*/ "2 individualūs džinglai, vertė 49,90 €",
+/*612*/ "Tavo laidų archyvas, vertė 9,90 € per mėnesį",
+/*613*/ "Įskaičiuota į tavo rezidenciją: visos tavo laidos rodomos tavo rezidento puslapyje.",
 ];

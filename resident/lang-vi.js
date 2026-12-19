@@ -610,4 +610,8 @@ export const T = [
 /*607*/ "Vòng quay may mắn",
 /*608*/ "Bữa tiệc resident thường niên của chúng tôi ở Ibiza",
 /*609*/ "Mọi thời gian đều theo giờ Ibiza.",
+/*610*/ "1 thông báo đẩy mỗi tháng tới tất cả người dùng ứng dụng (hơn 10.000), trị giá 11,90 €",
+/*611*/ "2 jingle riêng, trị giá 49,90 €",
+/*612*/ "Kho lưu trữ show của bạn, trị giá 9,90 € mỗi tháng",
+/*613*/ "Đã bao gồm trong gói resident của bạn: mọi show của bạn đều hiện trên trang resident.",
 ];

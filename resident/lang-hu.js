@@ -610,4 +610,8 @@ export const T = [
 /*607*/ "Szerencsekerék",
 /*608*/ "Éves rezidens bulink Ibizán",
 /*609*/ "Minden időpont ibizai idő szerint.",
+/*610*/ "Havi 1 push értesítés az app összes felhasználójának (több mint 10 000), 11,90 € értékben",
+/*611*/ "2 egyedi jingle, 49,90 € értékben",
+/*612*/ "A show-archívumod, havi 9,90 € értékben",
+/*613*/ "A rezidenciád része: minden show-d megjelenik a rezidens oldaladon.",
 ];

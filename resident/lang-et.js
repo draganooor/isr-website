@@ -610,4 +610,8 @@ export const T = [
 /*607*/ "Õnneratas",
 /*608*/ "Meie iga-aastane residentide pidu Ibizal",
 /*609*/ "Kõik ajad on Ibiza aja järgi.",
+/*610*/ "1 push-teade kuus kõigile äpi kasutajatele (üle 10 000), väärtus 11,90 €",
+/*611*/ "2 isiklikku džinglit, väärtus 49,90 €",
+/*612*/ "Sinu saadete arhiiv, väärtus 9,90 € kuus",
+/*613*/ "Sinu residentuuri osa: kõik sinu saated on näha sinu residendilehel.",
 ];
