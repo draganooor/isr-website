@@ -550,6 +550,9 @@ def main():
     # LOOP_MINUTES and then starts the next job (see .github/workflows/calendar.yml)
     import time
     limit, t0, i = float(os.environ.get("LOOP_MINUTES", "0")) * 60, time.time(), 0
+    # community chat posts in every resident's language within seconds, in its own thread (community_translate.py)
+    import community_translate
+    community_translate.watch(session)
     while True:
         if i % 10 == 0:
             s, project = session()  # access tokens last an hour
@@ -624,11 +627,6 @@ def main():
             print(track_plays.run(s, project))
         except Exception as e:
             print("rotation tracks failed:", e)
-        try:  # community chat in every resident's own language (community_translate.py)
-            import community_translate
-            print(community_translate.run(s, project))
-        except Exception as e:
-            print("community translate failed:", e)
         try:  # push notifications for the residents' community chat (community_push.py)
             import community_push
             print(community_push.run(s, project))
@@ -661,13 +659,6 @@ def main():
                     print(out)
             except Exception as e:
                 print("password links failed:", e)
-            try:  # community chat posts translated within a minute (community_translate.py)
-                import community_translate
-                out = community_translate.run(s, project)
-                if "nothing new" not in out and "no API key" not in out:
-                    print(out)
-            except Exception as e:
-                print("community translate failed:", e)
             try:  # community chat notifications go out within a minute (community_push.py)
                 import community_push
                 out = community_push.run(s, project)
