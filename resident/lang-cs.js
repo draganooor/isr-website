@@ -545,4 +545,7 @@ export const T = [
 /*542*/ "Přeloženo",
 /*543*/ "Zobrazit originál",
 /*544*/ "Zobrazit překlad",
+/*545*/ "Vyber si jazyk",
+/*546*/ "Mission Control, komunitní chat a všechny naše zprávy pro tebe (e-mail i Instagram) budou v tomto jazyce. Kdykoli ho můžeš změnit v nabídce nahoře.",
+/*547*/ "Pokračovat",
 ];

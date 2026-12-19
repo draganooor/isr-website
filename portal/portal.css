@@ -109,6 +109,7 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 
 /* language menu in the header (portal/i18n.js) */
 .langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}
+.langbig{font-size:18px;padding:12px}
 .wheelbox[data-spin]{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.wheelbox[data-spin]:active{cursor:grabbing}.wheelhint{text-align:center}
 
 /* prize wheel hub: the sparkling ISR logo from the home page (index.html .glow), Dragan 16.12.2026 */

@@ -61,6 +61,10 @@ service cloud.firestore {
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['langs'])
         && request.resource.data.langs is list && request.resource.data.langs.size() <= 5;
+      // the language the DJ picked for everything (resident/app.js chooseLang + language menu, Dragan 19.12.2026)
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lang'])
+        && request.resource.data.lang is string && request.resource.data.lang.size() >= 2 && request.resource.data.lang.size() <= 3;
     }
     // one-time invite links from the welcome email; only readable by someone who has the link
     // "Set your password" link request from resident/ (anyone, also before logging in); only the calendar sync reads and

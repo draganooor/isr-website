@@ -72,12 +72,29 @@ export function makeT(MAP) {
   return { t, tn, translatePage };
 }
 
-// the language menu: put in front of `where`, or at the end of `inside`
-export function languageMenu(where, inside) {
+// was the language given in the address (?lang=xx)? Then it is the DJ's own pick right now
+export const LANG_IN_URL = (() => { try { return !!LANGS[new URLSearchParams(location.search).get("lang")]; } catch (e) { return false; } })();
+// keep a language in this browser and show the page in it again; the address only carries ?lang= when the browser can't store it
+export function useLang(code) {
+  let kept = false;
+  try { localStorage.setItem(KEY, code); kept = localStorage.getItem(KEY) === code; } catch (e) {}
+  const u = new URL(location.href);
+  if (kept) u.searchParams.delete("lang"); else u.searchParams.set("lang", code);
+  location.replace(u.href);
+}
+// the options of a language select: every language in its own name
+export const langOptions = cur => Object.entries(LANGS).map(([k, v]) => `<option value="${k}"${k === cur ? " selected" : ""}>${v}</option>`).join("");
+
+// the language menu: put in front of `where`, or at the end of `inside`. onPick(code) runs before the page reloads
+// (Mission Control keeps the choice on the DJ's login, Dragan 19.12.2026), at most 4 seconds
+export function languageMenu(where, inside, onPick) {
   const sel = document.createElement("select");
   sel.className = "langpick"; sel.setAttribute("aria-label", "Language");
-  sel.innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}"${k === LANG ? " selected" : ""}>${v}</option>`).join("");
-  sel.addEventListener("change", () => { try { localStorage.setItem(KEY, sel.value); } catch (e) {} location.reload(); });
+  sel.innerHTML = langOptions(LANG);
+  sel.addEventListener("change", () => {
+    const v = sel.value;
+    Promise.race([Promise.resolve(onPick ? onPick(v) : 0).catch(() => {}), new Promise(r => setTimeout(r, 4000))]).finally(() => useLang(v));
+  });
   if (where) where.parentNode.insertBefore(sel, where); else if (inside) inside.appendChild(sel);
   return sel;
 }

@@ -545,4 +545,7 @@ export const T = [
 /*542*/ "Przetłumaczono",
 /*543*/ "Pokaż oryginał",
 /*544*/ "Pokaż tłumaczenie",
+/*545*/ "Wybierz swój język",
+/*546*/ "Mission Control, czat społeczności i wszystkie nasze wiadomości do ciebie (e-mail i Instagram) będą w tym języku. Możesz go zmienić w każdej chwili w menu na górze.",
+/*547*/ "Dalej",
 ];

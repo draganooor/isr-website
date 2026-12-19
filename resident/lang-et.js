@@ -545,4 +545,7 @@ export const T = [
 /*542*/ "Tõlgitud",
 /*543*/ "Näita originaali",
 /*544*/ "Näita tõlget",
+/*545*/ "Vali oma keel",
+/*546*/ "Mission Control, kogukonna vestlus ja kõik meie sõnumid sulle (e-post ja Instagram) on selles keeles. Saad seda igal ajal ülal menüüs muuta.",
+/*547*/ "Jätka",
 ];
