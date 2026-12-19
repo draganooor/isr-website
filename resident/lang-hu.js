@@ -542,4 +542,7 @@ export const T = [
 /*539*/ "Kapsz egy ingyenes kreditet egy push üzenetre az alkalmazásunkban. A következő hónap 1-jétől használható: használd a Push Message fülön bármelyik következő műsorodhoz, amíg a rezidenciád aktív.",
 /*540*/ "Kapsz egy extra slotot jóváírásként, amely soha nem jár le, és a következő hónaptól használható. Foglald le a Book Your Slot részben, amikor csak szeretnéd, az adott havi rendes slotod mellé. Aktív rezidencia kell hozzá: ha a rezidenciád megszűnik, a lefoglalt extra slot törlődik.",
 /*541*/ "Gratulálunk, a következő rezidencia-hónapod a mi ajándékunk! Az azt követő hónapban visszatérítjük, amennyiben a rezidenciád abban a hónapban még aktív.",
+/*542*/ "Lefordítva",
+/*543*/ "Eredeti megjelenítése",
+/*544*/ "Fordítás megjelenítése",
 ];

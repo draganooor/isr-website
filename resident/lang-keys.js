@@ -543,4 +543,7 @@ export const KEYS = [
 /*539*/ "You get one free credit for a push message in our app. It's ready from the 1st of next month: use it in the tab Push Message for any of your coming shows, as long as your residency is active.",
 /*540*/ "You get one extra slot as a credit that never expires, usable from next month on. Book it in Book Your Slot whenever you like, on top of your regular slot that month. It needs an active residency: if your residency ends, a booked extra slot is cancelled.",
 /*541*/ "Congrats, your next month of residency is on us! We refund it to you in the month after next, as long as your residency is still active.",
+/*542*/ "Translated",
+/*543*/ "Show original",
+/*544*/ "Show translation",
 ];
