@@ -575,4 +575,6 @@ export const T = [
 /*572*/ "Tôi sở hữu mọi quyền đối với bản nhạc này, kể cả từng sample được dùng trong đó. Đây không phải bản bootleg hay remix không chính thức.",
 /*573*/ "Hãy dán liên kết bản nhạc đã phát hành của bạn trên Beatport, Traxsource hoặc Juno Download.",
 /*574*/ "Hãy xác nhận rằng bạn sở hữu mọi quyền đối với bản nhạc này, kể cả các sample.",
+/*575*/ "Mastering bởi (phòng thu hoặc kỹ sư mastering)",
+/*576*/ "Hãy cho biết ai đã mastering bản nhạc của bạn (phòng thu hoặc kỹ sư mastering). Chúng tôi chỉ phát những bản nhạc được mastering chuyên nghiệp.",
 ];

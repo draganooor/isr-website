@@ -56,6 +56,8 @@ $("#trackForm").addEventListener("submit", async e => {
   if (!title) return setMsg(msg, "Please type the track name.", "err");
   const link = $("#tLink").value.trim();
   if (!RELEASE.test(link)) return setMsg(msg, "Please paste the link to your released track on Beatport, Traxsource or Juno Download.", "err");
+  const master = $("#tMaster").value.trim();
+  if (master.length < 2) return setMsg(msg, "Please tell us who mastered your track (mastering studio or engineer). We only play professionally mastered tracks.", "err");
   if (!$("#tRights").checked) return setMsg(msg, "Please confirm that you own all rights to this track, including the samples.", "err");
   if (f.size > 1.6e9) return setMsg(msg, "This file is bigger than 1.5 GB. Please send a single track.", "err");
   const isMp3 = /\.mp3$/i.test(f.name) || f.type === "audio/mpeg";
@@ -83,11 +85,11 @@ $("#trackForm").addEventListener("submit", async e => {
       onProgress: (sent, total) => { const p = 0.5 + 0.5 * (total ? sent / total : 0); show(t("Uploading… {p}% · keep this page open", { p: Math.round(p * 100) }), p); } });
     await fsM.addDoc(fsM.collection(db, "tracks"), {
       uid: u.uid, slug: acc.slug, name: acc.name, artist, title, path, fileName: out.name, size: out.size, coverPath,
-      converted: !copy, origName: f.name.slice(-200), releaseLink: link, rightsOk: true, status: "new", t: fsM.serverTimestamp()
+      converted: !copy, origName: f.name.slice(-200), releaseLink: link, masteredBy: master.slice(0, 150), rightsOk: true, status: "new", t: fsM.serverTimestamp()
     });
     bar.hidden = true;
     setMsg(msg, "Thanks! Your track arrived at ISR. You'll get an email if it goes into our daily rotation.", "ok");
-    $("#tFile").value = ""; $("#tTitle").value = ""; $("#tLink").value = ""; $("#tRights").checked = false; $("#tArtist").value = acc.name; $("#tCover").value = ""; cover = null; $("#tCoverBox").classList.add("hidden");
+    $("#tFile").value = ""; $("#tTitle").value = ""; $("#tLink").value = ""; $("#tMaster").value = ""; $("#tRights").checked = false; $("#tArtist").value = acc.name; $("#tCover").value = ""; cover = null; $("#tCoverBox").classList.add("hidden");
   } catch (err) { bar.hidden = true; setMsg(msg, /^(Sorry|This file)/.test(err.message || "") ? err.message : niceError(err), "err"); }
   busy = false; btn.disabled = false;
 });

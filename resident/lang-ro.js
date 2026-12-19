@@ -575,4 +575,6 @@ export const T = [
 /*572*/ "Dețin toate drepturile asupra acestei piese, inclusiv asupra fiecărui sample folosit. Nu este un bootleg sau un remix neoficial.",
 /*573*/ "Lipește linkul piesei tale lansate de pe Beatport, Traxsource sau Juno Download.",
 /*574*/ "Confirmă că deții toate drepturile asupra acestei piese, inclusiv asupra sample-urilor.",
+/*575*/ "Masterizat de (studio sau inginer de mastering)",
+/*576*/ "Spune-ne cine a masterizat piesa ta (studio sau inginer de mastering). Difuzăm doar piese masterizate profesionist.",
 ];

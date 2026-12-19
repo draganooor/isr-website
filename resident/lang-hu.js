@@ -575,4 +575,6 @@ export const T = [
 /*572*/ "Minden jog az enyém ezen a tracken, a benne használt összes sample-t is beleértve. Nem bootleg és nem nem hivatalos remix.",
 /*573*/ "Másold be a megjelent trackjed linkjét a Beatportról, Traxsource-ról vagy Juno Downloadról.",
 /*574*/ "Erősítsd meg, hogy minden jog a tiéd ezen a tracken, a sample-öket is beleértve.",
+/*575*/ "Masterelte (masterelő stúdió vagy mérnök)",
+/*576*/ "Add meg, ki masterelte a trackedet (masterelő stúdió vagy mérnök). Csak profi módon masterelt trackeket játszunk.",
 ];

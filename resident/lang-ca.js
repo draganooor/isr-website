@@ -575,4 +575,6 @@ export const T = [
 /*572*/ "Tinc tots els drets d'aquest tema, inclòs cada sample que s'hi fa servir. No és un bootleg ni un remix no oficial.",
 /*573*/ "Enganxa l'enllaç del teu tema publicat a Beatport, Traxsource o Juno Download.",
 /*574*/ "Confirma que tens tots els drets d'aquest tema, inclosos els samples.",
+/*575*/ "Masteritzat per (estudi o enginyer de màstering)",
+/*576*/ "Indica qui va masteritzar el teu tema (estudi o enginyer de màstering). Només emetem temes masteritzats professionalment.",
 ];

@@ -575,4 +575,6 @@ export const T = [
 /*572*/ "Turiu visas teises į šį kūrinį, įskaitant kiekvieną jame panaudotą semplą. Tai nėra bootleg ar neoficialus remiksas.",
 /*573*/ "Įklijuok savo išleisto kūrinio nuorodą iš Beatport, Traxsource arba Juno Download.",
 /*574*/ "Patvirtink, kad turi visas teises į šį kūrinį, įskaitant semplus.",
+/*575*/ "Masteringą atliko (masteringo studija ar inžinierius)",
+/*576*/ "Nurodyk, kas atliko tavo kūrinio masteringą (studija ar inžinierius). Grojame tik profesionaliai suvestus kūrinius.",
 ];

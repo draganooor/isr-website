@@ -575,4 +575,6 @@ export const T = [
 /*572*/ "Omistan kaikki oikeudet tähän kappaleeseen, myös jokaiseen siinä käytettyyn sampleen. Se ei ole bootleg eikä epävirallinen remix.",
 /*573*/ "Liitä julkaistun kappaleesi linkki Beatportista, Traxsourcesta tai Juno Downloadista.",
 /*574*/ "Vahvista, että omistat kaikki oikeudet tähän kappaleeseen, myös sampleihin.",
+/*575*/ "Masteroinut (masterointistudio tai -insinööri)",
+/*576*/ "Kerro, kuka masteroi kappaleesi (masterointistudio tai -insinööri). Soitamme vain ammattimaisesti masteroituja kappaleita.",
 ];

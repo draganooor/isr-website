@@ -575,4 +575,6 @@ export const T = [
 /*572*/ "Mul on kõik õigused sellele loole, sealhulgas igale selles kasutatud samplile. See ei ole bootleg ega mitteametlik remiks.",
 /*573*/ "Kleebi oma väljaantud loo link Beatportist, Traxsource'ist või Juno Downloadist.",
 /*574*/ "Kinnita, et sul on kõik õigused sellele loole, sealhulgas samplitele.",
+/*575*/ "Masterdanud (masterdamisstuudio või -insener)",
+/*576*/ "Kirjuta, kes su loo masterdas (masterdamisstuudio või -insener). Mängime ainult professionaalselt masterdatud lugusid.",
 ];

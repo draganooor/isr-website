@@ -575,4 +575,6 @@ export const T = [
 /*572*/ "Posedujem sva prava na ovaj trek, uključujući svaki semplovani deo koji je u njemu korišćen. Nije bootleg ni nezvanični remiks.",
 /*573*/ "Nalepi link do svog objavljenog treka na Beatportu, Traxsourceu ili Juno Downloadu.",
 /*574*/ "Potvrdi da poseduješ sva prava na ovaj trek, uključujući semplove.",
+/*575*/ "Mastering uradio (studio ili inženjer za mastering)",
+/*576*/ "Navedi ko je radio mastering tvog treka (studio ili inženjer za mastering). Puštamo samo profesionalno masterovane trekove.",
 ];

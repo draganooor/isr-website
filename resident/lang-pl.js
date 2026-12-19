@@ -575,4 +575,6 @@ export const T = [
 /*572*/ "Posiadam wszystkie prawa do tego utworu, łącznie z każdym użytym samplem. To nie jest bootleg ani nieoficjalny remiks.",
 /*573*/ "Wklej link do swojego wydanego utworu na Beatporcie, Traxsource lub Juno Download.",
 /*574*/ "Potwierdź, że posiadasz wszystkie prawa do tego utworu, łącznie z samplami.",
+/*575*/ "Mastering (studio lub realizator masteringu)",
+/*576*/ "Podaj, kto zrobił mastering twojego utworu (studio lub realizator masteringu). Gramy tylko profesjonalnie zmasterowane utwory.",
 ];

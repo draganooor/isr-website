@@ -575,4 +575,6 @@ export const T = [
 /*572*/ "Man pieder visas tiesības uz šo treku, arī uz katru tajā izmantoto semplu. Tas nav bootlegs vai neoficiāls remikss.",
 /*573*/ "Ielīmē sava izdotā treka saiti no Beatport, Traxsource vai Juno Download.",
 /*574*/ "Apstiprini, ka tev pieder visas tiesības uz šo treku, arī uz sempliem.",
+/*575*/ "Masteringu veica (masteringa studija vai inženieris)",
+/*576*/ "Norādi, kas veica tava treka masteringu (studija vai inženieris). Mēs atskaņojam tikai profesionāli masterētus trekus.",
 ];

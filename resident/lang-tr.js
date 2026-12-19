@@ -575,4 +575,6 @@ export const T = [
 /*572*/ "Bu parçanın, içinde kullanılan her sample dahil, tüm haklarına sahibim. Bootleg veya resmi olmayan bir remix değildir.",
 /*573*/ "Yayınlanmış parçanın Beatport, Traxsource veya Juno Download linkini yapıştır.",
 /*574*/ "Bu parçanın, sample'lar dahil, tüm haklarına sahip olduğunu onayla.",
+/*575*/ "Mastering (mastering stüdyosu veya mühendisi)",
+/*576*/ "Parçanın mastering'ini kimin yaptığını yaz (mastering stüdyosu veya mühendisi). Yalnızca profesyonelce mastering yapılmış parçaları çalıyoruz.",
 ];

@@ -575,4 +575,6 @@ export const T = [
 /*572*/ "Posjedujem sva prava na ovu pjesmu, uključujući svaki sample koji je u njoj korišten. Nije bootleg ni neslužbeni remix.",
 /*573*/ "Zalijepi poveznicu na svoju objavljenu pjesmu na Beatportu, Traxsourceu ili Juno Downloadu.",
 /*574*/ "Potvrdi da posjeduješ sva prava na ovu pjesmu, uključujući sampleove.",
+/*575*/ "Mastering napravio (studio ili inženjer za mastering)",
+/*576*/ "Navedi tko je napravio mastering tvoje pjesme (studio ili inženjer za mastering). Puštamo samo profesionalno masterirane pjesme.",
 ];

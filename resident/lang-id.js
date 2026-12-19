@@ -575,4 +575,6 @@ export const T = [
 /*572*/ "Saya memiliki semua hak atas lagu ini, termasuk setiap sampel yang digunakan di dalamnya. Ini bukan bootleg atau remix tidak resmi.",
 /*573*/ "Tempel tautan lagumu yang sudah dirilis di Beatport, Traxsource atau Juno Download.",
 /*574*/ "Konfirmasikan bahwa kamu memiliki semua hak atas lagu ini, termasuk sampelnya.",
+/*575*/ "Mastering oleh (studio atau engineer mastering)",
+/*576*/ "Tulis siapa yang melakukan mastering lagumu (studio atau engineer mastering). Kami hanya memutar lagu yang di-master secara profesional.",
 ];

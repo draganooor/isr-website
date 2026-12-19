@@ -576,4 +576,6 @@ export const KEYS = [
 /*572*/ "I own all rights to this track, including every sample used in it. It is not a bootleg or unofficial remix.",
 /*573*/ "Please paste the link to your released track on Beatport, Traxsource or Juno Download.",
 /*574*/ "Please confirm that you own all rights to this track, including the samples.",
+/*575*/ "Mastered by (mastering studio or engineer)",
+/*576*/ "Please tell us who mastered your track (mastering studio or engineer). We only play professionally mastered tracks.",
 ];

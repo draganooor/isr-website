@@ -575,4 +575,6 @@ export const T = [
 /*572*/ "Jeg eier alle rettigheter til denne låten, også til hver sample som er brukt i den. Den er verken en bootleg eller en uoffisiell remiks.",
 /*573*/ "Lim inn lenken til den utgitte låten din på Beatport, Traxsource eller Juno Download.",
 /*574*/ "Bekreft at du eier alle rettigheter til denne låten, også til samplene.",
+/*575*/ "Mastret av (masteringstudio eller -tekniker)",
+/*576*/ "Skriv hvem som har mastret låten din (masteringstudio eller -tekniker). Vi spiller bare profesjonelt mastrede låter.",
 ];

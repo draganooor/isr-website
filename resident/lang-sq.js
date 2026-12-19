@@ -575,4 +575,6 @@ export const T = [
 /*572*/ "I zotëroj të gjitha të drejtat për këtë këngë, përfshirë çdo sample të përdorur në të. Nuk është bootleg as remix jozyrtar.",
 /*573*/ "Ngjit lidhjen e këngës sate të publikuar në Beatport, Traxsource ose Juno Download.",
 /*574*/ "Konfirmo që i zotëron të gjitha të drejtat për këtë këngë, përfshirë sample-t.",
+/*575*/ "Masterizuar nga (studio ose inxhinier masterizimi)",
+/*576*/ "Na trego kush e masterizoi këngën tënde (studio ose inxhinier masterizimi). Transmetojmë vetëm këngë të masterizuara profesionalisht.",
 ];

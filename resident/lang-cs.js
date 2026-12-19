@@ -575,4 +575,6 @@ export const T = [
 /*572*/ "Vlastním všechna práva k této skladbě, včetně každého použitého samplu. Není to bootleg ani neoficiální remix.",
 /*573*/ "Vlož odkaz na svou vydanou skladbu na Beatportu, Traxsource nebo Juno Download.",
 /*574*/ "Potvrď, že vlastníš všechna práva k této skladbě, včetně samplů.",
+/*575*/ "Mastering (studio nebo mastering inženýr)",
+/*576*/ "Uveď, kdo dělal mastering tvé skladby (studio nebo mastering inženýr). Hrajeme jen profesionálně masterované skladby.",
 ];
