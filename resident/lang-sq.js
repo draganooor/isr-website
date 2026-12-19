@@ -570,4 +570,9 @@ export const T = [
 /*567*/ "Fotoja jote po kontrollohet. Të tjerët do ta shohin pas pak sekondash.",
 /*568*/ "Ky skedar nuk mund të përdoret si foto. Të lutem zgjidh një JPG ose PNG.",
 /*569*/ "Fotoja po ngarkohet…",
+/*570*/ "Lidhja e publikimit (Beatport, Traxsource, Spotify ose Apple Music)",
+/*571*/ "Transmetojmë vetëm këngë që janë publikuar tashmë. Ngjit lidhjen e këngës sate në Beatport, Traxsource, Spotify ose Apple Music.",
+/*572*/ "I zotëroj të gjitha të drejtat për këtë këngë, përfshirë çdo sample të përdorur në të. Nuk është bootleg as remix jozyrtar.",
+/*573*/ "Ngjit lidhjen e këngës sate të publikuar në Beatport, Traxsource, Spotify ose Apple Music.",
+/*574*/ "Konfirmo që i zotëron të gjitha të drejtat për këtë këngë, përfshirë sample-t.",
 ];

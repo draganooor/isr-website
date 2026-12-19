@@ -570,4 +570,9 @@ export const T = [
 /*567*/ "Dit foto bliver tjekket. De andre kan se det om et par sekunder.",
 /*568*/ "Denne fil kan ikke bruges som foto. Vælg venligst en JPG eller PNG.",
 /*569*/ "Uploader foto…",
+/*570*/ "Link til udgivelsen (Beatport, Traxsource, Spotify eller Apple Music)",
+/*571*/ "Vi spiller kun numre, der allerede er udgivet. Indsæt linket til dit nummer på Beatport, Traxsource, Spotify eller Apple Music.",
+/*572*/ "Jeg ejer alle rettigheder til dette nummer, også til hvert sample, der er brugt i det. Det er hverken en bootleg eller et uofficielt remix.",
+/*573*/ "Indsæt linket til dit udgivne nummer på Beatport, Traxsource, Spotify eller Apple Music.",
+/*574*/ "Bekræft, at du ejer alle rettigheder til dette nummer, også til samples.",
 ];

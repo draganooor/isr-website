@@ -570,4 +570,9 @@ export const T = [
 /*567*/ "Fotomu sedang diperiksa. Yang lain akan melihatnya dalam beberapa detik.",
 /*568*/ "File ini tidak bisa dipakai sebagai foto. Silakan pilih JPG atau PNG.",
 /*569*/ "Mengunggah foto…",
+/*570*/ "Tautan rilis (Beatport, Traxsource, Spotify, atau Apple Music)",
+/*571*/ "Kami hanya memutar lagu yang sudah dirilis. Tempel tautan lagumu di Beatport, Traxsource, Spotify, atau Apple Music.",
+/*572*/ "Saya memiliki semua hak atas lagu ini, termasuk setiap sampel yang digunakan di dalamnya. Ini bukan bootleg atau remix tidak resmi.",
+/*573*/ "Tempel tautan lagumu yang sudah dirilis di Beatport, Traxsource, Spotify, atau Apple Music.",
+/*574*/ "Konfirmasikan bahwa kamu memiliki semua hak atas lagu ini, termasuk sampelnya.",
 ];

@@ -570,4 +570,9 @@ export const T = [
 /*567*/ "Tvoja fotografija se preverja. Drugi jo bodo videli čez nekaj sekund.",
 /*568*/ "Te datoteke ni mogoče uporabiti kot fotografijo. Izberi JPG ali PNG.",
 /*569*/ "Nalaganje fotografije…",
+/*570*/ "Povezava do izdaje (Beatport, Traxsource, Spotify ali Apple Music)",
+/*571*/ "Predvajamo samo skladbe, ki so že izdane. Prilepi povezavo do svoje skladbe na Beatportu, Traxsourcu, Spotifyju ali Apple Musicu.",
+/*572*/ "Imam vse pravice do te skladbe, tudi do vsakega uporabljenega sampla. Ni bootleg ali neuradni remiks.",
+/*573*/ "Prilepi povezavo do svoje izdane skladbe na Beatportu, Traxsourcu, Spotifyju ali Apple Musicu.",
+/*574*/ "Potrdi, da imaš vse pravice do te skladbe, tudi do samplov.",
 ];

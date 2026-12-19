@@ -570,4 +570,9 @@ export const T = [
 /*567*/ "S'està revisant la teva foto. Els altres la veuran d'aquí a uns segons.",
 /*568*/ "Aquest fitxer no es pot fer servir com a foto. Tria un JPG o PNG.",
 /*569*/ "S'està pujant la foto…",
+/*570*/ "Enllaç del llançament (Beatport, Traxsource, Spotify o Apple Music)",
+/*571*/ "Només emetem temes que ja s'han publicat. Enganxa l'enllaç del teu tema a Beatport, Traxsource, Spotify o Apple Music.",
+/*572*/ "Tinc tots els drets d'aquest tema, inclòs cada sample que s'hi fa servir. No és un bootleg ni un remix no oficial.",
+/*573*/ "Enganxa l'enllaç del teu tema publicat a Beatport, Traxsource, Spotify o Apple Music.",
+/*574*/ "Confirma que tens tots els drets d'aquest tema, inclosos els samples.",
 ];

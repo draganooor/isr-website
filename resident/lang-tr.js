@@ -570,4 +570,9 @@ export const T = [
 /*567*/ "Fotoğrafın kontrol ediliyor. Diğerleri birkaç saniye içinde görecek.",
 /*568*/ "Bu dosya fotoğraf olarak kullanılamaz. Lütfen bir JPG veya PNG seç.",
 /*569*/ "Fotoğraf yükleniyor…",
+/*570*/ "Yayın linki (Beatport, Traxsource, Spotify veya Apple Music)",
+/*571*/ "Yalnızca yayınlanmış parçaları çalıyoruz. Parçanın Beatport, Traxsource, Spotify veya Apple Music linkini yapıştır.",
+/*572*/ "Bu parçanın, içinde kullanılan her sample dahil, tüm haklarına sahibim. Bootleg veya resmi olmayan bir remix değildir.",
+/*573*/ "Yayınlanmış parçanın Beatport, Traxsource, Spotify veya Apple Music linkini yapıştır.",
+/*574*/ "Bu parçanın, sample'lar dahil, tüm haklarına sahip olduğunu onayla.",
 ];

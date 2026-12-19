@@ -570,4 +570,9 @@ export const T = [
 /*567*/ "Ảnh của bạn đang được kiểm tra. Mọi người sẽ thấy ảnh sau vài giây.",
 /*568*/ "Không thể dùng tệp này làm ảnh. Vui lòng chọn JPG hoặc PNG.",
 /*569*/ "Đang tải ảnh lên…",
+/*570*/ "Liên kết phát hành (Beatport, Traxsource, Spotify hoặc Apple Music)",
+/*571*/ "Chúng tôi chỉ phát những bản nhạc đã được phát hành. Hãy dán liên kết bản nhạc của bạn trên Beatport, Traxsource, Spotify hoặc Apple Music.",
+/*572*/ "Tôi sở hữu mọi quyền đối với bản nhạc này, kể cả từng sample được dùng trong đó. Đây không phải bản bootleg hay remix không chính thức.",
+/*573*/ "Hãy dán liên kết bản nhạc đã phát hành của bạn trên Beatport, Traxsource, Spotify hoặc Apple Music.",
+/*574*/ "Hãy xác nhận rằng bạn sở hữu mọi quyền đối với bản nhạc này, kể cả các sample.",
 ];

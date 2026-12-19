@@ -570,4 +570,9 @@ export const T = [
 /*567*/ "Tvoje fotka se kontroluje. Ostatní ji uvidí za pár sekund.",
 /*568*/ "Tento soubor nelze použít jako fotku. Vyber prosím JPG nebo PNG.",
 /*569*/ "Nahrávám fotku…",
+/*570*/ "Odkaz na vydání (Beatport, Traxsource, Spotify nebo Apple Music)",
+/*571*/ "Hrajeme jen skladby, které už vyšly. Vlož odkaz na svou skladbu na Beatportu, Traxsource, Spotify nebo Apple Music.",
+/*572*/ "Vlastním všechna práva k této skladbě, včetně každého použitého samplu. Není to bootleg ani neoficiální remix.",
+/*573*/ "Vlož odkaz na svou vydanou skladbu na Beatportu, Traxsource, Spotify nebo Apple Music.",
+/*574*/ "Potvrď, že vlastníš všechna práva k této skladbě, včetně samplů.",
 ];
