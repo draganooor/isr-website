@@ -570,4 +570,12 @@ export const T = [
 /*567*/ "Sinu fotot kontrollitakse. Teised näevad seda mõne sekundi pärast.",
 /*568*/ "Seda faili ei saa fotona kasutada. Palun vali JPG või PNG.",
 /*569*/ "Foto laaditakse üles…",
+/*570*/ "Sinu eelvaade on lõppenud",
+/*571*/ "Tere tulemast tagasi, {name}!",
+/*572*/ "See on sinu Mission Controli eelvaade, avatud kuni {date}. Vaata ringi ja uuri, kuidas kõik töötab: saad lugeda kogukonna vestlusi ja broneerimiskalendrit. Kõik muu on nähtav, kuid kasutada saavad seda ainult residendid.",
+/*573*/ "Liitu Patreonis uuesti residendina ja see sisselogimine muutub mõne minutiga sinu täielikuks Mission Controliks, muud pole vaja teha.",
+/*574*/ "Hakka uuesti residendiks",
+/*575*/ "Sinu Mission Controli eelvaade on lõppenud. Meil oleks väga hea meel sind Ibiza Stardust Radios tagasi näha!",
+/*576*/ "Nii see töötab. Hakka uuesti residendiks, et seda kasutada.",
+/*577*/ "Eelvaade: saad vestlusi lugeda. Kirjutada saavad ainult residendid.",
 ];

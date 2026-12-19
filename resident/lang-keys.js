@@ -571,4 +571,12 @@ export const KEYS = [
 /*567*/ "Your photo is being checked. The others will see it in a few seconds.",
 /*568*/ "This file can't be used as a photo. Please choose a JPG or PNG.",
 /*569*/ "Uploading photo…",
+/*570*/ "Your preview has ended",
+/*571*/ "Welcome back, {name}!",
+/*572*/ "This is your preview of Mission Control, open until {date}. Look around and see how everything works: you can read the community chats and the booking calendar. Everything else is shown, but only residents can use it.",
+/*573*/ "Rejoin as a resident on Patreon and this login becomes your full Mission Control within a few minutes, nothing else to do.",
+/*574*/ "Become a resident again",
+/*575*/ "Your preview of Mission Control has ended. We'd love to have you back on Ibiza Stardust Radio!",
+/*576*/ "This is how it works. Rejoin as a resident to use it.",
+/*577*/ "Preview: you can read the chats. Writing is only for residents.",
 ];

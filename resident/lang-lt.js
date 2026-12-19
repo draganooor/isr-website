@@ -570,4 +570,12 @@ export const T = [
 /*567*/ "Tavo nuotrauka tikrinama. Kiti ją pamatys po kelių sekundžių.",
 /*568*/ "Šio failo negalima naudoti kaip nuotraukos. Pasirink JPG arba PNG.",
 /*569*/ "Įkeliama nuotrauka…",
+/*570*/ "Tavo peržiūra baigėsi",
+/*571*/ "Sveikas sugrįžęs, {name}!",
+/*572*/ "Tai tavo Mission Control peržiūra, atvira iki {date}. Apsidairyk ir pažiūrėk, kaip viskas veikia: gali skaityti bendruomenės pokalbius ir rezervacijų kalendorių. Visa kita rodoma, bet naudotis gali tik rezidentai.",
+/*573*/ "Vėl tapk rezidentu „Patreon“ ir šis prisijungimas per kelias minutes taps tavo pilnu Mission Control, nieko daugiau daryti nereikia.",
+/*574*/ "Vėl tapti rezidentu",
+/*575*/ "Tavo Mission Control peržiūra baigėsi. Labai norėtume tave vėl matyti Ibiza Stardust Radio!",
+/*576*/ "Štai kaip tai veikia. Vėl tapk rezidentu, kad galėtum naudotis.",
+/*577*/ "Peržiūra: gali skaityti pokalbius. Rašyti gali tik rezidentai.",
 ];

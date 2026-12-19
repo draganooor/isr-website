@@ -570,4 +570,12 @@ export const T = [
 /*567*/ "Ảnh của bạn đang được kiểm tra. Mọi người sẽ thấy ảnh sau vài giây.",
 /*568*/ "Không thể dùng tệp này làm ảnh. Vui lòng chọn JPG hoặc PNG.",
 /*569*/ "Đang tải ảnh lên…",
+/*570*/ "Bản xem trước của bạn đã kết thúc",
+/*571*/ "Chào mừng bạn trở lại, {name}!",
+/*572*/ "Đây là bản xem trước Mission Control của bạn, mở đến {date}. Hãy xem qua và tìm hiểu mọi thứ hoạt động thế nào: bạn có thể đọc các cuộc trò chuyện cộng đồng và lịch đặt chỗ. Mọi thứ khác đều được hiển thị, nhưng chỉ resident mới dùng được.",
+/*573*/ "Hãy trở lại làm resident trên Patreon và lần đăng nhập này sẽ thành Mission Control đầy đủ của bạn trong vài phút, không cần làm gì thêm.",
+/*574*/ "Trở lại làm resident",
+/*575*/ "Bản xem trước Mission Control của bạn đã kết thúc. Chúng tôi rất mong được gặp lại bạn tại Ibiza Stardust Radio!",
+/*576*/ "Đây là cách nó hoạt động. Hãy trở lại làm resident để sử dụng.",
+/*577*/ "Xem trước: bạn có thể đọc các cuộc trò chuyện. Chỉ resident mới được viết.",
 ];

@@ -570,4 +570,12 @@ export const T = [
 /*567*/ "A fotódat ellenőrizzük. A többiek néhány másodperc múlva látják.",
 /*568*/ "Ez a fájl nem használható fotóként. Kérlek, válassz JPG vagy PNG fájlt.",
 /*569*/ "Fotó feltöltése…",
+/*570*/ "Az előnézeted véget ért",
+/*571*/ "Üdv újra, {name}!",
+/*572*/ "Ez a Mission Control előnézeted, {date}-ig nyitva. Nézz körül, és nézd meg, hogyan működik minden: olvashatod a közösségi chateket és a foglalási naptárt. Minden mást is látsz, de csak a rezidensek használhatják.",
+/*573*/ "Lépj be újra rezidensként a Patreonon, és ez a belépés néhány percen belül a teljes Mission Controloddá válik, mást nem kell tenned.",
+/*574*/ "Legyél újra rezidens",
+/*575*/ "A Mission Control előnézeted véget ért. Nagyon örülnénk, ha újra az Ibiza Stardust Radiónál lennél!",
+/*576*/ "Így működik. Legyél újra rezidens, hogy használhasd.",
+/*577*/ "Előnézet: olvashatod a chateket. Írni csak a rezidensek tudnak.",
 ];

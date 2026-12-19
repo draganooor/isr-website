@@ -570,4 +570,12 @@ export const T = [
 /*567*/ "Ditt foto granskas. De andra ser det om några sekunder.",
 /*568*/ "Den här filen kan inte användas som foto. Välj en JPG eller PNG.",
 /*569*/ "Laddar upp foto…",
+/*570*/ "Din förhandsvisning har tagit slut",
+/*571*/ "Välkommen tillbaka, {name}!",
+/*572*/ "Det här är din förhandsvisning av Mission Control, öppen till {date}. Titta runt och se hur allt fungerar: du kan läsa communitychattarna och bokningskalendern. Allt annat visas, men bara residents kan använda det.",
+/*573*/ "Bli resident igen på Patreon så blir den här inloggningen ditt fullständiga Mission Control inom några minuter, inget annat behövs.",
+/*574*/ "Bli resident igen",
+/*575*/ "Din förhandsvisning av Mission Control har tagit slut. Vi skulle gärna se dig tillbaka på Ibiza Stardust Radio!",
+/*576*/ "Så här fungerar det. Bli resident igen för att använda det.",
+/*577*/ "Förhandsvisning: du kan läsa chattarna. Bara residents kan skriva.",
 ];

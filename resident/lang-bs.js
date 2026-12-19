@@ -570,4 +570,12 @@ export const T = [
 /*567*/ "Tvoja fotografija se provjerava. Ostali će je vidjeti za nekoliko sekundi.",
 /*568*/ "Ova datoteka se ne može koristiti kao fotografija. Molimo izaberi JPG ili PNG.",
 /*569*/ "Fotografija se učitava…",
+/*570*/ "Tvoj pregled je završen",
+/*571*/ "Dobro došao nazad, {name}!",
+/*572*/ "Ovo je tvoj pregled Mission Controla, otvoren do {date}. Razgledaj i pogledaj kako sve funkcioniše: možeš čitati chatove zajednice i kalendar rezervacija. Sve ostalo je prikazano, ali koristiti ga mogu samo rezidenti.",
+/*573*/ "Ponovo postani rezident na Patreonu i ova prijava za nekoliko minuta postaje tvoj puni Mission Control, ništa drugo ne trebaš uraditi.",
+/*574*/ "Ponovo postani rezident",
+/*575*/ "Tvoj pregled Mission Controla je završen. Bilo bi nam drago da se vratiš na Ibiza Stardust Radio!",
+/*576*/ "Ovako to funkcioniše. Ponovo postani rezident da bi to koristio.",
+/*577*/ "Pregled: možeš čitati chatove. Pisati mogu samo rezidenti.",
 ];

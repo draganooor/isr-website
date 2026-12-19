@@ -570,4 +570,12 @@ export const T = [
 /*567*/ "Fotomu sedang diperiksa. Yang lain akan melihatnya dalam beberapa detik.",
 /*568*/ "File ini tidak bisa dipakai sebagai foto. Silakan pilih JPG atau PNG.",
 /*569*/ "Mengunggah foto…",
+/*570*/ "Pratinjau kamu telah berakhir",
+/*571*/ "Selamat datang kembali, {name}!",
+/*572*/ "Ini pratinjau Mission Control kamu, terbuka sampai {date}. Lihat-lihat dan cari tahu cara kerja semuanya: kamu bisa membaca obrolan komunitas dan kalender pemesanan. Semua yang lain ditampilkan, tetapi hanya resident yang bisa menggunakannya.",
+/*573*/ "Bergabung lagi sebagai resident di Patreon dan login ini menjadi Mission Control lengkap kamu dalam beberapa menit, tanpa perlu melakukan apa pun lagi.",
+/*574*/ "Jadi resident lagi",
+/*575*/ "Pratinjau Mission Control kamu telah berakhir. Kami akan senang sekali menyambutmu kembali di Ibiza Stardust Radio!",
+/*576*/ "Begini cara kerjanya. Jadi resident lagi untuk menggunakannya.",
+/*577*/ "Pratinjau: kamu bisa membaca obrolan. Hanya resident yang bisa menulis.",
 ];

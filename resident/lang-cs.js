@@ -570,4 +570,12 @@ export const T = [
 /*567*/ "Tvoje fotka se kontroluje. Ostatní ji uvidí za pár sekund.",
 /*568*/ "Tento soubor nelze použít jako fotku. Vyber prosím JPG nebo PNG.",
 /*569*/ "Nahrávám fotku…",
+/*570*/ "Tvůj náhled skončil",
+/*571*/ "Vítej zpět, {name}!",
+/*572*/ "Toto je tvůj náhled Mission Control, otevřený do {date}. Rozhlédni se a podívej se, jak všechno funguje: můžeš číst komunitní chaty a rezervační kalendář. Vše ostatní je zobrazené, ale používat to mohou jen rezidenti.",
+/*573*/ "Staň se znovu rezidentem na Patreonu a tento přístup se během několika minut změní na tvůj plný Mission Control, nic dalšího nemusíš dělat.",
+/*574*/ "Znovu se stát rezidentem",
+/*575*/ "Tvůj náhled Mission Control skončil. Moc rádi tě zase uvidíme na Ibiza Stardust Radio!",
+/*576*/ "Takhle to funguje. Staň se znovu rezidentem a můžeš to používat.",
+/*577*/ "Náhled: chaty můžeš číst. Psát mohou jen rezidenti.",
 ];

@@ -570,4 +570,12 @@ export const T = [
 /*567*/ "Fotografia ta este verificată. Ceilalți o vor vedea în câteva secunde.",
 /*568*/ "Acest fișier nu poate fi folosit ca fotografie. Te rugăm să alegi un JPG sau PNG.",
 /*569*/ "Se încarcă fotografia…",
+/*570*/ "Previzualizarea ta s-a încheiat",
+/*571*/ "Bine ai revenit, {name}!",
+/*572*/ "Aceasta este previzualizarea ta Mission Control, deschisă până la {date}. Uită-te în jur și vezi cum funcționează totul: poți citi chaturile comunității și calendarul de rezervări. Tot restul este afișat, dar doar rezidenții îl pot folosi.",
+/*573*/ "Redevino rezident pe Patreon și acest cont devine Mission Control-ul tău complet în câteva minute, fără să mai faci nimic.",
+/*574*/ "Redevino rezident",
+/*575*/ "Previzualizarea ta Mission Control s-a încheiat. Ne-ar plăcea mult să te avem din nou la Ibiza Stardust Radio!",
+/*576*/ "Așa funcționează. Redevino rezident ca să îl folosești.",
+/*577*/ "Previzualizare: poți citi chaturile. Doar rezidenții pot scrie.",
 ];

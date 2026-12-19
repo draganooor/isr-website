@@ -570,4 +570,12 @@ export const T = [
 /*567*/ "S'està revisant la teva foto. Els altres la veuran d'aquí a uns segons.",
 /*568*/ "Aquest fitxer no es pot fer servir com a foto. Tria un JPG o PNG.",
 /*569*/ "S'està pujant la foto…",
+/*570*/ "La teva previsualització ha acabat",
+/*571*/ "Benvingut de nou, {name}!",
+/*572*/ "Aquesta és la teva previsualització de Mission Control, oberta fins al {date}. Fes una ullada i mira com funciona tot: pots llegir els xats de la comunitat i el calendari de reserves. Tota la resta es mostra, però només els residents ho poden fer servir.",
+/*573*/ "Torna a ser resident a Patreon i aquest accés es convertirà en el teu Mission Control complet en pocs minuts, sense fer res més.",
+/*574*/ "Tornar a ser resident",
+/*575*/ "La teva previsualització de Mission Control ha acabat. Ens encantaria tenir-te de nou a Ibiza Stardust Radio!",
+/*576*/ "Així és com funciona. Torna a ser resident per fer-ho servir.",
+/*577*/ "Previsualització: pots llegir els xats. Només els residents poden escriure.",
 ];

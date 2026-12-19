@@ -570,4 +570,12 @@ export const T = [
 /*567*/ "Fotoja jote po kontrollohet. Të tjerët do ta shohin pas pak sekondash.",
 /*568*/ "Ky skedar nuk mund të përdoret si foto. Të lutem zgjidh një JPG ose PNG.",
 /*569*/ "Fotoja po ngarkohet…",
+/*570*/ "Parapamja jote ka mbaruar",
+/*571*/ "Mirë se u ktheve, {name}!",
+/*572*/ "Kjo është parapamja jote e Mission Control, e hapur deri më {date}. Shiko përreth dhe shiko si funksionon gjithçka: mund të lexosh bisedat e komunitetit dhe kalendarin e rezervimeve. Gjithçka tjetër shfaqet, por vetëm rezidentët mund ta përdorin.",
+/*573*/ "Bëhu sërish rezident në Patreon dhe ky hyrje bëhet Mission Control yt i plotë brenda pak minutash, pa bërë asgjë tjetër.",
+/*574*/ "Bëhu sërish rezident",
+/*575*/ "Parapamja jote e Mission Control ka mbaruar. Do të na gëzonte shumë të të kemi sërish në Ibiza Stardust Radio!",
+/*576*/ "Kështu funksionon. Bëhu sërish rezident për ta përdorur.",
+/*577*/ "Parapamje: mund të lexosh bisedat. Vetëm rezidentët mund të shkruajnë.",
 ];

@@ -570,4 +570,12 @@ export const T = [
 /*567*/ "Tavs foto tiek pārbaudīts. Citi to redzēs pēc dažām sekundēm.",
 /*568*/ "Šo failu nevar izmantot kā foto. Lūdzu, izvēlies JPG vai PNG.",
 /*569*/ "Augšupielādē foto…",
+/*570*/ "Tavs priekšskatījums ir beidzies",
+/*571*/ "Laipni lūdzam atpakaļ, {name}!",
+/*572*/ "Šis ir tavs Mission Control priekšskatījums, atvērts līdz {date}. Paskaties apkārt un uzzini, kā viss darbojas: vari lasīt kopienas čatus un rezervāciju kalendāru. Viss pārējais ir redzams, bet izmantot to var tikai rezidenti.",
+/*573*/ "Kļūsti atkal par rezidentu Patreon, un šī pieteikšanās dažu minūšu laikā kļūs par tavu pilno Mission Control, nekas cits nav jādara.",
+/*574*/ "Kļūt atkal par rezidentu",
+/*575*/ "Tavs Mission Control priekšskatījums ir beidzies. Mēs ļoti priecātos tevi atkal redzēt Ibiza Stardust Radio!",
+/*576*/ "Lūk, kā tas darbojas. Kļūsti atkal par rezidentu, lai to izmantotu.",
+/*577*/ "Priekšskatījums: vari lasīt čatus. Rakstīt var tikai rezidenti.",
 ];

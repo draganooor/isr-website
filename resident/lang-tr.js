@@ -570,4 +570,12 @@ export const T = [
 /*567*/ "Fotoğrafın kontrol ediliyor. Diğerleri birkaç saniye içinde görecek.",
 /*568*/ "Bu dosya fotoğraf olarak kullanılamaz. Lütfen bir JPG veya PNG seç.",
 /*569*/ "Fotoğraf yükleniyor…",
+/*570*/ "Önizlemen sona erdi",
+/*571*/ "Tekrar hoş geldin, {name}!",
+/*572*/ "Bu, Mission Control önizlemen; {date} tarihine kadar açık. Etrafa göz at ve her şeyin nasıl çalıştığını gör: topluluk sohbetlerini ve rezervasyon takvimini okuyabilirsin. Diğer her şey gösteriliyor, ancak yalnızca resident'lar kullanabilir.",
+/*573*/ "Patreon'da yeniden resident ol, bu giriş birkaç dakika içinde tam Mission Control'ün olur, başka bir şey yapmana gerek yok.",
+/*574*/ "Yeniden resident ol",
+/*575*/ "Mission Control önizlemen sona erdi. Seni Ibiza Stardust Radio'da yeniden görmeyi çok isteriz!",
+/*576*/ "Böyle çalışıyor. Kullanmak için yeniden resident ol.",
+/*577*/ "Önizleme: sohbetleri okuyabilirsin. Yalnızca resident'lar yazabilir.",
 ];

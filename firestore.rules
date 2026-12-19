@@ -13,10 +13,17 @@ service cloud.firestore {
     function acc() { return get(/databases/$(db)/documents/access/$(request.auth.uid)).data; }
     // any login of Mission Control that is not locked: residents, and guest DJs (access/{uid}.role "guest")
     function member() { return signedIn() && exists(/databases/$(db)/documents/access/$(request.auth.uid))
-      && acc().get('disabled', false) != true; }
+      && acc().get('disabled', false) != true && acc().get('role', '') != 'preview'; }
     // Resident DJs only. Guest DJs have their own login in Mission Control (Dragan 15.12.2026), but strictly apart: they
     // can only book their guest slot (guestBook key) and push messages, nothing else a resident can do.
-    function resident() { return member() && acc().get('role', 'resident') != 'guest'; }
+    function resident() { return member() && !(acc().get('role', 'resident') in ['guest', 'preview']); }
+    // Preview of Mission Control for former residents (Dragan 19.12.2026, scripts/preview_invites.py): role "preview",
+    // the login stays locked (disabled, disabledBy "patreon") so nothing that needs a resident works. They may only read
+    // the community chat and the booking calendar, for 14 days from their first visit (access.previewStart). The test
+    // login can be switched to role "preview" on the admin page (not locked, still no writes: resident() is false).
+    function preview() { return signedIn() && exists(/databases/$(db)/documents/access/$(request.auth.uid))
+      && acc().get('role', '') == 'preview'
+      && (acc().get('previewStart', null) == null || request.time < acc().previewStart + duration.value(14, 'd')); }
     function ownNew() { return resident() && request.resource.data.uid == request.auth.uid
       && request.resource.data.slug == acc().slug && request.resource.data.status == 'new' && capOk(); }
     // Instagram's caption limit
@@ -61,6 +68,12 @@ service cloud.firestore {
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['langs'])
         && request.resource.data.langs is list && request.resource.data.langs.size() <= 5;
+      // preview logins: the first visit starts the 14 days (once), the last visit is shown on the admin page
+      allow update: if signedIn() && request.auth.uid == uid && resource.data.get('role', '') == 'preview'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['previewStart', 'previewSeen'])
+        && request.resource.data.previewSeen == request.time
+        && (request.resource.data.get('previewStart', null) == resource.data.get('previewStart', null)
+          || (!('previewStart' in resource.data) && request.resource.data.previewStart == request.time));
       // the language the DJ picked for everything (resident/app.js chooseLang + language menu, Dragan 19.12.2026)
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lang'])
@@ -342,7 +355,7 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /slots/{id} {
-      allow read: if admin() || resident();
+      allow read: if admin() || resident() || preview();
       allow create: if admin() || guestSlot(id) || (resident() && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && !('blocked' in request.resource.data)
         && id == request.resource.data.date + '_' + request.resource.data.hour
@@ -418,6 +431,8 @@ service cloud.firestore {
     // browser, Claude check on the server) stay hidden and are listed for ISR (communityBlocked), who can release them.
     function modDoc() { return /databases/$(db)/documents/communityMod/$(request.auth.uid); }
     function commIn() { return resident() && (!exists(modDoc()) || get(modDoc()).data.get('banned', false) != true); }
+    // reading only: the residents and the preview logins of former residents (Dragan 19.12.2026)
+    function commRead() { return commIn() || (preview() && (!exists(modDoc()) || get(modDoc()).data.get('banned', false) != true)); }
     function commWrite() { return commIn() && (!exists(modDoc())
       || get(modDoc()).data.get('muteUntil', null) == null || get(modDoc()).data.muteUntil < request.time); }
     function textOk(d) { return d.text is string && d.text.size() > 0 && d.text.size() <= 2000; }
@@ -434,7 +449,7 @@ service cloud.firestore {
     function bodyOk(d, ch) { return (!('img' in d) && textOk(d))
       || ('img' in d && imgValid(d, ch) && d.text is string && d.text.size() <= 2000); }
     match /community/{ch}/msgs/{id} {
-      allow read: if commIn() || admin();
+      allow read: if commRead() || admin();
       allow create: if commWrite() && ch in ['general', 'collabs']
         && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'text', 't', 'reply', 'img', 'chk', 'ok', 'why'])
         && chkOk(request.resource.data)
@@ -464,7 +479,7 @@ service cloud.firestore {
     // spin, only for a real, spun, non-blank ticket of their own, with the ticket's name and prize; the server adds missed ones
     function spinOf(id) { return get(/databases/$(db)/documents/spins/$(id)).data; }
     match /communityWins/{id} {
-      allow read: if commIn() || admin();
+      allow read: if commRead() || admin();
       allow create: if signedIn() && exists(/databases/$(db)/documents/spins/$(id))
         && spinOf(id).uid == request.auth.uid && spinOf(id).spun == true && spinOf(id).get('test', false) != true
         && spinOf(id).prize != 'none'
@@ -475,7 +490,7 @@ service cloud.firestore {
       allow create, delete: if admin();
     }
     match /communityMeta/{doc} {
-      allow read: if commIn() || admin();
+      allow read: if commRead() || admin();
       allow update: if commWrite() && doc == 'last'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['general', 'collabs'])
         && request.resource.data.diff(resource.data).affectedKeys().size() == 1
@@ -484,7 +499,7 @@ service cloud.firestore {
       allow write: if admin();
     }
     match /communityMembers/{uid} {
-      allow read: if commIn() || admin();
+      allow read: if commRead() || admin();
       allow create, update: if commIn() && uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['slug', 'name', 't', 'langNote', 'chatTip', 'news']) && request.resource.data.slug == acc().slug
         && request.resource.data.name == acc().name && request.resource.data.t == request.time;
