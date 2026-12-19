@@ -545,4 +545,7 @@ export const T = [
 /*542*/ "Diterjemahkan",
 /*543*/ "Tampilkan asli",
 /*544*/ "Tampilkan terjemahan",
+/*545*/ "Pilih bahasamu",
+/*546*/ "Mission Control, chat komunitas, dan semua pesan kami untukmu (email dan Instagram) akan memakai bahasa ini. Kamu bisa mengubahnya kapan saja di menu atas.",
+/*547*/ "Lanjut",
 ];

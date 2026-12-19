@@ -545,4 +545,7 @@ export const T = [
 /*542*/ "Išversta",
 /*543*/ "Rodyti originalą",
 /*544*/ "Rodyti vertimą",
+/*545*/ "Pasirink savo kalbą",
+/*546*/ "Mission Control, bendruomenės pokalbis ir visos mūsų žinutės tau (el. paštu ir Instagram) bus šia kalba. Bet kada gali ją pakeisti viršuje esančiame meniu.",
+/*547*/ "Tęsti",
 ];

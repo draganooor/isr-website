@@ -546,4 +546,7 @@ export const KEYS = [
 /*542*/ "Translated",
 /*543*/ "Show original",
 /*544*/ "Show translation",
+/*545*/ "Choose your language",
+/*546*/ "Mission Control, the community chat and all our messages to you (email and Instagram) will be in this language. You can change it anytime in the menu at the top.",
+/*547*/ "Continue",
 ];

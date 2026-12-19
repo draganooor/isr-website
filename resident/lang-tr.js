@@ -545,4 +545,7 @@ export const T = [
 /*542*/ "Çevrildi",
 /*543*/ "Orijinali göster",
 /*544*/ "Çeviriyi göster",
+/*545*/ "Dilini seç",
+/*546*/ "Mission Control, topluluk sohbeti ve sana gönderdiğimiz tüm mesajlar (e-posta ve Instagram) bu dilde olacak. Dilediğin zaman yukarıdaki menüden değiştirebilirsin.",
+/*547*/ "Devam",
 ];

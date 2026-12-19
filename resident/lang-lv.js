@@ -545,4 +545,7 @@ export const T = [
 /*542*/ "Iztulkots",
 /*543*/ "Rādīt oriģinālu",
 /*544*/ "Rādīt tulkojumu",
+/*545*/ "Izvēlies savu valodu",
+/*546*/ "Mission Control, kopienas saruna un visas mūsu ziņas tev (e-pasts un Instagram) būs šajā valodā. To vari jebkurā laikā mainīt izvēlnē augšā.",
+/*547*/ "Turpināt",
 ];

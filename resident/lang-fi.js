@@ -545,4 +545,7 @@ export const T = [
 /*542*/ "Käännetty",
 /*543*/ "Näytä alkuperäinen",
 /*544*/ "Näytä käännös",
+/*545*/ "Valitse kielesi",
+/*546*/ "Mission Control, yhteisön chat ja kaikki viestimme sinulle (sähköposti ja Instagram) ovat tällä kielellä. Voit vaihtaa sen milloin tahansa ylhäällä olevasta valikosta.",
+/*547*/ "Jatka",
 ];

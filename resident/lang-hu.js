@@ -545,4 +545,7 @@ export const T = [
 /*542*/ "Lefordítva",
 /*543*/ "Eredeti megjelenítése",
 /*544*/ "Fordítás megjelenítése",
+/*545*/ "Válaszd ki a nyelvedet",
+/*546*/ "A Mission Control, a közösségi chat és minden üzenetünk neked (e-mail és Instagram) ezen a nyelven lesz. Bármikor megváltoztathatod fent a menüben.",
+/*547*/ "Tovább",
 ];

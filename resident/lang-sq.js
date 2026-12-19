@@ -545,4 +545,7 @@ export const T = [
 /*542*/ "Përkthyer",
 /*543*/ "Shfaq origjinalin",
 /*544*/ "Shfaq përkthimin",
+/*545*/ "Zgjidh gjuhën tënde",
+/*546*/ "Mission Control, chati i komunitetit dhe të gjitha mesazhet tona për ty (email dhe Instagram) do të jenë në këtë gjuhë. Mund ta ndryshosh kurdo nga menyja lart.",
+/*547*/ "Vazhdo",
 ];
