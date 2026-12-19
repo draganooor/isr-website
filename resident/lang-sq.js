@@ -562,4 +562,5 @@ export const T = [
 /*559*/ "Përgjithmonë",
 /*560*/ "Vetëm këtë seancë",
 /*561*/ "Anulo",
+/*562*/ "Të reja në Mission Control",
 ];

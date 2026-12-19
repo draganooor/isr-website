@@ -562,4 +562,5 @@ export const T = [
 /*559*/ "Véglegesen",
 /*560*/ "Csak erre a munkamenetre",
 /*561*/ "Mégse",
+/*562*/ "Újdonságok a Mission Controlban",
 ];

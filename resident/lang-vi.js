@@ -562,4 +562,5 @@ export const T = [
 /*559*/ "Vĩnh viễn",
 /*560*/ "Chỉ phiên này",
 /*561*/ "Hủy",
+/*562*/ "Có gì mới trong Mission Control",
 ];

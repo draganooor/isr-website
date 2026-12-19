@@ -563,4 +563,5 @@ export const KEYS = [
 /*559*/ "Permanently",
 /*560*/ "Only this session",
 /*561*/ "Cancel the language change",
+/*562*/ "New in Mission Control",
 ];
