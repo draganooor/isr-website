@@ -27,6 +27,9 @@ from google.auth.transport.requests import Request
 TZ = ZoneInfo("Europe/Madrid")
 CAL = os.environ.get("CALENDAR_ID", "ibizastardustradio@gmail.com")
 WEEKS = 27  # how far ahead busy hours are collected (longest booking window is 26 weeks)
+# how far ahead calendar events are read at all: fixed slots and old Koalendar bookings can lie up to a year ahead, and
+# every future booking has to show up in the resident's Mission Control (calbook, Dragan 19.12.2026)
+AHEAD_WEEKS = 53
 
 
 def session():
@@ -70,7 +73,7 @@ def run(s, project, full=True):
     # calendar events: the last 120 days (to learn which Koalendar page each DJ used) and ahead
     allev, token = [], None
     t_min = (now - dt.timedelta(days=120)).isoformat()
-    t_max = (now + dt.timedelta(weeks=WEEKS)).isoformat()
+    t_max = (now + dt.timedelta(weeks=AHEAD_WEEKS)).isoformat()
     while True:
         r = s.get(ev_url, params={"timeMin": t_min, "timeMax": t_max, "singleEvents": "true", "maxResults": 2500,
                                   "orderBy": "startTime", **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
