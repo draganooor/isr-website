@@ -570,9 +570,9 @@ export const T = [
 /*567*/ "사진을 확인하고 있어요. 몇 초 후에 다른 사람들에게도 보여요.",
 /*568*/ "이 파일은 사진으로 사용할 수 없어요. JPG 또는 PNG를 선택해 주세요.",
 /*569*/ "사진 업로드 중…",
-/*570*/ "발매 링크 (Beatport, Traxsource, Spotify 또는 Apple Music)",
-/*571*/ "이미 발매된 트랙만 방송합니다. Beatport, Traxsource, Spotify 또는 Apple Music에 있는 트랙 링크를 붙여 넣으세요.",
+/*570*/ "발매 링크 (Beatport, Traxsource 또는 Juno Download)",
+/*571*/ "이미 발매된 트랙만 방송합니다. Beatport, Traxsource 또는 Juno Download에 있는 트랙 링크를 붙여 넣으세요.",
 /*572*/ "이 트랙에 사용된 모든 샘플을 포함해 이 트랙의 모든 권리를 보유하고 있습니다. 부트렉이나 비공식 리믹스가 아닙니다.",
-/*573*/ "Beatport, Traxsource, Spotify 또는 Apple Music에 있는 발매된 트랙의 링크를 붙여 넣으세요.",
+/*573*/ "Beatport, Traxsource 또는 Juno Download에 있는 발매된 트랙의 링크를 붙여 넣으세요.",
 /*574*/ "샘플을 포함해 이 트랙의 모든 권리를 보유하고 있음을 확인해 주세요.",
 ];

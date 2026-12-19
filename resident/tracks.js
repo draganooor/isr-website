@@ -3,7 +3,7 @@
 // then it waits in "tracks" for ISR on the admin page. Accepted tracks go to Radio King (folder "Music" = daily rotation);
 // the calendar sync emails the resident each time one is played (scripts/track_plays.py) and removes them when the residency ends.
 import { cfg, db, st, fsM, stM, $, esc, safeName, setMsg as setMsg0, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LOC } from "./i18n.js?v=47";
+import { t, tn, LOC } from "./i18n.js?v=48";
 const setMsg = (el, s, k) => setMsg0(el, t(s), k);
 const niceError = e => { const s = niceError0(e), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };
 import { mp3Info } from "../portal/audio.js?v=4";
@@ -16,8 +16,8 @@ const STATUS = {
 };
 const fmt = t => t?.toDate ? t.toDate().toLocaleString(LOC, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }) : "";
 const fmtPlay = t => t?.toDate ? t.toDate().toLocaleString(LOC, { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }) : "";
-// only released tracks (Dragan, 19.12.2026): a link to the track in one of these stores, same check as firestore.rules
-const RELEASE = /^https:\/\/([a-z0-9-]+\.)*(beatport\.com|traxsource\.com|spotify\.com|spotify\.link|music\.apple\.com|itunes\.apple\.com)\/\S*$/;
+// only released tracks (Dragan, 19.12.2026): a link to the track on Beatport, Traxsource or Juno Download (they only take music through labels and distributors), same check as firestore.rules
+const RELEASE = /^https:\/\/([a-z0-9-]+\.)*(beatport\.com|traxsource\.com|junodownload\.com)\/\S*$/;
 let me = null, acc = null, cover = null, busy = false;
 
 // center-cropped square JPEG, so every cover looks the same in Radio King and in the emails
@@ -55,7 +55,7 @@ $("#trackForm").addEventListener("submit", async e => {
   if (!artist) return setMsg(msg, "Please type the artist.", "err");
   if (!title) return setMsg(msg, "Please type the track name.", "err");
   const link = $("#tLink").value.trim();
-  if (!RELEASE.test(link)) return setMsg(msg, "Please paste the link to your released track on Beatport, Traxsource, Spotify or Apple Music.", "err");
+  if (!RELEASE.test(link)) return setMsg(msg, "Please paste the link to your released track on Beatport, Traxsource or Juno Download.", "err");
   if (!$("#tRights").checked) return setMsg(msg, "Please confirm that you own all rights to this track, including the samples.", "err");
   if (f.size > 1.6e9) return setMsg(msg, "This file is bigger than 1.5 GB. Please send a single track.", "err");
   const isMp3 = /\.mp3$/i.test(f.name) || f.type === "audio/mpeg";

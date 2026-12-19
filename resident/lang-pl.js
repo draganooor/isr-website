@@ -570,9 +570,9 @@ export const T = [
 /*567*/ "Twoje zdjęcie jest sprawdzane. Pozostali zobaczą je za kilka sekund.",
 /*568*/ "Tego pliku nie można użyć jako zdjęcia. Wybierz JPG lub PNG.",
 /*569*/ "Przesyłanie zdjęcia…",
-/*570*/ "Link do wydania (Beatport, Traxsource, Spotify lub Apple Music)",
-/*571*/ "Gramy tylko utwory, które zostały już wydane. Wklej link do swojego utworu na Beatporcie, Traxsource, Spotify lub Apple Music.",
+/*570*/ "Link do wydania (Beatport, Traxsource lub Juno Download)",
+/*571*/ "Gramy tylko utwory, które zostały już wydane. Wklej link do swojego utworu na Beatporcie, Traxsource lub Juno Download.",
 /*572*/ "Posiadam wszystkie prawa do tego utworu, łącznie z każdym użytym samplem. To nie jest bootleg ani nieoficjalny remiks.",
-/*573*/ "Wklej link do swojego wydanego utworu na Beatporcie, Traxsource, Spotify lub Apple Music.",
+/*573*/ "Wklej link do swojego wydanego utworu na Beatporcie, Traxsource lub Juno Download.",
 /*574*/ "Potwierdź, że posiadasz wszystkie prawa do tego utworu, łącznie z samplami.",
 ];

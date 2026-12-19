@@ -570,9 +570,9 @@ export const T = [
 /*567*/ "Ditt foto granskas. De andra ser det om några sekunder.",
 /*568*/ "Den här filen kan inte användas som foto. Välj en JPG eller PNG.",
 /*569*/ "Laddar upp foto…",
-/*570*/ "Länk till releasen (Beatport, Traxsource, Spotify eller Apple Music)",
-/*571*/ "Vi spelar bara låtar som redan är släppta. Klistra in länken till din låt på Beatport, Traxsource, Spotify eller Apple Music.",
+/*570*/ "Länk till releasen (Beatport, Traxsource eller Juno Download)",
+/*571*/ "Vi spelar bara låtar som redan är släppta. Klistra in länken till din låt på Beatport, Traxsource eller Juno Download.",
 /*572*/ "Jag äger alla rättigheter till den här låten, även till varje sample som används i den. Det är ingen bootleg eller inofficiell remix.",
-/*573*/ "Klistra in länken till din släppta låt på Beatport, Traxsource, Spotify eller Apple Music.",
+/*573*/ "Klistra in länken till din släppta låt på Beatport, Traxsource eller Juno Download.",
 /*574*/ "Bekräfta att du äger alla rättigheter till den här låten, även till samplingarna.",
 ];

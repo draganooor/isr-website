@@ -570,9 +570,9 @@ export const T = [
 /*567*/ "Bildet ditt blir sjekket. De andre ser det om noen sekunder.",
 /*568*/ "Denne filen kan ikke brukes som bilde. Velg en JPG eller PNG.",
 /*569*/ "Laster opp bilde…",
-/*570*/ "Lenke til utgivelsen (Beatport, Traxsource, Spotify eller Apple Music)",
-/*571*/ "Vi spiller bare låter som allerede er utgitt. Lim inn lenken til låten din på Beatport, Traxsource, Spotify eller Apple Music.",
+/*570*/ "Lenke til utgivelsen (Beatport, Traxsource eller Juno Download)",
+/*571*/ "Vi spiller bare låter som allerede er utgitt. Lim inn lenken til låten din på Beatport, Traxsource eller Juno Download.",
 /*572*/ "Jeg eier alle rettigheter til denne låten, også til hver sample som er brukt i den. Den er verken en bootleg eller en uoffisiell remiks.",
-/*573*/ "Lim inn lenken til den utgitte låten din på Beatport, Traxsource, Spotify eller Apple Music.",
+/*573*/ "Lim inn lenken til den utgitte låten din på Beatport, Traxsource eller Juno Download.",
 /*574*/ "Bekreft at du eier alle rettigheter til denne låten, også til samplene.",
 ];

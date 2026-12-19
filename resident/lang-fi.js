@@ -570,9 +570,9 @@ export const T = [
 /*567*/ "Kuvaasi tarkistetaan. Muut näkevät sen muutaman sekunnin kuluttua.",
 /*568*/ "Tätä tiedostoa ei voi käyttää kuvana. Valitse JPG- tai PNG-tiedosto.",
 /*569*/ "Kuvaa ladataan…",
-/*570*/ "Julkaisun linkki (Beatport, Traxsource, Spotify tai Apple Music)",
-/*571*/ "Soitamme vain jo julkaistuja kappaleita. Liitä kappaleesi linkki Beatportista, Traxsourcesta, Spotifysta tai Apple Musicista.",
+/*570*/ "Julkaisun linkki (Beatport, Traxsource tai Juno Download)",
+/*571*/ "Soitamme vain jo julkaistuja kappaleita. Liitä kappaleesi linkki Beatportista, Traxsourcesta tai Juno Downloadista.",
 /*572*/ "Omistan kaikki oikeudet tähän kappaleeseen, myös jokaiseen siinä käytettyyn sampleen. Se ei ole bootleg eikä epävirallinen remix.",
-/*573*/ "Liitä julkaistun kappaleesi linkki Beatportista, Traxsourcesta, Spotifysta tai Apple Musicista.",
+/*573*/ "Liitä julkaistun kappaleesi linkki Beatportista, Traxsourcesta tai Juno Downloadista.",
 /*574*/ "Vahvista, että omistat kaikki oikeudet tähän kappaleeseen, myös sampleihin.",
 ];

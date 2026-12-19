@@ -570,9 +570,9 @@ export const T = [
 /*567*/ "A fotódat ellenőrizzük. A többiek néhány másodperc múlva látják.",
 /*568*/ "Ez a fájl nem használható fotóként. Kérlek, válassz JPG vagy PNG fájlt.",
 /*569*/ "Fotó feltöltése…",
-/*570*/ "Megjelenés linkje (Beatport, Traxsource, Spotify vagy Apple Music)",
-/*571*/ "Csak már megjelent trackeket játszunk. Másold be a trackjed linkjét a Beatportról, Traxsource-ról, Spotifyról vagy Apple Musicról.",
+/*570*/ "Megjelenés linkje (Beatport, Traxsource vagy Juno Download)",
+/*571*/ "Csak már megjelent trackeket játszunk. Másold be a trackjed linkjét a Beatportról, Traxsource-ról vagy Juno Downloadról.",
 /*572*/ "Minden jog az enyém ezen a tracken, a benne használt összes sample-t is beleértve. Nem bootleg és nem nem hivatalos remix.",
-/*573*/ "Másold be a megjelent trackjed linkjét a Beatportról, Traxsource-ról, Spotifyról vagy Apple Musicról.",
+/*573*/ "Másold be a megjelent trackjed linkjét a Beatportról, Traxsource-ról vagy Juno Downloadról.",
 /*574*/ "Erősítsd meg, hogy minden jog a tiéd ezen a tracken, a sample-öket is beleértve.",
 ];
