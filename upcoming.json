@@ -247,6 +247,14 @@
    "ics": "cal/show/chucks-rsa-20261230T0100.ics"
   }
  ],
+ "clements": [
+  {
+   "start": "2027-03-15T07:00:00+01:00",
+   "end": "2027-03-15T08:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/clements-20270315T0600.ics"
+  }
+ ],
  "david-cee": [
   {
    "start": "2027-01-14T22:00:00+01:00",
@@ -1185,6 +1193,12 @@
    "end": "2027-02-18T18:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/il-parlongo-20270218T1600.ics"
+  },
+  {
+   "start": "2027-03-18T22:00:00+01:00",
+   "end": "2027-03-18T23:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/il-parlongo-20270318T2100.ics"
   }
  ],
  "itchy-lemon": [
@@ -1971,6 +1985,12 @@
    "end": "2027-01-05T16:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/smbeats-20270105T1400.ics"
+  },
+  {
+   "start": "2027-01-20T19:00:00+01:00",
+   "end": "2027-01-20T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/smbeats-20270120T1800.ics"
   }
  ],
  "smiley": [
