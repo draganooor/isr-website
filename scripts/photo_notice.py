@@ -32,12 +32,23 @@ def main():
     fs = FS(s, project)
     now = dt.datetime.now(dt.timezone.utc)
     sent = 0
+    pmap = json.load(open(os.path.join(ROOT, "patreon-map.json"), encoding="utf-8"))
+    cache = []
+    def patrons():
+        if not cache and os.environ.get("PATREON_TOKEN"):
+            import sync_patreon
+            cache.extend(sync_patreon.members(os.environ["PATREON_TOKEN"]))
+        return cache
     for slug in hidden:
         if fs.get(f"photoNotice/{slug}"):
             continue
         accs = [a for _, a in fs.query("access", "slug", slug) if a.get("email") and not a.get("disabled") and a.get("role", "resident") != "guest"]
-        if not accs:
-            print(slug, "no Mission Control login with an email, not sent"); continue
+        if not accs:  # no login yet: the email of their Patreon membership (patreon-map.json)
+            mid = pmap.get(slug)
+            mail = next((m["email"] for m in patrons() if m["id"] == mid and m.get("email")), "") if mid else ""
+            if not mail:
+                print(slug, "no Mission Control login and no Patreon email, not sent"); continue
+            accs = [{"email": mail}]
         page = fs.get(f"pages/{slug}") or {}
         name = names.get(slug) or page.get("name") or accs[0].get("name") or slug
         lang = lang_of(accs)

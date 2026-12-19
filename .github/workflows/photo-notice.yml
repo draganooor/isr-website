@@ -3,7 +3,7 @@ name: Photo notice
 on:
   push:
     branches: [main]
-    paths: [photo-hidden.json]
+    paths: [photo-hidden.json, scripts/photo_notice.py]
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,3 +23,4 @@ jobs:
       - run: python -u scripts/photo_notice.py
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
