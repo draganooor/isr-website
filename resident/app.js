@@ -1,6 +1,6 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=48";
+import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=49";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=1";
@@ -310,7 +310,7 @@ async function onAuth(u) {
     m.languageNote({ me, acc: PREVIEW ? { ...acc, test: true } : acc, t, LANG }).then(shown => shown === false && !PREVIEW
       && import("../portal/whatsnew.js?v=1").then(w => w.whatsNew({ me, acc, t, LANG }))).catch(() => {});
   }).catch(err => console.error(err));
-  import("./tracks.js?v=42").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./tracks.js?v=43").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
   if (PREVIEW) return; // no prize wheel and no push banner in the preview
   import("./wheel.js?v=61").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }))).catch(err => console.error(err));
   watchPushNudge();

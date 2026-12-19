@@ -327,8 +327,9 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <input id="tFile" type="file" accept=".mp3,.wav,.aif,.aiff,.flac,.m4a,.aac,.ogg,.alac,audio/*" required>
         <label for="tArtist">Artist Name</label><input id="tArtist" maxlength="120" required placeholder="e.g. Your DJ name feat. Someone">
         <label for="tTitle">Track name</label><input id="tTitle" maxlength="120" required placeholder="e.g. Sunset Over Cala Llonga (Original Mix)">
-        <label for="tLink">Release link (Beatport, Traxsource, Spotify or Apple Music)</label><input id="tLink" type="url" maxlength="500" required placeholder="https://www.beatport.com/track/…">
-        <p class="mute small hint">We only play tracks that are already released. Paste the link to your track on Beatport, Traxsource, Spotify or Apple Music.</p>
+        <label for="tLink">Release link (Beatport, Traxsource or Juno Download)</label><input id="tLink" type="url" maxlength="500" required placeholder="https://www.beatport.com/track/…">
+        <p class="mute small hint">We only play tracks that are already released. Paste the link to your track on Beatport, Traxsource or Juno Download.</p>
+        <label for="tMaster">Mastered by (mastering studio or engineer)</label><input id="tMaster" maxlength="150" required placeholder="e.g. Calyx Mastering, Berlin">
         <label class="aired"><input type="checkbox" id="tRights" required> I own all rights to this track, including every sample used in it. It is not a bootleg or unofficial remix.</label>
         <progress id="tBar" max="1" hidden></progress>
         <div class="actions"><button class="btn" id="tBtn">Submit track</button></div>
@@ -369,6 +370,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=100"></script>
+<script type="module" src="app.js?v=101"></script>
 </body>
 </html>
