@@ -610,4 +610,7 @@ export const T = [
 /*607*/ "Lyckohjul",
 /*608*/ "Vår årliga residentfest på Ibiza",
 /*609*/ "Alla tider är Ibiza-tid.",
+/*610*/ "1 pushnotis i månaden till alla appanvändare (över 10 000), värde 11,90 €",
+/*611*/ "2 personliga jinglar, värde 49,90 €",
+/*612*/ "Ditt showarkiv, värde 9,90 € i månaden",
 ];

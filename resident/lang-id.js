@@ -610,4 +610,7 @@ export const T = [
 /*607*/ "Roda keberuntungan",
 /*608*/ "Pesta resident tahunan kami di Ibiza",
 /*609*/ "Semua waktu adalah waktu Ibiza.",
+/*610*/ "1 notifikasi push per bulan ke semua pengguna aplikasi (lebih dari 10.000), senilai €11,90",
+/*611*/ "2 jingle pribadi, senilai €49,90",
+/*612*/ "Arsip show kamu, senilai €9,90 per bulan",
 ];

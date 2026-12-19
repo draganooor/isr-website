@@ -610,4 +610,7 @@ export const T = [
 /*607*/ "Roda de la sort",
 /*608*/ "La nostra festa anual de residents a Eivissa",
 /*609*/ "Totes les hores són hora d'Eivissa.",
+/*610*/ "1 notificació push al mes a tots els usuaris de l'app (més de 10.000), valor 11,90 €",
+/*611*/ "2 jingles personalitzats, valor 49,90 €",
+/*612*/ "El teu arxiu de shows, valor 9,90 € al mes",
 ];

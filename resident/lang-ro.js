@@ -610,4 +610,7 @@ export const T = [
 /*607*/ "Roata norocului",
 /*608*/ "Petrecerea noastră anuală a rezidenților în Ibiza",
 /*609*/ "Toate orele sunt ora Ibizei.",
+/*610*/ "1 notificare push pe lună către toți utilizatorii aplicației (peste 10.000), în valoare de 11,90 €",
+/*611*/ "2 jingle-uri personalizate, în valoare de 49,90 €",
+/*612*/ "Arhiva ta de show-uri, în valoare de 9,90 € pe lună",
 ];

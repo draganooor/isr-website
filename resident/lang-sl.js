@@ -610,4 +610,7 @@ export const T = [
 /*607*/ "Kolo sreče",
 /*608*/ "Naša letna rezidenčna zabava na Ibizi",
 /*609*/ "Vsi časi so po ibiškem času.",
+/*610*/ "1 push sporočilo na mesec vsem uporabnikom aplikacije (več kot 10.000), v vrednosti 11,90 €",
+/*611*/ "2 individualna jingla, v vrednosti 49,90 €",
+/*612*/ "Tvoj arhiv šovov, v vrednosti 9,90 € na mesec",
 ];

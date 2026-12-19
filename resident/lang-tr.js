@@ -610,4 +610,7 @@ export const T = [
 /*607*/ "Şans çarkı",
 /*608*/ "İbiza'daki yıllık resident partimiz",
 /*609*/ "Tüm saatler İbiza saatidir.",
+/*610*/ "Ayda 1 push bildirimi tüm uygulama kullanıcılarına (10.000'den fazla), değeri 11,90 €",
+/*611*/ "2 kişiye özel jingle, değeri 49,90 €",
+/*612*/ "Show arşivin, aylık değeri 9,90 €",
 ];
