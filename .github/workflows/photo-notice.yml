@@ -3,7 +3,7 @@ name: Photo notice
 on:
   push:
     branches: [main]
-    paths: [photo-hidden.json, scripts/photo_notice.py]
+    paths: [photo-hidden.json]
   workflow_dispatch:
 permissions:
   contents: read

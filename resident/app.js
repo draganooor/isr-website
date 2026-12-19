@@ -1091,7 +1091,11 @@ async function loadPage() {
   for (const p of LINKS.LIST) $("#eL-" + p.key).value = links[p.key] || "";
   GAL = pagePhotos(pending); MAIN = pending?.photoUrl || GAL[0] || "";
   OLDPHOTO = fbPhoto(r.photoUrl) || (r.photo ? "../" + r.photo : "");
-  [QUAL, PICKS, HIDDEN] = await Promise.all([loadQuality(), loadPicks(acc.slug), fetch("../photo-hidden.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({}))]);
+  let signedRule;
+  [QUAL, PICKS, HIDDEN, signedRule] = await Promise.all([loadQuality(), loadPicks(acc.slug), fetch("../photo-hidden.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({})),
+    fsM.getDoc(fsM.doc(db, "public", "signedin")).then(d => d.exists()).catch(() => false)]);
+  // while the website shows only signed-in residents, whatever the photo (Dragan 19.12.2026), this DJ's page is online
+  if (signedRule) HIDDEN = {};
   drawGal();
   $("#pageLink").href = "../#dj-" + encodeURIComponent(acc.slug);
 }

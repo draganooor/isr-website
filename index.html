@@ -1077,6 +1077,7 @@ const residentEdits = () => getJSON("chat-config.json").then(c => Promise.all([
     // resident photos (Dragan 16.12.2026): a page photo ISR blocked (or the automatic check refused) is not shown, the
     // site keeps the older photo; the other approved photos show as a small gallery under the bio
     const st = u => photoStatus(u, picks[slug], quality);
+    p.photoChosen = p.photoUrl; // the DJ's own choice, shown anyway while only signed-in residents show (signedNow)
     if (p.photoUrl && st(p.photoUrl) === "no") p.photoUrl = "";
     p.gallery = p.photos.filter(u => u && u !== p.photoUrl && ["ok", "top"].includes(st(u)));
     p.photoOk = !!p.photoUrl && ["ok", "top"].includes(st(p.photoUrl));
@@ -1094,7 +1095,11 @@ const patreonNow = () => getJSON("chat-config.json").then(c => getJSON(`https://
 // day each paying resident joined on Patreon (scripts/patreon_logins.py, every few minutes): newest residents first
 const joinedNow = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/joined?key=${c.firebase.apiKey}`))
   .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
-Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("faces.json").catch(() => ({})), joinedNow(), getJSON("photo-hidden.json").catch(() => ({})), getJSON("photo-web.json").catch(() => ({}))]).then(([d, over, pay, faces, jd, photoHidden, webCopies]) => {
+// residents who signed in to Mission Control (scripts/signed_in.py, every 15 min). Dragan 19.12.2026: until most residents
+// have signed in, only their pages show, whatever the photo; the others stay hidden until they sign in. null = rule off.
+const signedNow = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/signedin?key=${c.firebase.apiKey}`))
+  .then(d => new Set(JSON.parse(d.fields.data.stringValue || "[]"))).catch(() => null);
+Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("faces.json").catch(() => ({})), joinedNow(), getJSON("photo-hidden.json").catch(() => ({})), getJSON("photo-web.json").catch(() => ({})), signedNow()]).then(([d, over, pay, faces, jd, photoHidden, webCopies, signed]) => {
   FACES = faces; WEB = webCopies;
   const known = new Set(d.map(r => r.slug));
   d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], name: r.name, bio: over[r.slug].bio || r.bio } : r)
@@ -1115,8 +1120,13 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("
   // no photo at all to show (none uploaded, or the only one blocked): page hidden until a good photo is there
   // (Dragan 19.12.2026: "solange kein gutes Foto da ist, einfach das Profil ausblenden"), back by itself once it is
   const noPhoto = r => !(fbUrl(r.photoUrl) || localUrl(r.photo));
-  WAIT = d.filter(r => r.active !== false && !TEST.has(r.slug) && waitsForPhoto(r) && !noPhoto(r));
-  ALL = d.filter(r => r.active !== false && !TEST.has(r.slug) && !waitsForPhoto(r) && !noPhoto(r))
+  // while only signed-in residents show: their page with the photo they chose, even one the photo check refused; El Figo always
+  // (Dragan 19.12.2026, he is the absolute exception)
+  if (signed) d.forEach(r => { if (signed.has(r.slug) && !fbUrl(r.photoUrl) && fbUrl(r.photoChosen)) r.photoUrl = r.photoChosen; });
+  const shows = r => signed ? (signed.has(r.slug) || r.slug === "el-figo") : !waitsForPhoto(r);
+  const real = r => r.active !== false && !TEST.has(r.slug) && !noPhoto(r);
+  WAIT = d.filter(r => real(r) && !shows(r)); // their show still gets photo and bio while it runs (findDJ live)
+  ALL = d.filter(r => real(r) && shows(r))
     .sort((a, b) => day(b) - day(a) || (b.photo ? 1 : 0) - (a.photo ? 1 : 0) || String(a.name || "").localeCompare(String(b.name || "")));
   render(); route(); drawSchedule(); drawUpcoming(); drawSpot();
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });
