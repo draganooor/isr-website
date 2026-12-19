@@ -2,8 +2,10 @@
 translation in brackets in smaller grey type; then: "kannst du es für jeden in die Sprache übersetzen, die er für Mission
 Control gewählt hat?"). Every post is translated into all Mission Control languages (portal/i18n.js LANGS); each resident
 sees the one of the language they chose in Mission Control, unless the post is already in that language.
-Runs in the calendar sync loop (scripts/sync_calendar.py) next to community_push.py, so a translation shows up within
-a few minutes. Translations come from Claude (Anthropic API), never Google Translate (Dragan 13.12.).
+Runs in its own thread next to the calendar sync loop (scripts/sync_calendar.py, watch()): it looks at communityMeta/last
+(written with every new post) every 2 seconds, so a new post is translated within a few seconds (Dragan 19.12.2026:
+"Können wir nicht schneller übersetzen?"); edits are picked up by a full check every 20 seconds. The 40 languages are
+translated in 5 requests at the same time, so a long post doesn't take longer than a short one. Translations come from Claude (Anthropic API), never Google Translate (Dragan 13.12.).
 
 The DJ's own text is never changed. The script only adds two fields to the message:
   tr     {language code: translation} for all Mission Control languages ({} = the post has no words, e.g. only emojis)
@@ -16,7 +18,8 @@ adminsecrets/anthropic (Dragan: no new secrets on GitHub). Without a key the scr
 Model: Claude Haiku 5.5, plenty for translating short chat posts, about 0.2 cent per post for all 40 languages.
 State: private/communityTranslate {t, e}: newest message time / edit time handled. The first run looks 7 days back,
 so posts that are already in the chat get their translation too."""
-import datetime as dt, json, re
+import datetime as dt, json, re, threading, time
+from concurrent.futures import ThreadPoolExecutor
 import paypal_donations as pp
 
 CHANNELS = ("announcements", "general", "collabs")
@@ -34,8 +37,12 @@ First name the language the post is written in, as an ISO 639-1 code (e.g. "es")
 Then translate the whole post into each of the requested languages: natural, casual chat language, same meaning and tone.
 Keep @mentions, names, track and show titles, links, emojis, hashtags and line breaks as they are. Add nothing, explain nothing.
 For the language the post is already written in, return the post unchanged."""
-SCHEMA = {"type": "object", "properties": {"lang": {"type": "string"}, **{k: {"type": "string"} for k in LANGS}},
-          "required": ["lang", *LANGS], "additionalProperties": False}
+GROUPS = [list(LANGS)[i:i + 8] for i in range(0, len(LANGS), 8)]  # 5 requests side by side
+
+
+def schema(codes):
+    return {"type": "object", "properties": {"lang": {"type": "string"}, **{k: {"type": "string"} for k in codes}},
+            "required": ["lang", *codes], "additionalProperties": False}
 
 
 def _ts(v):
@@ -64,21 +71,28 @@ def changed(fs, ch, field, since):
     return out
 
 
-def translate(client, text):
-    """(language of the post, {language code: translation}); ("", {}) when the post has no words."""
-    if not re.search(r"[^\W\d_]{2,}", text):  # no words at all: emojis, numbers, punctuation
-        return "", {}
-    want = ", ".join(f"{k} = {v}" for k, v in LANGS.items())
-    # streamed: a long post in 19 languages needs a high max_tokens, which the SDK only allows with streaming
+def _part(client, text, codes):
+    want = ", ".join(f"{k} = {LANGS[k]}" for k in codes)
+    # streamed: the SDK wants streaming for a high max_tokens
     with client.messages.stream(
-            model=MODEL, max_tokens=32000, system=SYSTEM,
-            output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
+            model=MODEL, max_tokens=16000, system=SYSTEM,
+            output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema(codes)}},
             messages=[{"role": "user", "content": f"Languages: {want}\n\nPost:\n<post>\n{text}\n</post>"}]) as st:
         r = st.get_final_message()
     if r.stop_reason in ("refusal", "max_tokens"):
         raise RuntimeError(f"no translation ({r.stop_reason})")
-    out = json.loads(next(b.text for b in r.content if b.type == "text"))
-    lang = str(out.pop("lang", "")).lower()[:2]
+    return json.loads(next(b.text for b in r.content if b.type == "text"))
+
+
+def translate(client, text):
+    """(language of the post, {language code: translation}); ("", {}) when the post has no words."""
+    if not re.search(r"[^\W\d_]{2,}", text):  # no words at all: emojis, numbers, punctuation
+        return "", {}
+    with ThreadPoolExecutor(len(GROUPS)) as ex:
+        parts = list(ex.map(lambda codes: _part(client, text, codes), GROUPS))
+    langs = [str(p.pop("lang", "")).lower()[:2] for p in parts]
+    lang = max(set(langs), key=langs.count)
+    out = {k: v for p in parts for k, v in p.items()}
     return lang, {k: v.strip() for k, v in out.items() if k in LANGS and isinstance(v, str) and v.strip()}
 
 
@@ -91,13 +105,26 @@ def save(fs, path, lang, tr, src):
         r.raise_for_status()
 
 
+FAILS = {}  # (message, text): failed attempts in this job
+_KEY = {"key": None, "client": None, "t": 0}
+
+
+def _client(fs):
+    """The API client, with the key from Firestore read again every 5 minutes (a new key in the admin works right away)."""
+    if time.time() - _KEY["t"] > 300:
+        key = str((fs.get("adminsecrets/anthropic") or {}).get("key") or "").strip()
+        if key != _KEY["key"]:
+            import anthropic
+            _KEY.update(key=key, client=anthropic.Anthropic(api_key=key) if key else None)
+        _KEY["t"] = time.time()
+    return _KEY["client"]
+
+
 def run(s, project):
     fs = pp.FS(s, project)
-    key = str((fs.get("adminsecrets/anthropic") or {}).get("key") or "").strip()
-    if not key:
+    client = _client(fs)
+    if not client:
         return "community translate: no API key yet (admin page, tab Community), skipped"
-    import anthropic
-    client = anthropic.Anthropic(api_key=key)
     state = fs.get("private/communityTranslate") or {}
     start = (dt.datetime.now(dt.timezone.utc) - BACKFILL).strftime("%Y-%m-%dT%H:%M:%SZ")
     since_t = state.get("t") if _ts(state.get("t")) else start
@@ -107,8 +134,12 @@ def run(s, project):
     for ch in CHANNELS:
         for field, since in (("t", since_t), ("edited", since_e)):
             for m in changed(fs, ch, field, since):
-                if m.get("trSrc") != m["text"]:
-                    lang, tr = translate(client, m["text"])  # an API error stops here; the state is not moved, so it is retried
+                if m.get("trSrc") != m["text"] and FAILS.get((m["_path"], m["text"]), 0) < 3:
+                    try:
+                        lang, tr = translate(client, m["text"])
+                    except Exception:  # retried (the state is not moved); after 3 failures this text is left out
+                        FAILS[(m["_path"], m["text"])] = FAILS.get((m["_path"], m["text"]), 0) + 1
+                        raise
                     save(fs, m["_path"], lang, tr, m["text"])
                     done += 1; translated += lang not in ("", "en")
                 if field == "t" and _ts(m["_raw"]) > _ts(new_t):
@@ -119,3 +150,26 @@ def run(s, project):
         fs.s.patch(f"{fs.base}/private/communityTranslate", json={"fields": {"t": {"timestampValue": new_t}, "e": {"timestampValue": new_e}}},
                    timeout=30).raise_for_status()
     return f"community translate: {done} translated, {translated} not in English" if done else "community translate: nothing new"
+
+
+def watch(session):
+    """Background thread for the whole sync job: a new post (communityMeta/last changes) is translated within seconds,
+    and every 20 seconds a full check catches edits and anything missed. session() gives a fresh login (tokens last 1 hour)."""
+    def loop():
+        s = project = None; got = last = 0; seen = None
+        while True:
+            try:
+                if time.time() - got > 2700:
+                    s, project = session(); got = time.time()
+                fs = pp.FS(s, project)
+                meta = fs.get("communityMeta/last")
+                if meta != seen or time.time() - last > 20:
+                    out = run(s, project)
+                    seen, last = meta, time.time()
+                    if "nothing new" not in out and "no API key" not in out:
+                        print(out, flush=True)
+            except Exception as e:
+                print("community translate failed:", e, flush=True)
+                time.sleep(10)
+            time.sleep(2)
+    threading.Thread(target=loop, daemon=True, name="community-translate").start()
