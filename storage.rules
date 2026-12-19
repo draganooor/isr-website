@@ -35,6 +35,19 @@ service firebase.storage {
         (request.resource.contentType == 'audio/mpeg' && request.resource.size < 60 * 1024 * 1024)
         || (request.resource.contentType == 'image/jpeg' && request.resource.size < 15 * 1024 * 1024));
     }
+    // photos in the community chat (Dragan 19.12.2026, portal/community.js): made smaller in the browser (JPEG, under 3 MB),
+    // residents only in Resident Chat and Collab Chat and not while muted or blocked; ISR everywhere. Read by the community.
+    function commMod(uid) { return firestore.get(/databases/(default)/documents/communityMod/$(uid)).data; }
+    function commFree(uid) { return !firestore.exists(/databases/(default)/documents/communityMod/$(uid))
+      || (commMod(uid).get('banned', false) != true
+        && (commMod(uid).get('muteUntil', null) == null || commMod(uid).muteUntil < request.time)); }
+    match /community/{ch}/{uid}/{file} {
+      allow read: if admin() || (request.auth != null && resident(request.auth.uid) && commFree(request.auth.uid));
+      allow create: if request.resource.size < 3 * 1024 * 1024 && request.resource.contentType.matches('image/(jpeg|png|webp)')
+        && ((resident(uid) && ch in ['general', 'collabs'] && commFree(uid))
+          || (admin() && request.auth.uid == uid && ch in ['announcements', 'general', 'collabs']));
+      allow delete: if admin() || resident(uid);
+    }
     // profile photos are public once approved, so anyone can view them
     match /photos/{uid}/{file} {
       allow read: if true;

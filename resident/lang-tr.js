@@ -565,4 +565,9 @@ export const T = [
 /*562*/ "Mission Control'de yeni",
 /*563*/ "Bir sonraki çevirme hakkın en geç {date} tarihinde geliyor.",
 /*564*/ "Bu sefer olmadı. Bir sonraki çevirmede bol şans!",
+/*565*/ "Fotoğraf ekle",
+/*566*/ "Fotoğraf",
+/*567*/ "Fotoğrafın kontrol ediliyor. Diğerleri birkaç saniye içinde görecek.",
+/*568*/ "Bu dosya fotoğraf olarak kullanılamaz. Lütfen bir JPG veya PNG seç.",
+/*569*/ "Fotoğraf yükleniyor…",
 ];

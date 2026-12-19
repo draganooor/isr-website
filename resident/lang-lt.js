@@ -565,4 +565,9 @@ export const T = [
 /*562*/ "Naujienos Mission Control",
 /*563*/ "Kitas tavo sukimas bus vėliausiai {date}.",
 /*564*/ "Šį kartą ne. Sėkmės kitą kartą sukant!",
+/*565*/ "Pridėti nuotrauką",
+/*566*/ "Nuotrauka",
+/*567*/ "Tavo nuotrauka tikrinama. Kiti ją pamatys po kelių sekundžių.",
+/*568*/ "Šio failo negalima naudoti kaip nuotraukos. Pasirink JPG arba PNG.",
+/*569*/ "Įkeliama nuotrauka…",
 ];

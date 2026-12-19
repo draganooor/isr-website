@@ -565,4 +565,9 @@ export const T = [
 /*562*/ "Novetats a Mission Control",
 /*563*/ "La teva propera tirada arriba com a molt tard el {date}.",
 /*564*/ "Aquesta vegada no. Molta sort a la propera tirada!",
+/*565*/ "Afegeix una foto",
+/*566*/ "Foto",
+/*567*/ "S'està revisant la teva foto. Els altres la veuran d'aquí a uns segons.",
+/*568*/ "Aquest fitxer no es pot fer servir com a foto. Tria un JPG o PNG.",
+/*569*/ "S'està pujant la foto…",
 ];

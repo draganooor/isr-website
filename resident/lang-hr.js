@@ -565,4 +565,9 @@ export const T = [
 /*562*/ "Novo u Mission Controlu",
 /*563*/ "Tvoje sljedeće okretanje stiže najkasnije {date}.",
 /*564*/ "Ovaj put ne. Sretno u sljedećem okretanju!",
+/*565*/ "Dodaj fotografiju",
+/*566*/ "Fotografija",
+/*567*/ "Tvoja se fotografija provjerava. Ostali će je vidjeti za nekoliko sekundi.",
+/*568*/ "Ova se datoteka ne može koristiti kao fotografija. Molimo odaberi JPG ili PNG.",
+/*569*/ "Fotografija se učitava…",
 ];

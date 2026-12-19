@@ -565,4 +565,9 @@ export const T = [
 /*562*/ "Uutta Mission Controlissa",
 /*563*/ "Seuraava pyöräytyksesi tulee viimeistään {date}.",
 /*564*/ "Ei tällä kertaa. Onnea seuraavaan pyöräytykseen!",
+/*565*/ "Lisää kuva",
+/*566*/ "Kuva",
+/*567*/ "Kuvaasi tarkistetaan. Muut näkevät sen muutaman sekunnin kuluttua.",
+/*568*/ "Tätä tiedostoa ei voi käyttää kuvana. Valitse JPG- tai PNG-tiedosto.",
+/*569*/ "Kuvaa ladataan…",
 ];

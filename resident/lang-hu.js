@@ -565,4 +565,9 @@ export const T = [
 /*562*/ "Újdonságok a Mission Controlban",
 /*563*/ "A következő pörgetésed legkésőbb {date} érkezik.",
 /*564*/ "Most nem. Sok szerencsét a következő pörgetéshez!",
+/*565*/ "Fotó hozzáadása",
+/*566*/ "Fotó",
+/*567*/ "A fotódat ellenőrizzük. A többiek néhány másodperc múlva látják.",
+/*568*/ "Ez a fájl nem használható fotóként. Kérlek, válassz JPG vagy PNG fájlt.",
+/*569*/ "Fotó feltöltése…",
 ];
