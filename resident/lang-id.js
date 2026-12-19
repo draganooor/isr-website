@@ -565,4 +565,9 @@ export const T = [
 /*562*/ "Baru di Mission Control",
 /*563*/ "Putaran berikutnya datang paling lambat {date}.",
 /*564*/ "Belum kali ini. Semoga beruntung di putaran berikutnya!",
+/*565*/ "Tambahkan foto",
+/*566*/ "Foto",
+/*567*/ "Fotomu sedang diperiksa. Yang lain akan melihatnya dalam beberapa detik.",
+/*568*/ "File ini tidak bisa dipakai sebagai foto. Silakan pilih JPG atau PNG.",
+/*569*/ "Mengunggah foto…",
 ];

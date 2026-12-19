@@ -565,4 +565,9 @@ export const T = [
 /*562*/ "Të reja në Mission Control",
 /*563*/ "Rrotullimi yt i radhës vjen më së voni më {date}.",
 /*564*/ "Jo këtë herë. Fat në rrotullimin e radhës!",
+/*565*/ "Shto një foto",
+/*566*/ "Foto",
+/*567*/ "Fotoja jote po kontrollohet. Të tjerët do ta shohin pas pak sekondash.",
+/*568*/ "Ky skedar nuk mund të përdoret si foto. Të lutem zgjidh një JPG ose PNG.",
+/*569*/ "Fotoja po ngarkohet…",
 ];

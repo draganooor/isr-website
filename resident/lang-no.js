@@ -565,4 +565,9 @@ export const T = [
 /*562*/ "Nytt i Mission Control",
 /*563*/ "Ditt neste spinn kommer senest {date}.",
 /*564*/ "Ikke denne gangen. Lykke til med neste spinn!",
+/*565*/ "Legg til et bilde",
+/*566*/ "Bilde",
+/*567*/ "Bildet ditt blir sjekket. De andre ser det om noen sekunder.",
+/*568*/ "Denne filen kan ikke brukes som bilde. Velg en JPG eller PNG.",
+/*569*/ "Laster opp bilde…",
 ];

@@ -565,4 +565,9 @@ export const T = [
 /*562*/ "Có gì mới trong Mission Control",
 /*563*/ "Lượt quay tiếp theo của bạn sẽ đến muộn nhất vào {date}.",
 /*564*/ "Lần này chưa trúng. Chúc may mắn ở lượt quay tiếp theo!",
+/*565*/ "Thêm ảnh",
+/*566*/ "Ảnh",
+/*567*/ "Ảnh của bạn đang được kiểm tra. Mọi người sẽ thấy ảnh sau vài giây.",
+/*568*/ "Không thể dùng tệp này làm ảnh. Vui lòng chọn JPG hoặc PNG.",
+/*569*/ "Đang tải ảnh lên…",
 ];

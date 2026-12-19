@@ -166,6 +166,14 @@ def watch(session):
                 fs = pp.FS(s, project)
                 meta = fs.get("communityMeta/last")
                 if meta != seen or time.time() - last > 20:
+                    # the chat watchdog first, so a message reaches the others as quickly as possible (community_moderate.py)
+                    try:
+                        import community_moderate
+                        chk = community_moderate.run(s, project, _client(fs))
+                        if "nothing new" not in chk and "no API key" not in chk:
+                            print(chk, flush=True)
+                    except Exception as e:
+                        print("community check failed:", e, flush=True)
                     out = run(s, project)
                     seen, last = meta, time.time()
                     if "nothing new" not in out and "no API key" not in out:

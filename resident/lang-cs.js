@@ -565,4 +565,9 @@ export const T = [
 /*562*/ "Novinky v Mission Control",
 /*563*/ "Tvoje další točení přijde nejpozději {date}.",
 /*564*/ "Tentokrát ne. Hodně štěstí při dalším točení!",
+/*565*/ "Přidat fotku",
+/*566*/ "Fotka",
+/*567*/ "Tvoje fotka se kontroluje. Ostatní ji uvidí za pár sekund.",
+/*568*/ "Tento soubor nelze použít jako fotku. Vyber prosím JPG nebo PNG.",
+/*569*/ "Nahrávám fotku…",
 ];

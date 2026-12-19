@@ -566,4 +566,9 @@ export const KEYS = [
 /*562*/ "New in Mission Control",
 /*563*/ "Your next spin comes by {date} at the latest.",
 /*564*/ "Not this time. Good luck with your next spin!",
+/*565*/ "Add a photo",
+/*566*/ "Photo",
+/*567*/ "Your photo is being checked. The others will see it in a few seconds.",
+/*568*/ "This file can't be used as a photo. Please choose a JPG or PNG.",
+/*569*/ "Uploading photo…",
 ];

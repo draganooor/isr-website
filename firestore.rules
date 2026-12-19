@@ -414,27 +414,42 @@ service cloud.firestore {
     }
     // Community chat of the paying residents (portal/community.js, Dragan 15.12.2026). Only active logins (resident():
     // access/{uid} not disabled, so whoever stops paying loses access) and ISR. ISR can mute or block a resident
-    // (communityMod/{uid}); #announcements is written by ISR only. Messages that break the house rules are stopped in the
-    // browser and only logged for ISR (communityBlocked).
+    // (communityMod/{uid}); #announcements is written by ISR only. Messages that break the chat rules (word filter in the
+    // browser, Claude check on the server) stay hidden and are listed for ISR (communityBlocked), who can release them.
     function modDoc() { return /databases/$(db)/documents/communityMod/$(request.auth.uid); }
     function commIn() { return resident() && (!exists(modDoc()) || get(modDoc()).data.get('banned', false) != true); }
     function commWrite() { return commIn() && (!exists(modDoc())
       || get(modDoc()).data.get('muteUntil', null) == null || get(modDoc()).data.muteUntil < request.time); }
     function textOk(d) { return d.text is string && d.text.size() > 0 && d.text.size() <= 2000; }
+    // photos (Dragan 19.12.2026): a message may carry one photo of the sender's own folder in Storage
+    // (community/{ch}/{uid}/…, storage.rules); then the text may be empty.
+    function imgValid(d, ch) { return d.img is map && d.img.keys().hasOnly(['path', 'url', 'w', 'h'])
+      && d.img.path is string && d.img.path.matches('community/' + ch + '/' + request.auth.uid + '/[A-Za-z0-9._-]{1,80}')
+      && d.img.url is string && d.img.url.size() < 1000 && d.img.url.matches('https://firebasestorage[.]googleapis[.]com/.*')
+      && d.img.w is number && d.img.h is number && d.img.w > 0 && d.img.h > 0 && d.img.w <= 4000 && d.img.h <= 4000; }
+    // chat watchdog (Dragan 19.12.2026): every new resident message carries chk == true and waits for the server's check
+    // (ok/why, scripts/community_moderate.py). The resident may only store it already blocked (word filter in the browser).
+    function chkOk(d) { return d.chk == true && (!('ok' in d) || (d.ok == false && d.why is string && d.why.size() <= 200))
+      && (!('why' in d) || 'ok' in d); }
+    function bodyOk(d, ch) { return (!('img' in d) && textOk(d))
+      || ('img' in d && imgValid(d, ch) && d.text is string && d.text.size() <= 2000); }
     match /community/{ch}/msgs/{id} {
       allow read: if commIn() || admin();
       allow create: if commWrite() && ch in ['general', 'collabs']
-        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'text', 't', 'reply'])
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'text', 't', 'reply', 'img', 'chk', 'ok', 'why'])
+        && chkOk(request.resource.data)
         && request.resource.data.uid == request.auth.uid && request.resource.data.slug == acc().slug
-        && request.resource.data.name == acc().name && textOk(request.resource.data) && request.resource.data.t == request.time
+        && request.resource.data.name == acc().name && bodyOk(request.resource.data, ch) && request.resource.data.t == request.time
         && (!('reply' in request.resource.data) || (request.resource.data.reply is map && request.resource.data.reply.size() <= 3
           && request.resource.data.reply.get('text', '') is string && request.resource.data.reply.get('text', '').size() <= 200));
       allow create: if admin() && ch in ['announcements', 'general', 'collabs'] && request.resource.data.isr == true
-        && request.resource.data.uid == request.auth.uid && textOk(request.resource.data) && request.resource.data.t == request.time;
+        && request.resource.data.uid == request.auth.uid && bodyOk(request.resource.data, ch) && request.resource.data.t == request.time;
       // own message: change the text
       allow update: if commWrite() && resource.data.uid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited'])
-        && textOk(request.resource.data) && request.resource.data.edited == request.time;
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited', 'chk', 'ok', 'why'])
+        && request.resource.data.chk == true && !('ok' in request.resource.data) && !('why' in request.resource.data)
+        && (textOk(request.resource.data) || ('img' in resource.data && request.resource.data.text is string && request.resource.data.text.size() <= 2000))
+        && request.resource.data.edited == request.time;
       // anyone in the community: one reaction of their own per message
       allow update: if commIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['react'])
         && request.resource.data.react is map && request.resource.data.react.size() <= 300
@@ -480,7 +495,9 @@ service cloud.firestore {
       allow write: if admin();
     }
     match /communityBlocked/{id} {
-      allow create: if resident() && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'ch', 'text', 'why', 't'])
+      allow create: if resident() && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'ch', 'text', 'why', 't', 'msg', 'img'])
+        && request.resource.data.get('msg', '') is string && request.resource.data.get('msg', '').size() <= 40
+        && request.resource.data.get('img', '') is string && request.resource.data.get('img', '').size() < 1000
         && request.resource.data.uid == request.auth.uid && request.resource.data.text is string
         && request.resource.data.text.size() <= 2000 && request.resource.data.why is string && request.resource.data.why.size() <= 200
         && request.resource.data.t == request.time;
