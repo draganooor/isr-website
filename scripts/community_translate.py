@@ -13,7 +13,7 @@ The DJ's own text is never changed. The script only adds two fields to the messa
 
 The Claude API key is entered on the admin page (tab Community, admin/translate.js) and read from Firestore
 adminsecrets/anthropic (Dragan: no new secrets on GitHub). Without a key the script does nothing.
-Model: Claude Haiku 5.5, plenty for translating short chat posts, about 0.1 cent per post for all 19 languages.
+Model: Claude Haiku 5.5, plenty for translating short chat posts, about 0.2 cent per post for all 40 languages.
 State: private/communityTranslate {t, e}: newest message time / edit time handled. The first run looks 7 days back,
 so posts that are already in the chat get their translation too."""
 import datetime as dt, json, re
@@ -24,7 +24,11 @@ BACKFILL = dt.timedelta(days=7)
 MODEL = "claude-haiku-5-5"
 LANGS = {"en": "English", "de": "German", "es": "Spanish", "it": "Italian", "fr": "French", "pt": "Portuguese", "nl": "Dutch",
          "da": "Danish", "cs": "Czech", "el": "Greek", "et": "Estonian", "fi": "Finnish", "hu": "Hungarian", "bg": "Bulgarian",
-         "hr": "Croatian", "bs": "Bosnian", "sr": "Serbian (Latin script)", "tr": "Turkish", "ja": "Japanese"}  # = portal/i18n.js LANGS
+         "hr": "Croatian", "bs": "Bosnian", "sr": "Serbian (Latin script)", "tr": "Turkish", "ja": "Japanese",
+         "pl": "Polish", "ro": "Romanian", "sk": "Slovak", "sl": "Slovenian", "mk": "Macedonian", "sq": "Albanian", "sv": "Swedish",
+         "no": "Norwegian (Bokmål)", "lt": "Lithuanian", "lv": "Latvian", "ru": "Russian", "uk": "Ukrainian", "ca": "Catalan",
+         "ar": "Arabic", "he": "Hebrew", "zh": "Chinese (Simplified)", "ko": "Korean", "hi": "Hindi", "id": "Indonesian",
+         "vi": "Vietnamese", "th": "Thai"}  # = portal/i18n.js LANGS
 SYSTEM = """You translate posts from a chat of DJs (residents of an internet radio station) for the other members.
 First name the language the post is written in, as an ISO 639-1 code (e.g. "es"); for a post in several languages, the main one.
 Then translate the whole post into each of the requested languages: natural, casual chat language, same meaning and tone.

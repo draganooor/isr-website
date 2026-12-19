@@ -8,17 +8,18 @@
 import { STR } from "./lang.js?v=35";
 import { KEYS } from "./lang-keys.js?v=34";
 
-import { LANGS, LANG, LOC, PAYPAL_LOCALE, makeT, languageMenu } from "../portal/i18n.js?v=1";
+import { LANGS, LANG, LOC, PAYPAL_LOCALE, makeT, languageMenu } from "../portal/i18n.js?v=10";
 export { LANGS, LANG, LOC, PAYPAL_LOCALE, languageMenu };
 const ORDER = ["de", "es", "it", "fr", "pt", "nl"]; // column order in lang.js
-const FILES = ["da", "cs", "el", "et", "fi", "hu", "bg", "hr", "bs", "sr", "tr", "ja"]; // one file each: resident/lang-xx.js
+const FILES = ["da", "cs", "el", "et", "fi", "hu", "bg", "hr", "bs", "sr", "tr", "ja",
+  "pl", "ro", "sk", "sl", "mk", "sq", "sv", "no", "lt", "lv", "ru", "uk", "ca", "ar", "he", "zh", "ko", "hi", "id", "vi", "th"]; // one file each: resident/lang-xx.js
 // (LANGS, browser detection and the language menu are shared with the guest pages: portal/i18n.js)
 const col = ORDER.indexOf(LANG);
 // English text → translation for the chosen language (empty for English)
 const MAP = {};
 if (col >= 0) for (const [k, row] of Object.entries(STR)) { if (row[col]) MAP[k] = row[col]; }
 else if (FILES.includes(LANG)) {
-  const { T } = await import(`./lang-${LANG}.js?v=34`);
+  const { T } = await import(`./lang-${LANG}.js?v=35`).catch(() => ({ T: [] }));
   KEYS.forEach((k, i) => { if (T[i]) MAP[k] = T[i]; });
 }
 export const { t, tn, translatePage } = makeT(MAP);
