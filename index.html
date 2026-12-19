@@ -1101,7 +1101,10 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("
   // pages hidden until the DJ uploads a good photo (photo-hidden.json, Dragan 16.12.2026): back as soon as the new
   // page photo passed the photo check or ISR approved it
   const waitsForPhoto = r => r.slug in photoHidden && !r.photoOk;
-  ALL = d.filter(r => r.active !== false && !TEST.has(r.slug) && !waitsForPhoto(r))
+  // no photo at all to show (none uploaded, or the only one blocked): page hidden until a good photo is there
+  // (Dragan 19.12.2026: "solange kein gutes Foto da ist, einfach das Profil ausblenden"), back by itself once it is
+  const noPhoto = r => !(fbUrl(r.photoUrl) || localUrl(r.photo));
+  ALL = d.filter(r => r.active !== false && !TEST.has(r.slug) && !waitsForPhoto(r) && !noPhoto(r))
     .sort((a, b) => day(b) - day(a) || (b.photo ? 1 : 0) - (a.photo ? 1 : 0) || String(a.name || "").localeCompare(String(b.name || "")));
   render(); route(); drawSchedule(); drawUpcoming(); drawSpot();
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });
