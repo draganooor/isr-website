@@ -194,8 +194,11 @@ def main():
     for tid, t in fs_all(s, base, "tracks"):
         items.append({"src": "mc", "id": tid, "status": t.get("status"), "artist": t.get("artist") or t.get("name"), "name": t.get("name"),
                       "title": t.get("title"), "t": t.get("t"), "path": t.get("path"), "driveId": t.get("driveId"), "plays": t.get("plays")})
+    only_new = os.environ.get("ONLY_NEW") == "1"  # daily pre-selection: only tracks waiting for a decision
+    if only_new:
+        items = [x for x in items if x["status"] == "new"]
     g = drive_session(s, base)
-    if g:
+    if g and not only_new:
         r = g.get(f"https://sheets.googleapis.com/v4/spreadsheets/{RELEASE_SHEET_ID}/values/A2:J400", timeout=30)
         if r.ok:
             for i, row in enumerate(r.json().get("values", []), start=2):
