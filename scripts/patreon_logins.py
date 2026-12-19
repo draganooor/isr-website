@@ -15,6 +15,7 @@ import datetime as dt, json, os, re, secrets, unicodedata
 from sync_patreon import members, nkey, paying, load_extra
 from paypal_donations import FS, render, SITE
 from activity_log import log as act
+from access_requests import mail_key
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -106,13 +107,46 @@ def run(s, project, ms=None, dry=False):
     prev = (now.replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")
     fresh = lambda m: (m.get("start") or "") >= prev  # joined this or last month (start is YYYY-MM)
 
+    # a guest DJ who joins Patreon with ANOTHER email than their guest login: that guest login becomes the resident login
+    # (moved to the Patreon email) instead of a second login next to it (Dragan 19.12.2026, NYSTERI NIGHT: guest login
+    # with the DJ email, Patreon with the private one). Found by the mailbox (Gmail ignores dots and +labels) or by the
+    # real name / DJ name / Instagram handle the guest gave us, which must match a Patreon name; only one guest may match.
+    gdocs = {}
+
+    def guest_of(m):
+        if m["email"] in guests:
+            return guests[m["email"]]
+        mk = mail_key(m["email"])
+        hit = [g for e, g in guests.items() if mail_key(e) == mk]
+        if not hit:
+            keys = {nkey(n) for n in m["names"] if n and len(nkey(n)) >= 5}
+            if not keys:
+                return None
+            for g in guests.values():
+                gid = g.get("gid")
+                if gid and gid not in gdocs:
+                    gdocs[gid] = fs.get(f"guests/{gid}") or {}
+                d = gdocs.get(gid) or {}
+                mine = {nkey(f"{d.get('firstName') or ''} {d.get('lastName') or ''}"), nkey(d.get("name")), nkey(g.get("name")),
+                        nkey((d.get("instagram") or "").lstrip("@"))}
+                if keys & {k for k in mine if len(k) >= 5}:
+                    hit.append(g)
+        return hit[0] if len(hit) == 1 else None
+
     # 1. every paying patron has a login
     for m in pay:
         p = page_of(m)
         if m["email"] in acc_mail or (p and p["slug"] in acc_slug) or m["id"] in acc_pid:
             continue
+        g = None if p else guest_of(m)
         if p:
             slug, name, new = p["slug"], p["name"], False
+        elif g and g.get("name"):  # their DJ name as they gave it to us as a guest, not the Patreon (real) name
+            name = g["name"]
+            base = slugify(name) or "resident"; slug, i = base, 2
+            while slug in by_slug or slug in acc_slug:
+                slug, i = f"{base}-{i}", i + 1
+            new = True
         else:
             name = next((n.strip() for n in m["names"] if n and n.strip()), "") or m["email"].split("@")[0]
             base = slugify(name) or "resident"; slug, i = base, 2
@@ -121,8 +155,17 @@ def run(s, project, ms=None, dry=False):
             new = True
         u = s.post(f"{idt}/accounts:lookup", json={"email": [m["email"]]}, timeout=30); u.raise_for_status()
         users = u.json().get("users") or []
+        if g and g["email"] != m["email"] and users and users[0]["localId"] != g["uid"]:
+            g = None  # the Patreon email already has its own Firebase login: link that one as before
         if not dry:
-            if users:  # e.g. made a login on /resident before: link that one
+            if g and g["email"] != m["email"]:  # the guest login moves to the Patreon email, keeps its password
+                uid = g["uid"]
+                u = s.post(f"{idt}/accounts:update", json={"localId": uid, "email": m["email"], "emailVerified": True}, timeout=30)
+                u.raise_for_status()
+                guests[m["email"]] = g
+                act(fs, "account", "Gast-Login zum Resident-Login umgewandelt (statt eines zweiten Logins), neue Login-Mail = Patreon-Mail",
+                    uid=uid, slug=slug, name=name, ref=f"access/{uid}")
+            elif users:  # e.g. made a login on /resident before: link that one
                 uid = users[0]["localId"]
             else:
                 c = s.post(f"{idt}/accounts", json={"email": m["email"], "password": secrets.token_urlsafe(24) + "Aa1!",
@@ -131,7 +174,8 @@ def run(s, project, ms=None, dry=False):
             # a guest DJ who joins Patreon with the same email: the same login becomes a resident login (merge=False drops
             # role "guest"); their guest slot stays a guest slot and their push credits stay with the login (Dragan 15.12.2026)
             was_guest = m["email"] in guests
-            fs.set(f"access/{uid}", {"slug": slug, "name": name, "email": m["email"], "isNew": new, "disabled": False,
+            keep = {k: v for k, v in (fs.get(f"access/{uid}") or {}).items() if k in ("lang", "langs") and v} if was_guest else {}  # language already chosen
+            fs.set(f"access/{uid}", {"slug": slug, "name": name, "email": m["email"], "isNew": new, "disabled": False, **keep,
                                      "via": "patreon", "pid": m["id"], "t": now, **({"wasGuest": guests[m["email"]].get("gid") or True} if was_guest else {})}, merge=False)
             if (not users or was_guest) and fresh(m):  # a new member: welcome mail with the way in, once (the login is made once)
                 fs.set(f"access/{uid}", {"welcomeAt": now})
