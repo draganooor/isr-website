@@ -556,4 +556,5 @@ export const T = [
 /*553*/ "Am înțeles",
 /*554*/ "Asta duce comunicarea dintre rezidenți, precum și dintre rezidenți și echipa noastră, la cel mai înalt nivel și reduce neînțelegerile la zero.",
 /*555*/ "Comunitate / Chaturi",
+/*556*/ "Tot chatul apare în limba aleasă de tine. Poți scrie în orice limbă vrei, inclusiv în cea aleasă. Ceilalți participanți văd ce scrii în propria lor limbă.",
 ];

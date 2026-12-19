@@ -557,4 +557,5 @@ export const KEYS = [
 /*553*/ "Got it",
 /*554*/ "This takes communication among residents, and between residents and our team, to the absolute highest level and reduces misunderstandings to zero.",
 /*555*/ "Community / Chats",
+/*556*/ "The whole chat appears in your chosen language. You can write in any language you like, including your chosen language. The other chat members see what you write in their own language.",
 ];

@@ -556,4 +556,5 @@ export const T = [
 /*553*/ "Supratau",
 /*554*/ "Tai pakelia bendravimą tarp rezidentų bei tarp rezidentų ir mūsų komandos į aukščiausią lygį ir sumažina nesusipratimus iki nulio.",
 /*555*/ "Bendruomenė / Pokalbiai",
+/*556*/ "Visas pokalbis rodomas tavo pasirinkta kalba. Gali rašyti bet kuria kalba, taip pat ir pasirinkta. Kiti dalyviai tai, ką parašai, mato savo kalba.",
 ];

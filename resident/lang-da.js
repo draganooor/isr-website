@@ -556,4 +556,5 @@ export const T = [
 /*553*/ "Forstået",
 /*554*/ "Det løfter kommunikationen mellem residents indbyrdes, og mellem residents og vores team, til det absolut højeste niveau og reducerer misforståelser til nul.",
 /*555*/ "Community / Chats",
+/*556*/ "Hele chatten vises på dit valgte sprog. Du kan skrive på et hvilket som helst sprog, også dit valgte. De andre deltagere ser det, du skriver, på deres eget sprog.",
 ];

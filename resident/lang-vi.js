@@ -556,4 +556,5 @@ export const T = [
 /*553*/ "Đã hiểu",
 /*554*/ "Điều này đưa giao tiếp giữa các resident với nhau, và giữa resident với đội ngũ của chúng tôi, lên mức cao nhất và giảm hiểu lầm xuống bằng không.",
 /*555*/ "Cộng đồng / Trò chuyện",
+/*556*/ "Toàn bộ chat hiển thị bằng ngôn ngữ bạn đã chọn. Bạn có thể viết bằng bất kỳ ngôn ngữ nào, kể cả ngôn ngữ đã chọn. Những người khác sẽ thấy những gì bạn viết bằng ngôn ngữ của họ.",
 ];

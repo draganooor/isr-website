@@ -556,4 +556,5 @@ export const T = [
 /*553*/ "Selge",
 /*554*/ "See viib suhtluse residentide vahel ning residentide ja meie meeskonna vahel absoluutselt kõrgeimale tasemele ja vähendab arusaamatused nullini.",
 /*555*/ "Kogukond / Vestlused",
+/*556*/ "Kogu vestlus kuvatakse sinu valitud keeles. Võid kirjutada mis tahes keeles, ka oma valitud keeles. Teised osalejad näevad sinu kirjutatut oma keeles.",
 ];
