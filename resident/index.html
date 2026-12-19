@@ -28,7 +28,16 @@
 #portal.preview #wheelCard,#portal.preview #pushNudge{display:none!important}
 #pvToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.2s;background:#16130f;color:#fff;padding:12px 18px;border-radius:99px;font-size:14px;z-index:1000;max-width:92vw;text-align:center}
 #pvToast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#pvToast a{color:#fbbe48}
+#pvToast a,#pvToast .linkbtn{color:#fbbe48}
+.pvtiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.pvtier{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.pvtier h3{margin:0;font-size:16px}
+.pvtier .pvprice{font-weight:600;font-size:18px}
+.pvtier ul{margin:0;padding-left:18px;font-size:14px}
+.pvall{margin:20px 0 6px;font-size:16px}.pvallist{margin:0 0 10px;padding-left:18px}
+.pvtier .btn{margin-top:auto;text-align:center}
+.pvtier.out{opacity:.6}
+#peBody #peTiers{margin-top:16px}
 /* symmetric tab rows (Dragan 15.12.2026): app.js evenTabs() sets --cols, every row fills the width with equal buttons */
 #portal.guest .rescredit,#portal:not(.guest) .guestonly{display:none}
 /* clearer tab borders (Dragan 15.12.2026): visible, but not thick or dark */
@@ -157,6 +166,8 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
     <p class="fans hidden" id="fans"></p>
     <!-- former residents (resident/app.js startPreview, Dragan 19.12.2026) -->
     <div class="card hidden" id="previewNote"></div>
+    <!-- the residencies (Patreon tiers from tiers.json) right in the preview, Dragan 19.12.2026 -->
+    <div class="card hidden" id="previewTiers"></div>
     <p class="hidden" id="guestNote">This is your Mission Control as a guest DJ. Book your slot and promote your show with a push message in our app. The other areas show what our Resident DJs can do.</p>
     <!-- the ISR app, for every resident on every tab (Dragan 15.12.2026) -->
     <div class="appline" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px"><span class="mute small">Get the ISR app:</span><a class="btn ghost" style="min-height:36px;padding:0 14px;font-size:14px" href="https://apps.apple.com/app/ibiza-stardust-radio/id6444895307" target="_blank" rel="noopener">iOS</a><a class="btn ghost" style="min-height:36px;padding:0 14px;font-size:14px" href="https://play.google.com/store/apps/details?id=com.icreo.ibizastardustradio1" target="_blank" rel="noopener">Android</a></div>
@@ -370,6 +381,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=105"></script>
+<script type="module" src="app.js?v=107"></script>
 </body>
 </html>

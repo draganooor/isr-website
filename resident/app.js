@@ -1,6 +1,6 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=49";
+import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=50";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=1";
@@ -257,7 +257,7 @@ async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
   unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); guestMode(false); previewMode(false); d0 = false;
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
-  import("../portal/chat.js?v=34").then(m => m.stopChat()).catch(() => {});
+  import("../portal/chat.js?v=35").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) return show("login");
   show("loading");
@@ -299,7 +299,7 @@ async function onAuth(u) {
   // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
   // /resident/#community-general opens a channel of the community (link in its push notifications)
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
-  import("../portal/chat.js?v=34").then(m => m.watchChat(acc.slug)).catch(() => {});
+  import("../portal/chat.js?v=35").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
   import("../portal/community.js?v=27").then(m => {
     const c = m.startCommunity({ root: $("#community"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW });
@@ -310,9 +310,9 @@ async function onAuth(u) {
     m.languageNote({ me, acc: PREVIEW ? { ...acc, test: true } : acc, t, LANG }).then(shown => shown === false && !PREVIEW
       && import("../portal/whatsnew.js?v=1").then(w => w.whatsNew({ me, acc, t, LANG }))).catch(() => {});
   }).catch(err => console.error(err));
-  import("./tracks.js?v=43").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./tracks.js?v=44").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
   if (PREVIEW) return; // no prize wheel and no push banner in the preview
-  import("./wheel.js?v=61").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }))).catch(err => console.error(err));
+  import("./wheel.js?v=62").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }))).catch(err => console.error(err));
   watchPushNudge();
 }
 
@@ -321,7 +321,7 @@ async function onAuth(u) {
 // the admin page. Everything is shown like for a resident, but only the community chat and the booking calendar are
 // live, and only to read (firestore.rules preview()). 14 days from the first visit. Joining again on Patreon turns the
 // login into a full resident login by itself (scripts/patreon_logins.py), and this page reloads.
-const PREVIEW_DAYS = 14, PATREON = "https://www.patreon.com/ibizastardustradio";
+const PREVIEW_DAYS = 14;
 const previewStartMs = () => acc?.previewStart?.toMillis ? acc.previewStart.toMillis() : 0;
 const previewEnded = () => !acc.test && previewStartMs() > 0 && Date.now() > previewStartMs() + PREVIEW_DAYS * 864e5;
 const OPEN_PANELS = ["book", "community", "chat", "merch"]; // reading these is the preview; the rest is shown, but locked
@@ -329,6 +329,7 @@ function previewMode(on) {
   PREVIEW = on;
   $("#portal").classList.toggle("preview", on);
   $("#previewNote").classList.toggle("hidden", !on);
+  $("#previewTiers").classList.toggle("hidden", !on);
   document.querySelectorAll("[data-panel] > .pvlock").forEach(x => x.remove());
   if (on) document.querySelectorAll("[data-panel]").forEach(p => {
     if (OPEN_PANELS.includes(p.dataset.panel) || ["gbook", "locked"].includes(p.dataset.panel)) return;
@@ -346,7 +347,8 @@ function startPreview(u) {
   $("#previewNote").innerHTML = `<h2>${esc(t("Welcome back, {name}!", { name: acc.name || "" }))}</h2>
     <p>${esc(t("This is your preview of Mission Control, open until {date}. Look around and see how everything works: you can read the community chats and the booking calendar. Everything else is shown, but only residents can use it.", { date: until.toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }) }))}</p>
     <p>${esc(t("Rejoin as a resident on Patreon and this login becomes your full Mission Control within a few minutes, nothing else to do."))}</p>
-    <div class="actions"><a class="btn" href="${PATREON}" target="_blank" rel="noopener">${esc(t("Become a resident again"))}</a></div>`;
+    <div class="actions"><button type="button" class="btn" data-pvtiers>${esc(t("Become a resident again"))}</button></div>`;
+  previewTiers($("#previewTiers"));
   // back on Patreon: the server unlocks the login and makes it a resident login; open the full Mission Control
   unsub.push(fsM.onSnapshot(fsM.doc(db, "access", u.uid), d => {
     const a = d.exists() ? d.data() : null;
@@ -356,13 +358,51 @@ function startPreview(u) {
 function previewOver(u) {
   $("#peBody").innerHTML = `<p>${esc(t("Your preview of Mission Control has ended. We'd love to have you back on Ibiza Stardust Radio!"))}</p>
     <p>${esc(t("Rejoin as a resident on Patreon and this login becomes your full Mission Control within a few minutes, nothing else to do."))}</p>
-    <div class="actions"><a class="btn" href="${PATREON}" target="_blank" rel="noopener">${esc(t("Become a resident again"))}</a></div>`;
+    <div id="peTiers"></div>`;
+  previewTiers($("#peTiers"));
   show("previewEnd");
   unsub.push(fsM.onSnapshot(fsM.doc(db, "access", u.uid), d => {
     const a = d.exists() ? d.data() : null;
     if (a && a.role !== "preview" && !a.disabled) onAuth(u);
   }, () => {}));
 }
+// The residencies right in Mission Control (Dragan 19.12.2026): our own cards and texts instead of Patreon's page. Price,
+// checkout link and "fully booked" come from tiers.json (daily Patreon sync, same as /join/); name and lines are ours,
+// by Patreon tier id. A tier we don't know yet shows its Patreon title and price only.
+const TIER_TEXT = {
+  6939365: ["Basic", "1 slot per month, 01:00–11:00", "Mixcloud only, no SoundCloud or resident party"],
+  25119235: ["Noon", "1 slot per month, Mon–Thu, 12:00–15:00"],
+  25119134: ["Weekday", "1 slot per month, Mon–Thu"],
+  25119167: ["Weekend", "1 slot per month, Fri–Sun"],
+  25119177: ["Weekday Plus", "2 slots per month, Mon–Thu"],
+  25119190: ["Weekend Plus", "2 slots per month, Fri–Sun"],
+  23610160: ["Emerging Talent", "1 slot per week, Mon–Thu", "1 push message per month to all app users (over 10,000)"],
+  23610185: ["Rising Star", "1 slot per week, Fri–Sun", "1 push message per month to all app users (over 10,000)"],
+};
+const TIER_ALL = ["Book and upload your shows yourself (WAV too)", "Instagram collab poster before every show and a spot on the line-up poster",
+  "Your resident page on our website", "Community chat with residents worldwide, everyone in their own language", "Upload to Mixcloud and SoundCloud",
+  "Prize wheel", "Our annual resident party in Ibiza"];
+function previewTiers(box) {
+  const price = (c, cur) => { try { return new Intl.NumberFormat(LOC, { style: "currency", currency: cur || "EUR", minimumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100); } catch (e) { return (c / 100).toFixed(2) + " " + (cur || ""); } };
+  const head = `<h2>${esc(t("Choose your residency"))}</h2><p class="mute">${esc(t("All residencies run through Patreon and can be cancelled monthly. Once you join, this login becomes your full Mission Control within a few minutes."))}</p>`;
+  box.innerHTML = head + `<p class="mute small">${esc(t("Loading…"))}</p>`;
+  fetch("../tiers.json?" + Date.now()).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
+    const ts = (d.tiers || []).filter(x => x.url);
+    if (!ts.length) throw 0;
+    box.innerHTML = head + `<div class="pvtiers">${ts.map(x => { const [name, ...ls] = TIER_TEXT[x.id] || [x.title]; return `<div class="pvtier${x.soldOut ? " out" : ""}">
+      <h3>${esc(name)}</h3><div class="pvprice">${esc(t("{price} / month", { price: price(x.cents, d.currency) }))}</div>
+      ${ls.length ? `<ul>${ls.map(l => `<li>${esc(t(l))}</li>`).join("")}</ul>` : ""}
+      ${x.soldOut ? `<span class="btn ghost" aria-disabled="true">${esc(t("Fully booked"))}</span>` : `<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(t("Join on Patreon"))}</a>`}</div>`; }).join("")}</div>
+      <h3 class="pvall">${esc(t("Every residency includes"))}</h3><ul class="pvallist">${TIER_ALL.map(l => `<li>${esc(t(l))}</li>`).join("")}</ul>
+      <p class="mute small">${esc(t("All times are Ibiza time."))}</p>`;
+  }).catch(() => { box.innerHTML = head + `<div class="actions"><a class="btn" href="https://www.patreon.com/ibizastardustradio" target="_blank" rel="noopener">${esc(t("Join on Patreon"))}</a></div>`; });
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest("[data-pvtiers]")) return;
+  $("#pvToast")?.classList.remove("on");
+  $("#previewTiers").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
 // preview: what would change something only says "Only for Residents" (the server refuses it anyway). Panels other than
 // OPEN_PANELS are covered (CSS #portal.preview), so this also catches PayPal's buttons, which sit in their own frames.
 function previewBlocked(e) {
@@ -379,7 +419,7 @@ document.addEventListener("submit", previewBlocked, true);
 function previewToast() {
   let el = $("#pvToast");
   if (!el) { el = document.createElement("div"); el.id = "pvToast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
-  el.innerHTML = `🔒 ${esc(t("Only for Residents"))}. <a href="${PATREON}" target="_blank" rel="noopener">${esc(t("Become a resident again"))}</a>`;
+  el.innerHTML = `🔒 ${esc(t("Only for Residents"))}. <button type="button" class="linkbtn" data-pvtiers>${esc(t("Become a resident again"))}</button>`;
   el.classList.add("on"); clearTimeout(previewToast.h); previewToast.h = setTimeout(() => el.classList.remove("on"), 4000);
 }
 
@@ -492,7 +532,7 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=29"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=30"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
@@ -500,7 +540,7 @@ async function startGuestMode() {
   let booked = [];
   guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); } });
   // the push tab works like for residents, with the guest's booked show
-  import("./push.js?v=32").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
+  import("./push.js?v=33").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
 }
 
 // pre-launch: until the new website is public, residents can only prepare their page; the other tabs are greyed out.
@@ -758,7 +798,7 @@ async function startArchive() {
 document.querySelector('[data-tab="archive"]').addEventListener("click", () => { if (!GUEST) startArchive(); });
 // push message for one of the coming shows, paid with PayPal or won on the prize wheel (resident/push.js, Dragan 15.12.2026)
 let pushMod = null;
-document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=32")
+document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=33")
   .then(m => { pushMod = m; m.startPush(me, acc, unsub, MINE); }).catch(err => console.error(err)); });
 
 // Push message advertised inside Mission Control (Dragan 18.12.2026, instead of the two Koalendar emails: after the
@@ -813,7 +853,7 @@ document.addEventListener("click", e => {
   logActivity("push nudge", key);
   window.plausible?.("Push nudge");
   document.querySelector('[data-tab="push"]').click();
-  import("./push.js?v=32").then(m => m.preselect(key)).catch(err => console.error(err));
+  import("./push.js?v=33").then(m => m.preselect(key)).catch(err => console.error(err));
   document.querySelector('[data-tab="push"]').scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
