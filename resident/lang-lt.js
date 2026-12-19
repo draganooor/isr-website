@@ -570,4 +570,9 @@ export const T = [
 /*567*/ "Tavo nuotrauka tikrinama. Kiti ją pamatys po kelių sekundžių.",
 /*568*/ "Šio failo negalima naudoti kaip nuotraukos. Pasirink JPG arba PNG.",
 /*569*/ "Įkeliama nuotrauka…",
+/*570*/ "Leidinio nuoroda (Beatport, Traxsource, Spotify arba Apple Music)",
+/*571*/ "Grojame tik jau išleistus kūrinius. Įklijuok savo kūrinio nuorodą iš Beatport, Traxsource, Spotify arba Apple Music.",
+/*572*/ "Turiu visas teises į šį kūrinį, įskaitant kiekvieną jame panaudotą semplą. Tai nėra bootleg ar neoficialus remiksas.",
+/*573*/ "Įklijuok savo išleisto kūrinio nuorodą iš Beatport, Traxsource, Spotify arba Apple Music.",
+/*574*/ "Patvirtink, kad turi visas teises į šį kūrinį, įskaitant semplus.",
 ];

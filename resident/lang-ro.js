@@ -570,4 +570,9 @@ export const T = [
 /*567*/ "Fotografia ta este verificată. Ceilalți o vor vedea în câteva secunde.",
 /*568*/ "Acest fișier nu poate fi folosit ca fotografie. Te rugăm să alegi un JPG sau PNG.",
 /*569*/ "Se încarcă fotografia…",
+/*570*/ "Link către lansare (Beatport, Traxsource, Spotify sau Apple Music)",
+/*571*/ "Difuzăm doar piese care au fost deja lansate. Lipește linkul piesei tale de pe Beatport, Traxsource, Spotify sau Apple Music.",
+/*572*/ "Dețin toate drepturile asupra acestei piese, inclusiv asupra fiecărui sample folosit. Nu este un bootleg sau un remix neoficial.",
+/*573*/ "Lipește linkul piesei tale lansate de pe Beatport, Traxsource, Spotify sau Apple Music.",
+/*574*/ "Confirmă că deții toate drepturile asupra acestei piese, inclusiv asupra sample-urilor.",
 ];

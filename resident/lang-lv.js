@@ -570,4 +570,9 @@ export const T = [
 /*567*/ "Tavs foto tiek pārbaudīts. Citi to redzēs pēc dažām sekundēm.",
 /*568*/ "Šo failu nevar izmantot kā foto. Lūdzu, izvēlies JPG vai PNG.",
 /*569*/ "Augšupielādē foto…",
+/*570*/ "Izdevuma saite (Beatport, Traxsource, Spotify vai Apple Music)",
+/*571*/ "Mēs atskaņojam tikai jau izdotus treku. Ielīmē sava treka saiti no Beatport, Traxsource, Spotify vai Apple Music.",
+/*572*/ "Man pieder visas tiesības uz šo treku, arī uz katru tajā izmantoto semplu. Tas nav bootlegs vai neoficiāls remikss.",
+/*573*/ "Ielīmē sava izdotā treka saiti no Beatport, Traxsource, Spotify vai Apple Music.",
+/*574*/ "Apstiprini, ka tev pieder visas tiesības uz šo treku, arī uz sempliem.",
 ];

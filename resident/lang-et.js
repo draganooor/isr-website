@@ -570,4 +570,9 @@ export const T = [
 /*567*/ "Sinu fotot kontrollitakse. Teised näevad seda mõne sekundi pärast.",
 /*568*/ "Seda faili ei saa fotona kasutada. Palun vali JPG või PNG.",
 /*569*/ "Foto laaditakse üles…",
+/*570*/ "Väljaande link (Beatport, Traxsource, Spotify või Apple Music)",
+/*571*/ "Mängime ainult lugusid, mis on juba välja antud. Kleebi oma loo link Beatportist, Traxsource'ist, Spotifyst või Apple Musicust.",
+/*572*/ "Mul on kõik õigused sellele loole, sealhulgas igale selles kasutatud samplile. See ei ole bootleg ega mitteametlik remiks.",
+/*573*/ "Kleebi oma väljaantud loo link Beatportist, Traxsource'ist, Spotifyst või Apple Musicust.",
+/*574*/ "Kinnita, et sul on kõik õigused sellele loole, sealhulgas samplitele.",
 ];

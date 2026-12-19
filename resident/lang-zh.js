@@ -570,4 +570,9 @@ export const T = [
 /*567*/ "你的照片正在审核中，几秒钟后其他人就能看到。",
 /*568*/ "此文件无法用作照片。请选择 JPG 或 PNG 格式。",
 /*569*/ "正在上传照片…",
+/*570*/ "发行链接（Beatport、Traxsource、Spotify 或 Apple Music）",
+/*571*/ "我们只播放已经发行的曲目。请粘贴你的曲目在 Beatport、Traxsource、Spotify 或 Apple Music 上的链接。",
+/*572*/ "我拥有这首曲目的全部版权，包括其中使用的每一个采样。它不是私制混音（bootleg），也不是非官方混音。",
+/*573*/ "请粘贴你已发行曲目在 Beatport、Traxsource、Spotify 或 Apple Music 上的链接。",
+/*574*/ "请确认你拥有这首曲目的全部版权，包括采样。",
 ];

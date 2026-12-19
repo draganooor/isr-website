@@ -571,4 +571,9 @@ export const KEYS = [
 /*567*/ "Your photo is being checked. The others will see it in a few seconds.",
 /*568*/ "This file can't be used as a photo. Please choose a JPG or PNG.",
 /*569*/ "Uploading photo…",
+/*570*/ "Release link (Beatport, Traxsource, Spotify or Apple Music)",
+/*571*/ "We only play tracks that are already released. Paste the link to your track on Beatport, Traxsource, Spotify or Apple Music.",
+/*572*/ "I own all rights to this track, including every sample used in it. It is not a bootleg or unofficial remix.",
+/*573*/ "Please paste the link to your released track on Beatport, Traxsource, Spotify or Apple Music.",
+/*574*/ "Please confirm that you own all rights to this track, including the samples.",
 ];
