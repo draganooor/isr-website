@@ -25,6 +25,42 @@ def slugify(x):  # same as admin/app.js
     return re.sub(r"[^a-z0-9]+", "-", x).strip("-")
 
 
+PUSH_TIERS = re.compile(r"^(EMERGING TALENT|RISING STAR)\b", re.I)  # residencies with one push credit per paid month
+PUSH_FROM = "2026-12"  # first month with an included push credit (Dragan 19.12.2026)
+
+
+def tier_push(fs, pay, uid_of, dry=False, today=None):
+    today = today or dt.date.today()
+    issued = set(json.loads((fs.get("private/tierPushIssued") or {}).get("data") or "[]"))
+    new = []
+    for m in pay:
+        if not PUSH_TIERS.match(m.get("tier") or ""):
+            continue
+        who = uid_of(m)
+        if not who:
+            continue
+        if int(m.get("cadence") or 1) == 1:
+            # monthly payers: the month of the last charge that went through
+            if m.get("charge_status") != "Paid" or not re.match(r"^\d{4}-\d{2}-\d{2}$", m.get("charge") or ""):
+                continue
+            month, charge = m["charge"][:7], m["charge"]
+        else:
+            month, charge = today.strftime("%Y-%m"), ""
+        if month < PUSH_FROM:
+            continue
+        tid = f"{who[0]}_{month}"
+        if tid in issued:
+            continue
+        if not dry:
+            fs.set(f"tierPush/{tid}", {"uid": who[0], "slug": who[1], "name": who[2], "month": month, "charge": charge,
+                                       "tier": m.get("tier") or "", "t": dt.datetime.now(dt.timezone.utc)}, merge=False)
+            act(fs, "push", f"1 Push-Credit gutgeschrieben (in der Residency enthalten, {month})", uid=who[0], slug=who[1], name=who[2], ref=f"tierPush/{tid}")
+        issued.add(tid); new.append(tid)
+    if new and not dry:
+        fs.set("private/tierPushIssued", {"data": json.dumps(sorted(issued))}, merge=False)
+    return f"tier push credits: {len(new)} new"
+
+
 def run(s, project, ms=None, dry=False):
     tok = os.environ.get("PATREON_TOKEN")
     if not tok and ms is None:
@@ -280,6 +316,14 @@ def run(s, project, ms=None, dry=False):
         wheel += prize_wheel.notify(fs, pay, uid_of, dry=dry)
     except Exception as e:
         wheel = f"prize wheel failed: {e}"
+
+    # 2d. push credit included in the two highest residencies (Dragan 19.12.2026): Emerging Talent and Rising Star get one
+    # push credit per paid month, as soon as that month's Patreon payment is through (yearly payers: one on the 1st of
+    # every month). Kept in tierPush/{uid}_{YYYY-MM}; paypal_push.py adds them to the paid credits in pushCredits/{uid}.
+    try:
+        wheel += "; " + tier_push(fs, pay, uid_of, dry=dry)
+    except Exception as e:
+        wheel += f"; tier push credits failed: {e}"
 
     # 3. resident pages on the website follow the same rule within minutes: public/patreon = {slug: shown?}, applied by
     # index.html over residents.json (which the daily Patreon sync updates as well). New residents appear only once ISR
