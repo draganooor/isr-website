@@ -614,4 +614,7 @@ export const T = [
 /*611*/ "2 jingle-uri personalizate, în valoare de 49,90 €",
 /*612*/ "Arhiva ta de show-uri, în valoare de 9,90 € pe lună",
 /*613*/ "Inclus în rezidența ta: toate show-urile tale apar pe pagina ta de rezident.",
+/*614*/ "Adaugă descrierea ta pentru Instagram, ca să-ți putem promova show-ul.",
+/*615*/ "Adaugă o fotografie portret pentru promo-ul tău de pe Instagram.",
+/*616*/ "Salvează",
 ];

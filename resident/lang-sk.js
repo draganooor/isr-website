@@ -614,4 +614,7 @@ export const T = [
 /*611*/ "2 individuálne zvučky, v hodnote 49,90 €",
 /*612*/ "Tvoj archív show, v hodnote 9,90 € mesačne",
 /*613*/ "Súčasť tvojej rezidencie: všetky tvoje show sa zobrazujú na tvojej rezidentskej stránke.",
+/*614*/ "Doplň prosím svoj popis na Instagram, aby sme mohli propagovať tvoju show.",
+/*615*/ "Pridaj prosím portrétnu fotku pre svoju promo na Instagrame.",
+/*616*/ "Uložiť",
 ];

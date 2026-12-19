@@ -614,4 +614,7 @@ export const T = [
 /*611*/ "2 personlige jingles, værdi 49,90 €",
 /*612*/ "Dit showarkiv, værdi 9,90 € om måneden",
 /*613*/ "Inkluderet i din residency: alle dine shows vises på din residentside.",
+/*614*/ "Tilføj din Instagram-tekst, så vi kan promovere dit show.",
+/*615*/ "Tilføj et portrætfoto til din Instagram-promo.",
+/*616*/ "Gem",
 ];

@@ -614,4 +614,7 @@ export const T = [
 /*611*/ "2 henkilökohtaista jingleä, arvo 49,90 €",
 /*612*/ "Show-arkistosi, arvo 9,90 € kuussa",
 /*613*/ "Sisältyy residenssiisi: kaikki showsi näkyvät resident-sivullasi.",
+/*614*/ "Lisää Instagram-tekstisi, jotta voimme mainostaa showtasi.",
+/*615*/ "Lisää muotokuva Instagram-mainostasi varten.",
+/*616*/ "Tallenna",
 ];

@@ -7,8 +7,9 @@ farther dates are typos like 3033) and that the form wrote (rows Mission Control
 L/M and already are shows) becomes shows/form-<row> with status "form" ("Received"), title, day and time exactly as the
 DJ typed them. The resident is found by (1) the e-mail of the form = their login's e-mail, (2) whoever has that slot
 (Mission Control booking or calendar booking at that day and hour), (3) the DJ name = their login's name or page name,
-only if it fits one login. Nothing is ever uploaded or changed: archive_drive.py only handles status "new", the
-Mixcloud archive only "done". Existing documents are never overwritten, so it can run again. Read-only on the sheet."""
+only if it fits one login. The photo the DJ sent with the form (column H) is kept as cover. Nothing is ever uploaded or
+changed: archive_drive.py copies only uploads with status "new" (for "form" shows it only adds the Instagram promotion row,
+see Archive.promotion_more), the Mixcloud archive only "done". Existing documents are never overwritten, so it can run again. Read-only on the sheet."""
 import datetime as dt, json, os, re, sys
 import requests
 
@@ -139,7 +140,7 @@ def run(s, project, dry=False):
         a = acc[uid]
         data = {"uid": uid, "slug": a.get("slug") or "", "name": a.get("name") or row[1].strip(), "title": row[3].strip() or "Show",
                 "airDate": day, "airTime": f"{hour:02d}:{tm.group(2)}" if tm else "", "fileName": "", "status": "form",
-                "imported": True, "sheetRow": i, "driveLink": row[6].strip()}
+                "imported": True, "sheetRow": i, "driveLink": row[6].strip(), "cover": row[7].strip()}
         fields = {k: archive_drive._enc(v) for k, v in data.items()}
         ts = stamp(row[0])
         if ts:

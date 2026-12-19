@@ -614,4 +614,7 @@ export const T = [
 /*611*/ "2 indywidualne dżingle, o wartości 49,90 €",
 /*612*/ "Twoje archiwum show, o wartości 9,90 € miesięcznie",
 /*613*/ "W ramach Twojej rezydencji: wszystkie Twoje show pojawiają się na Twojej stronie rezydenta.",
+/*614*/ "Dodaj swój opis na Instagram, abyśmy mogli promować Twój show.",
+/*615*/ "Dodaj zdjęcie portretowe do swojej promocji na Instagramie.",
+/*616*/ "Zapisz",
 ];

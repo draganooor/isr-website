@@ -614,4 +614,7 @@ export const T = [
 /*611*/ "2 individuāli džingli, vērtība 49,90 €",
 /*612*/ "Tavs šovu arhīvs, vērtība 9,90 € mēnesī",
 /*613*/ "Iekļauts tavā rezidencē: visi tavi šovi redzami tavā rezidenta lapā.",
+/*614*/ "Lūdzu, pievieno savu Instagram aprakstu, lai mēs varētu reklamēt tavu šovu.",
+/*615*/ "Lūdzu, pievieno portreta foto savai Instagram reklāmai.",
+/*616*/ "Saglabāt",
 ];
