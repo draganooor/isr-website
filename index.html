@@ -752,7 +752,8 @@ const findDJ = name => {
 // player card: only DJ shows that RadioKing already has queued, with the cover the DJ submitted. Nothing from RadioKing, nothing shown.
 const showName = a => clean(a).split(/\t|\s+-\s+(?=resident|guest)/i)[0].trim();
 let RK_NEXT = [], COVERS = {};
-// the cover each resident uploaded with the show, by Ibiza start time "YYYY-MM-DDTHH:MM" (scripts/show_covers.py, every 5 minutes)
+// the cover each resident uploaded with the show (guests: their portrait), by Ibiza start time "YYYY-MM-DDTHH:MM"; "<time>|f" is a
+// fallback (older cover, earlier guest portrait, page photo by Instagram handle) used only without a visible resident page (scripts/show_covers.py)
 const loadCovers = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/covers?key=${c.firebase.apiKey}`))
   .then(d => { COVERS = JSON.parse(((d.fields || {}).json || {}).stringValue || "{}"); drawUpcoming(); }).catch(() => {});
 loadCovers(); setInterval(loadCovers, 10 * 60000);
@@ -777,7 +778,7 @@ function drawUpcoming() {
   const rkCover = new Map();
   rk.forEach(x => { const c = slots.find(y => Math.abs(new Date(y.start) - x.start) < 30 * 60000); if (!c) return; rkCover.set(c, x.cover); x.dup = true; });
   const cal = slots.filter(x => new Date(x.start) > now || (rkCover.has(x) && new Date(x.start) > now - 5 * 60000))
-    .map(x => { const r = findDJ(x.name), k = String(x.start).slice(0, 16); return { start: new Date(x.start), end: x.end ? new Date(x.end) : new Date(new Date(x.start).getTime() + 3600000), who: x.name, title: "", cover: fbUrl(COVERS[k]) || rkCover.get(x) || (r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : "") }; });
+    .map(x => { const r = findDJ(x.name), k = String(x.start).slice(0, 16); return { start: new Date(x.start), end: x.end ? new Date(x.end) : new Date(new Date(x.start).getTime() + 3600000), who: x.name, title: "", cover: fbUrl(COVERS[k]) || rkCover.get(x) || (r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : "") || fbUrl(COVERS[k + "|f"]) || localUrl(COVERS[k + "|f"]) }; });
   const list = rk.filter(x => !x.dup).concat(cal).sort((a, b) => a.start - b.start).slice(0, 2); // only the next 2 shows (Dragan, 10.12.2026)
   $("#recent").hidden = !list.length;
   $("#recent").innerHTML = list.length ? '<li class="cap">Coming up</li>' + list.map(x => {
