@@ -252,26 +252,6 @@
     </div>
 
     <div data-panel="slots" class="hidden">
-      <div class="card" id="ttCard"><h2>Test: Buchungskalender je Stufe</h2>
-        <p class="mute small">Zeigt den Buchungskalender genau so, wie ein Resident dieser Patreon-Stufe ihn in Mission Control sieht (gleicher Code). Es wird nichts gebucht. Buchungen anderer Residents sind hier nicht eingezeichnet.</p>
-        <label for="ttTier">Patreon-Stufe</label><select id="ttTier"></select>
-        <div class="row">
-          <div><label for="ttBooked">Diesen Monat schon gebucht</label><input id="ttBooked" type="number" min="0" max="9" value="0"></div>
-          <div><label><input type="checkbox" id="ttBonus"> Glücksrad: Extra-Slot gewonnen (diesen Monat)</label>
-            <label><input type="checkbox" id="ttFixed"> Hat feste Slots (schwarz im Kalender)</label></div>
-        </div>
-        <p class="small" id="ttInfo"></p>
-        <p class="mute small" id="ttFixedNote" hidden>Residents mit festen Slots sehen keinen Buchungskalender, nur ihre Termine unter „Your booked slots“.</p>
-        <div id="ttCalWrap">
-          <div class="weeknav"><button type="button" class="btn ghost" id="ttPrev" aria-label="Voriger Monat">‹</button><b id="ttMonth"></b><button type="button" class="btn ghost" id="ttNext" aria-label="Nächster Monat">›</button></div>
-          <div class="cal" id="ttCal" role="grid"></div>
-          <div id="ttTimes"></div>
-        </div>
-      </div>
-      <div class="card"><h2>Soll je Stufe zum Abhaken</h2>
-        <p class="mute small">Startzeiten der Shows in Ibiza-Zeit. Stufe antippen = oben im Test-Kalender öffnen. Häkchen werden nur in diesem Browser gespeichert.</p>
-        <div style="overflow-x:auto"><table class="small" id="ttTable" style="border-collapse:collapse;width:100%"></table></div>
-      </div>
       <div class="card"><h2>Gebuchte Slots</h2>
         <p class="mute small">Alle Zeiten in Ibiza-Zeit. „Stornieren“ löscht die Buchung (auch im Google-Kalender), der Slot ist dann wieder frei. „Entsperren“ hebt eine Sperre oder Reservierung auf.</p>
         <ul class="list" id="slotList"></ul></div>
