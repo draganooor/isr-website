@@ -541,4 +541,5 @@ export const T = [
 /*538*/ "Dit Show Archive er gratis hele næste måned: alle dine shows som afspillere på din resident-side. Det slår automatisk til den 1., så længe din residency er aktiv.",
 /*539*/ "Du får en gratis kredit til en push-besked i vores app. Den er klar fra den 1. i næste måned: brug den under fanen Push Message til et af dine kommende shows, så længe din residency er aktiv.",
 /*540*/ "Du får et ekstra slot som kredit, der aldrig udløber, og som kan bruges fra næste måned. Book det i Book Your Slot, når du vil, oven i dit almindelige slot den måned. Det kræver en aktiv residency: hvis din residency slutter, bliver et booket ekstra slot aflyst.",
+/*541*/ "Tillykke, din næste residency-måned er på os! Vi refunderer den i måneden efter, så længe din residency stadig er aktiv i den måned.",
 ];

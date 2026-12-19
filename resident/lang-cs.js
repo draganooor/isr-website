@@ -541,4 +541,5 @@ export const T = [
 /*538*/ "Tvůj Show Archive je zdarma po celý příští měsíc: všechny tvoje show jako přehrávače na tvé rezidentské stránce. Zapne se automaticky 1. dne v měsíci, pokud je tvoje rezidence aktivní.",
 /*539*/ "Získáváš jeden kredit zdarma na push zprávu v naší aplikaci. Bude připraven od 1. dne příštího měsíce: použij ho v záložce Push Message pro kteroukoli ze svých nadcházejících show, pokud je tvoje rezidence aktivní.",
 /*540*/ "Získáváš jeden slot navíc jako kredit, který nikdy nevyprší, použitelný od příštího měsíce. Zarezervuj si ho v Book Your Slot, kdykoli budeš chtít, navíc ke svému běžnému slotu v daném měsíci. Potřebuješ aktivní rezidenci: pokud tvoje rezidence skončí, rezervovaný slot navíc se zruší.",
+/*541*/ "Gratulujeme, tvůj příští měsíc rezidence jde na nás! Vrátíme ti ho v měsíci po něm, pokud bude tvoje rezidence v tom měsíci stále aktivní.",
 ];

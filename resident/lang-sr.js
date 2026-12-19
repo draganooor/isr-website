@@ -541,4 +541,5 @@ export const T = [
 /*538*/ "Tvoj Show Archive je besplatan ceo sledeći mesec: sve tvoje emisije kao plejeri na tvojoj resident stranici. Uključuje se automatski 1. u mesecu, dok god je tvoja rezidencija aktivna.",
 /*539*/ "Dobijaš jedan besplatni kredit za push poruku u našoj aplikaciji. Spreman je od 1. sledećeg meseca: iskoristi ga u kartici Push Message za bilo koju od svojih narednih emisija, dok god je tvoja rezidencija aktivna.",
 /*540*/ "Dobijaš jedan dodatni slot kao kredit koji nikad ne ističe, a možeš ga koristiti od sledećeg meseca. Rezerviši ga u Book Your Slot kad god poželiš, uz svoj redovni slot u tom mesecu. Potrebna je aktivna rezidencija: ako ti rezidencija završi, rezervisani dodatni slot se otkazuje.",
+/*541*/ "Čestitamo, tvoj sledeći mesec rezidencije ide na nas! Vraćamo ti ga u mesecu nakon toga, ako ti je rezidencija tada još aktivna.",
 ];
