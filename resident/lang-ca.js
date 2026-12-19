@@ -554,4 +554,5 @@ export const T = [
 /*551*/ "No coneixem cap altra plataforma al món que es comuniqui així. Això ens fa realment únics i absolutament d'avantguarda.",
 /*552*/ "A partir d'ara, tota la nostra comunicació amb tu serà en la teva llengua, inclosos tots els avisos del canal «Anuncis».",
 /*553*/ "Entesos",
+/*554*/ "Això porta la comunicació entre residents al nivell més alt i redueix els malentesos a zero.",
 ];

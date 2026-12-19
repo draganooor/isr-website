@@ -554,4 +554,5 @@ export const T = [
 /*551*/ "Me ei tea maailmas ühtegi teist platvormi, mis niimoodi suhtleks. See teeb meist tõeliselt ainulaadsed ja absoluutselt tipptasemel.",
 /*552*/ "Nüüdsest käib kogu meie suhtlus sinuga sinu keeles, ka iga teadaanne kanalis „Teadaanded“.",
 /*553*/ "Selge",
+/*554*/ "See viib residentide omavahelise suhtluse absoluutselt kõrgeimale tasemele ja vähendab arusaamatused nullini.",
 ];

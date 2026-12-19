@@ -554,4 +554,5 @@ export const T = [
 /*551*/ "Nem ismerünk a világon más platformot, amely így kommunikálna. Ettől vagyunk igazán egyediek és abszolút csúcstechnológiásak.",
 /*552*/ "Mostantól minden kommunikációnk veled a te nyelveden zajlik, a „Közlemények” csatorna minden bejelentése is.",
 /*553*/ "Értem",
+/*554*/ "Ez a rezidensek közötti kommunikációt az abszolút legmagasabb szintre emeli, és nullára csökkenti a félreértéseket.",
 ];

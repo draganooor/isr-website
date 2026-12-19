@@ -555,4 +555,5 @@ export const KEYS = [
 /*551*/ "We don't know of any other platform worldwide that communicates like this. That makes us truly unique and absolutely state of the art.",
 /*552*/ "From now on, all our communication with you runs in your language, including every announcement in the Announcements channel.",
 /*553*/ "Got it",
+/*554*/ "This takes communication between residents to the absolute highest level and reduces misunderstandings to zero.",
 ];
