@@ -557,4 +557,9 @@ export const T = [
 /*554*/ "Asta duce comunicarea dintre rezidenți, precum și dintre rezidenți și echipa noastră, la cel mai înalt nivel și reduce neînțelegerile la zero.",
 /*555*/ "Comunitate / Chaturi",
 /*556*/ "Tot chatul apare în limba aleasă de tine. Poți scrie în orice limbă vrei, inclusiv în cea aleasă. Ceilalți participanți văd ce scrii în propria lor limbă.",
+/*557*/ "Schimbă limba",
+/*558*/ "Vrei să treci la {language} permanent sau doar pentru această sesiune?",
+/*559*/ "Permanent",
+/*560*/ "Doar această sesiune",
+/*561*/ "Anulează",
 ];

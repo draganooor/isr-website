@@ -557,4 +557,9 @@ export const T = [
 /*554*/ "Tas paceļ saziņu starp rezidentiem, kā arī starp rezidentiem un mūsu komandu, absolūti augstākajā līmenī un samazina pārpratumus līdz nullei.",
 /*555*/ "Kopiena / Tērzēšanas",
 /*556*/ "Visa tērzēšana tiek rādīta tavā izvēlētajā valodā. Vari rakstīt jebkurā valodā, arī izvēlētajā. Pārējie dalībnieki redz tavu rakstīto savā valodā.",
+/*557*/ "Mainīt valodu",
+/*558*/ "Vai vēlies pārslēgties uz {language} pastāvīgi vai tikai šai sesijai?",
+/*559*/ "Pastāvīgi",
+/*560*/ "Tikai šī sesija",
+/*561*/ "Atcelt",
 ];

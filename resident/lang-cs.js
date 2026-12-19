@@ -557,4 +557,9 @@ export const T = [
 /*554*/ "Tím se komunikace mezi rezidenty navzájem i mezi rezidenty a naším týmem dostává na absolutně nejvyšší úroveň a nedorozumění klesají na nulu.",
 /*555*/ "Komunita / Chaty",
 /*556*/ "Celý chat se zobrazuje ve tvém zvoleném jazyce. Můžeš psát v jakémkoli jazyce, včetně toho zvoleného. Ostatní účastníci vidí, co píšeš, ve svém vlastním jazyce.",
+/*557*/ "Změnit jazyk",
+/*558*/ "Chceš přepnout na {language} natrvalo, nebo jen pro tuto relaci?",
+/*559*/ "Natrvalo",
+/*560*/ "Jen tato relace",
+/*561*/ "Zrušit",
 ];

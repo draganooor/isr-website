@@ -557,4 +557,9 @@ export const T = [
 /*554*/ "To dvigne komunikacijo med rezidenti ter med rezidenti in našo ekipo na absolutno najvišjo raven in zmanjša nesporazume na nič.",
 /*555*/ "Skupnost / Klepeti",
 /*556*/ "Celoten klepet se prikaže v izbranem jeziku. Pišeš lahko v katerem koli jeziku, tudi v izbranem. Drugi udeleženci vidijo, kar napišeš, v svojem jeziku.",
+/*557*/ "Spremeni jezik",
+/*558*/ "Ali želiš trajno preklopiti na {language} ali samo za to sejo?",
+/*559*/ "Trajno",
+/*560*/ "Samo ta seja",
+/*561*/ "Prekliči",
 ];

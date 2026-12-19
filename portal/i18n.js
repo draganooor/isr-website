@@ -86,14 +86,18 @@ export function useLang(code) {
 export const langOptions = cur => Object.entries(LANGS).map(([k, v]) => `<option value="${k}"${k === cur ? " selected" : ""}>${v}</option>`).join("");
 
 // the language menu: put in front of `where`, or at the end of `inside`. onPick(code) runs before the page reloads
-// (Mission Control keeps the choice on the DJ's login, Dragan 19.12.2026), at most 4 seconds
-export function languageMenu(where, inside, onPick) {
+// (Mission Control keeps the choice on the DJ's login, Dragan 19.12.2026), at most 4 seconds.
+// ask(code), if given, runs first and may take as long as the DJ needs: it resolves to how the change is meant
+// (e.g. "perm" / "session"), which onPick gets as its second argument, or to nothing to keep the language as it is.
+export function languageMenu(where, inside, onPick, ask) {
   const sel = document.createElement("select");
   sel.className = "langpick"; sel.setAttribute("aria-label", "Language");
   sel.innerHTML = langOptions(LANG);
-  sel.addEventListener("change", () => {
+  sel.addEventListener("change", async () => {
     const v = sel.value;
-    Promise.race([Promise.resolve(onPick ? onPick(v) : 0).catch(() => {}), new Promise(r => setTimeout(r, 4000))]).finally(() => useLang(v));
+    const how = ask ? await Promise.resolve(ask(v)).catch(() => null) : true;
+    if (!how) { sel.value = LANG; return; }
+    Promise.race([Promise.resolve(onPick ? onPick(v, how) : 0).catch(() => {}), new Promise(r => setTimeout(r, 4000))]).finally(() => useLang(v));
   });
   if (where) where.parentNode.insertBefore(sel, where); else if (inside) inside.appendChild(sel);
   return sel;

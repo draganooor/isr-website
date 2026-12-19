@@ -557,4 +557,9 @@ export const T = [
 /*554*/ "Bu, resident'lar arasındaki ve resident'larla ekibimiz arasındaki iletişimi kesinlikle en üst seviyeye taşıyor ve yanlış anlaşılmaları sıfıra indiriyor.",
 /*555*/ "Topluluk / Sohbetler",
 /*556*/ "Tüm sohbet seçtiğin dilde görünür. Seçtiğin dil de dahil, istediğin herhangi bir dilde yazabilirsin. Diğer katılımcılar yazdıklarını kendi dillerinde görür.",
+/*557*/ "Dili değiştir",
+/*558*/ "{language} diline kalıcı olarak mı yoksa yalnızca bu oturum için mi geçmek istiyorsun?",
+/*559*/ "Kalıcı olarak",
+/*560*/ "Yalnızca bu oturum",
+/*561*/ "Vazgeç",
 ];
