@@ -513,6 +513,10 @@ service cloud.firestore {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
       allow write: if admin();
     }
+    // blocked messages ISR wants cleared up personally on Instagram (Dragan 19.12.2026, scripts/community_followup.py)
+    match /communityFollowup/{id} {
+      allow read, write: if admin();
+    }
     match /communityBlocked/{id} {
       allow create: if resident() && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'ch', 'text', 'why', 't', 'msg', 'img'])
         && request.resource.data.get('msg', '') is string && request.resource.data.get('msg', '').size() <= 40
