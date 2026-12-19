@@ -551,7 +551,7 @@ export const KEYS = [
 /*547*/ "Continue",
 /*548*/ "Your chat and all of Mission Control now speak your language",
 /*549*/ "Every message here is shown in the language you chose in Mission Control: {lang}.",
-/*550*/ "You can write in your own language too. Everyone else reads your message in theirs.",
+/*550*/ "And here's the best part: you can write in any language you like, including your chosen one. Everyone else reads your messages in theirs.",
 /*551*/ "We don't know of any other platform worldwide that communicates like this. That makes us truly unique and absolutely state of the art.",
 /*552*/ "From now on, all our communication with you runs in your language, including every announcement in the Announcements channel.",
 /*553*/ "Got it",

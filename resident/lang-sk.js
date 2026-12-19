@@ -550,7 +550,7 @@ export const T = [
 /*547*/ "Pokračovať",
 /*548*/ "Tvoj chat aj celý Mission Control teraz hovoria tvojím jazykom",
 /*549*/ "Každá správa sa tu zobrazuje v jazyku, ktorý si si vybral v Mission Control: {lang}.",
-/*550*/ "Môžeš písať aj vo svojom jazyku. Všetci ostatní si tvoju správu prečítajú vo svojom.",
+/*550*/ "A teraz to najlepšie: môžeš písať v akomkoľvek jazyku, aj v tom, ktorý si si vybral. Všetci ostatní čítajú tvoje správy vo svojom.",
 /*551*/ "Nepoznáme žiadnu inú platformu na svete, ktorá by takto komunikovala. Vďaka tomu sme naozaj jedineční a absolútna špička.",
 /*552*/ "Odteraz s tebou komunikujeme výhradne v tvojom jazyku, vrátane všetkých správ v kanáli „Oznámenia“.",
 /*553*/ "Rozumiem",

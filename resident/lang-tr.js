@@ -550,7 +550,7 @@ export const T = [
 /*547*/ "Devam",
 /*548*/ "Sohbetin ve tüm Mission Control artık senin dilini konuşuyor",
 /*549*/ "Buradaki her mesaj Mission Control'de seçtiğin dilde gösterilir: {lang}.",
-/*550*/ "Kendi dilinde de yazabilirsin. Diğer herkes mesajını kendi dilinde okur.",
+/*550*/ "Ve şimdi en güzeli: Seçtiğin dil de dahil, istediğin herhangi bir dilde yazabilirsin. Diğer herkes mesajlarını kendi dilinde okur.",
 /*551*/ "Dünyada böyle iletişim kuran başka bir platform bilmiyoruz. Bu bizi gerçekten benzersiz ve kesinlikle en son teknoloji yapıyor.",
 /*552*/ "Bundan sonra seninle tüm iletişimimiz senin dilinde olacak, \"Duyurular\" kanalındaki her duyuru da dahil.",
 /*553*/ "Anladım",

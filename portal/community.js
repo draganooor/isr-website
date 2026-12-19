@@ -376,7 +376,7 @@ export function startCommunity(opts) {
     if (acc.test) { try { if (localStorage.getItem(NOTE_LS)) return; } catch (e) {} }
     pop.querySelector(".card").innerHTML = `<div class="clang"><h3>${esc(t("Your chat and all of Mission Control now speak your language"))} 🌍</h3>
       <p>${esc(t("Every message here is shown in the language you chose in Mission Control: {lang}.", { lang: LANGS[L] || L }))}</p>
-      <p>${esc(t("You can write in your own language too. Everyone else reads your message in theirs."))}</p>
+      <p>${esc(t("And here's the best part: you can write in any language you like, including your chosen one. Everyone else reads your messages in theirs."))}</p>
       <p>${esc(t("We don't know of any other platform worldwide that communicates like this. That makes us truly unique and absolutely state of the art."))}</p>
       <p>${esc(t("From now on, all our communication with you runs in your language, including every announcement in the Announcements channel."))}</p>
       <div class="actions"><button type="button" class="btn" data-close>${esc(t("Got it"))}</button></div></div>`;
