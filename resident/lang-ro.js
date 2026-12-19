@@ -562,4 +562,5 @@ export const T = [
 /*559*/ "Permanent",
 /*560*/ "Doar această sesiune",
 /*561*/ "Anulează",
+/*562*/ "Noutăți în Mission Control",
 ];

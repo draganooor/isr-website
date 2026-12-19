@@ -562,4 +562,5 @@ export const T = [
 /*559*/ "Na stałe",
 /*560*/ "Tylko ta sesja",
 /*561*/ "Anuluj",
+/*562*/ "Nowości w Mission Control",
 ];

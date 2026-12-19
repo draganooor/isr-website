@@ -562,4 +562,5 @@ export const T = [
 /*559*/ "Natrvalo",
 /*560*/ "Jen tato relace",
 /*561*/ "Zrušit",
+/*562*/ "Novinky v Mission Control",
 ];

@@ -562,4 +562,5 @@ export const T = [
 /*559*/ "Pysyvästi",
 /*560*/ "Vain tämä istunto",
 /*561*/ "Peruuta",
+/*562*/ "Uutta Mission Controlissa",
 ];

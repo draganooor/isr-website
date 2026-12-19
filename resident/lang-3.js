@@ -363,4 +363,5 @@ export const S3 = {
 "Permanently": ["Dauerhaft", "Permanentemente", "Per sempre", "Définitivement", "Permanentemente", "Permanent"],
 "Only this session": ["Nur diese Sitzung", "Solo esta sesión", "Solo questa sessione", "Seulement cette session", "Só esta sessão", "Alleen deze sessie"],
 "Cancel the language change": ["Abbrechen", "Cancelar", "Annulla", "Annuler", "Cancelar", "Annuleren"],
+"New in Mission Control": ["Neu in Mission Control", "Novedades en Mission Control", "Novità in Mission Control", "Nouveau dans Mission Control", "Novidades no Mission Control", "Nieuw in Mission Control"],
 };

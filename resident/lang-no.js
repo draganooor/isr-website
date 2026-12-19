@@ -562,4 +562,5 @@ export const T = [
 /*559*/ "Permanent",
 /*560*/ "Bare denne økten",
 /*561*/ "Avbryt",
+/*562*/ "Nytt i Mission Control",
 ];

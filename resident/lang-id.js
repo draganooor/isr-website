@@ -562,4 +562,5 @@ export const T = [
 /*559*/ "Permanen",
 /*560*/ "Hanya sesi ini",
 /*561*/ "Batal",
+/*562*/ "Baru di Mission Control",
 ];

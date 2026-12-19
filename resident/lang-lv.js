@@ -562,4 +562,5 @@ export const T = [
 /*559*/ "Pastāvīgi",
 /*560*/ "Tikai šī sesija",
 /*561*/ "Atcelt",
+/*562*/ "Jaunumi Mission Control",
 ];

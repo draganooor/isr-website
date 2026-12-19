@@ -410,10 +410,10 @@ export function startCommunity(opts) {
 export async function languageNote({ me, acc, t, LANG }) {
   const L = LANG || "en", key = `isr-comm-langnote-${me.uid}-${acc.testReset || 0}`;
   const ref = fsM.doc(db, "communityMembers", me.uid);
-  if (acc.test) { try { if (localStorage.getItem(key)) return; } catch (e) {} }
+  if (acc.test) { try { if (localStorage.getItem(key)) return false; } catch (e) {} }
   else {
     const seen = await fsM.getDoc(ref).then(d => d.exists() && d.data().langNote === true, () => true); // can't read: don't nag
-    if (seen) return;
+    if (seen) return false;
   }
   const box = document.createElement("div");
   box.className = "cpop"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
@@ -426,6 +426,7 @@ export async function languageNote({ me, acc, t, LANG }) {
       <div class="actions"><button type="button" class="btn" data-close>${esc(t("Got it"))}</button></div></div></div>`;
   box.addEventListener("click", e => { if (e.target === box || e.target.closest("[data-close]")) box.remove(); });
   document.body.appendChild(box);
-  if (acc.test) { try { localStorage.setItem(key, "1"); } catch (e) {} return; }
+  if (acc.test) { try { localStorage.setItem(key, "1"); } catch (e) {} return true; }
   fsM.setDoc(ref, { slug: acc.slug, name: acc.name, langNote: true, t: fsM.serverTimestamp() }, { merge: true }).catch(() => {});
+  return true; // shown now: the "New in Mission Control" window waits for the next visit
 }

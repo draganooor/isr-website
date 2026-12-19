@@ -562,4 +562,5 @@ export const T = [
 /*559*/ "Kalıcı olarak",
 /*560*/ "Yalnızca bu oturum",
 /*561*/ "Vazgeç",
+/*562*/ "Mission Control'de yeni",
 ];
