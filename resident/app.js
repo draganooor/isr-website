@@ -42,7 +42,8 @@ const show = id => ["loading", "welcome", "login", "signup", "nolink", "langChoi
 let me = null, acc = null, unsub = [], COMM = null, GUEST = false, guestMod = null;
 let LOGIN_HOW = ""; // activity log: how the login that is starting now came about (password, new password, …)
 const FREQ = { weekly: "weekly", biweekly: "every two weeks", monthly: "monthly", once: "one-off" };
-const STATUS = { new: ["Received", "new"], done: ["In the schedule", "done"] };
+// "form": sent with ISR's old Google Form before Mission Control, brought in by scripts/form_import.py (19.12.2026)
+const STATUS = { new: ["Received", "new"], done: ["In the schedule", "done"], form: ["Received", "new"] };
 const today = () => new Date().toISOString().slice(0, 10);
 const fmtDate = s => s ? new Date(s + "T12:00:00").toLocaleDateString(LOC, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "";
 
@@ -951,7 +952,7 @@ function watchLists() {
   unsub.push(fsM.onSnapshot(mine("shows"), s => {
     const l = sorted(s);
     $("#showList").innerHTML = l.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(t(STATUS[x.status]?.[0] || x.status))}</span></h3>
-      <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(t(FREQ[x.freq] || "")) : ""} · ${esc(x.origName || x.fileName)}</div>
+      <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(t(FREQ[x.freq] || "")) : ""}${x.origName || x.fileName ? " · " + esc(x.origName || x.fileName) : ""}</div>
       <div class="mute small">${t("Instagram promo:")} ${x.postAt && ibizaToDate(...x.postAt.split("T")) ? atHTML(ibizaToDate(...x.postAt.split("T"))) : esc(t("3 days before your show (standard)"))}</div>
       ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">${t("Delete this upload")}</button>` : ""}</li>`).join("") || `<li class="mute">${t("No shows uploaded yet.")}</li>`;
   }));
