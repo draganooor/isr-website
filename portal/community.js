@@ -461,6 +461,24 @@ export function startCommunity(opts) {
     fsM.getDoc(fsM.doc(db, "communityMeta", "last")).then(d => d.exists() || fsM.setDoc(d.ref, { general: fsM.serverTimestamp() })).catch(() => {});
     const box = q(".cadmin");
     let blockedList = [];
+    // blocked messages in German for ISR (Dragan 19.12.2026): the translation the server made for the message
+    // (tr.de, scripts/community_translate.py, a few seconds after sending), original text underneath
+    const trMsg = {}, trWatch = {};
+    const watchTr = () => {
+      for (const b of blockedList) if (b.msg && b.ch && !trWatch[b.msg]) {
+        trWatch[b.msg] = fsM.onSnapshot(fsM.doc(db, "community", b.ch, "msgs", b.msg), d => { trMsg[b.msg] = d.exists() ? d.data() : null; drawAdmin(); }, () => {});
+        unsub.push(trWatch[b.msg]);
+      }
+    };
+    const blockedText = b => {
+      if (!b.text) return "";
+      const m = b.msg ? trMsg[b.msg] : null;
+      const de = m && m.trSrc === b.text && m.tr && typeof m.tr.de === "string" ? m.tr.de : "";
+      if (m && m.trSrc === b.text && (m.trLang === "de" || m.trLang === "")) return `<p class="pre">${esc(b.text)}</p>`;
+      if (de && de !== b.text) return `<p class="pre">${esc(de)}</p><p class="mute small pre">Original: ${esc(b.text)}</p>`;
+      if (m && m.trSrc !== b.text && m.text === b.text) return `<p class="pre">${esc(b.text)}</p><p class="mute small">Übersetzung kommt in ein paar Sekunden …</p>`;
+      return `<p class="pre">${esc(b.text)}</p>`;
+    };
     // release a blocked message (Dragan 19.12.2026): everyone sees it, its entry in the blocked list goes away
     approve = async (ch, id) => {
       try { await fsM.updateDoc(fsM.doc(db, "community", ch, "msgs", id), { ok: true, why: fsM.deleteField() }); }
@@ -472,11 +490,11 @@ export function startCommunity(opts) {
       box.innerHTML = `<h3 style="margin-top:24px">Gesperrt / stumm</h3><ul class="list">${active.map(([uid, m]) => `<li><button type="button" class="cname" data-who="${esc(uid)}" data-slug="${esc(m.slug || "")}">${esc(m.name || uid)}</button> <span class="pill ${m.banned ? "late" : ""}">${m.banned ? "gesperrt" : "stumm bis " + esc(new Date(ms(m.muteUntil)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</span></li>`).join("") || '<li class="mute small">Niemand.</li>'}</ul>
         <h3 style="margin-top:24px">Blockierte Nachrichten (Chat-Regeln)</h3><p class="mute small">Die KI-Prüfung und der Wortfilter halten alles zurück, was nicht positiv ist oder gegen die Regeln verstößt. Die anderen sehen diese Beiträge nicht, der DJ sieht nur „kann nicht gepostet werden“. „Freigeben“ zeigt den Beitrag allen.</p>
         <ul class="list">${blockedList.map(b => `<li><b>${esc(b.name)}</b> · #${esc(b.ch)} · ${esc(new Date(mt(b)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))} <span class="pill late">${esc(b.why)}</span>
-          ${b.text ? `<p class="pre">${esc(b.text)}</p>` : ""}${fbPhoto(b.img) ? `<button type="button" class="cimg" data-img="${esc(b.img)}"><img src="${esc(b.img)}" alt="" loading="lazy"></button>` : ""}<div class="actions"><button type="button" class="btn ghost" data-who="${esc(b.uid)}" data-slug="${esc(b.slug)}" data-prof>Profil / stummschalten</button>${b.msg ? `<button type="button" class="btn" data-release="${esc(b.id)}">Freigeben</button>` : ""}<button type="button" class="btn ghost" data-unblock="${esc(b.id)}">${b.msg ? "Blockiert lassen" : "Erledigt"}</button></div></li>`).join("") || '<li class="mute small">Keine.</li>'}</ul>`;
+          ${blockedText(b)}${fbPhoto(b.img) ? `<button type="button" class="cimg" data-img="${esc(b.img)}"><img src="${esc(b.img)}" alt="" loading="lazy"></button>` : ""}<div class="actions"><button type="button" class="btn ghost" data-who="${esc(b.uid)}" data-slug="${esc(b.slug)}" data-prof>Profil / stummschalten</button>${b.msg ? `<button type="button" class="btn" data-release="${esc(b.id)}">Freigeben</button>` : ""}<button type="button" class="btn ghost" data-unblock="${esc(b.id)}">${b.msg ? "Blockiert lassen" : "Erledigt"}</button></div></li>`).join("") || '<li class="mute small">Keine.</li>'}</ul>`;
     };
     unsub.push(fsM.onSnapshot(fsM.collection(db, "communityMod"), s => { mods = {}; s.forEach(d => { mods[d.id] = d.data(); }); drawAdmin(); }, () => {}));
     unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "communityBlocked"), fsM.orderBy("t", "desc"), fsM.limit(50)), s => {
-      blockedList = s.docs.map(d => ({ id: d.id, ...d.data() })); drawAdmin();
+      blockedList = s.docs.map(d => ({ id: d.id, ...d.data() })); watchTr(); drawAdmin();
       if (opts.onBlocked) opts.onBlocked(blockedList.length);
     }, () => {}));
     box.addEventListener("click", e => {
