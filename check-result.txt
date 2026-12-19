@@ -1,0 +1,2 @@
+state {'t': '2026-12-19T11:58:15.160Z', 'e': '2026-12-19T11:13:52.056Z'}
+general 2026-12-19T11:58:15.160Z len 190 trLang de ntr 40 True current True edited None
