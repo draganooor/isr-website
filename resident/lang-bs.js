@@ -542,4 +542,7 @@ export const T = [
 /*539*/ "Dobijaš jedan besplatni kredit za push poruku u našoj aplikaciji. Spreman je od 1. sljedećeg mjeseca: iskoristi ga u kartici Push Message za bilo koju od svojih narednih emisija, dok god je tvoja rezidencija aktivna.",
 /*540*/ "Dobijaš jedan dodatni slot kao kredit koji nikad ne ističe, a možeš ga koristiti od sljedećeg mjeseca. Rezerviši ga u Book Your Slot kad god želiš, uz svoj redovni slot u tom mjesecu. Potrebna je aktivna rezidencija: ako ti rezidencija završi, rezervisani dodatni slot se otkazuje.",
 /*541*/ "Čestitamo, tvoj sljedeći mjesec rezidencije ide na nas! Vraćamo ti ga u mjesecu nakon toga, ako ti je rezidencija tada još aktivna.",
+/*542*/ "Prevedeno",
+/*543*/ "Prikaži original",
+/*544*/ "Prikaži prijevod",
 ];

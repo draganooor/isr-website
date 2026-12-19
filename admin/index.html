@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../portal/portal.css?v=3">
-<link rel="stylesheet" href="../portal/community.css?v=4">
+<link rel="stylesheet" href="../portal/community.css?v=5">
 </head>
 <body>
 <style>
@@ -334,6 +334,12 @@
     <div data-panel="community" class="hidden">
       <p class="mute small">Du schreibst hier als „Ibiza Stardust Radio“. In #announcements kann nur ISR schreiben. Bei jeder Nachricht: Anpinnen, Löschen. Auf einen Namen tippen: 24 Std. / 7 Tage stummschalten oder sperren. Nachrichten gegen die Hausregeln werden gar nicht erst gepostet und landen unten unter „Blockierte Nachrichten“.</p>
       <div id="community"></div>
+      <details id="trKeySet" class="card" style="margin-top:16px"><summary class="small">Chat-Übersetzung: Claude-API-Schlüssel</summary>
+        <p class="mute small" id="trKeyState"></p>
+        <p class="mute small">Schlüssel unter platform.claude.com › API Keys anlegen und hier einfügen. Er wird nur in Firestore gespeichert und kann hier nicht mehr angezeigt werden, nur der Server liest ihn.</p>
+        <form id="trKeyForm" class="row"><input id="trKey" type="password" autocomplete="off" placeholder="sk-ant-…" required style="flex:1;min-width:240px"><button type="submit">Speichern</button></form>
+        <p class="small" id="trKeyMsg"></p>
+      </details>
     </div>
 
     <div data-panel="people" class="hidden">
@@ -357,6 +363,6 @@
   </section>
 </main>
 <script src="../social.js?v=3"></script>
-<script type="module" src="app.js?v=64"></script>
+<script type="module" src="app.js?v=66"></script>
 </body>
 </html>
