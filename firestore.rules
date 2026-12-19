@@ -61,6 +61,10 @@ service cloud.firestore {
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['langs'])
         && request.resource.data.langs is list && request.resource.data.langs.size() <= 5;
+      // the language the DJ picked for everything (resident/app.js chooseLang + language menu, Dragan 19.12.2026)
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lang'])
+        && request.resource.data.lang is string && request.resource.data.lang.size() >= 2 && request.resource.data.lang.size() <= 3;
     }
     // one-time invite links from the welcome email; only readable by someone who has the link
     // "Set your password" link request from resident/ (anyone, also before logging in); only the calendar sync reads and
@@ -241,6 +245,11 @@ service cloud.firestore {
     match /adminconfig/{doc} {
       allow read, write: if admin();
     }
+    // secrets entered on the admin page (e.g. the Claude API key for the chat translations, admin/translate.js): admins can
+    // write them, nobody can read them in the browser; only the server's service account reads them (Dragan: no new secrets on GitHub)
+    match /adminsecrets/{doc} {
+      allow create, update: if admin();
+    }
     // booking window for residents, guests and supporters (same as portal/slots.js firstBookable): never in the current
     // week, at the earliest Tuesday of next week (Dragan 09.12.2026). Mondays are for the guest-DJ slots and the radio
     // programming, so only the guest-slot kind may take a Monday (monday = true), and never next week's Monday.
@@ -345,7 +354,9 @@ service cloud.firestore {
     // listeners who follow residents for push messages (no account; the document id is the browser's push token).
     // Nobody can read them; the "Followers" GitHub Action sends the messages with the service account.
     match /follows/{token} {
-      allow create, update: if signedIn() && request.resource.data.keys().hasOnly(['token', 'slugs', 't'])
+      // app: true = token of the ISR app (native push), see app-bridge.js
+      allow create, update: if signedIn() && request.resource.data.keys().hasOnly(['token', 'slugs', 't', 'app'])
+        && request.resource.data.get('app', true) == true
         && request.resource.data.token == token && token.size() < 400
         && request.resource.data.slugs is list && request.resource.data.slugs.size() <= 300
         && request.resource.data.t == request.time;
@@ -460,7 +471,7 @@ service cloud.firestore {
     match /communityMembers/{uid} {
       allow read: if commIn() || admin();
       allow create, update: if commIn() && uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['slug', 'name', 't']) && request.resource.data.slug == acc().slug
+        && request.resource.data.keys().hasOnly(['slug', 'name', 't', 'langNote', 'chatTip', 'news']) && request.resource.data.slug == acc().slug
         && request.resource.data.name == acc().name && request.resource.data.t == request.time;
       allow write: if admin();
     }
@@ -477,6 +488,17 @@ service cloud.firestore {
     }
     // push notifications of the community (Dragan 17.12.2026, portal/community-push.js, sent by scripts/community_push.py):
     // each resident keeps their own devices (push tokens), their choice per channel and the texts in their language
+    // every install of the ISR app with notifications allowed (app-bridge.js); app-wide pushes go to this list
+    match /appDevices/{token} {
+      allow create, update: if signedIn() && request.resource.data.keys().hasOnly(['token', 'platform', 'lang', 'tz', 't'])
+        && request.resource.data.token == token && token.size() < 400
+        && request.resource.data.platform in ['ios', 'android']
+        && request.resource.data.lang is string && request.resource.data.lang.size() <= 12
+        && request.resource.data.tz is string && request.resource.data.tz.size() <= 60
+        && request.resource.data.t == request.time;
+      allow delete: if signedIn();
+    }
+
     match /communityPush/{uid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if resident() && request.auth.uid == uid

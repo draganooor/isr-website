@@ -11,7 +11,7 @@ a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 header{display:flex;align-items:center;gap:16px;padding:16px max(5vw,16px);border-bottom:1px solid var(--line);flex-wrap:wrap}
-header .home{text-decoration:none;font-weight:500;margin-right:auto;display:inline-flex;align-items:center;gap:10px;cursor:pointer}
+header .home{text-decoration:none;font-weight:500;margin-inline-end:auto;display:inline-flex;align-items:center;gap:10px;cursor:pointer}
 /* ISR logo top left, links to the home page (Dragan 16.12.2026) */
 header .home img{width:40px;height:40px;border-radius:50%;flex:none;display:block}
 @media(max-width:380px){header .home span{display:none}}
@@ -41,9 +41,9 @@ input.bad{border-color:var(--bad)}
 .tabs .steps button{white-space:nowrap;flex:0 1 auto;min-width:0}
 .tabs .arr{color:var(--ink);opacity:.55;font-size:18px;flex:none}
 @media (max-width:480px){.tabs .steps{gap:4px;width:100%}.tabs .steps button{padding:0 11px;font-size:14.5px}.tabs .steps .arr{font-size:15px}}
-@media (max-width:429px){.tabs .steps{gap:3px}.tabs .steps button{padding:0 8px;font-size:13.5px}.tabs .steps .n{margin-left:3px;min-width:18px;padding:0 4px}}
+@media (max-width:429px){.tabs .steps{gap:3px}.tabs .steps button{padding:0 8px;font-size:13.5px}.tabs .steps .n{margin-inline-start:3px;min-width:18px;padding:0 4px}}
 @media (max-width:359px){.tabs .steps button{padding:0 6px;font-size:12.5px}.tabs .steps{gap:2px}}
-.tabs .n{display:inline-block;min-width:22px;margin-left:6px;border-radius:99px;background:var(--peach);color:var(--ink);font-size:12px;padding:0 6px}
+.tabs .n{display:inline-block;min-width:22px;margin-inline-start:6px;border-radius:99px;background:var(--peach);color:var(--ink);font-size:12px;padding:0 6px}
 .msg{margin-top:14px;font-size:15px}
 .msg.err{color:var(--bad)}
 .msg.ok{color:var(--ok)}
@@ -58,7 +58,7 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 .list{list-style:none;margin:0;padding:0}
 .list>li{border-top:1px solid var(--line);padding:16px 0}
 .list>li:first-child{border-top:0}
-.pill{display:inline-block;font-size:12px;font-weight:500;border-radius:99px;padding:2px 10px;background:var(--bg2);margin-left:6px;vertical-align:2px}
+.pill{display:inline-block;font-size:12px;font-weight:500;border-radius:99px;padding:2px 10px;background:var(--bg2);margin-inline-start:6px;vertical-align:2px}
 .pill.new{background:var(--peach)}
 .pill.done{background:var(--sage)}
 .pre{white-space:pre-wrap;font-size:14px;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px;max-height:220px;overflow:auto}
@@ -71,9 +71,9 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 /* chat archive in the resident area */
 .msgs{list-style:none;margin:10px 0 0;padding:10px 12px;background:var(--bg);border-radius:12px;display:grid;gap:6px;font-size:14px;max-height:340px;overflow:auto}
 .msgs b{font-weight:500}
-.msgs time{font-size:12px;color:var(--mute);margin-left:4px}
+.msgs time{font-size:12px;color:var(--mute);margin-inline-start:4px}
 .msgs .fresh{background:linear-gradient(90deg,rgba(242,196,176,.45),transparent);border-radius:6px;padding:0 4px}
-.msgs .igi{vertical-align:-2px;margin-right:4px}
+.msgs .igi{vertical-align:-2px;margin-inline-end:4px}
 .msg .ok{color:var(--ok)}
 .hint{margin:0 0 8px;line-height:1.45}
 .warn{color:var(--bad)}
@@ -105,10 +105,11 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 #sBooked{margin-bottom:4px}
 .fans{margin:-6px 0 18px;padding:12px 16px;border-radius:14px;background:var(--sage);font-size:15px}
 /* prize wheel (resident/wheel.js) */
-.wheelbox{max-width:320px;margin:8px auto;position:relative}.wheel{width:100%;height:auto;display:block}.wheel text{font:500 11px Inter,sans-serif;fill:#1c1c1e}.odds{list-style:none;padding:0;margin:8px 0}.odds .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;border:1px solid rgba(0,0,0,.1)}
+.wheelbox{max-width:320px;margin:8px auto;position:relative}.wheel{width:100%;height:auto;display:block}.wheel text{font:500 11px Inter,sans-serif;fill:#1c1c1e}.odds{list-style:none;padding:0;margin:8px 0}.odds .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:8px;vertical-align:-1px;border:1px solid rgba(0,0,0,.1)}
 
 /* language menu in the header (portal/i18n.js) */
 .langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}
+.langbig{font-size:18px;padding:12px}
 .wheelbox[data-spin]{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.wheelbox[data-spin]:active{cursor:grabbing}.wheelhint{text-align:center}
 
 /* prize wheel hub: the sparkling ISR logo from the home page (index.html .glow), Dragan 16.12.2026 */
@@ -124,3 +125,10 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 @keyframes wh-flicker{50%{opacity:.55}}
 @keyframes wh-spark{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
 @media(prefers-reduced-motion:reduce){.wheelhub *{animation:none!important}.wheelhub i{opacity:.8}}
+/* Right-to-left languages (Arabic, Hebrew; portal/i18n.js sets <html dir="rtl">, Dragan 19.12.2026). The layout mirrors by
+   itself (flex, grid, logical margins); only arrows, the calendar buttons and things that are always written left to right
+   need a hand: emails, passwords, web addresses and what the DJs write themselves (each line in its own direction). */
+[dir=rtl] .arr,[dir=rtl] .weeknav .btn{display:inline-block;transform:scaleX(-1)}
+[dir=rtl] input[type=email],[dir=rtl] input[type=password],[dir=rtl] input[type=url],[dir=rtl] input[type=tel],[dir=rtl] #gInsta,[dir=rtl] [id^=eL-]{direction:ltr;text-align:right}
+[dir=rtl] textarea,[dir=rtl] textarea::placeholder,[dir=rtl] input[type=text],[dir=rtl] .ctext,[dir=rtl] .msgs p{unicode-bidi:plaintext}
+[dir=rtl] .stampwrap .stamp{right:auto;left:4%}

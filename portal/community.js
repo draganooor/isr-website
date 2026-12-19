@@ -10,9 +10,15 @@
 //   communityMod/{uid}              muteUntil / banned, set by ISR on the admin page
 //   communityBlocked/{id}           messages that broke the house rules (portal/rules.js) and were not posted; only ISR sees them
 // Access: only active logins (access/{uid} not disabled), so whoever stops paying loses access automatically and gets it
-// back when they return. DJs' own words are never translated or changed, only ISR's fixed texts.
+// back when they return. DJs' own words are never changed. Translations (Dragan 19.12.2026: everyone reads the whole chat in
+// the language chosen in Mission Control, announcements too): scripts/community_translate.py (Claude, in the sync loop) adds
+//   tr {language code: text}, trLang (language of the post), trSrc (the text that was translated)
+// to each message. A post (not your own) in another language than the reader's simply shows the translation, no hint and no
+// "show original" (Dragan 19.12.: everyone writes and reads in their own language); the stored text stays exactly as written.
+// After an edit the translation counts only once trSrc matches the new text again (about a minute later).
 import { db, fsM, $, esc, fbPhoto, residents } from "./fb.js";
 import { ruleHit } from "./rules.js?v=1";
+import { LANGS } from "./i18n.js?v=12";
 
 export const CHANNELS = [
   { id: "announcements", label: "Announcements", info: "Only Ibiza Stardust Radio posts here. News and important info for all residents.", isrOnly: true },
@@ -26,7 +32,12 @@ const IG_BASE = "https://instagram.com/";
 
 // opts: { root, tab, me (Firebase user), acc ({slug, name}, null for ISR), admin (bool), t, tn, LOC, unsub (array) }
 export function startCommunity(opts) {
-  const { root, tab, me, acc, admin, t, LOC } = opts;
+  const { root, tab, me, acc, admin, t, LOC } = opts, L = opts.LANG || "en";
+  const GROUP = { hr: "hbs", bs: "hbs", sr: "hbs" }; // Croatian, Bosnian, Serbian readers understand each other's posts
+  const g = l => GROUP[l] || l;
+  // translation of a message for this reader ("" = show the original)
+  const trOf = m => (m && m.uid !== me.uid && m.tr && m.trSrc === m.text && m.trLang && g(m.trLang) !== g(L) && typeof m.tr[L] === "string") ? m.tr[L] : "";
+  const shown = m => trOf(m) || m.text;
   const unsub = [];
   const seenKey = ch => `isr-comm-seen-${me.uid}-${ch}`;
   const getSeen = ch => { try { return +localStorage.getItem(seenKey(ch)) || 0; } catch (e) { return 0; } };
@@ -43,6 +54,7 @@ export function startCommunity(opts) {
     <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}<button type="button" data-ch="people">${esc(t("Residents"))}</button>${admin ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
     <div class="cpushbar hidden"></div>
     <p class="mute small cinfo"></p>
+    <div class="ctip hidden"><span>🌍 ${esc(t("The whole chat appears in your chosen language. You can write in any language you like, including your chosen language. The other chat members see what you write in their own language."))}</span><button type="button" class="btn ghost">${esc(t("Got it"))}</button></div>
     <div class="cpins hidden"></div>
     <div class="cbody">
       <div class="cmsgs" aria-live="polite"></div>
@@ -109,8 +121,8 @@ export function startCommunity(opts) {
       ${same ? '<span class="cav sp"></span>' : m.isr ? '<img class="cav" src="../img/favicon-64.png" alt="">' : `<button type="button" class="cavb" data-who="${esc(m.uid)}" data-slug="${esc(m.slug)}">${avatar(p, m.name)}</button>`}
       <div class="cmain">
         ${same ? "" : `<div class="chead">${m.isr ? `<b>${esc(name)}</b> <span class="pill done">ISR</span>` : `<button type="button" class="cname" data-who="${esc(m.uid)}" data-slug="${esc(m.slug)}">${esc(name)}</button>`} <time>${esc(hm(at))}</time>${m.pinned ? ` <span class="pill new">📌 ${esc(t("Pinned"))}</span>` : ""}</div>`}
-        ${m.reply ? `<button type="button" class="cquote" data-jump="${esc(m.reply.id || "")}"><b>${esc(m.reply.name || "")}</b> ${esc(String(m.reply.text || "").slice(0, 140))}</button>` : ""}
-        <div class="ctext">${fmt(m.text)}${m.edited ? ` <span class="mute small">(${esc(t("edited"))})</span>` : ""}</div>
+        ${m.reply ? `<button type="button" class="cquote" data-jump="${esc(m.reply.id || "")}"><b>${esc(m.reply.name || "")}</b> ${esc(String(quoted(m.reply)).slice(0, 140))}</button>` : ""}
+        <div class="ctext">${fmt(shown(m))}${m.edited ? ` <span class="mute small">(${esc(t("edited"))})</span>` : ""}</div>
         ${Object.keys(counts).length ? `<div class="creact">${Object.entries(counts).map(([e, n]) => `<button type="button" data-react="${e}"${myR === e ? ' class="on"' : ""}>${e} ${n}</button>`).join("")}</div>` : ""}
         <div class="cact">
           <span class="cpick hidden">${REACT.map(e => `<button type="button" data-react="${e}">${e}</button>`).join("")}</span>
@@ -123,6 +135,11 @@ export function startCommunity(opts) {
       </div></div>`;
   }
 
+  // the quoted text of a reply, in the reader's language when the quoted message is loaded and translated
+  function quoted(rp) {
+    const o = msgs.find(x => x.id === rp.id) || pins.find(x => x.id === rp.id);
+    return (o && trOf(o)) || rp.text || "";
+  }
   function draw() {
     if (!started) return;
     const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 120;
@@ -133,7 +150,7 @@ export function startCommunity(opts) {
     list.dataset.drawn = "1";
     const pb = q(".cpins");
     pb.classList.toggle("hidden", !pins.length);
-    pb.innerHTML = pins.map(m => `<button type="button" data-jump="${esc(m.id)}">📌 <b>${esc(m.isr ? "Ibiza Stardust Radio" : m.name)}</b> ${esc(m.text.slice(0, 160))}${m.text.length > 160 ? "…" : ""}</button>`).join("");
+    pb.innerHTML = pins.map(m => `<button type="button" data-jump="${esc(m.id)}">📌 <b>${esc(m.isr ? "Ibiza Stardust Radio" : m.name)}</b> ${esc(shown(m).slice(0, 160))}${shown(m).length > 160 ? "…" : ""}</button>`).join("");
     const muted = !admin && (mod.banned || ms(mod.muteUntil || 0) > Date.now());
     const closed = !!ch.isrOnly && !admin;
     form.classList.toggle("hidden", closed);
@@ -152,7 +169,7 @@ export function startCommunity(opts) {
       const el = root.querySelector(`[data-ch="${c.id}"] .n`); el.hidden = !un; el.textContent = "•";
       if (un) n++;
     }
-    if (tab) tab.innerHTML = esc(t("Community")) + (n ? `<span class="n">${n}</span>` : "");
+    if (tab) tab.innerHTML = esc(t("Community / Chats")) + (n ? `<span class="n">${n}</span>` : "");
   }
   unsub.push(fsM.onSnapshot(fsM.doc(db, "communityMeta", "last"), d => { last = d.exists() ? d.data() : {}; badge(); }, () => {}));
   if (!admin) unsub.push(fsM.onSnapshot(fsM.doc(db, "communityMod", me.uid), d => { mod = d.exists() ? d.data() : {}; if (mod.banned) blocked(); else draw(); }, () => {}));
@@ -320,7 +337,7 @@ export function startCommunity(opts) {
   // ---- push notifications (portal/community-push.js, Dragan 17.12.2026); residents only, loaded with the tab ----
   if (!admin) {
     const bell = q(".cbell");
-    import("./community-push.js?v=1").then(m => {
+    import("./community-push.js?v=2").then(m => {
       const p = m.startCommunityPush({ me, t, LANG: opts.LANG, channels: CHANNELS, bar: q(".cpushbar"), pop: pop,
         onState: on => bell.classList.toggle("on", on) });
       bell.addEventListener("click", () => p.open());
@@ -351,6 +368,18 @@ export function startCommunity(opts) {
     });
   }
 
+  // small one-time tip on the first visit of the chat (Dragan 19.12.2026): the chat is in your language, write in any language.
+  // Once per account (communityMembers/{uid}.chatTip, set when "Got it" is tapped); test login: this browser only.
+  const TIP_LS = `isr-comm-chattip-${me.uid}-${acc?.testReset || 0}`; // testReset: set by the server to show it again
+  function chatTip() {
+    const box = q(".ctip"); box.classList.remove("hidden");
+    box.querySelector("button").onclick = () => {
+      box.classList.add("hidden");
+      if (acc.test) { try { localStorage.setItem(TIP_LS, "1"); } catch (e) {} return; }
+      fsM.setDoc(fsM.doc(db, "communityMembers", me.uid), { slug: acc.slug, name: acc.name, chatTip: true, t: fsM.serverTimestamp() }, { merge: true }).catch(() => {});
+    };
+  }
+
   // the messages are only loaded once the tab is opened (Firestore reads), the unread mark costs one read per login
   return {
     show() {
@@ -358,7 +387,11 @@ export function startCommunity(opts) {
       if (!started) {
         started = true; pick(first);
         loadPeople().then(() => draw()).catch(() => {});
-        if (!admin) fsM.setDoc(fsM.doc(db, "communityMembers", me.uid), { slug: acc.slug, name: acc.name, t: fsM.serverTimestamp() }).catch(() => {});
+        if (!admin && !acc.test) {
+          const ref = fsM.doc(db, "communityMembers", me.uid);
+          fsM.getDoc(ref).then(d => { if (!(d.exists() && d.data().chatTip === true)) chatTip(); }, () => {});
+          fsM.setDoc(ref, { slug: acc.slug, name: acc.name, t: fsM.serverTimestamp() }, { merge: true }).catch(() => {});
+        } else if (acc?.test) { try { if (!localStorage.getItem(TIP_LS)) chatTip(); } catch (e) {} }
       }
       if (cur !== "people") { draw(); list.scrollTop = list.scrollHeight; }
       badge();
@@ -368,4 +401,32 @@ export function startCommunity(opts) {
     go(ch) { if (!CHANNELS.some(c => c.id === ch)) ch = "general"; if (started) pick(ch); else first = ch; },
     stop() { stopChannel(); unsub.forEach(f => f()); },
   };
+}
+
+// One-time note about the languages (Dragan 19.12.2026): shown in Mission Control right after the DJ picked their language
+// (or, for DJs who picked it before, the next time Mission Control opens), in that language: the chat and all of Mission
+// Control speak it, they can write in any language, announcements too. Once per account: communityMembers/{uid}.langNote
+// (the member doc is written with merge everywhere, so the flag stays); the test login keeps it in this browser only.
+export async function languageNote({ me, acc, t, LANG }) {
+  const L = LANG || "en", key = `isr-comm-langnote-${me.uid}-${acc.testReset || 0}`;
+  const ref = fsM.doc(db, "communityMembers", me.uid);
+  if (acc.test) { try { if (localStorage.getItem(key)) return false; } catch (e) {} }
+  else {
+    const seen = await fsM.getDoc(ref).then(d => d.exists() && d.data().langNote === true, () => true); // can't read: don't nag
+    if (seen) return false;
+  }
+  const box = document.createElement("div");
+  box.className = "cpop"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+  box.innerHTML = `<div class="card"><div class="clang"><h3>${esc(t("Your chat and all of Mission Control now speak your language"))} 🌍</h3>
+      <p>${esc(t("Every message here is shown in the language you chose in Mission Control: {lang}.", { lang: LANGS[L] || L }))}</p>
+      <p>${esc(t("And here's the best part: you can write in any language you like, including your chosen one. Everyone else reads your messages in theirs."))}</p>
+      <p>${esc(t("This takes communication among residents, and between residents and our team, to the absolute highest level and reduces misunderstandings to zero."))}</p>
+      <p>${esc(t("We don't know of any other platform worldwide that communicates like this. That makes us truly unique and absolutely state of the art."))}</p>
+      <p>${esc(t("From now on, all our communication with you runs in your language, including every announcement in the Announcements channel."))}</p>
+      <div class="actions"><button type="button" class="btn" data-close>${esc(t("Got it"))}</button></div></div></div>`;
+  box.addEventListener("click", e => { if (e.target === box || e.target.closest("[data-close]")) box.remove(); });
+  document.body.appendChild(box);
+  if (acc.test) { try { localStorage.setItem(key, "1"); } catch (e) {} return true; }
+  fsM.setDoc(ref, { slug: acc.slug, name: acc.name, langNote: true, t: fsM.serverTimestamp() }, { merge: true }).catch(() => {});
+  return true; // shown now: the "New in Mission Control" window waits for the next visit
 }

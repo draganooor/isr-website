@@ -19,6 +19,7 @@ from paypal_donations import FS, _val
 
 _SEEN = {}   # bookcount id -> value read in the last run
 _RULES = {}  # uid -> last written rules
+WHEEL_FROM = "2026-12-01"  # the prize wheel went live on 15.12.2026
 
 
 def _all(s, fs, coll):
@@ -49,16 +50,27 @@ def run(s, project):
     fs = FS(s, project)
     today = dt.datetime.now(TZ).date().isoformat()
     month0 = today[:7] + "-01"
-    access = {u: {k: a.get(k) for k in ("tier", "profile", "profileBy", "role", "disabled")} for u, a in _all(s, fs, "access")}
+    # prize-wheel extra slots never expire (Dragan 18.12.2026): bookings since the wheel started show how many are used
+    since = min(month0, WHEEL_FROM)
+    access = {u: {k: a.get(k) for k in ("tier", "profile", "profileBy", "role", "disabled", "disabledBy")} for u, a in _all(s, fs, "access")}
     cfg = fs.get("config/slots") or {}
     spins = [{k: f.get(k) for k in ("uid", "prize", "spun", "spunAt", "bonusMonth", "test")} for _, f in _all(s, fs, "spins")]
     booked = {}
+    # prize-wheel extra slots need an active residency (Dragan 19.12.2026): when the Patreon sync locks a login (payment
+    # declined, or a cancelled membership ran out), the resident's upcoming extra slots (slots/{id}.extra, set when the
+    # booking went above the tier's limit) are cancelled; the calendar sync then removes the event. Unused credit stays
+    # with the login and can be used again if the residency comes back.
+    locked = {u for u, a in access.items() if a.get("disabled") and a.get("disabledBy") == "patreon"}
+    dropped = 0
     for sid, f in _all(s, fs, "slots"):
-        if f.get("uid") and not f.get("guestKey") and not f.get("blocked") and (f.get("date") or "") >= month0:
+        if f.get("extra") and f.get("uid") in locked and (f.get("date") or "") >= today:
+            r = s.delete(f"{fs.base}/slots/{sid}", timeout=30); r.raise_for_status(); dropped += 1
+            continue
+        if f.get("uid") and not f.get("guestKey") and not f.get("blocked") and (f.get("date") or "") >= since:
             booked.setdefault(f["uid"], set()).add(sid)
     for uid, f in _all(s, fs, "calbook"):
         for x in f.get("items") or []:
-            if (x.get("date") or "") >= month0:
+            if (x.get("date") or "") >= since:
                 booked.setdefault(uid, set()).add(f"{x['date']}_{int(x['hour']):02d}")
     data = {"today": today, "access": access, "cfg": cfg, "spins": spins,
             "booked": {u: sorted(v[:10] for v in ids) for u, ids in booked.items()}}
@@ -83,7 +95,7 @@ def run(s, project):
             r = s.patch(f"{fs.base}/bookcount/{cid}", params={"updateMask.fieldPaths": "n"}, json={"fields": {"n": _enc(n)}}, timeout=30)
             r.raise_for_status(); up += 1; cur = n
         _SEEN[cid] = cur
-    return f"booking rules: {len(res['rules'])} residents, {wr} rules written, {up} counts updated"
+    return f"booking rules: {len(res['rules'])} residents, {wr} rules written, {up} counts updated, {dropped} extra slots of locked logins cancelled"
 
 
 if __name__ == "__main__":

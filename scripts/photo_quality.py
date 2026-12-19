@@ -9,7 +9,7 @@ Poster rule (Dragan 14.12.2026): posters only with a very good real portrait. A 
 - the photo is big enough for a 1080x1350 poster.
 Verdict "v": "ok" (used for posters without anyone looking), "check" (the machine is unsure: soft focus, small, little
 headroom, small face; ISR decides in the admin tab "Fotos") or "no" (no face at all, or far too small).
-A busy background alone never fails a photo (the poster run can cut it out on black), it is only noted.
+Since Dragan's model photos (19.12.2026) also: close-up, head turned away, busy background -> "check".
 Limits were tuned on ISR's own photos (16.12.2026): a professional shot with a soft face (focus on the hand) only gets
 "check", because Dragan does use such photos.
 
@@ -34,7 +34,12 @@ ROOT = face_focus.ROOT
 OUT = os.path.join(ROOT, "photo-quality.json")
 
 MIN_SIDE, TINY = 1000, 600  # px of the shorter side; the poster is 1080 wide (below TINY: "no")
-MIN_FACE = 0.07      # face height as part of the photo height: smaller = maybe not a portrait
+# Dragan's model photos (19.12.2026, /mnt/project-files/resident-fotos-post/): studio portraits, upper body, calm plain
+# background, face sharp and well lit, looking into the camera. Measured: face 0.17-0.23 of the height, busy <= 0.025.
+MIN_FACE = 0.10      # face height as part of the photo height: smaller = snapshot at the decks, not a portrait
+MAX_FACE = 0.38      # bigger = close-up (Newman 19.12.2026: "zu sehr Close-up")
+MAX_TURN = 0.30      # nose off the middle of the eyes, in eye distances: head turned away
+MAX_BUSY = 0.06      # edge share outside the face: busy background (club, crowd, street)
 MIN_HEADROOM = 0.0   # room above the top of the head (estimated) as part of the photo height
 MIN_SHARP = 40       # variance of the Laplacian on the face, scaled to 128 px face height
 DARK, BRIGHT = 45, 225
@@ -77,7 +82,15 @@ def judge(img):
     x, y, fw, fh = [round(v * k) for v in f[:4]]
     res["face"] = round(fh / H, 3)
     if fh / H < MIN_FACE:
-        why.append("Gesicht klein (Porträt?)")
+        why.append("Gesicht klein (Schnappschuss/Pult?)")
+    elif fh / H > MAX_FACE:
+        why.append("Close-up, zu nah")
+    # looking into the camera: the nose sits between the eyes (Dragan's examples 19.12.2026 all look straight at us)
+    if len(f) >= 15:
+        ex = (f[5] + f[7]) / 2; ed = abs(f[7] - f[5]) or 1
+        res["turn"] = round(abs(f[9] - ex) / ed, 2)
+        if res["turn"] > MAX_TURN:
+            why.append("Blick nicht in die Kamera / Profil")
     top = y - 0.45 * fh  # YuNet's box starts at the brows; the hair line sits about half a face higher
     if top / H < MIN_HEADROOM:
         why.append("wenig/kein Platz über dem Kopf")
@@ -103,14 +116,14 @@ def judge(img):
     s = 512 / W
     e[max(0, round(y0 * s) - 20):round(y1 * s) + 60, max(0, round(x0 * s) - 20):round(x1 * s) + 20] = False
     res["busy"] = round(float(e.mean()), 3)
+    if res["busy"] > MAX_BUSY:
+        why.append("Hintergrund unruhig")
     res["v"] = "no" if hard else "check" if why else "ok"
     # quality score 0-100 to find the single best photo (Dragan 16.12.2026: only the sharpest, most professional photo goes
     # on the posters, even when the others are good too): sharpness counts most, then size, then a portrait-like face size
     import math
     res["score"] = round(100 * (0.5 * min(1.0, math.log10(max(sharp, 1.0)) / 3) + 0.3 * min(1.0, min(W, H) / 2000)
                                + 0.2 * (1.0 if 0.12 <= res["face"] <= 0.5 else 0.6)) - (15 if res["busy"] > 0.12 else 0))
-    if res["busy"] > 0.12:
-        why.append("Hintergrund unruhig (Hinweis)")
     res["why"] = why
     return res
 

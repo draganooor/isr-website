@@ -41,4 +41,21 @@ TRIGGER:-PT15M
 DESCRIPTION:CFBT starts in 15 minutes
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:cfbt-20270304T1900@ibizastardustradio
+DTSTAMP:20270103T180000Z
+DTSTART:20270304T180000Z
+DTEND:20270304T190000Z
+SUMMARY:CFBT on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-cfbt
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:CFBT starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

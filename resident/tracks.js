@@ -3,7 +3,7 @@
 // then it waits in "tracks" for ISR on the admin page. Accepted tracks go to Radio King (folder "Music" = daily rotation);
 // the calendar sync emails the resident each time one is played (scripts/track_plays.py) and removes them when the residency ends.
 import { cfg, db, st, fsM, stM, $, esc, safeName, setMsg as setMsg0, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LOC } from "./i18n.js?v=31";
+import { t, tn, LOC } from "./i18n.js?v=44";
 const setMsg = (el, s, k) => setMsg0(el, t(s), k);
 const niceError = e => { const s = niceError0(e), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };
 import { mp3Info } from "../portal/audio.js?v=4";
@@ -100,7 +100,7 @@ export function watchTracks(user, access) {
       // every play with date and time (noted by the calendar sync from Radio King's "now playing"), newest first
       const log = (x.playLog || []).slice().reverse();
       const plays = log.length ? `<details${log.length <= 5 ? " open" : ""}><summary class="small">${tn(log.length, "Played {n} time on Ibiza Stardust Radio (Ibiza time)", "Played {n} times on Ibiza Stardust Radio (Ibiza time)")}</summary>
-        <ul class="mute small" style="margin:6px 0 0;padding-left:18px;max-height:220px;overflow:auto">${log.map(t => `<li>${esc(fmtPlay(t))}</li>`).join("")}</ul></details>`
+        <ul class="mute small" style="margin:6px 0 0;padding-inline-start:18px;max-height:220px;overflow:auto">${log.map(t => `<li>${esc(fmtPlay(t))}</li>`).join("")}</ul></details>`
         : x.status === "rotation" ? `<div class="mute small">${t("Not played yet. Every play will show up here with date and time.")}</div>` : "";
       return `<li style="display:flex;gap:14px;align-items:flex-start"><img data-tcover="${esc(x.coverPath || "")}" alt="" style="width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--bg2);flex:none">
         <div><b>${esc(x.artist ? x.artist + " – " : "")}${esc(x.title)}</b><span class="pill ${cls}">${esc(t(label))}</span><div class="mute small">${t("Sent {when}", { when: esc(fmt(x.t)) })}</div>${plays}</div></li>`;

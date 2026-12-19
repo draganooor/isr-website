@@ -81,21 +81,36 @@ def issue(fs, acc, pay, uid_of, dry=False, today=None):
         doc = {"uid": uid, "slug": slug, "name": name, "month": month, "charge": opened, "prize": p["key"],
                "until": dt.datetime.combine(until, dt.time(23, 59), dt.timezone.utc), "spun": False, "status": "open",
                "t": dt.datetime.now(dt.timezone.utc), "bonusMonth": month if p["key"] == "slot" else "",
-               "yearly": uid in yearly}  # free month for yearly payers = membership one month longer (Dragan 16.12.)
+               "yearly": uid in yearly, "odds": json.dumps(sorted((q["key"], q["odds"]) for q in w["prizes"] if q["odds"]))}  # free month for yearly payers = membership one month longer (Dragan 16.12.)
         if not dry:
             fs.set(f"spins/{tid}", doc, merge=False)
         issued.add(tid); new.append(p["key"])
+    # Dragan 17.12.2026: the prize is drawn when the spin opens, so spins opened before an odds change still carried the
+    # old odds (no shop vouchers in December). Spins not turned yet are drawn again whenever the odds change; nobody has
+    # seen their prize, so this is fair. "odds" on the ticket = the odds it was drawn with.
+    sig = json.dumps(sorted((p["key"], p["odds"]) for p in w["prizes"] if p["odds"]))
+    redrawn = 0
+    try:
+        for tid, x in fs.query("spins", "month", month):
+            if x.get("spun") or x.get("test") or x.get("odds") == sig or str(x.get("until") or "") < dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"):
+                continue
+            p = draw(w["prizes"])
+            if not dry:
+                fs.set(f"spins/{tid}", {"prize": p["key"], "odds": sig, "bonusMonth": month if p["key"] == "slot" else ""})
+            redrawn += 1
+    except Exception as e:
+        print("prize wheel redraw failed:", e)
     if new and not dry:
         keep = sorted(i for i in issued if i.rsplit("_", 1)[-1] >= (today - dt.timedelta(days=400)).strftime("%Y-%m"))
         fs.set("private/spinIssued", {"data": json.dumps(keep), "n": len(keep)}, merge=False)
-    return f"prize wheel: {'would issue' if dry else 'issued'} {len(new)} spins" + (f" ({', '.join(sorted(new))})" if new else "")
+    return f"prize wheel: {'would issue' if dry else 'issued'} {len(new)} spins" + (f" ({', '.join(sorted(new))})" if new else "") + (f", redrawn {redrawn} open spins (new odds)" if redrawn else "")
 
 
 ISR = "info@ibizastardustradio.com"
 DE_MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
 
 
-def refund_plan(m, spun_on):
+def refund_plan(m, spun_on, later=False):
     """What ISR refunds for a won free residency month (Dragan 15.12.2026: the NEXT month is free, ISR refunds that
     Patreon payment by hand). m = the Patreon member or None. Returns (short line for the admin to-do, month YYYY-MM)."""
     if not m:
@@ -110,6 +125,12 @@ def refund_plan(m, spun_on):
         d = spun_on.replace(day=1) + dt.timedelta(days=32)
         nxt = d.replace(day=min(int((m.get("charge") or "0000-00-01")[8:10] or 1), 28)).isoformat()
     month = nxt[:7]
+    if later:  # won from 19.12.2026 on (Dragan): refunded only once the payment of the month after is in too
+        y, n = int(month[:4]), int(month[5:7])
+        m2 = f"{y + 1}-01" if n == 12 else f"{y}-{n + 1:02d}"
+        return (f"Gratismonat = {DE_MONTHS[n - 1]} {month[:4]}: die Patreon-Zahlung dafür (fällig am {nxt}, {amount}) ERST "
+                f"erstatten, wenn auch die Zahlung für {DE_MONTHS[int(m2[5:7]) - 1]} {m2[:4]} eingegangen ist (Residency dann noch "
+                f"aktiv), spätestens eine Woche danach. Ist die Residency vorher beendet oder die Zahlung abgelehnt: nichts erstatten."), month
     return (f"Patreon-Zahlung für {DE_MONTHS[int(month[5:7]) - 1]} {month[:4]} (fällig am {nxt}, {amount}) "
             f"nach Eingang bei Patreon erstatten, spätestens eine Woche danach (so steht es im Gewinntext)."), month
 
@@ -146,7 +167,7 @@ def notify(fs, pay, uid_of, dry=False):
     now = dt.datetime.now(dt.timezone.utc)
     for i, x in won:
         m = by_uid.get(x.get("uid"))
-        line, month = refund_plan(m, now.date())
+        line, month = refund_plan(m, now.date(), str(x.get("spunAt") or "") >= "2026-12-19T07:00:00")
         if not dry:
             done = {}
             if month == "yearly":  # one more month on the membership (sync_patreon.EXTRA / expiry())

@@ -3,7 +3,7 @@
 import { cfg, auth, db, st, authM, fsM, stM, $, safeName, setMsg, niceError, typeOf, upload, shrink } from "../portal/fb.js?v=4";
 import { checkAudio } from "../portal/audio.js?v=4";
 import { bigUpload } from "../portal/bigupload.js?v=4";
-import { t, LOC, translatePage, languageMenu } from "./i18n.js?v=3";
+import { t, LOC, translatePage, languageMenu } from "./i18n.js?v=4";
 
 // the page in the visitor's language (guest/i18n.js); messages go through t() as well
 // option values are fixed in English first (they go to ISR), only the visible text is translated

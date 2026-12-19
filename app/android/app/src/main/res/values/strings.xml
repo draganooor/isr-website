@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ibiza Stardust Radio</string>
+    <string name="title_activity_main">Ibiza Stardust Radio</string>
+    <string name="package_name">com.ibizastardustradio.app</string>
+    <string name="custom_url_scheme">com.ibizastardustradio.app</string>
+</resources>

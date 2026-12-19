@@ -10,7 +10,7 @@
 // fb.js without a version: Mission Control loads it like that, and a second copy would start Firebase twice
 import { auth, db, authM, fsM, esc, setMsg, niceError } from "../portal/fb.js";
 import { GUEST_KINDS, pad, slotId, hourLabel, ibizaNow, addDays, weekday, firstBookable } from "../portal/slots.js?v=8";
-import { t, LANG, LOC } from "./i18n.js?v=3";
+import { t, LANG, LOC } from "./i18n.js?v=4";
 
 const say = (el, text, kind) => setMsg(el, t(text), kind);
 const nice = err => { const s = niceError(err), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };

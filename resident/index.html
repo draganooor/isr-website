@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" href="../img/favicon-64.png">
 <!-- Mission Control as a Home Screen app: on iPhone/iPad web push only works there (community notifications) -->
 <link rel="manifest" href="manifest.webmanifest">
+<script src="../app-bridge.js?v=1"></script>
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,8 +16,8 @@
 <meta name="theme-color" content="#f8f6f2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal/portal.css?v=3">
-<link rel="stylesheet" href="../portal/community.css?v=4">
+<link rel="stylesheet" href="../portal/portal.css?v=5">
+<link rel="stylesheet" href="../portal/community.css?v=8">
 <style>
 /* symmetric tab rows (Dragan 15.12.2026): app.js evenTabs() sets --cols, every row fills the width with equal buttons */
 #portal.guest .rescredit,#portal:not(.guest) .guestonly{display:none}
@@ -123,6 +124,18 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
   </section>
 
   <!-- portal -->
+  <!-- the DJ picks their language once before Mission Control opens (Dragan 19.12.2026); it is kept on their login
+       (access/{uid}.lang) and used everywhere: Mission Control, the community chat and all our messages to them -->
+  <section id="langChoice" class="hidden">
+    <h1>Choose your language</h1>
+    <form class="card" id="langForm">
+      <p class="mute">Mission Control, the community chat and all our messages to you (email and Instagram) will be in this language. You can change it anytime in the menu at the top.</p>
+      <label for="langSel">Language</label><select id="langSel" class="langbig"></select>
+      <div class="actions"><button class="btn">Continue</button></div>
+      <p class="msg" id="langMsg"></p>
+    </form>
+  </section>
+
   <section id="portal" class="hidden">
     <h1 id="hello">Hi</h1>
     <p class="fans hidden" id="fans"></p>
@@ -130,6 +143,8 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
     <!-- the ISR app, for every resident on every tab (Dragan 15.12.2026) -->
     <div class="appline" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px"><span class="mute small">Get the ISR app:</span><a class="btn ghost" style="min-height:36px;padding:0 14px;font-size:14px" href="https://apps.apple.com/app/ibiza-stardust-radio/id6444895307" target="_blank" rel="noopener">iOS</a><a class="btn ghost" style="min-height:36px;padding:0 14px;font-size:14px" href="https://play.google.com/store/apps/details?id=com.icreo.ibizastardustradio1" target="_blank" rel="noopener">Android</a></div>
     <div class="card hidden" id="wheelCard"></div>
+    <!-- push message banner from 7 days before a show without one (resident/app.js drawPushNudge, Dragan 18.12.2026) -->
+    <div class="card hidden" id="pushNudge" style="background:#fbeee7"></div>
     <!-- invited guests only (resident/guest.js, Dragan 16.12.2026): the way to become a Resident DJ -->
     <div class="card hidden" id="residentInvite"></div>
     <div class="tabs" role="tablist">
@@ -138,7 +153,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <button role="tab" data-tab="shows" aria-selected="false">Your Shows</button><span class="arr" aria-hidden="true">→</span>
         <button role="tab" data-tab="chat" aria-selected="false">Your Chat</button>
       </div>
-      <button role="tab" data-tab="community" aria-selected="false">Community</button>
+      <button role="tab" data-tab="community" aria-selected="false">Community / Chats</button>
       <button role="tab" data-tab="page" aria-selected="false">Your Page</button>
       <button role="tab" data-tab="tracks" aria-selected="false">Your Tracks</button>
       <button role="tab" data-tab="archive" aria-selected="false">Your Show Archive</button>
@@ -267,6 +282,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <div class="cal" id="bCal" role="grid"></div>
         <div id="bTimes"></div>
         <p class="msg" id="bMsg"></p>
+        <div class="latebox hidden" id="bPushTip" style="background:var(--bg2);color:inherit"></div>
       </div>
       <div class="card"><h2>Your booked slots</h2><ul class="list" id="bMine"><li class="mute">No slots booked yet.</li></ul></div>
     </div>
@@ -332,6 +348,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=80"></script>
+<script type="module" src="app.js?v=97"></script>
 </body>
 </html>

@@ -3,10 +3,13 @@
 .ctabs{display:flex;gap:6px;flex-wrap:wrap}
 .ctabs button{min-height:38px;border-radius:99px;border:1px solid var(--line);background:transparent;padding:0 14px;font-size:14.5px;font-weight:400;position:relative}
 .ctabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.ctabs .n{position:absolute;top:-3px;right:-2px;width:10px;height:10px;border-radius:50%;background:#e0644a;color:transparent;font-size:0;overflow:hidden}
+.ctabs .n{position:absolute;top:-3px;inset-inline-end:-2px;width:10px;height:10px;border-radius:50%;background:#e0644a;color:transparent;font-size:0;overflow:hidden}
 .cinfo{margin:10px 2px 8px}
+.ctip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#fbefe9;font-size:13.5px;line-height:1.45}
+.ctip.hidden{display:none}
+.ctip .btn{min-height:30px;font-size:13px;padding:0 12px}
 .cpins{display:grid;gap:4px;margin:0 0 8px}
-.cpins button{text-align:left;border:0;border-radius:10px;background:#fbefe9;padding:8px 12px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpins button{text-align:start;border:0;border-radius:10px;background:#fbefe9;padding:8px 12px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmsgs{height:min(62vh,560px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:14px;padding:10px 8px;scroll-behavior:auto}
 .cmore{text-align:center;margin:4px 0 10px}
 .cmore .btn{min-height:34px;font-size:14px}
@@ -26,12 +29,14 @@
 .cmain{flex:1;min-width:0}
 .chead{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .chead time{font-size:12px;color:var(--mute)}
-.chead .pill{margin-left:0}
+.chead .pill{margin-inline-start:0}
 .ctext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5}
 .ctext a{text-decoration:underline}
+.ctr{font-size:12.5px;color:var(--mute);margin-top:2px}
+.ctr button{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .cmen{background:var(--sage);border-radius:6px;padding:0 3px;font-weight:500}
 .cmen.me{background:var(--peach)}
-.cquote{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--peach);background:rgba(28,28,30,.04);border-radius:6px;padding:4px 10px;margin:4px 0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cquote{display:block;width:100%;text-align:start;border:0;border-inline-start:3px solid var(--peach);background:rgba(28,28,30,.04);border-radius:6px;padding:4px 10px;margin:4px 0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .creact{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
 .creact button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:0 8px;font-size:13px;min-height:26px}
 .creact button.on{border-color:var(--ink);background:#fbefe9}
@@ -39,7 +44,7 @@
 .cm:hover .cact,.cm.open .cact,.cm:focus-within .cact{display:flex}
 .cact>button{border:0;background:none;font-size:12.5px;color:var(--mute);padding:4px 6px;border-radius:6px}
 .cact>button:hover{background:var(--bg2);color:var(--ink)}
-.cpick{display:inline-flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 4px;margin-right:4px}
+.cpick{display:inline-flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 4px;margin-inline-end:4px}
 .cpick.hidden{display:none}
 .cpick button{border:0;background:none;font-size:18px;padding:2px 4px;border-radius:50%}
 .cpick button:hover{background:var(--bg2)}
@@ -49,16 +54,19 @@
 .cform textarea{min-height:44px;max-height:200px;resize:none;border-radius:22px;padding:10px 16px;line-height:1.4;overflow-y:auto}
 .cform .btn{flex:none}
 .cmention{display:grid;gap:2px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:6px;max-width:320px}
-.cmention button{display:flex;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:4px 8px;border-radius:8px}
+.cmention button{display:flex;align-items:center;gap:8px;border:0;background:none;text-align:start;padding:4px 8px;border-radius:8px}
 .cmention button:hover,.cmention button:first-child{background:var(--bg2)}
 .cmention .cav{width:26px;height:26px;font-size:11px}
 .cpeople input{margin:4px 0 8px}
 .cperson{display:flex;align-items:center;gap:12px;padding:10px 0!important}
-.cperson .cname{flex:1;text-align:left}
+.cperson .cname{flex:1;text-align:start}
 .cperson .btn{min-height:34px;font-size:13.5px;padding:0 12px}
 .cpop{position:fixed;inset:0;background:rgba(28,28,30,.35);display:grid;place-items:center;z-index:50;padding:16px}
 .cpop.hidden{display:none}
 .cpop .card{max-width:420px;width:100%;margin:0;max-height:90vh;overflow:auto}
+.clang h3{margin:0 0 10px}
+.clang p{margin:0 0 10px;line-height:1.5}
+.clang .actions{margin-top:14px}
 .cprof{display:flex;gap:16px;align-items:flex-start}
 .cprof>img{width:96px;height:120px;border-radius:12px;object-fit:cover;flex:none}
 .cprof>.cav{width:72px;height:72px;font-size:22px}
@@ -69,7 +77,7 @@
 .pill.late{background:#f3d2cd}
 @media(max-width:600px){.comm{padding:12px 10px}.cmsgs{height:62vh;padding:6px 2px}.cm{padding:6px 4px}}
 /* push notifications (portal/community-push.js) */
-.ctabs .cbell{margin-left:auto;padding:0 12px;opacity:.55}
+.ctabs .cbell{margin-inline-start:auto;padding:0 12px;opacity:.55}
 .ctabs .cbell.on{opacity:1}
 .cpushbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;font-size:14px}
 .cpushbar.hidden{display:none}

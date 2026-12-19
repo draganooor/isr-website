@@ -9,6 +9,7 @@
 <link rel="icon" type="image/png" href="img/favicon-64.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="app-bridge.js?v=1"></script>
 <meta property="og:image" content="img/logo-512.png">
 <meta name="theme-color" content="#222222">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -476,7 +477,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
     <div class="album" id="album24" role="tabpanel" aria-labelledby="tab24">
     <div class="ph">
       <div><span class="eyebrow">2024 · Ibiza</span><h2>Resident Party Ibiza 2024</h2></div>
-      <p class="mute" style="margin:0">Once again our residents came together on the island and played back to back from the afternoon until late into the night, high above the harbour of Ibiza. A few impressions from 2024. <span style="white-space:nowrap">Photos: Ekatarina Siewer</span></p>
+      <p class="mute" style="margin:0">Once again our residents came together on the island and played back to back from the afternoon until late into the night, high above the harbour of Ibiza. A few impressions from 2024. <span style="white-space:nowrap">Photos: Barbara Siewer</span></p>
     </div>
     <div class="gal" id="gal24" tabindex="0" aria-label="Party photos 2024">
       <figure class="w"><img src="img/party-2024/01.jpg" alt="Resident Party Ibiza 2024" width="1600" height="1068" loading="lazy" decoding="async"></figure>
@@ -741,17 +742,20 @@ function drawSchedule() {
 const nkey = x => { const k = String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); return k.replace(/^dj/, "") || k; };
 const ALIAS = { gio: "dj-g-i-o-giovanni", jonviz: "jon-viz", jonathanvizcuna: "jon-viz" }; // calendar name -> resident slug, for spellings that differ
 const NO_PREFIX = new Set(["dave"]); // other DJs that must not match a longer resident name by prefix ("Dj Dave" is not "Dj Dave Foxx")
-const findDJ = name => {
+// live: also residents whose page is hidden for the photo (WAIT): while their show runs, photo and bio show as usual (Dragan 19.12.2026)
+const findDJ = (name, live) => {
   const k = nkey(name); if (!k) return null;
-  if (ALIAS[k]) return ALL.find(a => a.slug === ALIAS[k]) || null;
-  const hit = ALL.find(a => nkey(a.name) === k || nkey(a.slug) === k); if (hit) return hit;
+  const P = live ? ALL.concat(WAIT) : ALL;
+  if (ALIAS[k]) return P.find(a => a.slug === ALIAS[k]) || null;
+  const hit = P.find(a => nkey(a.name) === k || nkey(a.slug) === k); if (hit) return hit;
   if (k.length < 3 || NO_PREFIX.has(k)) return null;
-  const pre = ALL.filter(a => nkey(a.name).startsWith(k)); return pre.length === 1 ? pre[0] : null;
+  const pre = P.filter(a => nkey(a.name).startsWith(k)); return pre.length === 1 ? pre[0] : null;
 };
 // player card: only DJ shows that RadioKing already has queued, with the cover the DJ submitted. Nothing from RadioKing, nothing shown.
 const showName = a => clean(a).split(/\t|\s+-\s+(?=resident|guest)/i)[0].trim();
 let RK_NEXT = [], COVERS = {};
-// the cover each resident uploaded with the show, by Ibiza start time "YYYY-MM-DDTHH:MM" (scripts/show_covers.py, every 5 minutes)
+// the cover each resident uploaded with the show (guests: their portrait), by Ibiza start time "YYYY-MM-DDTHH:MM"; "<time>|f" is a
+// fallback (older cover, earlier guest portrait, page photo by Instagram handle) used only without a visible resident page (scripts/show_covers.py)
 const loadCovers = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/covers?key=${c.firebase.apiKey}`))
   .then(d => { COVERS = JSON.parse(((d.fields || {}).json || {}).stringValue || "{}"); drawUpcoming(); }).catch(() => {});
 loadCovers(); setInterval(loadCovers, 10 * 60000);
@@ -776,7 +780,7 @@ function drawUpcoming() {
   const rkCover = new Map();
   rk.forEach(x => { const c = slots.find(y => Math.abs(new Date(y.start) - x.start) < 30 * 60000); if (!c) return; rkCover.set(c, x.cover); x.dup = true; });
   const cal = slots.filter(x => new Date(x.start) > now || (rkCover.has(x) && new Date(x.start) > now - 5 * 60000))
-    .map(x => { const r = findDJ(x.name), k = String(x.start).slice(0, 16); return { start: new Date(x.start), end: x.end ? new Date(x.end) : new Date(new Date(x.start).getTime() + 3600000), who: x.name, title: "", cover: fbUrl(COVERS[k]) || rkCover.get(x) || (r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : "") }; });
+    .map(x => { const r = findDJ(x.name), k = String(x.start).slice(0, 16); return { start: new Date(x.start), end: x.end ? new Date(x.end) : new Date(new Date(x.start).getTime() + 3600000), who: x.name, title: "", cover: fbUrl(COVERS[k]) || rkCover.get(x) || (r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : "") || fbUrl(COVERS[k + "|f"]) || localUrl(COVERS[k + "|f"]) }; });
   const list = rk.filter(x => !x.dup).concat(cal).sort((a, b) => a.start - b.start).slice(0, 2); // only the next 2 shows (Dragan, 10.12.2026)
   $("#recent").hidden = !list.length;
   $("#recent").innerHTML = list.length ? '<li class="cap">Coming up</li>' + list.map(x => {
@@ -793,11 +797,11 @@ const PREVIEW = new URLSearchParams(location.search).get("onair");
 let spotKey = "";
 function liveShow() {
   const now = Date.now();
-  if (PREVIEW) { const r = ALL.find(a => a.slug === PREVIEW); if (r) return { name: r.name, r, start: now - 20 * 60000, end: now + 40 * 60000, type: "Resident" }; }
+  if (PREVIEW) { const r = ALL.concat(WAIT).find(a => a.slug === PREVIEW); if (r) return { name: r.name, r, start: now - 20 * 60000, end: now + 40 * 60000, type: "Resident" }; }
   const x = SCHED && SCHED.slots.find(x => now >= new Date(x.start) && now < new Date(x.end));
-  if (x) return { name: x.name, r: findDJ(x.name), start: +new Date(x.start), end: +new Date(x.end), type: x.type };
+  if (x) return { name: x.name, r: findDJ(x.name, true), start: +new Date(x.start), end: +new Date(x.end), type: x.type };
   if (RK_NOW && /resident|guest/i.test(RK_NOW.artist || "")) { // a DJ show that is not (yet) in the calendar
-    const name = showName(RK_NOW.artist), r = findDJ(name);
+    const name = showName(RK_NOW.artist), r = findDJ(name, true);
     if (name) return { name, r, start: RK_NOW.started_at ? +new Date(RK_NOW.started_at) : 0, end: RK_NOW.end_at ? +new Date(RK_NOW.end_at) : 0, type: /guest/i.test(RK_NOW.artist) ? "Guest" : "Resident" };
   }
   return null;
@@ -820,9 +824,9 @@ function drawSpot() {
   const cover = !r && RK_NOW && /resident|guest/i.test(RK_NOW.artist || "") ? safeUrl(RK_NOW.cover) : "";
   const photo = r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : cover;
   const av = $("#spotAv"); av.style.setProperty("--h", hue(name));
-  av.innerHTML = (photo ? `<img src="${esc(photo)}" alt="${esc(name)}"${r ? faceAttr(photo) : ""}>` : esc(initials(name))) + '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  av.innerHTML = (photo ? `<img src="${esc(r ? web(photo) : photo)}" alt="${esc(name)}"${r ? faceAttr(photo) : ""}>` : esc(initials(name))) + '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
   av.href = r ? "#dj-" + r.slug : "#schedule";
-  $("#spotBg").style.backgroundImage = photo ? `url("${photo.replace(/["\\]/g, "")}")` : "none";
+  $("#spotBg").style.backgroundImage = photo ? `url("${(r ? web(photo) : photo).replace(/["\\]/g, "")}")` : "none";
   $("#spotName").textContent = name;
   $("#spotRole").textContent = (/guest/i.test(L.type || "") ? "Guest DJ" : "Resident DJ") + " · live on Ibiza Stardust Radio";
   $("#spotBio").textContent = r && r.bio ? r.bio : `${name} is on air right now. Press play and dance along.`;
@@ -952,12 +956,26 @@ function drawNext(r, box = $("#pNext"), max = 6) {
   box.hidden = false;
 }
 // residents
-let ALL = [], shown = 18, onlyNew = false; // first 18 residents, "Show more" shows all the rest (Dragan, 11.12.2026)
+let ALL = [], WAIT = [], shown = 18, onlyNew = false; // first 18 residents, "Show more" shows all the rest (Dragan, 11.12.2026)
 const fbUrl = u => typeof u === "string" && u.startsWith("https://firebasestorage.googleapis.com/") ? u : "";
-// where the face is in each resident photo, found by scripts/face_focus.py (also for photos residents upload themselves)
+// small web copy of a photo a resident uploaded (scripts/web_photos.py, photo-web.json): the uploads are straight from
+// the camera, up to 3024x4032 and several MB, and on the iPhone dozens of them at once stayed grey or showed a "?"
+// (Dragan, 19.12.2026). Face boxes (faceAttr) stay keyed by the Storage URL.
+// Every photo cut to ISR's standard frame (Dragan 19.12.2026, his template: 3:4, person in the middle, face about a fifth
+// of the height, a little room above the head; only cropped): scripts/std_crop.py, photo-std.json {photo: {p: cut, b: box}}.
+let WEB = {}, STD = {};
+const web = u => STD[u]?.p || WEB[u] || u;
+// where the face is in each resident photo, found by scripts/face_focus.py (also for photos residents upload themselves);
+// for a cut photo the box is moved into the cut
 let FACES = {};
-const faceAttr = src => { const b = FACES[src]; return Array.isArray(b) && b.length === 4 ? ` data-face="${b.map(Number).join(",")}"` : ""; };
-const avHTML = r => { const p = fbUrl(r.photoUrl) || localUrl(r.photo); return p ? `<img src="${esc(p)}" alt="" loading="lazy"${faceAttr(p)}>` : esc(initials(r.name)); };
+const faceAttr = src => {
+  let b = FACES[src]; if (!Array.isArray(b) || b.length !== 4) return "";
+  const c = STD[src]?.b;
+  if (Array.isArray(c) && c.length === 4) { const k = v => Math.round(Math.min(Math.max(v, 0), 1) * 1000) / 1000;
+    b = [k((b[0] - c[0]) / c[2]), k((b[1] - c[1]) / c[3]), k((b[2] - c[0]) / c[2]), k((b[3] - c[1]) / c[3])]; }
+  return ` data-face="${b.map(Number).join(",")}"`;
+};
+const avHTML = r => { const p = fbUrl(r.photoUrl) || localUrl(r.photo); return p ? `<img src="${esc(web(p))}" alt="" loading="lazy"${faceAttr(p)}>` : esc(initials(r.name)); };
 // keep each resident's head in frame (Dragan, 11.12.2026: heads were cut off at the top or sat too low): the photo is never
 // changed, only the visible part moves. Whole head visible with a little room above it, face a bit above the middle.
 const focus = img => {
@@ -992,7 +1010,9 @@ $("#more").addEventListener("click", () => { shown = Infinity; render(); });
 $("#back").addEventListener("click", () => { location.hash = "residents"; });
 function route() {
   const h = location.hash.slice(1);
-  const r = h.startsWith("dj-") && ALL.find(x => "dj-" + x.slug === h);
+  // a page hidden for the photo opens only while that DJ is on air (Dragan 19.12.2026)
+  const L = h.startsWith("dj-") && WAIT.some(x => "dj-" + x.slug === h) && liveShow();
+  const r = h.startsWith("dj-") && (ALL.find(x => "dj-" + x.slug === h) || (L && L.r && "dj-" + L.r.slug === h ? L.r : null));
   if (r) {
     document.body.classList.add("prof");
     $("#pName").textContent = r.name;
@@ -1000,7 +1020,7 @@ function route() {
     $("#pBio").textContent = r.bio || `${r.name} is a resident DJ on Ibiza Stardust Radio.`;
     const gal = (r.gallery || []).filter(fbUrl);
     $("#pGal").hidden = !gal.length;
-    $("#pGal").innerHTML = gal.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(r.name)}" loading="lazy"${faceAttr(u)}></a>`).join("");
+    $("#pGal").innerHTML = gal.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(web(u))}" alt="${esc(r.name)}" loading="lazy"${faceAttr(u)}></a>`).join("");
     drawIg(r); setFollow($("#pFollow"), r); drawNext(r); drawArchive(r);
     document.title = r.name + " · Ibiza Stardust Radio"; scrollTo(0, 0);
   } else { document.body.classList.remove("prof"); document.title = "Ibiza Stardust Radio"; }
@@ -1056,7 +1076,7 @@ const residentEdits = () => getJSON("chat-config.json").then(c => Promise.all([
     .then(d => d.documents || []).catch(() => []),
   // ISR's choices per photo (admin tab "Fotos") and the automatic photo check (scripts/photo_quality.py)
   getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/photoPicks?pageSize=500&key=${c.firebase.apiKey}`)
-    .then(d => Object.fromEntries((d.documents || []).map(x => [x.name.split("/").pop(), { v: Object.fromEntries(Object.entries(x.fields?.v?.mapValue?.fields || {}).map(([k, y]) => [k, y.stringValue])) }]))).catch(() => ({})),
+    .then(d => Object.fromEntries((d.documents || []).map(x => [x.name.split("/").pop(), { t: Date.parse(x.fields?.t?.timestampValue || 0) || 0, v: Object.fromEntries(Object.entries(x.fields?.v?.mapValue?.fields || {}).map(([k, y]) => [k, y.stringValue])) }]))).catch(() => ({})),
   getJSON("photo-quality.json").catch(() => ({}))
 ])).then(([over, pages, picks, quality]) => {
   const v = x => x == null ? null : "stringValue" in x ? x.stringValue : "mapValue" in x ? Object.fromEntries(Object.entries(x.mapValue.fields || {}).map(([k, y]) => [k, v(y)]))
@@ -1066,9 +1086,13 @@ const residentEdits = () => getJSON("chat-config.json").then(c => Promise.all([
     // resident photos (Dragan 16.12.2026): a page photo ISR blocked (or the automatic check refused) is not shown, the
     // site keeps the older photo; the other approved photos show as a small gallery under the bio
     const st = u => photoStatus(u, picks[slug], quality);
+    p.photoChosen = p.photoUrl; // the DJ's own choice, shown anyway while only signed-in residents show (signedNow)
     if (p.photoUrl && st(p.photoUrl) === "no") p.photoUrl = "";
     p.gallery = p.photos.filter(u => u && u !== p.photoUrl && ["ok", "top"].includes(st(u)));
     p.photoOk = !!p.photoUrl && ["ok", "top"].includes(st(p.photoUrl));
+    p.photoPick = p.photoUrl ? ((picks[slug] || {}).v || {})[photoId(p.photoUrl)] || "" : ""; // ISR's own choice
+    p.photoTime = +photoId(p.photoUrl) || 0; // upload time (ms), the photo's file name
+    p.pickTime = (picks[slug] || {}).t || 0; // when ISR last chose in the admin tab "Fotos"
     over[slug] = { ...(over[slug] || {}), ...p, t: (over[slug] || {}).t || Date.parse(d.createTime) };
     if (!p.photoUrl) { if ((over[slug] || {}).photoUrl === "") delete over[slug].photoUrl; }
   }
@@ -1080,21 +1104,38 @@ const patreonNow = () => getJSON("chat-config.json").then(c => getJSON(`https://
 // day each paying resident joined on Patreon (scripts/patreon_logins.py, every few minutes): newest residents first
 const joinedNow = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/joined?key=${c.firebase.apiKey}`))
   .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
-Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("faces.json").catch(() => ({})), joinedNow(), getJSON("photo-hidden.json").catch(() => ({}))]).then(([d, over, pay, faces, jd, photoHidden]) => {
-  FACES = faces;
+// residents who signed in to Mission Control (scripts/signed_in.py, every 15 min). Dragan 19.12.2026: until most residents
+// have signed in, only their pages show, whatever the photo; the others stay hidden until they sign in. null = rule off.
+const signedNow = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/signedin?key=${c.firebase.apiKey}`))
+  .then(d => new Set(JSON.parse(d.fields.data.stringValue || "[]"))).catch(() => null);
+Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("faces.json").catch(() => ({})), joinedNow(), getJSON("photo-hidden.json").catch(() => ({})), getJSON("photo-web.json").catch(() => ({})), signedNow(), getJSON("photo-std.json").catch(() => ({}))]).then(([d, over, pay, faces, jd, photoHidden, webCopies, signed, std]) => {
+  FACES = faces; WEB = webCopies; STD = std;
   const known = new Set(d.map(r => r.slug));
   d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], name: r.name, bio: over[r.slug].bio || r.bio } : r)
     .concat(Object.entries(over).filter(([k, o]) => !known.has(k) && o.name).map(([slug, o]) => ({ ...o, slug, featured: true, joinedAt: o.added || o.t }))); // residents added in the resident area
   d.forEach(r => { r.new = isNew(r); if (r.slug in pay && !r.alwaysActive) r.active = pay[r.slug]; });
-  // test accounts never show on the site, e.g. Dragan's resident test login "DJ Payment" (Dragan, 10.12.2026)
-  const TEST = new Set(["dj-payment"]);
+  // test logins never show on the site: the current one "ISR Test" (Dragan 18.12.2026, scripts/test_login.py) and the old
+  // ones, whose page data can outlive the deleted login ("DJ Payment" showed up again on 19.12.2026)
+  const TEST = new Set(["isr-test", "dj-payment", "test-dj"]);
   // residents who joined most recently first (Dragan 16.12.2026): the Patreon start day, else the month from residents.json,
   // else the day ISR added them in the resident area; residents without any date at the end, with a photo first, then A–Z
   const day = r => jd[r.slug] ? Date.parse(jd[r.slug]) : +(joined(r) || 0);
   // pages hidden until the DJ uploads a good photo (photo-hidden.json, Dragan 16.12.2026): back as soon as the new
   // page photo passed the photo check or ISR approved it
-  const waitsForPhoto = r => r.slug in photoHidden && !r.photoOk;
-  ALL = d.filter(r => r.active !== false && !TEST.has(r.slug) && !waitsForPhoto(r))
+  // only a photo uploaded after the page was hidden counts (or one ISR approved by hand in the admin tab "Fotos")
+  // (a choice ISR made before the page was hidden doesn't count either: the stricter standard of 19.12.2026 came later)
+  const waitsForPhoto = r => r.slug in photoHidden && !((["ok", "top"].includes(r.photoPick) && r.pickTime > Date.parse(photoHidden[r.slug] || 0))
+    || (r.photoOk && r.photoTime > Date.parse(photoHidden[r.slug] || 0)));
+  // no photo at all to show (none uploaded, or the only one blocked): page hidden until a good photo is there
+  // (Dragan 19.12.2026: "solange kein gutes Foto da ist, einfach das Profil ausblenden"), back by itself once it is
+  const noPhoto = r => !(fbUrl(r.photoUrl) || localUrl(r.photo));
+  // while only signed-in residents show: their page with the photo they chose, even one the photo check refused; El Figo always
+  // (Dragan 19.12.2026, he is the absolute exception)
+  if (signed) d.forEach(r => { if (signed.has(r.slug) && !fbUrl(r.photoUrl) && fbUrl(r.photoChosen)) r.photoUrl = r.photoChosen; });
+  const shows = r => signed ? (signed.has(r.slug) || r.slug === "el-figo") : !waitsForPhoto(r);
+  const real = r => r.active !== false && !TEST.has(r.slug) && !noPhoto(r);
+  WAIT = d.filter(r => real(r) && !shows(r)); // their show still gets photo and bio while it runs (findDJ live)
+  ALL = d.filter(r => real(r) && shows(r))
     .sort((a, b) => day(b) - day(a) || (b.photo ? 1 : 0) - (a.photo ? 1 : 0) || String(a.name || "").localeCompare(String(b.name || "")));
   render(); route(); drawSchedule(); drawUpcoming(); drawSpot();
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });
@@ -1253,7 +1294,7 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("
   b.addEventListener("click", () => { const open = !box.classList.contains("shown"); set(open); const inner = box.querySelector(".open"); if (inner && (inner.getAttribute("aria-expanded") === "true") !== open) inner.click(); });
 })();
 </script>
-<script type="module" src="follow.js?v=3"></script>
+<script type="module" src="follow.js?v=4"></script>
 <script type="module" src="likes.js?v=1"></script>
 </body>
 </html>

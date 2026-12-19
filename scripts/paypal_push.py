@@ -23,6 +23,7 @@ PRICE = "12.00"   # direct payment of one push before the credits (PR 285), only
 PACKS = {"1": "11.90", "10": "99.00"}   # credits: 1 push or a pack of 10 (Dragan, 15.12.2026)
 ISR = "info@ibizastardustradio.com"
 IBIZA = ZoneInfo("Europe/Madrid")
+NEXT_MONTH_FROM = "2026-12-19T07:00:00"  # prize-wheel pushes won from then on count from the next month (Dragan 19.12.2026)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -170,7 +171,12 @@ def run(s, project):
     for _, b in buys:
         if b.get("status") == "paid":
             acct(b.get("uid"))["paid"] += int(b.get("pack") or 0)
+    this_month = now.astimezone(IBIZA).strftime("%Y-%m")
     for sid, x in spins:
+        # won from 19.12.2026 on: usable from the month after the win (Dragan: all prizes but the shop vouchers)
+        at = str(x.get("spunAt") or "")
+        if at >= NEXT_MONTH_FROM and at[:7] >= this_month:
+            continue
         acct(x.get("uid"))["free"] += 1
         if x.get("status") != "done":  # credited automatically, nothing left to do for ISR
             fs.set(f"spins/{sid}", {"status": "done", "credited": True, "doneAt": now})

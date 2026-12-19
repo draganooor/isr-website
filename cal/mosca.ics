@@ -24,4 +24,21 @@ TRIGGER:-PT15M
 DESCRIPTION:MOSCA starts in 15 minutes
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:mosca-20270114T1400@ibizastardustradio
+DTSTAMP:20261115T130000Z
+DTSTART:20270114T130000Z
+DTEND:20270114T140000Z
+SUMMARY:MOSCA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-mosca
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:MOSCA starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR
