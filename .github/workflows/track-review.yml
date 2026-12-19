@@ -2,9 +2,6 @@ name: Track review (test)
 # Dragan, 19.12.2026: test whether Claude can pre-select submitted tracks for the daily rotation.
 # Read-only: measures every submitted track (scripts/track_review.py); the result is encrypted in the log (scripts/cleanup-pub.pem).
 on:
-  push:
-    branches: [claude/project-thread-dj00wx]
-    paths: [scripts/track_review.py, .github/workflows/track-review.yml]
   workflow_dispatch:
 permissions:
   contents: read
