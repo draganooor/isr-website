@@ -585,4 +585,9 @@ export const T = [
 /*582*/ "Xem trước: bạn có thể đọc các cuộc trò chuyện. Chỉ resident mới được viết.",
 /*583*/ "Mastering bởi (phòng thu hoặc kỹ sư mastering)",
 /*584*/ "Hãy cho biết ai đã mastering bản nhạc của bạn (phòng thu hoặc kỹ sư mastering). Chúng tôi chỉ phát những bản nhạc được mastering chuyên nghiệp.",
+/*585*/ "Chọn gói resident của bạn",
+/*586*/ "Tham gia trên Patreon",
+/*587*/ "Đã kín chỗ",
+/*588*/ "{price} / tháng",
+/*589*/ "Xem chi tiết",
 ];

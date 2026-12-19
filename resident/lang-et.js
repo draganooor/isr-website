@@ -585,4 +585,9 @@ export const T = [
 /*582*/ "Eelvaade: saad vestlusi lugeda. Kirjutada saavad ainult residendid.",
 /*583*/ "Masterdanud (masterdamisstuudio või -insener)",
 /*584*/ "Kirjuta, kes su loo masterdas (masterdamisstuudio või -insener). Mängime ainult professionaalselt masterdatud lugusid.",
+/*585*/ "Vali oma residentuur",
+/*586*/ "Liitu Patreonis",
+/*587*/ "Täis broneeritud",
+/*588*/ "{price} / kuu",
+/*589*/ "Näita üksikasju",
 ];

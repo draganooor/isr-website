@@ -585,4 +585,9 @@ export const T = [
 /*582*/ "Podgląd: możesz czytać czaty. Pisać mogą tylko rezydenci.",
 /*583*/ "Mastering (studio lub realizator masteringu)",
 /*584*/ "Podaj, kto zrobił mastering twojego utworu (studio lub realizator masteringu). Gramy tylko profesjonalnie zmasterowane utwory.",
+/*585*/ "Wybierz swoją rezydencję",
+/*586*/ "Dołącz na Patreonie",
+/*587*/ "Brak miejsc",
+/*588*/ "{price} / miesiąc",
+/*589*/ "Pokaż szczegóły",
 ];

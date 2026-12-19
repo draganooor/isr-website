@@ -585,4 +585,9 @@ export const T = [
 /*582*/ "Previzualizare: poți citi chaturile. Doar rezidenții pot scrie.",
 /*583*/ "Masterizat de (studio sau inginer de mastering)",
 /*584*/ "Spune-ne cine a masterizat piesa ta (studio sau inginer de mastering). Difuzăm doar piese masterizate profesionist.",
+/*585*/ "Alege-ți rezidența",
+/*586*/ "Alătură-te pe Patreon",
+/*587*/ "Complet",
+/*588*/ "{price} / lună",
+/*589*/ "Arată detaliile",
 ];

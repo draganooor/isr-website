@@ -585,4 +585,9 @@ export const T = [
 /*582*/ "Priekšskatījums: vari lasīt čatus. Rakstīt var tikai rezidenti.",
 /*583*/ "Masteringu veica (masteringa studija vai inženieris)",
 /*584*/ "Norādi, kas veica tava treka masteringu (studija vai inženieris). Mēs atskaņojam tikai profesionāli masterētus trekus.",
+/*585*/ "Izvēlies savu rezidenci",
+/*586*/ "Pievienojies Patreon",
+/*587*/ "Aizņemts",
+/*588*/ "{price} / mēnesī",
+/*589*/ "Rādīt sīkāk",
 ];

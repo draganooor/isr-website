@@ -585,4 +585,9 @@ export const T = [
 /*582*/ "Förhandsvisning: du kan läsa chattarna. Bara residents kan skriva.",
 /*583*/ "Mastrad av (masteringstudio eller -tekniker)",
 /*584*/ "Skriv vem som har mastrat din låt (masteringstudio eller -tekniker). Vi spelar bara professionellt mastrade låtar.",
+/*585*/ "Välj din residency",
+/*586*/ "Gå med på Patreon",
+/*587*/ "Fullbokat",
+/*588*/ "{price} / månad",
+/*589*/ "Visa detaljer",
 ];

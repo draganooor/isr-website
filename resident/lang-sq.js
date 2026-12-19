@@ -585,4 +585,9 @@ export const T = [
 /*582*/ "Parapamje: mund të lexosh bisedat. Vetëm rezidentët mund të shkruajnë.",
 /*583*/ "Masterizuar nga (studio ose inxhinier masterizimi)",
 /*584*/ "Na trego kush e masterizoi këngën tënde (studio ose inxhinier masterizimi). Transmetojmë vetëm këngë të masterizuara profesionalisht.",
+/*585*/ "Zgjidh rezidencën tënde",
+/*586*/ "Bashkohu në Patreon",
+/*587*/ "E plotë",
+/*588*/ "{price} / muaj",
+/*589*/ "Shfaq detajet",
 ];

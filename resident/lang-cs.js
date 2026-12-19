@@ -585,4 +585,9 @@ export const T = [
 /*582*/ "Náhled: chaty můžeš číst. Psát mohou jen rezidenti.",
 /*583*/ "Mastering (studio nebo mastering inženýr)",
 /*584*/ "Uveď, kdo dělal mastering tvé skladby (studio nebo mastering inženýr). Hrajeme jen profesionálně masterované skladby.",
+/*585*/ "Vyber si svou rezidenci",
+/*586*/ "Připojit se na Patreonu",
+/*587*/ "Obsazeno",
+/*588*/ "{price} / měsíc",
+/*589*/ "Zobrazit podrobnosti",
 ];

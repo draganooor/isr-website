@@ -585,4 +585,9 @@ export const T = [
 /*582*/ "Predogled: klepete lahko bereš. Pisati lahko le rezidenti.",
 /*583*/ "Mastering opravil (studio ali inženir za mastering)",
 /*584*/ "Navedi, kdo je opravil mastering tvoje skladbe (studio ali inženir za mastering). Predvajamo samo profesionalno masterirane skladbe.",
+/*585*/ "Izberi svojo rezidenco",
+/*586*/ "Pridruži se na Patreonu",
+/*587*/ "Zasedeno",
+/*588*/ "{price} / mesec",
+/*589*/ "Prikaži podrobnosti",
 ];

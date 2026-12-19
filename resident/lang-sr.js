@@ -585,4 +585,9 @@ export const T = [
 /*582*/ "Преглед: можеш да читаш четове. Писати могу само резиденти.",
 /*583*/ "Mastering uradio (studio ili inženjer za mastering)",
 /*584*/ "Navedi ko je radio mastering tvog treka (studio ili inženjer za mastering). Puštamo samo profesionalno masterovane trekove.",
+/*585*/ "Изабери своју резиденцију",
+/*586*/ "Придружи се на Patreon-у",
+/*587*/ "Попуњено",
+/*588*/ "{price} / месец",
+/*589*/ "Прикажи детаље",
 ];

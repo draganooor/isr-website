@@ -585,4 +585,9 @@ export const T = [
 /*582*/ "Peržiūra: gali skaityti pokalbius. Rašyti gali tik rezidentai.",
 /*583*/ "Masteringą atliko (masteringo studija ar inžinierius)",
 /*584*/ "Nurodyk, kas atliko tavo kūrinio masteringą (studija ar inžinierius). Grojame tik profesionaliai suvestus kūrinius.",
+/*585*/ "Pasirink savo rezidenciją",
+/*586*/ "Prisijunk „Patreon“",
+/*587*/ "Užimta",
+/*588*/ "{price} / mėn.",
+/*589*/ "Rodyti išsamiau",
 ];

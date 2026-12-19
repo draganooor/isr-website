@@ -585,4 +585,9 @@ export const T = [
 /*582*/ "Pratinjau: kamu bisa membaca obrolan. Hanya resident yang bisa menulis.",
 /*583*/ "Mastering oleh (studio atau engineer mastering)",
 /*584*/ "Tulis siapa yang melakukan mastering lagumu (studio atau engineer mastering). Kami hanya memutar lagu yang di-master secara profesional.",
+/*585*/ "Pilih residensimu",
+/*586*/ "Gabung di Patreon",
+/*587*/ "Penuh",
+/*588*/ "{price} / bulan",
+/*589*/ "Lihat detail",
 ];

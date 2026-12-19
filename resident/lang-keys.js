@@ -586,4 +586,9 @@ export const KEYS = [
 /*582*/ "Preview: you can read the chats. Writing is only for residents.",
 /*583*/ "Mastered by (mastering studio or engineer)",
 /*584*/ "Please tell us who mastered your track (mastering studio or engineer). We only play professionally mastered tracks.",
+/*585*/ "Choose your residency",
+/*586*/ "Join on Patreon",
+/*587*/ "Fully booked",
+/*588*/ "{price} / month",
+/*589*/ "Show details",
 ];

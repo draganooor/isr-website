@@ -585,4 +585,9 @@ export const T = [
 /*582*/ "Previsualització: pots llegir els xats. Només els residents poden escriure.",
 /*583*/ "Masteritzat per (estudi o enginyer de màstering)",
 /*584*/ "Indica qui va masteritzar el teu tema (estudi o enginyer de màstering). Només emetem temes masteritzats professionalment.",
+/*585*/ "Tria la teva residència",
+/*586*/ "Uneix-te a Patreon",
+/*587*/ "Complet",
+/*588*/ "{price} / mes",
+/*589*/ "Mostra els detalls",
 ];

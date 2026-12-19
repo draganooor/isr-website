@@ -34,9 +34,10 @@ export function previewMail({ name, link, site }) {
     ${row("🎧", "Shows, tracks and your page", "Upload your shows with your Instagram caption, get your tracks into our daily rotation and keep your page on our website up to date.")}
     ${row("🎡", "And much more", "Prize wheel, push messages in our app, your show archive and the ISR shop.")}
   </table></td></tr>
-  <tr><td align="center" style="padding:6px 36px 36px 36px;font:400 15px/23px Helvetica,Arial,sans-serif;color:#cfc8bd">
+  <tr><td align="center" style="padding:6px 36px 14px 36px;font:400 15px/23px Helvetica,Arial,sans-serif;color:#cfc8bd">
     Want to come back? Rejoin as a resident on Patreon and your login becomes your full Mission Control within a few minutes, nothing else to do.
   </td></tr>
+  <tr><td align="center" style="padding:0 32px 36px 32px"><a href="${S}join/#tiers" style="font:600 15px/20px Helvetica,Arial,sans-serif;color:#fbbe48;text-decoration:none">See all residencies →</a></td></tr>
 </table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px"><tr><td align="center" style="padding:22px 16px;font:400 12px/18px Helvetica,Arial,sans-serif;color:#6b645b">
   Ibiza Stardust Radio · House, deep, afro and melodic from residents around the world<br>
@@ -57,6 +58,7 @@ ${link}
 - And much more: prize wheel, push messages in our app, your show archive and the ISR shop.
 
 Want to come back? Rejoin as a resident on Patreon and your login becomes your full Mission Control within a few minutes, nothing else to do.
+All residencies: ${site}join/#tiers
 
 Ibiza Stardust Radio
 https://www.instagram.com/ibizastardustradio`;

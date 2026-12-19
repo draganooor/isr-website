@@ -585,4 +585,9 @@ export const T = [
 /*582*/ "Előnézet: olvashatod a chateket. Írni csak a rezidensek tudnak.",
 /*583*/ "Masterelte (masterelő stúdió vagy mérnök)",
 /*584*/ "Add meg, ki masterelte a trackedet (masterelő stúdió vagy mérnök). Csak profi módon masterelt trackeket játszunk.",
+/*585*/ "Válaszd ki a rezidenciádat",
+/*586*/ "Csatlakozás a Patreonon",
+/*587*/ "Betelt",
+/*588*/ "{price} / hó",
+/*589*/ "Részletek",
 ];

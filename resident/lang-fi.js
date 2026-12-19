@@ -585,4 +585,9 @@ export const T = [
 /*582*/ "Esikatselu: voit lukea chatteja. Vain residentit voivat kirjoittaa.",
 /*583*/ "Masteroinut (masterointistudio tai -insinööri)",
 /*584*/ "Kerro, kuka masteroi kappaleesi (masterointistudio tai -insinööri). Soitamme vain ammattimaisesti masteroituja kappaleita.",
+/*585*/ "Valitse residenssisi",
+/*586*/ "Liity Patreonissa",
+/*587*/ "Täynnä",
+/*588*/ "{price} / kk",
+/*589*/ "Näytä tiedot",
 ];

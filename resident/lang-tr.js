@@ -585,4 +585,9 @@ export const T = [
 /*582*/ "Önizleme: sohbetleri okuyabilirsin. Yalnızca resident'lar yazabilir.",
 /*583*/ "Mastering (mastering stüdyosu veya mühendisi)",
 /*584*/ "Parçanın mastering'ini kimin yaptığını yaz (mastering stüdyosu veya mühendisi). Yalnızca profesyonelce mastering yapılmış parçaları çalıyoruz.",
+/*585*/ "Residency'ni seç",
+/*586*/ "Patreon'da katıl",
+/*587*/ "Dolu",
+/*588*/ "{price} / ay",
+/*589*/ "Ayrıntıları göster",
 ];
