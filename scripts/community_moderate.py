@@ -151,6 +151,48 @@ def decide(fs, ch, m, ok, why):
     return True
 
 
+DE_SCHEMA = {"type": "object", "properties": {"de": {"type": "string"}}, "required": ["de"], "additionalProperties": False}
+
+
+def german(client, text):
+    r = client.messages.create(model=MODEL, max_tokens=4000,
+                               system="Translate the chat message into German, natural and faithful, nothing added or left out. "
+                                      "Keep names, @mentions, links and emojis. If it already is German, return it unchanged.",
+                               output_config={"effort": "low", "format": {"type": "json_schema", "schema": DE_SCHEMA}},
+                               messages=[{"role": "user", "content": f"<message>\n{text}\n</message>"}])
+    if r.stop_reason == "refusal":
+        return ""
+    return str(json.loads(next(b.text for b in r.content if b.type == "text")).get("de") or "").strip()
+
+
+def blocked_german(fs, client, since):
+    """Dragan 19.12.2026 ("Du musst mir die blockierten Nachrichten auf Deutsch übersetzen"): every entry of the
+    blocked list gets de (German text) for the admin page, also the ones from the word filter and older ones.
+    Returns the time up to which all entries have it."""
+    q = {"structuredQuery": {"from": [{"collectionId": "communityBlocked"}],
+                             "where": {"fieldFilter": {"field": {"fieldPath": "t"}, "op": "GREATER_THAN", "value": {"timestampValue": since}}},
+                             "orderBy": [{"field": {"fieldPath": "t"}, "direction": "ASCENDING"}], "limit": 50}}
+    r = fs.s.post(f"{fs.base}:runQuery", json=q, timeout=30); r.raise_for_status()
+    upto, n = since, 0
+    for d in r.json():
+        doc = d.get("document")
+        if not doc:
+            continue
+        f = {k: pp._val(v) for k, v in doc.get("fields", {}).items()}
+        raw = (doc["fields"].get("t") or {}).get("timestampValue")
+        if "de" not in f:
+            text = f.get("text") if isinstance(f.get("text"), str) else ""
+            de = german(client, text) if text.strip() else ""
+            p = fs.s.patch(f"https://firestore.googleapis.com/v1/{doc['name']}", params=[("updateMask.fieldPaths", "de"), ("currentDocument.exists", "true")],
+                           json={"fields": {"de": pp._enc(de)}}, timeout=30)
+            if p.status_code not in (400, 404):  # deleted in the meantime ("Erledigt")
+                p.raise_for_status()
+            n += 1
+        if raw:
+            upto = raw
+    return upto, n
+
+
 def run(s, project, client):
     fs = pp.FS(s, project)
     if not client:
@@ -182,7 +224,13 @@ def run(s, project, client):
             (stuck_any if stuck else safe).append(upto)
         # everything up to the saved time is decided: with a stuck channel only up to its last decided message
         new[key] = min(stuck_any, key=_ts) if stuck_any else max(safe, key=_ts)
-    if new["t"] != state.get("t") or new["e"] != state.get("e"):
+    since_b = state.get("b") if _ts(state.get("b")) else "2026-01-01T00:00:00Z"
+    try:
+        new["b"], nde = blocked_german(fs, client, since_b)
+    except Exception as e:
+        print("community check: German for the blocked list failed:", type(e).__name__, str(e)[:200], flush=True)
+        new["b"], nde = since_b, 0
+    if new["t"] != state.get("t") or new["e"] != state.get("e") or new["b"] != state.get("b"):
         fs.s.patch(f"{fs.base}/private/communityModerate", json={"fields": {k: {"timestampValue": v} for k, v in new.items()}},
                    timeout=30).raise_for_status()
-    return f"community check: {done} checked, {blocked} blocked" if done else "community check: nothing new"
+    return f"community check: {done} checked, {blocked} blocked, {nde} translated for the blocked list" if done or nde else "community check: nothing new"

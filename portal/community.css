@@ -101,3 +101,4 @@
 .cpop.cbig{background:rgba(0,0,0,.85);grid-template-rows:1fr auto;gap:12px;cursor:zoom-out}
 .cpop.cbig img{max-width:100%;max-height:calc(100vh - 110px);border-radius:8px;align-self:center;justify-self:center}
 .cpop.cbig .btn{justify-self:center;background:#fff}
+.cadmin{margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--line)}
