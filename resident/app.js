@@ -1,6 +1,6 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LOC, PAYPAL_LOCALE, translatePage, languageMenu } from "./i18n.js?v=33";
+import { t, tn, LANG, LOC, PAYPAL_LOCALE, translatePage, languageMenu } from "./i18n.js?v=34";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=1";
@@ -229,7 +229,7 @@ async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
   unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); guestMode(false); d0 = false;
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
-  import("../portal/chat.js?v=23").then(m => m.stopChat()).catch(() => {});
+  import("../portal/chat.js?v=24").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) return show("login");
   show("loading");
@@ -260,7 +260,7 @@ async function onAuth(u) {
   // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
   // /resident/#community-general opens a channel of the community (link in its push notifications)
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
-  import("../portal/chat.js?v=23").then(m => m.watchChat(acc.slug)).catch(() => {});
+  import("../portal/chat.js?v=24").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
   import("../portal/community.js?v=12").then(m => {
     const c = m.startCommunity({ root: $("#community"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG });
@@ -268,8 +268,8 @@ async function onAuth(u) {
     COMM = c; unsub.push(() => { c.stop(); if (COMM === c) COMM = null; });
     if (document.querySelector('[data-tab="community"]').getAttribute("aria-selected") === "true") c.show();
   }).catch(err => console.error(err));
-  import("./tracks.js?v=30").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
-  import("./wheel.js?v=49").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }))).catch(err => console.error(err));
+  import("./tracks.js?v=31").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./wheel.js?v=50").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }))).catch(err => console.error(err));
   watchPushNudge();
 }
 
@@ -364,7 +364,7 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=17"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=18"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
@@ -372,7 +372,7 @@ async function startGuestMode() {
   let booked = [];
   guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); } });
   // the push tab works like for residents, with the guest's booked show
-  import("./push.js?v=20").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
+  import("./push.js?v=21").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
 }
 
 // pre-launch: until the new website is public, residents can only prepare their page; the other tabs are greyed out.
@@ -630,7 +630,7 @@ async function startArchive() {
 document.querySelector('[data-tab="archive"]').addEventListener("click", () => { if (!GUEST) startArchive(); });
 // push message for one of the coming shows, paid with PayPal or won on the prize wheel (resident/push.js, Dragan 15.12.2026)
 let pushMod = null;
-document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=20")
+document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=21")
   .then(m => { pushMod = m; m.startPush(me, acc, unsub, MINE); }).catch(err => console.error(err)); });
 
 // Push message advertised inside Mission Control (Dragan 18.12.2026, instead of the two Koalendar emails: after the
@@ -685,7 +685,7 @@ document.addEventListener("click", e => {
   logActivity("push nudge", key);
   window.plausible?.("Push nudge");
   document.querySelector('[data-tab="push"]').click();
-  import("./push.js?v=20").then(m => m.preselect(key)).catch(err => console.error(err));
+  import("./push.js?v=21").then(m => m.preselect(key)).catch(err => console.error(err));
   document.querySelector('[data-tab="push"]').scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
@@ -845,7 +845,11 @@ document.addEventListener("click", async e => {
     const month = date.slice(0, 7), max = maxFor(month), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
     if (max && used >= max) return setMsg(msg, tn(max, "You've already booked {used} of {n} slot for {month}. Cancel one first if you'd like a different time.", "You've already booked {used} of {n} slots for {month}. Cancel one first if you'd like a different time.", { used, month: new Date(date + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", month: "long" }) }), "err");
     if (weekFull(date)) return setMsg(msg, t("You've already booked a slot in this week. Cancel it first if you'd like a different time."), "err");
-    if (!confirm(t("Book {day}, {hour} (Ibiza time)?", { day: dayLabel(date), hour: hourLabel(hour) }))) return;
+    // a booking above the tier's limit uses a prize-wheel extra slot (Dragan 19.12.2026): it comes on top of the regular
+    // slots of that month and needs an active residency; scripts/booking_rules.py cancels it if the login gets locked
+    const pw = perWeek(PLAN()), base = tierMax(SLOTCFG, PLAN());
+    const extra = WINS.length > 0 && (pw ? ALLMINE.filter(m => mondayOf(m.date) === mondayOf(date)).length >= pw : !!base && used >= base);
+    if (!confirm(t("Book {day}, {hour} (Ibiza time)?", { day: dayLabel(date), hour: hourLabel(hour) }) + (extra ? "\n\n🎡 " + t("This is your extra slot from the prize wheel. It needs an active residency: if your residency ends before this date, the extra slot is cancelled.") : ""))) return;
     b.disabled = true;
     try {
       await fsM.runTransaction(db, async tx => {
@@ -855,7 +859,7 @@ document.addEventListener("click", async e => {
         const cref = fsM.doc(db, "bookcount", `${me.uid}_${month}`);
         const [cur, cnt] = [await tx.get(ref), await tx.get(cref)];
         if (cur.exists()) throw new Error("taken");
-        tx.set(ref, { uid: me.uid, slug: acc.slug, name: acc.name, date, hour, t: fsM.serverTimestamp() });
+        tx.set(ref, { uid: me.uid, slug: acc.slug, name: acc.name, date, hour, t: fsM.serverTimestamp(), ...(extra ? { extra: true } : {}) });
         tx.set(cref, { n: (cnt.exists() ? +cnt.data().n || 0 : 0) + 1, last: b.dataset.book });
       });
       setMsg(msg, t("Booked: {day}, {hour} ✓", { day: dayLabel(date), hour: hourLabel(hour) }), "ok");

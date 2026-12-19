@@ -535,4 +535,6 @@ export const T = [
 /*532*/ "Dobivaš jedan dodatni slot kao kredit koji nikad ne istječe. Rezerviraj ga u Book Your Slot kad god želiš.",
 /*533*/ "preostao ti je {n} dodatni slot, rezerviraj ga kad želiš",
 /*534*/ "preostalo ti je {n} dodatnih slotova, rezerviraj ih kad želiš",
+/*535*/ "Dobivaš jedan dodatni slot kao kredit koji nikad ne istječe. Rezerviraj ga u Book Your Slot kad god želiš, uz svoj redovni slot u tom mjesecu. Potrebna je aktivna rezidencija: ako ti rezidencija završi, rezervirani dodatni slot se otkazuje.",
+/*536*/ "Ovo je tvoj dodatni slot s kola sreće. Potrebna je aktivna rezidencija: ako ti rezidencija završi prije ovog termina, dodatni slot se otkazuje.",
 ];

@@ -535,4 +535,6 @@ export const T = [
 /*532*/ "Saat yhden lisäslotin hyvityksenä, joka ei koskaan vanhene. Varaa se Book Your Slot -kohdassa milloin haluat.",
 /*533*/ "{n} lisäslotti jäljellä, varaa se milloin haluat",
 /*534*/ "{n} lisäslottia jäljellä, varaa ne milloin haluat",
+/*535*/ "Saat yhden lisäslotin hyvityksenä, joka ei koskaan vanhene. Varaa se Book Your Slot -kohdassa milloin haluat, tavallisen slottisi lisäksi sinä kuukautena. Se vaatii aktiivisen residencyn: jos residencysi päättyy, varattu lisäslotti perutaan.",
+/*536*/ "Tämä on onnenpyörästä voittamasi lisäslotti. Se vaatii aktiivisen residencyn: jos residencysi päättyy ennen tätä päivää, lisäslotti perutaan.",
 ];

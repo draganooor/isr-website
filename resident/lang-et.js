@@ -535,4 +535,6 @@ export const T = [
 /*532*/ "Saad ühe lisaslot'i krediidina, mis ei aegu kunagi. Broneeri see Book Your Slot all, millal iganes soovid.",
 /*533*/ "alles on {n} lisaslot, broneeri see millal soovid",
 /*534*/ "alles on {n} lisaslot'i, broneeri need millal soovid",
+/*535*/ "Saad ühe lisaslot'i krediidina, mis ei aegu kunagi. Broneeri see Book Your Slot all, millal iganes soovid, lisaks oma tavalisele slot'ile sel kuul. Selleks on vaja aktiivset residentsust: kui su residentsus lõpeb, tühistatakse broneeritud lisaslot.",
+/*536*/ "See on sinu auhinnaratta lisaslot. Selleks on vaja aktiivset residentsust: kui su residentsus lõpeb enne seda kuupäeva, lisaslot tühistatakse.",
 ];
