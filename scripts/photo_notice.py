@@ -10,6 +10,8 @@ from paypal_donations import FS, render, SITE
 
 # languages the mail exists in (portal/notice-mail.js PHOTO); the DJ's language = the first of their browser languages
 # Mission Control saw at login (access/{uid}.langs) that we have, else English (Dragan 19.12.2026: "in their language")
+# reason ISR named for one DJ, adds a sentence to the mail (portal/notice-mail.js WHY)
+REASONS = {"newman": "closeup"}  # Dragan 19.12.2026: "sein Foto ist einfach zu sehr Close-up"
 LANGS = {"en", "de", "es", "it", "fr", "pt", "nl", "da", "cs", "el", "et", "fi", "hu", "bg", "hr", "bs", "sr", "tr", "ja"}
 
 
@@ -52,7 +54,7 @@ def main():
         page = fs.get(f"pages/{slug}") or {}
         name = names.get(slug) or page.get("name") or accs[0].get("name") or slug
         lang = lang_of(accs)
-        msg = render("photo", name=name, site=SITE, lang=lang)
+        msg = render("photo", name=name, site=SITE, lang=lang, why=REASONS.get(slug, ""))
         for to in dict.fromkeys(a["email"].strip().lower() for a in accs):
             fs.add("mail", {"to": to, "kind": "photo-notice", "t": now, "message": msg})
         fs.set(f"photoNotice/{slug}", {"t": now.isoformat(), "mails": len(accs), "lang": lang})
