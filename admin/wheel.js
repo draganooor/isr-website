@@ -1,7 +1,7 @@
 // Admin tab "Glücksrad": prizes residents won on the prize wheel (resident/wheel.js, drawn by scripts/prize_wheel.py).
 // "Zu erledigen" = spun and not done yet. Extra slots need nothing from ISR (a credit on top of the resident's booking limit, no expiry).
 import { auth, db, fsM, $, esc, niceError, setMsg } from "../portal/fb.js";
-import { watchWheel } from "../resident/wheel.js?v=50";
+import { watchWheel } from "../resident/wheel.js?v=51";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
 const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
@@ -10,9 +10,9 @@ const fmtTs = t => t?.toDate ? t.toDate().toLocaleString("de-DE", { day: "numeri
 const ship = x => x.ship ? `Versand an: ${esc([x.ship.size && "Größe " + x.ship.size, x.ship.name, x.ship.address].filter(Boolean).join(" · "))}` : "Wartet auf Größe/Adresse vom DJ (gibt er im Glücksrad ein).";
 const TODO = {
   residency: x => (x.refund ? esc(x.refund) : "Nächsten Residency-Monat schenken: die nächste Patreon-Zahlung erstatten (Mail an info@ mit allen Angaben kommt in wenigen Minuten).") + " Dann dem DJ kurz Bescheid geben.",
-  push: () => "Läuft automatisch: 1 Free Credit für eine Push-Nachricht in Mission Control (Tab Push).",
-  archive: () => "Läuft automatisch: Your Show Archive 31 Tage lang mit allen Shows.",
-  slot: () => "Läuft automatisch: 1 Extra-Slot als Guthaben, der DJ bucht ihn, wann er will.",
+  push: () => "Läuft automatisch: 1 Free Credit für eine Push-Nachricht in Mission Control (Tab Push), ab dem Folgemonat (Gewinne ab 19.12.).",
+  archive: () => "Läuft automatisch: Your Show Archive mit allen Shows im ganzen Folgemonat, nur bei aktiver Residency (Gewinne vor dem 19.12.: 31 Tage ab Dreh).",
+  slot: () => "Läuft automatisch: 1 Extra-Slot als Guthaben ab dem Folgemonat (Gewinne ab 19.12.), der DJ bucht ihn, wann er will.",
   shirt: x => "Resident-T-Shirt aus dem Shop verschicken. " + ship(x),
   cap: x => "Resident-Cappy aus dem Shop verschicken. " + ship(x),
   shop: x => voucher(x, 10),

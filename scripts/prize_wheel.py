@@ -110,7 +110,7 @@ ISR = "info@ibizastardustradio.com"
 DE_MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
 
 
-def refund_plan(m, spun_on):
+def refund_plan(m, spun_on, later=False):
     """What ISR refunds for a won free residency month (Dragan 15.12.2026: the NEXT month is free, ISR refunds that
     Patreon payment by hand). m = the Patreon member or None. Returns (short line for the admin to-do, month YYYY-MM)."""
     if not m:
@@ -125,6 +125,12 @@ def refund_plan(m, spun_on):
         d = spun_on.replace(day=1) + dt.timedelta(days=32)
         nxt = d.replace(day=min(int((m.get("charge") or "0000-00-01")[8:10] or 1), 28)).isoformat()
     month = nxt[:7]
+    if later:  # won from 19.12.2026 on (Dragan): refunded only once the payment of the month after is in too
+        y, n = int(month[:4]), int(month[5:7])
+        m2 = f"{y + 1}-01" if n == 12 else f"{y}-{n + 1:02d}"
+        return (f"Gratismonat = {DE_MONTHS[n - 1]} {month[:4]}: die Patreon-Zahlung dafür (fällig am {nxt}, {amount}) ERST "
+                f"erstatten, wenn auch die Zahlung für {DE_MONTHS[int(m2[5:7]) - 1]} {m2[:4]} eingegangen ist (Residency dann noch "
+                f"aktiv), spätestens eine Woche danach. Ist die Residency vorher beendet oder die Zahlung abgelehnt: nichts erstatten."), month
     return (f"Patreon-Zahlung für {DE_MONTHS[int(month[5:7]) - 1]} {month[:4]} (fällig am {nxt}, {amount}) "
             f"nach Eingang bei Patreon erstatten, spätestens eine Woche danach (so steht es im Gewinntext)."), month
 
@@ -161,7 +167,7 @@ def notify(fs, pay, uid_of, dry=False):
     now = dt.datetime.now(dt.timezone.utc)
     for i, x in won:
         m = by_uid.get(x.get("uid"))
-        line, month = refund_plan(m, now.date())
+        line, month = refund_plan(m, now.date(), str(x.get("spunAt") or "") >= "2026-12-19T07:00:00")
         if not dry:
             done = {}
             if month == "yearly":  # one more month on the membership (sync_patreon.EXTRA / expiry())

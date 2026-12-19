@@ -36,6 +36,7 @@ import requests
 import archive_drive
 
 TZ = ZoneInfo("Europe/Madrid")
+NEXT_MONTH_FROM = "2026-12-19T07:00:00Z"  # prize-wheel wins from then on count from the month after the win (Dragan 19.12.2026)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MC_API = os.environ.get("MIXCLOUD_API", "https://api.mixcloud.com")
 MC_UPLOAD = os.environ.get("MIXCLOUD_UPLOAD", "https://upload-api.mixcloud.com/")
@@ -209,10 +210,11 @@ class Mixcloud(archive_drive.Archive):
             paid = set(json.loads((self.get("private/archivePaid") or {}).get("data") or "[]"))
         except ValueError:
             paid = set()
-        paid |= self.wheel_archive()  # won on the prize wheel: like the subscription, for 31 days (prize_wheel.py)
+        wheel = self.wheel_archive()  # won on the prize wheel: like the subscription (prize_wheel.py)
         for r in out.values():
             n = r.get("archiveLast") if isinstance(r.get("archiveLast"), int) and r["archiveLast"] > 0 else SHOWS
-            if r["slug"] in paid:
+            # a wheel month only with an active residency (Dragan 19.12.2026)
+            if r["slug"] in paid or (r["slug"] in wheel and r.get("paying")):
                 r["on"], r["last"] = True, KEEP
             elif r.get("archive") or (free and r.get("paying")):
                 r["on"], r["last"] = True, min(n, SHOWS)
@@ -222,7 +224,9 @@ class Mixcloud(archive_drive.Archive):
         return out
 
     def wheel_archive(self, days=31):
-        """Slugs that won "Free Show Archive month" on the prize wheel (spins/, prize "archive") in the last 31 days."""
+        """Slugs with a "Free Show Archive month" from the prize wheel (spins/, prize "archive") running now. Won from
+        19.12.2026 on: the whole calendar month after the win (Dragan: prizes only from the next month on); before that:
+        the 31 days after the spin."""
         try:
             q = {"structuredQuery": {"from": [{"collectionId": "spins"}], "where": {"fieldFilter": {
                 "field": {"fieldPath": "prize"}, "op": "EQUAL", "value": {"stringValue": "archive"}}}}}
@@ -230,11 +234,19 @@ class Mixcloud(archive_drive.Archive):
         except Exception as e:
             print("prize wheel archive wins not readable:", e); return set()
         since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%S")
+        this_month = dt.datetime.now(TZ).strftime("%Y-%m")
         out = set()
         for d in r.json():
             f = (d.get("document") or {}).get("fields") or {}
-            if (f.get("spun") or {}).get("booleanValue") and not (f.get("test") or {}).get("booleanValue") \
-                    and ((f.get("spunAt") or {}).get("timestampValue") or "") >= since and (f.get("slug") or {}).get("stringValue"):
+            at = (f.get("spunAt") or {}).get("timestampValue") or ""
+            if not ((f.get("spun") or {}).get("booleanValue") and not (f.get("test") or {}).get("booleanValue")
+                    and (f.get("slug") or {}).get("stringValue")):
+                continue
+            if at >= NEXT_MONTH_FROM:
+                y, m = int(at[:4]), int(at[5:7])
+                if this_month == (f"{y + 1}-01" if m == 12 else f"{y}-{m + 1:02d}"):
+                    out.add(f["slug"]["stringValue"])
+            elif at >= since:
                 out.add(f["slug"]["stringValue"])
         return out
 

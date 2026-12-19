@@ -537,4 +537,8 @@ export const T = [
 /*534*/ "{n} extra slotod maradt, foglald le őket, amikor szeretnéd",
 /*535*/ "Kapsz egy extra slotot jóváírásként, amely soha nem jár le. Foglald le a Book Your Slot részben, amikor csak szeretnéd, az adott havi rendes slotod mellé. Aktív rezidencia kell hozzá: ha a rezidenciád megszűnik, a lefoglalt extra slot törlődik.",
 /*536*/ "Ez a szerencsekerékről nyert extra slotod. Aktív rezidencia kell hozzá: ha a rezidenciád e dátum előtt megszűnik, az extra slot törlődik.",
+/*537*/ "A következő rezidencia-hónapod a mi ajándékunk. A Patreon a szokásos módon levonja, mi pedig visszatérítjük, amint az azt követő hónap fizetése is megérkezett, tehát a rezidenciádnak akkor még aktívnak kell lennie. Szólunk neked.",
+/*538*/ "A Show Archive-od az egész következő hónapban ingyenes: minden műsorod lejátszóként a rezidens oldaladon. 1-jén automatikusan bekapcsol, amíg a rezidenciád aktív.",
+/*539*/ "Kapsz egy ingyenes kreditet egy push üzenetre az alkalmazásunkban. A következő hónap 1-jétől használható: használd a Push Message fülön bármelyik következő műsorodhoz, amíg a rezidenciád aktív.",
+/*540*/ "Kapsz egy extra slotot jóváírásként, amely soha nem jár le, és a következő hónaptól használható. Foglald le a Book Your Slot részben, amikor csak szeretnéd, az adott havi rendes slotod mellé. Aktív rezidencia kell hozzá: ha a rezidenciád megszűnik, a lefoglalt extra slot törlődik.",
 ];
