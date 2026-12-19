@@ -73,7 +73,7 @@ export function startCommunity(opts) {
   let approve = async () => {}; // ISR only, set below
   let started = false, people = null, byUid = {}, bySlug = {}, igMap = {}, reply = null, editing = null, chUnsub = [];
 
-  root.innerHTML = `<div class="card comm">
+  root.innerHTML = `<div class="card comm">${admin ? '<div class="cadmin"></div>' : ""}
     <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}<button type="button" data-ch="people">${esc(t("Residents"))}</button>${admin || RO ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
     <div class="cpushbar hidden"></div>
     <p class="mute small cinfo"></p>
@@ -88,7 +88,7 @@ export function startCommunity(opts) {
       <p class="msg cnote"></p>
     </div>
     <div class="cpeople hidden"><input type="search" placeholder="${esc(t("Search residents"))}"><ul class="list"></ul></div>
-    ${admin ? '<div class="cadmin"></div>' : RO ? `<p class="mute small">${esc(t("Preview: you can read the chats. Writing is only for residents."))}</p>` : `<p class="mute small">${esc(t("Only paying residents can see this community. Please keep it friendly and respectful."))}</p>`}
+    ${admin ? "" : RO ? `<p class="mute small">${esc(t("Preview: you can read the chats. Writing is only for residents."))}</p>` : `<p class="mute small">${esc(t("Only paying residents can see this community. Please keep it friendly and respectful."))}</p>`}
   </div>
   <div class="cpop hidden" role="dialog" aria-modal="true"><div class="card"></div></div>`;
   const q = s => root.querySelector(s);
@@ -472,12 +472,14 @@ export function startCommunity(opts) {
     };
     const blockedText = b => {
       if (!b.text) return "";
+      // German from the server (scripts/community_moderate.py adds de to every blocked entry, old ones too)
+      if (typeof b.de === "string") return b.de && b.de.trim() !== b.text.trim() ? `<p class="pre">${esc(b.de)}</p><p class="mute small pre">Original: ${esc(b.text)}</p>` : `<p class="pre">${esc(b.text)}</p>`;
       const m = b.msg ? trMsg[b.msg] : null;
       const de = m && m.trSrc === b.text && m.tr && typeof m.tr.de === "string" ? m.tr.de : "";
       if (m && m.trSrc === b.text && (m.trLang === "de" || m.trLang === "")) return `<p class="pre">${esc(b.text)}</p>`;
       if (de && de !== b.text) return `<p class="pre">${esc(de)}</p><p class="mute small pre">Original: ${esc(b.text)}</p>`;
       if (m && m.trSrc !== b.text && m.text === b.text) return `<p class="pre">${esc(b.text)}</p><p class="mute small">Übersetzung kommt in ein paar Sekunden …</p>`;
-      return `<p class="pre">${esc(b.text)}</p>`;
+      return `<p class="pre">${esc(b.text)}</p><p class="mute small">Übersetzung kommt in ein paar Sekunden …</p>`;
     };
     // release a blocked message (Dragan 19.12.2026): everyone sees it, its entry in the blocked list goes away
     approve = async (ch, id) => {
@@ -487,10 +489,12 @@ export function startCommunity(opts) {
     };
     const drawAdmin = () => {
       const active = Object.entries(mods).filter(([, m]) => m.banned || ms(m.muteUntil || 0) > Date.now());
-      box.innerHTML = `<h3 style="margin-top:24px">Gesperrt / stumm</h3><ul class="list">${active.map(([uid, m]) => `<li><button type="button" class="cname" data-who="${esc(uid)}" data-slug="${esc(m.slug || "")}">${esc(m.name || uid)}</button> <span class="pill ${m.banned ? "late" : ""}">${m.banned ? "gesperrt" : "stumm bis " + esc(new Date(ms(m.muteUntil)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</span></li>`).join("") || '<li class="mute small">Niemand.</li>'}</ul>
-        <h3 style="margin-top:24px">Blockierte Nachrichten (Chat-Regeln)</h3><p class="mute small">Die KI-Prüfung und der Wortfilter halten alles zurück, was nicht positiv ist oder gegen die Regeln verstößt. Die anderen sehen diese Beiträge nicht, der DJ sieht nur „kann nicht gepostet werden“. „Freigeben“ zeigt den Beitrag allen.</p>
+      // blocked messages first, right at the top of the tab (Dragan 19.12.2026: "damit ich das direkt sehe")
+      box.innerHTML = `<h3 style="margin-top:0">Blockierte Nachrichten (Chat-Regeln)${blockedList.length ? ` <span class="pill late">${blockedList.length}</span>` : ""}</h3><p class="mute small">Die KI-Prüfung und der Wortfilter halten alles zurück, was nicht positiv ist oder gegen die Regeln verstößt. Die anderen sehen diese Beiträge nicht, der DJ sieht nur „kann nicht gepostet werden“. „Freigeben“ zeigt den Beitrag allen.</p>
         <ul class="list">${blockedList.map(b => `<li><b>${esc(b.name)}</b> · #${esc(b.ch)} · ${esc(new Date(mt(b)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))} <span class="pill late">${esc(b.why)}</span>
-          ${blockedText(b)}${fbPhoto(b.img) ? `<button type="button" class="cimg" data-img="${esc(b.img)}"><img src="${esc(b.img)}" alt="" loading="lazy"></button>` : ""}<div class="actions"><button type="button" class="btn ghost" data-who="${esc(b.uid)}" data-slug="${esc(b.slug)}" data-prof>Profil / stummschalten</button>${b.msg ? `<button type="button" class="btn" data-release="${esc(b.id)}">Freigeben</button>` : ""}<button type="button" class="btn ghost" data-unblock="${esc(b.id)}">${b.msg ? "Blockiert lassen" : "Erledigt"}</button></div></li>`).join("") || '<li class="mute small">Keine.</li>'}</ul>`;
+          ${blockedText(b)}${fbPhoto(b.img) ? `<button type="button" class="cimg" data-img="${esc(b.img)}"><img src="${esc(b.img)}" alt="" loading="lazy"></button>` : ""}<div class="actions"><button type="button" class="btn ghost" data-who="${esc(b.uid)}" data-slug="${esc(b.slug)}" data-prof>Profil / stummschalten</button>${b.msg ? `<button type="button" class="btn" data-release="${esc(b.id)}">Freigeben</button>` : ""}<button type="button" class="btn ghost" data-unblock="${esc(b.id)}">${b.msg ? "Blockiert lassen" : "Erledigt"}</button></div></li>`).join("") || '<li class="mute small">Keine.</li>'}</ul>
+        <h3 style="margin-top:24px">Gesperrt / stumm</h3><ul class="list">${active.map(([uid, m]) => `<li><button type="button" class="cname" data-who="${esc(uid)}" data-slug="${esc(m.slug || "")}">${esc(m.name || uid)}</button> <span class="pill ${m.banned ? "late" : ""}">${m.banned ? "gesperrt" : "stumm bis " + esc(new Date(ms(m.muteUntil)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</span></li>`).join("") || '<li class="mute small">Niemand.</li>'}</ul>
+`;
     };
     unsub.push(fsM.onSnapshot(fsM.collection(db, "communityMod"), s => { mods = {}; s.forEach(d => { mods[d.id] = d.data(); }); drawAdmin(); }, () => {}));
     unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "communityBlocked"), fsM.orderBy("t", "desc"), fsM.limit(50)), s => {
