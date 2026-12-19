@@ -73,13 +73,20 @@ export function startTracks(unsub) {
 
 document.addEventListener("click", async e => {
   const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.tskip) {  // jump 30 seconds back/forward in the track player
+    const a = t.closest("[data-tplayer]")?.querySelector("audio"); if (!a) return;
+    const end = isFinite(a.duration) ? a.duration : Infinity;
+    a.currentTime = Math.min(Math.max(0, a.currentTime + Number(t.dataset.tskip)), Math.max(0, end - 0.5));
+    return;
+  }
   const d = t.dataset, id = d.tlisten || d.taccept || d.tdecline || d.tdl || d.trot || d.tend || d.tremoved;
   if (!id || !T[id]) return;
   const x = T[id];
   try {
     if (d.tlisten) {
       const box = document.querySelector(`[data-tplayer="${CSS.escape(id)}"]`);
-      box.innerHTML = `<audio controls preload="none" style="width:100%;margin-top:12px" src="${esc(await url(x.path))}"></audio>`;
+      box.innerHTML = `<audio controls preload="none" style="width:100%;margin-top:12px" src="${esc(await url(x.path))}"></audio>`
+        + `<div style="display:flex;gap:10px;margin-top:8px"><button class="btn ghost" data-tskip="-30" style="flex:1;min-height:48px;font-size:17px">« 30 Sek.</button><button class="btn ghost" data-tskip="30" style="flex:1;min-height:48px;font-size:17px">30 Sek. »</button></div>`;
       box.querySelector("audio").play().catch(() => {}); t.remove();
     }
     if (d.taccept) {
