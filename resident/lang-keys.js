@@ -536,4 +536,6 @@ export const KEYS = [
 /*532*/ "You get one extra slot as a credit that never expires. Book it in Book Your Slot whenever you like.",
 /*533*/ "{n} extra slot left, book it whenever you like",
 /*534*/ "{n} extra slots left, book them whenever you like",
+/*535*/ "You get one extra slot as a credit that never expires. Book it in Book Your Slot whenever you like, on top of your regular slot that month. It needs an active residency: if your residency ends, a booked extra slot is cancelled.",
+/*536*/ "This is your extra slot from the prize wheel. It needs an active residency: if your residency ends before this date, the extra slot is cancelled.",
 ];

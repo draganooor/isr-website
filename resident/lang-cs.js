@@ -535,4 +535,6 @@ export const T = [
 /*532*/ "Získáváš jeden slot navíc jako kredit, který nikdy nevyprší. Zarezervuj si ho v Book Your Slot, kdykoli budeš chtít.",
 /*533*/ "zbývá ti {n} slot navíc, zarezervuj si ho, kdy chceš",
 /*534*/ "zbývají ti {n} sloty navíc, zarezervuj si je, kdy chceš",
+/*535*/ "Získáváš jeden slot navíc jako kredit, který nikdy nevyprší. Zarezervuj si ho v Book Your Slot, kdykoli budeš chtít, navíc ke svému běžnému slotu v daném měsíci. Potřebuješ aktivní rezidenci: pokud tvoje rezidence skončí, rezervovaný slot navíc se zruší.",
+/*536*/ "Tohle je tvůj slot navíc z kola štěstí. Potřebuješ aktivní rezidenci: pokud tvoje rezidence skončí před tímto termínem, slot navíc se zruší.",
 ];

@@ -535,4 +535,6 @@ export const T = [
 /*532*/ "Du får et ekstra slot som kredit, der aldrig udløber. Book det i Book Your Slot, når du vil.",
 /*533*/ "{n} ekstra slot tilbage, book det når du vil",
 /*534*/ "{n} ekstra slots tilbage, book dem når du vil",
+/*535*/ "Du får et ekstra slot som kredit, der aldrig udløber. Book det i Book Your Slot, når du vil, oven i dit almindelige slot den måned. Det kræver en aktiv residency: hvis din residency slutter, bliver et booket ekstra slot aflyst.",
+/*536*/ "Dette er dit ekstra slot fra lykkehjulet. Det kræver en aktiv residency: hvis din residency slutter før denne dato, bliver det ekstra slot aflyst.",
 ];

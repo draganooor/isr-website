@@ -535,4 +535,6 @@ export const T = [
 /*532*/ "Kapsz egy extra slotot jóváírásként, amely soha nem jár le. Foglald le a Book Your Slot részben, amikor csak szeretnéd.",
 /*533*/ "{n} extra slotod maradt, foglald le, amikor szeretnéd",
 /*534*/ "{n} extra slotod maradt, foglald le őket, amikor szeretnéd",
+/*535*/ "Kapsz egy extra slotot jóváírásként, amely soha nem jár le. Foglald le a Book Your Slot részben, amikor csak szeretnéd, az adott havi rendes slotod mellé. Aktív rezidencia kell hozzá: ha a rezidenciád megszűnik, a lefoglalt extra slot törlődik.",
+/*536*/ "Ez a szerencsekerékről nyert extra slotod. Aktív rezidencia kell hozzá: ha a rezidenciád e dátum előtt megszűnik, az extra slot törlődik.",
 ];
