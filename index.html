@@ -1075,6 +1075,8 @@ const residentEdits = () => getJSON("chat-config.json").then(c => Promise.all([
     if (p.photoUrl && st(p.photoUrl) === "no") p.photoUrl = "";
     p.gallery = p.photos.filter(u => u && u !== p.photoUrl && ["ok", "top"].includes(st(u)));
     p.photoOk = !!p.photoUrl && ["ok", "top"].includes(st(p.photoUrl));
+    p.photoPick = p.photoUrl ? ((picks[slug] || {}).v || {})[photoId(p.photoUrl)] || "" : ""; // ISR's own choice
+    p.photoTime = +photoId(p.photoUrl) || 0; // upload time (ms), the photo's file name
     over[slug] = { ...(over[slug] || {}), ...p, t: (over[slug] || {}).t || Date.parse(d.createTime) };
     if (!p.photoUrl) { if ((over[slug] || {}).photoUrl === "") delete over[slug].photoUrl; }
   }
@@ -1100,7 +1102,9 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("
   const day = r => jd[r.slug] ? Date.parse(jd[r.slug]) : +(joined(r) || 0);
   // pages hidden until the DJ uploads a good photo (photo-hidden.json, Dragan 16.12.2026): back as soon as the new
   // page photo passed the photo check or ISR approved it
-  const waitsForPhoto = r => r.slug in photoHidden && !r.photoOk;
+  // only a photo uploaded after the page was hidden counts (or one ISR approved by hand in the admin tab "Fotos")
+  const waitsForPhoto = r => r.slug in photoHidden && !(["ok", "top"].includes(r.photoPick)
+    || (r.photoOk && r.photoTime > Date.parse(photoHidden[r.slug] || 0)));
   // no photo at all to show (none uploaded, or the only one blocked): page hidden until a good photo is there
   // (Dragan 19.12.2026: "solange kein gutes Foto da ist, einfach das Profil ausblenden"), back by itself once it is
   const noPhoto = r => !(fbUrl(r.photoUrl) || localUrl(r.photo));
