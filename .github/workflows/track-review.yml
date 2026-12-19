@@ -1,8 +1,10 @@
-name: Track review (test)
+name: Track review
 # Dragan, 19.12.2026: test whether Claude can pre-select submitted tracks for the daily rotation.
 # Read-only: measures every submitted track (scripts/track_review.py); the result is encrypted in the log (scripts/cleanup-pub.pem).
 on:
   workflow_dispatch:
+    inputs:
+      only_new: {description: "1 = only tracks waiting for a decision", default: "1"}
 permissions:
   contents: read
 concurrency: {group: track-review, cancel-in-progress: true}
@@ -30,6 +32,7 @@ jobs:
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
           GOOGLE_OAUTH_SECRET: ${{ secrets.GOOGLE_OAUTH_SECRET }}
+          ONLY_NEW: ${{ inputs.only_new }}
       - name: encrypt the result
         run: |
           gzip -9 /tmp/track_review.json
