@@ -1,0 +1,31 @@
+name: Check chat translation (one-off, read-only)
+on:
+  push:
+    branches: [claude/check-translate-1797680938]
+    paths: [.github/workflows/check-translate.yml]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth
+      - run: |
+          cd scripts && python -u - <<'PY' | tee /tmp/out.txt
+          import sync_calendar as c, paypal_donations as pp, community_translate as ct
+          s, project = c.session(); fs = pp.FS(s, project)
+          print("state", fs.get("private/communityTranslate"))
+          for ch in ct.CHANNELS:
+              for m in ct.changed(fs, ch, "t", "2026-12-19T11:20:00Z"):
+                  tr = m.get("tr") or {}
+                  print(ch, m["_raw"], "len", len(m["text"]), "trLang", m.get("trLang"), "ntr", len(tr), "bs" in tr, "current", m.get("trSrc") == m["text"], "edited", m.get("edited"))
+          PY
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+      - run: |
+          cp /tmp/out.txt check-result.txt
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f check-result.txt && git commit -m "check result" && git push origin HEAD:claude/check-translate-1797680938
