@@ -13,9 +13,9 @@
 // back when they return. DJs' own words are never changed. Translations (Dragan 19.12.2026: everyone reads the whole chat in
 // the language chosen in Mission Control, announcements too): scripts/community_translate.py (Claude, in the sync loop) adds
 //   tr {language code: text}, trLang (language of the post), trSrc (the text that was translated)
-// to each message. A post (not your own) in another language than the reader's shows the translation, with "(Translated · Show original)"
-// in small grey type below; the stored text stays exactly as written. After an edit the translation counts only once trSrc
-// matches the new text again (about a minute later).
+// to each message. A post (not your own) in another language than the reader's simply shows the translation, no hint and no
+// "show original" (Dragan 19.12.: everyone writes and reads in their own language); the stored text stays exactly as written.
+// After an edit the translation counts only once trSrc matches the new text again (about a minute later).
 import { db, fsM, $, esc, fbPhoto, residents } from "./fb.js";
 import { ruleHit } from "./rules.js?v=1";
 
@@ -34,10 +34,9 @@ export function startCommunity(opts) {
   const { root, tab, me, acc, admin, t, LOC } = opts, L = opts.LANG || "en";
   const GROUP = { hr: "hbs", bs: "hbs", sr: "hbs" }; // Croatian, Bosnian, Serbian readers understand each other's posts
   const g = l => GROUP[l] || l;
-  const showOrig = new Set(); // message ids the reader switched back to the original
   // translation of a message for this reader ("" = show the original)
   const trOf = m => (m && m.uid !== me.uid && m.tr && m.trSrc === m.text && m.trLang && g(m.trLang) !== g(L) && typeof m.tr[L] === "string") ? m.tr[L] : "";
-  const shown = m => (!showOrig.has(m.id) && trOf(m)) || m.text;
+  const shown = m => trOf(m) || m.text;
   const unsub = [];
   const seenKey = ch => `isr-comm-seen-${me.uid}-${ch}`;
   const getSeen = ch => { try { return +localStorage.getItem(seenKey(ch)) || 0; } catch (e) { return 0; } };
@@ -122,7 +121,6 @@ export function startCommunity(opts) {
         ${same ? "" : `<div class="chead">${m.isr ? `<b>${esc(name)}</b> <span class="pill done">ISR</span>` : `<button type="button" class="cname" data-who="${esc(m.uid)}" data-slug="${esc(m.slug)}">${esc(name)}</button>`} <time>${esc(hm(at))}</time>${m.pinned ? ` <span class="pill new">📌 ${esc(t("Pinned"))}</span>` : ""}</div>`}
         ${m.reply ? `<button type="button" class="cquote" data-jump="${esc(m.reply.id || "")}"><b>${esc(m.reply.name || "")}</b> ${esc(String(quoted(m.reply)).slice(0, 140))}</button>` : ""}
         <div class="ctext">${fmt(shown(m))}${m.edited ? ` <span class="mute small">(${esc(t("edited"))})</span>` : ""}</div>
-        ${trOf(m) ? `<div class="ctr">(${esc(t("Translated"))} · <button type="button" data-a="orig">${esc(t(showOrig.has(m.id) ? "Show translation" : "Show original"))}</button>)</div>` : ""}
         ${Object.keys(counts).length ? `<div class="creact">${Object.entries(counts).map(([e, n]) => `<button type="button" data-react="${e}"${myR === e ? ' class="on"' : ""}>${e} ${n}</button>`).join("")}</div>` : ""}
         <div class="cact">
           <span class="cpick hidden">${REACT.map(e => `<button type="button" data-react="${e}">${e}</button>`).join("")}</span>
@@ -138,7 +136,7 @@ export function startCommunity(opts) {
   // the quoted text of a reply, in the reader's language when the quoted message is loaded and translated
   function quoted(rp) {
     const o = msgs.find(x => x.id === rp.id) || pins.find(x => x.id === rp.id);
-    return o && trOf(o) && !showOrig.has(o.id) ? trOf(o) : (rp.text || "");
+    return (o && trOf(o)) || rp.text || "";
   }
   function draw() {
     if (!started) return;
@@ -260,7 +258,6 @@ export function startCommunity(opts) {
     }
     const a = e.target.closest("[data-a]")?.dataset.a;
     if (a === "react") return row.querySelector(".cpick").classList.toggle("hidden");
-    if (a === "orig") { if (showOrig.has(m.id)) showOrig.delete(m.id); else showOrig.add(m.id); return draw(); }
     if (a === "reply") { editing = null; reply = { id: m.id, name: m.isr ? "Ibiza Stardust Radio" : m.name, text: m.text.slice(0, 140) }; showBar(t("Replying to {name}", { name: reply.name })); return ta.focus(); }
     if (a === "edit") { reply = null; editing = m.id; ta.value = m.text; showBar(t("Editing your message")); grow(); return ta.focus(); }
     if (a === "del") { if (confirm(t("Delete this message?"))) fsM.deleteDoc(ref).catch(err => setNote(err.message || String(err))); return; }
