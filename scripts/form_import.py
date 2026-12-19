@@ -162,3 +162,9 @@ if __name__ == "__main__":
         print("logins moved to their page:", move_logins(s, FS(s, project)))
         print("calendar bookings:", refresh_calbook(s, project, dt.datetime.now(sc.TZ)))
     print(run(s, project, dry=dry))
+    if not dry:  # their Instagram promotion rows right away (the calendar sync does it every 5 minutes after its next start)
+        A = archive_drive.Archive(s, project)
+        if A.connect():
+            conf = A.get("config/drive") or {}
+            A.sheet, A.tab = conf.get("promoSheetId") or archive_drive.PROMO_SHEET_ID, "'" + (conf.get("promoSheetTab") or archive_drive.SHEET_TAB) + "'"
+            print("promotion rows:", A.promotion_more(conf))
