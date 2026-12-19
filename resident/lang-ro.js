@@ -613,4 +613,5 @@ export const T = [
 /*610*/ "1 notificare push pe lună către toți utilizatorii aplicației (peste 10.000), în valoare de 11,90 €",
 /*611*/ "2 jingle-uri personalizate, în valoare de 49,90 €",
 /*612*/ "Arhiva ta de show-uri, în valoare de 9,90 € pe lună",
+/*613*/ "Inclus în rezidența ta: toate show-urile tale apar pe pagina ta de rezident.",
 ];

@@ -767,6 +767,8 @@ async function startArchive() {
   try {
     const [conf, mine] = await Promise.all([fsM.getDoc(fsM.doc(db, "public", "paypalArchive")).then(d => d.data() || {}),
                                             fsM.getDoc(ref).then(d => d.data() || null).catch(() => null)]);
+    // the two highest residencies include the show archive (Dragan 19.12.2026, scripts/paypal_archive.py ARCHIVE_TIERS)
+    if (/^(EMERGING TALENT|RISING STAR)\b/i.test(acc.tier || "")) { box.innerHTML = `<p><b>${t("Included in your residency: all your shows appear on your resident page.")}</b></p>`; return; }
     if (mine?.active) { box.innerHTML = `<p><b>${t("Your show archive is booked ✓")}</b> ${t("All your shows appear on your resident page. You can manage or cancel the subscription in your PayPal account.")}</p>`; return; }
     if (mine?.sub && mine.checkedSub !== mine.sub) { box.innerHTML = `<p><b>${t("Thanks!")}</b> ${t("We are checking your subscription with PayPal. Your archive switches on within a few minutes.")}</p>`; return; }
     if (!conf.clientId || !conf.planId) { box.innerHTML = `<p class="mute small">${t("Booking opens in a few minutes. Please try again later.")}</p>`; return; }

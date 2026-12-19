@@ -613,4 +613,5 @@ export const T = [
 /*610*/ "1 njoftim push në muaj për të gjithë përdoruesit e aplikacionit (mbi 10.000), me vlerë 11,90 €",
 /*611*/ "2 xhingle individuale, me vlerë 49,90 €",
 /*612*/ "Arkivi yt i shfaqjeve, me vlerë 9,90 € në muaj",
+/*613*/ "E përfshirë në rezidencën tënde: të gjitha shfaqjet e tua shfaqen në faqen tënde si rezident.",
 ];

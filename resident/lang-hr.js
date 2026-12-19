@@ -613,4 +613,5 @@ export const T = [
 /*610*/ "1 push poruka mjesečno svim korisnicima aplikacije (više od 10.000), vrijednost 11,90 €",
 /*611*/ "2 individualna jinglea, vrijednost 49,90 €",
 /*612*/ "Tvoja arhiva showova, vrijednost 9,90 € mjesečno",
+/*613*/ "Uključeno u tvoju rezidenciju: svi tvoji showovi prikazuju se na tvojoj rezidentskoj stranici.",
 ];

@@ -613,4 +613,5 @@ export const T = [
 /*610*/ "1 push-ilmoitus kuussa kaikille sovelluksen käyttäjille (yli 10 000), arvo 11,90 €",
 /*611*/ "2 henkilökohtaista jingleä, arvo 49,90 €",
 /*612*/ "Show-arkistosi, arvo 9,90 € kuussa",
+/*613*/ "Sisältyy residenssiisi: kaikki showsi näkyvät resident-sivullasi.",
 ];

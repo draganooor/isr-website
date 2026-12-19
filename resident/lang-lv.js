@@ -613,4 +613,5 @@ export const T = [
 /*610*/ "1 push paziņojums mēnesī visiem lietotnes lietotājiem (vairāk nekā 10 000), vērtība 11,90 €",
 /*611*/ "2 individuāli džingli, vērtība 49,90 €",
 /*612*/ "Tavs šovu arhīvs, vērtība 9,90 € mēnesī",
+/*613*/ "Iekļauts tavā rezidencē: visi tavi šovi redzami tavā rezidenta lapā.",
 ];

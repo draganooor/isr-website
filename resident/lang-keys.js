@@ -614,4 +614,5 @@ export const KEYS = [
 /*610*/ "1 push message per month to all app users (over 10,000), worth €11.90",
 /*611*/ "2 individual jingles, worth €49.90",
 /*612*/ "Your show archive, worth €9.90 a month",
+/*613*/ "Included in your residency: all your shows appear on your resident page.",
 ];

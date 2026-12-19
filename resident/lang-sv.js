@@ -613,4 +613,5 @@ export const T = [
 /*610*/ "1 pushnotis i månaden till alla appanvändare (över 10 000), värde 11,90 €",
 /*611*/ "2 personliga jinglar, värde 49,90 €",
 /*612*/ "Ditt showarkiv, värde 9,90 € i månaden",
+/*613*/ "Ingår i din residency: alla dina shower visas på din residentsida.",
 ];

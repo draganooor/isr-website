@@ -613,4 +613,5 @@ export const T = [
 /*610*/ "Ayda 1 push bildirimi tüm uygulama kullanıcılarına (10.000'den fazla), değeri 11,90 €",
 /*611*/ "2 kişiye özel jingle, değeri 49,90 €",
 /*612*/ "Show arşivin, aylık değeri 9,90 €",
+/*613*/ "Residency'ne dahil: tüm show'ların resident sayfanda görünür.",
 ];
