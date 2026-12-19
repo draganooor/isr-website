@@ -563,4 +563,6 @@ export const T = [
 /*560*/ "Samo ta seja",
 /*561*/ "Prekliči",
 /*562*/ "Novo v Mission Controlu",
+/*563*/ "Tvoje naslednje vrtenje pride najpozneje {date}.",
+/*564*/ "Tokrat ne. Veliko sreče pri naslednjem vrtenju!",
 ];

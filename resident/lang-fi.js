@@ -563,4 +563,6 @@ export const T = [
 /*560*/ "Vain tämä istunto",
 /*561*/ "Peruuta",
 /*562*/ "Uutta Mission Controlissa",
+/*563*/ "Seuraava pyöräytyksesi tulee viimeistään {date}.",
+/*564*/ "Ei tällä kertaa. Onnea seuraavaan pyöräytykseen!",
 ];

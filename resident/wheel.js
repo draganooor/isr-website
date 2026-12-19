@@ -2,7 +2,7 @@
 // payment, everyone else on the 1st; payment is never mentioned). The prize was already drawn on the server (scripts/prize_wheel.py, odds in wheel.json); the wheel only turns to it. Spinning = spun: true on the
 // own ticket (firestore.rules, spins/{id}), allowed once and only while the ticket is valid.
 import { db, fsM, $, esc, niceError } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=44";
+import { t, LOC } from "./i18n.js?v=45";
 
 // prizes won from this moment on (except the shop vouchers) can only be used from the month after the win on, with an
 // active residency (Dragan 19.12.2026); same date in scripts/booking_rules.mjs, paypal_push.py, mixcloud_archive.py
@@ -81,6 +81,11 @@ function shipHTML(x) {
 export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
   if (!test && !W.live) return () => {};
   let busy = false, list = [], drag = null, rot = 0;
+  // the day of the next spin (Dragan 19.12.2026), from the server: next Patreon charge + 7 days (scripts/prize_wheel.py)
+  const nextSpin = () => {
+    const d = list.filter(x => !!x.test === test && x.nextSpin).sort((a, b) => a.month < b.month ? 1 : -1)[0]?.nextSpin;
+    return d ? new Date(d + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }) : "";
+  };
   const draw = () => {
     if (busy || drag) return;
     rot = 0;
@@ -92,7 +97,7 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
       ? `<p>${t("Your spin for this month is ready!")}</p>
          <div class="wheelbox" data-spin="${esc(open.id)}" tabindex="0" role="button" aria-label="${esc(t("Spin the wheel"))}">${svg()}${hub()}</div>
          <p class="mute small wheelhint">👆 ${t("Swipe the wheel to spin it!")}</p><p class="msg" id="spinMsg"></p>`
-      : `<p class="mute small">${t("Your next spin comes next month.")}</p>`)
+      : `<p class="mute small">${nextSpin() ? t("Your next spin comes by {date} at the latest.", { date: nextSpin() }) : t("Your next spin comes next month.")}</p>`)
       + (won.length ? `<h3>${t("Your prizes")}</h3><ul class="list">${won.map(x => `<li><b>${esc(t(P[x.prize].label))}</b> <span class="mute small">· ${esc(fmt(x.charge))}${x.status === "done" ? " · " + t("done ✓") : ""}</span><div class="small">${esc(wonText(x, P[x.prize]))}</div>${codeHTML(x)}${shipHTML(x)}</li>`).join("")}</ul>` : "")
       + odds();
   };

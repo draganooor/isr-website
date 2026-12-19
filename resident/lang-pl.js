@@ -563,4 +563,6 @@ export const T = [
 /*560*/ "Tylko ta sesja",
 /*561*/ "Anuluj",
 /*562*/ "Nowości w Mission Control",
+/*563*/ "Twój następny obrót pojawi się najpóźniej {date}.",
+/*564*/ "Tym razem nie. Powodzenia przy następnym obrocie!",
 ];

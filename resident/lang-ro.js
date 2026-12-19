@@ -563,4 +563,6 @@ export const T = [
 /*560*/ "Doar această sesiune",
 /*561*/ "Anulează",
 /*562*/ "Noutăți în Mission Control",
+/*563*/ "Următoarea ta rotire vine cel târziu pe {date}.",
+/*564*/ "Nu de data asta. Mult noroc la următoarea rotire!",
 ];

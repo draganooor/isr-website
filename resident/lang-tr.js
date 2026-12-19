@@ -563,4 +563,6 @@ export const T = [
 /*560*/ "Yalnızca bu oturum",
 /*561*/ "Vazgeç",
 /*562*/ "Mission Control'de yeni",
+/*563*/ "Bir sonraki çevirme hakkın en geç {date} tarihinde geliyor.",
+/*564*/ "Bu sefer olmadı. Bir sonraki çevirmede bol şans!",
 ];

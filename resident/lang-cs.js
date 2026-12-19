@@ -563,4 +563,6 @@ export const T = [
 /*560*/ "Jen tato relace",
 /*561*/ "Zrušit",
 /*562*/ "Novinky v Mission Control",
+/*563*/ "Tvoje další točení přijde nejpozději {date}.",
+/*564*/ "Tentokrát ne. Hodně štěstí při dalším točení!",
 ];

@@ -563,4 +563,6 @@ export const T = [
 /*560*/ "Chỉ phiên này",
 /*561*/ "Hủy",
 /*562*/ "Có gì mới trong Mission Control",
+/*563*/ "Lượt quay tiếp theo của bạn sẽ đến muộn nhất vào {date}.",
+/*564*/ "Lần này chưa trúng. Chúc may mắn ở lượt quay tiếp theo!",
 ];

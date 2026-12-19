@@ -563,4 +563,6 @@ export const T = [
 /*560*/ "Ainult see seanss",
 /*561*/ "Tühista",
 /*562*/ "Uut Mission Controlis",
+/*563*/ "Sinu järgmine keerutus tuleb hiljemalt {date}.",
+/*564*/ "Seekord mitte. Edu järgmisel keerutusel!",
 ];

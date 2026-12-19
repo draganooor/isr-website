@@ -563,4 +563,6 @@ export const T = [
 /*560*/ "Només aquesta sessió",
 /*561*/ "Cancel·la",
 /*562*/ "Novetats a Mission Control",
+/*563*/ "La teva propera tirada arriba com a molt tard el {date}.",
+/*564*/ "Aquesta vegada no. Molta sort a la propera tirada!",
 ];
