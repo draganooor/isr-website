@@ -961,11 +961,20 @@ const fbUrl = u => typeof u === "string" && u.startsWith("https://firebasestorag
 // small web copy of a photo a resident uploaded (scripts/web_photos.py, photo-web.json): the uploads are straight from
 // the camera, up to 3024x4032 and several MB, and on the iPhone dozens of them at once stayed grey or showed a "?"
 // (Dragan, 19.12.2026). Face boxes (faceAttr) stay keyed by the Storage URL.
-let WEB = {};
-const web = u => WEB[u] || u;
-// where the face is in each resident photo, found by scripts/face_focus.py (also for photos residents upload themselves)
+// Every photo cut to ISR's standard frame (Dragan 19.12.2026, his template: 3:4, person in the middle, face about a fifth
+// of the height, a little room above the head; only cropped): scripts/std_crop.py, photo-std.json {photo: {p: cut, b: box}}.
+let WEB = {}, STD = {};
+const web = u => STD[u]?.p || WEB[u] || u;
+// where the face is in each resident photo, found by scripts/face_focus.py (also for photos residents upload themselves);
+// for a cut photo the box is moved into the cut
 let FACES = {};
-const faceAttr = src => { const b = FACES[src]; return Array.isArray(b) && b.length === 4 ? ` data-face="${b.map(Number).join(",")}"` : ""; };
+const faceAttr = src => {
+  let b = FACES[src]; if (!Array.isArray(b) || b.length !== 4) return "";
+  const c = STD[src]?.b;
+  if (Array.isArray(c) && c.length === 4) { const k = v => Math.round(Math.min(Math.max(v, 0), 1) * 1000) / 1000;
+    b = [k((b[0] - c[0]) / c[2]), k((b[1] - c[1]) / c[3]), k((b[2] - c[0]) / c[2]), k((b[3] - c[1]) / c[3])]; }
+  return ` data-face="${b.map(Number).join(",")}"`;
+};
 const avHTML = r => { const p = fbUrl(r.photoUrl) || localUrl(r.photo); return p ? `<img src="${esc(web(p))}" alt="" loading="lazy"${faceAttr(p)}>` : esc(initials(r.name)); };
 // keep each resident's head in frame (Dragan, 11.12.2026: heads were cut off at the top or sat too low): the photo is never
 // changed, only the visible part moves. Whole head visible with a little room above it, face a bit above the middle.
@@ -1099,8 +1108,8 @@ const joinedNow = () => getJSON("chat-config.json").then(c => getJSON(`https://f
 // have signed in, only their pages show, whatever the photo; the others stay hidden until they sign in. null = rule off.
 const signedNow = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/signedin?key=${c.firebase.apiKey}`))
   .then(d => new Set(JSON.parse(d.fields.data.stringValue || "[]"))).catch(() => null);
-Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("faces.json").catch(() => ({})), joinedNow(), getJSON("photo-hidden.json").catch(() => ({})), getJSON("photo-web.json").catch(() => ({})), signedNow()]).then(([d, over, pay, faces, jd, photoHidden, webCopies, signed]) => {
-  FACES = faces; WEB = webCopies;
+Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("faces.json").catch(() => ({})), joinedNow(), getJSON("photo-hidden.json").catch(() => ({})), getJSON("photo-web.json").catch(() => ({})), signedNow(), getJSON("photo-std.json").catch(() => ({}))]).then(([d, over, pay, faces, jd, photoHidden, webCopies, signed, std]) => {
+  FACES = faces; WEB = webCopies; STD = std;
   const known = new Set(d.map(r => r.slug));
   d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], name: r.name, bio: over[r.slug].bio || r.bio } : r)
     .concat(Object.entries(over).filter(([k, o]) => !known.has(k) && o.name).map(([slug, o]) => ({ ...o, slug, featured: true, joinedAt: o.added || o.t }))); // residents added in the resident area

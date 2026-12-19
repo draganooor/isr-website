@@ -235,6 +235,29 @@ class Archive:
             raise RuntimeError(f"upload of {path} ended early")
         f = res.json(); return f["id"], f.get("webViewLink", "")
 
+    def copy_cut(self, path, name, parent, cut):
+        """Like copy(), but the photo cut to ISR's standard frame first (cut = [left, top, width, height] as parts of the
+        photo, photo-std.json, Dragan 19.12.2026). Returns (id, link)."""
+        q = name.replace(chr(92), "").replace(chr(39), chr(92) + chr(39))
+        r = self.g.get(f"{DRIVE}/drive/v3/files", params={"q": f"name = '{q}' and '{parent}' in parents and trashed = false",
+                                                          "fields": "files(id,webViewLink)"}, timeout=30); r.raise_for_status()
+        if r.json().get("files"):
+            f = r.json()["files"][0]; return f["id"], f.get("webViewLink", "")
+        import io
+        from PIL import Image, ImageOps
+        obj = f"{GCS}/storage/v1/b/{BUCKET}/o/{requests.utils.quote(path, safe='')}"
+        src = self.s.get(obj, params={"alt": "media"}, timeout=120); src.raise_for_status()
+        img = ImageOps.exif_transpose(Image.open(io.BytesIO(src.content))).convert("RGB")
+        W, H = img.size
+        l, t, w, h = cut
+        img = img.crop((round(l * W), round(t * H), round((l + w) * W), round((t + h) * H)))
+        buf = io.BytesIO(); img.save(buf, "JPEG", quality=92); data = buf.getvalue()
+        up = self.g.post(f"{DRIVE}/upload/drive/v3/files", params={"uploadType": "resumable", "fields": "id,webViewLink"},
+                         headers={"X-Upload-Content-Type": "image/jpeg", "X-Upload-Content-Length": str(len(data))},
+                         json={"name": name, "parents": [parent]}, timeout=30); up.raise_for_status()
+        res = requests.put(up.headers["Location"], data=data, timeout=300); res.raise_for_status()
+        f = res.json(); return f["id"], f.get("webViewLink", "")
+
     def next_row(self, col="B"):
         r = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!{col}:{col}", timeout=30); r.raise_for_status()
         return len(r.json().get("values", [])) + 1  # the first row after the last DJ name (column C is pre-filled further down)
@@ -388,9 +411,24 @@ class Archive:
         url = pool[turn % len(pool)]
         drive = mem.get("drive") or {}
         pid = photo_id(url)
-        if pid not in drive:
+        # the poster gets the photo cut to ISR's standard frame (photo-std.json, Dragan 19.12.2026), else the photo as is
+        if not hasattr(self, "_std"):
+            self._std = {}
+            try:
+                self._std = requests.get("https://ibizastardustradio.com/photo-std.json", timeout=30).json()
+            except Exception:
+                try:
+                    self._std = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "photo-std.json"), encoding="utf-8"))
+                except Exception:
+                    pass
+        cut = (self._std.get(url) or {}).get("b") if isinstance(self._std.get(url), dict) else None
+        key = pid + "-std" if cut else pid
+        if key not in drive:
             path = requests.utils.unquote(url.split("/o/")[1].split("?")[0])
-            drive[pid] = self.copy(path, f"{slug}_Foto-{pid}.jpg", conf.get("coverFolder") or COVER_FOLDER, "image/jpeg")[0]
+            folder = conf.get("coverFolder") or COVER_FOLDER
+            drive[key] = (self.copy_cut(path, f"{slug}_Foto-{pid}-std.jpg", folder, cut) if cut
+                          else self.copy(path, f"{slug}_Foto-{pid}.jpg", folder, "image/jpeg"))[0]
+        pid = key
         self.patch(f"photoDrive/{slug}", {"next": turn + 1, "drive": drive})
         return OPEN + drive[pid]
 
