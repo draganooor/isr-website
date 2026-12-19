@@ -537,4 +537,8 @@ export const T = [
 /*534*/ "preostalo ti je {n} dodatnih slotova, rezerviraj ih kad želiš",
 /*535*/ "Dobivaš jedan dodatni slot kao kredit koji nikad ne istječe. Rezerviraj ga u Book Your Slot kad god želiš, uz svoj redovni slot u tom mjesecu. Potrebna je aktivna rezidencija: ako ti rezidencija završi, rezervirani dodatni slot se otkazuje.",
 /*536*/ "Ovo je tvoj dodatni slot s kola sreće. Potrebna je aktivna rezidencija: ako ti rezidencija završi prije ovog termina, dodatni slot se otkazuje.",
+/*537*/ "Tvoj sljedeći mjesec rezidencije ide na nas. Patreon ga naplaćuje kao i obično, a mi ti ga vraćamo kad prođe i uplata za mjesec nakon toga, pa tvoja rezidencija tada mora još biti aktivna. Javit ćemo ti.",
+/*538*/ "Tvoj Show Archive je besplatan cijeli sljedeći mjesec: sve tvoje emisije kao playeri na tvojoj resident stranici. Uključuje se automatski 1. u mjesecu, dok god je tvoja rezidencija aktivna.",
+/*539*/ "Dobivaš jedan besplatni kredit za push poruku u našoj aplikaciji. Spreman je od 1. sljedećeg mjeseca: iskoristi ga u kartici Push Message za bilo koju od svojih nadolazećih emisija, dok god je tvoja rezidencija aktivna.",
+/*540*/ "Dobivaš jedan dodatni slot kao kredit koji nikad ne istječe, a možeš ga koristiti od sljedećeg mjeseca. Rezerviraj ga u Book Your Slot kad god želiš, uz svoj redovni slot u tom mjesecu. Potrebna je aktivna rezidencija: ako ti rezidencija završi, rezervirani dodatni slot se otkazuje.",
 ];

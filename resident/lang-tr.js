@@ -537,4 +537,8 @@ export const T = [
 /*534*/ "{n} ekstra slotun kaldı, istediğin zaman rezerve et",
 /*535*/ "Hiç sona ermeyen bir kredi olarak bir ekstra slot kazanıyorsun. Book Your Slot bölümünden istediğin zaman, o ayki normal slotuna ek olarak rezerve et. Aktif bir rezidans gerekir: rezidansın sona ererse rezerve edilen ekstra slot iptal edilir.",
 /*536*/ "Bu, ödül çarkından kazandığın ekstra slot. Aktif bir rezidans gerekir: rezidansın bu tarihten önce sona ererse ekstra slot iptal edilir.",
+/*537*/ "Bir sonraki rezidans ayın bizden. Patreon her zamanki gibi tahsil eder, bir sonraki ayın ödemesi de geçtiğinde sana iade ederiz; yani rezidansının o zaman hâlâ aktif olması gerekir. Sana haber vereceğiz.",
+/*538*/ "Show Archive'in önümüzdeki ayın tamamında ücretsiz: tüm şovların rezidans sayfanda oynatıcı olarak. Rezidansın aktif olduğu sürece ayın 1'inde otomatik olarak açılır.",
+/*539*/ "Uygulamamızda bir push mesajı için bir ücretsiz kredi kazanıyorsun. Önümüzdeki ayın 1'inden itibaren hazır: rezidansın aktif olduğu sürece Push Message sekmesinde yaklaşan şovlarından biri için kullan.",
+/*540*/ "Hiç sona ermeyen ve önümüzdeki aydan itibaren kullanılabilen bir kredi olarak bir ekstra slot kazanıyorsun. Book Your Slot bölümünden istediğin zaman, o ayki normal slotuna ek olarak rezerve et. Aktif bir rezidans gerekir: rezidansın sona ererse rezerve edilen ekstra slot iptal edilir.",
 ];

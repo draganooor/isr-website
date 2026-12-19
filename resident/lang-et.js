@@ -537,4 +537,8 @@ export const T = [
 /*534*/ "alles on {n} lisaslot'i, broneeri need millal soovid",
 /*535*/ "Saad ühe lisaslot'i krediidina, mis ei aegu kunagi. Broneeri see Book Your Slot all, millal iganes soovid, lisaks oma tavalisele slot'ile sel kuul. Selleks on vaja aktiivset residentsust: kui su residentsus lõpeb, tühistatakse broneeritud lisaslot.",
 /*536*/ "See on sinu auhinnaratta lisaslot. Selleks on vaja aktiivset residentsust: kui su residentsus lõpeb enne seda kuupäeva, lisaslot tühistatakse.",
+/*537*/ "Sinu järgmine residentsuse kuu on meie kulul. Patreon võtab selle tavapäraselt maha ja me maksame selle tagasi, kui ka järgmise kuu makse on läbi läinud, seega peab su residentsus siis veel aktiivne olema. Anname sulle teada.",
+/*538*/ "Sinu Show Archive on terve järgmise kuu tasuta: kõik su saated mängijatena su residendilehel. See lülitub automaatselt sisse kuu 1. päeval, kui su residentsus on aktiivne.",
+/*539*/ "Saad ühe tasuta krediidi tõukesõnumiks meie rakenduses. See on valmis järgmise kuu 1. päevast: kasuta seda vahekaardil Push Message mõne oma tuleva saate jaoks, kui su residentsus on aktiivne.",
+/*540*/ "Saad ühe lisaslot'i krediidina, mis ei aegu kunagi ja on kasutatav alates järgmisest kuust. Broneeri see Book Your Slot all, millal iganes soovid, lisaks oma tavalisele slot'ile sel kuul. Selleks on vaja aktiivset residentsust: kui su residentsus lõpeb, tühistatakse broneeritud lisaslot.",
 ];

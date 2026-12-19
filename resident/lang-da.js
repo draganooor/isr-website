@@ -537,4 +537,8 @@ export const T = [
 /*534*/ "{n} ekstra slots tilbage, book dem når du vil",
 /*535*/ "Du får et ekstra slot som kredit, der aldrig udløber. Book det i Book Your Slot, når du vil, oven i dit almindelige slot den måned. Det kræver en aktiv residency: hvis din residency slutter, bliver et booket ekstra slot aflyst.",
 /*536*/ "Dette er dit ekstra slot fra lykkehjulet. Det kræver en aktiv residency: hvis din residency slutter før denne dato, bliver det ekstra slot aflyst.",
+/*537*/ "Din næste residency-måned er på os. Patreon trækker den som normalt, og vi refunderer den, når betalingen for måneden efter også er gået igennem, så din residency skal stadig være aktiv da. Vi giver dig besked.",
+/*538*/ "Dit Show Archive er gratis hele næste måned: alle dine shows som afspillere på din resident-side. Det slår automatisk til den 1., så længe din residency er aktiv.",
+/*539*/ "Du får en gratis kredit til en push-besked i vores app. Den er klar fra den 1. i næste måned: brug den under fanen Push Message til et af dine kommende shows, så længe din residency er aktiv.",
+/*540*/ "Du får et ekstra slot som kredit, der aldrig udløber, og som kan bruges fra næste måned. Book det i Book Your Slot, når du vil, oven i dit almindelige slot den måned. Det kræver en aktiv residency: hvis din residency slutter, bliver et booket ekstra slot aflyst.",
 ];

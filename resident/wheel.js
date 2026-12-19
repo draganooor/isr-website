@@ -2,8 +2,12 @@
 // payment, everyone else on the 1st; payment is never mentioned). The prize was already drawn on the server (scripts/prize_wheel.py, odds in wheel.json); the wheel only turns to it. Spinning = spun: true on the
 // own ticket (firestore.rules, spins/{id}), allowed once and only while the ticket is valid.
 import { db, fsM, $, esc, niceError } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=34";
+import { t, LOC } from "./i18n.js?v=35";
 
+// prizes won from this moment on (except the shop vouchers) can only be used from the month after the win on, with an
+// active residency (Dragan 19.12.2026); same date in scripts/booking_rules.mjs, paypal_push.py, mixcloud_archive.py
+export const NEXT_MONTH_FROM = "2026-12-19T07:00:00Z";
+export const nextMonth = m => { const [y, n] = m.split("-").map(Number); return n === 12 ? `${y + 1}-01` : `${y}-${String(n + 1).padStart(2, "0")}`; };
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
 const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
 const fmt = s => new Date(s + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", day: "numeric", month: "long" });
@@ -42,7 +46,9 @@ const odds = () => `<details class="small"><summary class="mute">${t("Prizes and
 
 // T-shirt / cap: the winner tells us size and shipping address once (spins/{id}.ship, firestore.rules)
 // the text under a won prize; a yearly payer's free month extends the membership instead of a refund (Dragan 16.12.2026)
-const wonText = (x, p) => x.prize === "residency" && x.yearly ? t("Your next month of residency is on us: your yearly membership is extended by one month. Nothing to do for you.") : t(p.won);
+// wins from before 19.12.2026 keep the rule they were won with (wonBefore)
+const before = x => x.spun && x.spunAt?.toDate && x.spunAt.toDate().toISOString() < NEXT_MONTH_FROM;
+const wonText = (x, p) => x.prize === "residency" && x.yearly ? t("Your next month of residency is on us: your yearly membership is extended by one month. Nothing to do for you.") : t(before(x) && p.wonBefore || p.won);
 // €10 / €15 shop voucher: ISR enters the code in the admin tab (spins/{id}.code), the winner sees it here with a link to the shop
 const VALUE = { shop: 10, shop15: 15, shop5: 5, shop10: 10 }; // € (wheel.json keys; shop5 / shop10 since 17.12.2026, the others for earlier wins)
 const eur = n => Number(n).toLocaleString(LOC, { style: "currency", currency: "EUR" });
@@ -186,7 +192,11 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
     list = s.docs.map(d => ({ id: d.id, ...d.data() }));
     // extra slots won (Dragan 18.12.2026: a credit that never expires): the months they were won in, resident/app.js
     // counts what is left after bookings above the tier's limit
-    onBonus(list.filter(x => !x.test && x.spun && x.prize === "slot").map(x => (x.bonusMonth || (x.spunAt?.toDate?.() || new Date()).toISOString().slice(0, 7))));
+    // won from 19.12.2026 on: usable from the month after the win (Dragan: all prizes but the shop vouchers)
+    onBonus(list.filter(x => !x.test && x.spun && x.prize === "slot").map(x => {
+      const at = (x.spunAt?.toDate?.() || new Date()).toISOString();
+      return at >= NEXT_MONTH_FROM ? nextMonth(at.slice(0, 7)) : (x.bonusMonth || at.slice(0, 7));
+    }));
     draw();
   }, () => card.classList.add("hidden"));
 }

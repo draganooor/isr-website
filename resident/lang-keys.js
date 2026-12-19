@@ -538,4 +538,8 @@ export const KEYS = [
 /*534*/ "{n} extra slots left, book them whenever you like",
 /*535*/ "You get one extra slot as a credit that never expires. Book it in Book Your Slot whenever you like, on top of your regular slot that month. It needs an active residency: if your residency ends, a booked extra slot is cancelled.",
 /*536*/ "This is your extra slot from the prize wheel. It needs an active residency: if your residency ends before this date, the extra slot is cancelled.",
+/*537*/ "Your next month of residency is on us. Patreon charges it as usual, and we refund it once the payment for the month after has gone through too, so your residency needs to be active then. We'll let you know.",
+/*538*/ "Your Show Archive is free for the whole next month: all your shows as players on your resident page. It switches on automatically on the 1st, as long as your residency is active.",
+/*539*/ "You get one free credit for a push message in our app. It's ready from the 1st of next month: use it in the tab Push Message for any of your coming shows, as long as your residency is active.",
+/*540*/ "You get one extra slot as a credit that never expires, usable from next month on. Book it in Book Your Slot whenever you like, on top of your regular slot that month. It needs an active residency: if your residency ends, a booked extra slot is cancelled.",
 ];
