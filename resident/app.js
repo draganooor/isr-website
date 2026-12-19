@@ -2,7 +2,7 @@
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
 import { t, tn, LANG, LOC, PAYPAL_LOCALE, translatePage, languageMenu } from "./i18n.js?v=38";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
-import { MAX_PHOTOS, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
+import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, firstBookable, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks, planFor, perWeek } from "../portal/slots.js?v=8";
 
@@ -1011,7 +1011,8 @@ function drawGal() {
   }).join("") || (OLDPHOTO ? `<figure class="main"><img src="${esc(OLDPHOTO)}" alt=""><figcaption>${esc(t("Your current page photo"))}</figcaption></figure>` : "");
   if (MAIN && stOf(MAIN) === "no") setMsg($("#gMsg"), t("We can't use your page photo. Please pick another one or upload a new photo."), "err");
   // page hidden until a good photo is in (photo-hidden.json, Dragan 16.12.2026); the site shows it again once the page photo passed
-  else if (acc.slug in HIDDEN && !(MAIN && ["ok", "top"].includes(stOf(MAIN)))) setMsg($("#gMsg"), t("Your page is hidden on our website until you add a good photo: a sharp portrait with your face clearly visible."), "err");
+  else if (acc.slug in HIDDEN && !(MAIN && (["ok", "top"].includes((PICKS?.v || {})[photoId(MAIN)])
+    || (["ok", "top"].includes(stOf(MAIN)) && +photoId(MAIN) > Date.parse(HIDDEN[acc.slug] || 0))))) setMsg($("#gMsg"), t("Your page is hidden on our website until you add a good photo: a sharp portrait with your face clearly visible."), "err");
   const full = GAL.length >= MAX_PHOTOS;
   $("#galAdd").setAttribute("aria-disabled", full);
   $("#galAdd").textContent = full ? t("5 of 5 photos") : t("+ Add photos");

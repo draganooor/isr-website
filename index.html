@@ -752,7 +752,8 @@ const findDJ = name => {
 // player card: only DJ shows that RadioKing already has queued, with the cover the DJ submitted. Nothing from RadioKing, nothing shown.
 const showName = a => clean(a).split(/\t|\s+-\s+(?=resident|guest)/i)[0].trim();
 let RK_NEXT = [], COVERS = {};
-// the cover each resident uploaded with the show, by Ibiza start time "YYYY-MM-DDTHH:MM" (scripts/show_covers.py, every 5 minutes)
+// the cover each resident uploaded with the show (guests: their portrait), by Ibiza start time "YYYY-MM-DDTHH:MM"; "<time>|f" is a
+// fallback (older cover, earlier guest portrait, page photo by Instagram handle) used only without a visible resident page (scripts/show_covers.py)
 const loadCovers = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/covers?key=${c.firebase.apiKey}`))
   .then(d => { COVERS = JSON.parse(((d.fields || {}).json || {}).stringValue || "{}"); drawUpcoming(); }).catch(() => {});
 loadCovers(); setInterval(loadCovers, 10 * 60000);
@@ -777,7 +778,7 @@ function drawUpcoming() {
   const rkCover = new Map();
   rk.forEach(x => { const c = slots.find(y => Math.abs(new Date(y.start) - x.start) < 30 * 60000); if (!c) return; rkCover.set(c, x.cover); x.dup = true; });
   const cal = slots.filter(x => new Date(x.start) > now || (rkCover.has(x) && new Date(x.start) > now - 5 * 60000))
-    .map(x => { const r = findDJ(x.name), k = String(x.start).slice(0, 16); return { start: new Date(x.start), end: x.end ? new Date(x.end) : new Date(new Date(x.start).getTime() + 3600000), who: x.name, title: "", cover: fbUrl(COVERS[k]) || rkCover.get(x) || (r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : "") }; });
+    .map(x => { const r = findDJ(x.name), k = String(x.start).slice(0, 16); return { start: new Date(x.start), end: x.end ? new Date(x.end) : new Date(new Date(x.start).getTime() + 3600000), who: x.name, title: "", cover: fbUrl(COVERS[k]) || rkCover.get(x) || (r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : "") || fbUrl(COVERS[k + "|f"]) || localUrl(COVERS[k + "|f"]) }; });
   const list = rk.filter(x => !x.dup).concat(cal).sort((a, b) => a.start - b.start).slice(0, 2); // only the next 2 shows (Dragan, 10.12.2026)
   $("#recent").hidden = !list.length;
   $("#recent").innerHTML = list.length ? '<li class="cap">Coming up</li>' + list.map(x => {
@@ -1075,6 +1076,8 @@ const residentEdits = () => getJSON("chat-config.json").then(c => Promise.all([
     if (p.photoUrl && st(p.photoUrl) === "no") p.photoUrl = "";
     p.gallery = p.photos.filter(u => u && u !== p.photoUrl && ["ok", "top"].includes(st(u)));
     p.photoOk = !!p.photoUrl && ["ok", "top"].includes(st(p.photoUrl));
+    p.photoPick = p.photoUrl ? ((picks[slug] || {}).v || {})[photoId(p.photoUrl)] || "" : ""; // ISR's own choice
+    p.photoTime = +photoId(p.photoUrl) || 0; // upload time (ms), the photo's file name
     over[slug] = { ...(over[slug] || {}), ...p, t: (over[slug] || {}).t || Date.parse(d.createTime) };
     if (!p.photoUrl) { if ((over[slug] || {}).photoUrl === "") delete over[slug].photoUrl; }
   }
@@ -1100,7 +1103,9 @@ Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("
   const day = r => jd[r.slug] ? Date.parse(jd[r.slug]) : +(joined(r) || 0);
   // pages hidden until the DJ uploads a good photo (photo-hidden.json, Dragan 16.12.2026): back as soon as the new
   // page photo passed the photo check or ISR approved it
-  const waitsForPhoto = r => r.slug in photoHidden && !r.photoOk;
+  // only a photo uploaded after the page was hidden counts (or one ISR approved by hand in the admin tab "Fotos")
+  const waitsForPhoto = r => r.slug in photoHidden && !(["ok", "top"].includes(r.photoPick)
+    || (r.photoOk && r.photoTime > Date.parse(photoHidden[r.slug] || 0)));
   // no photo at all to show (none uploaded, or the only one blocked): page hidden until a good photo is there
   // (Dragan 19.12.2026: "solange kein gutes Foto da ist, einfach das Profil ausblenden"), back by itself once it is
   const noPhoto = r => !(fbUrl(r.photoUrl) || localUrl(r.photo));

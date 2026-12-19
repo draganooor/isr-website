@@ -11,6 +11,7 @@ import { startTranslateKey } from "./translate.js?v=1";
 import { startPhotos } from "./photos.js?v=1";
 import { startActivity, stopActivity } from "../portal/activity.js?v=1";
 import { startLog } from "./activity.js?v=2";
+import { startSignups } from "./signups.js?v=1";
 import { startTierTest } from "./tiertest.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
@@ -168,6 +169,7 @@ async function startComm() {
 }
 
 function start() {
+  startSignups(unsub); // how many have signed in to Mission Control so far, live (admin/signups.js)
   startGuests(unsub); // guest DJ mixes (admin/guests.js)
   startTracks(unsub); // residents' tracks for the daily rotation (admin/tracks.js)
   startWheel(unsub); // prize wheel wins (admin/wheel.js)
