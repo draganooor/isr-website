@@ -63,3 +63,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+if __name__ == "__main__":
+    import mc_signups; mc_signups.main()
