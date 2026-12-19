@@ -554,5 +554,5 @@ export const T = [
 /*551*/ "Nie znamy żadnej innej platformy na świecie, która komunikowałaby się w ten sposób. To czyni nas naprawdę wyjątkowymi i absolutnie nowoczesnymi.",
 /*552*/ "Od teraz cała nasza komunikacja z tobą odbywa się w twoim języku, łącznie z każdym komunikatem na kanale „Ogłoszenia”.",
 /*553*/ "Rozumiem",
-/*554*/ "To wynosi komunikację między rezydentami na absolutnie najwyższy poziom i redukuje nieporozumienia do zera.",
+/*554*/ "To wynosi komunikację między rezydentami, a także między rezydentami a naszym zespołem, na absolutnie najwyższy poziom i redukuje nieporozumienia do zera.",
 ];

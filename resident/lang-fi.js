@@ -554,5 +554,5 @@ export const T = [
 /*551*/ "Emme tiedä maailmassa toista alustaa, joka viestisi näin. Se tekee meistä todella ainutlaatuisia ja ehdottomasti alan kärkeä.",
 /*552*/ "Tästä lähtien kaikki viestintämme kanssasi tapahtuu sinun kielelläsi, myös jokainen tiedote kanavalla ”Tiedotteet”.",
 /*553*/ "Selvä",
-/*554*/ "Tämä nostaa residenttien välisen viestinnän ehdottomasti korkeimmalle tasolle ja vähentää väärinkäsitykset nollaan.",
+/*554*/ "Tämä nostaa viestinnän residenttien kesken sekä residenttien ja tiimimme välillä ehdottomasti korkeimmalle tasolle ja vähentää väärinkäsitykset nollaan.",
 ];

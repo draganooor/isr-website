@@ -554,5 +554,5 @@ export const T = [
 /*551*/ "Nuk njohim asnjë platformë tjetër në botë që komunikon kështu. Kjo na bën vërtet unikë dhe absolutisht në nivelin më të lartë.",
 /*552*/ "Që tani e tutje, e gjithë komunikimi ynë me ty bëhet në gjuhën tënde, përfshirë çdo njoftim në kanalin \"Njoftime\".",
 /*553*/ "E kuptova",
-/*554*/ "Kjo e çon komunikimin mes rezidentëve në nivelin absolutisht më të lartë dhe i redukton keqkuptimet në zero.",
+/*554*/ "Kjo e çon komunikimin mes rezidentëve, si dhe mes rezidentëve dhe ekipit tonë, në nivelin absolutisht më të lartë dhe i redukton keqkuptimet në zero.",
 ];

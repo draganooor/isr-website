@@ -554,5 +554,5 @@ export const T = [
 /*551*/ "Mēs nezinām nevienu citu platformu pasaulē, kas sazinātos šādi. Tas mūs padara patiesi unikālus un absolūti modernus.",
 /*552*/ "No šī brīža visa mūsu saziņa ar tevi notiek tavā valodā, ieskaitot katru paziņojumu kanālā “Paziņojumi”.",
 /*553*/ "Skaidrs",
-/*554*/ "Tas paceļ rezidentu saziņu absolūti augstākajā līmenī un samazina pārpratumus līdz nullei.",
+/*554*/ "Tas paceļ saziņu starp rezidentiem, kā arī starp rezidentiem un mūsu komandu, absolūti augstākajā līmenī un samazina pārpratumus līdz nullei.",
 ];
