@@ -8,9 +8,15 @@ created here on the first run; its id is kept in private/chatFollowup. Claude's 
 on the server) read that sheet, write to the DJ personally on Instagram in the DJ's language, and fill in the columns
 "Status" ("erledigt") and "Ergebnis". This script copies Status/Ergebnis back, so the admin page shows them.
 
+Cleared cases go away completely (Dragan 19.12.2026: "Du kannst die blockierten, von dir geklärten Chat-Nachrichten
+komplett entfernen ... auch aus dem Admin-Bereich", and "Ja" to doing it automatically from now on): as soon as a row's
+Status is "erledigt", the blocked message (community/{ch}/msgs/{id}, unless ISR released it meanwhile), its photo in
+Storage, its entry in communityBlocked (admin list) and the case doc are deleted. The sheet row stays as the record.
+Open cases are never touched.
+
 Sheet columns: A Fall-ID, B Datum (Ibiza), C DJ, D Instagram, E Sprache, F Kanal, G Grund, H Text (Deutsch),
 I Original, J Status, K Ergebnis. Rows are only ever appended, never moved."""
-import datetime as dt, json, os
+import datetime as dt, json, os, re
 from zoneinfo import ZoneInfo
 import paypal_donations as pp
 import archive_drive
@@ -47,6 +53,35 @@ def listall(fs, coll):
             return out
 
 
+DONE = {"erledigt", "geklärt", "geklaert", "done"}
+
+
+def _purge(fs, cid, c):
+    """Removes a cleared case completely (see above). Returns True when done."""
+    s = fs.s
+    b = fs.get(f"communityBlocked/{cid}") or {}
+    ch, msg, img = b.get("ch") or c.get("ch"), b.get("msg") or c.get("msg"), b.get("img") or ""
+    if ch and msg:
+        m = fs.get(f"community/{ch}/msgs/{msg}")
+        if m is not None and m.get("ok") is not True:  # released by ISR in the meantime: the message stays
+            im = m.get("img") if isinstance(m.get("img"), dict) else {}
+            img = img or (im.get("url") if isinstance(im.get("url"), str) else "")
+            r = s.delete(f"{fs.base}/community/{ch}/msgs/{msg}", timeout=30)
+            if r.status_code != 404:
+                r.raise_for_status()
+    if img:
+        o = re.search(r"/o/([^?]+)", img)
+        if o:
+            r = s.delete(f"{archive_drive.GCS}/storage/v1/b/{archive_drive.BUCKET}/o/{o.group(1)}", timeout=30)
+            if r.status_code not in (200, 204, 404):
+                print(f"chat follow-up: photo of case {cid} not deleted ({r.status_code})")
+    for path in (f"communityBlocked/{cid}", f"communityFollowup/{cid}"):
+        r = s.delete(f"{fs.base}/{path}", timeout=30)
+        if r.status_code != 404:
+            r.raise_for_status()
+    return True
+
+
 def run(s, project):
     fs = pp.FS(s, project)
     cases = listall(fs, "communityFollowup")
@@ -67,7 +102,7 @@ def run(s, project):
     rows.raise_for_status()
     have = {r[0]: r for r in rows.json().get("values", []) if r}
     ig = _ig()
-    new, back = [], 0
+    new, back, gone = [], 0, 0
     for cid, c in sorted(cases.items(), key=lambda x: str(x[1].get("t") or "")):
         if cid not in have:
             acc = fs.get(f"access/{c.get('uid')}") if c.get("uid") else None
@@ -83,10 +118,13 @@ def run(s, project):
         else:
             r = have[cid] + [""] * 11
             status, result = (r[9] or "").strip(), (r[10] or "").strip()
+            if status.lower() in DONE:
+                gone += _purge(fs, cid, c)
+                continue
             if status != (c.get("status") or "") or result != (c.get("result") or ""):
                 fs.set(f"communityFollowup/{cid}", {"status": status, "result": result})
                 back += 1
     if new:
         g.post(f"{SHEETS}/{sheet}/values/Fälle!A:K:append", params={"valueInputOption": "RAW", "insertDataOption": "INSERT_ROWS"},
                json={"values": new}, timeout=30).raise_for_status()
-    return f"chat follow-up: {len(new)} new case(s) in the sheet, {back} status update(s)"
+    return f"chat follow-up: {len(new)} new case(s) in the sheet, {back} status update(s), {gone} cleared case(s) removed"
