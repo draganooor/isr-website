@@ -663,7 +663,7 @@ def main():
             try:  # community chat posts translated within a minute (community_translate.py)
                 import community_translate
                 out = community_translate.run(s, project)
-                if "nothing new" not in out and "not set" not in out:
+                if "nothing new" not in out and "no API key" not in out:
                     print(out)
             except Exception as e:
                 print("community translate failed:", e)

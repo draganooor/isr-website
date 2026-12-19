@@ -7,6 +7,7 @@ import { startTracks, endTracks } from "./tracks.js?v=3";
 import { startWheel } from "./wheel.js?v=43";
 import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";
+import { startTranslateKey } from "./translate.js?v=1";
 import { startPhotos } from "./photos.js?v=1";
 import { startActivity, stopActivity } from "../portal/activity.js?v=1";
 import { startLog } from "./activity.js?v=2";
@@ -172,6 +173,7 @@ function start() {
   startWheel(unsub); // prize wheel wins (admin/wheel.js)
   startPush(unsub); // push messages booked in Mission Control (admin/push.js)
   startStats(unsub); // website statistics from Plausible (admin/stats.js)
+  startTranslateKey(unsub); // Claude API key for the community chat translations (admin/translate.js)
   startPhotos(unsub); // residents' photos from "Your page" (admin/photos.js)
   startLog(unsub); // activity log of Mission Control (admin/activity.js)
   if (!window.__tt) { window.__tt = 1; startTierTest(); } // booking calendar per tier, test view (admin/tiertest.js)

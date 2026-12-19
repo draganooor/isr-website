@@ -11,15 +11,17 @@ The DJ's own text is never changed. The script only adds two fields to the messa
   trSrc  the exact text that was translated. portal/community.js shows tr only while trSrc == text, so after the DJ
          edits the post the old translation disappears until the edited text is translated (picked up via "edited").
 
-Needs the repository secret ANTHROPIC_API_KEY (without it: does nothing).
+The Claude API key is entered on the admin page (tab Community, admin/translate.js) and read from Firestore
+adminsecrets/anthropic (Dragan: no new secrets on GitHub). Without a key the script does nothing.
+Model: Claude Haiku 5.5, plenty for translating short chat posts, about 0.1 cent per post for all 19 languages.
 State: private/communityTranslate {t, e}: newest message time / edit time handled. The first run looks 7 days back,
 so posts that are already in the chat get their translation too."""
-import datetime as dt, json, os, re
+import datetime as dt, json, re
 import paypal_donations as pp
 
 CHANNELS = ("announcements", "general", "collabs")
 BACKFILL = dt.timedelta(days=7)
-MODEL = "claude-opus-5-5"
+MODEL = "claude-haiku-5-5"
 LANGS = {"en": "English", "de": "German", "es": "Spanish", "it": "Italian", "fr": "French", "pt": "Portuguese", "nl": "Dutch",
          "da": "Danish", "cs": "Czech", "el": "Greek", "et": "Estonian", "fi": "Finnish", "hu": "Hungarian", "bg": "Bulgarian",
          "hr": "Croatian", "bs": "Bosnian", "sr": "Serbian (Latin script)", "tr": "Turkish", "ja": "Japanese"}  # = portal/i18n.js LANGS
@@ -63,10 +65,9 @@ def translate(client, text):
     if not re.search(r"[^\W\d_]{2,}", text):  # no words at all: emojis, numbers, punctuation
         return "", {}
     want = ", ".join(f"{k} = {v}" for k, v in LANGS.items())
-    r = client.beta.messages.create(
+    r = client.messages.create(
         model=MODEL, max_tokens=32000, system=SYSTEM,
         output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
-        betas=["server-side-fallback-2026-07-01"], fallbacks="default",
         messages=[{"role": "user", "content": f"Languages: {want}\n\nPost:\n<post>\n{text}\n</post>"}])
     if r.stop_reason in ("refusal", "max_tokens"):
         raise RuntimeError(f"no translation ({r.stop_reason})")
@@ -85,11 +86,12 @@ def save(fs, path, lang, tr, src):
 
 
 def run(s, project):
-    if not os.environ.get("ANTHROPIC_API_KEY", "").strip():
-        return "community translate: ANTHROPIC_API_KEY not set, skipped"
-    import anthropic
-    client = anthropic.Anthropic()
     fs = pp.FS(s, project)
+    key = str((fs.get("adminsecrets/anthropic") or {}).get("key") or "").strip()
+    if not key:
+        return "community translate: no API key yet (admin page, tab Community), skipped"
+    import anthropic
+    client = anthropic.Anthropic(api_key=key)
     state = fs.get("private/communityTranslate") or {}
     start = (dt.datetime.now(dt.timezone.utc) - BACKFILL).strftime("%Y-%m-%dT%H:%M:%SZ")
     since_t = state.get("t") if _ts(state.get("t")) else start
