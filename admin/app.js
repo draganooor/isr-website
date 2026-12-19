@@ -3,7 +3,7 @@ import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, 
 import { welcomeMail } from "../portal/welcome-mail.js";
 import { requestDeclineMail } from "../portal/access-mail.js";
 import { startGuests } from "./guests.js?v=13";
-import { startTracks, endTracks } from "./tracks.js?v=5";
+import { startTracks, endTracks } from "./tracks.js?v=6";
 import { startWheel } from "./wheel.js?v=45";
 import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";

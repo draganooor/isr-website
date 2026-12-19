@@ -55,7 +55,7 @@ export function startTracks(unsub) {
       || '<li class="mute">Keine neuen Tracks.</li>';
     $("#tracksOk").innerHTML = ok.map(x => item(x,
       `<button class="btn" data-tdl="${esc(x.id)}">Herunterladen</button>${x.driveLink ? `<a class="btn ghost" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}<button class="btn ghost" data-trot="${esc(x.id)}">In Rotation ✓</button>`,
-      `<p class="small">Zusage geschickt ${esc(fmtTs(x.approvedAt))}. Bei Radio King in den Ordner <b>Music</b> hochladen, dann „In Rotation ✓“ tippen. Titel, DJ-Name und Cover sind schon in der Datei.</p>`)).join("")
+      `<p class="small">Zusage geschickt ${esc(fmtTs(x.approvedAt))}. Claude lädt den Track von selbst bei Radio King in den Ordner <b>Music</b>. Sobald er zum ersten Mal läuft, rutscht er hier automatisch nach „In Rotation“. Die Knöpfe brauchst du nur, falls du es selbst machen willst.</p>`)).join("")
       || '<li class="mute">Nichts hochzuladen.</li>';
     $("#tracksRot").innerHTML = rot.map(x => `<li><b>${esc(x.artist || x.name)} – ${esc(x.title)}</b> <span class="mute small">· ${x.plays ? `${x.plays}× gespielt, zuletzt ${esc(fmtTs(x.lastPlayedAt))}` : "noch nicht gespielt"}</span>
       <div class="actions"><button class="btn ghost bad" data-tend="${esc(x.id)}">Aus Rotation nehmen</button></div></li>`).join("")
