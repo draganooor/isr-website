@@ -556,4 +556,5 @@ export const T = [
 /*553*/ "Entesos",
 /*554*/ "Això porta la comunicació entre els residents, i entre els residents i el nostre equip, al nivell més alt i redueix els malentesos a zero.",
 /*555*/ "Comunitat / Xats",
+/*556*/ "Tot el xat apareix en la llengua que has triat. Pots escriure en qualsevol llengua, també en la que has triat. Els altres participants veuen el que escrius en la seva pròpia llengua.",
 ];

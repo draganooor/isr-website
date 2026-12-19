@@ -556,4 +556,5 @@ export const T = [
 /*553*/ "Rozumím",
 /*554*/ "Tím se komunikace mezi rezidenty navzájem i mezi rezidenty a naším týmem dostává na absolutně nejvyšší úroveň a nedorozumění klesají na nulu.",
 /*555*/ "Komunita / Chaty",
+/*556*/ "Celý chat se zobrazuje ve tvém zvoleném jazyce. Můžeš psát v jakémkoli jazyce, včetně toho zvoleného. Ostatní účastníci vidí, co píšeš, ve svém vlastním jazyce.",
 ];

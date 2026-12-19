@@ -556,4 +556,5 @@ export const T = [
 /*553*/ "Anladım",
 /*554*/ "Bu, resident'lar arasındaki ve resident'larla ekibimiz arasındaki iletişimi kesinlikle en üst seviyeye taşıyor ve yanlış anlaşılmaları sıfıra indiriyor.",
 /*555*/ "Topluluk / Sohbetler",
+/*556*/ "Tüm sohbet seçtiğin dilde görünür. Seçtiğin dil de dahil, istediğin herhangi bir dilde yazabilirsin. Diğer katılımcılar yazdıklarını kendi dillerinde görür.",
 ];

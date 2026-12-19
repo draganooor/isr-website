@@ -54,6 +54,7 @@ export function startCommunity(opts) {
     <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}<button type="button" data-ch="people">${esc(t("Residents"))}</button>${admin ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
     <div class="cpushbar hidden"></div>
     <p class="mute small cinfo"></p>
+    <div class="ctip hidden"><span>🌍 ${esc(t("The whole chat appears in your chosen language. You can write in any language you like, including your chosen language. The other chat members see what you write in their own language."))}</span><button type="button" class="btn ghost">${esc(t("Got it"))}</button></div>
     <div class="cpins hidden"></div>
     <div class="cbody">
       <div class="cmsgs" aria-live="polite"></div>
@@ -367,6 +368,18 @@ export function startCommunity(opts) {
     });
   }
 
+  // small one-time tip on the first visit of the chat (Dragan 19.12.2026): the chat is in your language, write in any language.
+  // Once per account (communityMembers/{uid}.chatTip, set when "Got it" is tapped); test login: this browser only.
+  const TIP_LS = `isr-comm-chattip-${me.uid}`;
+  function chatTip() {
+    const box = q(".ctip"); box.classList.remove("hidden");
+    box.querySelector("button").onclick = () => {
+      box.classList.add("hidden");
+      if (acc.test) { try { localStorage.setItem(TIP_LS, "1"); } catch (e) {} return; }
+      fsM.setDoc(fsM.doc(db, "communityMembers", me.uid), { slug: acc.slug, name: acc.name, chatTip: true, t: fsM.serverTimestamp() }, { merge: true }).catch(() => {});
+    };
+  }
+
   // the messages are only loaded once the tab is opened (Firestore reads), the unread mark costs one read per login
   return {
     show() {
@@ -374,7 +387,11 @@ export function startCommunity(opts) {
       if (!started) {
         started = true; pick(first);
         loadPeople().then(() => draw()).catch(() => {});
-        if (!admin && !acc.test) fsM.setDoc(fsM.doc(db, "communityMembers", me.uid), { slug: acc.slug, name: acc.name, t: fsM.serverTimestamp() }, { merge: true }).catch(() => {});
+        if (!admin && !acc.test) {
+          const ref = fsM.doc(db, "communityMembers", me.uid);
+          fsM.getDoc(ref).then(d => { if (!(d.exists() && d.data().chatTip === true)) chatTip(); }, () => {});
+          fsM.setDoc(ref, { slug: acc.slug, name: acc.name, t: fsM.serverTimestamp() }, { merge: true }).catch(() => {});
+        } else if (acc?.test) { try { if (!localStorage.getItem(TIP_LS)) chatTip(); } catch (e) {} }
       }
       if (cur !== "people") { draw(); list.scrollTop = list.scrollHeight; }
       badge();

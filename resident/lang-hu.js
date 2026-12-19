@@ -556,4 +556,5 @@ export const T = [
 /*553*/ "Értem",
 /*554*/ "Ez a rezidensek egymás közötti, valamint a rezidensek és csapatunk közötti kommunikációt az abszolút legmagasabb szintre emeli, és nullára csökkenti a félreértéseket.",
 /*555*/ "Közösség / Chatek",
+/*556*/ "Az egész chat a választott nyelveden jelenik meg. Bármilyen nyelven írhatsz, a választott nyelveden is. A többi résztvevő a saját nyelvén látja, amit írsz.",
 ];

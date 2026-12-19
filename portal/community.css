@@ -5,6 +5,9 @@
 .ctabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .ctabs .n{position:absolute;top:-3px;inset-inline-end:-2px;width:10px;height:10px;border-radius:50%;background:#e0644a;color:transparent;font-size:0;overflow:hidden}
 .cinfo{margin:10px 2px 8px}
+.ctip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#fbefe9;font-size:13.5px;line-height:1.45}
+.ctip.hidden{display:none}
+.ctip .btn{min-height:30px;font-size:13px;padding:0 12px}
 .cpins{display:grid;gap:4px;margin:0 0 8px}
 .cpins button{text-align:start;border:0;border-radius:10px;background:#fbefe9;padding:8px 12px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmsgs{height:min(62vh,560px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:14px;padding:10px 8px;scroll-behavior:auto}
