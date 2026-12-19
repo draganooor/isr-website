@@ -4,15 +4,16 @@ PRODID:-//Ibiza Stardust Radio//DJ shows//EN
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
-UID:spacemonkey-20261219T1900@ibizastardustradio
-DTSTAMP:20261020T180000Z
-DTSTART:20261219T180000Z
-DTEND:20261219T190000Z
+UID:spacemonkey-20270619T1900@ibizastardustradio
+DTSTAMP:20270420T170000Z
+DTSTART:20270619T170000Z
+DTEND:20270619T180000Z
 SUMMARY:SPACEMONKEY on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
 URL:https://ibizastardustradio.com/#dj-spacemonkey
 LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
+STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M
