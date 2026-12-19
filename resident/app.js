@@ -366,22 +366,36 @@ function previewOver(u) {
     if (a && a.role !== "preview" && !a.disabled) onAuth(u);
   }, () => {}));
 }
-// The residencies right in Mission Control (Dragan 19.12.2026: show them here, not only a link): the Patreon tiers from
-// tiers.json (written by the daily Patreon sync, same as /join/), each with its button to Patreon's checkout. Patreon's
-// own texts stay as they are (English); the frame around them speaks the DJ's language.
+// The residencies right in Mission Control (Dragan 19.12.2026): our own cards and texts instead of Patreon's page. Price,
+// checkout link and "fully booked" come from tiers.json (daily Patreon sync, same as /join/); name and lines are ours,
+// by Patreon tier id. A tier we don't know yet shows its Patreon title and price only.
+const TIER_TEXT = {
+  6939365: ["Basic", "1 slot per month, 01:00–11:00", "Mixcloud only, no SoundCloud or resident party"],
+  25119235: ["Noon", "1 slot per month, Mon–Thu, 12:00–15:00"],
+  25119134: ["Weekday", "1 slot per month, Mon–Thu"],
+  25119167: ["Weekend", "1 slot per month, Fri–Sun"],
+  25119177: ["Weekday Plus", "2 slots per month, Mon–Thu"],
+  25119190: ["Weekend Plus", "2 slots per month, Fri–Sun"],
+  23610160: ["Emerging Talent", "1 slot per week, Mon–Thu", "1 push message per month to all app users (over 10,000)"],
+  23610185: ["Rising Star", "1 slot per week, Fri–Sun", "1 push message per month to all app users (over 10,000)"],
+};
+const TIER_ALL = ["Book and upload your shows yourself (WAV too)", "Instagram collab poster before every show and a spot on the line-up poster",
+  "Your resident page on our website", "Community chat with residents worldwide, everyone in their own language", "Upload to Mixcloud and SoundCloud",
+  "Prize wheel", "Our annual resident party in Ibiza"];
 function previewTiers(box) {
-  const lines = html => { const d = new DOMParser().parseFromString(String(html || "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|li|div|h\d)>/gi, "\n"), "text/html");
-    return (d.body.textContent || "").split("\n").map(l => l.replace(/^[\s•\-–*✓✔➡️]+/u, "").trim()).filter(Boolean); };
   const price = (c, cur) => { try { return new Intl.NumberFormat(LOC, { style: "currency", currency: cur || "EUR", minimumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100); } catch (e) { return (c / 100).toFixed(2) + " " + (cur || ""); } };
-  box.innerHTML = `<h2>${esc(t("Choose your residency"))}</h2><p class="mute small">${esc(t("Loading…"))}</p>`;
+  const head = `<h2>${esc(t("Choose your residency"))}</h2><p class="mute">${esc(t("All residencies run through Patreon and can be cancelled monthly. Once you join, this login becomes your full Mission Control within a few minutes."))}</p>`;
+  box.innerHTML = head + `<p class="mute small">${esc(t("Loading…"))}</p>`;
   fetch("../tiers.json?" + Date.now()).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
     const ts = (d.tiers || []).filter(x => x.url);
     if (!ts.length) throw 0;
-    box.innerHTML = `<h2>${esc(t("Choose your residency"))}</h2><div class="pvtiers">${ts.map(x => `<div class="pvtier${x.soldOut ? " out" : ""}">
-      <h3>${esc(x.title)}</h3><div class="pvprice">${esc(t("{price} / month", { price: price(x.cents, d.currency) }))}</div>
-      ${lines(x.description).length ? `<details><summary>${esc(t("Show details"))}</summary><ul>${lines(x.description).map(l => `<li>${esc(l)}</li>`).join("")}</ul></details>` : ""}
-      ${x.soldOut ? `<span class="btn ghost" aria-disabled="true">${esc(t("Fully booked"))}</span>` : `<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(t("Join on Patreon"))}</a>`}</div>`).join("")}</div>`;
-  }).catch(() => { box.innerHTML = `<h2>${esc(t("Choose your residency"))}</h2><div class="actions"><a class="btn" href="https://www.patreon.com/ibizastardustradio" target="_blank" rel="noopener">${esc(t("Join on Patreon"))}</a></div>`; });
+    box.innerHTML = head + `<div class="pvtiers">${ts.map(x => { const [name, ...ls] = TIER_TEXT[x.id] || [x.title]; return `<div class="pvtier${x.soldOut ? " out" : ""}">
+      <h3>${esc(name)}</h3><div class="pvprice">${esc(t("{price} / month", { price: price(x.cents, d.currency) }))}</div>
+      ${ls.length ? `<ul>${ls.map(l => `<li>${esc(t(l))}</li>`).join("")}</ul>` : ""}
+      ${x.soldOut ? `<span class="btn ghost" aria-disabled="true">${esc(t("Fully booked"))}</span>` : `<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(t("Join on Patreon"))}</a>`}</div>`; }).join("")}</div>
+      <h3 class="pvall">${esc(t("Every residency includes"))}</h3><ul class="pvallist">${TIER_ALL.map(l => `<li>${esc(t(l))}</li>`).join("")}</ul>
+      <p class="mute small">${esc(t("All times are Ibiza time."))}</p>`;
+  }).catch(() => { box.innerHTML = head + `<div class="actions"><a class="btn" href="https://www.patreon.com/ibizastardustradio" target="_blank" rel="noopener">${esc(t("Join on Patreon"))}</a></div>`; });
 }
 document.addEventListener("click", e => {
   if (!e.target.closest("[data-pvtiers]")) return;
