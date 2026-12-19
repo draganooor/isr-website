@@ -555,4 +555,5 @@ export const T = [
 /*552*/ "Tästä lähtien kaikki viestintämme kanssasi tapahtuu sinun kielelläsi, myös jokainen tiedote kanavalla ”Tiedotteet”.",
 /*553*/ "Selvä",
 /*554*/ "Tämä nostaa viestinnän residenttien kesken sekä residenttien ja tiimimme välillä ehdottomasti korkeimmalle tasolle ja vähentää väärinkäsitykset nollaan.",
+/*555*/ "Yhteisö / Chatit",
 ];

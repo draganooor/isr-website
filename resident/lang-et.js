@@ -555,4 +555,5 @@ export const T = [
 /*552*/ "Nüüdsest käib kogu meie suhtlus sinuga sinu keeles, ka iga teadaanne kanalis „Teadaanded“.",
 /*553*/ "Selge",
 /*554*/ "See viib suhtluse residentide vahel ning residentide ja meie meeskonna vahel absoluutselt kõrgeimale tasemele ja vähendab arusaamatused nullini.",
+/*555*/ "Kogukond / Vestlused",
 ];

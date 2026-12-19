@@ -555,4 +555,5 @@ export const T = [
 /*552*/ "No šī brīža visa mūsu saziņa ar tevi notiek tavā valodā, ieskaitot katru paziņojumu kanālā “Paziņojumi”.",
 /*553*/ "Skaidrs",
 /*554*/ "Tas paceļ saziņu starp rezidentiem, kā arī starp rezidentiem un mūsu komandu, absolūti augstākajā līmenī un samazina pārpratumus līdz nullei.",
+/*555*/ "Kopiena / Tērzēšanas",
 ];
