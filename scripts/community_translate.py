@@ -129,7 +129,7 @@ def run(s, project):
     start = (dt.datetime.now(dt.timezone.utc) - BACKFILL).strftime("%Y-%m-%dT%H:%M:%SZ")
     since_t = state.get("t") if _ts(state.get("t")) else start
     since_e = state.get("e") if _ts(state.get("e")) else start
-    done = translated = 0
+    done = translated = 0; lags = []
     new_t, new_e = since_t, since_e
     for ch in CHANNELS:
         for field, since in (("t", since_t), ("edited", since_e)):
@@ -142,6 +142,8 @@ def run(s, project):
                         raise
                     save(fs, m["_path"], lang, tr, m["text"])
                     done += 1; translated += lang not in ("", "en")
+                    if field == "t":  # seconds from sending to the saved translation, for the log
+                        lags.append(round((dt.datetime.now(dt.timezone.utc) - _ts(m["_raw"])).total_seconds(), 1))
                 if field == "t" and _ts(m["_raw"]) > _ts(new_t):
                     new_t = m["_raw"]
                 if field == "edited" and _ts(m["_raw"]) > _ts(new_e):
@@ -149,7 +151,7 @@ def run(s, project):
     if new_t != state.get("t") or new_e != state.get("e"):
         fs.s.patch(f"{fs.base}/private/communityTranslate", json={"fields": {"t": {"timestampValue": new_t}, "e": {"timestampValue": new_e}}},
                    timeout=30).raise_for_status()
-    return f"community translate: {done} translated, {translated} not in English" if done else "community translate: nothing new"
+    return f"community translate: {done} translated, {translated} not in English, seconds after sending: {lags}" if done else "community translate: nothing new"
 
 
 def watch(session):
