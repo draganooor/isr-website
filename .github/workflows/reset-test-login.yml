@@ -1,0 +1,38 @@
+name: Reset test login language (one-off)
+# Dragan 19.12.2026: the test login (test@ibizastardustradio.com) picks its language again at the next login, and
+# testReset goes up by one so Mission Control shows the language notes again (portal/community.js keys).
+on:
+  push:
+    branches: [claude/reset-test-1797676231]
+    paths: [.github/workflows/reset-test-login.yml]
+permissions:
+  contents: write
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth
+      - run: |
+          cd scripts && python -u - <<'PY' | tee /tmp/out.txt
+          import sync_calendar as c, paypal_donations as pp
+          s, project = c.session(); fs = pp.FS(s, project)
+          hits = fs.query("access", "email", "test@ibizastardustradio.com")
+          print("test logins:", len(hits))
+          for uid, d in hits:
+              n = int(float(d.get("testReset") or 0)) + 1
+              r = s.patch(f"{fs.base}/access/{uid}", params=[("updateMask.fieldPaths", "lang"), ("updateMask.fieldPaths", "testReset")],
+                          json={"fields": {"testReset": {"integerValue": str(n)}}}, timeout=30)
+              r.raise_for_status()
+              for f in ("langNote", "chatTip"):
+                  pass  # the test login keeps these in its browser (never in communityMembers)
+              print("reset ok, lang removed, testReset =", n)
+          PY
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+      - run: |
+          cp /tmp/out.txt reset-result.txt
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reset-result.txt && git commit -m "reset result" && git push origin HEAD:claude/reset-test-1797676231
