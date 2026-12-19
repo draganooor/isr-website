@@ -575,4 +575,12 @@ export const T = [
 /*572*/ "Bu parçanın, içinde kullanılan her sample dahil, tüm haklarına sahibim. Bootleg veya resmi olmayan bir remix değildir.",
 /*573*/ "Yayınlanmış parçanın Beatport, Traxsource, Spotify veya Apple Music linkini yapıştır.",
 /*574*/ "Bu parçanın, sample'lar dahil, tüm haklarına sahip olduğunu onayla.",
+/*575*/ "Önizlemen sona erdi",
+/*576*/ "Tekrar hoş geldin, {name}!",
+/*577*/ "Bu, Mission Control önizlemen; {date} tarihine kadar açık. Etrafa göz at ve her şeyin nasıl çalıştığını gör: topluluk sohbetlerini ve rezervasyon takvimini okuyabilirsin. Diğer her şey gösteriliyor, ancak yalnızca resident'lar kullanabilir.",
+/*578*/ "Patreon'da yeniden resident ol, bu giriş birkaç dakika içinde tam Mission Control'ün olur, başka bir şey yapmana gerek yok.",
+/*579*/ "Yeniden resident ol",
+/*580*/ "Mission Control önizlemen sona erdi. Seni Ibiza Stardust Radio'da yeniden görmeyi çok isteriz!",
+/*581*/ "Böyle çalışıyor. Kullanmak için yeniden resident ol.",
+/*582*/ "Önizleme: sohbetleri okuyabilirsin. Yalnızca resident'lar yazabilir.",
 ];

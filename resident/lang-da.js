@@ -575,4 +575,12 @@ export const T = [
 /*572*/ "Jeg ejer alle rettigheder til dette nummer, også til hvert sample, der er brugt i det. Det er hverken en bootleg eller et uofficielt remix.",
 /*573*/ "Indsæt linket til dit udgivne nummer på Beatport, Traxsource, Spotify eller Apple Music.",
 /*574*/ "Bekræft, at du ejer alle rettigheder til dette nummer, også til samples.",
+/*575*/ "Din forhåndsvisning er slut",
+/*576*/ "Velkommen tilbage, {name}!",
+/*577*/ "Dette er din forhåndsvisning af Mission Control, åben indtil {date}. Kig dig omkring og se, hvordan alt fungerer: du kan læse community-chattene og bookingkalenderen. Alt andet vises, men kun residents kan bruge det.",
+/*578*/ "Bliv resident igen på Patreon, så bliver dette login til dit fulde Mission Control inden for få minutter, du skal ikke gøre andet.",
+/*579*/ "Bliv resident igen",
+/*580*/ "Din forhåndsvisning af Mission Control er slut. Vi vil meget gerne have dig tilbage på Ibiza Stardust Radio!",
+/*581*/ "Sådan fungerer det. Bliv resident igen for at bruge det.",
+/*582*/ "Forhåndsvisning: du kan læse chattene. Kun residents kan skrive.",
 ];

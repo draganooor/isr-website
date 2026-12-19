@@ -575,4 +575,12 @@ export const T = [
 /*572*/ "Posiadam wszystkie prawa do tego utworu, łącznie z każdym użytym samplem. To nie jest bootleg ani nieoficjalny remiks.",
 /*573*/ "Wklej link do swojego wydanego utworu na Beatporcie, Traxsource, Spotify lub Apple Music.",
 /*574*/ "Potwierdź, że posiadasz wszystkie prawa do tego utworu, łącznie z samplami.",
+/*575*/ "Twój podgląd się zakończył",
+/*576*/ "Witaj ponownie, {name}!",
+/*577*/ "To jest Twój podgląd Mission Control, dostępny do {date}. Rozejrzyj się i zobacz, jak wszystko działa: możesz czytać czaty społeczności i kalendarz rezerwacji. Wszystko inne jest widoczne, ale korzystać z tego mogą tylko rezydenci.",
+/*578*/ "Dołącz ponownie jako rezydent na Patreonie, a ten login w ciągu kilku minut stanie się Twoim pełnym Mission Control, nic więcej nie musisz robić.",
+/*579*/ "Zostań ponownie rezydentem",
+/*580*/ "Twój podgląd Mission Control się zakończył. Bardzo chcielibyśmy znowu gościć Cię w Ibiza Stardust Radio!",
+/*581*/ "Tak to działa. Zostań ponownie rezydentem, aby z tego korzystać.",
+/*582*/ "Podgląd: możesz czytać czaty. Pisać mogą tylko rezydenci.",
 ];

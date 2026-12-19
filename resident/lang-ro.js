@@ -575,4 +575,12 @@ export const T = [
 /*572*/ "Dețin toate drepturile asupra acestei piese, inclusiv asupra fiecărui sample folosit. Nu este un bootleg sau un remix neoficial.",
 /*573*/ "Lipește linkul piesei tale lansate de pe Beatport, Traxsource, Spotify sau Apple Music.",
 /*574*/ "Confirmă că deții toate drepturile asupra acestei piese, inclusiv asupra sample-urilor.",
+/*575*/ "Previzualizarea ta s-a încheiat",
+/*576*/ "Bine ai revenit, {name}!",
+/*577*/ "Aceasta este previzualizarea ta Mission Control, deschisă până la {date}. Uită-te în jur și vezi cum funcționează totul: poți citi chaturile comunității și calendarul de rezervări. Tot restul este afișat, dar doar rezidenții îl pot folosi.",
+/*578*/ "Redevino rezident pe Patreon și acest cont devine Mission Control-ul tău complet în câteva minute, fără să mai faci nimic.",
+/*579*/ "Redevino rezident",
+/*580*/ "Previzualizarea ta Mission Control s-a încheiat. Ne-ar plăcea mult să te avem din nou la Ibiza Stardust Radio!",
+/*581*/ "Așa funcționează. Redevino rezident ca să îl folosești.",
+/*582*/ "Previzualizare: poți citi chaturile. Doar rezidenții pot scrie.",
 ];

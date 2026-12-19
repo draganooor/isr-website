@@ -575,4 +575,12 @@ export const T = [
 /*572*/ "Omistan kaikki oikeudet tähän kappaleeseen, myös jokaiseen siinä käytettyyn sampleen. Se ei ole bootleg eikä epävirallinen remix.",
 /*573*/ "Liitä julkaistun kappaleesi linkki Beatportista, Traxsourcesta, Spotifysta tai Apple Musicista.",
 /*574*/ "Vahvista, että omistat kaikki oikeudet tähän kappaleeseen, myös sampleihin.",
+/*575*/ "Esikatselusi on päättynyt",
+/*576*/ "Tervetuloa takaisin, {name}!",
+/*577*/ "Tämä on Mission Controlin esikatselusi, avoinna {date} asti. Katsele ympärillesi ja näe, miten kaikki toimii: voit lukea yhteisön chatteja ja varauskalenteria. Kaikki muu näytetään, mutta vain residentit voivat käyttää sitä.",
+/*578*/ "Liity Patreonissa uudelleen residentiksi, niin tästä kirjautumisesta tulee muutamassa minuutissa täysi Mission Controlisi, muuta ei tarvitse tehdä.",
+/*579*/ "Ryhdy uudelleen residentiksi",
+/*580*/ "Mission Controlin esikatselusi on päättynyt. Olisi upeaa saada sinut takaisin Ibiza Stardust Radioon!",
+/*581*/ "Näin se toimii. Ryhdy uudelleen residentiksi käyttääksesi sitä.",
+/*582*/ "Esikatselu: voit lukea chatteja. Vain residentit voivat kirjoittaa.",
 ];

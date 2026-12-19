@@ -575,4 +575,12 @@ export const T = [
 /*572*/ "Minden jog az enyém ezen a tracken, a benne használt összes sample-t is beleértve. Nem bootleg és nem nem hivatalos remix.",
 /*573*/ "Másold be a megjelent trackjed linkjét a Beatportról, Traxsource-ról, Spotifyról vagy Apple Musicról.",
 /*574*/ "Erősítsd meg, hogy minden jog a tiéd ezen a tracken, a sample-öket is beleértve.",
+/*575*/ "Az előnézeted véget ért",
+/*576*/ "Üdv újra, {name}!",
+/*577*/ "Ez a Mission Control előnézeted, {date}-ig nyitva. Nézz körül, és nézd meg, hogyan működik minden: olvashatod a közösségi chateket és a foglalási naptárt. Minden mást is látsz, de csak a rezidensek használhatják.",
+/*578*/ "Lépj be újra rezidensként a Patreonon, és ez a belépés néhány percen belül a teljes Mission Controloddá válik, mást nem kell tenned.",
+/*579*/ "Legyél újra rezidens",
+/*580*/ "A Mission Control előnézeted véget ért. Nagyon örülnénk, ha újra az Ibiza Stardust Radiónál lennél!",
+/*581*/ "Így működik. Legyél újra rezidens, hogy használhasd.",
+/*582*/ "Előnézet: olvashatod a chateket. Írni csak a rezidensek tudnak.",
 ];

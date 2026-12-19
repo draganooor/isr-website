@@ -575,4 +575,12 @@ export const T = [
 /*572*/ "Man pieder visas tiesības uz šo treku, arī uz katru tajā izmantoto semplu. Tas nav bootlegs vai neoficiāls remikss.",
 /*573*/ "Ielīmē sava izdotā treka saiti no Beatport, Traxsource, Spotify vai Apple Music.",
 /*574*/ "Apstiprini, ka tev pieder visas tiesības uz šo treku, arī uz sempliem.",
+/*575*/ "Tavs priekšskatījums ir beidzies",
+/*576*/ "Laipni lūdzam atpakaļ, {name}!",
+/*577*/ "Šis ir tavs Mission Control priekšskatījums, atvērts līdz {date}. Paskaties apkārt un uzzini, kā viss darbojas: vari lasīt kopienas čatus un rezervāciju kalendāru. Viss pārējais ir redzams, bet izmantot to var tikai rezidenti.",
+/*578*/ "Kļūsti atkal par rezidentu Patreon, un šī pieteikšanās dažu minūšu laikā kļūs par tavu pilno Mission Control, nekas cits nav jādara.",
+/*579*/ "Kļūt atkal par rezidentu",
+/*580*/ "Tavs Mission Control priekšskatījums ir beidzies. Mēs ļoti priecātos tevi atkal redzēt Ibiza Stardust Radio!",
+/*581*/ "Lūk, kā tas darbojas. Kļūsti atkal par rezidentu, lai to izmantotu.",
+/*582*/ "Priekšskatījums: vari lasīt čatus. Rakstīt var tikai rezidenti.",
 ];

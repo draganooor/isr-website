@@ -575,4 +575,12 @@ export const T = [
 /*572*/ "Saya memiliki semua hak atas lagu ini, termasuk setiap sampel yang digunakan di dalamnya. Ini bukan bootleg atau remix tidak resmi.",
 /*573*/ "Tempel tautan lagumu yang sudah dirilis di Beatport, Traxsource, Spotify, atau Apple Music.",
 /*574*/ "Konfirmasikan bahwa kamu memiliki semua hak atas lagu ini, termasuk sampelnya.",
+/*575*/ "Pratinjau kamu telah berakhir",
+/*576*/ "Selamat datang kembali, {name}!",
+/*577*/ "Ini pratinjau Mission Control kamu, terbuka sampai {date}. Lihat-lihat dan cari tahu cara kerja semuanya: kamu bisa membaca obrolan komunitas dan kalender pemesanan. Semua yang lain ditampilkan, tetapi hanya resident yang bisa menggunakannya.",
+/*578*/ "Bergabung lagi sebagai resident di Patreon dan login ini menjadi Mission Control lengkap kamu dalam beberapa menit, tanpa perlu melakukan apa pun lagi.",
+/*579*/ "Jadi resident lagi",
+/*580*/ "Pratinjau Mission Control kamu telah berakhir. Kami akan senang sekali menyambutmu kembali di Ibiza Stardust Radio!",
+/*581*/ "Begini cara kerjanya. Jadi resident lagi untuk menggunakannya.",
+/*582*/ "Pratinjau: kamu bisa membaca obrolan. Hanya resident yang bisa menulis.",
 ];

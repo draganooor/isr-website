@@ -576,4 +576,12 @@ export const KEYS = [
 /*572*/ "I own all rights to this track, including every sample used in it. It is not a bootleg or unofficial remix.",
 /*573*/ "Please paste the link to your released track on Beatport, Traxsource, Spotify or Apple Music.",
 /*574*/ "Please confirm that you own all rights to this track, including the samples.",
+/*575*/ "Your preview has ended",
+/*576*/ "Welcome back, {name}!",
+/*577*/ "This is your preview of Mission Control, open until {date}. Look around and see how everything works: you can read the community chats and the booking calendar. Everything else is shown, but only residents can use it.",
+/*578*/ "Rejoin as a resident on Patreon and this login becomes your full Mission Control within a few minutes, nothing else to do.",
+/*579*/ "Become a resident again",
+/*580*/ "Your preview of Mission Control has ended. We'd love to have you back on Ibiza Stardust Radio!",
+/*581*/ "This is how it works. Rejoin as a resident to use it.",
+/*582*/ "Preview: you can read the chats. Writing is only for residents.",
 ];

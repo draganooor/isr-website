@@ -575,4 +575,12 @@ export const T = [
 /*572*/ "Vlastním všechna práva k této skladbě, včetně každého použitého samplu. Není to bootleg ani neoficiální remix.",
 /*573*/ "Vlož odkaz na svou vydanou skladbu na Beatportu, Traxsource, Spotify nebo Apple Music.",
 /*574*/ "Potvrď, že vlastníš všechna práva k této skladbě, včetně samplů.",
+/*575*/ "Tvůj náhled skončil",
+/*576*/ "Vítej zpět, {name}!",
+/*577*/ "Toto je tvůj náhled Mission Control, otevřený do {date}. Rozhlédni se a podívej se, jak všechno funguje: můžeš číst komunitní chaty a rezervační kalendář. Vše ostatní je zobrazené, ale používat to mohou jen rezidenti.",
+/*578*/ "Staň se znovu rezidentem na Patreonu a tento přístup se během několika minut změní na tvůj plný Mission Control, nic dalšího nemusíš dělat.",
+/*579*/ "Znovu se stát rezidentem",
+/*580*/ "Tvůj náhled Mission Control skončil. Moc rádi tě zase uvidíme na Ibiza Stardust Radio!",
+/*581*/ "Takhle to funguje. Staň se znovu rezidentem a můžeš to používat.",
+/*582*/ "Náhled: chaty můžeš číst. Psát mohou jen rezidenti.",
 ];

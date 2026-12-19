@@ -575,4 +575,12 @@ export const T = [
 /*572*/ "I zotëroj të gjitha të drejtat për këtë këngë, përfshirë çdo sample të përdorur në të. Nuk është bootleg as remix jozyrtar.",
 /*573*/ "Ngjit lidhjen e këngës sate të publikuar në Beatport, Traxsource, Spotify ose Apple Music.",
 /*574*/ "Konfirmo që i zotëron të gjitha të drejtat për këtë këngë, përfshirë sample-t.",
+/*575*/ "Parapamja jote ka mbaruar",
+/*576*/ "Mirë se u ktheve, {name}!",
+/*577*/ "Kjo është parapamja jote e Mission Control, e hapur deri më {date}. Shiko përreth dhe shiko si funksionon gjithçka: mund të lexosh bisedat e komunitetit dhe kalendarin e rezervimeve. Gjithçka tjetër shfaqet, por vetëm rezidentët mund ta përdorin.",
+/*578*/ "Bëhu sërish rezident në Patreon dhe ky hyrje bëhet Mission Control yt i plotë brenda pak minutash, pa bërë asgjë tjetër.",
+/*579*/ "Bëhu sërish rezident",
+/*580*/ "Parapamja jote e Mission Control ka mbaruar. Do të na gëzonte shumë të të kemi sërish në Ibiza Stardust Radio!",
+/*581*/ "Kështu funksionon. Bëhu sërish rezident për ta përdorur.",
+/*582*/ "Parapamje: mund të lexosh bisedat. Vetëm rezidentët mund të shkruajnë.",
 ];

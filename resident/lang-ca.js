@@ -575,4 +575,12 @@ export const T = [
 /*572*/ "Tinc tots els drets d'aquest tema, inclòs cada sample que s'hi fa servir. No és un bootleg ni un remix no oficial.",
 /*573*/ "Enganxa l'enllaç del teu tema publicat a Beatport, Traxsource, Spotify o Apple Music.",
 /*574*/ "Confirma que tens tots els drets d'aquest tema, inclosos els samples.",
+/*575*/ "La teva previsualització ha acabat",
+/*576*/ "Benvingut de nou, {name}!",
+/*577*/ "Aquesta és la teva previsualització de Mission Control, oberta fins al {date}. Fes una ullada i mira com funciona tot: pots llegir els xats de la comunitat i el calendari de reserves. Tota la resta es mostra, però només els residents ho poden fer servir.",
+/*578*/ "Torna a ser resident a Patreon i aquest accés es convertirà en el teu Mission Control complet en pocs minuts, sense fer res més.",
+/*579*/ "Tornar a ser resident",
+/*580*/ "La teva previsualització de Mission Control ha acabat. Ens encantaria tenir-te de nou a Ibiza Stardust Radio!",
+/*581*/ "Així és com funciona. Torna a ser resident per fer-ho servir.",
+/*582*/ "Previsualització: pots llegir els xats. Només els residents poden escriure.",
 ];
