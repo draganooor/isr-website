@@ -141,14 +141,40 @@ class Models:
         for name, (m, cls) in self.heads.items():
             v = m(e).mean(0)
             out[name] = round(float(v[0]), 3) if "regression" in name else {c: round(float(x), 3) for c, x in zip(cls, v)}
+        if "voice_instrumental" in self.heads:  # share of ~3 s windows with singing/speech (mean alone hides full songs)
+            m, cls = self.heads["voice_instrumental"]; v = m(e)[:, list(cls).index("voice")]
+            out["voice_windows_pct"] = round(100 * float((v > 0.5).mean()), 1)
+            out["voice_peak"] = round(float(np.percentile(v, 90)), 3)
         a44 = self.load(filename=p, sampleRate=44100)()
         bpm, *_ = self.rhythm(a44); k, scale, strength = self.key(a44)
         out.update(bpm=round(float(bpm), 1), key=f"{k} {scale}")
         return out
 
 
+def intro_stats(x, sr=44100):
+    """DJ intro check (Dragan: no radio edit = long beat-only start). Harmonic share per 2 s block (median-filter HPSS on
+    the spectrogram); intro_beat_s = seconds from the start until the harmonic share first reaches 75 % of the track's median."""
+    from scipy.ndimage import median_filter
+    mono = x.mean(1)[: sr * 240]
+    n, hop = 2048, 1024
+    frames = np.lib.stride_tricks.sliding_window_view(mono, n)[::hop] * np.hanning(n)
+    S = np.abs(np.fft.rfft(frames, axis=1)).T  # freq x time
+    S = S[int(150 * n / sr):int(8000 * n / sr)]  # above kick and bass, where pads, chords and leads live
+    H, P = median_filter(S, size=(1, 17)), median_filter(S, size=(17, 1))
+    harm = (H ** 2 / (H ** 2 + P ** 2 + 1e-12) * S ** 2).sum(0) / ((S ** 2).sum(0) + 1e-12)
+    per = int(2 * sr / hop); blocks = [float(harm[i:i + per].mean()) for i in range(0, len(harm) - per, per)]
+    if not blocks:
+        return {}
+    med = float(np.median(blocks)); first = next((i for i, b in enumerate(blocks) if b >= med * 0.75), len(blocks))
+    return {"intro_beat_s": 2 * first, "harm_first30": round(float(np.mean(blocks[:15])), 3), "harm_median": round(med, 3)}
+
+
 def analyse(models, p):
     r = {**ffprobe(p), **loudness(p)}
+    try:
+        r.update(intro_stats(decode(p)))
+    except Exception as ex:
+        r["intro_error"] = str(ex)[:200]
     try:
         r.update(signal_stats(decode(p)))
     except Exception as ex:
