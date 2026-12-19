@@ -8,22 +8,6 @@ X-WR-CALDESC:Upcoming shows of FRANK TYRA on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:frank-tyra-20261218T1900@ibizastardustradio
-DTSTAMP:20261019T180000Z
-DTSTART:20261218T180000Z
-DTEND:20261218T190000Z
-SUMMARY:FRANK TYRA on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
-URL:https://ibizastardustradio.com/#dj-frank-tyra
-LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:FRANK TYRA starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:frank-tyra-20270115T1900@ibizastardustradio
 DTSTAMP:20261116T180000Z
 DTSTART:20270115T180000Z
@@ -96,6 +80,23 @@ UID:frank-tyra-20270521T1900@ibizastardustradio
 DTSTAMP:20270322T170000Z
 DTSTART:20270521T170000Z
 DTEND:20270521T180000Z
+SUMMARY:FRANK TYRA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-frank-tyra
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:FRANK TYRA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:frank-tyra-20270618T1900@ibizastardustradio
+DTSTAMP:20270419T170000Z
+DTSTART:20270618T170000Z
+DTEND:20270618T180000Z
 SUMMARY:FRANK TYRA on Ibiza Stardust Radio
 DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
  w is confirmed on the Monday of its week.

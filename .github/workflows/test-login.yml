@@ -1,0 +1,34 @@
+name: Test login
+# The one permanent test login of Mission Control (scripts/test_login.py, Dragan 18.12.2026). Runs once when merged,
+# and by hand if the test login ever has to be made again. A new password is printed encrypted (scripts/cleanup-pub.pem).
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/test-login.yml, scripts/test_login.py]
+  workflow_dispatch:
+    inputs:
+      new_password: {description: "Neues Passwort setzen", type: boolean, default: false}
+concurrency: {group: test-login, cancel-in-progress: false}
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/test_login.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          NEW_PASSWORD: ${{ inputs.new_password }}
+      - name: encrypt the new password (only the key behind scripts/cleanup-pub.pem reads it)
+        run: |
+          [ -f /tmp/lookup.json ] || exit 0
+          openssl rand -out /tmp/k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/lookup.json -out r.enc -pass file:/tmp/k.bin
+          openssl pkeyutl -encrypt -pubin -inkey scripts/cleanup-pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k.bin -out r.key.enc
+          echo "REPORT-KEY $(base64 -w0 r.key.enc)"; echo "REPORT-DATA $(base64 -w0 r.enc)"
+          rm -f /tmp/lookup.json /tmp/k.bin

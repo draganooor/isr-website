@@ -7,4 +7,21 @@ X-WR-CALNAME:DR.Gee · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of DR.Gee on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:dr-gee-20270105T2100@ibizastardustradio
+DTSTAMP:20261106T200000Z
+DTSTART:20270105T200000Z
+DTEND:20270105T210000Z
+SUMMARY:DR.Gee on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dr-gee
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DR.Gee starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

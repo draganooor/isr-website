@@ -3,10 +3,11 @@ import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, 
 import { welcomeMail } from "../portal/welcome-mail.js";
 import { requestDeclineMail } from "../portal/access-mail.js";
 import { startGuests } from "./guests.js?v=13";
-import { startTracks, endTracks } from "./tracks.js?v=3";
-import { startWheel } from "./wheel.js?v=39";
+import { startTracks, endTracks } from "./tracks.js?v=4";
+import { startWheel } from "./wheel.js?v=43";
 import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";
+import { startTranslateKey } from "./translate.js?v=1";
 import { startPhotos } from "./photos.js?v=1";
 import { startActivity, stopActivity } from "../portal/activity.js?v=1";
 import { startLog } from "./activity.js?v=2";
@@ -87,6 +88,31 @@ function drawGrid() {
     `<button type="button" class="slot${(hours?.[d] || []).map(Number).includes(h) ? " on" : ""}" data-wd="${d}" data-h="${h}">${pad(h)}</button>`).join("")}</div></div>`).join("");
 }
 $("#tierSel").addEventListener("change", drawGrid);
+// the one test login of Mission Control (scripts/test_login.py, Dragan 18.12.2026): one login, switched here between the
+// resident and the guest view. Its guest booking key can be opened again for the next test.
+let TESTACC = null;
+function drawTest() {
+  const a = TESTACC, box = $("#testLogin"); if (!box) return;
+  if (!a) { box.innerHTML = '<p class="mute small">Der Test-Login wird gerade angelegt.</p>'; return; }
+  const guest = a.role === "guest";
+  box.innerHTML = `<p><b>${esc(a.email)}</b> · zeigt gerade die <b>${guest ? "Gast" : "Resident"}</b>-Ansicht von Mission Control.</p>
+    <p class="mute small">Nie auf der Website, nicht in der Resident-Liste, nicht im Community-Chat. Gebuchte Test-Slots landen echt im Kalender: nach dem Test wieder absagen bzw. unten zurücksetzen.</p>
+    <div class="actions"><button class="btn${guest ? " ghost" : ""}" data-testrole="resident">Als Resident testen</button><button class="btn${guest ? "" : " ghost"}" data-testrole="guest">Als Gast testen</button>
+    <button class="btn ghost" data-testreset>Gast-Buchung zurücksetzen</button><a class="btn ghost" href="../resident/" target="_blank" rel="noopener">Mission Control öffnen</a></div><p class="msg" id="testMsg"></p>`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-testrole],[data-testreset]"); if (!b || !TESTACC) return;
+  try {
+    if (b.dataset.testrole) {
+      await fsM.updateDoc(fsM.doc(db, "access", TESTACC.id), { role: b.dataset.testrole });
+      return setMsg($("#testMsg"), "Umgestellt. Mission Control mit dem Test-Login neu laden.", "ok");
+    }
+    const ref = fsM.doc(db, "guestBook", TESTACC.bookKey), k = await fsM.getDoc(ref);
+    if (k.exists() && k.data().slot) await fsM.deleteDoc(fsM.doc(db, "slots", k.data().slot)).catch(() => {});
+    await fsM.updateDoc(ref, { status: "open", slot: fsM.deleteField(), bookedAt: fsM.deleteField() });
+    setMsg($("#testMsg"), "Gast-Buchung zurückgesetzt, der Test-Login kann wieder einen Gast-Slot buchen.", "ok");
+  } catch (err) { setMsg($("#testMsg"), niceError(err, true), "err"); }
+});
 function drawPeople() {
     const opts = cur => `<option value="">Automatisch (Patreon-Tier)</option>` + profileNames().map(n => `<option value="${esc(n)}"${n === cur ? " selected" : ""}>${esc(n)}</option>`).join("");
     $("#people").innerHTML = PEOPLE.map(x => `<li><b>${esc(x.name)}</b> <span class="mute small">${esc(x.email)}</span>${x.disabled ? ' <span class="pill">gesperrt</span>' : ""}
@@ -133,10 +159,10 @@ $("#blockForm").addEventListener("submit", async e => {
 // community chat: same view as the residents, plus moderation; ISR's fixed texts in German (resident/lang-3.js, column 0)
 let COMM = null;
 async function startComm() {
-  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=10"), import("../resident/lang-3.js?v=27")]);
+  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=13"), import("../resident/lang-3.js?v=34")]);
   const t = (s, v) => { let o = (S3[s] || [])[0] || s; if (v) o = o.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m); return o; };
   const tab = document.querySelector('[data-tab="community"]');
-  COMM = startCommunity({ root: $("#community"), tab, me: auth.currentUser, acc: null, admin: true, t, tn: (n, a, b) => t(n === 1 ? a : b, { n }), LOC: "de-DE" });
+  COMM = startCommunity({ root: $("#community"), tab, me: auth.currentUser, acc: null, admin: true, t, tn: (n, a, b) => t(n === 1 ? a : b, { n }), LOC: "de-DE", LANG: "de" });
   const c = COMM; unsub.push(() => { c.stop(); if (COMM === c) COMM = null; });
   if (tab.getAttribute("aria-selected") === "true") COMM.show();
 }
@@ -147,6 +173,7 @@ function start() {
   startWheel(unsub); // prize wheel wins (admin/wheel.js)
   startPush(unsub); // push messages booked in Mission Control (admin/push.js)
   startStats(unsub); // website statistics from Plausible (admin/stats.js)
+  startTranslateKey(unsub); // Claude API key for the community chat translations (admin/translate.js)
   startPhotos(unsub); // residents' photos from "Your page" (admin/photos.js)
   startLog(unsub); // activity log of Mission Control (admin/activity.js)
   if (!window.__tt) { window.__tt = 1; startTierTest(); } // booking calendar per tier, test view (admin/tiertest.js)
@@ -214,7 +241,8 @@ function start() {
   // people
   unsub.push(fsM.onSnapshot(fsM.collection(db, "access"), s => {
     // guest DJs have a login too (resident/guest.js), but they are no residents: not in this list
-    const l = docs(s).filter(a => a.role !== "guest").sort((a, b) => a.name.localeCompare(b.name));
+    const all = docs(s); TESTACC = all.find(a => a.test) || null; drawTest();
+    const l = all.filter(a => a.role !== "guest" && !a.test).sort((a, b) => a.name.localeCompare(b.name));
     PEOPLE = l; drawGrid(); drawPeople();
   }));
   // self sign-ups waiting for ISR (resident/app.js, scripts/access_requests.py)

@@ -821,9 +821,9 @@ function drawSpot() {
   const cover = !r && RK_NOW && /resident|guest/i.test(RK_NOW.artist || "") ? safeUrl(RK_NOW.cover) : "";
   const photo = r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : cover;
   const av = $("#spotAv"); av.style.setProperty("--h", hue(name));
-  av.innerHTML = (photo ? `<img src="${esc(photo)}" alt="${esc(name)}"${r ? faceAttr(photo) : ""}>` : esc(initials(name))) + '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  av.innerHTML = (photo ? `<img src="${esc(r ? web(photo) : photo)}" alt="${esc(name)}"${r ? faceAttr(photo) : ""}>` : esc(initials(name))) + '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
   av.href = r ? "#dj-" + r.slug : "#schedule";
-  $("#spotBg").style.backgroundImage = photo ? `url("${photo.replace(/["\\]/g, "")}")` : "none";
+  $("#spotBg").style.backgroundImage = photo ? `url("${(r ? web(photo) : photo).replace(/["\\]/g, "")}")` : "none";
   $("#spotName").textContent = name;
   $("#spotRole").textContent = (/guest/i.test(L.type || "") ? "Guest DJ" : "Resident DJ") + " · live on Ibiza Stardust Radio";
   $("#spotBio").textContent = r && r.bio ? r.bio : `${name} is on air right now. Press play and dance along.`;
@@ -955,10 +955,15 @@ function drawNext(r, box = $("#pNext"), max = 6) {
 // residents
 let ALL = [], shown = 18, onlyNew = false; // first 18 residents, "Show more" shows all the rest (Dragan, 11.12.2026)
 const fbUrl = u => typeof u === "string" && u.startsWith("https://firebasestorage.googleapis.com/") ? u : "";
+// small web copy of a photo a resident uploaded (scripts/web_photos.py, photo-web.json): the uploads are straight from
+// the camera, up to 3024x4032 and several MB, and on the iPhone dozens of them at once stayed grey or showed a "?"
+// (Dragan, 19.12.2026). Face boxes (faceAttr) stay keyed by the Storage URL.
+let WEB = {};
+const web = u => WEB[u] || u;
 // where the face is in each resident photo, found by scripts/face_focus.py (also for photos residents upload themselves)
 let FACES = {};
 const faceAttr = src => { const b = FACES[src]; return Array.isArray(b) && b.length === 4 ? ` data-face="${b.map(Number).join(",")}"` : ""; };
-const avHTML = r => { const p = fbUrl(r.photoUrl) || localUrl(r.photo); return p ? `<img src="${esc(p)}" alt="" loading="lazy"${faceAttr(p)}>` : esc(initials(r.name)); };
+const avHTML = r => { const p = fbUrl(r.photoUrl) || localUrl(r.photo); return p ? `<img src="${esc(web(p))}" alt="" loading="lazy"${faceAttr(p)}>` : esc(initials(r.name)); };
 // keep each resident's head in frame (Dragan, 11.12.2026: heads were cut off at the top or sat too low): the photo is never
 // changed, only the visible part moves. Whole head visible with a little room above it, face a bit above the middle.
 const focus = img => {
@@ -1001,7 +1006,7 @@ function route() {
     $("#pBio").textContent = r.bio || `${r.name} is a resident DJ on Ibiza Stardust Radio.`;
     const gal = (r.gallery || []).filter(fbUrl);
     $("#pGal").hidden = !gal.length;
-    $("#pGal").innerHTML = gal.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(r.name)}" loading="lazy"${faceAttr(u)}></a>`).join("");
+    $("#pGal").innerHTML = gal.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(web(u))}" alt="${esc(r.name)}" loading="lazy"${faceAttr(u)}></a>`).join("");
     drawIg(r); setFollow($("#pFollow"), r); drawNext(r); drawArchive(r);
     document.title = r.name + " · Ibiza Stardust Radio"; scrollTo(0, 0);
   } else { document.body.classList.remove("prof"); document.title = "Ibiza Stardust Radio"; }
@@ -1070,6 +1075,8 @@ const residentEdits = () => getJSON("chat-config.json").then(c => Promise.all([
     if (p.photoUrl && st(p.photoUrl) === "no") p.photoUrl = "";
     p.gallery = p.photos.filter(u => u && u !== p.photoUrl && ["ok", "top"].includes(st(u)));
     p.photoOk = !!p.photoUrl && ["ok", "top"].includes(st(p.photoUrl));
+    p.photoPick = p.photoUrl ? ((picks[slug] || {}).v || {})[photoId(p.photoUrl)] || "" : ""; // ISR's own choice
+    p.photoTime = +photoId(p.photoUrl) || 0; // upload time (ms), the photo's file name
     over[slug] = { ...(over[slug] || {}), ...p, t: (over[slug] || {}).t || Date.parse(d.createTime) };
     if (!p.photoUrl) { if ((over[slug] || {}).photoUrl === "") delete over[slug].photoUrl; }
   }
@@ -1081,21 +1088,27 @@ const patreonNow = () => getJSON("chat-config.json").then(c => getJSON(`https://
 // day each paying resident joined on Patreon (scripts/patreon_logins.py, every few minutes): newest residents first
 const joinedNow = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/joined?key=${c.firebase.apiKey}`))
   .then(d => JSON.parse(d.fields.data.stringValue || "{}")).catch(() => ({}));
-Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("faces.json").catch(() => ({})), joinedNow(), getJSON("photo-hidden.json").catch(() => ({}))]).then(([d, over, pay, faces, jd, photoHidden]) => {
-  FACES = faces;
+Promise.all([getJSON("residents.json"), residentEdits(), patreonNow(), getJSON("faces.json").catch(() => ({})), joinedNow(), getJSON("photo-hidden.json").catch(() => ({})), getJSON("photo-web.json").catch(() => ({}))]).then(([d, over, pay, faces, jd, photoHidden, webCopies]) => {
+  FACES = faces; WEB = webCopies;
   const known = new Set(d.map(r => r.slug));
   d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], name: r.name, bio: over[r.slug].bio || r.bio } : r)
     .concat(Object.entries(over).filter(([k, o]) => !known.has(k) && o.name).map(([slug, o]) => ({ ...o, slug, featured: true, joinedAt: o.added || o.t }))); // residents added in the resident area
   d.forEach(r => { r.new = isNew(r); if (r.slug in pay && !r.alwaysActive) r.active = pay[r.slug]; });
-  // test accounts never show on the site, e.g. Dragan's resident test login "DJ Payment" (Dragan, 10.12.2026)
-  const TEST = new Set(["dj-payment"]);
+  // test logins never show on the site: the current one "ISR Test" (Dragan 18.12.2026, scripts/test_login.py) and the old
+  // ones, whose page data can outlive the deleted login ("DJ Payment" showed up again on 19.12.2026)
+  const TEST = new Set(["isr-test", "dj-payment", "test-dj"]);
   // residents who joined most recently first (Dragan 16.12.2026): the Patreon start day, else the month from residents.json,
   // else the day ISR added them in the resident area; residents without any date at the end, with a photo first, then A–Z
   const day = r => jd[r.slug] ? Date.parse(jd[r.slug]) : +(joined(r) || 0);
   // pages hidden until the DJ uploads a good photo (photo-hidden.json, Dragan 16.12.2026): back as soon as the new
   // page photo passed the photo check or ISR approved it
-  const waitsForPhoto = r => r.slug in photoHidden && !r.photoOk;
-  ALL = d.filter(r => r.active !== false && !TEST.has(r.slug) && !waitsForPhoto(r))
+  // only a photo uploaded after the page was hidden counts (or one ISR approved by hand in the admin tab "Fotos")
+  const waitsForPhoto = r => r.slug in photoHidden && !(["ok", "top"].includes(r.photoPick)
+    || (r.photoOk && r.photoTime > Date.parse(photoHidden[r.slug] || 0)));
+  // no photo at all to show (none uploaded, or the only one blocked): page hidden until a good photo is there
+  // (Dragan 19.12.2026: "solange kein gutes Foto da ist, einfach das Profil ausblenden"), back by itself once it is
+  const noPhoto = r => !(fbUrl(r.photoUrl) || localUrl(r.photo));
+  ALL = d.filter(r => r.active !== false && !TEST.has(r.slug) && !waitsForPhoto(r) && !noPhoto(r))
     .sort((a, b) => day(b) - day(a) || (b.photo ? 1 : 0) - (a.photo ? 1 : 0) || String(a.name || "").localeCompare(String(b.name || "")));
   render(); route(); drawSchedule(); drawUpcoming(); drawSpot();
 }).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });
