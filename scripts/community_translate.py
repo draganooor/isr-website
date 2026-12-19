@@ -69,10 +69,12 @@ def translate(client, text):
     if not re.search(r"[^\W\d_]{2,}", text):  # no words at all: emojis, numbers, punctuation
         return "", {}
     want = ", ".join(f"{k} = {v}" for k, v in LANGS.items())
-    r = client.messages.create(
-        model=MODEL, max_tokens=32000, system=SYSTEM,
-        output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
-        messages=[{"role": "user", "content": f"Languages: {want}\n\nPost:\n<post>\n{text}\n</post>"}])
+    # streamed: a long post in 19 languages needs a high max_tokens, which the SDK only allows with streaming
+    with client.messages.stream(
+            model=MODEL, max_tokens=32000, system=SYSTEM,
+            output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
+            messages=[{"role": "user", "content": f"Languages: {want}\n\nPost:\n<post>\n{text}\n</post>"}]) as st:
+        r = st.get_final_message()
     if r.stop_reason in ("refusal", "max_tokens"):
         raise RuntimeError(f"no translation ({r.stop_reason})")
     out = json.loads(next(b.text for b in r.content if b.type == "text"))
