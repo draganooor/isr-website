@@ -18,7 +18,7 @@
 // After an edit the translation counts only once trSrc matches the new text again (about a minute later).
 import { db, fsM, $, esc, fbPhoto, residents } from "./fb.js";
 import { ruleHit } from "./rules.js?v=1";
-import { LANGS } from "./i18n.js?v=11";
+import { LANGS } from "./i18n.js?v=12";
 
 export const CHANNELS = [
   { id: "announcements", label: "Announcements", info: "Only Ibiza Stardust Radio posts here. News and important info for all residents.", isrOnly: true },
@@ -370,7 +370,7 @@ export function startCommunity(opts) {
 
   // small one-time tip on the first visit of the chat (Dragan 19.12.2026): the chat is in your language, write in any language.
   // Once per account (communityMembers/{uid}.chatTip, set when "Got it" is tapped); test login: this browser only.
-  const TIP_LS = `isr-comm-chattip-${me.uid}`;
+  const TIP_LS = `isr-comm-chattip-${me.uid}-${acc?.testReset || 0}`; // testReset: set by the server to show it again
   function chatTip() {
     const box = q(".ctip"); box.classList.remove("hidden");
     box.querySelector("button").onclick = () => {
@@ -408,7 +408,7 @@ export function startCommunity(opts) {
 // Control speak it, they can write in any language, announcements too. Once per account: communityMembers/{uid}.langNote
 // (the member doc is written with merge everywhere, so the flag stays); the test login keeps it in this browser only.
 export async function languageNote({ me, acc, t, LANG }) {
-  const L = LANG || "en", key = `isr-comm-langnote-${me.uid}`;
+  const L = LANG || "en", key = `isr-comm-langnote-${me.uid}-${acc.testReset || 0}`;
   const ref = fsM.doc(db, "communityMembers", me.uid);
   if (acc.test) { try { if (localStorage.getItem(key)) return; } catch (e) {} }
   else {

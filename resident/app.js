@@ -1,6 +1,6 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=42";
+import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=43";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=1";
@@ -9,7 +9,33 @@ import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, firstBook
 // language from the browser (resident/i18n.js): fixed texts of the page, plus the menu to change it
 translatePage();
 // the language menu at the top: a logged-in DJ's pick is kept on their login too (access/{uid}.lang, Dragan 19.12.2026)
-languageMenu($("#logout"), null, code => me && acc && !acc.test ? saveLang(me.uid, code) : 0);
+// Changing it later (Dragan 19.12.2026): asked whether for good (saved on the login) or only for this session (until the tab
+// is closed; sessionStorage, then the saved language comes back). The test login saves like everyone else.
+const SESSION_LANG = "isr-lang-session";
+languageMenu($("#logout"), null, (code, how) => {
+  if (!me || !acc) return 0;
+  if (how === "session") { try { sessionStorage.setItem(SESSION_LANG, code); } catch (e) {} return 0; }
+  try { sessionStorage.removeItem(SESSION_LANG); } catch (e) {}
+  return saveLang(me.uid, code);
+}, code => me && acc && LANGS[acc.lang] && code !== acc.lang ? askLangChange(code) : "perm");
+// the question: permanently / only this session / cancel (resolves to "perm", "session" or null)
+function askLangChange(code) {
+  return new Promise(done => {
+    const box = document.createElement("div");
+    box.className = "cpop"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+    box.innerHTML = `<div class="card"><h3 style="margin:0 0 10px">${esc(t("Change language"))}</h3>
+      <p style="margin:0 0 14px">${esc(t("Do you want to switch to {language} permanently or only for this session?", { language: LANGS[code] || code }))}</p>
+      <div class="actions" style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" data-how="perm">${esc(t("Permanently"))}</button>
+      <button type="button" class="btn ghost" data-how="session">${esc(t("Only this session"))}</button>
+      <button type="button" class="btn ghost" data-how="">${esc(LANG === "en" ? "Cancel" : t("Cancel the language change"))}</button></div></div>`;
+    box.addEventListener("click", e => {
+      const b = e.target.closest("[data-how]");
+      if (e.target !== box && !b) return;
+      box.remove(); done(b && b.dataset.how ? b.dataset.how : null);
+    });
+    document.body.appendChild(box);
+  });
+}
 const setMsg = (el, s, k) => setMsg0(el, t(s), k);
 const niceError = e => { const s = niceError0(e), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };
 const show = id => ["loading", "welcome", "login", "signup", "nolink", "langChoice", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
@@ -260,6 +286,7 @@ async function onAuth(u) {
   if (!LANGS[acc.lang]) return chooseLang(u.uid);
   if (acc.lang !== LANG) {
     if (LANG_IN_URL) await saveLang(u.uid, LANG).catch(() => {}); // ?lang=xx in the address is the DJ's own pick right now
+    else if ((() => { try { return sessionStorage.getItem(SESSION_LANG) === LANG; } catch (e) { return false; } })()) {} // only for this session
     else return useLang(acc.lang); // another browser or device: show their language
   }
   if (acc.role === "guest") return startGuestMode();
@@ -271,7 +298,7 @@ async function onAuth(u) {
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
   import("../portal/chat.js?v=31").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
-  import("../portal/community.js?v=18").then(m => {
+  import("../portal/community.js?v=19").then(m => {
     const c = m.startCommunity({ root: $("#community"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG });
     const ch = location.hash.match(/^#community-(\w+)/); if (ch) c.go(ch[1]);
     COMM = c; unsub.push(() => { c.stop(); if (COMM === c) COMM = null; });

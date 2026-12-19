@@ -557,4 +557,9 @@ export const T = [
 /*554*/ "Det lyfter kommunikationen mellan residents, och mellan residents och vårt team, till den absolut högsta nivån och minskar missförstånden till noll.",
 /*555*/ "Community / Chattar",
 /*556*/ "Hela chatten visas på ditt valda språk. Du kan skriva på vilket språk du vill, även ditt valda. De andra deltagarna ser det du skriver på sitt eget språk.",
+/*557*/ "Byt språk",
+/*558*/ "Vill du byta till {language} permanent eller bara för den här sessionen?",
+/*559*/ "Permanent",
+/*560*/ "Bara den här sessionen",
+/*561*/ "Avbryt",
 ];

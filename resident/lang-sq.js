@@ -557,4 +557,9 @@ export const T = [
 /*554*/ "Kjo e çon komunikimin mes rezidentëve, si dhe mes rezidentëve dhe ekipit tonë, në nivelin absolutisht më të lartë dhe i redukton keqkuptimet në zero.",
 /*555*/ "Komuniteti / Biseda",
 /*556*/ "E gjithë biseda shfaqet në gjuhën që ke zgjedhur. Mund të shkruash në çfarëdo gjuhe, përfshirë atë që ke zgjedhur. Pjesëmarrësit e tjerë e shohin atë që shkruan në gjuhën e tyre.",
+/*557*/ "Ndrysho gjuhën",
+/*558*/ "Dëshiron të kalosh në {language} përgjithmonë apo vetëm për këtë seancë?",
+/*559*/ "Përgjithmonë",
+/*560*/ "Vetëm këtë seancë",
+/*561*/ "Anulo",
 ];

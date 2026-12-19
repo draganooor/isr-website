@@ -558,4 +558,9 @@ export const KEYS = [
 /*554*/ "This takes communication among residents, and between residents and our team, to the absolute highest level and reduces misunderstandings to zero.",
 /*555*/ "Community / Chats",
 /*556*/ "The whole chat appears in your chosen language. You can write in any language you like, including your chosen language. The other chat members see what you write in their own language.",
+/*557*/ "Change language",
+/*558*/ "Do you want to switch to {language} permanently or only for this session?",
+/*559*/ "Permanently",
+/*560*/ "Only this session",
+/*561*/ "Cancel the language change",
 ];

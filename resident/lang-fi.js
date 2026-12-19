@@ -557,4 +557,9 @@ export const T = [
 /*554*/ "Tämä nostaa viestinnän residenttien kesken sekä residenttien ja tiimimme välillä ehdottomasti korkeimmalle tasolle ja vähentää väärinkäsitykset nollaan.",
 /*555*/ "Yhteisö / Chatit",
 /*556*/ "Koko chat näkyy valitsemallasi kielellä. Voit kirjoittaa millä kielellä tahansa, myös valitsemallasi. Muut osallistujat näkevät kirjoittamasi omalla kielellään.",
+/*557*/ "Vaihda kieli",
+/*558*/ "Haluatko vaihtaa kieleen {language} pysyvästi vai vain tämän istunnon ajaksi?",
+/*559*/ "Pysyvästi",
+/*560*/ "Vain tämä istunto",
+/*561*/ "Peruuta",
 ];

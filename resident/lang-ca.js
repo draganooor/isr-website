@@ -557,4 +557,9 @@ export const T = [
 /*554*/ "Això porta la comunicació entre els residents, i entre els residents i el nostre equip, al nivell més alt i redueix els malentesos a zero.",
 /*555*/ "Comunitat / Xats",
 /*556*/ "Tot el xat apareix en la llengua que has triat. Pots escriure en qualsevol llengua, també en la que has triat. Els altres participants veuen el que escrius en la seva pròpia llengua.",
+/*557*/ "Canvia la llengua",
+/*558*/ "Vols canviar a {language} de manera permanent o només per a aquesta sessió?",
+/*559*/ "Permanentment",
+/*560*/ "Només aquesta sessió",
+/*561*/ "Cancel·la",
 ];

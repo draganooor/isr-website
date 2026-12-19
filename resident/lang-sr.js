@@ -557,4 +557,9 @@ export const T = [
 /*554*/ "To podiže komunikaciju među rezidentima, kao i između rezidenata i našeg tima, na apsolutno najviši nivo i svodi nesporazume na nulu.",
 /*555*/ "Zajednica / Četovi",
 /*556*/ "Ceo čet se prikazuje na jeziku koji si izabrao. Možeš da pišeš na bilo kom jeziku, uključujući i jezik koji si izabrao. Ostali učesnici četa vide ono što napišeš na svom jeziku.",
+/*557*/ "Promena jezika",
+/*558*/ "Da li želiš da trajno pređeš na {language} ili samo za ovu sesiju?",
+/*559*/ "Trajno",
+/*560*/ "Samo ova sesija",
+/*561*/ "Odustani",
 ];
