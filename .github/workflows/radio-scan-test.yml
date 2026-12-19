@@ -1,0 +1,21 @@
+name: Radio scan quick test
+on:
+  push:
+    branches: [claude/project-thread-dj00wx]
+    paths: [.github/workflows/radio-scan-test.yml]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - run: pip install -q requests google-auth numpy scipy essentia-tensorflow
+      - run: bash scripts/radio_scan_models.sh
+      - run: python -u scripts/radio_scan.py record 600
+      - run: ls -la /tmp/scan; cat /tmp/scan/tracks.jsonl | cut -c1-400
+      - run: python -u scripts/radio_scan.py analyse
