@@ -1,0 +1,2 @@
+test logins: 1
+reset ok, lang removed, testReset = 1
