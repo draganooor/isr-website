@@ -8,12 +8,20 @@ photos/ path is public, see storage.rules) with a download token, and the list {
 goes to the public Firestore document public/covers. The homepage looks up a slot's start there.
 Only the image and the air time are published: no names, e-mails or other details from the sheet.
 
-Guest shows have no row in that sheet, so a guest slot of the public schedule (public/schedule, type "Guest") gets the
-portrait the guest sent in with the mix (Firestore "guests", Drive id in photoDriveId/photoLink): first the guest booked
-for exactly that air time, else the newest guest whose DJ name is the calendar name, else the newest row of that name in
-"3. Guest Submissions" (column N). Dragan, 18.12.2026: the guest MMZ showed only the station logo.
+Every show in Coming up gets a picture (Dragan, 19.12.2026: "endlich dauerhaft lösen"). For each slot of the calendar
+between today and next Monday, in this order:
+  1. the cover uploaded for exactly that air time (sheet above),
+  2. a cover the same DJ uploaded for that day at another time (DJ typed a wrong time; the calendar is the law),
+  3. guests: the portrait sent in with the mix (Firestore "guests": booked for that air time, else same e-mail,
+     Instagram handle or DJ name; else the newest row in "3. Guest Submissions", column N),
+then "<key>|f" entries, which the homepage only uses when the DJ has no visible resident page with a photo:
+  4. the newest cover this DJ uploaded for an earlier show,
+  5. a portrait the DJ once sent in as a guest,
+  6. the resident page photo (photos/<slug>.jpg) found by the Instagram handle of the booking (calendar names such as
+     "Bookings Yugothebishop" do not match the page name), unless that page is hidden for a weak photo.
+The calendar events come from sync_calendar.py (same run). Slots still without a picture are printed in the log.
 """
-import datetime as dt, json, re, unicodedata, uuid
+import datetime as dt, json, os, re, unicodedata, uuid
 import requests
 import archive_drive
 import mixcloud_archive
@@ -46,85 +54,140 @@ class Covers(mixcloud_archive.Mixcloud):
         up.raise_for_status()
         return self.public_url(path, token)
 
-    def run(self):
+    def run(self, events=None):
         if not archive_drive.Archive.connect(self):
             return "covers: not connected"
-        today = dt.datetime.now(TZ).date()
+        now = dt.datetime.now(TZ); today = now.date()
         last = today + dt.timedelta(days=7 - today.weekday() + 1)  # up to and including next Monday, like the schedule
         old = json.loads((self.get("public/covers") or {}).get("json") or "{}")
         out, new = {}, 0
-        for row in self.sheet().values():
-            day, time, cid = row.get("day"), row.get("time"), row.get("cover")
-            if not (day and time and cid) or not (today.isoformat() <= day <= last.isoformat()):
-                continue
-            key = f"{day}T{time}"
+
+        def put(key, cid):
+            nonlocal new
             url = _DONE.get(cid) or next((u for k, u in old.items() if k == key and cid in u), "")
             if not url:
                 try:
-                    url = self.copy(cid, key); new += 1
+                    url = self.copy(cid, key.replace("|", "")); new += 1
                 except Exception as e:
                     print(f"covers: {key} not copied: {e}")
-                    continue
-            if url:
-                _DONE[cid] = url
-                out[key] = url  # a later row (re-upload) for the same air time wins
-        for key, cid in self.guest_covers(today, last, set(out)):
-            url = _DONE.get(cid) or next((u for k, u in old.items() if k == key and cid in u), "")
-            if not url:
-                try:
-                    url = self.copy(cid, key); new += 1
-                except Exception as e:
-                    print(f"covers: guest {key} not copied: {e}")
-                    continue
             if url:
                 _DONE[cid] = url
                 out[key] = url
+            return bool(url)
+
+        rows = list(self.sheet().values())
+        for row in rows:  # 1. the cover uploaded for that air time; a later row (re-upload) for the same air time wins
+            day, time, cid = row.get("day"), row.get("time"), row.get("cover")
+            if day and time and cid and today.isoformat() <= day <= last.isoformat():
+                put(f"{day}T{time}", cid)
+        missing = []
+        for e in events or []:
+            st = (e.get("start") or {}).get("dateTime")
+            if e.get("status") == "cancelled" or not st:
+                continue
+            a = dt.datetime.fromisoformat(st).astimezone(TZ)
+            if not (today <= a.date() <= last) or a < now - dt.timedelta(hours=1):
+                continue
+            key, who = a.strftime("%Y-%m-%dT%H:%M"), who_of(e)
+            if key in out:
+                continue
+            mine = [r for r in rows if r.get("cover") and who["name"] and nkey(r.get("dj")) == who["name"]]
+            same = [r for r in mine if r.get("day") == key[:10]]
+            if same and put(key, same[-1]["cover"]):  # 2. same DJ, same day, other time
+                continue
+            cid = self.portrait(who, key)
+            guest = re.search(r"guest|supporter", e.get("description", "") or "", re.I) and not re.search(r"resident", e.get("description", "") or "", re.I)
+            if guest and cid and put(key, cid):  # 3. guest portrait
+                continue
+            earlier = sorted((r for r in mine if (r.get("day") or "") < key[:10]), key=lambda r: (r.get("day") or "", r.get("time") or ""))
+            if earlier and put(key + "|f", earlier[-1]["cover"]):  # 4. older show cover
+                continue
+            if cid and put(key + "|f", cid):  # 5. portrait from an earlier guest show
+                continue
+            page = self.page_photo(who)
+            if page:  # 6. resident page photo found by handle
+                out[key + "|f"] = page
+                continue
+            missing.append(f"{key} {e.get('summary', '')}")
+        if missing:
+            print("covers: no picture yet (homepage shows the resident page photo if there is one, else the logo):", "; ".join(missing))
         data = json.dumps(dict(sorted(out.items())), ensure_ascii=False)
         if data != json.dumps(dict(sorted(old.items())), ensure_ascii=False):
             self.patch("public/covers", {"json": data})
-        return f"covers: {len(out)} shows, {new} new"
+        return f"covers: {len(out)} pictures, {new} new"
 
-    def guest_covers(self, today, last, have):
-        """[(air time "YYYY-MM-DDTHH:MM", Drive id of the guest's portrait)] for guest slots between today and next Monday
-        that have no cover yet."""
-        try:
-            slots = json.loads((self.get("public/schedule") or {}).get("json") or "{}").get("slots") or []
-        except Exception:
-            return []
-        want = [(x["start"][:16], x.get("name") or "") for x in slots if (x.get("type") or "").lower() == "guest"
-                and today.isoformat() <= (x.get("start") or "")[:10] <= last.isoformat() and x["start"][:16] not in have]
-        if not want:
-            return []
-        r = self.s.post(self.fs + ":runQuery", json={"structuredQuery": {"from": [{"collectionId": "guests"}]}}, timeout=60)
-        r.raise_for_status()
-        guests = [{k: archive_drive._val(v) for k, v in d["document"].get("fields", {}).items()} for d in r.json() if d.get("document")]
-        guests = [g for g in guests if g.get("status") != "declined" and photo_id(g)]
-        guests.sort(key=lambda g: str(g.get("t") or ""), reverse=True)  # newest first
-        out = []
-        for key, name in want:
-            day, hm = key.split("T")
-            g = next((g for g in guests if g.get("airDate") == day and (g.get("airTime") or "")[:5] == hm), None) \
-                or next((g for g in guests if nkey(g.get("name")) and nkey(g.get("name")) == nkey(name)), None)
-            cid = photo_id(g) if g else self.sheet_photo(name)
-            if cid:
-                out.append((key, cid))
-        return out
+    def guests(self):
+        if not hasattr(self, "_guests"):
+            self._guests = []
+            try:
+                r = self.s.post(self.fs + ":runQuery", json={"structuredQuery": {"from": [{"collectionId": "guests"}]}}, timeout=60)
+                r.raise_for_status()
+                g = [{k: archive_drive._val(v) for k, v in d["document"].get("fields", {}).items()} for d in r.json() if d.get("document")]
+                g = [x for x in g if x.get("status") != "declined" and photo_id(x)]
+                self._guests = sorted(g, key=lambda x: str(x.get("t") or ""), reverse=True)  # newest first
+            except Exception as e:
+                print("covers: guests not readable:", e)
+        return self._guests
 
-    def sheet_photo(self, name):
-        """Portrait of a guest only handled in "3. Guest Submissions" (old way, no document in "guests"): the newest row
-        whose DJ name (column F) is the calendar name, photo link in column N."""
+    def guest_sheet(self):
+        """[(name key, handle, {e-mails}, Drive id of the portrait)] from "3. Guest Submissions", oldest row first."""
         if not hasattr(self, "_gs"):
             self._gs = []
             try:
                 conf = self.get("config/drive") or {}
                 sid = conf.get("guestSheetId") or archive_drive.GUEST_SHEET_ID
                 tab = conf.get("guestSheetTab") or archive_drive.SHEET_TAB
-                r = self.g.get(f"{archive_drive.SHEETS}/v4/spreadsheets/{sid}/values/'{tab}'!F:N", timeout=60); r.raise_for_status()
-                self._gs = [(nkey(v[0]), photo_id({"photoLink": v[8]})) for v in r.json().get("values", []) if len(v) > 8]
+                r = self.g.get(f"{archive_drive.SHEETS}/v4/spreadsheets/{sid}/values/'{tab}'!A:N", timeout=90); r.raise_for_status()
+                for v in r.json().get("values", []):
+                    v = (v + [""] * 14)[:14]
+                    cid = photo_id({"photoLink": v[13]})
+                    if cid:
+                        self._gs.append((nkey(v[5]), handle(v[4]), {v[1].strip().lower(), v[8].strip().lower()} - {""}, cid))
             except Exception as e:
                 print("covers: guest sheet not readable:", e)
-        k = nkey(name)
-        return next((cid for n, cid in reversed(self._gs) if k and n == k and cid), "")
+        return self._gs
+
+    def portrait(self, who, key=""):
+        """Drive id of a portrait this DJ sent in as a guest, or ""."""
+        day, hm = (key.split("T") + [""])[:2] if key else ("", "")
+        g = self.guests()
+        hit = (key and next((x for x in g if x.get("airDate") == day and (x.get("airTime") or "")[:5] == hm), None)) \
+            or next((x for x in g if (x.get("email") or "").lower() in who["emails"]), None) \
+            or next((x for x in g if who["handle"] and handle(x.get("instagram")) == who["handle"]), None) \
+            or next((x for x in g if who["name"] and nkey(x.get("name")) == who["name"]), None)
+        if hit:
+            return photo_id(hit)
+        for n, h, mails, cid in reversed(self.guest_sheet()):
+            if mails & who["emails"] or (who["handle"] and h == who["handle"]) or (who["name"] and n == who["name"]):
+                return cid
+        return ""
+
+    def page_photo(self, who):
+        """Site path of the resident page photo, found by the booking's Instagram handle (or name), or ""."""
+        if not hasattr(self, "_pages"):
+            root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+            load = lambda f, d: json.load(open(os.path.join(root, f), encoding="utf-8")) if os.path.exists(os.path.join(root, f)) else d
+            ig = {**load("residents-instagram.json", {}), **load("residents-instagram-manual.json", {})}
+            hidden = load("photo-hidden.json", {})
+            self._pages = [(r["slug"], nkey(r.get("name")), handle(ig.get(r["slug"])), r.get("photo") or "")
+                           for r in load("residents.json", []) if r.get("photo") and r.get("slug") not in hidden]
+        hit = next((p for p in self._pages if who["handle"] and p[2] == who["handle"]), None) \
+            or next((p for p in self._pages if who["name"] and p[1] == who["name"]), None)
+        return hit[3] if hit and re.fullmatch(r"[a-z0-9/_.-]+", hit[3], re.I) else ""
+
+
+def who_of(e):
+    """Identity of a calendar event: name key, Instagram handle, e-mails (only used here, never published)."""
+    desc = e.get("description", "") or ""
+    h = re.search(r"instagram\.com/([A-Za-z0-9_.]+)", desc) or re.search(r"(?m)^@([A-Za-z0-9_.]+)\s*$", desc)
+    return {"name": nkey(e.get("summary")), "handle": (h.group(1).lower().rstrip(".") if h else ""),
+            "emails": {m.lower() for m in re.findall(r"[\w.+-]+@[\w-]+\.[\w.-]+", desc)}}
+
+
+def handle(x):
+    x = str(x or "").strip()
+    m = re.search(r"instagram\.com/([A-Za-z0-9_.]+)", x)
+    return (m.group(1) if m else x.lstrip("@").split("?")[0].strip("/ ")).lower().rstrip(".")
 
 
 def nkey(x):
@@ -138,5 +201,5 @@ def photo_id(g):
     return g.get("photoDriveId") or (m.group(1) if m else "")
 
 
-def run(s, project):
-    return Covers(s, project).run()
+def run(s, project, events=None):
+    return Covers(s, project).run(events)
