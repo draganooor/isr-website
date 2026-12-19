@@ -110,12 +110,34 @@ const PHOTO = {
     "Mission Controlにログインし、「Your page」を開いて、写真を最大5枚までアップロードしてください：顔がはっきり写り、頭全体が入った、ピントの合った本物のポートレートでお願いします。良い写真が登録されると、ページは自動的に再公開されます。また、一番良い写真をあなたのショーのポスターに使います。",
     "Mission Controlを開く"],
 };
+// extra sentence when ISR names the reason (photo_notice.py REASONS), e.g. Newman 19.12.2026: "too much close-up"
+const WHY = { closeup: {
+  en: "Your current photo is too close up: please choose one that shows more of you, with your whole head and some space around it.",
+  de: "Dein aktuelles Foto ist zu nah aufgenommen: Bitte nimm eins, das mehr von dir zeigt, mit dem ganzen Kopf und etwas Platz drumherum.",
+  es: "Tu foto actual está demasiado cerca: elige una que muestre más de ti, con toda la cabeza y algo de espacio alrededor.",
+  it: "La tua foto attuale è troppo ravvicinata: scegline una che mostri di più, con tutta la testa e un po' di spazio intorno.",
+  fr: "Ta photo actuelle est trop serrée : choisis-en une qui te montre davantage, avec toute la tête et un peu d'espace autour.",
+  pt: "A tua foto atual está demasiado próxima: escolhe uma que mostre mais de ti, com a cabeça inteira e algum espaço à volta.",
+  nl: "Je huidige foto is te close: kies er een die meer van je laat zien, met je hele hoofd en wat ruimte eromheen.",
+  da: "Dit nuværende foto er taget for tæt på: vælg et, der viser mere af dig, med hele hovedet og lidt plads omkring.",
+  cs: "Tvoje současná fotka je moc zblízka: vyber takovou, na které je z tebe vidět víc, s celou hlavou a trochou místa kolem.",
+  el: "Η τωρινή σου φωτογραφία είναι πολύ κοντινή: διάλεξε μία που δείχνει περισσότερο από εσένα, με ολόκληρο το κεφάλι και λίγο χώρο γύρω του.",
+  et: "Sinu praegune foto on liiga lähedalt: vali selline, kus sind on rohkem näha, terve pea ja natuke ruumi ümber.",
+  fi: "Nykyinen kuvasi on otettu liian läheltä: valitse kuva, jossa sinusta näkyy enemmän, koko pää ja vähän tilaa ympärillä.",
+  hu: "A mostani fotód túl közeli: válassz olyat, amelyen több látszik belőled, a teljes fejeddel és egy kis hellyel körülötte.",
+  bg: "Сегашната ти снимка е твърде отблизо: избери такава, на която се вижда повече от теб, с цялата глава и малко място около нея.",
+  hr: "Tvoja trenutna fotografija je previše izbliza: odaberi onu na kojoj se vidi više tebe, s cijelom glavom i malo prostora oko nje.",
+  bs: "Tvoja trenutna fotografija je previše izbliza: odaberi onu na kojoj se vidi više tebe, s cijelom glavom i malo prostora oko nje.",
+  sr: "Tvoja trenutna fotografija je previše izbliza: izaberi onu na kojoj se vidi više tebe, sa celom glavom i malo prostora oko nje.",
+  tr: "Şu anki fotoğrafın çok yakından çekilmiş: seni daha fazla gösteren, başının tamamı ve etrafında biraz boşluk olan bir fotoğraf seç.",
+  ja: "現在の写真は近すぎます：頭全体とその周りに少し余白があり、あなたがもっと写っている写真を選んでください。" } };
 export const PHOTO_LANGS = Object.keys(PHOTO);
-export function photoMail({ name, site, lang = "en" }) {
+export function photoMail({ name, site, lang = "en", why = "" }) {
   const [subject, headline, hi, p1, p2, btn] = PHOTO[lang] || PHOTO.en;
+  const extra = WHY[why] ? " " + (WHY[why][lang] || WHY[why].en) : "";
   return render(subject, `${hi.replace("{name}", name)}
 
-${p1}
+${p1}${extra}
 
 ${p2}
 
