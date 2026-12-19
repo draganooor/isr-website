@@ -48,6 +48,9 @@ const IG_BASE = "https://instagram.com/";
 // opts: { root, tab, me (Firebase user), acc ({slug, name}, null for ISR), admin (bool), t, tn, LOC, unsub (array) }
 export function startCommunity(opts) {
   const { root, tab, me, acc, admin, t, LOC } = opts, L = opts.LANG || "en";
+  // preview of Mission Control for former residents (Dragan 19.12.2026): they read everything, but write, react and
+  // get notifications only once they are residents again (firestore.rules preview(): reading only)
+  const RO = !!opts.readOnly;
   const GROUP = { hr: "hbs", bs: "hbs", sr: "hbs" }; // Croatian, Bosnian, Serbian readers understand each other's posts
   const g = l => GROUP[l] || l;
   // translation of a message for this reader ("" = show the original)
@@ -71,7 +74,7 @@ export function startCommunity(opts) {
   let started = false, people = null, byUid = {}, bySlug = {}, igMap = {}, reply = null, editing = null, chUnsub = [];
 
   root.innerHTML = `<div class="card comm">
-    <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}<button type="button" data-ch="people">${esc(t("Residents"))}</button>${admin ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
+    <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}<button type="button" data-ch="people">${esc(t("Residents"))}</button>${admin || RO ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
     <div class="cpushbar hidden"></div>
     <p class="mute small cinfo"></p>
     <div class="ctip hidden"><span>🌍 ${esc(t("The whole chat appears in your chosen language. You can write in any language you like, including your chosen language. The other chat members see what you write in their own language."))}</span><button type="button" class="btn ghost">${esc(t("Got it"))}</button></div>
@@ -85,7 +88,7 @@ export function startCommunity(opts) {
       <p class="msg cnote"></p>
     </div>
     <div class="cpeople hidden"><input type="search" placeholder="${esc(t("Search residents"))}"><ul class="list"></ul></div>
-    ${admin ? '<div class="cadmin"></div>' : `<p class="mute small">${esc(t("Only paying residents can see this community. Please keep it friendly and respectful."))}</p>`}
+    ${admin ? '<div class="cadmin"></div>' : RO ? `<p class="mute small">${esc(t("Preview: you can read the chats. Writing is only for residents."))}</p>` : `<p class="mute small">${esc(t("Only paying residents can see this community. Please keep it friendly and respectful."))}</p>`}
   </div>
   <div class="cpop hidden" role="dialog" aria-modal="true"><div class="card"></div></div>`;
   const q = s => root.querySelector(s);
@@ -147,7 +150,7 @@ export function startCommunity(opts) {
         ${shown(m) || m.edited ? `<div class="ctext">${fmt(shown(m))}${m.edited ? ` <span class="mute small">(${esc(t("edited"))})</span>` : ""}</div>` : ""}
         ${checkHtml(m, mine)}
         ${Object.keys(counts).length ? `<div class="creact">${Object.entries(counts).map(([e, n]) => `<button type="button" data-react="${e}"${myR === e ? ' class="on"' : ""}>${e} ${n}</button>`).join("")}</div>` : ""}
-        <div class="cact">
+        ${RO ? "" : `<div class="cact">
           <span class="cpick hidden">${REACT.map(e => `<button type="button" data-react="${e}">${e}</button>`).join("")}</span>
           <button type="button" data-a="react" aria-label="${esc(t("React"))}" title="${esc(t("React"))}">☺︎+</button>
           ${canWrite ? `<button type="button" data-a="reply">${esc(t("Reply"))}</button>` : ""}
@@ -155,7 +158,7 @@ export function startCommunity(opts) {
           ${mine || admin ? `<button type="button" data-a="del">${esc(t("Delete"))}</button>` : ""}
           ${admin ? `<button type="button" data-a="pin">${m.pinned ? "Lösen" : "Anpinnen"}</button>` : ""}
           ${admin && m.chk && m.ok !== true ? `<button type="button" data-a="approve">Freigeben</button>` : ""}
-        </div>
+        </div>`}
       </div></div>`;
   }
 
@@ -199,7 +202,7 @@ export function startCommunity(opts) {
     pb.classList.toggle("hidden", !pins.length);
     pb.innerHTML = pins.map(m => `<button type="button" data-jump="${esc(m.id)}">📌 <b>${esc(m.isr ? "Ibiza Stardust Radio" : m.name)}</b> ${esc(label(m).slice(0, 160))}${label(m).length > 160 ? "…" : ""}</button>`).join("");
     const muted = !admin && (mod.banned || ms(mod.muteUntil || 0) > Date.now());
-    const closed = !!ch.isrOnly && !admin;
+    const closed = (!!ch.isrOnly && !admin) || RO;
     form.classList.toggle("hidden", closed);
     ta.disabled = muted; sendBtn.disabled = muted; photoIn.disabled = muted;
     const mutedText = t("You can't write in the community right now.");
@@ -299,6 +302,7 @@ export function startCommunity(opts) {
     const big = e.target.closest("[data-img]"); if (big) return bigImg(big.dataset.img);
     const row = e.target.closest(".cm"); if (!row) return;
     const m = msgs.find(x => x.id === row.dataset.id); if (!m) return;
+    if (RO) { if (!e.target.closest("a,button")) row.classList.toggle("open"); return; } // reading only
     const ref = fsM.doc(db, "community", cur, "msgs", m.id);
     const r = e.target.closest("[data-react]");
     if (r) {
@@ -442,7 +446,7 @@ export function startCommunity(opts) {
 
 
   // ---- push notifications (portal/community-push.js, Dragan 17.12.2026); residents only, loaded with the tab ----
-  if (!admin) {
+  if (!admin && !RO) {
     const bell = q(".cbell");
     import("./community-push.js?v=2").then(m => {
       const p = m.startCommunityPush({ me, t, LANG: opts.LANG, channels: CHANNELS, bar: q(".cpushbar"), pop: pop,
@@ -491,7 +495,7 @@ export function startCommunity(opts) {
     const box = q(".ctip"); box.classList.remove("hidden");
     box.querySelector("button").onclick = () => {
       box.classList.add("hidden");
-      if (acc.test) { try { localStorage.setItem(TIP_LS, "1"); } catch (e) {} return; }
+      if (acc.test || RO) { try { localStorage.setItem(TIP_LS, "1"); } catch (e) {} return; }
       fsM.setDoc(fsM.doc(db, "communityMembers", me.uid), { slug: acc.slug, name: acc.name, chatTip: true, t: fsM.serverTimestamp() }, { merge: true }).catch(() => {});
     };
   }
@@ -503,11 +507,11 @@ export function startCommunity(opts) {
       if (!started) {
         started = true; pick(first);
         loadPeople().then(() => draw()).catch(() => {});
-        if (!admin && !acc.test) {
+        if (!admin && !acc.test && !RO) {
           const ref = fsM.doc(db, "communityMembers", me.uid);
           fsM.getDoc(ref).then(d => { if (!(d.exists() && d.data().chatTip === true)) chatTip(); }, () => {});
           fsM.setDoc(ref, { slug: acc.slug, name: acc.name, t: fsM.serverTimestamp() }, { merge: true }).catch(() => {});
-        } else if (acc?.test) { try { if (!localStorage.getItem(TIP_LS)) chatTip(); } catch (e) {} }
+        } else if (acc?.test || RO) { try { if (!localStorage.getItem(TIP_LS)) chatTip(); } catch (e) {} }
       }
       if (cur !== "people") { draw(); list.scrollTop = list.scrollHeight; }
       badge();

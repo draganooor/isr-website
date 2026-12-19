@@ -7,7 +7,8 @@ service firebase.storage {
     function resident(uid) { return request.auth != null && request.auth.uid == uid
       && firestore.exists(/databases/(default)/documents/access/$(uid))
       && firestore.get(/databases/(default)/documents/access/$(uid)).data.get('disabled', false) != true
-      && firestore.get(/databases/(default)/documents/access/$(uid)).data.get('role', 'resident') != 'guest'; }  // guest DJs upload nothing here
+      && firestore.get(/databases/(default)/documents/access/$(uid)).data.get('role', 'resident') != 'guest'
+      && firestore.get(/databases/(default)/documents/access/$(uid)).data.get('role', 'resident') != 'preview'; }  // guest DJs and preview logins upload nothing here
 
     // shows: audio up to 1.5 GB, only the resident and the admin can get them
     match /shows/{uid}/{file} {

@@ -220,8 +220,11 @@ def run(s, project, ms=None, dry=False):
         elif ok and a.get("disabled") and a.get("disabledBy") == "patreon":
             unlocked.append(slug)
             if not dry:
-                fs.set(f"access/{a['uid']}", {"disabled": False, "disabledBy": ""})
-                act(fs, "account", "Login wieder freigeschaltet: Patreon-Zahlung ist durchgegangen", uid=a["uid"], slug=slug,
+                # a former resident with a preview login (scripts/preview_invites.py) who joined again: full resident login
+                back = {"role": "resident", "previewBackAt": now} if a.get("role") == "preview" else {}
+                fs.set(f"access/{a['uid']}", {"disabled": False, "disabledBy": "", **back})
+                act(fs, "account", ("Probezugang wird zum Resident-Login: wieder auf Patreon beigetreten" if back else
+                                    "Login wieder freigeschaltet: Patreon-Zahlung ist durchgegangen"), uid=a["uid"], slug=slug,
                     name=a.get("name", ""), ref=f"access/{a['uid']}")
     # 2b. every paying resident, also those without a page yet, for basic offers that all paying residents get alike
     # (the show archive's free month, mixcloud_archive.py). Kept in private/ (no rule lets anyone read it, only this

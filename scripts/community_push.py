@@ -118,7 +118,7 @@ def run(s, project, dry=False):
         fcm = f"https://fcm.googleapis.com/v1/projects/{project}/messages:send"
         for uid, sub in subs.items():
             acc = fs.get(f"access/{uid}")
-            if not acc or acc.get("disabled") or acc.get("role") == "guest" or (mods.get(uid) or {}).get("banned"):
+            if not acc or acc.get("disabled") or acc.get("role") in ("guest", "preview") or (mods.get(uid) or {}).get("banned"):
                 continue
             prefs = {**DEFAULT, **(sub.get("prefs") or {})}
             texts = sub.get("texts") or {}
