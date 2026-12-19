@@ -548,4 +548,10 @@ export const T = [
 /*545*/ "Vyber si jazyk",
 /*546*/ "Mission Control, komunitný chat a všetky naše správy pre teba (e-mail aj Instagram) budú v tomto jazyku. Kedykoľvek ho môžeš zmeniť v ponuke hore.",
 /*547*/ "Pokračovať",
+/*548*/ "Tvoj chat aj celý Mission Control teraz hovoria tvojím jazykom",
+/*549*/ "Každá správa sa tu zobrazuje v jazyku, ktorý si si vybral v Mission Control: {lang}.",
+/*550*/ "Môžeš písať aj vo svojom jazyku. Všetci ostatní si tvoju správu prečítajú vo svojom.",
+/*551*/ "Nepoznáme žiadnu inú platformu na svete, ktorá by takto komunikovala. Vďaka tomu sme naozaj jedineční a absolútna špička.",
+/*552*/ "Odteraz s tebou komunikujeme výhradne v tvojom jazyku, vrátane všetkých správ v kanáli „Oznámenia“.",
+/*553*/ "Rozumiem",
 ];
