@@ -247,6 +247,8 @@ export function render(subject, body, site, buttons, kicker = "Guest show", head
   const paras = blocks.map(p => {
     const m = p.trim().match(/^\[(\w+)-button\]$/);
     if (m) { used.add(m[1]); return buttons[m[1]] ? button(...buttons[m[1]]) : ""; }
+    // a row of example pictures (opts.examples: image URLs), e.g. the model photos in the photo-standard mail
+    if (p.trim() === "[examples]") return (opts.examples || []).length ? `<tr><td align="center" style="padding:4px 34px 18px 34px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${opts.examples.map(u => `<td style="padding:0 4px"><img src="${esc(u)}" width="150" height="188" alt="" style="display:block;border:0;width:150px;max-width:100%;height:auto;border-radius:8px"></td>`).join("")}</tr></table></td></tr>` : "";
     if (/^##\s/.test(p)) return `<tr><td style="padding:14px 40px 8px 40px;font:700 18px/25px ${F};color:${ACCENT}">${esc(p.replace(/^##\s*/, ""))}</td></tr>`;
     return `<tr><td style="padding:0 40px 14px 40px;font:400 16px/25px ${F};color:${T.text}">${link(esc(p)).replace(/\n/g, "<br>")}</td></tr>`;
   }).join("") + Object.entries(buttons).filter(([k]) => !used.has(k)).map(([, b]) => button(...b)).join("");
@@ -271,7 +273,7 @@ export function render(subject, body, site, buttons, kicker = "Guest show", head
 </td></tr></table>
 </td></tr></table></body></html>`;
   const btext = ([href, label]) => href ? `${label}:\n${href}` : "";
-  const text = body.trim().replace(/^\[(\w+)-button\]$/gm, (m, k) => buttons[k] ? btext(buttons[k]) : "").replace(/^##\s*/gm, "").replace(/\n{3,}/g, "\n\n")
+  const text = body.trim().replace(/^\[examples\]$/m, (opts.examples || []).join("\n")).replace(/^\[(\w+)-button\]$/gm, (m, k) => buttons[k] ? btext(buttons[k]) : "").replace(/^##\s*/gm, "").replace(/\n{3,}/g, "\n\n")
     + Object.entries(buttons).filter(([k, b]) => b[0] && !new RegExp(`^\\[${k}-button\\]$`, "m").test(body)).map(([, b]) => "\n\n" + btext(b)).join("")
     + `\n\nIbiza Stardust Radio · Cala Llonga s.n., 07849 Ibiza\nhttps://www.instagram.com/ibizastardustradio`;
   return { subject, html, text };

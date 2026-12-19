@@ -75,7 +75,8 @@ def faces_at(img, size):
     det = DETS.get(size) or DETS.setdefault(size, cv2.FaceDetectorYN.create(MODEL, "", (w, h), 0.6, 0.3, 5000))
     det.setInputSize((w, h))
     _, faces = det.detect(small)
-    return [] if faces is None else [[float(v) for v in f[:4]] + [float(f[-1])] for f in faces], w, h
+    # x, y, w, h, score, then the 5 landmarks (right eye, left eye, nose, mouth corners) as x, y pairs
+    return [] if faces is None else [[float(v) for v in f[:4]] + [float(f[-1])] + [float(v) for v in f[4:14]] for f in faces], w, h
 
 
 def detect(img):

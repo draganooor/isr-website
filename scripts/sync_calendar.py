@@ -108,6 +108,8 @@ def run(s, project, full=True):
         h = int(f["hour"]); start = dt.datetime.fromisoformat(f["date"]).replace(hour=h, tzinfo=TZ)
         prof = profiles.get(f.get("uid")) or "resident"
         desc = f"Event • {prof}\n\nBooked in ISR Mission Control."
+        if f.get("extra"):  # prize-wheel extra slot, cancelled if the residency ends (scripts/booking_rules.py)
+            desc += "\n\nExtra slot won on the prize wheel."
         if f.get("guestKey"):  # guest DJ or supporter, booked on the guest page (guest/book.html)
             gb = guest_book(s, fs, f["guestKey"])
             desc = f"Event • {GUEST_LABEL.get(f.get('kind'), 'Guest slot')}\n\nGuest • {gb.get('name') or f.get('name')} ({gb.get('email') or '-'})\n\nBooked on the ISR guest page."
@@ -248,6 +250,7 @@ _PUB = {}
 def public_schedule(s, fs, events, slots, now):
     """Same content as schedule.json (scripts/fetch_schedule.py): today up to and including next Monday, Ibiza time,
     only DJ name, start, end and slot type. Descriptions, e-mails and other private details are never written out."""
+    _PUB["events"] = events  # the same events give show_covers.py the DJ's e-mail/handle (never published)
     today = now.date(); next_monday = today + dt.timedelta(days=7 - today.weekday())
     days = [(today + dt.timedelta(days=i)).isoformat() for i in range((next_monday - today).days + 1)]
     lo = dt.datetime.combine(today, dt.time(0), TZ); hi = dt.datetime.combine(next_monday + dt.timedelta(days=1), dt.time(0), TZ)
@@ -547,6 +550,9 @@ def main():
     # LOOP_MINUTES and then starts the next job (see .github/workflows/calendar.yml)
     import time
     limit, t0, i = float(os.environ.get("LOOP_MINUTES", "0")) * 60, time.time(), 0
+    # community chat posts in every resident's language within seconds, in its own thread (community_translate.py)
+    import community_translate
+    community_translate.watch(session)
     while True:
         if i % 10 == 0:
             s, project = session()  # access tokens last an hour
@@ -573,7 +579,7 @@ def main():
             print("mixcloud archive failed:", e)
         try:  # covers of the coming resident shows for "Coming up" on the homepage (show_covers.py)
             import show_covers
-            print(show_covers.run(s, project))
+            print(show_covers.run(s, project, _PUB.get("events")))
         except Exception as e:
             print("show covers failed:", e)
         try:  # profile changes from before 08.12.2026 still waiting in "edits" go live (pending_edits.py)
@@ -626,6 +632,13 @@ def main():
             print(community_push.run(s, project))
         except Exception as e:
             print("community push failed:", e)
+        try:  # blocked chat messages ISR wants cleared up on Instagram -> Google Sheet (community_followup.py)
+            import community_followup
+            out = community_followup.run(s, project)
+            if "nothing to do" not in out:
+                print(out)
+        except Exception as e:
+            print("chat follow-up failed:", e)
         i += 1
         if time.time() - t0 + 300 > limit:
             break

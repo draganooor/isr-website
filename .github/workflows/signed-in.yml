@@ -1,0 +1,24 @@
+name: Signed-in residents
+# Pages of residents who signed in to Mission Control (scripts/signed_in.py -> public/signedin, Dragan 19.12.2026):
+# until most have signed in, the website shows only these pages.
+on:
+  schedule: [{cron: "*/15 * * * *"}]
+  push:
+    branches: [main]
+    paths: [scripts/signed_in.py]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: {group: signed-in, cancel-in-progress: true}
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth
+      - run: cd scripts && python -u signed_in.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}

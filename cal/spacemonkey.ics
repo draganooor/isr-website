@@ -8,22 +8,6 @@ X-WR-CALDESC:Upcoming shows of SPACEMONKEY on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:spacemonkey-20261219T1900@ibizastardustradio
-DTSTAMP:20261020T180000Z
-DTSTART:20261219T180000Z
-DTEND:20261219T190000Z
-SUMMARY:SPACEMONKEY on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
-URL:https://ibizastardustradio.com/#dj-spacemonkey
-LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:SPACEMONKEY starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:spacemonkey-20270116T1900@ibizastardustradio
 DTSTAMP:20261117T180000Z
 DTSTART:20270116T180000Z
@@ -96,6 +80,23 @@ UID:spacemonkey-20270515T1900@ibizastardustradio
 DTSTAMP:20270316T170000Z
 DTSTART:20270515T170000Z
 DTEND:20270515T180000Z
+SUMMARY:SPACEMONKEY on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-spacemonkey
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:SPACEMONKEY starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:spacemonkey-20270619T1900@ibizastardustradio
+DTSTAMP:20270420T170000Z
+DTSTART:20270619T170000Z
+DTEND:20270619T180000Z
 SUMMARY:SPACEMONKEY on Ibiza Stardust Radio
 DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
  w is confirmed on the Monday of its week.

@@ -29,6 +29,8 @@
 .chat input::placeholder{color:rgba(255,255,255,.55)}
 .chat input.nick{flex:0 1 130px}
 .chat input.msg{flex:1 1 180px}
+.chat .as{flex:1 1 100%;margin:0;font-size:13px;color:rgba(255,255,255,.75)}
+.chat .as[hidden],.chat input.nick[hidden]{display:none}
 .chat form button{min-height:40px;border-radius:12px;border:0;background:#fff;color:#1c1c1e;padding:0 16px;font-weight:500}
 .chat form button:disabled{opacity:.5;cursor:default}
 .chat .note{margin:10px 0 0;font-size:13px;color:rgba(255,255,255,.65)}

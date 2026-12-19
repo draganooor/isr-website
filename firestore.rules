@@ -13,10 +13,17 @@ service cloud.firestore {
     function acc() { return get(/databases/$(db)/documents/access/$(request.auth.uid)).data; }
     // any login of Mission Control that is not locked: residents, and guest DJs (access/{uid}.role "guest")
     function member() { return signedIn() && exists(/databases/$(db)/documents/access/$(request.auth.uid))
-      && acc().get('disabled', false) != true; }
+      && acc().get('disabled', false) != true && acc().get('role', '') != 'preview'; }
     // Resident DJs only. Guest DJs have their own login in Mission Control (Dragan 15.12.2026), but strictly apart: they
     // can only book their guest slot (guestBook key) and push messages, nothing else a resident can do.
-    function resident() { return member() && acc().get('role', 'resident') != 'guest'; }
+    function resident() { return member() && !(acc().get('role', 'resident') in ['guest', 'preview']); }
+    // Preview of Mission Control for former residents (Dragan 19.12.2026, scripts/preview_invites.py): role "preview",
+    // the login stays locked (disabled, disabledBy "patreon") so nothing that needs a resident works. They may only read
+    // the community chat and the booking calendar, for 14 days from their first visit (access.previewStart). The test
+    // login can be switched to role "preview" on the admin page (not locked, still no writes: resident() is false).
+    function preview() { return signedIn() && exists(/databases/$(db)/documents/access/$(request.auth.uid))
+      && acc().get('role', '') == 'preview'
+      && (acc().get('previewStart', null) == null || request.time < acc().previewStart + duration.value(14, 'd')); }
     function ownNew() { return resident() && request.resource.data.uid == request.auth.uid
       && request.resource.data.slug == acc().slug && request.resource.data.status == 'new' && capOk(); }
     // Instagram's caption limit
@@ -61,6 +68,16 @@ service cloud.firestore {
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['langs'])
         && request.resource.data.langs is list && request.resource.data.langs.size() <= 5;
+      // preview logins: the first visit starts the 14 days (once), the last visit is shown on the admin page
+      allow update: if signedIn() && request.auth.uid == uid && resource.data.get('role', '') == 'preview'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['previewStart', 'previewSeen'])
+        && request.resource.data.previewSeen == request.time
+        && (request.resource.data.get('previewStart', null) == resource.data.get('previewStart', null)
+          || (!('previewStart' in resource.data) && request.resource.data.previewStart == request.time));
+      // the language the DJ picked for everything (resident/app.js chooseLang + language menu, Dragan 19.12.2026)
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lang'])
+        && request.resource.data.lang is string && request.resource.data.lang.size() >= 2 && request.resource.data.lang.size() <= 3;
     }
     // one-time invite links from the welcome email; only readable by someone who has the link
     // "Set your password" link request from resident/ (anyone, also before logging in); only the calendar sync reads and
@@ -164,7 +181,11 @@ service cloud.firestore {
     match /tracks/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if ownNew() && request.resource.data.t == request.time && request.resource.data.name == acc().name
-        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'artist', 'title', 'path', 'fileName', 'size', 'coverPath', 'converted', 'origName', 'status', 't'])
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'artist', 'title', 'path', 'fileName', 'size', 'coverPath', 'converted', 'origName', 'status', 't', 'releaseLink', 'masteredBy', 'rightsOk'])
+        && request.resource.data.rightsOk == true
+        && request.resource.data.masteredBy is string && request.resource.data.masteredBy.size() >= 2 && request.resource.data.masteredBy.size() <= 150
+        && request.resource.data.releaseLink is string && request.resource.data.releaseLink.size() <= 500
+        && request.resource.data.releaseLink.matches('https://([a-z0-9-]+[.])*(beatport[.]com|traxsource[.]com|junodownload[.]com)/.*')
         && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
         && (!('artist' in request.resource.data) || (request.resource.data.artist is string && request.resource.data.artist.size() > 0 && request.resource.data.artist.size() <= 120))
         && request.resource.data.path.matches('tracks/' + request.auth.uid + '/.+')
@@ -240,6 +261,11 @@ service cloud.firestore {
     // so it must not be in the public repo or readable by residents)
     match /adminconfig/{doc} {
       allow read, write: if admin();
+    }
+    // secrets entered on the admin page (e.g. the Claude API key for the chat translations, admin/translate.js): admins can
+    // write them, nobody can read them in the browser; only the server's service account reads them (Dragan: no new secrets on GitHub)
+    match /adminsecrets/{doc} {
+      allow create, update: if admin();
     }
     // booking window for residents, guests and supporters (same as portal/slots.js firstBookable): never in the current
     // week, at the earliest Tuesday of next week (Dragan 09.12.2026). Mondays are for the guest-DJ slots and the radio
@@ -333,7 +359,7 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /slots/{id} {
-      allow read: if admin() || resident();
+      allow read: if admin() || resident() || preview();
       allow create: if admin() || guestSlot(id) || (resident() && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && !('blocked' in request.resource.data)
         && id == request.resource.data.date + '_' + request.resource.data.hour
@@ -405,27 +431,44 @@ service cloud.firestore {
     }
     // Community chat of the paying residents (portal/community.js, Dragan 15.12.2026). Only active logins (resident():
     // access/{uid} not disabled, so whoever stops paying loses access) and ISR. ISR can mute or block a resident
-    // (communityMod/{uid}); #announcements is written by ISR only. Messages that break the house rules are stopped in the
-    // browser and only logged for ISR (communityBlocked).
+    // (communityMod/{uid}); #announcements is written by ISR only. Messages that break the chat rules (word filter in the
+    // browser, Claude check on the server) stay hidden and are listed for ISR (communityBlocked), who can release them.
     function modDoc() { return /databases/$(db)/documents/communityMod/$(request.auth.uid); }
     function commIn() { return resident() && (!exists(modDoc()) || get(modDoc()).data.get('banned', false) != true); }
+    // reading only: the residents and the preview logins of former residents (Dragan 19.12.2026)
+    function commRead() { return commIn() || (preview() && (!exists(modDoc()) || get(modDoc()).data.get('banned', false) != true)); }
     function commWrite() { return commIn() && (!exists(modDoc())
       || get(modDoc()).data.get('muteUntil', null) == null || get(modDoc()).data.muteUntil < request.time); }
     function textOk(d) { return d.text is string && d.text.size() > 0 && d.text.size() <= 2000; }
+    // photos (Dragan 19.12.2026): a message may carry one photo of the sender's own folder in Storage
+    // (community/{ch}/{uid}/…, storage.rules); then the text may be empty.
+    function imgValid(d, ch) { return d.img is map && d.img.keys().hasOnly(['path', 'url', 'w', 'h'])
+      && d.img.path is string && d.img.path.matches('community/' + ch + '/' + request.auth.uid + '/[A-Za-z0-9._-]{1,80}')
+      && d.img.url is string && d.img.url.size() < 1000 && d.img.url.matches('https://firebasestorage[.]googleapis[.]com/.*')
+      && d.img.w is number && d.img.h is number && d.img.w > 0 && d.img.h > 0 && d.img.w <= 4000 && d.img.h <= 4000; }
+    // chat watchdog (Dragan 19.12.2026): every new resident message carries chk == true and waits for the server's check
+    // (ok/why, scripts/community_moderate.py). The resident may only store it already blocked (word filter in the browser).
+    function chkOk(d) { return d.chk == true && (!('ok' in d) || (d.ok == false && d.why is string && d.why.size() <= 200))
+      && (!('why' in d) || 'ok' in d); }
+    function bodyOk(d, ch) { return (!('img' in d) && textOk(d))
+      || ('img' in d && imgValid(d, ch) && d.text is string && d.text.size() <= 2000); }
     match /community/{ch}/msgs/{id} {
-      allow read: if commIn() || admin();
+      allow read: if commRead() || admin();
       allow create: if commWrite() && ch in ['general', 'collabs']
-        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'text', 't', 'reply'])
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'text', 't', 'reply', 'img', 'chk', 'ok', 'why'])
+        && chkOk(request.resource.data)
         && request.resource.data.uid == request.auth.uid && request.resource.data.slug == acc().slug
-        && request.resource.data.name == acc().name && textOk(request.resource.data) && request.resource.data.t == request.time
+        && request.resource.data.name == acc().name && bodyOk(request.resource.data, ch) && request.resource.data.t == request.time
         && (!('reply' in request.resource.data) || (request.resource.data.reply is map && request.resource.data.reply.size() <= 3
           && request.resource.data.reply.get('text', '') is string && request.resource.data.reply.get('text', '').size() <= 200));
       allow create: if admin() && ch in ['announcements', 'general', 'collabs'] && request.resource.data.isr == true
-        && request.resource.data.uid == request.auth.uid && textOk(request.resource.data) && request.resource.data.t == request.time;
+        && request.resource.data.uid == request.auth.uid && bodyOk(request.resource.data, ch) && request.resource.data.t == request.time;
       // own message: change the text
       allow update: if commWrite() && resource.data.uid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited'])
-        && textOk(request.resource.data) && request.resource.data.edited == request.time;
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited', 'chk', 'ok', 'why'])
+        && request.resource.data.chk == true && !('ok' in request.resource.data) && !('why' in request.resource.data)
+        && (textOk(request.resource.data) || ('img' in resource.data && request.resource.data.text is string && request.resource.data.text.size() <= 2000))
+        && request.resource.data.edited == request.time;
       // anyone in the community: one reaction of their own per message
       allow update: if commIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['react'])
         && request.resource.data.react is map && request.resource.data.react.size() <= 300
@@ -440,7 +483,7 @@ service cloud.firestore {
     // spin, only for a real, spun, non-blank ticket of their own, with the ticket's name and prize; the server adds missed ones
     function spinOf(id) { return get(/databases/$(db)/documents/spins/$(id)).data; }
     match /communityWins/{id} {
-      allow read: if commIn() || admin();
+      allow read: if commRead() || admin();
       allow create: if signedIn() && exists(/databases/$(db)/documents/spins/$(id))
         && spinOf(id).uid == request.auth.uid && spinOf(id).spun == true && spinOf(id).get('test', false) != true
         && spinOf(id).prize != 'none'
@@ -451,7 +494,7 @@ service cloud.firestore {
       allow create, delete: if admin();
     }
     match /communityMeta/{doc} {
-      allow read: if commIn() || admin();
+      allow read: if commRead() || admin();
       allow update: if commWrite() && doc == 'last'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['general', 'collabs'])
         && request.resource.data.diff(resource.data).affectedKeys().size() == 1
@@ -460,9 +503,9 @@ service cloud.firestore {
       allow write: if admin();
     }
     match /communityMembers/{uid} {
-      allow read: if commIn() || admin();
+      allow read: if commRead() || admin();
       allow create, update: if commIn() && uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['slug', 'name', 't']) && request.resource.data.slug == acc().slug
+        && request.resource.data.keys().hasOnly(['slug', 'name', 't', 'langNote', 'chatTip', 'news']) && request.resource.data.slug == acc().slug
         && request.resource.data.name == acc().name && request.resource.data.t == request.time;
       allow write: if admin();
     }
@@ -470,8 +513,14 @@ service cloud.firestore {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
       allow write: if admin();
     }
+    // blocked messages ISR wants cleared up personally on Instagram (Dragan 19.12.2026, scripts/community_followup.py)
+    match /communityFollowup/{id} {
+      allow read, write: if admin();
+    }
     match /communityBlocked/{id} {
-      allow create: if resident() && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'ch', 'text', 'why', 't'])
+      allow create: if resident() && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'ch', 'text', 'why', 't', 'msg', 'img'])
+        && request.resource.data.get('msg', '') is string && request.resource.data.get('msg', '').size() <= 40
+        && request.resource.data.get('img', '') is string && request.resource.data.get('img', '').size() < 1000
         && request.resource.data.uid == request.auth.uid && request.resource.data.text is string
         && request.resource.data.text.size() <= 2000 && request.resource.data.why is string && request.resource.data.why.size() <= 200
         && request.resource.data.t == request.time;
