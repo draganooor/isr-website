@@ -1,0 +1,17 @@
+name: one-off rename login
+on:
+  push:
+    branches: [claude/project-thread-sptlry]
+    paths: ["tmpcheck/rename.py"]
+permissions: {contents: read}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth
+      - run: python -u tmpcheck/rename.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
