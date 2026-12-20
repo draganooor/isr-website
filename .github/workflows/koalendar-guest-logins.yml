@@ -5,6 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       mode: {description: "live = apply, dry = only report", required: true, default: live, type: choice, options: [live, dry]}
+      remove: {description: "comma-separated e-mails: take back guest entries this script made (residents)", required: false, default: "", type: string}
+      change: {description: "old=new e-mail (comma-separated pairs): move a guest entry and its link to a new address", required: false, default: "", type: string}
   push:
     branches: [main]
     paths: ["scripts/koalendar_guest_logins.py"]
@@ -20,4 +22,6 @@ jobs:
       - run: python -u scripts/koalendar_guest_logins.py
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          REMOVE: ${{ inputs.remove }}
+          CHANGE: ${{ inputs.change }}
           DRY: ${{ (github.event_name == 'push' || inputs.mode == 'dry') && '1' || '' }}

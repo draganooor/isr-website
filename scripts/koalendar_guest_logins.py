@@ -36,10 +36,53 @@ def handle(x):
     return "@" + x if re.fullmatch(r"[\w.]{1,30}", x or "") else ""
 
 
+def change(s, fs, pairs, dry):
+    """A guest can't use the e-mail of the booking any more (Morea, 20.12.2026): the guest entry and its keys move to the new
+    address, so the same link works with it. Only entries this script made (kg-…) and only while no login exists yet."""
+    for old, new in pairs:
+        for gid, g in fs.query("guests", "email", old):
+            if not gid.startswith("kg-"):
+                print(f"{old}: {gid} is not from this script, left as it is"); continue
+            if fs.query("access", "gid", gid):
+                print(f"{old}: {gid} already has a login, NOT changed (needs the login's e-mail changed)"); continue
+            keys = [k for k, _ in fs.query("guestBook", "gid", gid)]
+            print(f"{old} -> {new}: {gid} ({g.get('name')}), {len(keys)} key(s): " + ", ".join(f"{SITE}resident/?guest={k}" for k in keys))
+            if dry:
+                continue
+            fs.set(f"guests/{gid}", {"email": new, "emailBefore": old})
+            for k in keys:
+                fs.set(f"guestBook/{k}", {"email": new})
+
+
+def remove(s, fs, emails, dry):
+    """Takes back what this script made for guests who turned out to be residents (Dragan 20.12.2026: no second login
+    next to a resident login): their guests/kg-… document and its keys. Only documents this script made (id kg-…)."""
+    for email in emails:
+        for gid, g in fs.query("guests", "email", email):
+            if not gid.startswith("kg-"):
+                print(f"{email}: {gid} is not from this script, left as it is"); continue
+            keys = [k for k, _ in fs.query("guestBook", "gid", gid)]
+            used = [u for u, a in fs.query("access", "gid", gid)]
+            print(f"{email}: remove {gid} ({g.get('name')}), {len(keys)} key(s){', LOGIN ALREADY MADE: ' + str(len(used)) if used else ''}")
+            if dry:
+                continue
+            for k in keys:
+                s.delete(f"{fs.base}/guestBook/{k}", timeout=30).raise_for_status()
+            for u in used:
+                s.delete(f"{fs.base}/access/{u}", timeout=30).raise_for_status()
+            s.delete(f"{fs.base}/guests/{gid}", timeout=30).raise_for_status()
+
+
 def main():
     dry = bool(os.environ.get("DRY"))
     s, project = sc.session()
     fs = FS(s, project)
+    rm = [x.strip().lower() for x in os.environ.get("REMOVE", "").split(",") if x.strip()]
+    if rm:
+        return remove(s, fs, rm, dry)
+    ch = [tuple(x.strip().lower() for x in p.split("=", 1)) for p in os.environ.get("CHANGE", "").split(",") if "=" in p]
+    if ch:
+        return change(s, fs, ch, dry)
     ev_url = f"https://www.googleapis.com/calendar/v3/calendars/{requests.utils.quote(sc.CAL)}/events"
     now = dt.datetime.now(sc.TZ)
     evs, token = [], None
