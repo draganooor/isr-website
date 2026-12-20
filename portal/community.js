@@ -121,6 +121,7 @@ export function startCommunity(opts) {
     people.forEach(p => { bySlug[p.slug] = p; });
     return people;
   }
+  const igName = u => "@" + (String(u).match(/instagram\.com\/([^/?#]+)/i) || [, u])[1].replace(/^@/, "");
   const instagram = p => p.links?.instagram || (igMap[p.slug] ? IG_BASE + String(igMap[p.slug]).replace(/^@/, "") : "");
   const avatar = (p, name) => p?.photo ? `<img class="cav" src="${esc(p.photo)}" alt="" loading="lazy">`
     : `<span class="cav">${esc((name || "?").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase() || "?")}</span>`;
@@ -260,7 +261,8 @@ export function startCommunity(opts) {
       const ig = instagram(p);
       return `<li class="cperson"><button type="button" class="cavb" data-slug="${esc(p.slug)}" data-who="${esc(p.uid || "")}">${avatar(p, p.name)}</button>
         <button type="button" class="cname" data-slug="${esc(p.slug)}" data-who="${esc(p.uid || "")}">${esc(p.name)}</button>
-        ${ig ? `<a class="btn ghost small" href="${esc(ig)}" target="_blank" rel="noopener">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(t("Follow on Instagram"))}</a>` : ""}</li>`;
+        ${!ig ? "" : RO ? `<span class="cig mute small">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(igName(ig))}</span>`
+          : `<a class="btn ghost small" href="${esc(ig)}" target="_blank" rel="noopener">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(t("Follow on Instagram"))}</a>`}</li>`;
     }).join("") || `<li class="mute">–</li>`;
   }
   q(".cpeople input").addEventListener("input", drawPeople);
@@ -271,12 +273,13 @@ export function startCommunity(opts) {
     await loadPeople();
     const p = byUid[uid] || bySlug[slug] || { slug, name: (msgs.find(m => m.uid === uid) || {}).name || slug, links: {} };
     const links = { ...(p.links || {}) }; const ig = instagram(p); if (ig && !links.instagram) links.instagram = ig;
-    const icons = window.ISR_LINKS ? window.ISR_LINKS.html(links) : "";
+    // preview (former residents, invited guests): the residents' accounts are shown, but not clickable (Dragan 20.12.2026)
+    const icons = !window.ISR_LINKS ? "" : RO ? window.ISR_LINKS.html(links).replace(/<a class="slink" href="[^"]*" target="_blank" rel="noopener"/g, '<span class="slink off"').replace(/<\/a>/g, "</span>") : window.ISR_LINKS.html(links);
     const m = uid && mods[uid] || {};
     pop.querySelector(".card").innerHTML = `<div class="cprof">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : avatar(p, p.name)}<div><h3>${esc(p.name)}</h3>
       ${p.page ? `<p class="small"><a href="../#dj-${encodeURIComponent(p.slug)}" target="_blank" rel="noopener">${esc(t("Resident page"))} →</a></p>` : ""}
       <div class="slinks">${icons || `<span class="mute small">${esc(t("No links yet."))}</span>`}</div>
-      ${ig ? `<div class="actions"><a class="btn" href="${esc(ig)}" target="_blank" rel="noopener">${esc(t("Follow on Instagram"))}</a></div>` : ""}</div></div>
+      ${ig ? RO ? `<p class="mute small">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(igName(ig))}</p>` : `<div class="actions"><a class="btn" href="${esc(ig)}" target="_blank" rel="noopener">${esc(t("Follow on Instagram"))}</a></div>` : ""}</div></div>
       ${admin && uid ? `<div class="cmod"><p class="small mute">${m.banned ? "Gesperrt" : ms(m.muteUntil || 0) > Date.now() ? "Stumm bis " + esc(new Date(ms(m.muteUntil)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) + " Ibiza" : "Kann schreiben"}</p>
         <div class="actions"><button class="btn ghost" data-mod="mute1">24 Std. stumm</button><button class="btn ghost" data-mod="mute7">7 Tage stumm</button><button class="btn bad" data-mod="ban">Sperren</button>${m.banned || m.muteUntil ? '<button class="btn ghost" data-mod="free">Freigeben</button>' : ""}</div></div>` : ""}
       <div class="actions"><button type="button" class="btn ghost" data-close>${esc(t("Close"))}</button></div>`;
