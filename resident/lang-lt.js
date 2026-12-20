@@ -626,4 +626,6 @@ export const T = [
 /*623*/ "Tai mūsų rezidentų DJ Mission Control. Apsidairyk ir pažiūrėk, kaip viskas veikia: gali skaityti bendruomenės pokalbius ir rezervacijų kalendorių. Visa kita rodoma, bet naudotis gali tik rezidentai.",
 /*624*/ "Atgal į mano svečio sritį",
 /*625*/ "Štai kaip tai veikia. Tapk rezidentu, kad galėtum naudotis.",
+/*626*/ "Tavo DJ vardas, tiksliai taip, kaip jis turi būti plakate",
+/*627*/ "Įrašyk savo DJ vardą.",
 ];

@@ -203,6 +203,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <label for="pFiles">Your portrait photo for the Instagram promo (optional)</label>
         <p class="mute small hint">A photo of you, not a cover or artwork. Ideally a sharp, high-resolution portrait or a photo of you at the decks, with your face clearly visible.</p>
         <input id="pFiles" type="file" accept="image/*,.heic">
+        <label for="sDj">Your DJ name, exactly as it should appear on your poster</label><input id="sDj" maxlength="80" required>
         <label for="sTitle">Show title</label><input id="sTitle" maxlength="120" required>
         <div id="sBooked" class="hidden"><p class="mute small hint">Your booked slots, tap one to use it:</p><div class="slotpick" id="sBookedList"></div></div>
         <div class="row">
@@ -383,6 +384,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=117"></script>
+<script type="module" src="app.js?v=118"></script>
 </body>
 </html>

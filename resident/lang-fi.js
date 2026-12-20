@@ -626,4 +626,6 @@ export const T = [
 /*623*/ "Tämä on resident-DJ:idemme Mission Control. Katsele ympärillesi ja näe, miten kaikki toimii: voit lukea yhteisön chatteja ja varauskalenteria. Kaikki muu näytetään, mutta vain residentit voivat käyttää sitä.",
 /*624*/ "Takaisin vierasalueelleni",
 /*625*/ "Näin se toimii. Ryhdy residentiksi käyttääksesi sitä.",
+/*626*/ "DJ-nimesi täsmälleen niin kuin sen pitää näkyä julisteessa",
+/*627*/ "Kirjoita DJ-nimesi.",
 ];

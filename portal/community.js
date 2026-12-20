@@ -32,7 +32,7 @@
 // The quick word check in the browser (portal/rules.js) still stops obvious cases before they are even sent.
 import { db, fsM, $, esc, fbPhoto, residents, st, stM } from "./fb.js";
 import { ruleHit } from "./rules.js?v=1";
-import { LANGS } from "./i18n.js?v=12";
+import { LANGS } from "./i18n.js?v=13";
 
 export const CHANNELS = [
   { id: "announcements", label: "Announcements", info: "Only Ibiza Stardust Radio posts here. News and important info for all residents.", isrOnly: true },
