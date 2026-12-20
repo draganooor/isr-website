@@ -614,4 +614,7 @@ export const T = [
 /*611*/ "2 индивидуална џингла, вредност 49,90 €",
 /*612*/ "Твоја архива шоуова, вредност 9,90 € месечно",
 /*613*/ "Укључено у твоју резиденцију: сви твоји шоуови приказују се на твојој резидентској страници.",
+/*614*/ "Molimo dodaj svoj opis za Instagram kako bismo mogli da promovišemo tvoj šou.",
+/*615*/ "Molimo dodaj portretnu fotografiju za svoju Instagram promociju.",
+/*616*/ "Sačuvaj",
 ];

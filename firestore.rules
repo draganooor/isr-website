@@ -125,7 +125,12 @@ service cloud.firestore {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if ownNew();
       allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new');
-      allow update: if admin();
+      // the DJ adds a missing Instagram caption (or a new promo photo, see promo) to a show that still lies ahead:
+      // only caption and the flag promoDirty, which tells archive_drive.promotion to refresh the promotion row
+      allow update: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status in ['new', 'form']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption', 'promoDirty'])
+        && request.resource.data.promoDirty == true
+        && request.resource.data.get('caption', '') is string && request.resource.data.get('caption', '').size() <= 2200);
     }
     // Mixcloud upload, SoundCloud upload and SoundCloud repost requests (resident area → archive_drive.publish → the
     // old forms' sheets, read by ISR's uploader): the DJ uploads mix (path) and cover (coverPath) and writes title, genre, text

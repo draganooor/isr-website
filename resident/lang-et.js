@@ -614,4 +614,7 @@ export const T = [
 /*611*/ "2 isiklikku džinglit, väärtus 49,90 €",
 /*612*/ "Sinu saadete arhiiv, väärtus 9,90 € kuus",
 /*613*/ "Sinu residentuuri osa: kõik sinu saated on näha sinu residendilehel.",
+/*614*/ "Lisa palun oma Instagrami tekst, et saaksime sinu saadet reklaamida.",
+/*615*/ "Lisa palun portreefoto oma Instagrami promo jaoks.",
+/*616*/ "Salvesta",
 ];

@@ -614,4 +614,7 @@ export const T = [
 /*611*/ "2 jingle pribadi, senilai €49,90",
 /*612*/ "Arsip show kamu, senilai €9,90 per bulan",
 /*613*/ "Termasuk dalam residensimu: semua show-mu tampil di halaman resident kamu.",
+/*614*/ "Tambahkan caption Instagram kamu agar kami bisa mempromosikan show kamu.",
+/*615*/ "Tambahkan foto potret untuk promo Instagram kamu.",
+/*616*/ "Simpan",
 ];

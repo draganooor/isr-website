@@ -615,4 +615,7 @@ export const KEYS = [
 /*611*/ "2 individual jingles, worth €49.90",
 /*612*/ "Your show archive, worth €9.90 a month",
 /*613*/ "Included in your residency: all your shows appear on your resident page.",
+/*614*/ "Please add your Instagram caption, so we can promote your show.",
+/*615*/ "Please add a portrait photo for your Instagram promo.",
+/*616*/ "Save",
 ];

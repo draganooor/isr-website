@@ -27,6 +27,9 @@ from google.auth.transport.requests import Request
 TZ = ZoneInfo("Europe/Madrid")
 CAL = os.environ.get("CALENDAR_ID", "ibizastardustradio@gmail.com")
 WEEKS = 27  # how far ahead busy hours are collected (longest booking window is 26 weeks)
+# how far ahead calendar events are read at all: fixed slots and old Koalendar bookings can lie up to a year ahead, and
+# every future booking has to show up in the resident's Mission Control (calbook, Dragan 19.12.2026)
+AHEAD_WEEKS = 53
 
 
 def session():
@@ -70,7 +73,7 @@ def run(s, project, full=True):
     # calendar events: the last 120 days (to learn which Koalendar page each DJ used) and ahead
     allev, token = [], None
     t_min = (now - dt.timedelta(days=120)).isoformat()
-    t_max = (now + dt.timedelta(weeks=WEEKS)).isoformat()
+    t_max = (now + dt.timedelta(weeks=AHEAD_WEEKS)).isoformat()
     while True:
         r = s.get(ev_url, params={"timeMin": t_min, "timeMax": t_max, "singleEvents": "true", "maxResults": 2500,
                                   "orderBy": "startTime", **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
@@ -173,7 +176,19 @@ def run(s, project, full=True):
 
 
 _CB = {}  # uid -> last written list, so unchanged documents are not written again every few minutes
-_ACC = {"t": None, "by_mail": {}, "by_name": {}}
+_ACC = {"t": None, "by_mail": {}, "by_name": {}, "by_pid": {}}
+# second e-mails of residents (booking e-mail differs from the Patreon one): sha256(e-mail)[:16] -> Patreon member id
+# (slot-check-alias.json, also used by the weekly slot check); the login carries the member id (access/{uid}.pid)
+try:
+    ALIAS = json.load(open(os.path.join(os.path.dirname(__file__), "..", "slot-check-alias.json")))
+except Exception:
+    ALIAS = {}
+
+
+def alias_uid(acc, mail):
+    import hashlib
+    mid = ALIAS.get(hashlib.sha256((mail or "").strip().lower().encode()).hexdigest()[:16])
+    return mid and acc["by_pid"].get(mid)
 
 
 def _norm(x):
@@ -184,7 +199,7 @@ def _logins(s, fs, now):
     """access/{uid}: e-mail and resident name -> uid, refreshed every 30 minutes."""
     if _ACC["t"] and now - _ACC["t"] < dt.timedelta(minutes=30):
         return _ACC
-    by_mail, by_name, token = {}, {}, None
+    by_mail, by_name, by_pid, token = {}, {}, {}, None
     while True:
         r = s.get(fs + "/access", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
         j = r.json()
@@ -195,13 +210,15 @@ def _logins(s, fs, now):
                 continue
             if f.get("email"):
                 by_mail[f["email"].strip().lower()] = uid
+            if f.get("pid"):
+                by_pid[f["pid"]] = uid
             for n in (f.get("name"), f.get("slug")):
                 if _norm(n):
                     by_name.setdefault(_norm(n), uid)
         token = j.get("nextPageToken")
         if not token:
             break
-    _ACC.update(t=now, by_mail=by_mail, by_name=by_name)
+    _ACC.update(t=now, by_mail=by_mail, by_name=by_name, by_pid=by_pid)
     return _ACC
 
 
@@ -227,7 +244,8 @@ def calendar_bookings(s, fs, allev, now):
             continue
         m = re.search(r"Guest\s*•[^(\n]*\(([^)\s]+@[^)\s]+)\)", desc)
         n = re.search(r"DJ Name\s*\n\s*([^\n]+)", desc)
-        uid = (m and acc["by_mail"].get(m.group(1).strip().lower())) or (n and acc["by_name"].get(_norm(n.group(1)))) \
+        uid = (m and (acc["by_mail"].get(m.group(1).strip().lower()) or alias_uid(acc, m.group(1)))) \
+            or (n and acc["by_name"].get(_norm(n.group(1)))) \
             or acc["by_name"].get(_norm(e.get("summary")))
         if uid:
             found.setdefault(uid, set()).add((a.date().isoformat(), a.hour, fixed))

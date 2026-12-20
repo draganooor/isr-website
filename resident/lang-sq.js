@@ -614,4 +614,7 @@ export const T = [
 /*611*/ "2 xhingle individuale, me vlerë 49,90 €",
 /*612*/ "Arkivi yt i shfaqjeve, me vlerë 9,90 € në muaj",
 /*613*/ "E përfshirë në rezidencën tënde: të gjitha shfaqjet e tua shfaqen në faqen tënde si rezident.",
+/*614*/ "Të lutem shto përshkrimin tënd për Instagram, që të mund ta promovojmë shfaqjen tënde.",
+/*615*/ "Të lutem shto një foto portreti për promovimin tënd në Instagram.",
+/*616*/ "Ruaj",
 ];
