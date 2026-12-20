@@ -349,9 +349,12 @@ class Archive:
             todo = [(i, sh) for i, sh in self.query("shows", "status", "new")
                     if sh.get("caption") and not sh.get("promoRow") and sh.get("airDate", "") >= dt.date.today().isoformat()
                     and (sh.get("t") or "")[:10] >= PROMO_SINCE]
+            self.promo_cols()
             more = self.promotion_more(conf)
             if not todo:
                 return more
+            from sync_patreon import nkey
+            old = self.old_promo_rows()
             try:
                 ig = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "residents-instagram.json"), encoding="utf-8"))
             except Exception:
@@ -363,6 +366,10 @@ class Archive:
             for sid_, sh in todo:
                 uid, day, hm = sh.get("uid"), sh.get("airDate") or "", sh.get("airTime") or "00:00"
                 acc = (self.get(f"access/{uid}") or {}) if uid else {}
+                hit = next((old[(k, day)] for k in ((acc.get("email") or "").strip().lower(), nkey(sh.get("name")), nkey(acc.get("name")), nkey(sh.get("slug")))
+                            if k and (k, day) in old), None)
+                if hit:  # the DJ also sent the old promotion form for this day: that row has the poster already (poster run, 20.12.2026)
+                    self.patch(f"shows/{sid_}", {"promoRow": hit[0], "promoOldForm": True}); continue
                 photo = next((p.get("driveLink") or "" for _, p in self.query("promo", "uid", uid) if p.get("showDate") == day), "") if uid else ""
                 if not photo and sh.get("slug"):  # no photo with the show: the best photo from "Your page" (Dragan 16.12.2026)
                     try:
@@ -376,9 +383,44 @@ class Archive:
                                                cell(ig.get(sh.get("slug") or "", "")), cell(sh.get("name")), f"{int(m)}/{int(d)}/{y} {hm}:00"]])
                 self.write(f"J{row}:L{row}", [[(sh.get("postAt") or "").replace("T", " "), photo, "Mission Control"]])
                 self.patch(f"shows/{sid_}", {"promoRow": row}); n += 1
+                print(f"promotion row {row}: {sh.get('name')} {day} {hm} (Mission Control upload)")
             return n + more
         finally:
             self.sheet, self.tab = sheet, tab
+
+    def promo_cols(self):
+        """The promotion tab had only the form's 9 columns (A–I), so writing J–L failed from 13.12. to 20.12.2026 and no
+        Mission Control upload got a row. Adds the missing columns once (nothing else in the sheet changes)."""
+        if getattr(self, "_promo_cols_ok", False):
+            return
+        meta = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}", params={"fields": "sheets.properties(sheetId,title,gridProperties)"}, timeout=30)
+        meta.raise_for_status()
+        tab = self.tab.strip("'")
+        pr = next(x["properties"] for x in meta.json()["sheets"] if x["properties"]["title"] == tab)
+        have = pr.get("gridProperties", {}).get("columnCount", 0)
+        if have < 12:
+            self.g.post(f"{SHEETS}/v4/spreadsheets/{self.sheet}:batchUpdate", json={"requests": [{"appendDimension": {
+                "sheetId": pr["sheetId"], "dimension": "COLUMNS", "length": 12 - have}}]}, timeout=30).raise_for_status()
+            print("promotion tab: added", 12 - have, "columns")
+        self._promo_cols_ok = True
+
+    def old_promo_rows(self):
+        """Rows of the promotion tab by (e-mail or DJ name key, show day) -> (row, caption). A show that already has a row
+        (the DJ sent the old promotion form, or Mission Control wrote it) gets no second one: the poster run made its
+        poster and Buffer post from that row (20.12.2026)."""
+        from sync_patreon import nkey
+        got = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!A:F", timeout=60); got.raise_for_status()
+        old = {}
+        for r, row in enumerate(got.json().get("values", [])[1:], start=2):
+            row = (row + [""] * 6)[:6]
+            m = re.match(r"^\s*(\d{1,2})/(\d{1,2})/(\d{4})", row[5])
+            if not m:
+                continue
+            day = f"{m.group(3)}-{int(m.group(1)):02d}-{int(m.group(2)):02d}"
+            for k in (row[1].strip().lower(), nkey(row[4])):
+                if k:
+                    old.setdefault((k, day), (r, row[2]))
+        return old
 
     def promo_photo(self, sh, conf):
         """Photo for a show's promotion row: the promo photo sent for that day, else the best photo from "Your page", else
@@ -407,17 +449,8 @@ class Archive:
         n = 0
         if todo:
             from sync_patreon import nkey
-            got = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!A:F", timeout=60); got.raise_for_status()
-            old = {}
-            for r, row in enumerate(got.json().get("values", [])[1:], start=2):
-                row = (row + [""] * 6)[:6]
-                m = re.match(r"^\s*(\d{1,2})/(\d{1,2})/(\d{4})", row[5])
-                if not m:
-                    continue
-                day = f"{m.group(3)}-{int(m.group(1)):02d}-{int(m.group(2)):02d}"
-                for k in (row[1].strip().lower(), nkey(row[4])):
-                    if k:
-                        old[(k, day)] = (r, row[2])
+            self.promo_cols()
+            old = self.old_promo_rows()
             try:
                 ig = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "residents-instagram.json"), encoding="utf-8"))
             except Exception:
@@ -437,6 +470,7 @@ class Archive:
                                                cell(ig.get(sh.get("slug") or "", "")), cell(sh.get("name")), f"{int(m_)}/{int(d)}/{y} {hm}:00"]])
                 self.write(f"J{row}:L{row}", [["", photo, "Mission Control"]])
                 self.patch(f"shows/{sid_}", {"promoRow": row, "noPhoto": not photo}); n += 1
+                print(f"promotion row {row}: {sh.get('name')} {day} {hm} (old upload form{', no caption' if not sh.get('caption') else ''}{', no photo' if not photo else ''})")
         for sid_, sh in self.query("shows", "promoDirty", True):
             row = sh.get("promoRow")
             if not row:
