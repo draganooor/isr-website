@@ -77,8 +77,12 @@ export function startGuest({ me, acc, unsub, onShows }) {
     KEY = key; BOOKED = null;
     els.pick.classList.add("hidden"); els.done.classList.add("hidden");
     mountBooking(els, key, {
-      onLoad: b => { CUR = b; BOOKED = b.status === "booked" ? b.slot : null; donate(); tell(); },
-      onBooked: slot => { BOOKED = slot; CUR = { ...CUR, status: "booked" }; donate(); tell(); },
+      onLoad: b => {
+        CUR = b; BOOKED = b.status === "booked" ? b.slot : null; donate(); tell();
+        // a booked slot is fixed: no "Book your slot" heading, guests read it as "pick a slot" (NOZI, 20.12.2026)
+        if (BOOKED) els.title.textContent = t("Your booked slots");
+      },
+      onBooked: slot => { BOOKED = slot; CUR = { ...CUR, status: "booked" }; els.title.textContent = t("Your booked slots"); donate(); tell(); },
       beforeBook: ask,
     });
   };
@@ -147,6 +151,8 @@ function promo() {
   const done = !!PROMO.status; // sent (it reaches the sheet with the next sync, within 5 minutes)
   const state = !show ? "none" : done ? "done" : "form";
   box.classList.toggle("hidden", state === "none");
+  // "nothing else to upload" would contradict the open Instagram card right below it
+  const doneP = $("#gbDoneP"); if (doneP) doneP.hidden = state === "form";
   if (state === PROMO_DRAWN && state !== "done") return; // never wipe what the guest is typing
   PROMO_DRAWN = state;
   if (state === "none") { box.innerHTML = ""; return; }
