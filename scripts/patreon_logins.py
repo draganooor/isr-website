@@ -389,6 +389,14 @@ def run(s, project, ms=None, dry=False):
     except Exception as e:
         wheel += f"; tier push credits failed: {e}"
 
+    # 2e. Fast-Track invitations (Dragan 20.12.2026): status of every friend a resident invited and the €25 credit,
+    # usable once the friend has paid the residency 3 times (referrals/{gid}, wallet/{uid}; scripts/referrals.py)
+    try:
+        import referrals
+        wheel += "; " + referrals.run(fs, ms, acc, dry=dry)
+    except Exception as e:
+        wheel += f"; referrals failed: {e}"
+
     # 3. resident pages on the website follow the same rule within minutes: public/patreon = {slug: shown?}, applied by
     # index.html over residents.json (which the daily Patreon sync updates as well). New residents appear only once ISR
     # approved their profile; this only hides them again when they stop paying.

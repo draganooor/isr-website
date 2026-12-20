@@ -96,4 +96,7 @@ export const G = {
 "Please check the email address.": "Έλεγξε τη διεύθυνση email.",
 "New: your own Mission Control. Book your slot and promote your show with a push message in our app.": "Νέο: το δικό σου Mission Control. Κλείσε το slot σου και προώθησε το show σου με μια ειδοποίηση push στην εφαρμογή μας.",
 "Open Mission Control": "Άνοιξε το Mission Control",
+"Fast-Track invitation from {name}": "Πρόσκληση Fast-Track από {name}",
+"You were invited by a Resident DJ of Ibiza Stardust Radio. Send us your mix below: you get our decision about a residency within 3 days.": "Σε κάλεσε ένας Resident DJ του Ibiza Stardust Radio. Στείλε μας το mix σου παρακάτω: θα πάρεις την απόφασή μας για residency μέσα σε 3 ημέρες.",
+"Your Fast-Track mix is with us. You get our decision about a residency by email within 3 days. Please also check your spam folder.": "Το Fast-Track mix σου έφτασε. Θα πάρεις την απόφασή μας για residency με email μέσα σε 3 ημέρες. Έλεγξε και τον φάκελο ανεπιθύμητων.",
 };

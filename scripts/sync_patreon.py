@@ -46,8 +46,9 @@ def members(tok):
                 u = users.get(uid, {})
                 ent = [tiers.get(t["id"], {}) for t in (m.get("relationships", {}).get("currently_entitled_tiers", {}).get("data") or [])]
                 ent = sorted([t for t in ent if t.get("title")], key=lambda t: t.get("amount_cents") or 0)
-                hs = [events.get(e["id"], {}) for e in (m.get("relationships", {}).get("pledge_history", {}).get("data") or [])]
-                hs = sorted([e for e in hs if e.get("currency_code")], key=lambda e: e.get("date") or "")
+                hs_all = [events.get(e["id"], {}) for e in (m.get("relationships", {}).get("pledge_history", {}).get("data") or [])]
+                hs = sorted([e for e in hs_all if e.get("currency_code")], key=lambda e: e.get("date") or "")
+                dates = sorted((e.get("date") or "")[:10] for e in hs_all if e.get("date"))
                 out.append({"id": m["id"], "status": a.get("patron_status"), "names": [a.get("full_name"), u.get("full_name"), u.get("vanity")],
                             "email": (a.get("email") or "").lower(), "tier": ent[-1]["title"].strip() if ent else "",
                             "start": (a.get("pledge_relationship_start") or "")[:7], "joined": (a.get("pledge_relationship_start") or "")[:10],
@@ -56,7 +57,12 @@ def members(tok):
                             "currency": hs[-1]["currency_code"] if hs else "",
                             # last tier seen in the pledge history: a former patron has no entitled tier any more (resident_lookup.py)
                             "last_tier": next((e["tier_title"].strip() for e in reversed(hs) if (e.get("tier_title") or "").strip()), ""),
-                            "cadence": a.get("pledge_cadence") or 1, "next": (a.get("next_charge_date") or "")[:10]})
+                            "cadence": a.get("pledge_cadence") or 1, "next": (a.get("next_charge_date") or "")[:10],
+                            # Fast-Track referrals (referrals.py): months with a paid charge ("YYYY-MM") and the first day
+                            # this patron shows up in the pledge history (on Patreon before = not a new resident)
+                            "charges": sorted({(e.get("date") or "")[:7] for e in hs_all if e.get("payment_status") == "Paid"
+                                               and e.get("type") in ("subscription", "pledge_start") and e.get("date")}),
+                            "first": dates[0] if dates else (a.get("pledge_relationship_start") or "")[:10]})
             url = (d.get("links") or {}).get("next")
     return out
 
