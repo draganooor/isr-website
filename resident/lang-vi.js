@@ -617,4 +617,9 @@ export const T = [
 /*614*/ "Vui lòng thêm chú thích Instagram để chúng tôi có thể quảng bá show của bạn.",
 /*615*/ "Vui lòng thêm ảnh chân dung cho bài quảng bá Instagram của bạn.",
 /*616*/ "Lưu",
+/*617*/ "Bài đăng Instagram của bạn",
+/*618*/ "Chúng tôi đăng poster kèm chú thích của bạn lên @ibizastardustradio 3 ngày trước show của bạn, vào giờ show. Hãy gửi cho chúng tôi chú thích và một ảnh chân dung tại đây.",
+/*619*/ "Dùng ảnh chân dung từ lần gửi mix của tôi",
+/*620*/ "Cảm ơn bạn! Chúng tôi đã nhận chú thích và ảnh chân dung của bạn. Poster của bạn sẽ lên Instagram của chúng tôi 3 ngày trước show. Muốn thay đổi gì? Hãy nhắn cho chúng tôi trên Instagram.",
+/*621*/ "Ảnh chân dung của bạn cho promo Instagram",
 ];

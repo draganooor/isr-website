@@ -617,4 +617,9 @@ export const T = [
 /*614*/ "Tambahkan caption Instagram kamu agar kami bisa mempromosikan show kamu.",
 /*615*/ "Tambahkan foto potret untuk promo Instagram kamu.",
 /*616*/ "Simpan",
+/*617*/ "Postingan Instagram-mu",
+/*618*/ "Kami memposting postermu beserta caption-mu di @ibizastardustradio 3 hari sebelum show-mu, pada jam show-mu. Kirimkan caption-mu dan satu foto potret di sini.",
+/*619*/ "Gunakan foto potret dari kiriman mix-ku",
+/*620*/ "Terima kasih! Caption dan foto potretmu sudah kami terima. Postermu tayang di Instagram kami 3 hari sebelum show-mu. Mau mengubah sesuatu? Kirim pesan ke kami di Instagram.",
+/*621*/ "Foto potretmu untuk promo Instagram",
 ];
