@@ -25,6 +25,30 @@ def slugify(x):  # same as admin/app.js
     return re.sub(r"[^a-z0-9]+", "-", x).strip("-")
 
 
+def known_dj_name(s, email):
+    """The DJ name a new resident already gave us themselves, so their login gets exactly that name (Dragan 20.12.2026:
+    the name in Mission Control must be the DJ name, not the Patreon name, which is often the real name or one Patreon made
+    from the e-mail, e.g. "Bookings Yugothebishop"): the field "DJ Name" of their latest Koalendar booking in the ISR
+    calendar (found by the booking e-mail, up to 2 years back). None if there is none."""
+    import requests
+    from sync_calendar import CAL, TZ
+    try:
+        r = s.get(f"https://www.googleapis.com/calendar/v3/calendars/{requests.utils.quote(CAL)}/events",
+                  params={"q": email, "singleEvents": "true", "maxResults": 250, "orderBy": "startTime",
+                          "timeMin": (dt.datetime.now(TZ) - dt.timedelta(days=730)).isoformat()}, timeout=30)
+        r.raise_for_status()
+    except Exception as e:
+        print("calendar lookup of the DJ name failed:", e); return None
+    best = None
+    for e in r.json().get("items", []):
+        desc = e.get("description") or ""
+        m = re.search(r"Guest\s*•[^(\n]*\(([^)\s]+@[^)\s]+)\)", desc)
+        n = re.search(r"DJ Name\s*\n\s*([^\n]+)", desc)
+        if m and n and m.group(1).strip().lower() == email.lower() and n.group(1).strip():
+            best = " ".join(n.group(1).split())  # ordered by start: the latest booking wins
+    return best
+
+
 PUSH_TIERS = re.compile(r"^(EMERGING TALENT|RISING STAR)\b", re.I)  # residencies with one push credit per paid month
 PUSH_FROM = "2026-12"  # first month with an included push credit (Dragan 19.12.2026)
 
@@ -184,7 +208,7 @@ def run(s, project, ms=None, dry=False):
                 slug, i = f"{base}-{i}", i + 1
             new = True
         else:
-            name = next((n.strip() for n in m["names"] if n and n.strip()), "") or m["email"].split("@")[0]
+            name = known_dj_name(s, m["email"]) or next((n.strip() for n in m["names"] if n and n.strip()), "") or m["email"].split("@")[0]
             base = slugify(name) or "resident"; slug, i = base, 2
             while slug in by_slug or slug in acc_slug:
                 slug, i = f"{base}-{i}", i + 1
