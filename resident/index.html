@@ -41,7 +41,7 @@
 /* symmetric tab rows (Dragan 15.12.2026): app.js evenTabs() sets --cols, every row fills the width with equal buttons */
 #portal.guest .rescredit,#portal:not(.guest) .guestonly{display:none}
 /* Fast-Track invitations are for residents only (resident/referral.js) */
-#portal.guest [data-tab=invite],#portal.preview [data-tab=invite]{display:none!important}
+#portal.guest [data-tab=invite],#portal.preview [data-tab=invite],#portal:not(.isrtest) [data-tab=invite]{display:none!important}
 /* clearer tab borders (Dragan 15.12.2026): visible, but not thick or dark */
 #portal .tabs button{border-color:var(--ink)}
 #portal .tabs button[aria-selected=true]{border-color:var(--ink)}
@@ -401,6 +401,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=119"></script>
+<script type="module" src="app.js?v=120"></script>
 </body>
 </html>
