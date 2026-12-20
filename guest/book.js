@@ -1,7 +1,7 @@
 // Booking page for accepted guest DJs and supporters (link with a personal key from the acceptance / supporter mail).
 // The booking itself lives in guest/booking.js (shared with the guest version of Mission Control).
 import { t, translatePage, languageMenu } from "./i18n.js?v=4";
-import { mountBooking } from "./booking.js?v=2";
+import { mountBooking } from "./booking.js?v=3";
 
 // the page in the visitor's language (guest/i18n.js); names and mix titles of the DJ stay as they are
 translatePage(); languageMenu(null, document.querySelector("header"));
