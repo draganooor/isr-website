@@ -623,4 +623,8 @@ export const KEYS = [
 /*619*/ "Use the portrait from my mix submission",
 /*620*/ "Thank you! We have your caption and portrait. Your poster goes out on our Instagram 3 days before your show. Need a change? Message us on Instagram.",
 /*621*/ "Your portrait photo for the Instagram promo",
+/*622*/ "Take a look inside",
+/*623*/ "This is the Mission Control of our Resident DJs. Look around and see how everything works: you can read the community chats and the booking calendar. Everything else is shown, but only residents can use it.",
+/*624*/ "Back to my guest area",
+/*625*/ "This is how it works. Become a resident to use it.",
 ];

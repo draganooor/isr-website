@@ -24,6 +24,12 @@ service cloud.firestore {
     function preview() { return signedIn() && exists(/databases/$(db)/documents/access/$(request.auth.uid))
       && acc().get('role', '') == 'preview'
       && (acc().get('previewStart', null) == null || request.time < acc().previewStart + duration.value(14, 'd')); }
+    // Sneak peek for guests (Dragan 20.12.2026): a guest login whose guest has a resident invitation
+    // (guests/{gid}.residentInviteAt, scripts/resident_invites.py) may read the same as a former resident's preview:
+    // the community chat and the booking calendar, nothing else, no writes.
+    function guestPeek() { return signedIn() && exists(/databases/$(db)/documents/access/$(request.auth.uid))
+      && acc().get('role', '') == 'guest' && acc().get('disabled', false) != true && acc().get('gid', '') != ''
+      && get(/databases/$(db)/documents/guests/$(acc().gid)).data.get('residentInviteAt', null) != null; }
     function ownNew() { return resident() && request.resource.data.uid == request.auth.uid
       && request.resource.data.slug == acc().slug && request.resource.data.status == 'new' && capOk(); }
     // Instagram's caption limit
@@ -378,7 +384,7 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /slots/{id} {
-      allow read: if admin() || resident() || preview();
+      allow read: if admin() || resident() || preview() || guestPeek();
       allow create: if admin() || guestSlot(id) || (resident() && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && !('blocked' in request.resource.data)
         && id == request.resource.data.date + '_' + request.resource.data.hour
@@ -455,7 +461,7 @@ service cloud.firestore {
     function modDoc() { return /databases/$(db)/documents/communityMod/$(request.auth.uid); }
     function commIn() { return resident() && (!exists(modDoc()) || get(modDoc()).data.get('banned', false) != true); }
     // reading only: the residents and the preview logins of former residents (Dragan 19.12.2026)
-    function commRead() { return commIn() || (preview() && (!exists(modDoc()) || get(modDoc()).data.get('banned', false) != true)); }
+    function commRead() { return commIn() || ((preview() || guestPeek()) && (!exists(modDoc()) || get(modDoc()).data.get('banned', false) != true)); }
     function commWrite() { return commIn() && (!exists(modDoc())
       || get(modDoc()).data.get('muteUntil', null) == null || get(modDoc()).data.muteUntil < request.time); }
     function textOk(d) { return d.text is string && d.text.size() > 0 && d.text.size() <= 2000; }

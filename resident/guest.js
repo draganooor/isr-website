@@ -4,14 +4,15 @@
 // Every other tab carries an "Only for Residents" stamp and shows what Resident DJs can do there. Residency is by invitation:
 // we show it, we don't offer it. Once ISR has invited the guest (guests/{gid}.residentInviteAt, the invitation mail from
 // scripts/resident_invites.py), a card above the tabs and every locked tab offer "Become a Resident" (Dragan 16.12.2026):
-// it opens our page /join/ with the residencies; joining with the email of this login turns it into a resident login
+// it opens the residencies right here (Dragan 20.12.2026, was our page /join/), and "Take a look inside" switches to the
+// resident Mission Control to read (resident/app.js startPeek); joining with the email of this login turns it into a resident login
 // (scripts/patreon_logins.py). Guest slots stay strictly apart from resident slots (guestBook keys, firestore.rules).
 // Booking: guests/{gid} (readable by this login) holds bookKey (guest slot) and, after a donation, supporterKey: the
 // Supporter key always wins, so the calendar switches by itself once paypal_donations.py (or ISR on the admin page) has
 // matched the donation. Before a guest books the free guest slot, we point out the donation once more (Dragan 15.12.2026);
 // the donation tiers are never named.
 import { db, fsM, $, esc, upload, shrink, typeOf, safeName, setMsg, niceError } from "../portal/fb.js";
-import { t } from "./i18n.js?v=52";
+import { t } from "./i18n.js?v=53";
 import { t as gt } from "../guest/i18n.js?v=9";
 import { mountBooking } from "../guest/booking.js?v=3";
 import { GUEST_MAIL } from "../portal/guest-mail.js";
@@ -33,11 +34,11 @@ export function lockedPanel(tab) {
   const [name, what] = LOCKED[tab] || ["", ""];
   return `<div class="stampwrap"><h2>${esc(t(name))}</h2><p>${esc(t(what))}</p><span class="stamp" aria-hidden="true">${esc(STAMP())}</span></div>
     <p class="mute small">${esc(t("This area is for the Resident DJs of Ibiza Stardust Radio. Residency is by invitation only."))}</p>
-    ${invited() ? `<div class="actions"><a class="btn" href="${JOIN}">${esc(t("Become a Resident"))}</a></div>` : ""}`;
+    ${invited() ? `<div class="actions"><button type="button" class="btn" data-pvtiers>${esc(t("Become a Resident"))}</button>
+    <button type="button" class="btn ghost" data-peek>${esc(t("Take a look inside"))}</button></div>` : ""}`;
 }
 
 let KEY = "", GDOC = null, CFG = null, BOOKED = null, EMAIL = "";
-const JOIN = "../join/#tiers";
 const invited = () => !!GDOC?.residentInviteAt;
 
 // the invitation card above the tabs, only after ISR invited this guest
@@ -48,7 +49,8 @@ function invite() {
   box.innerHTML = `<h2>${esc(t("You're invited to become a Resident DJ"))}</h2>
     <p>${esc(t("We'd love to have you in our Resident Team: your own shows every month, your own page on our website, promotion on our Instagram and everything else you see in the tabs below."))}</p>
     <p class="mute small">${esc(t("Choose your residency and join with the email address of this login ({email}). Your Mission Control then becomes your resident Mission Control by itself.", { email: EMAIL }))}</p>
-    <div class="actions"><a class="btn" href="${JOIN}">${esc(t("Become a Resident"))}</a></div>`;
+    <div class="actions"><button type="button" class="btn" data-pvtiers>${esc(t("Become a Resident"))}</button>
+    <button type="button" class="btn ghost" data-peek>${esc(t("Take a look inside"))}</button></div>`;
 }
 
 // shows of this guest for the push tab: the booked hour from the booking key, or the air date the calendar sync found

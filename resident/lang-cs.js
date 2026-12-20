@@ -622,4 +622,8 @@ export const T = [
 /*619*/ "Použít portrét z mého odeslaného mixu",
 /*620*/ "Díky! Tvůj popisek i portrét máme. Tvůj plakát vyjde na našem Instagramu 3 dny před tvou show. Chceš něco změnit? Napiš nám na Instagramu.",
 /*621*/ "Tvoje portrétní fotka pro promo na Instagramu",
+/*622*/ "Podívat se dovnitř",
+/*623*/ "Toto je Mission Control našich rezidentních DJů. Rozhlédni se a podívej se, jak všechno funguje: můžeš číst komunitní chaty a rezervační kalendář. Vše ostatní je zobrazené, ale používat to mohou jen rezidenti.",
+/*624*/ "Zpět do mé sekce hosta",
+/*625*/ "Takhle to funguje. Staň se rezidentem a můžeš to používat.",
 ];

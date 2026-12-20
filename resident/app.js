@@ -1,6 +1,6 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=52";
+import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=53";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=1";
@@ -39,7 +39,7 @@ function askLangChange(code) {
 const setMsg = (el, s, k) => setMsg0(el, t(s), k);
 const niceError = e => { const s = niceError0(e), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };
 const show = id => ["loading", "welcome", "login", "signup", "nolink", "langChoice", "portal", "previewEnd"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
-let me = null, acc = null, unsub = [], COMM = null, GUEST = false, guestMod = null, PREVIEW = false;
+let me = null, acc = null, unsub = [], COMM = null, GUEST = false, guestMod = null, PREVIEW = false, PEEK = false;
 let LOGIN_HOW = ""; // activity log: how the login that is starting now came about (password, new password, …)
 const FREQ = { weekly: "weekly", biweekly: "every two weeks", monthly: "monthly", once: "one-off" };
 // "form": sent with ISR's old Google Form before Mission Control, brought in by scripts/form_import.py (19.12.2026)
@@ -292,8 +292,9 @@ async function onAuth(u) {
     else if ((() => { try { return sessionStorage.getItem(SESSION_LANG) === LANG; } catch (e) { return false; } })()) {} // only for this session
     else return useLang(acc.lang); // another browser or device: show their language
   }
-  if (acc.role === "guest") return startGuestMode();
-  if (acc.role === "preview") startPreview(u);
+  if (acc.role === "guest" && !(peeking() && await invitedGuest())) return startGuestMode();
+  if (acc.role === "guest") startPeek(u);
+  else if (acc.role === "preview") startPreview(u);
   $("#hello").textContent = t("Hi {name}", { name: acc.name }); watchFans();
   $("#sDate").min = ibizaDay(); checkDeadline();
   show("portal"); watchLists(); loadPage(); startSlots();
@@ -327,14 +328,14 @@ const previewStartMs = () => acc?.previewStart?.toMillis ? acc.previewStart.toMi
 const previewEnded = () => !acc.test && previewStartMs() > 0 && Date.now() > previewStartMs() + PREVIEW_DAYS * 864e5;
 const OPEN_PANELS = ["book", "community", "chat", "merch"]; // reading these is the preview; the rest is shown, but locked
 function previewMode(on) {
-  PREVIEW = on;
+  PREVIEW = on; if (!on) PEEK = false;
   $("#portal").classList.toggle("preview", on);
   $("#previewNote").classList.toggle("hidden", !on);
   $("#previewTiers").classList.add("hidden");  // residencies only after a tap on "Become a resident again" (Dragan 19.12.2026)
   document.querySelectorAll("[data-panel] > .pvlock").forEach(x => x.remove());
   if (on) document.querySelectorAll("[data-panel]").forEach(p => {
     if (OPEN_PANELS.includes(p.dataset.panel) || ["gbook", "locked"].includes(p.dataset.panel)) return;
-    p.insertAdjacentHTML("afterbegin", `<p class="pvlock">🔒 ${esc(t("Only for Residents"))} · ${esc(t("This is how it works. Rejoin as a resident to use it."))}</p>`);
+    p.insertAdjacentHTML("afterbegin", `<p class="pvlock">🔒 ${esc(t("Only for Residents"))} · ${esc(t(PEEK ? "This is how it works. Become a resident to use it." : "This is how it works. Rejoin as a resident to use it."))}</p>`);
   });
 }
 function startPreview(u) {
@@ -356,6 +357,36 @@ function startPreview(u) {
     if (a && a.role !== "preview" && !a.disabled && PREVIEW) onAuth(u);
   }, () => {}));
 }
+// Sneak peek for invited guests (Dragan 20.12.2026): a guest with a resident invitation (guests/{gid}.residentInviteAt)
+// can switch from the guest area to the resident Mission Control and look around, exactly like a former resident's
+// preview (community chat and booking calendar to read, the rest locked), as long as the invitation stands. Back with
+// "Back to my guest area". Joining on Patreon with this login's email makes it a resident login (patreon_logins.py).
+const PEEK_KEY = "isr-peek";
+const peeking = () => { try { return sessionStorage.getItem(PEEK_KEY) === "1"; } catch (e) { return false; } };
+async function invitedGuest() {
+  if (!acc?.gid) return false;
+  try { const d = await fsM.getDoc(fsM.doc(db, "guests", acc.gid)); return !!(d.exists() && d.data().residentInviteAt); } catch (e) { return false; }
+}
+function startPeek(u) {
+  PEEK = true; previewMode(true);
+  logActivity("peek", "Resident-Vorschau angesehen (Gast)");
+  $("#previewNote").innerHTML = `<h2>${esc(t("You're invited to become a Resident DJ"))}</h2>
+    <p>${esc(t("This is the Mission Control of our Resident DJs. Look around and see how everything works: you can read the community chats and the booking calendar. Everything else is shown, but only residents can use it."))}</p>
+    <div class="actions"><button type="button" class="btn" data-pvtiers>${esc(t("Become a Resident"))}</button>
+    <button type="button" class="btn ghost" data-unpeek>${esc(t("Back to my guest area"))}</button></div>`;
+  previewTiers($("#previewTiers"));
+  // joined on Patreon: the server makes this a resident login; open the full Mission Control
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "access", u.uid), d => {
+    const a = d.exists() ? d.data() : null;
+    if (a && a.role !== "guest" && !a.disabled && PEEK) { try { sessionStorage.removeItem(PEEK_KEY); } catch (e) {} onAuth(u); }
+  }, () => {}));
+}
+document.addEventListener("click", e => {
+  const on = e.target.closest("[data-peek]"), off = e.target.closest("[data-unpeek]");
+  if (!(on || off) || !me) return;
+  try { on ? sessionStorage.setItem(PEEK_KEY, "1") : sessionStorage.removeItem(PEEK_KEY); } catch (e) {}
+  scrollTo(0, 0); onAuth(me);
+});
 function previewOver(u) {
   $("#peBody").innerHTML = `<p>${esc(t("Your preview of Mission Control has ended. We'd love to have you back on Ibiza Stardust Radio!"))}</p>
     <p>${esc(t("Rejoin as a resident on Patreon and this login becomes your full Mission Control within a few minutes, nothing else to do."))}</p>
@@ -405,6 +436,7 @@ document.addEventListener("click", e => {
   if (!e.target.closest("[data-pvtiers]")) return;
   $("#pvToast")?.classList.remove("on");
   const box = $("#previewEnd").offsetParent ? $("#peTiers") : $("#previewTiers");
+  if (!box.childElementCount) previewTiers(box); // invited guests open the residencies from their guest area too
   box.classList.remove("hidden");
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 });
@@ -425,7 +457,7 @@ document.addEventListener("submit", previewBlocked, true);
 function previewToast() {
   let el = $("#pvToast");
   if (!el) { el = document.createElement("div"); el.id = "pvToast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
-  el.innerHTML = `🔒 ${esc(t("Only for Residents"))}. <button type="button" class="linkbtn" data-pvtiers>${esc(t("Become a resident again"))}</button>`;
+  el.innerHTML = `🔒 ${esc(t("Only for Residents"))}. <button type="button" class="linkbtn" data-pvtiers>${esc(t(PEEK ? "Become a Resident" : "Become a resident again"))}</button>`;
   el.classList.add("on"); clearTimeout(previewToast.h); previewToast.h = setTimeout(() => el.classList.remove("on"), 4000);
 }
 
@@ -538,7 +570,7 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=35"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=36"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
