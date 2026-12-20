@@ -12,7 +12,7 @@ Writes
   Residents whose bookings never carry a handle (fixed slots entered by hand) get it from residents-instagram-manual.json
   ({ "<slug>": "<handle>" }, looked up in Patreon / Mission Control / Instagram DMs); a calendar entry wins over it.
   Residents without a page (Mission Control login only, access/{uid}) get theirs too (20.12.2026): from their bookings
-  (resident area or exactly their name), else, if they were a guest DJ before, from their mix submission.
+  (resident area, their login email in an old Koalendar guest booking, or exactly their name), else, if they were a guest DJ before, from their mix submission.
 - cal/<slug>.ics: a calendar listeners can subscribe to. Calendar apps re-read it every few hours,
   so new bookings appear and cancelled shows disappear on their own. Shows that are not fixed yet are marked
   "tentative".
@@ -95,6 +95,7 @@ def ics(res, shows, feed=True):
 
 
 IG_LINE = re.compile(r"^(?:Instagram handle|Link to your Instagram account[^\n]*)\s*\n\s*(\S[^\n]*)", re.I | re.M)
+MAIL_IN = re.compile(r"\(([^()\s<>]+@[^()\s<>]+\.[A-Za-z]{2,})\)")
 IG_OK = re.compile(r"^[A-Za-z0-9._]{1,30}$")
 IG_NOT = {"p", "reel", "reels", "stories", "explore", "accounts", "tv", "share", "s"}
 
@@ -133,7 +134,7 @@ def main():
     # residents without a page (new on Patreon, Mission Control login only): they are in the community's resident list
     # too, so they need their Instagram handle as well (Dragan 20.12.2026). Matched only exactly (their booking in the
     # resident area, or a calendar entry with exactly their name), never by prefix, and they get no show list here.
-    extra, extra_key, extra_gid = {}, {}, {}
+    extra, extra_key, extra_gid, extra_mail = {}, {}, {}, {}
     token = None
     while True:
         r = s.get(f"{fs}/access", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30)
@@ -149,6 +150,9 @@ def main():
             for k in (nkey(name or ""), nkey(slug)):
                 if len(k) >= 6:  # not by a bare first name ("Chris", "Felix"): that could be another DJ's booking
                     extra_key.setdefault(k, slug)
+            mail = (val(f.get("email", {})) or "").strip().lower()
+            if mail:
+                extra_mail.setdefault(mail, slug)
             g = val(f.get("wasGuest", {}))
             if isinstance(g, str) and g:
                 extra_gid[slug] = g
@@ -182,7 +186,12 @@ def main():
         if not res:
             r0 = None if sid else find(summ)
             r0_exact = r0 and nkey(summ) in (nkey(r0["name"]), nkey(r0["slug"]))
-            x = extra.get(slot_slug.get(sid) or "") if sid else (None if r0_exact else extra.get(extra_key.get(nkey(summ), "")))
+            # Koalendar entries name the booker's email ("Guest • Name (email)"): every resident booked as a guest before
+            # (Dragan 20.12.2026), so their login email finds their old guest bookings with the handle
+            em = MAIL_IN.search(e.get("description") or "")
+            x = (extra.get(slot_slug.get(sid) or "") if sid
+                 else extra.get(extra_mail.get(em.group(1).lower(), "")) if em and em.group(1).lower() in extra_mail
+                 else None if r0_exact else extra.get(extra_key.get(nkey(summ), "")))
             if x:  # a resident without a page: only their handle is taken from the booking
                 h = ig_handle(e.get("description"))
                 if h and e.get("created", "") >= ig.get(x["slug"], ("",))[0]:
