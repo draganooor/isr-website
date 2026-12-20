@@ -95,30 +95,39 @@ export function startCommunity(opts) {
   const list = q(".cmsgs"), form = q(".cform"), ta = form.querySelector("textarea"), sendBtn = form.querySelector("button.btn"), photoIn = form.querySelector(".cphoto input"), pre = q(".cimgpre"), note = q(".cnote"), bar = q(".cbar"), pop = q(".cpop");
   const setNote = (s, k = "err") => { note.textContent = s; note.className = "msg cnote " + (s ? k : ""); };
 
-  // ---- people: public resident pages + everyone who opened the community (residents without a page too) ----
+  // ---- people: the residents list shows exactly the resident pages the website shows (Dragan 20.12.2026: residents without a
+  // visible page are hidden there, and appear again as soon as their page shows on the site); site-residents.js decides that for
+  // both. Everyone who opened the community stays known for the profile cards of chat messages. ----
+  const siteRes = () => window.ISR_SITE ? Promise.resolve(window.ISR_SITE) : new Promise((ok, no) => {
+    const sc = document.createElement("script"); sc.src = "../site-residents.js?v=1";
+    sc.onload = () => ok(window.ISR_SITE); sc.onerror = no; document.head.appendChild(sc);
+  });
+  let shown = [], loadedAt = 0;
   async function loadPeople() {
-    if (people) return people;
-    const [rs, mem, ig, jd] = await Promise.all([
+    if (people && Date.now() - loadedAt < 120000) return people; // fresh every 2 minutes: a page that just went visible shows
+    loadedAt = Date.now();
+    const [site, rs, mem, ig] = await Promise.all([
+      siteRes().then(x => x.load("../")).catch(() => null),
       residents().catch(() => []),
       fsM.getDocs(fsM.collection(db, "communityMembers")).then(s => s.docs.map(d => ({ uid: d.id, ...d.data() }))).catch(() => []),
       fetch("../residents-instagram.json", { cache: "no-store" }).then(r => r.ok ? r.json() : {}).catch(() => ({})),
-      // day each paying resident joined on Patreon, also those without a page (scripts/patreon_logins.py)
-      fsM.getDoc(fsM.doc(db, "public", "joined")).then(d => d.exists() ? JSON.parse(d.data().data || "{}") : {}).catch(() => ({})),
     ]);
     igMap = ig || {};
     const out = new Map();
-    for (const r of rs) if (r.active !== false && r.slug) out.set(r.slug, { slug: r.slug, name: r.name, links: r.links || {}, photo: fbPhoto(r.photoUrl) || (r.photo ? "../" + r.photo : ""), page: !r.new || !!r.bio, since: r.since || "" });
+    for (const r of rs) if (r.slug) out.set(r.slug, { slug: r.slug, name: r.name, links: r.links || {}, photo: fbPhoto(r.photoUrl) || (r.photo ? "../" + r.photo : ""), page: false });
+    // the pages the site shows, in its order (newest residents first), with the photo the site shows
+    for (const r of site ? site.all : []) {
+      const p = out.get(r.slug) || { slug: r.slug, name: r.name, links: {} };
+      Object.assign(p, { name: r.name || p.name, links: r.links || p.links || {}, photo: fbPhoto(r.photoUrl) || (r.photo ? "../" + r.photo : "") || p.photo, page: true });
+      out.set(r.slug, p);
+    }
     for (const m of mem) {
       const p = out.get(m.slug) || { slug: m.slug, name: m.name, links: {}, photo: "", page: false };
       p.uid = m.uid; p.seen = mt(m); out.set(m.slug, p); byUid[m.uid] = p;
     }
-    // without a page and not seen in 90 days: probably not a resident any more
-    // newest residents first (Dragan 16.12.2026): by the day they joined on Patreon, else the month from residents.json;
-    // residents without any date at the end, A–Z
-    const day = p => (jd || {})[p.slug] || (p.since ? p.since + "-01" : "");
-    people = [...out.values()].filter(p => p.page || p.seen > Date.now() - 90 * 864e5)
-      .sort((a, b) => day(b).localeCompare(day(a)) || String(a.name || "").localeCompare(String(b.name || "")));
+    people = [...out.values()];
     people.forEach(p => { bySlug[p.slug] = p; });
+    shown = (site ? site.all : []).map(r => bySlug[r.slug]).filter(Boolean);
     return people;
   }
   const igName = u => "@" + (String(u).match(/instagram\.com\/([^/?#]+)/i) || [, u])[1].replace(/^@/, "");
@@ -256,8 +265,8 @@ export function startCommunity(opts) {
   // ---- residents list with Instagram buttons ----
   async function drawPeople() {
     const ul = q(".cpeople ul"); ul.innerHTML = `<li class="mute">${esc(t("Loading…"))}</li>`;
-    const all = await loadPeople(), f = q(".cpeople input").value.trim().toLowerCase();
-    ul.innerHTML = all.filter(p => !f || p.name.toLowerCase().includes(f)).map(p => {
+    await loadPeople(); const f = q(".cpeople input").value.trim().toLowerCase();
+    ul.innerHTML = shown.filter(p => !f || p.name.toLowerCase().includes(f)).map(p => {
       const ig = instagram(p);
       return `<li class="cperson"><button type="button" class="cavb" data-slug="${esc(p.slug)}" data-who="${esc(p.uid || "")}">${avatar(p, p.name)}</button>
         <button type="button" class="cname" data-slug="${esc(p.slug)}" data-who="${esc(p.uid || "")}">${esc(p.name)}</button>
