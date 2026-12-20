@@ -622,4 +622,8 @@ export const T = [
 /*619*/ "Naudoti portretą iš mano miksų pateikimo",
 /*620*/ "Ačiū! Tavo aprašymą ir portretą gavome. Tavo plakatas pasirodys mūsų Instagram likus 3 dienoms iki tavo laidos. Nori ką nors pakeisti? Parašyk mums Instagram.",
 /*621*/ "Tavo portretinė nuotrauka Instagram reklamai",
+/*622*/ "Pažvelk vidun",
+/*623*/ "Tai mūsų rezidentų DJ Mission Control. Apsidairyk ir pažiūrėk, kaip viskas veikia: gali skaityti bendruomenės pokalbius ir rezervacijų kalendorių. Visa kita rodoma, bet naudotis gali tik rezidentai.",
+/*624*/ "Atgal į mano svečio sritį",
+/*625*/ "Štai kaip tai veikia. Tapk rezidentu, kad galėtum naudotis.",
 ];

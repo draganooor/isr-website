@@ -622,4 +622,8 @@ export const T = [
 /*619*/ "Uporabi portret iz moje oddaje miksa",
 /*620*/ "Hvala! Tvoj opis in portret imamo. Tvoj plakat bo izšel na našem Instagramu 3 dni pred tvojim showom. Bi rad kaj spremenil? Piši nam na Instagramu.",
 /*621*/ "Tvoja portretna fotografija za promocijo na Instagramu",
+/*622*/ "Poglej noter",
+/*623*/ "To je Mission Control naših rezidenčnih DJ-jev. Razglej se in poglej, kako vse deluje: lahko bereš klepete skupnosti in koledar rezervacij. Vse ostalo je prikazano, uporabljajo pa ga lahko samo rezidenti.",
+/*624*/ "Nazaj v moj gostujoči del",
+/*625*/ "Tako deluje. Postani rezident, da ga lahko uporabljaš.",
 ];

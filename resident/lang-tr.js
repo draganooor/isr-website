@@ -622,4 +622,8 @@ export const T = [
 /*619*/ "Miks başvurumdaki portreyi kullan",
 /*620*/ "Teşekkürler! Açıklaman ve portren bizde. Posterin şovundan 3 gün önce Instagram hesabımızda yayınlanacak. Bir şeyi değiştirmek mi istiyorsun? Bize Instagram'dan yaz.",
 /*621*/ "Instagram tanıtımı için portre fotoğrafın",
+/*622*/ "İçeri göz at",
+/*623*/ "Burası resident DJ'lerimizin Mission Control'ü. Etrafa bak ve her şeyin nasıl çalıştığını gör: topluluk sohbetlerini ve rezervasyon takvimini okuyabilirsin. Diğer her şey gösterilir, ama yalnızca resident'lar kullanabilir.",
+/*624*/ "Misafir alanıma dön",
+/*625*/ "İşte böyle çalışıyor. Kullanmak için resident ol.",
 ];

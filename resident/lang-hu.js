@@ -622,4 +622,8 @@ export const T = [
 /*619*/ "A mixbeküldésemben szereplő portré használata",
 /*620*/ "Köszönjük! Megvan a caption-öd és a portréd. A postered 3 nappal a műsorod előtt jelenik meg az Instagramunkon. Változtatnál valamit? Írj nekünk Instagramon.",
 /*621*/ "Portréfotód az Instagram-promóhoz",
+/*622*/ "Nézz be",
+/*623*/ "Ez a rezidens DJ-jeink Mission Controlja. Nézz körül, és nézd meg, hogyan működik minden: olvashatod a közösségi chateket és a foglalási naptárt. Minden más is látható, de csak a rezidensek használhatják.",
+/*624*/ "Vissza a vendégterületemre",
+/*625*/ "Így működik. Legyél rezidens, hogy használhasd.",
 ];

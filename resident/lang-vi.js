@@ -622,4 +622,8 @@ export const T = [
 /*619*/ "Dùng ảnh chân dung từ lần gửi mix của tôi",
 /*620*/ "Cảm ơn bạn! Chúng tôi đã nhận chú thích và ảnh chân dung của bạn. Poster của bạn sẽ lên Instagram của chúng tôi 3 ngày trước show. Muốn thay đổi gì? Hãy nhắn cho chúng tôi trên Instagram.",
 /*621*/ "Ảnh chân dung của bạn cho promo Instagram",
+/*622*/ "Xem bên trong",
+/*623*/ "Đây là Mission Control của các DJ resident của chúng tôi. Hãy xem qua và tìm hiểu mọi thứ hoạt động thế nào: bạn có thể đọc các cuộc trò chuyện cộng đồng và lịch đặt chỗ. Mọi thứ khác đều được hiển thị, nhưng chỉ resident mới dùng được.",
+/*624*/ "Quay lại khu vực khách của tôi",
+/*625*/ "Đây là cách nó hoạt động. Hãy trở thành resident để sử dụng.",
 ];

@@ -94,17 +94,20 @@ let TESTACC = null;
 function drawTest() {
   const a = TESTACC, box = $("#testLogin"); if (!box) return;
   if (!a) { box.innerHTML = '<p class="mute small">Der Test-Login wird gerade angelegt.</p>'; return; }
-  const guest = a.role === "guest", pv = a.role === "preview";
-  box.innerHTML = `<p><b>${esc(a.email)}</b> · zeigt gerade die <b>${guest ? "Gast" : pv ? "Ex-Resident (Probezugang)" : "Resident"}</b>-Ansicht von Mission Control.</p>
+  const inv = a.role === "guest" && !!a.testInvited, guest = a.role === "guest" && !inv, pv = a.role === "preview";
+  box.innerHTML = `<p><b>${esc(a.email)}</b> · zeigt gerade die <b>${inv ? "eingeladener Gast" : guest ? "Gast" : pv ? "Ex-Resident (Probezugang)" : "Resident"}</b>-Ansicht von Mission Control.</p>
     <p class="mute small">Nie auf der Website, nicht in der Resident-Liste, nicht im Community-Chat. Gebuchte Test-Slots landen echt im Kalender: nach dem Test wieder absagen bzw. unten zurücksetzen.</p>
-    <div class="actions"><button class="btn${guest || pv ? " ghost" : ""}" data-testrole="resident">Als Resident testen</button><button class="btn${guest ? "" : " ghost"}" data-testrole="guest">Als Gast testen</button><button class="btn${pv ? "" : " ghost"}" data-testrole="preview">Als Ex-Resident (Probezugang) testen</button>
+    <div class="actions"><button class="btn${guest || pv || inv ? " ghost" : ""}" data-testrole="resident">Als Resident testen</button><button class="btn${guest ? "" : " ghost"}" data-testrole="guest">Als Gast testen</button><button class="btn${pv ? "" : " ghost"}" data-testrole="preview">Als Ex-Resident (Probezugang) testen</button><button class="btn${inv ? "" : " ghost"}" data-testrole="guest" data-testinvite>Als Gast mit Resident-Einladung testen</button>
     <button class="btn ghost" data-testreset>Gast-Buchung zurücksetzen</button><a class="btn ghost" href="../resident/" target="_blank" rel="noopener">Mission Control öffnen</a></div><p class="msg" id="testMsg"></p>`;
 }
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-testrole],[data-testreset]"); if (!b || !TESTACC) return;
   try {
     if (b.dataset.testrole) {
-      await fsM.updateDoc(fsM.doc(db, "access", TESTACC.id), { role: b.dataset.testrole });
+      // guest with a resident invitation (Dragan 20.12.2026): the invitation card, the residencies and "Take a look inside"
+      const inv = "testinvite" in b.dataset, gid = TESTACC.gid || "isr-test";
+      if (b.dataset.testrole === "guest") await fsM.setDoc(fsM.doc(db, "guests", gid), { residentInviteAt: inv ? fsM.serverTimestamp() : fsM.deleteField() }, { merge: true });
+      await fsM.updateDoc(fsM.doc(db, "access", TESTACC.id), { role: b.dataset.testrole, testInvited: inv });
       return setMsg($("#testMsg"), "Umgestellt. Mission Control mit dem Test-Login neu laden.", "ok");
     }
     const ref = fsM.doc(db, "guestBook", TESTACC.bookKey), k = await fsM.getDoc(ref);
@@ -171,7 +174,7 @@ $("#blockForm").addEventListener("submit", async e => {
 // community chat: same view as the residents, plus moderation; ISR's fixed texts in German (resident/lang-3.js, column 0)
 let COMM = null;
 async function startComm() {
-  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=27"), import("../resident/lang-3.js?v=49")]);
+  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=27"), import("../resident/lang-3.js?v=51")]);
   const t = (s, v) => { let o = (S3[s] || [])[0] || s; if (v) o = o.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m); return o; };
   const tab = document.querySelector('[data-tab="community"]');
   COMM = startCommunity({ root: $("#community"), tab, me: auth.currentUser, acc: null, admin: true, t, tn: (n, a, b) => t(n === 1 ? a : b, { n }), LOC: "de-DE", LANG: "de" });

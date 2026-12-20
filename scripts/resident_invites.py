@@ -22,7 +22,7 @@ def run(s, project):
     cfg, sent = None, 0
     for st in ("approved", "booked", "done"):
         for gid, g in fs.query("guests", "status", st):
-            if g.get("residentInviteAt") or not g.get("email") or not g.get("approvedAt"):
+            if g.get("residentInviteAt") or g.get("test") or not g.get("email") or not g.get("approvedAt"):
                 continue
             age = now - dt.datetime.fromisoformat(g["approvedAt"].replace("Z", "+00:00"))
             if age < DELAY or age > MAX_AGE:
