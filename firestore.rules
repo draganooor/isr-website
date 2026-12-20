@@ -177,7 +177,11 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'new' && request.resource.data.t == request.time
         && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'instagram', 'title', 'caption', 'path', 'fileName',
-             'size', 'converted', 'origName', 'photoPath', 'photoName', 'status', 't', 'genre', 'country', 'experience', 'firstName', 'lastName'])
+             'size', 'converted', 'origName', 'photoPath', 'photoName', 'status', 't', 'genre', 'country', 'experience', 'firstName', 'lastName', 'ref', 'fastTrack'])
+        // Fast-Track mix through a resident's personal link (refCodes, Dragan 20.12.2026): ref = an existing code, fastTrack true
+        && ((!('ref' in request.resource.data) && !('fastTrack' in request.resource.data))
+            || (request.resource.data.ref is string && request.resource.data.ref.size() >= 8 && request.resource.data.ref.size() <= 40
+                && exists(/databases/$(db)/documents/refCodes/$(request.resource.data.ref)) && request.resource.data.fastTrack == true))
         && (!('firstName' in request.resource.data) || (request.resource.data.firstName is string && request.resource.data.firstName.size() <= 60))
         && (!('lastName' in request.resource.data) || (request.resource.data.lastName is string && request.resource.data.lastName.size() <= 60))
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
@@ -263,8 +267,43 @@ service cloud.firestore {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if member() && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
-        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'pack', 'order', 'status', 't'])
-        && request.resource.data.pack in [1, 10] && request.resource.data.order is string && request.resource.data.order.size() <= 64
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'pack', 'order', 'wallet', 'status', 't'])
+        && request.resource.data.pack in [1, 10]
+        // paid with PayPal (order), or with the Fast-Track credit (wallet: true; scripts/referrals.py spend checks the credit)
+        && ((!('wallet' in request.resource.data) && request.resource.data.order is string && request.resource.data.order.size() <= 64)
+            || (resident() && request.resource.data.wallet == true && !('order' in request.resource.data)))
+        && request.resource.data.status == 'new' && request.resource.data.t == request.time;
+      allow update, delete: if admin();
+    }
+    // Fast-Track invitations (Dragan 20.12.2026, scripts/referrals.py, resident/referral.js): one personal code per
+    // resident. Anyone may open a code (the friend's mix form shows who invited them), only its resident sees the list.
+    match /refCodes/{code} {
+      allow get: if true;
+      allow list: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if resident() && code.size() >= 8 && code.size() <= 40 && code.matches('[A-Za-z0-9_-]+')
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 't']) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name && request.resource.data.t == request.time;
+      allow update, delete: if admin();
+    }
+    // the friends a resident invited and how far they are (written only by the server)
+    match /referrals/{gid} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    // credit per login {earned, pending, spent, available} in euros, written only by scripts/referrals.py
+    match /wallet/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow write: if false;
+    }
+    // an ISR Shop order paid with the credit: the server refunds it by PayPal payout, up to the credit left
+    match /walletShop/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if resident() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'order', 'total', 'paypal', 'status', 't'])
+        && request.resource.data.order is string && request.resource.data.order.size() > 0 && request.resource.data.order.size() <= 40
+        && request.resource.data.total is number && request.resource.data.total > 0 && request.resource.data.total < 10000
+        && request.resource.data.paypal is string && request.resource.data.paypal.matches('[^@ ]+@[^@ ]+[.][^@ ]+') && request.resource.data.paypal.size() <= 120
         && request.resource.data.status == 'new' && request.resource.data.t == request.time;
       allow update, delete: if admin();
     }

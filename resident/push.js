@@ -7,7 +7,7 @@
 // Guest DJs (Dragan, 16.12.2026): no credits, every push is a one-time PayPal payment of the 1-push price
 // (pushes/<slug>_<YYYYMMDDHH> with the PayPal order, custom_id "push:" + id, checked by scripts/paypal_push.py).
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=54";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=55";
 
 const PACKS = { 1: "11.90", 10: "99.00" }; // fallback; the real prices come from public/pushShop (scripts/paypal_push.py PACKS)
 const MAX = 140;             // Radio King: message max 140 characters
@@ -49,7 +49,7 @@ function applyPre() {
   if (o) { sel.value = o.value; PRE = ""; $("#pushText")?.focus({ preventScroll: true }); }
 }
 
-let started = false, loaded = false, SHOWS = [], MINE = [], CRED = { paid: 0, free: 0 }, ppReady = null, conf = null;
+let started = false, loaded = false, SHOWS = [], MINE = [], CRED = { paid: 0, free: 0 }, ppReady = null, conf = null, WALLET = {}, PACKS_NOW = {};
 
 export function startPush(me, acc, unsub, booked) {
   if (booked) BOOKED = booked;
@@ -67,6 +67,14 @@ export function startPush(me, acc, unsub, booked) {
   if (!GUEST) unsub.push(fsM.onSnapshot(fsM.doc(db, "pushCredits", me.uid), d => {
     CRED = { paid: 0, free: 0, ...(d.exists() ? d.data() : {}) }; drawForm();
   }, () => {}));
+  if (!GUEST) unsub.push(fsM.onSnapshot(fsM.doc(db, "wallet", me.uid), d => { WALLET = d.exists() ? d.data() : {}; drawWallet(); }, () => {}));
+  function drawWallet() {
+    const box = $("#pushWalletBox"); if (!box) return;
+    const avail = +WALLET.available || 0, pack = +($("#pushPack")?.value || 1), price = +(PACKS_NOW[pack] || PACKS[pack]);
+    box.classList.toggle("hidden", !avail);
+    $("#pushWalletAvail").textContent = t("Available: {amount}", { amount: eur(avail) });
+    $("#pushWallet").disabled = avail + 0.001 < price;
+  }
   fetch("../upcoming.json", { cache: "no-store" }).then(r => r.json()).then(u => { SHOWS = u[acc.slug] || []; loaded = true; drawForm(); })
     .catch(() => { SHOWS = []; loaded = true; drawForm(); });
 
@@ -126,7 +134,22 @@ export function startPush(me, acc, unsub, booked) {
       <p class="mute small hidden" id="pushNoCred">${t("You have no credits yet. Buy one or a pack of 10 below.")}</p>
       <h3 style="margin-top:28px">${t("Buy credits")}</h3>
       <select id="pushPack" style="max-width:360px"></select>
-      <div id="pushPP" style="max-width:360px;margin-top:12px"></div>`;
+      <div id="pushPP" style="max-width:360px;margin-top:12px"></div>
+      <div class="hidden" id="pushWalletBox" style="max-width:360px;margin-top:6px"><p class="mute small" id="pushWalletAvail" style="margin:0 0 6px"></p>
+        <button type="button" class="btn ghost" id="pushWallet" style="width:100%">${t("Pay with my credit")}</button></div>`;
+      // Fast-Track credit (resident/referral.js, scripts/referrals.py spend): the pack is paid from it, no PayPal
+      $("#pushPack").addEventListener("change", drawWallet);
+      $("#pushWallet").addEventListener("click", async () => {
+        const pack = +$("#pushPack").value || 1, price = +(PACKS_NOW[pack] || PACKS[pack]);
+        if ((+WALLET.available || 0) + 0.001 < price) { say(t("Not enough credit left."), "err"); return; }
+        $("#pushWallet").disabled = true;
+        try {
+          await fsM.addDoc(fsM.collection(db, "pushBuys"), { uid: me.uid, slug: acc.slug, name: acc.name, pack, wallet: true, status: "new", t: fsM.serverTimestamp() });
+          WALLET = { ...WALLET, available: Math.max(0, (+WALLET.available || 0) - price) }; drawWallet();
+          say(t("Thanks! Your credits arrive in a few minutes."), "ok");
+        } catch (err) { say(t("Could not load right now. Please try again later."), "err"); }
+        $("#pushWallet").disabled = false;
+      });
       const cnt = () => { $("#pushCount").textContent = `${$("#pushText").value.length} / ${MAX}`; };
       $("#pushText").addEventListener("input", cnt); cnt();
       $("#pushBookBtn").addEventListener("click", async () => {
@@ -136,7 +159,7 @@ export function startPush(me, acc, unsub, booked) {
         $("#pushBookBtn").disabled = false;
         if (b) { say(t("Thanks! Your push message is booked."), "ok"); reset(); }
       });
-      paypalButtons();
+      paypalButtons(); drawWallet();
     }
     if (GUEST) {
       $("#pushNone").textContent = open.length ? "" : t("No coming show without a push message. Book a slot first: new bookings show up here within an hour.");
@@ -218,7 +241,7 @@ export function startPush(me, acc, unsub, booked) {
       const [pp, shop] = await Promise.all([conf || fsM.getDoc(fsM.doc(db, "public", "paypalArchive")).then(d => d.data() || {}),
                                            fsM.getDoc(fsM.doc(db, "public", "pushShop")).then(d => d.data() || {}).catch(() => ({}))]);
       conf = pp;
-      const packs = { ...PACKS, ...(shop.packs || {}) };
+      const packs = { ...PACKS, ...(shop.packs || {}) }; PACKS_NOW = packs;
       $("#pushPack").innerHTML = Object.keys(packs).sort((a, b) => a - b).map(k => `<option value="${k}">${esc(+k === 1 ? t("1 push message") : t("10 push messages"))} · ${esc(eur(+packs[k]))}</option>`).join("");
       if (!conf.clientId) { $("#pushPP").innerHTML = `<p class="mute small">${t("Booking opens in a few minutes. Please try again later.")}</p>`; return; }
       // own namespace: the show archive tab loads PayPal with subscription settings
@@ -248,4 +271,4 @@ export function startPush(me, acc, unsub, booked) {
   }
 }
 
-export function stopPush() { started = loaded = false; PRE = ""; redraw = () => {}; BOOKED = []; SHOWS = []; MINE = []; CRED = { paid: 0, free: 0 }; }
+export function stopPush() { started = loaded = false; PRE = ""; redraw = () => {}; BOOKED = []; SHOWS = []; MINE = []; CRED = { paid: 0, free: 0 }; WALLET = {}; }

@@ -2,9 +2,9 @@
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
 import { welcomeMail } from "../portal/welcome-mail.js";
 import { requestDeclineMail } from "../portal/access-mail.js";
-import { startGuests } from "./guests.js?v=13";
+import { startGuests } from "./guests.js?v=14";
 import { startTracks, endTracks } from "./tracks.js?v=7";
-import { startWheel } from "./wheel.js?v=46";
+import { startWheel } from "./wheel.js?v=47";
 import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";
 import { startTranslateKey } from "./translate.js?v=1";

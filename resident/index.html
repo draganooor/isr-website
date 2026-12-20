@@ -40,6 +40,8 @@
 #peBody #peTiers{margin-top:16px}
 /* symmetric tab rows (Dragan 15.12.2026): app.js evenTabs() sets --cols, every row fills the width with equal buttons */
 #portal.guest .rescredit,#portal:not(.guest) .guestonly{display:none}
+/* Fast-Track invitations are for residents only (resident/referral.js) */
+#portal.guest [data-tab=invite],#portal.preview [data-tab=invite]{display:none!important}
 /* clearer tab borders (Dragan 15.12.2026): visible, but not thick or dark */
 #portal .tabs button{border-color:var(--ink)}
 #portal .tabs button[aria-selected=true]{border-color:var(--ink)}
@@ -200,6 +202,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
       <button role="tab" data-tab="soundcloud" aria-selected="false">SoundCloud</button>
       <button role="tab" data-tab="merch" aria-selected="false">ISR Shop</button>
       <button role="tab" data-tab="push" aria-selected="false">Push Message</button>
+      <button role="tab" data-tab="invite" aria-selected="false">Invite a DJ</button>
     </div>
     <p class="mute small hidden" id="preNote">Our new website goes live soon. Until then you can get your page ready: bio, photo and links. Booking, shows, chat and tracks open on launch day.</p>
 
@@ -387,12 +390,17 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <p>Wear the station: shirts, hoodies, caps and bags with the Ibiza Stardust Radio logo. Our shop partner prints, ships and takes care of everything.</p>
         <div class="actions"><a class="btn" href="https://ibizastardustradio.myspreadshop.net/" data-shop target="_blank" rel="noopener">Open the shop →</a></div>
       </div>
+      <!-- an order paid with the Fast-Track credit (resident/referral.js drawShop) -->
+      <div class="card hidden" id="shopCredit"></div>
     </div>
+
+    <!-- Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026) -->
+    <div data-panel="invite" class="hidden"><div id="refBox"><p class="mute small">Loading…</p></div></div>
   </section>
 <p class="mute small" style="text-align:center;margin:32px 0"><a href="../legal/">Legal notice &amp; privacy</a></p>
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=118"></script>
+<script type="module" src="app.js?v=119"></script>
 </body>
 </html>

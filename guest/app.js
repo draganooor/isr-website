@@ -3,7 +3,7 @@
 import { cfg, auth, db, st, authM, fsM, stM, $, safeName, setMsg, niceError, typeOf, upload, shrink } from "../portal/fb.js?v=4";
 import { checkAudio } from "../portal/audio.js?v=4";
 import { bigUpload } from "../portal/bigupload.js?v=4";
-import { t, LOC, translatePage, languageMenu } from "./i18n.js?v=4";
+import { t, LOC, translatePage, languageMenu } from "./i18n.js?v=5";
 
 // the page in the visitor's language (guest/i18n.js); messages go through t() as well
 // option values are fixed in English first (they go to ISR), only the visible text is translated
@@ -104,6 +104,27 @@ $("#gCancel").addEventListener("click", () => {
 });
 addEventListener("beforeunload", e => { if (job && !job.done && !job.cancelled) { e.preventDefault(); e.returnValue = ""; } });
 
+// Fast-Track (Dragan 20.12.2026): a resident's personal link /guest/?ref=<code> (refCodes, resident/referral.js). The mix
+// goes in with ref + fastTrack, ISR decides about a residency within 3 days and the resident who sent the link gets €25
+// credit once the friend is a resident and has paid 3 times (scripts/referrals.py). The code is kept for this visit.
+let REF = null;
+(async () => {
+  const q = new URLSearchParams(location.search).get("ref") || sessionStorage.getItem("isrRef") || "";
+  if (!/^[A-Za-z0-9_-]{8,40}$/.test(q)) return;
+  try {
+    await ready;
+    const d = await fsM.getDoc(fsM.doc(db, "refCodes", q));
+    if (!d.exists()) return;
+    REF = q; sessionStorage.setItem("isrRef", q);
+    const box = document.createElement("div");
+    box.className = "card"; box.id = "gFast"; box.style.background = "#fbeee7";
+    box.innerHTML = `<h2>⚡ ${t("Fast-Track invitation from {name}", { name: "<span></span>" })}</h2><p>${t("You were invited by a Resident DJ of Ibiza Stardust Radio. Send us your mix below: you get our decision about a residency within 3 days.")}</p>`;
+    box.querySelector("h2 span").textContent = d.data().name || "";
+    $("#gForm").before(box);
+    const p = $("#gDone p"); if (p) p.textContent = t("Your Fast-Track mix is with us. You get our decision about a residency by email within 3 days. Please also check your spam folder.");
+  } catch (e) { REF = null; }
+})();
+
 const handle = s => { s = s.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[/?].*$/, "").replace(/^@+/, ""); return s ? "@" + s : ""; };
 
 $("#gForm").addEventListener("submit", async e => {
@@ -135,7 +156,7 @@ $("#gForm").addEventListener("submit", async e => {
     await fsM.addDoc(fsM.collection(db, "guests"), {
       uid: me.uid, firstName, lastName, name, email, instagram: insta, title: $("#gTitle").value.trim(), caption: $("#gCap").value.trim(), genre, country, experience,
       path: j.path, fileName: j.out.name, size: j.out.size, converted: !!j.converted, origName: j.orig,
-      photoPath, photoName: pname, status: "new", t: fsM.serverTimestamp()
+      photoPath, photoName: pname, status: "new", t: fsM.serverTimestamp(), ...(REF ? { ref: REF, fastTrack: true } : {})
     });
     job = null;
     $("#gDoneName").textContent = name;

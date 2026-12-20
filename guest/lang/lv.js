@@ -96,4 +96,7 @@ export const G = {
 "Please check the email address.": "Pārbaudi e-pasta adresi.",
 "New: your own Mission Control. Book your slot and promote your show with a push message in our app.": "Jaunums: tavs Mission Control. Rezervē savu laiku un reklamē savu raidījumu ar push paziņojumu mūsu lietotnē.",
 "Open Mission Control": "Atvērt Mission Control",
+"Fast-Track invitation from {name}": "Fast-Track uzaicinājums no {name}",
+"You were invited by a Resident DJ of Ibiza Stardust Radio. Send us your mix below: you get our decision about a residency within 3 days.": "Tevi uzaicināja Ibiza Stardust Radio rezidents DJ. Atsūti mums savu miksu zemāk: 3 dienu laikā saņemsi mūsu lēmumu par rezidentūru.",
+"Your Fast-Track mix is with us. You get our decision about a residency by email within 3 days. Please also check your spam folder.": "Tavs Fast-Track mikss ir pie mums. Lēmumu par rezidentūru saņemsi e-pastā 3 dienu laikā. Pārbaudi arī surogātpasta mapi.",
 };
