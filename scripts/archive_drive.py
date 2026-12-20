@@ -57,6 +57,7 @@ PUBLISH = {
 # ISR's existing places from the old resident Google Form (can be changed in config/drive)
 SHEET_ID = "1D7x5wbcreTAvV5OQy3Aos4t2BdkjGn4UIW4kqOwKVS8"  # "4. Resident Upload"
 PROMO_SHEET_ID = "1sMMysAoCbQJRnBNwKO2Ul9C00ODhU-LLXxSq3X-DL40"  # "2. Resident Promotion" (poster run → Buffer)
+GUEST_PROMO_SHEET_ID = "1Pz5HKOWjc-HcPIZXCfY8NZOyFNNltvinKvYiiQ2jhec"  # "1. Guest Promotion" (only read, to avoid second posters)
 PROMO_SINCE = "2026-12-13"  # shows uploaded before this went live are not added to the promotion sheet
 SHEET_TAB = "Form Responses 1"
 MP3_FOLDER = "0B-IaqS7I8imjfjNqVGlGM1lrcnhhTjVBQjFGOEl6WHBQSmRCM0U3QW9jeHRyOS1nSG5mMm8"  # "RE MP3 File"
@@ -349,9 +350,13 @@ class Archive:
             todo = [(i, sh) for i, sh in self.query("shows", "status", "new")
                     if sh.get("caption") and not sh.get("promoRow") and sh.get("airDate", "") >= dt.date.today().isoformat()
                     and (sh.get("t") or "")[:10] >= PROMO_SINCE]
+            self.promo_cols()
             more = self.promotion_more(conf)
             if not todo:
                 return more
+            from sync_patreon import nkey
+            old = self.old_promo_rows()
+            used = {str(sh.get("promoRow")) for _, sh in self.query("shows", "promoOldForm", True)}
             try:
                 ig = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "residents-instagram.json"), encoding="utf-8"))
             except Exception:
@@ -363,6 +368,9 @@ class Archive:
             for sid_, sh in todo:
                 uid, day, hm = sh.get("uid"), sh.get("airDate") or "", sh.get("airTime") or "00:00"
                 acc = (self.get(f"access/{uid}") or {}) if uid else {}
+                hit = self.promo_match(old, sh, acc, used)
+                if hit:  # the DJ also sent the old promotion form for this day: that row has the poster already (poster run, 20.12.2026)
+                    self.patch(f"shows/{sid_}", {"promoRow": hit[0], "promoOldForm": True}); continue
                 photo = next((p.get("driveLink") or "" for _, p in self.query("promo", "uid", uid) if p.get("showDate") == day), "") if uid else ""
                 if not photo and sh.get("slug"):  # no photo with the show: the best photo from "Your page" (Dragan 16.12.2026)
                     try:
@@ -376,9 +384,69 @@ class Archive:
                                                cell(ig.get(sh.get("slug") or "", "")), cell(sh.get("name")), f"{int(m)}/{int(d)}/{y} {hm}:00"]])
                 self.write(f"J{row}:L{row}", [[(sh.get("postAt") or "").replace("T", " "), photo, "Mission Control"]])
                 self.patch(f"shows/{sid_}", {"promoRow": row}); n += 1
+                print(f"promotion row {row}: {sh.get('name')} {day} {hm} (Mission Control upload)")
             return n + more
         finally:
             self.sheet, self.tab = sheet, tab
+
+    def promo_cols(self):
+        """The promotion tab had only the form's 9 columns (A–I), so writing J–L failed from 13.12. to 20.12.2026 and no
+        Mission Control upload got a row. Adds the missing columns once (nothing else in the sheet changes)."""
+        if getattr(self, "_promo_cols_ok", False):
+            return
+        meta = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}", params={"fields": "sheets.properties(sheetId,title,gridProperties)"}, timeout=30)
+        meta.raise_for_status()
+        tab = self.tab.strip("'")
+        pr = next(x["properties"] for x in meta.json()["sheets"] if x["properties"]["title"] == tab)
+        have = pr.get("gridProperties", {}).get("columnCount", 0)
+        if have < 12:
+            self.g.post(f"{SHEETS}/v4/spreadsheets/{self.sheet}:batchUpdate", json={"requests": [{"appendDimension": {
+                "sheetId": pr["sheetId"], "dimension": "COLUMNS", "length": 12 - have}}]}, timeout=30).raise_for_status()
+            print("promotion tab: added", 12 - have, "columns")
+        self._promo_cols_ok = True
+
+    def old_promo_rows(self):
+        """Rows of the promotion tab: [(row, {e-mail, DJ name key}, day, caption)]. See promo_match."""
+        from sync_patreon import nkey
+        out = []
+        # own tab: B e-mail, C caption, E DJ name, F day; "1. Guest Promotion" (residents who once sent it as guest or
+        # supporter, e.g. DJ Scratch 24.12.2026): B e-mail, C DJ name, F caption, G day, rows as "G<row>"
+        for sheet, tab, cols, pre in ((self.sheet, self.tab, (1, 4, 2, 5), ""), (GUEST_PROMO_SHEET_ID, "'Form Responses 1'", (1, 2, 5, 6), "G")):
+            got = self.g.get(f"{SHEETS}/v4/spreadsheets/{sheet}/values/{tab}!A:G", timeout=60)
+            if not got.ok:
+                print("promotion rows: sheet not readable", pre or "resident", got.status_code); continue
+            mail, name, cap, day = cols
+            for r, row in enumerate(got.json().get("values", [])[1:], start=2):
+                row = (row + [""] * 7)[:7]
+                m = re.match(r"^\s*(\d{1,2})/(\d{1,2})/(\d{4})", row[day])
+                if m:
+                    try:
+                        d = dt.date(int(m.group(3)), int(m.group(1)), int(m.group(2)))
+                    except ValueError:
+                        continue
+                    out.append((f"{pre}{r}" if pre else r, {k for k in (row[mail].strip().lower(), nkey(row[name])) if k}, d, row[cap]))
+        return out
+
+    def promo_match(self, old, sh, acc, used):
+        """The row a show already has in the promotion tab, or None. Same DJ (login e-mail, DJ name, login name or page) and a
+        day at most 3 days off: DJs often typed another day in the old promotion form than they booked (Simone P: form 21.12.,
+        show 24.12.; L III V, SMBeats), and the poster run makes the poster for the booked show from that row (20.12.2026).
+        The nearest row wins; a row already linked to another show is not used twice."""
+        from sync_patreon import nkey
+        keys = {k for k in ((acc.get("email") or "").strip().lower(), nkey(sh.get("name")), nkey(acc.get("name")), nkey(sh.get("slug"))) if k}
+        try:
+            day = dt.date.fromisoformat(sh.get("airDate") or "")
+        except ValueError:
+            return None
+        best = None
+        for r, ks, d, cap in old:
+            off = abs((d - day).days)
+            if off <= 3 and ks & keys and str(r) not in used and (best is None or off < best[0]):
+                best = (off, r, cap)
+        if best:
+            used.add(str(best[1]))
+            return best[1], best[2]
+        return None
 
     def promo_photo(self, sh, conf):
         """Photo for a show's promotion row: the promo photo sent for that day, else the best photo from "Your page", else
@@ -407,17 +475,9 @@ class Archive:
         n = 0
         if todo:
             from sync_patreon import nkey
-            got = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!A:F", timeout=60); got.raise_for_status()
-            old = {}
-            for r, row in enumerate(got.json().get("values", [])[1:], start=2):
-                row = (row + [""] * 6)[:6]
-                m = re.match(r"^\s*(\d{1,2})/(\d{1,2})/(\d{4})", row[5])
-                if not m:
-                    continue
-                day = f"{m.group(3)}-{int(m.group(1)):02d}-{int(m.group(2)):02d}"
-                for k in (row[1].strip().lower(), nkey(row[4])):
-                    if k:
-                        old[(k, day)] = (r, row[2])
+            self.promo_cols()
+            old = self.old_promo_rows()
+            used = {str(sh.get("promoRow")) for _, sh in self.query("shows", "promoOldForm", True)}
             try:
                 ig = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "residents-instagram.json"), encoding="utf-8"))
             except Exception:
@@ -425,8 +485,7 @@ class Archive:
             for sid_, sh in todo:
                 uid, day, hm = sh.get("uid"), sh.get("airDate") or "", sh.get("airTime") or "00:00"
                 acc = (self.get(f"access/{uid}") or {}) if uid else {}
-                hit = next((old[(k, day)] for k in ((acc.get("email") or "").strip().lower(), nkey(sh.get("name")), nkey(acc.get("name")), nkey(sh.get("slug")))
-                            if k and (k, day) in old), None)
+                hit = self.promo_match(old, sh, acc, used)
                 if hit:
                     self.patch(f"shows/{sid_}", {"promoRow": hit[0], "caption": hit[1] or sh.get("caption") or "", "promoOldForm": True}); continue
                 photo = self.promo_photo(sh, conf)
@@ -437,10 +496,11 @@ class Archive:
                                                cell(ig.get(sh.get("slug") or "", "")), cell(sh.get("name")), f"{int(m_)}/{int(d)}/{y} {hm}:00"]])
                 self.write(f"J{row}:L{row}", [["", photo, "Mission Control"]])
                 self.patch(f"shows/{sid_}", {"promoRow": row, "noPhoto": not photo}); n += 1
+                print(f"promotion row {row}: {sh.get('name')} {day} {hm} (old upload form{', no caption' if not sh.get('caption') else ''}{', no photo' if not photo else ''})")
         for sid_, sh in self.query("shows", "promoDirty", True):
-            row = sh.get("promoRow")
-            if not row:
-                continue  # not in the sheet yet: the first pass writes it with the caption
+            row = str(sh.get("promoRow") or "")  # Firestore integers arrive as strings
+            if not row.isdigit():
+                continue  # not in the sheet yet, or linked to a row of the guest sheet ("G104", never written)  # not in the sheet yet: the first pass writes it with the caption
             uid, day = sh.get("uid"), sh.get("airDate") or ""
             if any(p.get("showDate") == day and not p.get("archived") for _, p in self.query("promo", "uid", uid)):
                 continue  # the new photo is not in Drive yet (next round)
