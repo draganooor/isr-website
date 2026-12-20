@@ -70,6 +70,11 @@ service cloud.firestore {
       // the resident clears their used invite after setting a password
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invite']) && !('invite' in request.resource.data);
+      // a resident whose DJ name we could not find anywhere enters it once at the first login (resident/app.js chooseDjName)
+      allow update: if signedIn() && request.auth.uid == uid && resource.data.get('nameMissing', false) == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'nameMissing'])
+        && !('nameMissing' in request.resource.data)
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80;
       // the resident's browser languages (resident/app.js saveLangs), read by scripts/resident_langs.py
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['langs'])

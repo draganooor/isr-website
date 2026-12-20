@@ -1,6 +1,6 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=53";
+import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=54";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=1";
@@ -38,7 +38,7 @@ function askLangChange(code) {
 }
 const setMsg = (el, s, k) => setMsg0(el, t(s), k);
 const niceError = e => { const s = niceError0(e), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };
-const show = id => ["loading", "welcome", "login", "signup", "nolink", "langChoice", "portal", "previewEnd"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
+const show = id => ["loading", "welcome", "login", "signup", "nolink", "langChoice", "djChoice", "portal", "previewEnd"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
 let me = null, acc = null, unsub = [], COMM = null, GUEST = false, guestMod = null, PREVIEW = false, PEEK = false;
 let LOGIN_HOW = ""; // activity log: how the login that is starting now came about (password, new password, …)
 const FREQ = { weekly: "weekly", biweekly: "every two weeks", monthly: "monthly", once: "one-off" };
@@ -287,6 +287,9 @@ async function onAuth(u) {
   // Preferred language (Dragan 19.12.2026): every DJ picks it once before Mission Control opens; it is used everywhere
   // (Mission Control, community chat, our emails and Instagram messages), the browser language is only the suggestion
   if (!LANGS[acc.lang]) return chooseLang(u.uid);
+  // DJ name (Dragan 20.12.2026): always exactly the DJ name, never the Patreon name. scripts/patreon_logins.py takes it from
+  // the DJ's bookings and submissions; when there is none yet, the DJ enters it once here before Mission Control opens
+  if (acc.nameMissing && acc.role !== "guest") return chooseDjName(u.uid);
   if (acc.lang !== LANG) {
     if (LANG_IN_URL) await saveLang(u.uid, LANG).catch(() => {}); // ?lang=xx in the address is the DJ's own pick right now
     else if ((() => { try { return sessionStorage.getItem(SESSION_LANG) === LANG; } catch (e) { return false; } })()) {} // only for this session
@@ -476,6 +479,18 @@ function chooseLang(uid) {
     const code = $("#langSel").value, b = $("#langForm button"); b.disabled = true;
     try { await saveLang(uid, code); useLang(code); }
     catch (err) { b.disabled = false; setMsg($("#langMsg"), niceError(err), "err"); }
+  };
+}
+
+function chooseDjName(uid) {
+  show("djChoice");
+  $("#djForm").onsubmit = async e => {
+    e.preventDefault();
+    const name = $("#djSel").value.trim().replace(/\s+/g, " "), b = $("#djForm button");
+    if (name.length < 2) return setMsg($("#djMsg"), "Please enter your DJ name.", "err");
+    b.disabled = true;
+    try { await fsM.updateDoc(fsM.doc(db, "access", uid), { name, nameMissing: fsM.deleteField() }); location.reload(); }
+    catch (err) { b.disabled = false; setMsg($("#djMsg"), niceError(err), "err"); }
   };
 }
 

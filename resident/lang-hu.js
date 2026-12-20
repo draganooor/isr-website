@@ -626,4 +626,7 @@ export const T = [
 /*623*/ "Ez a rezidens DJ-jeink Mission Controlja. Nézz körül, és nézd meg, hogyan működik minden: olvashatod a közösségi chateket és a foglalási naptárt. Minden más is látható, de csak a rezidensek használhatják.",
 /*624*/ "Vissza a vendégterületemre",
 /*625*/ "Így működik. Legyél rezidens, hogy használhasd.",
+/*626*/ "A DJ-neved",
+/*627*/ "Pontosan úgy, ahogy a plakátjaidon, a Mission Controlban és mindenhol az ISR-nél szerepelnie kell.",
+/*628*/ "Kérjük, add meg a DJ-nevedet.",
 ];
