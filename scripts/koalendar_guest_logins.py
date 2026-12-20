@@ -16,6 +16,12 @@ link /resident/?guest=<key> (opens the guest's own Mission Control). Safe to run
 import datetime as dt, os, re, secrets, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import requests
+OUT = os.environ.get("OUT", "/tmp/guest-links.txt")
+_out = []
+
+
+def say(line):
+    _out.append(line)
 import sync_calendar as sc
 from paypal_donations import FS, SITE
 
@@ -42,11 +48,11 @@ def change(s, fs, pairs, dry):
     for old, new in pairs:
         for gid, g in fs.query("guests", "email", old):
             if not gid.startswith("kg-"):
-                print(f"{old}: {gid} is not from this script, left as it is"); continue
+                say(f"{old}: {gid} is not from this script, left as it is"); continue
             if fs.query("access", "gid", gid):
-                print(f"{old}: {gid} already has a login, NOT changed (needs the login's e-mail changed)"); continue
+                say(f"{old}: {gid} already has a login, NOT changed (needs the login's e-mail changed)"); continue
             keys = [k for k, _ in fs.query("guestBook", "gid", gid)]
-            print(f"{old} -> {new}: {gid} ({g.get('name')}), {len(keys)} key(s): " + ", ".join(f"{SITE}resident/?guest={k}" for k in keys))
+            say(f"{old} -> {new}: {gid} ({g.get('name')}), {len(keys)} key(s): " + ", ".join(f"{SITE}resident/?guest={k}" for k in keys))
             if dry:
                 continue
             fs.set(f"guests/{gid}", {"email": new, "emailBefore": old})
@@ -60,10 +66,10 @@ def remove(s, fs, emails, dry):
     for email in emails:
         for gid, g in fs.query("guests", "email", email):
             if not gid.startswith("kg-"):
-                print(f"{email}: {gid} is not from this script, left as it is"); continue
+                say(f"{email}: {gid} is not from this script, left as it is"); continue
             keys = [k for k, _ in fs.query("guestBook", "gid", gid)]
             used = [u for u, a in fs.query("access", "gid", gid)]
-            print(f"{email}: remove {gid} ({g.get('name')}), {len(keys)} key(s){', LOGIN ALREADY MADE: ' + str(len(used)) if used else ''}")
+            say(f"{email}: remove {gid} ({g.get('name')}), {len(keys)} key(s){', LOGIN ALREADY MADE: ' + str(len(used)) if used else ''}")
             if dry:
                 continue
             for k in keys:
@@ -73,10 +79,44 @@ def remove(s, fs, emails, dry):
             s.delete(f"{fs.base}/guests/{gid}", timeout=30).raise_for_status()
 
 
+def portal(s, fs):
+    """Guests who booked on the ISR guest page before guest Mission Control existed: their booking key is already their
+    Mission Control link (/resident/?guest=<key>). Lists every upcoming guest-page booking with that link (read only)."""
+    today = dt.datetime.now(sc.TZ).date().isoformat()
+    q = {"structuredQuery": {"from": [{"collectionId": "slots"}], "where": {"fieldFilter": {
+        "field": {"fieldPath": "date"}, "op": "GREATER_THAN_OR_EQUAL", "value": {"stringValue": today}}}}}
+    r = s.post(fs.base + ":runQuery", json=q, timeout=30); r.raise_for_status()
+    rows = []
+    for x in r.json():
+        d = x.get("document")
+        f = {k: list(v.values())[0] for k, v in (d or {}).get("fields", {}).items()}
+        if not d or not f.get("guestKey"):
+            continue
+        k = f["guestKey"]; b = fs.get(f"guestBook/{k}") or {}
+        gid = b.get("gid") or ""; g = (fs.get(f"guests/{gid}") or {}) if gid else {}
+        login = "Login vorhanden" if gid and fs.query("access", "gid", gid) else "kein Login"
+        promo = (fs.get(f"guestPromo/{gid}") or {}).get("status", "") if gid else ""
+        rows.append((f["date"], f"{int(f['hour']):02d}:00", f.get("name") or b.get("name"), b.get("email") or "", f.get("kind"), login,
+                     f"Sendetermin {g.get('airDate')} {g.get('airTime')}" if g.get("airDate") else "OHNE Sendetermin im Gast-Eintrag" if gid else "KEIN Gast-Eintrag",
+                     f"Promo {promo}" if promo else "keine Promo", f"{SITE}resident/?guest={k}"))
+    for row in sorted(rows):
+        say(" | ".join(str(x) for x in row))
+    print(f"portal: {len(rows)} upcoming guest-page bookings")
+
+
 def main():
     dry = bool(os.environ.get("DRY"))
     s, project = sc.session()
     fs = FS(s, project)
+    try:
+        _main(s, fs, dry)
+    finally:
+        open(OUT, "w").write("\n".join(_out) + "\n")
+
+
+def _main(s, fs, dry):
+    if os.environ.get("PORTAL"):
+        return portal(s, fs)
     rm = [x.strip().lower() for x in os.environ.get("REMOVE", "").split(",") if x.strip()]
     if rm:
         return remove(s, fs, rm, dry)
@@ -138,9 +178,9 @@ def main():
             fs.set(f"guests/{gid}", upd)
         fs.set(f"guestBook/{key}", {"gid": gid, "name": gd.get("name") or name, "title": gd.get("title") or "", "email": email,
                                     "kind": kind, "status": "booked", "slot": slot, "bookedAt": now, "t": now, "source": "koalendar"}, merge=False)
-    print(f"{'DRY RUN, nothing written. ' if dry else ''}{len(out)} Koalendar-Gäste mit kommender Show:")
+    print(f"{'DRY RUN, nothing written. ' if dry else ''}{len(out)} Koalendar-Gäste mit kommender Show (Liste verschlüsselt)")
     for day, hm, name, email, key, what in out:
-        print(f"{day} {hm} | {name} | {email} | {what} | {SITE}resident/?guest={key}" if key else f"{day} {hm} | {name} | {email} | {what}")
+        say(f"{day} {hm} | {name} | {email} | {what} | {SITE}resident/?guest={key}" if key else f"{day} {hm} | {name} | {email} | {what}")
 
 
 if __name__ == "__main__":
