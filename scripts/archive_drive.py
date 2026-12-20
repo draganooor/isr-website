@@ -355,6 +355,7 @@ class Archive:
                 return more
             from sync_patreon import nkey
             old = self.old_promo_rows()
+            used = {sh.get("promoRow") for _, sh in self.query("shows", "promoOldForm", True)}
             try:
                 ig = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "residents-instagram.json"), encoding="utf-8"))
             except Exception:
@@ -366,8 +367,7 @@ class Archive:
             for sid_, sh in todo:
                 uid, day, hm = sh.get("uid"), sh.get("airDate") or "", sh.get("airTime") or "00:00"
                 acc = (self.get(f"access/{uid}") or {}) if uid else {}
-                hit = next((old[(k, day)] for k in ((acc.get("email") or "").strip().lower(), nkey(sh.get("name")), nkey(acc.get("name")), nkey(sh.get("slug")))
-                            if k and (k, day) in old), None)
+                hit = self.promo_match(old, sh, acc, used)
                 if hit:  # the DJ also sent the old promotion form for this day: that row has the poster already (poster run, 20.12.2026)
                     self.patch(f"shows/{sid_}", {"promoRow": hit[0], "promoOldForm": True}); continue
                 photo = next((p.get("driveLink") or "" for _, p in self.query("promo", "uid", uid) if p.get("showDate") == day), "") if uid else ""
@@ -405,22 +405,38 @@ class Archive:
         self._promo_cols_ok = True
 
     def old_promo_rows(self):
-        """Rows of the promotion tab by (e-mail or DJ name key, show day) -> (row, caption). A show that already has a row
-        (the DJ sent the old promotion form, or Mission Control wrote it) gets no second one: the poster run made its
-        poster and Buffer post from that row (20.12.2026)."""
+        """Rows of the promotion tab: [(row, {e-mail, DJ name key}, day, caption)]. See promo_match."""
         from sync_patreon import nkey
         got = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!A:F", timeout=60); got.raise_for_status()
-        old = {}
+        out = []
         for r, row in enumerate(got.json().get("values", [])[1:], start=2):
             row = (row + [""] * 6)[:6]
             m = re.match(r"^\s*(\d{1,2})/(\d{1,2})/(\d{4})", row[5])
-            if not m:
-                continue
-            day = f"{m.group(3)}-{int(m.group(1)):02d}-{int(m.group(2)):02d}"
-            for k in (row[1].strip().lower(), nkey(row[4])):
-                if k:
-                    old.setdefault((k, day), (r, row[2]))
-        return old
+            if m:
+                out.append((r, {k for k in (row[1].strip().lower(), nkey(row[4])) if k},
+                            dt.date(int(m.group(3)), int(m.group(1)), int(m.group(2))), row[2]))
+        return out
+
+    def promo_match(self, old, sh, acc, used):
+        """The row a show already has in the promotion tab, or None. Same DJ (login e-mail, DJ name, login name or page) and a
+        day at most 3 days off: DJs often typed another day in the old promotion form than they booked (Simone P: form 21.12.,
+        show 24.12.; L III V, SMBeats), and the poster run makes the poster for the booked show from that row (20.12.2026).
+        The nearest row wins; a row already linked to another show is not used twice."""
+        from sync_patreon import nkey
+        keys = {k for k in ((acc.get("email") or "").strip().lower(), nkey(sh.get("name")), nkey(acc.get("name")), nkey(sh.get("slug"))) if k}
+        try:
+            day = dt.date.fromisoformat(sh.get("airDate") or "")
+        except ValueError:
+            return None
+        best = None
+        for r, ks, d, cap in old:
+            off = abs((d - day).days)
+            if off <= 3 and ks & keys and r not in used and (best is None or off < best[0]):
+                best = (off, r, cap)
+        if best:
+            used.add(best[1])
+            return best[1], best[2]
+        return None
 
     def promo_photo(self, sh, conf):
         """Photo for a show's promotion row: the promo photo sent for that day, else the best photo from "Your page", else
@@ -451,6 +467,7 @@ class Archive:
             from sync_patreon import nkey
             self.promo_cols()
             old = self.old_promo_rows()
+            used = {sh.get("promoRow") for _, sh in self.query("shows", "promoOldForm", True)}
             try:
                 ig = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "residents-instagram.json"), encoding="utf-8"))
             except Exception:
@@ -458,8 +475,7 @@ class Archive:
             for sid_, sh in todo:
                 uid, day, hm = sh.get("uid"), sh.get("airDate") or "", sh.get("airTime") or "00:00"
                 acc = (self.get(f"access/{uid}") or {}) if uid else {}
-                hit = next((old[(k, day)] for k in ((acc.get("email") or "").strip().lower(), nkey(sh.get("name")), nkey(acc.get("name")), nkey(sh.get("slug")))
-                            if k and (k, day) in old), None)
+                hit = self.promo_match(old, sh, acc, used)
                 if hit:
                     self.patch(f"shows/{sid_}", {"promoRow": hit[0], "caption": hit[1] or sh.get("caption") or "", "promoOldForm": True}); continue
                 photo = self.promo_photo(sh, conf)
