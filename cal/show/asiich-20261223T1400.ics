@@ -9,11 +9,10 @@ DTSTAMP:20261024T140000Z
 DTSTART:20261223T140000Z
 DTEND:20261223T150000Z
 SUMMARY:aSiiCh on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
- w is confirmed on the Monday of its week.
+DESCRIPTION:Listen live: https://ibizastardustradio.com/
 URL:https://ibizastardustradio.com/#dj-asiich
 LOCATION:https://ibizastardustradio.com/
-STATUS:TENTATIVE
+STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M

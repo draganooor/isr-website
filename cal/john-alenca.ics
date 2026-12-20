@@ -13,11 +13,10 @@ DTSTAMP:20261026T140000Z
 DTSTART:20261225T140000Z
 DTEND:20261225T150000Z
 SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
- w is confirmed on the Monday of its week.
+DESCRIPTION:Listen live: https://ibizastardustradio.com/
 URL:https://ibizastardustradio.com/#dj-john-alenca
 LOCATION:https://ibizastardustradio.com/
-STATUS:TENTATIVE
+STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M
@@ -30,11 +29,10 @@ DTSTAMP:20261027T210000Z
 DTSTART:20261226T210000Z
 DTEND:20261226T220000Z
 SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
- w is confirmed on the Monday of its week.
+DESCRIPTION:Listen live: https://ibizastardustradio.com/
 URL:https://ibizastardustradio.com/#dj-john-alenca
 LOCATION:https://ibizastardustradio.com/
-STATUS:TENTATIVE
+STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M
