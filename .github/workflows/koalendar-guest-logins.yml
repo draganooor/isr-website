@@ -1,10 +1,14 @@
 name: koalendar guest logins
 # Mission Control guest logins for guests with an upcoming Koalendar booking (scripts/koalendar_guest_logins.py).
+# Names, e-mails and links never go into the log: the list is encrypted with scripts/cleanup-pub.pem (like resident lookup).
 # Safe to run again. On push to main it only reports (dry); the live run is started by hand (workflow_dispatch, live).
 on:
   workflow_dispatch:
     inputs:
       mode: {description: "live = apply, dry = only report", required: true, default: live, type: choice, options: [live, dry]}
+      remove: {description: "comma-separated e-mails: take back guest entries this script made (residents)", required: false, default: "", type: string}
+      change: {description: "old=new e-mail (comma-separated pairs): move a guest entry and its link to a new address", required: false, default: "", type: string}
+      portal: {description: "yes = only list upcoming guest-page bookings with their Mission Control link", required: false, default: "", type: string}
   push:
     branches: [main]
     paths: ["scripts/koalendar_guest_logins.py"]
@@ -20,4 +24,16 @@ jobs:
       - run: python -u scripts/koalendar_guest_logins.py
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          REMOVE: ${{ inputs.remove }}
+          CHANGE: ${{ inputs.change }}
+          PORTAL: ${{ inputs.portal }}
           DRY: ${{ (github.event_name == 'push' || inputs.mode == 'dry') && '1' || '' }}
+      - name: Encrypted list (only the site owner's key reads it)
+        if: always()
+        run: |
+          [ -f /tmp/guest-links.txt ] || exit 0
+          openssl rand -out /tmp/k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/guest-links.txt -out r.enc -pass file:/tmp/k.bin
+          openssl pkeyutl -encrypt -pubin -inkey scripts/cleanup-pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k.bin -out r.key.enc
+          echo "REPORT-KEY $(base64 -w0 r.key.enc)"; echo "REPORT-DATA $(base64 -w0 r.enc)"
+          rm -f /tmp/guest-links.txt /tmp/k.bin
