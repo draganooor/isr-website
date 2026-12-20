@@ -1,0 +1,23 @@
+name: koalendar guest logins
+# Mission Control guest logins for guests with an upcoming Koalendar booking (scripts/koalendar_guest_logins.py).
+# Safe to run again. On push to main it only reports (dry); the live run is started by hand (workflow_dispatch, live).
+on:
+  workflow_dispatch:
+    inputs:
+      mode: {description: "live = apply, dry = only report", required: true, default: live, type: choice, options: [live, dry]}
+  push:
+    branches: [main]
+    paths: ["scripts/koalendar_guest_logins.py"]
+permissions: {contents: read}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/koalendar_guest_logins.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          DRY: ${{ (github.event_name == 'push' || inputs.mode == 'dry') && '1' || '' }}
