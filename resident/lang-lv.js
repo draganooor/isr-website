@@ -626,4 +626,7 @@ export const T = [
 /*623*/ "Šis ir mūsu rezidentu DJ Mission Control. Paskaties apkārt un uzzini, kā viss darbojas: vari lasīt kopienas čatus un rezervāciju kalendāru. Viss pārējais ir redzams, bet izmantot to var tikai rezidenti.",
 /*624*/ "Atpakaļ uz manu viesa sadaļu",
 /*625*/ "Lūk, kā tas darbojas. Kļūsti par rezidentu, lai to izmantotu.",
+/*626*/ "Tavs DJ vārds",
+/*627*/ "Tieši tā, kā tam jābūt uz taviem plakātiem, Mission Control un visur ISR.",
+/*628*/ "Lūdzu, ievadi savu DJ vārdu.",
 ];

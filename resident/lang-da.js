@@ -626,4 +626,7 @@ export const T = [
 /*623*/ "Dette er Mission Control for vores resident-DJs. Kig dig omkring og se, hvordan alt fungerer: du kan læse community-chattene og bookingkalenderen. Alt andet vises, men kun residents kan bruge det.",
 /*624*/ "Tilbage til mit gæsteområde",
 /*625*/ "Sådan fungerer det. Bliv resident for at bruge det.",
+/*626*/ "Dit DJ-navn",
+/*627*/ "Præcis som det skal stå på dine plakater, i Mission Control og overalt hos ISR.",
+/*628*/ "Skriv dit DJ-navn.",
 ];

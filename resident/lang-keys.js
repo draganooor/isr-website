@@ -627,4 +627,7 @@ export const KEYS = [
 /*623*/ "This is the Mission Control of our Resident DJs. Look around and see how everything works: you can read the community chats and the booking calendar. Everything else is shown, but only residents can use it.",
 /*624*/ "Back to my guest area",
 /*625*/ "This is how it works. Become a resident to use it.",
+/*626*/ "Your DJ name",
+/*627*/ "Exactly as it should appear on your posters, in Mission Control and everywhere at ISR.",
+/*628*/ "Please enter your DJ name.",
 ];

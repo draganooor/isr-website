@@ -161,6 +161,16 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
     </form>
   </section>
 
+  <section id="djChoice" class="hidden">
+    <h1>Your DJ name</h1>
+    <form class="card" id="djForm">
+      <p class="mute">Exactly as it should appear on your posters, in Mission Control and everywhere at ISR.</p>
+      <input id="djSel" aria-label="Your DJ name" maxlength="80" required autocomplete="off">
+      <div class="actions"><button class="btn">Continue</button></div>
+      <p class="msg" id="djMsg"></p>
+    </form>
+  </section>
+
   <section id="portal" class="hidden">
     <h1 id="hello">Hi</h1>
     <p class="fans hidden" id="fans"></p>
@@ -383,6 +393,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=117"></script>
+<script type="module" src="app.js?v=118"></script>
 </body>
 </html>

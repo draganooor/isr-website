@@ -626,4 +626,7 @@ export const T = [
 /*623*/ "Burası resident DJ'lerimizin Mission Control'ü. Etrafa bak ve her şeyin nasıl çalıştığını gör: topluluk sohbetlerini ve rezervasyon takvimini okuyabilirsin. Diğer her şey gösterilir, ama yalnızca resident'lar kullanabilir.",
 /*624*/ "Misafir alanıma dön",
 /*625*/ "İşte böyle çalışıyor. Kullanmak için resident ol.",
+/*626*/ "DJ adın",
+/*627*/ "Posterlerinde, Mission Control'de ve ISR'nin her yerinde tam olarak nasıl görünmesi gerekiyorsa öyle.",
+/*628*/ "Lütfen DJ adını gir.",
 ];
