@@ -57,6 +57,7 @@ PUBLISH = {
 # ISR's existing places from the old resident Google Form (can be changed in config/drive)
 SHEET_ID = "1D7x5wbcreTAvV5OQy3Aos4t2BdkjGn4UIW4kqOwKVS8"  # "4. Resident Upload"
 PROMO_SHEET_ID = "1sMMysAoCbQJRnBNwKO2Ul9C00ODhU-LLXxSq3X-DL40"  # "2. Resident Promotion" (poster run → Buffer)
+GUEST_PROMO_SHEET_ID = "1Pz5HKOWjc-HcPIZXCfY8NZOyFNNltvinKvYiiQ2jhec"  # "1. Guest Promotion" (only read, to avoid second posters)
 PROMO_SINCE = "2026-12-13"  # shows uploaded before this went live are not added to the promotion sheet
 SHEET_TAB = "Form Responses 1"
 MP3_FOLDER = "0B-IaqS7I8imjfjNqVGlGM1lrcnhhTjVBQjFGOEl6WHBQSmRCM0U3QW9jeHRyOS1nSG5mMm8"  # "RE MP3 File"
@@ -407,14 +408,23 @@ class Archive:
     def old_promo_rows(self):
         """Rows of the promotion tab: [(row, {e-mail, DJ name key}, day, caption)]. See promo_match."""
         from sync_patreon import nkey
-        got = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!A:F", timeout=60); got.raise_for_status()
         out = []
-        for r, row in enumerate(got.json().get("values", [])[1:], start=2):
-            row = (row + [""] * 6)[:6]
-            m = re.match(r"^\s*(\d{1,2})/(\d{1,2})/(\d{4})", row[5])
-            if m:
-                out.append((r, {k for k in (row[1].strip().lower(), nkey(row[4])) if k},
-                            dt.date(int(m.group(3)), int(m.group(1)), int(m.group(2))), row[2]))
+        # own tab: B e-mail, C caption, E DJ name, F day; "1. Guest Promotion" (residents who once sent it as guest or
+        # supporter, e.g. DJ Scratch 24.12.2026): B e-mail, C DJ name, F caption, G day, rows as "G<row>"
+        for sheet, tab, cols, pre in ((self.sheet, self.tab, (1, 4, 2, 5), ""), (GUEST_PROMO_SHEET_ID, "'Form Responses 1'", (1, 2, 5, 6), "G")):
+            got = self.g.get(f"{SHEETS}/v4/spreadsheets/{sheet}/values/{tab}!A:G", timeout=60)
+            if not got.ok:
+                print("promotion rows: sheet not readable", pre or "resident", got.status_code); continue
+            mail, name, cap, day = cols
+            for r, row in enumerate(got.json().get("values", [])[1:], start=2):
+                row = (row + [""] * 7)[:7]
+                m = re.match(r"^\s*(\d{1,2})/(\d{1,2})/(\d{4})", row[day])
+                if m:
+                    try:
+                        d = dt.date(int(m.group(3)), int(m.group(1)), int(m.group(2)))
+                    except ValueError:
+                        continue
+                    out.append((f"{pre}{r}" if pre else r, {k for k in (row[mail].strip().lower(), nkey(row[name])) if k}, d, row[cap]))
         return out
 
     def promo_match(self, old, sh, acc, used):
@@ -489,8 +499,8 @@ class Archive:
                 print(f"promotion row {row}: {sh.get('name')} {day} {hm} (old upload form{', no caption' if not sh.get('caption') else ''}{', no photo' if not photo else ''})")
         for sid_, sh in self.query("shows", "promoDirty", True):
             row = sh.get("promoRow")
-            if not row:
-                continue  # not in the sheet yet: the first pass writes it with the caption
+            if not row or not isinstance(row, int):
+                continue  # not in the sheet yet, or linked to a row of the guest sheet (never written)  # not in the sheet yet: the first pass writes it with the caption
             uid, day = sh.get("uid"), sh.get("airDate") or ""
             if any(p.get("showDate") == day and not p.get("archived") for _, p in self.query("promo", "uid", uid)):
                 continue  # the new photo is not in Drive yet (next round)
