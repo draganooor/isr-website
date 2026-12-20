@@ -96,6 +96,18 @@ def ics(res, shows, feed=True):
 
 IG_LINE = re.compile(r"^(?:Instagram handle|Link to your Instagram account[^\n]*)\s*\n\s*(\S[^\n]*)", re.I | re.M)
 MAIL_IN = re.compile(r"\(([^()\s<>]+@[^()\s<>]+\.[A-Za-z]{2,})\)")
+GUEST_NAME = re.compile(r"^Guest\s*•\s*([^()\n]+?)\s*\(", re.M)
+
+
+def mail_norm(m):
+    """Same mailbox: lower case; Gmail ignores dots and +labels, and googlemail.com = gmail.com."""
+    m = m.strip().lower()
+    u, _, d = m.partition("@")
+    if d in ("gmail.com", "googlemail.com"):
+        return u.split("+")[0].replace(".", "") + "@gmail.com"
+    return m
+
+
 IG_OK = re.compile(r"^[A-Za-z0-9._]{1,30}$")
 IG_NOT = {"p", "reel", "reels", "stories", "explore", "accounts", "tv", "share", "s"}
 
@@ -152,7 +164,7 @@ def main():
                     extra_key.setdefault(k, slug)
             mail = (val(f.get("email", {})) or "").strip().lower()
             if mail:
-                extra_mail.setdefault(mail, slug)
+                extra_mail.setdefault(mail_norm(mail), slug)
             g = val(f.get("wasGuest", {}))
             if isinstance(g, str) and g:
                 extra_gid[slug] = g
@@ -188,9 +200,15 @@ def main():
             r0_exact = r0 and nkey(summ) in (nkey(r0["name"]), nkey(r0["slug"]))
             # Koalendar entries name the booker's email ("Guest • Name (email)"): every resident booked as a guest before
             # (Dragan 20.12.2026), so their login email finds their old guest bookings with the handle
-            em = MAIL_IN.search(e.get("description") or "")
+            # Some booked as guests with another address (bdews27@gmail.com vs @googlemail.com) or another email entirely:
+            # then the booker's full name ("Guest • Ben dews (…)") = their name at ISR, never a bare first name.
+            desc = e.get("description") or ""
+            em = MAIL_IN.search(desc)
+            gn = GUEST_NAME.search(desc)
+            gk = nkey(gn.group(1)) if gn else ""
             x = (extra.get(slot_slug.get(sid) or "") if sid
-                 else extra.get(extra_mail.get(em.group(1).lower(), "")) if em and em.group(1).lower() in extra_mail
+                 else extra.get(extra_mail.get(mail_norm(em.group(1)), "")) if em and mail_norm(em.group(1)) in extra_mail
+                 else extra.get(extra_key[gk]) if gn and " " in gn.group(1).strip() and gk in extra_key
                  else None if r0_exact else extra.get(extra_key.get(nkey(summ), "")))
             if x:  # a resident without a page: only their handle is taken from the booking
                 h = ig_handle(e.get("description"))
