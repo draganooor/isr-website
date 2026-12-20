@@ -181,6 +181,20 @@ service cloud.firestore {
         && request.resource.data.photoPath.matches('guests/' + request.auth.uid + '/.+');
       allow update, delete: if admin();
     }
+    // caption + portrait of a booked guest for the Instagram post of the show (Mission Control, resident/guest.js; Dragan
+    // 20.12.2026, replaces the old Google Form "Guest Promotion"). One per guest (id = guests/{gid}), sent once; the calendar
+    // sync writes it into the sheet "1. Guest Promotion" (scripts/archive_drive.py guest_promotion).
+    match /guestPromo/{gid} {
+      allow read: if admin() || (member() && acc().get('role', '') == 'guest' && acc().get('gid', '') == gid);
+      allow create: if member() && acc().get('role', '') == 'guest' && acc().get('gid', '') == gid
+        && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'new' && request.resource.data.t == request.time
+        && request.resource.data.keys().hasOnly(['uid', 'caption', 'photoPath', 'photoName', 'useSubmission', 'status', 't'])
+        && request.resource.data.caption is string && request.resource.data.caption.size() > 0 && request.resource.data.caption.size() <= 2200
+        && ((request.resource.data.get('useSubmission', false) == true && !('photoPath' in request.resource.data))
+            || (request.resource.data.photoPath is string && request.resource.data.photoPath.matches('guests/' + request.auth.uid + '/.+')
+                && request.resource.data.photoName is string && request.resource.data.photoName.size() <= 200));
+      allow update, delete: if admin();
+    }
     // tracks a resident sends for the daily rotation (tab "Your Tracks"); ISR accepts or declines them on the admin page,
     // the calendar sync counts the plays and removes the tracks when the residency ends (scripts/track_plays.py)
     match /tracks/{id} {

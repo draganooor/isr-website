@@ -617,4 +617,9 @@ export const T = [
 /*614*/ "Tilføj din Instagram-tekst, så vi kan promovere dit show.",
 /*615*/ "Tilføj et portrætfoto til din Instagram-promo.",
 /*616*/ "Gem",
+/*617*/ "Dit Instagram-opslag",
+/*618*/ "Vi poster din plakat med din tekst på @ibizastardustradio 3 dage før dit show, på dit showtidspunkt. Send os din tekst og et portrætfoto her.",
+/*619*/ "Brug portrættet fra min mix-indsendelse",
+/*620*/ "Tak! Vi har din tekst og dit portræt. Din plakat kommer på vores Instagram 3 dage før dit show. Vil du ændre noget? Skriv til os på Instagram.",
+/*621*/ "Dit portrætfoto til Instagram-promoen",
 ];

@@ -11,6 +11,9 @@ Google Form places, so everything is found where it always was:
 3. Guest DJs (from /guest) are copied once they have an air date (booked in Koalendar): mix and
    portrait into the old "Guest submissions" form folders, named the same way, and one row in
    "3. Guest Submissions" with the form's columns, plus air date, caption and status in Q–S.
+3a. Booked guests send caption + portrait for their Instagram post in Mission Control (guestPromo/{gid}, since the old
+   "Guest Promotion" Google Form closed on 19.12.2026): one row in "1. Guest Promotion" in that form's columns (see
+   Archive.guest_promotion), read by the poster run like every form row.
 3b. Each new show with a caption also gets a row in "2. Resident Promotion" (the old promotion form's sheet, read by
    ISR's hourly poster run), with the post time the resident chose (column J, Ibiza time; empty = standard,
    3 days before the show at the show time), the portrait photo (K) and "Mission Control" (L). See Archive.promotion.
@@ -57,7 +60,8 @@ PUBLISH = {
 # ISR's existing places from the old resident Google Form (can be changed in config/drive)
 SHEET_ID = "1D7x5wbcreTAvV5OQy3Aos4t2BdkjGn4UIW4kqOwKVS8"  # "4. Resident Upload"
 PROMO_SHEET_ID = "1sMMysAoCbQJRnBNwKO2Ul9C00ODhU-LLXxSq3X-DL40"  # "2. Resident Promotion" (poster run → Buffer)
-GUEST_PROMO_SHEET_ID = "1Pz5HKOWjc-HcPIZXCfY8NZOyFNNltvinKvYiiQ2jhec"  # "1. Guest Promotion" (only read, to avoid second posters)
+GUEST_PROMO_SHEET_ID = "1Pz5HKOWjc-HcPIZXCfY8NZOyFNNltvinKvYiiQ2jhec"  # "1. Guest Promotion" (poster run; rows from Mission Control, see guest_promotion)
+GUEST_PORTRAIT_FOLDER = "1g0sWffLiRGewyTQ-f1pqq_J4wYpGjMEL_LcNxUeE2dere0jrRmVZkNYPZi7RfuKCwg1LwG6H"  # "Your portrait for the poster (File responses)"
 PROMO_SINCE = "2026-12-13"  # shows uploaded before this went live are not added to the promotion sheet
 SHEET_TAB = "Form Responses 1"
 MP3_FOLDER = "0B-IaqS7I8imjfjNqVGlGM1lrcnhhTjVBQjFGOEl6WHBQSmRCM0U3QW9jeHRyOS1nSG5mMm8"  # "RE MP3 File"
@@ -326,6 +330,11 @@ class Archive:
         except Exception as e:
             print("promotion rows failed:", e)
         g_copied, g_rows = self.guests(conf)
+        try:
+            gp_copied, gp_rows = self.guest_promotion(conf)
+            g_copied, g_rows = g_copied + gp_copied, g_rows + gp_rows
+        except Exception as e:
+            print("guest promotion rows failed:", e)
         t_copied, t_rows = self.tracks(conf)
         try:
             p_copied, p_rows = self.publish(conf)
@@ -645,6 +654,80 @@ class Archive:
             self.sheet, self.tab = res_sheet, res_tab
         return copied, rows
 
+
+    def guest_promotion(self, conf):
+        """Caption + portrait a booked guest sent in Mission Control (guestPromo/{gid}, resident/guest.js) → one row in
+        "1. Guest Promotion", in the columns of the old form: A time stamp (M/D/YYYY H:MM:SS, Ibiza time), B e-mail, C DJ name,
+        D Instagram, E portrait (Drive link), F caption, G broadcasting date (M/D/YYYY HH:MM:SS, Ibiza time) and J "Mission
+        Control". The air date comes from the booking (guests/{gid}.airDate/airTime, set by the calendar sync), never typed by
+        the guest. The caption goes over exactly as the guest typed it. The poster run then works from the row as before:
+        poster, Buffer post 3 days before the show. A guest whose show already has a row there (sent the old form before it
+        closed, same e-mail or DJ name, at most 3 days off) gets no second one: the document is only linked to that row."""
+        todo = self.query("guestPromo", "status", "new")
+        if not todo:
+            return 0, 0
+        res_sheet, res_tab = self.sheet, self.tab
+        self.sheet, self.tab = conf.get("guestPromoSheetId") or GUEST_PROMO_SHEET_ID, "'" + (conf.get("guestPromoSheetTab") or SHEET_TAB) + "'"
+        folder = conf.get("guestPortraitFolder") or GUEST_PORTRAIT_FOLDER
+        copied = rows = 0
+        today = dt.datetime.now(ZoneInfo(TZ_NAME)).date().isoformat()
+        try:
+            old = None
+            for gid, p in sorted(todo, key=lambda x: str(x[1].get("t") or "")):
+                g = self.get(f"guests/{gid}") or {}
+                day, hm = g.get("airDate") or "", g.get("airTime") or ""
+                if g.get("status") not in ("approved", "booked", "done") or not day or not hm:
+                    continue  # no date yet: wait for the booking (the calendar sync sets it)
+                if day < today:
+                    self.patch(f"guestPromo/{gid}", {"status": "late"}); print(f"guest promotion {g.get('name')}: show {day} is over, no row")
+                    continue
+                if old is None:
+                    old = self.guest_promo_rows()
+                hit = self.promo_match(old, {"airDate": day, "name": g.get("name")}, {"email": g.get("email")}, set())
+                if hit:
+                    self.patch(f"guestPromo/{gid}", {"status": "exists", "sheetRow": hit[0]})
+                    print(f"guest promotion {g.get('name')} {day}: row {hit[0]} of the old form already there, no second row")
+                    continue
+                up = dt.datetime.fromisoformat((p.get("t") or dt.datetime.utcnow().isoformat() + "Z").replace("Z", "+00:00")).astimezone(ZoneInfo(TZ_NAME))
+                base = f"{day}_{slug(g.get('name'))}_Promo"
+                if p.get("useSubmission"):  # the portrait from the mix submission (already in "GS Photo" once accepted)
+                    photo = g.get("photoLink") or ""
+                    path, pname = g.get("photoPath"), g.get("photoName") or "foto.jpg"
+                else:
+                    photo, path, pname = "", p.get("photoPath"), p.get("photoName") or "foto.jpg"
+                if not photo and path:
+                    ext = pname.rsplit(".", 1)[-1].lower() if "." in pname else "jpg"
+                    mime = "image/heic" if ext in ("heic", "heif") else "image/png" if ext == "png" else "image/jpeg"
+                    photo = OPEN + self.copy(path, f"{base}.{ext}", folder, mime)[0]; copied += 1
+                y, m, d = day.split("-")
+                n = self.next_row("A")
+                self.write(f"A{n}:G{n}", [[f"{up.month}/{up.day}/{up.year} {up:%H:%M:%S}", cell(g.get("email")), cell(g.get("name")),
+                                           cell(g.get("instagram")), photo, cell(p.get("caption")), f"{int(m)}/{int(d)}/{y} {hm}:00"]])
+                self.write(f"J{n}", [["Mission Control"]])
+                self.patch(f"guestPromo/{gid}", {"status": "done", "sheetRow": n, "photoLink": photo})
+                from sync_patreon import nkey
+                old.append((f"G{n}", {k for k in ((g.get("email") or "").strip().lower(), nkey(g.get("name"))) if k}, dt.date.fromisoformat(day), p.get("caption")))
+                rows += 1
+                print(f"guest promotion row {n}: {g.get('name')} {day} {hm} (Mission Control)")
+        finally:
+            self.sheet, self.tab = res_sheet, res_tab
+        return copied, rows
+
+    def guest_promo_rows(self):
+        """Rows of "1. Guest Promotion" as old_promo_rows gives them (B e-mail, C DJ name, F caption, G day; rows as "G<row>")."""
+        from sync_patreon import nkey
+        got = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!A:G", timeout=60); got.raise_for_status()
+        out = []
+        for r, row in enumerate(got.json().get("values", [])[1:], start=2):
+            row = (row + [""] * 7)[:7]
+            m = re.match(r"^\s*(\d{1,2})/(\d{1,2})/(\d{4})", row[6])
+            if m:
+                try:
+                    out.append((f"G{r}", {k for k in (row[1].strip().lower(), nkey(row[2])) if k},
+                                dt.date(int(m.group(3)), int(m.group(1)), int(m.group(2))), row[5]))
+                except ValueError:
+                    pass
+        return out
 
     TRACK_LABEL = {"approved": "Angenommen, nach Music hochladen", "rotation": "In Rotation", "ended": "Bei Radio King löschen", "removed": "Gelöscht"}
 

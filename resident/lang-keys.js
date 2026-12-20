@@ -618,4 +618,9 @@ export const KEYS = [
 /*614*/ "Please add your Instagram caption, so we can promote your show.",
 /*615*/ "Please add a portrait photo for your Instagram promo.",
 /*616*/ "Save",
+/*617*/ "Your Instagram post",
+/*618*/ "We post your poster with your caption on @ibizastardustradio 3 days before your show, at your show time. Send us your caption and a portrait photo here.",
+/*619*/ "Use the portrait from my mix submission",
+/*620*/ "Thank you! We have your caption and portrait. Your poster goes out on our Instagram 3 days before your show. Need a change? Message us on Instagram.",
+/*621*/ "Your portrait photo for the Instagram promo",
 ];

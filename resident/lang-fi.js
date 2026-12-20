@@ -617,4 +617,9 @@ export const T = [
 /*614*/ "Lisää Instagram-tekstisi, jotta voimme mainostaa showtasi.",
 /*615*/ "Lisää muotokuva Instagram-mainostasi varten.",
 /*616*/ "Tallenna",
+/*617*/ "Instagram-julkaisusi",
+/*618*/ "Julkaisemme julisteesi kuvatekstisi kanssa tilillä @ibizastardustradio 3 päivää ennen showtasi, showsi kellonaikaan. Lähetä meille tässä kuvatekstisi ja muotokuva.",
+/*619*/ "Käytä mix-lähetykseni muotokuvaa",
+/*620*/ "Kiitos! Meillä on kuvatekstisi ja muotokuvasi. Julisteesi julkaistaan Instagramissamme 3 päivää ennen showtasi. Haluatko muuttaa jotain? Laita meille viesti Instagramissa.",
+/*621*/ "Muotokuvasi Instagram-promoa varten",
 ];

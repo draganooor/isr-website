@@ -617,4 +617,9 @@ export const T = [
 /*614*/ "Të lutem shto përshkrimin tënd për Instagram, që të mund ta promovojmë shfaqjen tënde.",
 /*615*/ "Të lutem shto një foto portreti për promovimin tënd në Instagram.",
 /*616*/ "Ruaj",
+/*617*/ "Postimi yt në Instagram",
+/*618*/ "E publikojmë posterin tënd me përshkrimin tënd në @ibizastardustradio 3 ditë para shfaqjes sate, në orën e shfaqjes. Na dërgo këtu përshkrimin tënd dhe një foto portreti.",
+/*619*/ "Përdor portretin nga dërgesa e miksit tim",
+/*620*/ "Faleminderit! E kemi përshkrimin dhe portretin tënd. Posteri yt del në Instagramin tonë 3 ditë para shfaqjes sate. Do të ndryshosh diçka? Na shkruaj në Instagram.",
+/*621*/ "Fotoja jote portret për promovimin në Instagram",
 ];
