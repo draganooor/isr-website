@@ -356,7 +356,7 @@ class Archive:
                 return more
             from sync_patreon import nkey
             old = self.old_promo_rows()
-            used = {sh.get("promoRow") for _, sh in self.query("shows", "promoOldForm", True)}
+            used = {str(sh.get("promoRow")) for _, sh in self.query("shows", "promoOldForm", True)}
             try:
                 ig = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "residents-instagram.json"), encoding="utf-8"))
             except Exception:
@@ -441,10 +441,10 @@ class Archive:
         best = None
         for r, ks, d, cap in old:
             off = abs((d - day).days)
-            if off <= 3 and ks & keys and r not in used and (best is None or off < best[0]):
+            if off <= 3 and ks & keys and str(r) not in used and (best is None or off < best[0]):
                 best = (off, r, cap)
         if best:
-            used.add(best[1])
+            used.add(str(best[1]))
             return best[1], best[2]
         return None
 
@@ -477,7 +477,7 @@ class Archive:
             from sync_patreon import nkey
             self.promo_cols()
             old = self.old_promo_rows()
-            used = {sh.get("promoRow") for _, sh in self.query("shows", "promoOldForm", True)}
+            used = {str(sh.get("promoRow")) for _, sh in self.query("shows", "promoOldForm", True)}
             try:
                 ig = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "residents-instagram.json"), encoding="utf-8"))
             except Exception:
@@ -498,9 +498,9 @@ class Archive:
                 self.patch(f"shows/{sid_}", {"promoRow": row, "noPhoto": not photo}); n += 1
                 print(f"promotion row {row}: {sh.get('name')} {day} {hm} (old upload form{', no caption' if not sh.get('caption') else ''}{', no photo' if not photo else ''})")
         for sid_, sh in self.query("shows", "promoDirty", True):
-            row = sh.get("promoRow")
-            if not row or not isinstance(row, int):
-                continue  # not in the sheet yet, or linked to a row of the guest sheet (never written)  # not in the sheet yet: the first pass writes it with the caption
+            row = str(sh.get("promoRow") or "")  # Firestore integers arrive as strings
+            if not row.isdigit():
+                continue  # not in the sheet yet, or linked to a row of the guest sheet ("G104", never written)  # not in the sheet yet: the first pass writes it with the caption
             uid, day = sh.get("uid"), sh.get("airDate") or ""
             if any(p.get("showDate") == day and not p.get("archived") for _, p in self.query("promo", "uid", uid)):
                 continue  # the new photo is not in Drive yet (next round)
