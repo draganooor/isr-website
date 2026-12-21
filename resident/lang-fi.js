@@ -656,7 +656,7 @@ export const T = [
 /*653*/ "Maksa saldollani",
 /*654*/ "Saldo ei riitä.",
 /*655*/ "Toivoisitko, että DJ-ystäväsi olisivat myös resident-tiimissä? Nyt voit kutsua heidät henkilökohtaisella kutsulinkilläsi, jos uskot heidän sopivan tiimiimme.",
-/*656*/ "Tämä on henkilökohtainen Fast-Track-kutsusi, joten ystäväsi saa päätöksemme kolmen päivän kuluessa.",
+/*656*/ "Tämä on henkilökohtainen Fast-Track-kutsusi, joten ystäväsi saa päätöksemme vain kolmen päivän kuluessa.",
 /*657*/ "Palkkiosi: jos he liittyvät tiimiimme ja pysyvät residentteinä vähintään kolme kuukautta, voit valita näistä palkkioista:",
 /*658*/ "25 € saldoa Show Archiveen, push-viesteihin, Merch Shopiimme tai lippuihin vuosittaisiin juhliimme Ibizalla.",
 /*659*/ "15 € käteisenä, maksetaan PayPal-tilillesi.",
