@@ -655,7 +655,7 @@ export const T = [
 /*652*/ "Fes la comanda a la botiga com sempre. Després introdueix el número de comanda, l'import total i el teu correu de PayPal: t'enviem l'import del teu crèdit per PayPal.",
 /*653*/ "Paga amb el meu crèdit",
 /*654*/ "No queda prou crèdit.",
-/*655*/ "T'agradaria que el teu amic DJ fos a l'equip de residents d'ISR? Ara pots convidar-lo amb el teu enllaç d'invitació personal si creus que encaixaria al nostre equip.",
+/*655*/ "Vols el teu amic DJ a l'equip de residents? Ara pots convidar-lo amb el teu enllaç d'invitació personal si creus que encaixaria al nostre equip.",
 /*656*/ "És una invitació Fast-Track exclusiva i prendrem una decisió en tres dies.",
 /*657*/ "La teva recompensa: si s'uneix al nostre equip i continua com a resident almenys tres mesos, pots triar entre aquestes recompenses:",
 /*658*/ "25 € de crèdit per al teu Show Archive, notificacions push, la nostra botiga de merch, o per comprar les entrades de la nostra festa anual a Eivissa.",

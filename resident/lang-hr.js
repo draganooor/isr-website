@@ -655,7 +655,7 @@ export const T = [
 /*652*/ "Naruči u shopu kao i obično. Zatim upiši broj narudžbe, ukupan iznos i svoj PayPal e-mail: iznos iz tvog kredita šaljemo ti preko PayPala.",
 /*653*/ "Plati mojim kreditom",
 /*654*/ "Nema dovoljno kredita.",
-/*655*/ "Želiš da tvoj DJ prijatelj bude u ISR rezidentnom timu? Sada ga možeš pozvati svojom osobnom poveznicom za pozivnicu ako misliš da bi se dobro uklopio u naš tim.",
+/*655*/ "Želiš svog DJ prijatelja u rezidentnom timu? Sada ga možeš pozvati svojom osobnom poveznicom za pozivnicu ako misliš da bi se dobro uklopio u naš tim.",
 /*656*/ "Ovo je ekskluzivna Fast-Track pozivnica i odluku donosimo u roku od tri dana.",
 /*657*/ "Tvoja nagrada: ako se pridruži našem timu i ostane rezident najmanje tri mjeseca, možeš birati između ovih nagrada:",
 /*658*/ "25 € kredita za svoj Show Archive, push poruke, naš Merch Shop ili za kupnju ulaznica za našu godišnju zabavu na Ibizi.",

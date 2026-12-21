@@ -655,7 +655,7 @@ export const T = [
 /*652*/ "Rendelj a boltban a szokásos módon. Utána add meg a rendelésszámot, a végösszeget és a PayPal e-mail-címedet: a jóváírásodból PayPalon elküldjük az összeget.",
 /*653*/ "Fizetés a jóváírásomból",
 /*654*/ "Nincs elég jóváírás.",
-/*655*/ "Szeretnéd, ha a DJ barátod az ISR rezidens csapatában lenne? Most meghívhatod a személyes meghívó linkeddel, ha úgy gondolod, jól illene a csapatunkba.",
+/*655*/ "Szeretnéd a DJ barátodat a rezidens csapatban? Most meghívhatod a személyes meghívó linkeddel, ha úgy gondolod, jól illene a csapatunkba.",
 /*656*/ "Ez egy exkluzív Fast-Track meghívó, és három napon belül döntünk.",
 /*657*/ "A jutalmad: ha csatlakozik a csapatunkhoz, és legalább három hónapig rezidens marad, ezek közül választhatsz:",
 /*658*/ "25 € jóváírás a Show Archive-odra, push-üzenetekre, a Merch Shopunkra vagy jegyekre az éves ibizai bulinkra.",

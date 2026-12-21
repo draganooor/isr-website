@@ -655,7 +655,7 @@ export const T = [
 /*652*/ "Telli poest nagu tavaliselt. Seejärel sisesta tellimuse number, kogusumma ja oma PayPali e-post: saadame summa sinu krediidist PayPaliga.",
 /*653*/ "Maksa minu krediidiga",
 /*654*/ "Krediiti ei jätku.",
-/*655*/ "Soovid, et su DJ-sõber oleks ISR-i residentide meeskonnas? Nüüd saad ta kutsuda oma isikliku kutselingiga, kui arvad, et ta sobiks meie meeskonda.",
+/*655*/ "Soovid oma DJ-sõpra residentide meeskonda? Nüüd saad ta kutsuda oma isikliku kutselingiga, kui arvad, et ta sobiks meie meeskonda.",
 /*656*/ "See on eksklusiivne Fast-Track kutse ja otsustame kolme päeva jooksul.",
 /*657*/ "Sinu tasu: kui ta liitub meie meeskonnaga ja jääb residendiks vähemalt kolmeks kuuks, saad valida nende tasude vahel:",
 /*658*/ "25 € krediiti oma Show Archive'i, push-teadete, meie merch-poe või meie iga-aastase Ibiza peo piletite jaoks.",

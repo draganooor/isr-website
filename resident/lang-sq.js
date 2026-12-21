@@ -655,7 +655,7 @@ export const T = [
 /*652*/ "Porosit në dyqan si zakonisht. Pastaj shkruaj numrin e porosisë, shumën totale dhe email-in tënd të PayPal: të dërgojmë shumën nga krediti yt me PayPal.",
 /*653*/ "Paguaj me kreditin tim",
 /*654*/ "Nuk ka mjaftueshëm kredit.",
-/*655*/ "Dëshiron që shoku yt DJ të jetë në ekipin e rezidentëve të ISR? Tani mund ta ftosh me lidhjen tënde personale të ftesës nëse mendon se do të përshtatej mirë me ekipin tonë.",
+/*655*/ "Dëshiron shokun tënd DJ në ekipin e rezidentëve? Tani mund ta ftosh me lidhjen tënde personale të ftesës nëse mendon se do të përshtatej mirë me ekipin tonë.",
 /*656*/ "Kjo është një ftesë ekskluzive Fast-Track dhe vendosim brenda tri ditëve.",
 /*657*/ "Shpërblimi yt: nëse ai bashkohet me ekipin tonë dhe mbetet rezident të paktën tre muaj, mund të zgjedhësh mes këtyre shpërblimeve:",
 /*658*/ "25 € kredit për Show Archive, njoftime push, Merch Shop-in tonë ose për bileta për festën tonë vjetore në Ibiza.",
