@@ -295,8 +295,34 @@ export function startCommunity(opts) {
     pop.dataset.uid = uid || ""; pop.dataset.name = p.name; pop.dataset.slug = p.slug;
     pop.classList.remove("hidden");
   }
+  // Dragan 21.12.2026: after an announcement ISR is asked whether it also goes out by email to every resident (each in their
+  // Mission Control language, from residents@) and/or into the Instagram resident group chat (Claude posts it there).
+  // announceOut/{msg id}, sent by scripts/community_announce.py in the sync loop once the translations are there.
+  function askAlsoSend(id) {
+    pop.querySelector(".card").innerHTML = `<h3>Ankündigung zusätzlich verschicken?</h3>
+      <p class="small">Sie steht jetzt im Chat. Soll sie auch per E-Mail an alle Residents (jeweils in ihrer Sprache) oder in den Instagram-Resident-Chat gehen?</p>
+      <div class="actions" style="flex-wrap:wrap">
+        <button type="button" class="btn" data-out="email">Per E-Mail</button>
+        <button type="button" class="btn" data-out="ig">Per Instagram</button>
+        <button type="button" class="btn" data-out="both">Beides</button>
+        <button type="button" class="btn ghost" data-close>Nur im Chat</button></div>`;
+    pop.dataset.out = id; pop.dataset.uid = "";
+    pop.classList.remove("hidden");
+  }
   pop.addEventListener("click", async e => {
-    if (e.target === pop || e.target.closest("[data-close]")) return pop.classList.add("hidden");
+    const out = e.target.closest("[data-out]");
+    if (out && admin && pop.dataset.out) {
+      const k = out.dataset.out;
+      try {
+        await fsM.setDoc(fsM.doc(db, "announceOut", pop.dataset.out), { ch: "announcements", email: k !== "ig", ig: k !== "email",
+          by: me.email || "", t: fsM.serverTimestamp() });
+        pop.querySelector(".card").innerHTML = `<p class="msg ok">${k === "email" ? "Die E-Mails gehen" : k === "ig" ? "Der Instagram-Post geht" : "E-Mails und Instagram-Post gehen"} in den nächsten Minuten raus.</p>
+          <div class="actions"><button type="button" class="btn ghost" data-close>OK</button></div>`;
+        pop.dataset.out = "";
+      } catch (err) { alert(err.message || err); }
+      return;
+    }
+    if (e.target === pop || e.target.closest("[data-close]")) { pop.dataset.out = ""; return pop.classList.add("hidden"); }
     const b = e.target.closest("[data-mod]"); if (!b || !admin) return;
     const uid = pop.dataset.uid, ref = fsM.doc(db, "communityMod", uid), base = { name: pop.dataset.name, slug: pop.dataset.slug, by: me.email || "", t: fsM.serverTimestamp() };
     const v = { mute1: { muteUntil: fsM.Timestamp.fromMillis(Date.now() + 864e5), banned: false }, mute7: { muteUntil: fsM.Timestamp.fromMillis(Date.now() + 7 * 864e5), banned: false },
@@ -447,6 +473,7 @@ export function startCommunity(opts) {
           msg: nr.id, ...(img ? { img: img.url } : {}), t: fsM.serverTimestamp() }).catch(() => {});
         const lr = fsM.doc(db, "communityMeta", "last"); // also wakes the server's check right away
         (admin ? fsM.setDoc(lr, { [ch]: fsM.serverTimestamp() }, { merge: true }) : fsM.updateDoc(lr, { [ch]: fsM.serverTimestamp() })).catch(() => {});
+        if (admin && ch === "announcements") askAlsoSend(nr.id);
       }
       ta.value = ""; editing = null; clearBar(); setNote(""); if (img) dropPhoto();
       list.scrollTop = list.scrollHeight;

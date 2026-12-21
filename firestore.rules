@@ -127,6 +127,10 @@ service cloud.firestore {
     match /verify/{token} {
       allow create: if token.size() == 48 && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t == request.time;
     }
+    // announcement also by email / Instagram (portal/community.js askAlsoSend, scripts/community_announce.py)
+    match /announceOut/{id} {
+      allow read, write: if admin();
+    }
     // outgoing emails, sent by the "Trigger Email" extension
     match /mail/{id} {
       allow create: if admin();
