@@ -379,6 +379,8 @@ class Archive:
                 acc = (self.get(f"access/{uid}") or {}) if uid else {}
                 hit = self.promo_match(old, sh, acc, used)
                 if hit:  # the DJ also sent the old promotion form for this day: that row has the poster already (poster run, 20.12.2026)
+                    if sh.get("postAt") and str(hit[0]).isdigit():  # their post time from Mission Control still counts (SuperF, 21.12.2026)
+                        self.write(f"J{hit[0]}", [[sh["postAt"].replace("T", " ")]])
                     self.patch(f"shows/{sid_}", {"promoRow": hit[0], "promoOldForm": True}); continue
                 photo = next((p.get("driveLink") or "" for _, p in self.query("promo", "uid", uid) if p.get("showDate") == day), "") if uid else ""
                 if not photo and sh.get("slug"):  # no photo with the show: the best photo from "Your page" (Dragan 16.12.2026)
