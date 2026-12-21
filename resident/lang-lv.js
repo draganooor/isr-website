@@ -671,4 +671,5 @@ export const T = [
 /*668*/ "Apmaksāts ar kredītu līdz {date}",
 /*669*/ "Tavs arhīvs ieslēgsies dažu minūšu laikā.",
 /*670*/ "Atlīdzība atbloķēta ✓",
+/*671*/ "Svarīgi: šis Fast-Track uzaicinājums nenozīmē automātisku uzņemšanu rezidentu komandā.",
 ];

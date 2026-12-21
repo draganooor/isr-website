@@ -671,4 +671,5 @@ export const T = [
 /*668*/ "Đã thanh toán bằng tín dụng đến {date}",
 /*669*/ "Kho lưu trữ của bạn sẽ bật trong vài phút.",
 /*670*/ "Đã mở khóa phần thưởng ✓",
+/*671*/ "Quan trọng: lời mời Fast-Track này không có nghĩa là bạn ấy được tự động nhận vào đội resident.",
 ];

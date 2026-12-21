@@ -671,4 +671,5 @@ export const T = [
 /*668*/ "Plačano z dobroimetjem do {date}",
 /*669*/ "Tvoj arhiv se vklopi v nekaj minutah.",
 /*670*/ "Nagrada odklenjena ✓",
+/*671*/ "Pomembno: to Fast-Track povabilo ne pomeni samodejnega sprejema v rezidentsko ekipo.",
 ];

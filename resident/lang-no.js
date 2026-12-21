@@ -671,4 +671,5 @@ export const T = [
 /*668*/ "Betalt med kreditten din til {date}",
 /*669*/ "Arkivet ditt slås på i løpet av noen minutter.",
 /*670*/ "Belønning låst opp ✓",
+/*671*/ "Viktig: Denne Fast-Track-invitasjonen betyr ikke automatisk opptak i resident-teamet.",
 ];

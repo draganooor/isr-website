@@ -671,4 +671,5 @@ export const T = [
 /*668*/ "{date} tarihine kadar kredinle ödendi",
 /*669*/ "Arşivin birkaç dakika içinde açılır.",
 /*670*/ "Ödül açıldı ✓",
+/*671*/ "Önemli: Bu Fast-Track daveti resident ekibine otomatik kabul anlamına gelmez.",
 ];

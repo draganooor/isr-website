@@ -671,4 +671,5 @@ export const T = [
 /*668*/ "Paguar me kreditin tënd deri më {date}",
 /*669*/ "Arkivi yt aktivizohet brenda pak minutash.",
 /*670*/ "Shpërblimi u zhbllokua ✓",
+/*671*/ "E rëndësishme: kjo ftesë Fast-Track nuk do të thotë pranim automatik në ekipin e rezidentëve.",
 ];

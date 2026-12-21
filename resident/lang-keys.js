@@ -672,4 +672,5 @@ export const KEYS = [
 /*668*/ "Paid with your credit until {date}",
 /*669*/ "Your archive switches on within a few minutes.",
 /*670*/ "Reward unlocked ✓",
+/*671*/ "Important: This Fast-Track invitation does not mean automatic acceptance into the Resident team.",
 ];

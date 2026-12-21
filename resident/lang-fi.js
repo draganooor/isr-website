@@ -671,4 +671,5 @@ export const T = [
 /*668*/ "Maksettu saldollasi {date} asti",
 /*669*/ "Arkistosi aktivoituu muutaman minuutin kuluessa.",
 /*670*/ "Palkkio avattu ✓",
+/*671*/ "Tärkeää: tämä Fast-Track-kutsu ei tarkoita automaattista pääsyä resident-tiimiin.",
 ];

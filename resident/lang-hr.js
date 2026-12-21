@@ -671,4 +671,5 @@ export const T = [
 /*668*/ "Plaćeno tvojim kreditom do {date}",
 /*669*/ "Tvoja arhiva uključuje se za nekoliko minuta.",
 /*670*/ "Nagrada otključana ✓",
+/*671*/ "Važno: ova Fast-Track pozivnica ne znači automatski prijem u rezidentni tim.",
 ];

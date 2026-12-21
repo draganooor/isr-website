@@ -671,4 +671,5 @@ export const T = [
 /*668*/ "Pagat amb el teu crèdit fins al {date}",
 /*669*/ "El teu arxiu s'activa en uns minuts.",
 /*670*/ "Recompensa desbloquejada ✓",
+/*671*/ "Important: aquesta invitació Fast-Track no significa l'admissió automàtica a l'equip de residents.",
 ];
