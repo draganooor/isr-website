@@ -698,6 +698,13 @@ def main():
                     print(out)
             except Exception as e:
                 print("community push failed:", e)
+            try:  # announcements also by email / Instagram when ISR chose so (community_announce.py)
+                import community_announce
+                out = community_announce.run(s, project)
+                if "nothing new" not in out:
+                    print(out)
+            except Exception as e:
+                print("announcements out failed:", e)
 
 
 if __name__ == "__main__":

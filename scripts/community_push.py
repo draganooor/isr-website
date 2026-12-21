@@ -16,7 +16,9 @@ one of your messages. Several messages of one channel in the same minute: one no
 Push tokens that no longer work (app removed, notifications switched off) are deleted.
 
 State: private/communityPush {t: newest message time handled}. The first run only sets it, older messages never go out.
-The DJs' words are sent exactly as written (never translated or changed)."""
+The message is shown in the reader's Mission Control language (access/{uid}.lang), from the chat's own translation
+(community_translate.py, Dragan 21.12.2026: everyone reads the chat in their language, the pushes too); the original
+only when there is no translation."""
 import datetime as dt, re
 import paypal_donations as pp
 import app_push
@@ -26,6 +28,7 @@ DEFAULT = {"announcements": "all", "general": "mentions", "collabs": "mentions"}
 LABEL = {"announcements": "Announcements", "general": "Resident Chat", "collabs": "Collab Chat"}
 URL = "resident/#community-"  # relative to the site, push-sw.js makes it a full address
 MAX_BODY = 180
+TR_WAIT = dt.timedelta(minutes=2)  # longest wait for the chat's translation before the original goes out
 STALE = dt.timedelta(minutes=30)  # after a break of the sync loop: no late notifications for old messages
 
 
@@ -101,6 +104,15 @@ def run(s, project, dry=False):
         every = [m for ms in msgs.values() for m in ms]
         if not every:
             return "community push: waiting for the check"
+    # translations (community_translate.py, a few seconds): the push shows the message in the reader's Mission Control
+    # language (Dragan 21.12.2026), so a message not translated yet holds back everything after it, at most TR_WAIT
+    pend = [m["_t"] for m in every if m.get("trSrc") != m["text"] and now - m["_t"] < TR_WAIT]
+    if pend:
+        cut = min(pend)
+        msgs = {ch: [m for m in ms if m["_t"] < cut] for ch, ms in msgs.items()}
+        every = [m for ms in msgs.values() for m in ms]
+        if not every:
+            return "community push: waiting for the translation"
     newest = max(every, key=lambda m: m["_t"])["_raw"]
     msgs = {ch: [m for m in ms if m.get("ok") is not False] for ch, ms in msgs.items()}
 
@@ -145,7 +157,10 @@ def run(s, project, dry=False):
                                  name=who, channel=texts.get(ch) or LABEL[ch])
                 else:
                     title = f"{who} · {label}"
-                body = re.sub(r"\s+", " ", pick["text"]).strip()
+                lang = (acc.get("lang") or sub.get("lang") or "en").lower()
+                tr = pick.get("tr") if isinstance(pick.get("tr"), dict) and pick.get("trSrc") == pick["text"] else {}
+                shown = tr.get(lang) if tr.get(lang) and lang != (pick.get("trLang") or "").lower() else pick["text"]
+                body = re.sub(r"\s+", " ", shown).strip()
                 if pick.get("img"):  # a photo: the camera in front, or alone without words
                     body = ("📷 " + body).strip()
                 if len(body) > MAX_BODY:
