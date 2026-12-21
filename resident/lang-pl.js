@@ -629,7 +629,7 @@ export const T = [
 /*626*/ "Twoja nazwa DJ-ska",
 /*627*/ "Dokładnie tak, jak ma być na twoich plakatach, w Mission Control i wszędzie w ISR.",
 /*628*/ "Wpisz swoją nazwę DJ-ską.",
-/*629*/ "Referral link",
+/*629*/ "Zaproś znajomego",
 /*630*/ "Zaproś znajomego DJ-a",
 /*631*/ "Znasz DJ-a, który pasowałby do Ibiza Stardust Radio? Wyślij mu swój osobisty link Fast-Track. Przez niego wyśle nam mix i w ciągu 3 dni dostanie naszą decyzję w sprawie rezydencji.",
 /*632*/ "Twoje podziękowanie: 25 € kredytu w Twoim Mission Control, gdy tylko Twój znajomy zostanie rezydentem. Możesz go użyć, gdy znajomy zapłaci za rezydencję po raz trzeci.",

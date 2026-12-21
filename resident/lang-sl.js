@@ -629,7 +629,7 @@ export const T = [
 /*626*/ "Tvoje DJ ime",
 /*627*/ "Točno tako, kot naj bo na tvojih plakatih, v Mission Controlu in povsod pri ISR.",
 /*628*/ "Vpiši svoje DJ ime.",
-/*629*/ "Referral link",
+/*629*/ "Povabi prijatelja",
 /*630*/ "Povabi prijatelja DJ-ja",
 /*631*/ "Poznaš DJ-ja, ki bi se podal Ibiza Stardust Radiu? Pošlji mu svojo osebno Fast-Track povezavo. Prek nje nam pošlje miks in v 3 dneh dobi našo odločitev o rezidenci.",
 /*632*/ "Tvoja zahvala: 25 € dobroimetja v tvojem Mission Controlu, takoj ko tvoj prijatelj postane rezident. Uporabiš ga lahko, ko prijatelj tretjič plača rezidenco.",

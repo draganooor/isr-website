@@ -630,7 +630,7 @@ export const KEYS = [
 /*626*/ "Your DJ name",
 /*627*/ "Exactly as it should appear on your posters, in Mission Control and everywhere at ISR.",
 /*628*/ "Please enter your DJ name.",
-/*629*/ "Referral link",
+/*629*/ "Invite a friend",
 /*630*/ "Invite a DJ friend",
 /*631*/ "Know a DJ who would fit Ibiza Stardust Radio? Send them your personal Fast-Track link. They send us a mix through it and get our decision about a residency within 3 days.",
 /*632*/ "Your thank-you: €25 credit in your Mission Control as soon as your friend is a resident. You can use it once your friend has paid the residency for the third time.",
