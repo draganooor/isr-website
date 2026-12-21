@@ -128,6 +128,7 @@ function drawPreviews(all) {
 }
 function drawPeople() {
     const opts = cur => `<option value="">Automatisch (Patreon-Tier)</option>` + profileNames().map(n => `<option value="${esc(n)}"${n === cur ? " selected" : ""}>${esc(n)}</option>`).join("");
+    $("#peopleCount").textContent = `(${PEOPLE.length})`;
     $("#people").innerHTML = PEOPLE.map(x => `<li><b>${esc(x.name)}</b> <span class="mute small">${esc(x.email)}</span>${x.disabled ? ' <span class="pill">gesperrt</span>' : ""}${x.lang ? ` <span class="pill" title="Sprache für Mission Control, Mails und Instagram">${esc(langName(x.lang))}</span>` : ""}
       <label class="small">Buchungsprofil <select data-profile="${esc(x.id)}">${opts(x.profileBy === "admin" ? x.profile || "" : "")}</select></label>
       <div class="actions"><button class="btn ghost" data-resend="${esc(x.id)}">${x.invite ? "Willkommensmail erneut senden" : "Passwort-Link senden"}</button>${x.invite ? `<button class="btn ghost" data-copylink="${esc(inviteLink(x.invite))}">Link kopieren</button>` : ""}<button class="btn ${x.disabled ? "ghost" : "bad"}" data-toggle="${esc(x.id)}">${x.disabled ? "Wieder freischalten" : "Zugang sperren"}</button></div></li>`).join("") || '<li class="mute">Noch niemand eingeladen.</li>';
