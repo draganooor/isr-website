@@ -1,21 +1,22 @@
-name: Patron history (one-off)
+name: alenca once
 on:
-  push: {branches: [claude/project-thread-3nwvq3]}
+  push:
+    branches: [claude/project-thread-3nwvq3]
+    paths: ["scripts/alenca_once.py", ".github/workflows/alenca-once.yml"]
 permissions: {contents: read}
 jobs:
-  run:
+  r:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q requests google-auth
-      - run: python -u scripts/patron_history_once.py
-        env:
-          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
-          MAIL: "officialrobertjay@gmail.com"
       - run: |
+          python -u scripts/alenca_once.py
           openssl rand -out /tmp/k.bin 32
           openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/report.json -out r.enc -pass file:/tmp/k.bin
           openssl pkeyutl -encrypt -pubin -inkey scripts/cleanup-pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k.bin -out r.key.enc
           echo "REPORT-KEY $(base64 -w0 r.key.enc)"; echo "REPORT-DATA $(base64 -w0 r.enc)"
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
