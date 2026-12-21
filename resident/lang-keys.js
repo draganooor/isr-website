@@ -657,7 +657,7 @@ export const KEYS = [
 /*653*/ "Pay with my credit",
 /*654*/ "Not enough credit left.",
 /*655*/ "Wish your DJ friends were on the Resident team too? Now you can invite them with your personal invitation link if you think they’d be a good fit for our team.",
-/*656*/ "This is your personal Fast-Track invitation, therefore your friend will receive our decision within three days.",
+/*656*/ "This is your personal Fast-Track invitation, therefore your friend will receive our decision within only three days.",
 /*657*/ "Your reward: If they join our team and remain residents for at least three months, you can choose between these rewards:",
 /*658*/ "€25 in credit to spend on your Show Archive, push notifications, in our Merch Shop, or you can use it to buy tickets for our annual party in Ibiza.",
 /*659*/ "€15 in cash, paid out to your PayPal.",

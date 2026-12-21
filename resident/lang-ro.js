@@ -656,7 +656,7 @@ export const T = [
 /*653*/ "Plătește cu creditul meu",
 /*654*/ "Credit insuficient.",
 /*655*/ "Ți-ai dori ca și prietenii tăi DJ să fie în echipa de rezidenți? Acum îi poți invita cu linkul tău personal de invitație dacă crezi că s-ar potrivi în echipa noastră.",
-/*656*/ "Aceasta este invitația ta Fast-Track personală, de aceea prietenul tău va primi decizia noastră în trei zile.",
+/*656*/ "Aceasta este invitația ta Fast-Track personală, de aceea prietenul tău va primi decizia noastră în doar trei zile.",
 /*657*/ "Recompensa ta: dacă se alătură echipei noastre și rămân rezidenți cel puțin trei luni, poți alege între aceste recompense:",
 /*658*/ "25 € credit pentru Show Archive, notificări push, Merch Shop-ul nostru sau pentru biletele la petrecerea noastră anuală din Ibiza.",
 /*659*/ "15 € în numerar, plătiți în contul tău PayPal.",

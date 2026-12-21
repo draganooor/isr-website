@@ -656,7 +656,7 @@ export const T = [
 /*653*/ "Paguaj me kreditin tim",
 /*654*/ "Nuk ka mjaftueshëm kredit.",
 /*655*/ "Do të doje që edhe shokët e tu DJ të ishin në ekipin e rezidentëve? Tani mund t'i ftosh me lidhjen tënde personale të ftesës nëse mendon se do të përshtateshin mirë me ekipin tonë.",
-/*656*/ "Kjo është ftesa jote personale Fast-Track, prandaj shoku yt do ta marrë vendimin tonë brenda tri ditëve.",
+/*656*/ "Kjo është ftesa jote personale Fast-Track, prandaj shoku yt do ta marrë vendimin tonë brenda vetëm tri ditëve.",
 /*657*/ "Shpërblimi yt: nëse ata bashkohen me ekipin tonë dhe mbeten rezidentë të paktën tre muaj, mund të zgjedhësh mes këtyre shpërblimeve:",
 /*658*/ "25 € kredit për Show Archive, njoftime push, Merch Shop-in tonë ose për bileta për festën tonë vjetore në Ibiza.",
 /*659*/ "15 € në para, të paguara në PayPal-in tënd.",
