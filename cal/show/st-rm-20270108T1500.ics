@@ -4,10 +4,10 @@ PRODID:-//Ibiza Stardust Radio//DJ shows//EN
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
-UID:st-rm-20270101T1600@ibizastardustradio
-DTSTAMP:20261102T150000Z
-DTSTART:20270101T150000Z
-DTEND:20270101T160000Z
+UID:st-rm-20270108T1600@ibizastardustradio
+DTSTAMP:20261109T150000Z
+DTSTART:20270108T150000Z
+DTEND:20270108T160000Z
 SUMMARY:St:rM on Ibiza Stardust Radio
 DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
  w is confirmed on the Monday of its week.
