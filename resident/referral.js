@@ -69,7 +69,7 @@ function draw() {
       <h2>${t("Invite DJ friends")}</h2>
       <p>${t("Wish your DJ friends were on the Resident team too? Now you can invite them with your personal invitation link if you think they’d be a good fit for our team.")}</p>
       <p>${t("This is your personal Fast-Track invitation, therefore your friend will receive our decision within three days.")}</p>
-      <p><b>${t("Important: This Fast-Track invitation does not mean automatic acceptance into the Resident team.")}</b></p>
+      <p class="small"><b>${t("Important: This Fast-Track invitation does not mean automatic acceptance into the Resident team.")}</b></p>
       <p>${t("Your reward: If they join our team and remain residents for at least three months, you can choose between these rewards:")}</p>
       <ul><li>${t("€25 in credit to spend on your Show Archive, push notifications, in our Merch Shop, or you can use it to buy tickets for our annual party in Ibiza.")}</li><li>${t("€15 in cash, paid out to your PayPal.")}</li></ul>
       <label for="refLink">${t("Your Fast-Track link")}</label>

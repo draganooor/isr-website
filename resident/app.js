@@ -320,7 +320,7 @@ async function onAuth(u) {
   // Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026)
   // TEST PHASE (Dragan 20.12.2026: "Ich wollte es erst testen"): only the test login sees the tab until Dragan's OK
   $("#portal").classList.toggle("isrtest", !!acc.test);
-  if (acc.test) import("./referral.js?v=11").then(m => { refMod = m; m.startReferral(me, acc, unsub);
+  if (acc.test) import("./referral.js?v=12").then(m => { refMod = m; m.startReferral(me, acc, unsub);
     if (document.querySelector('[data-tab="invite"]').getAttribute("aria-selected") === "true") m.openReferral(); }).catch(err => console.error(err));
   import("./wheel.js?v=75").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }))).catch(err => console.error(err));
   watchPushNudge();
