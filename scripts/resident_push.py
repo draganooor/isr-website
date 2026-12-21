@@ -9,22 +9,28 @@ Messages (all one-time, the caller knows when something new happened):
 - spin(): a new prize wheel spin is ready (scripts/prize_wheel.py issue)
 - photos(): ISR marked a photo of the resident "no" in the admin tab "Fotos" (photoPicks/{slug}.v), checked in the
   calendar sync loop; photos already marked before 21.12.2026 are not announced.
-Texts in English like Mission Control's default; the resident's language (residentPush/{uid}.lang) can get its own
-texts later.
+Texts in the language the resident picked in Mission Control (access/{uid}.lang, Dragan 19.12.2026): see
+scripts/resident_push_texts.py, English when a language is missing.
 """
 import json
 import app_push
 import paypal_donations as pp
+from resident_push_texts import text
 
 FCM = "https://fcm.googleapis.com/v1/projects/{}/messages:send"
 
 
-def send(s, project, uid, title, body, url="resident/", tag="isr-mc", dry=False):
-    """Sends one notification to every app device of this resident. Returns the number of devices reached."""
+def send(s, project, uid, kind, url="resident/", tag="isr-mc", dry=False):
+    """Sends one notification (texts kind_t / kind_b in the resident's language) to every app device of this resident.
+    Returns the number of devices reached."""
     if not uid:
         return 0
     fs = pp.FS(s, project)
     d = fs.get(f"residentPush/{uid}") or {}
+    if not d.get("tokens"):
+        return 0
+    lang = (fs.get(f"access/{uid}") or {}).get("lang") or d.get("lang") or "en"
+    title, body = text(lang, kind + "_t"), text(lang, kind + "_b")
     toks = [t for t in (d.get("tokens") or []) if isinstance(t, str) and t]
     sent, dead = 0, []
     for tok in toks:
@@ -43,14 +49,11 @@ def send(s, project, uid, title, body, url="resident/", tag="isr-mc", dry=False)
 
 
 def payment(s, project, uid, dry=False):
-    return send(s, project, uid, "Your Patreon payment didn't go through",
-                "Your Mission Control access is paused. Please check your payment on Patreon: everything unlocks by itself once it goes through.",
-                url="resident/", tag="mc-payment", dry=dry)
+    return send(s, project, uid, "pay", url="resident/", tag="mc-payment", dry=dry)
 
 
 def spin(s, project, uid, dry=False):
-    return send(s, project, uid, "Your prize wheel spin is ready 🎡",
-                "Open Mission Control and give the wheel a spin.", url="resident/", tag="mc-wheel", dry=dry)
+    return send(s, project, uid, "spin", url="resident/", tag="mc-wheel", dry=dry)
 
 
 def photos(s, project, dry=False):
@@ -71,13 +74,10 @@ def photos(s, project, dry=False):
     new = sorted(now - done)
     sent = 0
     for slug in sorted({k.split("|", 1)[0] for k in new}):
-        n = sum(1 for k in new if k.startswith(slug + "|"))
         for uid, a in fs.query("access", "slug", slug):
             if a.get("role") == "guest":
                 continue
-            sent += send(s, project, uid, "A photo of yours was not approved" if n == 1 else f"{n} photos of yours were not approved",
-                         "We only use sharp, professional portraits with your face clearly visible. Please upload a better one under Your Page.",
-                         url="resident/#page", tag="mc-photo", dry=dry)
+            sent += send(s, project, uid, "photo", url="resident/#page", tag="mc-photo", dry=dry)
     if not dry and (new or (done - now)):
         fs.set("private/photoNoPushed", {"data": json.dumps(sorted(now))})
     return f"photo push: {len(new)} new mark(s), {sent} notification(s)"
