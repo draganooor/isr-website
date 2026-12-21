@@ -460,7 +460,7 @@ export function startCommunity(opts) {
   // ---- push notifications (portal/community-push.js, Dragan 17.12.2026); residents only, loaded with the tab ----
   if (!admin && !RO) {
     const bell = q(".cbell");
-    import("./community-push.js?v=2").then(m => {
+    import("./community-push.js?v=3").then(m => {
       const p = m.startCommunityPush({ me, t, LANG: opts.LANG, channels: CHANNELS, bar: q(".cpushbar"), pop: pop,
         onState: on => bell.classList.toggle("on", on) });
       bell.addEventListener("click", () => p.open());

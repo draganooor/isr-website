@@ -254,6 +254,20 @@ if (GUESTKEY && !INVITE && !RESET) {
 
 authM.onAuthStateChanged(auth, u => { if (!activating) onAuth(u); });
 let d0 = false;
+// ISR app (../app-bridge.js): this phone gets Mission Control's own push messages (payment declined, prize wheel spin,
+// photo not approved; scripts/resident_push.py) and, the first time, the community chat notifications (Dragan 21.12.2026)
+async function appPush(uid) {
+  try {
+    if (await window.ISRApp.permission() !== "granted") return;
+    const tok = await window.ISRApp.token();
+    await fsM.setDoc(fsM.doc(db, "residentPush", uid), { tokens: fsM.arrayUnion(tok), lang: LANG, t: fsM.serverTimestamp() }, { merge: true });
+    const KEY = "isr-app-comm-auto-" + uid;
+    if (localStorage.getItem(KEY)) return;
+    const m = await import("../portal/community-push.js?v=3");
+    await m.enableInApp({ me: { uid }, t, LANG });
+    localStorage.setItem(KEY, "1");
+  } catch (e) { console.warn("app push", e); }
+}
 async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
   unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); refMod?.stopReferral(); guestMode(false); previewMode(false); d0 = false;
@@ -301,12 +315,13 @@ async function onAuth(u) {
   $("#hello").textContent = t("Hi {name}", { name: acc.name }); watchFans();
   $("#sDate").min = ibizaDay(); checkDeadline();
   show("portal"); watchLists(); loadPage(); startSlots();
+  if (window.ISRApp?.native && acc.role !== "guest" && acc.role !== "preview") appPush(u.uid);
   // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
   // /resident/#community-general opens a channel of the community (link in its push notifications)
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
   import("../portal/chat.js?v=50").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
-  import("../portal/community.js?v=30").then(m => {
+  import("../portal/community.js?v=31").then(m => {
     const c = m.startCommunity({ root: $("#community"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW });
     const ch = location.hash.match(/^#community-(\w+)/); if (ch) c.go(ch[1]);
     COMM = c; unsub.push(() => { c.stop(); if (COMM === c) COMM = null; });
