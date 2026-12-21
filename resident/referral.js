@@ -7,7 +7,7 @@
 //   archive (walletArchive, tab "Your Show Archive"), push credits (resident/push.js, pushBuys wallet: true) and ISR Shop orders (walletShop/{id},
 //   refunded by PayPal payout up to the credit left; card in the tab "ISR Shop")
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=61";
+import { t, LOC } from "./i18n.js?v=62";
 
 const LINK = code => new URL("../guest/?ref=" + code, location.href).href;
 const eur = x => new Intl.NumberFormat(LOC, { style: "currency", currency: "EUR" }).format(+x || 0);
@@ -67,8 +67,8 @@ function draw() {
   const link = CODE ? LINK(CODE) : "";
   box.innerHTML = `<div class="card">
       <h2>${t("Invite DJ friends")}</h2>
-      <p>${t("Want your DJ friends on the resident team? Now you can invite them with your personal invitation link if you think they’d be a good fit for our team.")}</p>
-      <p>${t("This is an exclusive Fast-Track invitation, and we’ll make a decision within three days.")}</p>
+      <p>${t("Wish to have your DJ friends on the resident team? Now you can invite them with your personal invitation link if you think they’d be a good fit for our team.")}</p>
+      <p>${t("This is your special Fast-Track invitation, and we’ll make a decision within three days.")}</p>
       <p>${t("Your reward: If they join our team and remain residents for at least three months, you can choose between these rewards:")}</p>
       <ul><li>${t("€25 in credit to spend on your Show Archive, push notifications, in our Merch Shop, or you can use it to buy tickets for our annual party in Ibiza.")}</li><li>${t("€15 in cash, paid out to your PayPal.")}</li></ul>
       <label for="refLink">${t("Your Fast-Track link")}</label>
