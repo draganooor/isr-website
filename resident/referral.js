@@ -7,7 +7,7 @@
 //   archive (walletArchive, tab "Your Show Archive"), push credits (resident/push.js, pushBuys wallet: true) and ISR Shop orders (walletShop/{id},
 //   refunded by PayPal payout up to the credit left; card in the tab "ISR Shop")
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=66";
+import { t, LOC } from "./i18n.js?v=67";
 
 const LINK = code => new URL("../guest/?ref=" + code, location.href).href;
 const eur = x => new Intl.NumberFormat(LOC, { style: "currency", currency: "EUR" }).format(+x || 0);
@@ -67,11 +67,11 @@ function draw() {
   const link = CODE ? LINK(CODE) : "";
   box.innerHTML = `<div class="card">
       <h2>${t("Invite DJ friends")}</h2>
-      <p>${t("Wish your DJ friends were on the Resident team too? Now you can invite them with your personal invitation link if you think they’d be a good fit for our team.")}</p>
-      <p>${t("This is your personal Fast-Track invitation, therefore your friend will receive our decision within only three days.")}</p>
-      <p class="small"><b>${t("Important: This Fast-Track invitation does not mean automatic acceptance into the Resident team.")}</b></p>
-      <p>${t("Your reward: If they join our team and remain residents for at least three months, you can choose between these rewards:")}</p>
-      <ul><li>${t("€25 in credit to spend on your Show Archive, push notifications, in our Merch Shop, or you can use it to buy tickets for our annual party in Ibiza.")}</li><li>${t("€15 in cash, paid out to your PayPal.")}</li></ul>
+      <p>${t("Would you love to see your DJ friends on the Resident team too? Invite them with your personal link if you think they’d be a great fit.")}</p>
+      <p>${t("This is your personal Fast-Track invitation, so your friends will get our decision in just three days.")}</p>
+      <p class="small"><b>${t("Please note: a Fast-Track invitation does not guarantee a place on the Resident team.")}</b></p>
+      <p>${t("Your reward: if they join and stay residents for at least three months, you can choose one of these rewards:")}</p>
+      <ul><li>${t("€25 in credit for your Show Archive, push notifications, our Merch Shop or tickets to our annual party in Ibiza.")}</li><li>${t("€15 in cash, paid out to your PayPal.")}</li></ul>
       <label for="refLink">${t("Your Fast-Track link")}</label>
       <input id="refLink" readonly value="${esc(link)}" placeholder="${esc(t("Loading…"))}" style="font-size:15px" dir="ltr">
       <div class="actions"><button type="button" class="btn" id="refCopy"${link ? "" : " disabled"}>${t("Copy link")}</button>${navigator.share ? `<button type="button" class="btn ghost" id="refShare"${link ? "" : " disabled"}>${t("Share")}</button>` : ""}</div>
@@ -81,7 +81,7 @@ function draw() {
       <h2>${t("Your credit")}</h2>
       <p style="font-size:18px;margin:0 0 6px"><b>${esc(t("Available: {amount}", { amount: eur(W.available) }))}</b></p>
       ${+W.pending ? `<p class="mute small">${esc(t("Waiting for your friends' payments: {amount}", { amount: eur(W.pending) }))}</p>` : ""}
-      <p class="mute small">${t("€25 in credit to spend on your Show Archive, push notifications, in our Merch Shop, or you can use it to buy tickets for our annual party in Ibiza.")}</p>
+      <p class="mute small">${t("€25 in credit for your Show Archive, push notifications, our Merch Shop or tickets to our annual party in Ibiza.")}</p>
     </div>
     <div class="card"><h2>${t("Your invited friends")}</h2><ul class="list">${REFS.map(r => {
       const [txt, cls] = STATUS[r.status] || STATUS.submitted, c = CHOICE[r.id];
