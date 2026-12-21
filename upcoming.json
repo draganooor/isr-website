@@ -1011,6 +1011,24 @@
    "end": "2026-12-27T20:00:00+01:00",
    "fixed": true,
    "ics": "cal/show/el-ay-kay-20261227T1800.ics"
+  },
+  {
+   "start": "2027-01-30T18:00:00+01:00",
+   "end": "2027-01-30T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/el-ay-kay-20270130T1700.ics"
+  },
+  {
+   "start": "2027-02-27T16:00:00+01:00",
+   "end": "2027-02-27T17:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/el-ay-kay-20270227T1500.ics"
+  },
+  {
+   "start": "2027-03-20T16:00:00+01:00",
+   "end": "2027-03-20T17:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/el-ay-kay-20270320T1500.ics"
   }
  ],
  "frank-tyra": [

@@ -23,4 +23,55 @@ TRIGGER:-PT15M
 DESCRIPTION:eL-Ay-Kay starts in 15 minutes
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:el-ay-kay-20270130T1800@ibizastardustradio
+DTSTAMP:20261201T170000Z
+DTSTART:20270130T170000Z
+DTEND:20270130T180000Z
+SUMMARY:eL-Ay-Kay on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-el-ay-kay
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:eL-Ay-Kay starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:el-ay-kay-20270227T1600@ibizastardustradio
+DTSTAMP:20261229T150000Z
+DTSTART:20270227T150000Z
+DTEND:20270227T160000Z
+SUMMARY:eL-Ay-Kay on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-el-ay-kay
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:eL-Ay-Kay starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:el-ay-kay-20270320T1600@ibizastardustradio
+DTSTAMP:20270119T150000Z
+DTSTART:20270320T150000Z
+DTEND:20270320T160000Z
+SUMMARY:eL-Ay-Kay on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-el-ay-kay
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:eL-Ay-Kay starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR
