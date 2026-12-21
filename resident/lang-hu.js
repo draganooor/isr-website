@@ -629,7 +629,7 @@ export const T = [
 /*626*/ "A DJ-neved",
 /*627*/ "Pontosan úgy, ahogy a plakátjaidon, a Mission Controlban és mindenhol az ISR-nél szerepelnie kell.",
 /*628*/ "Kérjük, add meg a DJ-nevedet.",
-/*629*/ "Hívj meg egy DJ-t",
+/*629*/ "Hívj meg egy DJ barátot a csapatba",
 /*630*/ "Hívd meg egy DJ barátodat",
 /*631*/ "Ismersz egy DJ-t, aki illik az Ibiza Stardust Radióhoz? Küldd el neki a személyes Fast-Track linkedet. Ezen keresztül küld nekünk egy mixet, és 3 napon belül megkapja döntésünket egy rezidenciáról.",
 /*632*/ "A köszönetünk: 25 € jóváírás a Mission Controlodban, amint a barátod rezidens lett. Akkor használhatod fel, amikor a barátod harmadszor is kifizette a rezidenciáját.",
