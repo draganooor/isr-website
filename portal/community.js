@@ -102,7 +102,7 @@ export function startCommunity(opts) {
     const sc = document.createElement("script"); sc.src = "../site-residents.js?v=1";
     sc.onload = () => ok(window.ISR_SITE); sc.onerror = no; document.head.appendChild(sc);
   });
-  let shown = [], loadedAt = 0;
+  let pageList = [], loadedAt = 0; // not "shown": that name is the message-text helper above
   async function loadPeople() {
     if (people && Date.now() - loadedAt < 120000) return people; // fresh every 2 minutes: a page that just went visible shows
     loadedAt = Date.now();
@@ -127,7 +127,7 @@ export function startCommunity(opts) {
     }
     people = [...out.values()];
     people.forEach(p => { bySlug[p.slug] = p; });
-    shown = (site ? site.all : []).map(r => bySlug[r.slug]).filter(Boolean);
+    pageList = (site ? site.all : []).map(r => bySlug[r.slug]).filter(Boolean);
     return people;
   }
   const igName = u => "@" + (String(u).match(/instagram\.com\/([^/?#]+)/i) || [, u])[1].replace(/^@/, "");
@@ -266,7 +266,7 @@ export function startCommunity(opts) {
   async function drawPeople() {
     const ul = q(".cpeople ul"); ul.innerHTML = `<li class="mute">${esc(t("Loading…"))}</li>`;
     await loadPeople(); const f = q(".cpeople input").value.trim().toLowerCase();
-    ul.innerHTML = shown.filter(p => !f || p.name.toLowerCase().includes(f)).map(p => {
+    ul.innerHTML = pageList.filter(p => !f || p.name.toLowerCase().includes(f)).map(p => {
       const ig = instagram(p);
       return `<li class="cperson"><button type="button" class="cavb" data-slug="${esc(p.slug)}" data-who="${esc(p.uid || "")}">${avatar(p, p.name)}</button>
         <button type="button" class="cname" data-slug="${esc(p.slug)}" data-who="${esc(p.uid || "")}">${esc(p.name)}</button>
