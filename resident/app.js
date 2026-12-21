@@ -318,9 +318,8 @@ async function onAuth(u) {
   import("./tracks.js?v=59").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
   if (PREVIEW) return; // no prize wheel and no push banner in the preview
   // Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026)
-  // TEST PHASE (Dragan 20.12.2026: "Ich wollte es erst testen"): only the test login sees the tab until Dragan's OK
-  $("#portal").classList.toggle("isrtest", !!acc.test);
-  if (acc.test) import("./referral.js?v=14").then(m => { refMod = m; m.startReferral(me, acc, unsub);
+  // live for all residents since Dragan's OK (21.12.2026); hidden in the sneak peeks for guests and former residents (CSS .preview/.guest)
+  import("./referral.js?v=14").then(m => { refMod = m; m.startReferral(me, acc, unsub);
     if (document.querySelector('[data-tab="invite"]').getAttribute("aria-selected") === "true") m.openReferral(); }).catch(err => console.error(err));
   import("./wheel.js?v=77").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }))).catch(err => console.error(err));
   watchPushNudge();
