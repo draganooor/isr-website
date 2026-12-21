@@ -658,7 +658,7 @@ export const T = [
 /*655*/ "Pakviesk draugus DJ savo asmenine kvietimo nuoroda, jei manai, kad jie tiktų mūsų komandai.",
 /*656*/ "Tai išskirtinis Fast-Track kvietimas, sprendimą priimsime per tris dienas.",
 /*657*/ "Tavo atlygis: jei jie prisijungs prie mūsų komandos ir išliks rezidentais bent tris mėnesius, gausi:",
-/*658*/ "25 € kredito Show Archive, push pranešimams, mūsų Merch Shop arba VIP bilietams į mūsų kasmetinį vakarėlį Ibisoje.",
+/*658*/ "25 € kredito Show Archive, push pranešimams, mūsų Merch Shop arba bilietams į mūsų kasmetinį vakarėlį Ibisoje.",
 /*659*/ "15 € grynaisiais, kuriuos gali išsiimti.",
 /*660*/ "Pasirink atlygį",
 /*661*/ "25 € kredito",

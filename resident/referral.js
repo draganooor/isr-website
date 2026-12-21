@@ -70,7 +70,7 @@ function draw() {
       <p>${t("Invite DJ Friends using your personal invitation link if you think they would be a good fit for our team.")}</p>
       <p>${t("This is an exclusive Fast-Track invitation, and we’ll make a decision within three days.")}</p>
       <p>${t("Your reward: If they join our team and remain residents for at least three months, you’ll receive either:")}</p>
-      <ul><li>${t("€25 in credit to spend on your Show Archive, push notifications, in our Merch Shop, or you can use it to buy the VIP tickets for our annual party in Ibiza.")}</li><li>${t("€15 in cash, which you can withdraw.")}</li></ul>
+      <ul><li>${t("€25 in credit to spend on your Show Archive, push notifications, in our Merch Shop, or you can use it to buy tickets for our annual party in Ibiza.")}</li><li>${t("€15 in cash, which you can withdraw.")}</li></ul>
       <label for="refLink">${t("Your Fast-Track link")}</label>
       <input id="refLink" readonly value="${esc(link)}" placeholder="${esc(t("Loading…"))}" style="font-size:15px" dir="ltr">
       <div class="actions"><button type="button" class="btn" id="refCopy"${link ? "" : " disabled"}>${t("Copy link")}</button>${navigator.share ? `<button type="button" class="btn ghost" id="refShare"${link ? "" : " disabled"}>${t("Share")}</button>` : ""}</div>
@@ -80,7 +80,7 @@ function draw() {
       <h2>${t("Your credit")}</h2>
       <p style="font-size:18px;margin:0 0 6px"><b>${esc(t("Available: {amount}", { amount: eur(W.available) }))}</b></p>
       ${+W.pending ? `<p class="mute small">${esc(t("Waiting for your friends' payments: {amount}", { amount: eur(W.pending) }))}</p>` : ""}
-      <p class="mute small">${t("€25 in credit to spend on your Show Archive, push notifications, in our Merch Shop, or you can use it to buy the VIP tickets for our annual party in Ibiza.")}</p>
+      <p class="mute small">${t("€25 in credit to spend on your Show Archive, push notifications, in our Merch Shop, or you can use it to buy tickets for our annual party in Ibiza.")}</p>
     </div>
     <div class="card"><h2>${t("Your invited friends")}</h2><ul class="list">${REFS.map(r => {
       const [txt, cls] = STATUS[r.status] || STATUS.submitted, c = CHOICE[r.id];
