@@ -124,6 +124,11 @@ def run(s, project):
         if ok:
             active.append(slug)
     active += tier_slugs(fs)
+    try:  # show archive paid with the Fast-Track credit (scripts/referrals.py, walletArchive)
+        import referrals
+        active += referrals.archive_slugs(fs, now)
+    except Exception as e:
+        print("archive paid with credit not readable:", e)
     active = sorted(set(active))
     old = fs.get("private/archivePaid") or {}
     if json.loads(old.get("data") or "[]") != active:

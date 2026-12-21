@@ -11,6 +11,9 @@ How it works
   since the mix was sent; a yearly payment counts as 12). Once unlocked it stays unlocked.
 - No credit for a friend who was a Patreon member before the mix was sent (former residents), nor for inviting
   yourself.
+- Reward to choose (Dragan 20.12.2026, his text in Mission Control): once unlocked, the resident picks €25 credit (for
+  the show archive, push messages or the merch shop) or €15 cash, sent by PayPal payout (refChoice/{gid}, made once by
+  the resident; batch "isrrefcash-<gid>"). Only a credit choice counts in wallet/{uid}.
 
 This script (called by patreon_logins.run every few minutes, with the Patreon members it already has)
 1. keeps referrals/{gid} {uid (inviting resident), code, friend (DJ name), status, payments, t, ...}, read-only for
@@ -26,6 +29,7 @@ import datetime as dt, json, os
 import requests
 
 REWARD = 25.0      # euros per friend (Dragan 20.12.2026: "machen wir die Belohnung auf 25 €")
+CASH = 15.0        # or this much in cash (Dragan 20.12.2026: "€15 in cash, which you can withdraw")
 PAYMENTS = 3       # usable once the friend has paid the residency 3 times (3 months)
 
 
@@ -129,7 +133,7 @@ def _ts(x):
     return dt.datetime.fromisoformat(str(x).replace("Z", "+00:00")) if x else x
 
 
-def spent_of(fs, buys=None, shop=None):
+def spent_of(fs, buys=None, shop=None, arch=None):
     """Credit used per resident: push credits bought with it and ISR Shop orders refunded from it (or on their way)."""
     from paypal_push import PACKS
     out = {}
@@ -139,17 +143,36 @@ def spent_of(fs, buys=None, shop=None):
     for _, w in (shop if shop is not None else _docs(fs, "walletShop")):
         if w.get("status") in ("sending", "done"):
             out[w.get("uid")] = out.get(w.get("uid"), 0) + float(w.get("amount") or 0)
+    for _, w in (arch if arch is not None else _docs(fs, "walletArchive")):
+        if w.get("status") == "paid":
+            out[w.get("uid")] = out.get(w.get("uid"), 0) + float(w.get("amount") or 0)
     return out
 
 
-def earned_of(fs, refs=None):
+def archive_price(months):
+    """Gross price of the show archive paid with the credit: the PayPal plan's net price plus VAT (paypal_archive.py)."""
+    import paypal_archive as pa
+    net = float(pa.PRICE_YEAR if int(months) == 12 else pa.PRICE)
+    return round(net * (1 + float(pa.TAX) / 100), 2)
+
+
+def archive_slugs(fs, now=None):
+    """Slugs whose show archive is paid with the credit right now (walletArchive until > now), for paypal_archive.py."""
+    now = (now or dt.datetime.now(dt.timezone.utc)).isoformat()
+    return sorted({w.get("slug") for _, w in _docs(fs, "walletArchive") if w.get("status") == "paid" and str(w.get("until") or "") > now[:10] and w.get("slug")})
+
+
+def earned_of(fs, refs=None, choices=None):
     earned, pending = {}, {}
-    for _, r in (refs if refs is not None else _docs(fs, "referrals")):
+    choices = dict(choices if choices is not None else _docs(fs, "refChoice"))
+    for gid, r in (refs if refs is not None else _docs(fs, "referrals")):
         u = r.get("uid")
         if not u:
             continue
         if r.get("status") == "unlocked":
-            earned[u] = earned.get(u, 0) + REWARD
+            c = choices.get(gid) or {}
+            if c.get("uid") == u and c.get("choice") == "credit":
+                earned[u] = earned.get(u, 0) + REWARD
         elif r.get("status") == "resident":
             pending[u] = pending.get(u, 0) + REWARD
     return earned, pending
@@ -173,14 +196,14 @@ def write_wallets(fs, dry=False, spent=None):
     return n
 
 
-def payout(h, wid, w, amount):
+def payout(h, wid, w, amount, batch=None, subject="Your ISR Shop order",
+           message="Ibiza Stardust Radio: your shop order, paid with your Mission Control credit. Enjoy your merch!", note=None):
     from paypal_donations import PP
-    batch = f"isrwallet-{wid}"
-    body = {"sender_batch_header": {"sender_batch_id": batch, "email_subject": "Your ISR Shop order",
-                                    "email_message": "Ibiza Stardust Radio: your shop order, paid with your Mission Control credit. Enjoy your merch!"},
+    batch = batch or f"isrwallet-{wid}"
+    body = {"sender_batch_header": {"sender_batch_id": batch, "email_subject": subject, "email_message": message},
             "items": [{"recipient_type": "EMAIL", "receiver": w["paypal"], "sender_item_id": wid,
                        "amount": {"value": f"{amount:.2f}", "currency": "EUR"},
-                       "note": f"ISR Mission Control credit: shop order {w.get('order', '')}"}]}
+                       "note": note or f"ISR Mission Control credit: shop order {w.get('order', '')}"}]}
     r = requests.post(f"{PP}/v1/payments/payouts", headers={**h, "Content-Type": "application/json"}, json=body, timeout=30)
     if r.status_code in (200, 201):
         return {"batch": r.json()["batch_header"]["payout_batch_id"], "status": "sent"}, ""
@@ -197,10 +220,13 @@ def spend(fs, token):
     from paypal_push import PACKS
     buys = fs.query("pushBuys", "wallet", True)
     shop = _docs(fs, "walletShop")
-    if not buys and not shop:
+    arch = _docs(fs, "walletArchive")
+    choices = _docs(fs, "refChoice")
+    if not buys and not shop and not arch and not choices:
         return "wallet: nothing to pay"
-    earned, _ = earned_of(fs)
-    spent = spent_of(fs, buys, shop)
+    refs = _docs(fs, "referrals")
+    earned, _ = earned_of(fs, refs, choices)
+    spent = spent_of(fs, buys, shop, arch)
     left = lambda u: round(earned.get(u, 0) - spent.get(u, 0), 2)
     now, h, paid, sent = dt.datetime.now(dt.timezone.utc), None, 0, 0
     for bid, b in sorted(buys, key=lambda x: str(x[1].get("t") or "")):
@@ -234,5 +260,37 @@ def spend(fs, token):
             fs.set(f"walletShop/{wid}", {"status": "done", "payout": p, "doneAt": now, "problem": ""}); sent += 1
         elif w.get("problem") != problem:
             fs.set(f"walletShop/{wid}", {"problem": problem, "checked": now})
+    # show archive paid with the credit: 1 month or 1 year from the end of an earlier one (or from today)
+    booked = 0
+    for aid, w in sorted(arch, key=lambda x: str(x[1].get("t") or "")):
+        if w.get("status") != "new":
+            continue
+        u, months = w.get("uid"), int(w.get("months") or 0)
+        if months not in (1, 12):
+            fs.set(f"walletArchive/{aid}", {"status": "nocredit", "problem": "unknown period", "checked": now}); continue
+        price = archive_price(months)
+        if left(u) + 0.001 < price:
+            fs.set(f"walletArchive/{aid}", {"status": "nocredit", "problem": "not enough credit", "checked": now}); continue
+        from sync_patreon import add_months
+        start = max([now.date().isoformat()] + [str(x.get("until") or "") for _, x in arch if x.get("slug") == w.get("slug") and x.get("status") == "paid"])
+        until = add_months(start, months)
+        spent[u] = spent.get(u, 0) + price
+        fs.set(f"walletArchive/{aid}", {"status": "paid", "amount": price, "from": start, "until": until, "paidAt": now, "problem": ""})
+        w.update(status="paid", until=until); booked += 1
+    # €15 cash instead of the €25 credit, by PayPal payout (only for an unlocked friend of this resident)
+    cash = 0
+    ref_of = dict(refs)
+    for gid, c in choices:
+        r = ref_of.get(gid) or {}
+        if c.get("choice") != "cash" or c.get("payout") or r.get("status") != "unlocked" or r.get("uid") != c.get("uid") or not c.get("paypal"):
+            continue
+        h = h or token()
+        p, problem = payout(h, gid, c, CASH, batch=f"isrrefcash-{gid}", subject="Your ISR Fast-Track reward",
+                            message="Ibiza Stardust Radio: thank you for inviting a DJ friend. Here is your Fast-Track reward!",
+                            note=f"ISR Fast-Track reward: {r.get('friend', '')}")
+        if p:
+            fs.set(f"refChoice/{gid}", {"payout": {**p, "amount": CASH}, "status": "done", "doneAt": now, "problem": ""}); cash += 1
+        elif c.get("problem") != problem:
+            fs.set(f"refChoice/{gid}", {"problem": problem, "checked": now})
     write_wallets(fs, spent=spent)
-    return f"wallet: {paid} push packs paid with credit, {sent} shop orders refunded"
+    return f"wallet: {paid} push packs, {booked} archive periods paid with credit, {sent} shop orders refunded, {cash} cash rewards sent"

@@ -307,6 +307,28 @@ service cloud.firestore {
         && request.resource.data.status == 'new' && request.resource.data.t == request.time;
       allow update, delete: if admin();
     }
+    // the reward for an unlocked friend, chosen once by the resident: €25 credit or €15 cash to their PayPal
+    // (Dragan 20.12.2026); scripts/referrals.py pays the cash and counts the credit
+    match /refChoice/{gid} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if resident() && request.resource.data.uid == request.auth.uid
+        && get(/databases/$(db)/documents/referrals/$(gid)).data.uid == request.auth.uid
+        && get(/databases/$(db)/documents/referrals/$(gid)).data.status == 'unlocked'
+        && request.resource.data.keys().hasOnly(['uid', 'choice', 'paypal', 't']) && request.resource.data.t == request.time
+        && (request.resource.data.choice == 'credit' && !('paypal' in request.resource.data)
+            || request.resource.data.choice == 'cash' && request.resource.data.paypal is string
+               && request.resource.data.paypal.matches('[^@ ]+@[^@ ]+[.][^@ ]+') && request.resource.data.paypal.size() <= 120);
+      allow update, delete: if admin();
+    }
+    // show archive paid with the credit, 1 month or 1 year (scripts/referrals.py spend, paypal_archive.py)
+    match /walletArchive/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if resident() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'months', 'status', 't'])
+        && request.resource.data.months in [1, 12] && request.resource.data.status == 'new' && request.resource.data.t == request.time;
+      allow update, delete: if admin();
+    }
     // credits left per login {paid, free}, written only by scripts/paypal_push.py
     match /pushCredits/{uid} {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
