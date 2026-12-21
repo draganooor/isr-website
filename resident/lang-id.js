@@ -658,7 +658,7 @@ export const T = [
 /*655*/ "Undang teman DJ dengan link undangan pribadimu jika menurutmu mereka cocok untuk tim kami.",
 /*656*/ "Ini undangan Fast-Track eksklusif, dan kami akan memutuskan dalam tiga hari.",
 /*657*/ "Hadiahmu: jika mereka bergabung dengan tim kami dan tetap menjadi resident setidaknya tiga bulan, kamu mendapat:",
-/*658*/ "Kredit 25 € untuk Show Archive, notifikasi push, atau Merch Shop kami.",
+/*658*/ "Kredit 25 € untuk Show Archive, notifikasi push, Merch Shop kami, atau untuk membeli tiket VIP pesta tahunan kami di Ibiza.",
 /*659*/ "15 € tunai yang bisa kamu tarik.",
 /*660*/ "Pilih hadiahmu",
 /*661*/ "Kredit 25 €",

@@ -658,7 +658,7 @@ export const T = [
 /*655*/ "Uzaicini draugus DJ ar savu personīgo uzaicinājuma saiti, ja domā, ka viņi labi iederētos mūsu komandā.",
 /*656*/ "Tas ir ekskluzīvs Fast-Track uzaicinājums, un lēmumu pieņemsim trīs dienu laikā.",
 /*657*/ "Tava atlīdzība: ja viņi pievienosies mūsu komandai un paliks rezidenti vismaz trīs mēnešus, saņemsi:",
-/*658*/ "25 € kredītu savam Show Archive, push paziņojumiem vai mūsu Merch Shop.",
+/*658*/ "25 € kredītu savam Show Archive, push paziņojumiem, mūsu Merch Shop vai VIP biļetēm uz mūsu ikgadējo ballīti Ibicā.",
 /*659*/ "15 € skaidrā naudā, ko vari izņemt.",
 /*660*/ "Izvēlies atlīdzību",
 /*661*/ "25 € kredīts",

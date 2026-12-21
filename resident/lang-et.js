@@ -658,7 +658,7 @@ export const T = [
 /*655*/ "Kutsu DJ-sõpru oma isikliku kutselingiga, kui arvad, et nad sobiksid meie meeskonda.",
 /*656*/ "See on eksklusiivne Fast-Track kutse ja otsustame kolme päeva jooksul.",
 /*657*/ "Sinu tasu: kui nad liituvad meie meeskonnaga ja jäävad residendiks vähemalt kolmeks kuuks, saad kas:",
-/*658*/ "25 € krediiti oma Show Archive'i, push-teadete või meie merch-poe jaoks.",
+/*658*/ "25 € krediiti oma Show Archive'i, push-teadete, meie merch-poe või meie iga-aastase Ibiza peo VIP-piletite jaoks.",
 /*659*/ "15 € sularahas, mille saad välja võtta.",
 /*660*/ "Vali oma tasu",
 /*661*/ "25 € krediiti",

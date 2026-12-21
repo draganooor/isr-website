@@ -658,7 +658,7 @@ export const T = [
 /*655*/ "Hívd meg DJ barátaidat a személyes meghívó linkeddel, ha szerinted illenek a csapatunkba.",
 /*656*/ "Ez egy exkluzív Fast-Track meghívó, és három napon belül döntünk.",
 /*657*/ "A jutalmad: ha csatlakoznak a csapatunkhoz és legalább három hónapig rezidensek maradnak, ezt kapod:",
-/*658*/ "25 € jóváírás a Show Archive-odra, push-üzenetekre vagy a Merch Shopunkra.",
+/*658*/ "25 € jóváírás a Show Archive-odra, push-üzenetekre, a Merch Shopunkra vagy VIP-jegyekre az éves ibizai bulinkra.",
 /*659*/ "15 € készpénz, amit kivehetsz.",
 /*660*/ "Válaszd ki a jutalmad",
 /*661*/ "25 € jóváírás",

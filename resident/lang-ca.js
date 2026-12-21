@@ -658,7 +658,7 @@ export const T = [
 /*655*/ "Convida amics DJ amb el teu enllaç d'invitació personal si creus que encaixarien al nostre equip.",
 /*656*/ "És una invitació Fast-Track exclusiva i prendrem una decisió en tres dies.",
 /*657*/ "La teva recompensa: si s'uneixen al nostre equip i continuen com a residents almenys tres mesos, rebràs:",
-/*658*/ "25 € de crèdit per al teu Show Archive, notificacions push o la nostra botiga de merch.",
+/*658*/ "25 € de crèdit per al teu Show Archive, notificacions push, la nostra botiga de merch, o per comprar les entrades VIP de la nostra festa anual a Eivissa.",
 /*659*/ "15 € en efectiu que pots retirar.",
 /*660*/ "Tria la teva recompensa",
 /*661*/ "25 € de crèdit",

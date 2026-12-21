@@ -658,7 +658,7 @@ export const T = [
 /*655*/ "Ekibimize uyacağını düşündüğün DJ arkadaşlarını kişisel davet linkinle davet et.",
 /*656*/ "Bu özel bir Fast-Track davetidir ve üç gün içinde karar veririz.",
 /*657*/ "Ödülün: Ekibimize katılır ve en az üç ay resident kalırlarsa şunlardan birini alırsın:",
-/*658*/ "Show Archive, push bildirimleri veya Merch Shop'umuzda kullanabileceğin 25 € kredi.",
+/*658*/ "Show Archive, push bildirimleri, Merch Shop'umuz veya İbiza'daki yıllık partimizin VIP biletleri için kullanabileceğin 25 € kredi.",
 /*659*/ "Çekebileceğin 15 € nakit.",
 /*660*/ "Ödülünü seç",
 /*661*/ "25 € kredi",
