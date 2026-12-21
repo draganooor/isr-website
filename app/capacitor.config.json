@@ -4,16 +4,39 @@
   "webDir": "www",
   "server": {
     "url": "https://ibizastardustradio.com/?app=1",
-    "allowNavigation": ["ibizastardustradio.com", "*.ibizastardustradio.com"],
+    "allowNavigation": [
+      "ibizastardustradio.com",
+      "*.ibizastardustradio.com"
+    ],
     "errorPath": "offline.html"
   },
   "appendUserAgent": "ISRApp/2",
   "backgroundColor": "#f8f6f2",
-  "ios": { "contentInset": "never", "scheme": "Ibiza Stardust Radio" },
-  "android": { "allowMixedContent": false },
+  "ios": {
+    "contentInset": "never",
+    "scheme": "Ibiza Stardust Radio"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
   "plugins": {
-    "FirebaseMessaging": { "presentationOptions": ["badge", "sound", "alert"] },
-    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#f8f6f2", "showSpinner": false },
-    "StatusBar": { "overlaysWebView": false, "style": "LIGHT", "backgroundColor": "#f8f6f2" }
+    "FirebaseMessaging": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    },
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#f8f6f2",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "StatusBar": {
+      "overlaysWebView": false,
+      "style": "LIGHT",
+      "backgroundColor": "#f8f6f2"
+    }
   }
 }

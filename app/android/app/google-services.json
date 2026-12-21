@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "67107382408",
+    "firebase_url": "https://isr-chat-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "isr-chat",
+    "storage_bucket": "isr-chat.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:67107382408:android:8f4373c7b7c864d635ab3d",
+        "android_client_info": {
+          "package_name": "com.icreo.ibizastardustradio1"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "67107382408-cq5tbulijrpl4lu7q6m2mb7q1pncjfbb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtnFQK8WTynIrHhI35JXW73EwBJAJUa0g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "67107382408-cq5tbulijrpl4lu7q6m2mb7q1pncjfbb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

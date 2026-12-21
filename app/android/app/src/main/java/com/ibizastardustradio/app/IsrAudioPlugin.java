@@ -9,11 +9,12 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
- * Called by the website's player (app-bridge.js) through window.Capacitor.Plugins.IsrAudio:
- *   playing({ title, text })  radio plays: keep the app alive and show the "Now playing" notification
- *   paused({ title, text })   paused: notification with a Play button, the app may sleep again
- *   stopped()                 remove the notification
- * Event "toggle": the Pause / Play button in the notification was tapped.
+ * Native radio player for the website (app-bridge.js), through window.Capacitor.Plugins.IsrAudio:
+ *   play({ url, title, text })  start the stream in ListeningService (keeps playing across pages)
+ *   stop()                      stop it
+ *   update({ title, text })     new "Now playing" text
+ *   state()                     { playing, url }
+ * Events: "state" { playing } after every change (also from the notification button), "error" when the stream fails.
  */
 @CapacitorPlugin(name = "IsrAudio")
 public class IsrAudioPlugin extends Plugin {
@@ -24,32 +25,54 @@ public class IsrAudioPlugin extends Plugin {
         instance = this;
     }
 
-    static void sendToggle() {
-        if (instance != null) instance.notifyListeners("toggle", new JSObject());
+    static JSObject now() {
+        JSObject o = new JSObject();
+        o.put("playing", ListeningService.playing);
+        o.put("url", ListeningService.url);
+        return o;
     }
 
-    private void show(PluginCall call, boolean playing) {
-        Intent i = new Intent(getContext(), ListeningService.class)
-            .putExtra("title", call.getString("title", "Ibiza Stardust Radio"))
-            .putExtra("text", call.getString("text", "Live"))
-            .putExtra("playing", playing);
-        ContextCompat.startForegroundService(getContext(), i);
-        call.resolve();
+    static void sendState() {
+        if (instance != null) instance.notifyListeners("state", now());
+    }
+
+    static void sendError() {
+        if (instance != null) instance.notifyListeners("error", new JSObject());
+    }
+
+    private void send(PluginCall call, String action) {
+        Intent i = new Intent(getContext(), ListeningService.class).setAction(action);
+        if (call.getString("url") != null) i.putExtra("url", call.getString("url"));
+        if (call.getString("title") != null) i.putExtra("title", call.getString("title"));
+        if (call.getString("text") != null) i.putExtra("text", call.getString("text"));
+        try {
+            ContextCompat.startForegroundService(getContext(), i);
+        } catch (Exception e) { // Android may refuse a start while the app is in the background
+            call.reject("player not available: " + e.getMessage());
+            return;
+        }
+        call.resolve(now());
     }
 
     @PluginMethod
-    public void playing(PluginCall call) {
-        show(call, true);
+    public void play(PluginCall call) {
+        send(call, ListeningService.ACTION_PLAY);
     }
 
     @PluginMethod
-    public void paused(PluginCall call) {
-        show(call, false);
+    public void stop(PluginCall call) {
+        if (!ListeningService.playing) { call.resolve(now()); return; }
+        send(call, ListeningService.ACTION_STOP);
     }
 
     @PluginMethod
-    public void stopped(PluginCall call) {
-        getContext().stopService(new Intent(getContext(), ListeningService.class));
-        call.resolve();
+    public void update(PluginCall call) {
+        if (!ListeningService.playing) { call.resolve(now()); return; }
+        send(call, ListeningService.ACTION_META);
+    }
+
+    @PluginMethod
+    public void state(PluginCall call) {
+        call.resolve(now());
     }
 }
