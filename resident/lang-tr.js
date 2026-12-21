@@ -629,7 +629,7 @@ export const T = [
 /*626*/ "DJ adın",
 /*627*/ "Posterlerinde, Mission Control'de ve ISR'nin her yerinde tam olarak nasıl görünmesi gerekiyorsa öyle.",
 /*628*/ "Lütfen DJ adını gir.",
-/*629*/ "Bir DJ arkadaşını ekibe davet et",
+/*629*/ "Bir arkadaşını davet et",
 /*630*/ "Bir DJ arkadaşını davet et",
 /*631*/ "Ibiza Stardust Radio'ya uyacak bir DJ tanıyor musun? Ona kişisel Fast-Track linkini gönder. Bu link üzerinden bize bir miks gönderir ve 3 gün içinde rezidanslık hakkındaki kararımızı alır.",
 /*632*/ "Teşekkürümüz: Arkadaşın resident olur olmaz Mission Control'ünde 25 € kredi. Arkadaşın rezidansını üçüncü kez ödediğinde kullanabilirsin.",
