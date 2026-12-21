@@ -9,9 +9,9 @@
 //   Every device is listed in Firestore appDevices/{token} (platform, language, time zone), the list the app-wide
 //   pushes (paid DJ push messages, announcements) go to.
 // - a tap on a push message opens data.url (same site only); data.play = "1" starts the radio right away
-// - Android: while the radio plays, IsrAudio (app/android/.../ListeningService.java) keeps the app alive in the
-//   background and shows "Now playing" with a Pause / Play button. iPhone: the lock screen player comes from
-//   navigator.mediaSession, which index.html already fills.
+// - Android: the radio plays in the native player IsrAudio (app/android/.../ListeningService.java): keeps playing in
+//   the background and across pages, "Now playing" notification with Pause. iPhone (later): the page's own player,
+//   lock screen player from navigator.mediaSession, which index.html already fills.
 (function () {
   "use strict";
   var C = window.Capacitor;
@@ -93,21 +93,40 @@
     var go = false;
     try { go = sessionStorage.getItem("isr-autoplay") === "1"; sessionStorage.removeItem("isr-autoplay"); } catch (e) {}
     var a = document.getElementById("audio"), b = document.querySelector("[data-play]");
-    if (go && a && b && a.paused) b.click();
+    var on = window.ISRApp.sitePlaying ? window.ISRApp.sitePlaying() : a && !a.paused;
+    if (go && a && b && !on) b.click();
   }
-  window.addEventListener("load", function () { setTimeout(autoplay, 300); });
+  window.addEventListener("load", function () { setTimeout(autoplay, 600); });
 
-  // Android: background playback + "Now playing" notification, following the site's <audio id="audio">
+  // Android: the radio plays in the app's native player (ListeningService), not in the page, so it keeps playing when
+  // the app opens another page such as Mission Control (Dragan 21.12.2026). The site's <audio id="audio"> stays the
+  // remote control: its play() / pause() are routed to the native player, and a page opened while the radio plays
+  // shows the player as playing.
   if (AUDIO) document.addEventListener("DOMContentLoaded", function () {
     var a = document.getElementById("audio");
-    if (!a) return;
     var txt = function (id) { var x = document.getElementById(id); return x ? x.textContent.trim() : ""; };
     var info = function () { return { title: txt("npTitle") || "Ibiza Stardust Radio", text: txt("npArtist") || "Live" }; };
-    var stopped = function () { return !a.getAttribute("src"); };
-    a.addEventListener("playing", function () { AUDIO.playing(info()).catch(function () {}); });
-    a.addEventListener("pause", function () { setTimeout(function () { (stopped() ? AUDIO.stopped() : AUDIO.paused(info())).catch(function () {}); }, 50); });
+    var playBtn = function () { var b = document.querySelector("[data-play]"); if (b) b.click(); };
+    var site = false, adopt = false; // site: the page shows "playing"; adopt: next play() only syncs the page
+    var ended = function () { if (site) playBtn(); }; // stopped from the notification, or the stream broke
+    AUDIO.addListener("state", function (st) { if (!st.playing) ended(); });
+    AUDIO.addListener("error", ended);
+    if (!a) return; // a page without the player (Mission Control): the radio simply keeps playing
+    // only with a native player that knows state() (app builds from 21.12.2026); older test builds keep the page's player
+    AUDIO.state().then(function (st) { route(); if (st.playing && !site) { adopt = true; playBtn(); } }).catch(function () {});
+    function route() {
+    window.ISRApp.sitePlaying = function () { return site; };
+    a.play = function () {
+      site = true;
+      if (adopt) { adopt = false; return Promise.resolve(); }
+      var src = (a.getAttribute("src") || "").replace(/[?&]t=\d+$/, "");
+      var o = info(); o.url = src;
+      return AUDIO.play(o).then(function () {});
+    };
+    a.pause = function () { if (!site) return; site = false; AUDIO.stop().catch(function () {}); };
+    a.load = function () {};
     var np = document.getElementById("npTitle");
-    if (np) new MutationObserver(function () { if (!a.paused) AUDIO.playing(info()).catch(function () {}); }).observe(np, { childList: true, characterData: true, subtree: true });
-    AUDIO.addListener("toggle", function () { var b = document.querySelector("[data-play]"); if (b) b.click(); });
+    if (np) new MutationObserver(function () { if (site) AUDIO.update(info()).catch(function () {}); }).observe(np, { childList: true, characterData: true, subtree: true });
+    }
   });
 })();
