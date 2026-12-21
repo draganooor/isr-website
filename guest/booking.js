@@ -9,7 +9,7 @@
 // The calendar sync then puts the show into the station calendar and the guest's air date on the admin page.
 // fb.js without a version: Mission Control loads it like that, and a second copy would start Firebase twice
 import { auth, db, authM, fsM, esc, setMsg, niceError } from "../portal/fb.js";
-import { GUEST_KINDS, pad, slotId, hourLabel, ibizaNow, addDays, weekday, firstBookable } from "../portal/slots.js?v=8";
+import { GUEST_KINDS, pad, slotId, hourLabel, ibizaNow, addDays, weekday, firstBookable } from "../portal/slots.js?v=9";
 import { t, LANG, LOC } from "./i18n.js?v=4";
 
 const say = (el, text, kind) => setMsg(el, t(text), kind);

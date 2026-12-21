@@ -2,9 +2,9 @@
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
 import { welcomeMail } from "../portal/welcome-mail.js";
 import { requestDeclineMail } from "../portal/access-mail.js";
-import { startGuests } from "./guests.js?v=13";
+import { startGuests } from "./guests.js?v=14";
 import { startTracks, endTracks } from "./tracks.js?v=7";
-import { startWheel } from "./wheel.js?v=45";
+import { startWheel } from "./wheel.js?v=59";
 import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";
 import { startTranslateKey } from "./translate.js?v=1";
@@ -12,7 +12,6 @@ import { startPhotos } from "./photos.js?v=1";
 import { startActivity, stopActivity } from "../portal/activity.js?v=1";
 import { startLog } from "./activity.js?v=2";
 import { startSignups } from "./signups.js?v=1";
-import { startTierTest } from "./tiertest.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
@@ -95,17 +94,20 @@ let TESTACC = null;
 function drawTest() {
   const a = TESTACC, box = $("#testLogin"); if (!box) return;
   if (!a) { box.innerHTML = '<p class="mute small">Der Test-Login wird gerade angelegt.</p>'; return; }
-  const guest = a.role === "guest", pv = a.role === "preview";
-  box.innerHTML = `<p><b>${esc(a.email)}</b> · zeigt gerade die <b>${guest ? "Gast" : pv ? "Ex-Resident (Probezugang)" : "Resident"}</b>-Ansicht von Mission Control.</p>
+  const inv = a.role === "guest" && !!a.testInvited, guest = a.role === "guest" && !inv, pv = a.role === "preview";
+  box.innerHTML = `<p><b>${esc(a.email)}</b> · zeigt gerade die <b>${inv ? "eingeladener Gast" : guest ? "Gast" : pv ? "Ex-Resident (Probezugang)" : "Resident"}</b>-Ansicht von Mission Control.</p>
     <p class="mute small">Nie auf der Website, nicht in der Resident-Liste, nicht im Community-Chat. Gebuchte Test-Slots landen echt im Kalender: nach dem Test wieder absagen bzw. unten zurücksetzen.</p>
-    <div class="actions"><button class="btn${guest || pv ? " ghost" : ""}" data-testrole="resident">Als Resident testen</button><button class="btn${guest ? "" : " ghost"}" data-testrole="guest">Als Gast testen</button><button class="btn${pv ? "" : " ghost"}" data-testrole="preview">Als Ex-Resident (Probezugang) testen</button>
+    <div class="actions"><button class="btn${guest || pv || inv ? " ghost" : ""}" data-testrole="resident">Als Resident testen</button><button class="btn${guest ? "" : " ghost"}" data-testrole="guest">Als Gast testen</button><button class="btn${pv ? "" : " ghost"}" data-testrole="preview">Als Ex-Resident (Probezugang) testen</button><button class="btn${inv ? "" : " ghost"}" data-testrole="guest" data-testinvite>Als Gast mit Resident-Einladung testen</button>
     <button class="btn ghost" data-testreset>Gast-Buchung zurücksetzen</button><a class="btn ghost" href="../resident/" target="_blank" rel="noopener">Mission Control öffnen</a></div><p class="msg" id="testMsg"></p>`;
 }
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-testrole],[data-testreset]"); if (!b || !TESTACC) return;
   try {
     if (b.dataset.testrole) {
-      await fsM.updateDoc(fsM.doc(db, "access", TESTACC.id), { role: b.dataset.testrole });
+      // guest with a resident invitation (Dragan 20.12.2026): the invitation card, the residencies and "Take a look inside"
+      const inv = "testinvite" in b.dataset, gid = TESTACC.gid || "isr-test";
+      if (b.dataset.testrole === "guest") await fsM.setDoc(fsM.doc(db, "guests", gid), { residentInviteAt: inv ? fsM.serverTimestamp() : fsM.deleteField() }, { merge: true });
+      await fsM.updateDoc(fsM.doc(db, "access", TESTACC.id), { role: b.dataset.testrole, testInvited: inv });
       return setMsg($("#testMsg"), "Umgestellt. Mission Control mit dem Test-Login neu laden.", "ok");
     }
     const ref = fsM.doc(db, "guestBook", TESTACC.bookKey), k = await fsM.getDoc(ref);
@@ -173,7 +175,7 @@ $("#blockForm").addEventListener("submit", async e => {
 // community chat: same view as the residents, plus moderation; ISR's fixed texts in German (resident/lang-3.js, column 0)
 let COMM = null;
 async function startComm() {
-  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=27"), import("../resident/lang-3.js?v=48")]);
+  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=32"), import("../resident/lang-3.js?v=65")]);
   const t = (s, v) => { let o = (S3[s] || [])[0] || s; if (v) o = o.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m); return o; };
   const tab = document.querySelector('[data-tab="community"]');
   COMM = startCommunity({ root: $("#community"), tab, me: auth.currentUser, acc: null, admin: true, t, tn: (n, a, b) => t(n === 1 ? a : b, { n }), LOC: "de-DE", LANG: "de" });
@@ -191,7 +193,6 @@ function start() {
   startTranslateKey(unsub); // Claude API key for the community chat translations (admin/translate.js)
   startPhotos(unsub); // residents' photos from "Your page" (admin/photos.js)
   startLog(unsub); // activity log of Mission Control (admin/activity.js)
-  if (!window.__tt) { window.__tt = 1; startTierTest(); } // booking calendar per tier, test view (admin/tiertest.js)
   startComm(); // community chat of the residents (portal/community.js)
   // slots
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", ibizaNow().date), fsM.orderBy("date"), fsM.limit(300)), s => {
@@ -225,7 +226,7 @@ function start() {
   }));
   // shows
   unsub.push(fsM.onSnapshot(recent("shows"), s => {
-    const l = docs(s), nw = l.filter(x => x.status === "new"), done = l.filter(x => x.status !== "new").slice(0, 30);
+    const l = docs(s), nw = l.filter(x => x.status === "new"), done = l.filter(x => x.status !== "new" && !x.imported).slice(0, 30);  // imported: old form shows (scripts/form_import.py), handled in the sheet as before
     badge("#nShows", nw.length);
     $("#showsNew").innerHTML = nw.map(x => `<li><h3>${esc(x.name)} · ${esc(x.title)}${x.late ? ' <span class="pill late">nach Deadline</span>' : ""}</h3>
       <div class="mute small">Sendetermin <b>${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) + " Uhr" : ""}</b>${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.fileName)}${x.converted ? " (umgewandelt aus " + esc(x.origName || "") + ")" : ""} · ${mb(x.size || 0)} · hochgeladen ${esc(fmtTs(x.t))}</div>
@@ -236,7 +237,7 @@ function start() {
   }));
   // promo
   unsub.push(fsM.onSnapshot(recent("promo"), async s => {
-    const l = docs(s), nw = l.filter(x => x.status === "new"), done = l.filter(x => x.status !== "new").slice(0, 30);
+    const l = docs(s), nw = l.filter(x => x.status === "new"), done = l.filter(x => x.status !== "new" && !x.imported).slice(0, 30);  // imported: old form shows (scripts/form_import.py), handled in the sheet as before
     badge("#nPromo", nw.length);
     PROMO = Object.fromEntries(l.map(x => [x.id, x]));
     $("#promoNew").innerHTML = nw.map(x => `<li><h3>${esc(x.name)}${x.showDate ? " · Show am " + esc(fmtDate(x.showDate)) : ""}</h3>

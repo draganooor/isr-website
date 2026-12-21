@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="../img/favicon-64.png">
 <!-- Mission Control as a Home Screen app: on iPhone/iPad web push only works there (community notifications) -->
 <link rel="manifest" href="manifest.webmanifest">
-<script src="../app-bridge.js?v=1"></script>
+<script src="../app-bridge.js?v=2"></script>
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,8 +16,8 @@
 <meta name="theme-color" content="#f8f6f2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal/portal.css?v=5">
-<link rel="stylesheet" href="../portal/community.css?v=10">
+<link rel="stylesheet" href="../portal/portal.css?v=6">
+<link rel="stylesheet" href="../portal/community.css?v=11">
 <style>
 /* preview of Mission Control for former residents (Dragan 19.12.2026, resident/app.js previewMode) */
 #previewNote{background:#fbeee7}
@@ -40,6 +40,8 @@
 #peBody #peTiers{margin-top:16px}
 /* symmetric tab rows (Dragan 15.12.2026): app.js evenTabs() sets --cols, every row fills the width with equal buttons */
 #portal.guest .rescredit,#portal:not(.guest) .guestonly{display:none}
+/* Fast-Track invitations are for residents only (resident/referral.js) */
+#portal.guest [data-tab=invite],#portal.preview [data-tab=invite]{display:none!important}
 /* clearer tab borders (Dragan 15.12.2026): visible, but not thick or dark */
 #portal .tabs button{border-color:var(--ink)}
 #portal .tabs button[aria-selected=true]{border-color:var(--ink)}
@@ -161,6 +163,16 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
     </form>
   </section>
 
+  <section id="djChoice" class="hidden">
+    <h1>Your DJ name</h1>
+    <form class="card" id="djForm">
+      <p class="mute">Exactly as it should appear on your posters, in Mission Control and everywhere at ISR.</p>
+      <input id="djSel" aria-label="Your DJ name" maxlength="80" required autocomplete="off">
+      <div class="actions"><button class="btn">Continue</button></div>
+      <p class="msg" id="djMsg"></p>
+    </form>
+  </section>
+
   <section id="portal" class="hidden">
     <h1 id="hello">Hi</h1>
     <p class="fans hidden" id="fans"></p>
@@ -190,6 +202,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
       <button role="tab" data-tab="soundcloud" aria-selected="false">SoundCloud</button>
       <button role="tab" data-tab="merch" aria-selected="false">ISR Shop</button>
       <button role="tab" data-tab="push" aria-selected="false">Push Message</button>
+      <button role="tab" data-tab="invite" aria-selected="false">Invite friends</button>
     </div>
     <p class="mute small hidden" id="preNote">Our new website goes live soon. Until then you can get your page ready: bio, photo and links. Booking, shows, chat and tracks open on launch day.</p>
 
@@ -275,6 +288,8 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <div id="archBook"><p class="mute small">Loading…</p></div>
         <p class="msg" id="archMsg"></p>
       </div>
+      <!-- the show archive paid with the Fast-Track credit (resident/referral.js drawArchive) -->
+      <div class="card hidden" id="archCredit"></div>
     </div>
 
     <div data-panel="push" class="hidden">
@@ -299,6 +314,8 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <div class="hidden" id="gbAsk" style="margin:16px 0 0;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#fffaf0"></div>
         <div class="hidden" id="gbDone"><h3 id="gbDoneH"></h3><p id="gbWhen"></p><p class="mute small" id="gbDoneP"></p></div>
       </div>
+      <!-- caption + portrait for the Instagram post of the booked show (resident/guest.js promo()) -->
+      <div class="card hidden" id="gbPromo"></div>
     </div>
     <div data-panel="locked" class="hidden"><div class="card" id="lockedCard"></div></div>
 
@@ -375,12 +392,17 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <p>Wear the station: shirts, hoodies, caps and bags with the Ibiza Stardust Radio logo. Our shop partner prints, ships and takes care of everything.</p>
         <div class="actions"><a class="btn" href="https://ibizastardustradio.myspreadshop.net/" data-shop target="_blank" rel="noopener">Open the shop →</a></div>
       </div>
+      <!-- an order paid with the Fast-Track credit (resident/referral.js drawShop) -->
+      <div class="card hidden" id="shopCredit"></div>
     </div>
+
+    <!-- Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026) -->
+    <div data-panel="invite" class="hidden"><div id="refBox"><p class="mute small">Loading…</p></div></div>
   </section>
 <p class="mute small" style="text-align:center;margin:32px 0"><a href="../legal/">Legal notice &amp; privacy</a></p>
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=109"></script>
+<script type="module" src="app.js?v=137"></script>
 </body>
 </html>

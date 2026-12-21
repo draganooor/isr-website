@@ -145,6 +145,12 @@ def run(s, project):
     if shop.get("packs") != PACKS:
         fs.set("public/pushShop", {"packs": PACKS})
     now, h = dt.datetime.now(dt.timezone.utc), None
+    # 0. push credits and ISR Shop orders paid with the Fast-Track credit (scripts/referrals.py, Dragan 20.12.2026)
+    try:
+        import referrals
+        print(referrals.spend(fs, token))
+    except Exception as e:
+        print("wallet failed:", e)
     # 1. purchases
     buys, bought = all_docs(fs, "pushBuys"), 0
     for bid, b in buys:

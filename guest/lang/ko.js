@@ -96,4 +96,7 @@ export const G = {
 "Please check the email address.": "이메일 주소를 확인하세요.",
 "New: your own Mission Control. Book your slot and promote your show with a push message in our app.": "새 기능: 내 Mission Control. 슬롯을 예약하고 우리 앱의 푸시 알림으로 쇼를 홍보하세요.",
 "Open Mission Control": "Mission Control 열기",
+"Fast-Track invitation from {name}": "{name}님의 Fast-Track 초대",
+"You were invited by a Resident DJ of Ibiza Stardust Radio. Send us your mix below: you get our decision about a residency within 3 days.": "Ibiza Stardust Radio의 레지던트 DJ가 당신을 초대했습니다. 아래에서 믹스를 보내 주세요. 3일 안에 레지던시에 대한 결정을 알려 드립니다.",
+"Your Fast-Track mix is with us. You get our decision about a residency by email within 3 days. Please also check your spam folder.": "Fast-Track 믹스가 도착했습니다. 3일 안에 레지던시에 대한 결정을 이메일로 알려 드립니다. 스팸 폴더도 확인해 주세요.",
 };

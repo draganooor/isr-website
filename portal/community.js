@@ -95,32 +95,42 @@ export function startCommunity(opts) {
   const list = q(".cmsgs"), form = q(".cform"), ta = form.querySelector("textarea"), sendBtn = form.querySelector("button.btn"), photoIn = form.querySelector(".cphoto input"), pre = q(".cimgpre"), note = q(".cnote"), bar = q(".cbar"), pop = q(".cpop");
   const setNote = (s, k = "err") => { note.textContent = s; note.className = "msg cnote " + (s ? k : ""); };
 
-  // ---- people: public resident pages + everyone who opened the community (residents without a page too) ----
+  // ---- people: the residents list shows exactly the resident pages the website shows (Dragan 20.12.2026: residents without a
+  // visible page are hidden there, and appear again as soon as their page shows on the site); site-residents.js decides that for
+  // both. Everyone who opened the community stays known for the profile cards of chat messages. ----
+  const siteRes = () => window.ISR_SITE ? Promise.resolve(window.ISR_SITE) : new Promise((ok, no) => {
+    const sc = document.createElement("script"); sc.src = "../site-residents.js?v=1";
+    sc.onload = () => ok(window.ISR_SITE); sc.onerror = no; document.head.appendChild(sc);
+  });
+  let pageList = [], loadedAt = 0; // not "shown": that name is the message-text helper above
   async function loadPeople() {
-    if (people) return people;
-    const [rs, mem, ig, jd] = await Promise.all([
+    if (people && Date.now() - loadedAt < 120000) return people; // fresh every 2 minutes: a page that just went visible shows
+    loadedAt = Date.now();
+    const [site, rs, mem, ig] = await Promise.all([
+      siteRes().then(x => x.load("../")).catch(() => null),
       residents().catch(() => []),
       fsM.getDocs(fsM.collection(db, "communityMembers")).then(s => s.docs.map(d => ({ uid: d.id, ...d.data() }))).catch(() => []),
       fetch("../residents-instagram.json", { cache: "no-store" }).then(r => r.ok ? r.json() : {}).catch(() => ({})),
-      // day each paying resident joined on Patreon, also those without a page (scripts/patreon_logins.py)
-      fsM.getDoc(fsM.doc(db, "public", "joined")).then(d => d.exists() ? JSON.parse(d.data().data || "{}") : {}).catch(() => ({})),
     ]);
     igMap = ig || {};
     const out = new Map();
-    for (const r of rs) if (r.active !== false && r.slug) out.set(r.slug, { slug: r.slug, name: r.name, links: r.links || {}, photo: fbPhoto(r.photoUrl) || (r.photo ? "../" + r.photo : ""), page: !r.new || !!r.bio, since: r.since || "" });
+    for (const r of rs) if (r.slug) out.set(r.slug, { slug: r.slug, name: r.name, links: r.links || {}, photo: fbPhoto(r.photoUrl) || (r.photo ? "../" + r.photo : ""), page: false });
+    // the pages the site shows, in its order (newest residents first), with the photo the site shows
+    for (const r of site ? site.all : []) {
+      const p = out.get(r.slug) || { slug: r.slug, name: r.name, links: {} };
+      Object.assign(p, { name: r.name || p.name, links: r.links || p.links || {}, photo: fbPhoto(r.photoUrl) || (r.photo ? "../" + r.photo : "") || p.photo, page: true });
+      out.set(r.slug, p);
+    }
     for (const m of mem) {
       const p = out.get(m.slug) || { slug: m.slug, name: m.name, links: {}, photo: "", page: false };
       p.uid = m.uid; p.seen = mt(m); out.set(m.slug, p); byUid[m.uid] = p;
     }
-    // without a page and not seen in 90 days: probably not a resident any more
-    // newest residents first (Dragan 16.12.2026): by the day they joined on Patreon, else the month from residents.json;
-    // residents without any date at the end, A–Z
-    const day = p => (jd || {})[p.slug] || (p.since ? p.since + "-01" : "");
-    people = [...out.values()].filter(p => p.page || p.seen > Date.now() - 90 * 864e5)
-      .sort((a, b) => day(b).localeCompare(day(a)) || String(a.name || "").localeCompare(String(b.name || "")));
+    people = [...out.values()];
     people.forEach(p => { bySlug[p.slug] = p; });
+    pageList = (site ? site.all : []).map(r => bySlug[r.slug]).filter(Boolean);
     return people;
   }
+  const igName = u => "@" + (String(u).match(/instagram\.com\/([^/?#]+)/i) || [, u])[1].replace(/^@/, "");
   const instagram = p => p.links?.instagram || (igMap[p.slug] ? IG_BASE + String(igMap[p.slug]).replace(/^@/, "") : "");
   const avatar = (p, name) => p?.photo ? `<img class="cav" src="${esc(p.photo)}" alt="" loading="lazy">`
     : `<span class="cav">${esc((name || "?").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase() || "?")}</span>`;
@@ -255,12 +265,13 @@ export function startCommunity(opts) {
   // ---- residents list with Instagram buttons ----
   async function drawPeople() {
     const ul = q(".cpeople ul"); ul.innerHTML = `<li class="mute">${esc(t("Loading…"))}</li>`;
-    const all = await loadPeople(), f = q(".cpeople input").value.trim().toLowerCase();
-    ul.innerHTML = all.filter(p => !f || p.name.toLowerCase().includes(f)).map(p => {
+    await loadPeople(); const f = q(".cpeople input").value.trim().toLowerCase();
+    ul.innerHTML = pageList.filter(p => !f || p.name.toLowerCase().includes(f)).map(p => {
       const ig = instagram(p);
       return `<li class="cperson"><button type="button" class="cavb" data-slug="${esc(p.slug)}" data-who="${esc(p.uid || "")}">${avatar(p, p.name)}</button>
         <button type="button" class="cname" data-slug="${esc(p.slug)}" data-who="${esc(p.uid || "")}">${esc(p.name)}</button>
-        ${ig ? `<a class="btn ghost small" href="${esc(ig)}" target="_blank" rel="noopener">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(t("Follow on Instagram"))}</a>` : ""}</li>`;
+        ${!ig ? "" : RO ? `<span class="cig mute small">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(igName(ig))}</span>`
+          : `<a class="btn ghost small" href="${esc(ig)}" target="_blank" rel="noopener">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(t("Follow on Instagram"))}</a>`}</li>`;
     }).join("") || `<li class="mute">–</li>`;
   }
   q(".cpeople input").addEventListener("input", drawPeople);
@@ -271,20 +282,47 @@ export function startCommunity(opts) {
     await loadPeople();
     const p = byUid[uid] || bySlug[slug] || { slug, name: (msgs.find(m => m.uid === uid) || {}).name || slug, links: {} };
     const links = { ...(p.links || {}) }; const ig = instagram(p); if (ig && !links.instagram) links.instagram = ig;
-    const icons = window.ISR_LINKS ? window.ISR_LINKS.html(links) : "";
+    // preview (former residents, invited guests): the residents' accounts are shown, but not clickable (Dragan 20.12.2026)
+    const icons = !window.ISR_LINKS ? "" : RO ? window.ISR_LINKS.html(links).replace(/<a class="slink" href="[^"]*" target="_blank" rel="noopener"/g, '<span class="slink off"').replace(/<\/a>/g, "</span>") : window.ISR_LINKS.html(links);
     const m = uid && mods[uid] || {};
     pop.querySelector(".card").innerHTML = `<div class="cprof">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : avatar(p, p.name)}<div><h3>${esc(p.name)}</h3>
       ${p.page ? `<p class="small"><a href="../#dj-${encodeURIComponent(p.slug)}" target="_blank" rel="noopener">${esc(t("Resident page"))} →</a></p>` : ""}
       <div class="slinks">${icons || `<span class="mute small">${esc(t("No links yet."))}</span>`}</div>
-      ${ig ? `<div class="actions"><a class="btn" href="${esc(ig)}" target="_blank" rel="noopener">${esc(t("Follow on Instagram"))}</a></div>` : ""}</div></div>
+      ${ig ? RO ? `<p class="mute small">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(igName(ig))}</p>` : `<div class="actions"><a class="btn" href="${esc(ig)}" target="_blank" rel="noopener">${esc(t("Follow on Instagram"))}</a></div>` : ""}</div></div>
       ${admin && uid ? `<div class="cmod"><p class="small mute">${m.banned ? "Gesperrt" : ms(m.muteUntil || 0) > Date.now() ? "Stumm bis " + esc(new Date(ms(m.muteUntil)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) + " Ibiza" : "Kann schreiben"}</p>
         <div class="actions"><button class="btn ghost" data-mod="mute1">24 Std. stumm</button><button class="btn ghost" data-mod="mute7">7 Tage stumm</button><button class="btn bad" data-mod="ban">Sperren</button>${m.banned || m.muteUntil ? '<button class="btn ghost" data-mod="free">Freigeben</button>' : ""}</div></div>` : ""}
       <div class="actions"><button type="button" class="btn ghost" data-close>${esc(t("Close"))}</button></div>`;
     pop.dataset.uid = uid || ""; pop.dataset.name = p.name; pop.dataset.slug = p.slug;
     pop.classList.remove("hidden");
   }
+  // Dragan 21.12.2026: after an announcement ISR is asked whether it also goes out by email to every resident (each in their
+  // Mission Control language, from residents@) and/or into the Instagram resident group chat (Claude posts it there).
+  // announceOut/{msg id}, sent by scripts/community_announce.py in the sync loop once the translations are there.
+  function askAlsoSend(id) {
+    pop.querySelector(".card").innerHTML = `<h3>Ankündigung zusätzlich verschicken?</h3>
+      <p class="small">Sie steht jetzt im Chat. Soll sie auch per E-Mail an alle Residents (jeweils in ihrer Sprache) oder in den Instagram-Resident-Chat gehen?</p>
+      <div class="actions" style="flex-wrap:wrap">
+        <button type="button" class="btn" data-out="email">Per E-Mail</button>
+        <button type="button" class="btn" data-out="ig">Per Instagram</button>
+        <button type="button" class="btn" data-out="both">Beides</button>
+        <button type="button" class="btn ghost" data-close>Nur im Chat</button></div>`;
+    pop.dataset.out = id; pop.dataset.uid = "";
+    pop.classList.remove("hidden");
+  }
   pop.addEventListener("click", async e => {
-    if (e.target === pop || e.target.closest("[data-close]")) return pop.classList.add("hidden");
+    const out = e.target.closest("[data-out]");
+    if (out && admin && pop.dataset.out) {
+      const k = out.dataset.out;
+      try {
+        await fsM.setDoc(fsM.doc(db, "announceOut", pop.dataset.out), { ch: "announcements", email: k !== "ig", ig: k !== "email",
+          by: me.email || "", t: fsM.serverTimestamp() });
+        pop.querySelector(".card").innerHTML = `<p class="msg ok">${k === "email" ? "Die E-Mails gehen" : k === "ig" ? "Der Instagram-Post geht" : "E-Mails und Instagram-Post gehen"} in den nächsten Minuten raus.</p>
+          <div class="actions"><button type="button" class="btn ghost" data-close>OK</button></div>`;
+        pop.dataset.out = "";
+      } catch (err) { alert(err.message || err); }
+      return;
+    }
+    if (e.target === pop || e.target.closest("[data-close]")) { pop.dataset.out = ""; return pop.classList.add("hidden"); }
     const b = e.target.closest("[data-mod]"); if (!b || !admin) return;
     const uid = pop.dataset.uid, ref = fsM.doc(db, "communityMod", uid), base = { name: pop.dataset.name, slug: pop.dataset.slug, by: me.email || "", t: fsM.serverTimestamp() };
     const v = { mute1: { muteUntil: fsM.Timestamp.fromMillis(Date.now() + 864e5), banned: false }, mute7: { muteUntil: fsM.Timestamp.fromMillis(Date.now() + 7 * 864e5), banned: false },
@@ -435,6 +473,7 @@ export function startCommunity(opts) {
           msg: nr.id, ...(img ? { img: img.url } : {}), t: fsM.serverTimestamp() }).catch(() => {});
         const lr = fsM.doc(db, "communityMeta", "last"); // also wakes the server's check right away
         (admin ? fsM.setDoc(lr, { [ch]: fsM.serverTimestamp() }, { merge: true }) : fsM.updateDoc(lr, { [ch]: fsM.serverTimestamp() })).catch(() => {});
+        if (admin && ch === "announcements") askAlsoSend(nr.id);
       }
       ta.value = ""; editing = null; clearBar(); setNote(""); if (img) dropPhoto();
       list.scrollTop = list.scrollHeight;
@@ -448,7 +487,7 @@ export function startCommunity(opts) {
   // ---- push notifications (portal/community-push.js, Dragan 17.12.2026); residents only, loaded with the tab ----
   if (!admin && !RO) {
     const bell = q(".cbell");
-    import("./community-push.js?v=2").then(m => {
+    import("./community-push.js?v=3").then(m => {
       const p = m.startCommunityPush({ me, t, LANG: opts.LANG, channels: CHANNELS, bar: q(".cpushbar"), pop: pop,
         onState: on => bell.classList.toggle("on", on) });
       bell.addEventListener("click", () => p.open());

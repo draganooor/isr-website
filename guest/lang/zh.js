@@ -96,4 +96,7 @@ export const G = {
 "Please check the email address.": "请检查邮箱地址。",
 "New: your own Mission Control. Book your slot and promote your show with a push message in our app.": "新功能：你的 Mission Control。预订你的时段，并通过我们应用中的推送通知宣传你的节目。",
 "Open Mission Control": "打开 Mission Control",
+"Fast-Track invitation from {name}": "来自 {name} 的 Fast-Track 邀请",
+"You were invited by a Resident DJ of Ibiza Stardust Radio. Send us your mix below: you get our decision about a residency within 3 days.": "Ibiza Stardust Radio 的一位驻场 DJ 邀请了你。请在下方发送你的混音：3 天内你会收到我们关于驻场的决定。",
+"Your Fast-Track mix is with us. You get our decision about a residency by email within 3 days. Please also check your spam folder.": "我们已收到你的 Fast-Track 混音。3 天内你会通过邮件收到我们关于驻场的决定。也请查看垃圾邮件文件夹。",
 };

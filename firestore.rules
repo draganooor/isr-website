@@ -24,6 +24,12 @@ service cloud.firestore {
     function preview() { return signedIn() && exists(/databases/$(db)/documents/access/$(request.auth.uid))
       && acc().get('role', '') == 'preview'
       && (acc().get('previewStart', null) == null || request.time < acc().previewStart + duration.value(14, 'd')); }
+    // Sneak peek for guests (Dragan 20.12.2026): a guest login whose guest has a resident invitation
+    // (guests/{gid}.residentInviteAt, scripts/resident_invites.py) may read the same as a former resident's preview:
+    // the community chat and the booking calendar, nothing else, no writes.
+    function guestPeek() { return signedIn() && exists(/databases/$(db)/documents/access/$(request.auth.uid))
+      && acc().get('role', '') == 'guest' && acc().get('disabled', false) != true && acc().get('gid', '') != ''
+      && get(/databases/$(db)/documents/guests/$(acc().gid)).data.get('residentInviteAt', null) != null; }
     function ownNew() { return resident() && request.resource.data.uid == request.auth.uid
       && request.resource.data.slug == acc().slug && request.resource.data.status == 'new' && capOk(); }
     // Instagram's caption limit
@@ -64,6 +70,11 @@ service cloud.firestore {
       // the resident clears their used invite after setting a password
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invite']) && !('invite' in request.resource.data);
+      // a resident whose DJ name we could not find anywhere enters it once at the first login (resident/app.js chooseDjName)
+      allow update: if signedIn() && request.auth.uid == uid && resource.data.get('nameMissing', false) == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'nameMissing'])
+        && !('nameMissing' in request.resource.data)
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80;
       // the resident's browser languages (resident/app.js saveLangs), read by scripts/resident_langs.py
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['langs'])
@@ -116,6 +127,10 @@ service cloud.firestore {
     match /verify/{token} {
       allow create: if token.size() == 48 && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t == request.time;
     }
+    // announcement also by email / Instagram (portal/community.js askAlsoSend, scripts/community_announce.py)
+    match /announceOut/{id} {
+      allow read, write: if admin();
+    }
     // outgoing emails, sent by the "Trigger Email" extension
     match /mail/{id} {
       allow create: if admin();
@@ -125,7 +140,12 @@ service cloud.firestore {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if ownNew();
       allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new');
-      allow update: if admin();
+      // the DJ adds a missing Instagram caption (or a new promo photo, see promo) to a show that still lies ahead:
+      // only caption and the flag promoDirty, which tells archive_drive.promotion to refresh the promotion row
+      allow update: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status in ['new', 'form']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption', 'promoDirty'])
+        && request.resource.data.promoDirty == true
+        && request.resource.data.get('caption', '') is string && request.resource.data.get('caption', '').size() <= 2200);
     }
     // Mixcloud upload, SoundCloud upload and SoundCloud repost requests (resident area → archive_drive.publish → the
     // old forms' sheets, read by ISR's uploader): the DJ uploads mix (path) and cover (coverPath) and writes title, genre, text
@@ -161,7 +181,11 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'new' && request.resource.data.t == request.time
         && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'instagram', 'title', 'caption', 'path', 'fileName',
-             'size', 'converted', 'origName', 'photoPath', 'photoName', 'status', 't', 'genre', 'country', 'experience', 'firstName', 'lastName'])
+             'size', 'converted', 'origName', 'photoPath', 'photoName', 'status', 't', 'genre', 'country', 'experience', 'firstName', 'lastName', 'ref', 'fastTrack'])
+        // Fast-Track mix through a resident's personal link (refCodes, Dragan 20.12.2026): ref = an existing code, fastTrack true
+        && ((!('ref' in request.resource.data) && !('fastTrack' in request.resource.data))
+            || (request.resource.data.ref is string && request.resource.data.ref.size() >= 8 && request.resource.data.ref.size() <= 40
+                && exists(/databases/$(db)/documents/refCodes/$(request.resource.data.ref)) && request.resource.data.fastTrack == true))
         && (!('firstName' in request.resource.data) || (request.resource.data.firstName is string && request.resource.data.firstName.size() <= 60))
         && (!('lastName' in request.resource.data) || (request.resource.data.lastName is string && request.resource.data.lastName.size() <= 60))
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
@@ -174,6 +198,20 @@ service cloud.firestore {
         && request.resource.data.experience in ['under 1 year', '1 - 5 years', 'more than 5 years']
         && request.resource.data.path.matches('guests/' + request.auth.uid + '/.+')
         && request.resource.data.photoPath.matches('guests/' + request.auth.uid + '/.+');
+      allow update, delete: if admin();
+    }
+    // caption + portrait of a booked guest for the Instagram post of the show (Mission Control, resident/guest.js; Dragan
+    // 20.12.2026, replaces the old Google Form "Guest Promotion"). One per guest (id = guests/{gid}), sent once; the calendar
+    // sync writes it into the sheet "1. Guest Promotion" (scripts/archive_drive.py guest_promotion).
+    match /guestPromo/{gid} {
+      allow read: if admin() || (member() && acc().get('role', '') == 'guest' && acc().get('gid', '') == gid);
+      allow create: if member() && acc().get('role', '') == 'guest' && acc().get('gid', '') == gid
+        && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'new' && request.resource.data.t == request.time
+        && request.resource.data.keys().hasOnly(['uid', 'caption', 'photoPath', 'photoName', 'useSubmission', 'status', 't'])
+        && request.resource.data.caption is string && request.resource.data.caption.size() > 0 && request.resource.data.caption.size() <= 2200
+        && ((request.resource.data.get('useSubmission', false) == true && !('photoPath' in request.resource.data))
+            || (request.resource.data.photoPath is string && request.resource.data.photoPath.matches('guests/' + request.auth.uid + '/.+')
+                && request.resource.data.photoName is string && request.resource.data.photoName.size() <= 200));
       allow update, delete: if admin();
     }
     // tracks a resident sends for the daily rotation (tab "Your Tracks"); ISR accepts or declines them on the admin page,
@@ -233,9 +271,66 @@ service cloud.firestore {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if member() && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
-        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'pack', 'order', 'status', 't'])
-        && request.resource.data.pack in [1, 10] && request.resource.data.order is string && request.resource.data.order.size() <= 64
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'pack', 'order', 'wallet', 'status', 't'])
+        && request.resource.data.pack in [1, 10]
+        // paid with PayPal (order), or with the Fast-Track credit (wallet: true; scripts/referrals.py spend checks the credit)
+        && ((!('wallet' in request.resource.data) && request.resource.data.order is string && request.resource.data.order.size() <= 64)
+            || (resident() && request.resource.data.wallet == true && !('order' in request.resource.data)))
         && request.resource.data.status == 'new' && request.resource.data.t == request.time;
+      allow update, delete: if admin();
+    }
+    // Fast-Track invitations (Dragan 20.12.2026, scripts/referrals.py, resident/referral.js): one personal code per
+    // resident. Anyone may open a code (the friend's mix form shows who invited them), only its resident sees the list.
+    match /refCodes/{code} {
+      allow get: if true;
+      allow list: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if resident() && code.size() >= 8 && code.size() <= 40 && code.matches('[A-Za-z0-9_-]+')
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 't']) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name && request.resource.data.t == request.time;
+      allow update, delete: if admin();
+    }
+    // the friends a resident invited and how far they are (written only by the server)
+    match /referrals/{gid} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    // credit per login {earned, pending, spent, available} in euros, written only by scripts/referrals.py
+    match /wallet/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow write: if false;
+    }
+    // an ISR Shop order paid with the credit: the server refunds it by PayPal payout, up to the credit left
+    match /walletShop/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if resident() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'order', 'total', 'paypal', 'status', 't'])
+        && request.resource.data.order is string && request.resource.data.order.size() > 0 && request.resource.data.order.size() <= 40
+        && request.resource.data.total is number && request.resource.data.total > 0 && request.resource.data.total < 10000
+        && request.resource.data.paypal is string && request.resource.data.paypal.matches('[^@ ]+@[^@ ]+[.][^@ ]+') && request.resource.data.paypal.size() <= 120
+        && request.resource.data.status == 'new' && request.resource.data.t == request.time;
+      allow update, delete: if admin();
+    }
+    // the reward for an unlocked friend, chosen once by the resident: €25 credit or €15 cash to their PayPal
+    // (Dragan 20.12.2026); scripts/referrals.py pays the cash and counts the credit
+    match /refChoice/{gid} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if resident() && request.resource.data.uid == request.auth.uid
+        && get(/databases/$(db)/documents/referrals/$(gid)).data.uid == request.auth.uid
+        && get(/databases/$(db)/documents/referrals/$(gid)).data.status == 'unlocked'
+        && request.resource.data.keys().hasOnly(['uid', 'choice', 'paypal', 't']) && request.resource.data.t == request.time
+        && (request.resource.data.choice == 'credit' && !('paypal' in request.resource.data)
+            || request.resource.data.choice == 'cash' && request.resource.data.paypal is string
+               && request.resource.data.paypal.matches('[^@ ]+@[^@ ]+[.][^@ ]+') && request.resource.data.paypal.size() <= 120);
+      allow update, delete: if admin();
+    }
+    // show archive paid with the credit, 1 month or 1 year (scripts/referrals.py spend, paypal_archive.py)
+    match /walletArchive/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if resident() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'months', 'status', 't'])
+        && request.resource.data.months in [1, 12] && request.resource.data.status == 'new' && request.resource.data.t == request.time;
       allow update, delete: if admin();
     }
     // credits left per login {paid, free}, written only by scripts/paypal_push.py
@@ -289,7 +384,7 @@ service cloud.firestore {
       let ahead = kind == 'guest' ? 183 : 85;
       return (d.dayOfWeek() in days && h >= lo && h <= hi || kind != 'guest' && d.dayOfWeek() == 3 && h >= 1 && h <= 23)
         && d > request.time + duration.value(6, 'd') && d < request.time + duration.value(ahead, 'd') && bookableDate(date, kind == 'guest')
-        && (kind != 'guest' || date >= '2027-03-01');  // guest slots blocked before 1 March 2027 (Dragan, 07.12.2026)
+        && (kind != 'guest' || date >= '2027-03-20');  // guest slots blocked for 3 months from 20.12.2026 (Dragan; before: until 1 March 2027)
     }
     // a guest or supporter books with the personal key from their mail (guestBook/{key}), together with marking the key used
     function guestSlot(id) {
@@ -359,7 +454,7 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /slots/{id} {
-      allow read: if admin() || resident() || preview();
+      allow read: if admin() || resident() || preview() || guestPeek();
       allow create: if admin() || guestSlot(id) || (resident() && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && !('blocked' in request.resource.data)
         && id == request.resource.data.date + '_' + request.resource.data.hour
@@ -436,7 +531,7 @@ service cloud.firestore {
     function modDoc() { return /databases/$(db)/documents/communityMod/$(request.auth.uid); }
     function commIn() { return resident() && (!exists(modDoc()) || get(modDoc()).data.get('banned', false) != true); }
     // reading only: the residents and the preview logins of former residents (Dragan 19.12.2026)
-    function commRead() { return commIn() || (preview() && (!exists(modDoc()) || get(modDoc()).data.get('banned', false) != true)); }
+    function commRead() { return commIn() || ((preview() || guestPeek()) && (!exists(modDoc()) || get(modDoc()).data.get('banned', false) != true)); }
     function commWrite() { return commIn() && (!exists(modDoc())
       || get(modDoc()).data.get('muteUntil', null) == null || get(modDoc()).data.muteUntil < request.time); }
     function textOk(d) { return d.text is string && d.text.size() > 0 && d.text.size() <= 2000; }
@@ -537,6 +632,18 @@ service cloud.firestore {
         && request.resource.data.tz is string && request.resource.data.tz.size() <= 60
         && request.resource.data.t == request.time;
       allow delete: if signedIn();
+    }
+
+    // ISR app: devices of a resident logged into Mission Control in the app, for Mission Control's own push messages
+    // (scripts/resident_push.py: payment declined, prize wheel spin, photo not approved)
+    match /residentPush/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if resident() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['tokens', 'lang', 't'])
+        && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 10
+        && request.resource.data.lang is string && request.resource.data.lang.size() <= 12
+        && request.resource.data.t == request.time;
+      allow read, write: if admin();
     }
 
     match /communityPush/{uid} {

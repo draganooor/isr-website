@@ -148,3 +148,19 @@ export function startCommunityPush(opts) {
 
   return { open };
 }
+
+// ISR app: community notifications are switched on by themselves the first time a resident logs into Mission Control in
+// the app (resident/app.js, Dragan 21.12.2026), with the usual defaults; they can be changed or turned off with the bell.
+export async function enableInApp({ me, t, LANG }) {
+  if (!APP) return;
+  const ref = fsM.doc(db, "communityPush", me.uid);
+  const tok = "app:" + await APP.token();
+  const d = await fsM.getDoc(ref), doc = d.exists() ? d.data() : null, list = doc?.tokens || [];
+  if (!list.includes(tok)) {
+    if (list.length >= 10) await fsM.updateDoc(ref, { tokens: fsM.arrayRemove(list[0]), t: fsM.serverTimestamp() });
+    await fsM.setDoc(ref, { prefs: { ...DEFAULT, ...(doc?.prefs || {}) }, lang: LANG || "en", t: fsM.serverTimestamp(), tokens: fsM.arrayUnion(tok),
+      texts: { announcements: t("Announcements"), general: t("Resident Chat"), collabs: t("Collab Chat"),
+        mention: t("{name} mentioned you in #{channel}"), reply: t("{name} replied to you in #{channel}") } }, { merge: true });
+  }
+  try { localStorage.setItem(`isr-comm-push-${me.uid}`, tok); localStorage.setItem(`isr-comm-push-hint-${me.uid}`, "1"); } catch (e) {}
+}

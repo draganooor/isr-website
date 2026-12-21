@@ -132,3 +132,4 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 [dir=rtl] input[type=email],[dir=rtl] input[type=password],[dir=rtl] input[type=url],[dir=rtl] input[type=tel],[dir=rtl] #gInsta,[dir=rtl] [id^=eL-]{direction:ltr;text-align:right}
 [dir=rtl] textarea,[dir=rtl] textarea::placeholder,[dir=rtl] input[type=text],[dir=rtl] .ctext,[dir=rtl] .msgs p{unicode-bidi:plaintext}
 [dir=rtl] .stampwrap .stamp{right:auto;left:4%}
+.promofix{margin:10px 0;padding:12px;border:1px solid #f0b4b4;border-radius:12px;background:#fff7f7}.promofix button{margin-top:8px}
