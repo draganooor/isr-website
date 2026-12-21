@@ -30,6 +30,17 @@
 // Until the check is done and when blocked, only the sender and ISR see the message. Blocked ones are also listed for
 // ISR under "Blockierte Nachrichten" (communityBlocked) with "Freigeben". Older messages (no chk) stay as they were.
 // The quick word check in the browser (portal/rules.js) still stops obvious cases before they are even sent.
+//
+// Direct messages (Dragan 21.12.2026): two residents talk one to one; ISR can write to any resident from the admin page
+// (as "Ibiza Stardust Radio", the resident can answer). Tab "Direct messages" next to the channels, a conversation starts
+// from a resident's profile card ("Send a message"). Same chat as the channels (replies, reactions, photos, edits) and the
+// same watchdog, translations and push notifications, done by the same server scripts.
+//   dms/{a_b}              one conversation; a, b = the two uids sorted ("isr" for ISR): m [a, b], n {uid: name},
+//                          s {uid: slug}, t (start), lt / lu (time and sender of the newest message), r {uid: read up to},
+//                          a (time of the newest message or edit: the server's check and translation look at it)
+//   dms/{a_b}/msgs/{id}    the messages, fields as in the channels (no pins)
+//   Storage dms/{a_b}/{uid}/{file}  photos
+// Inside this file a conversation is the "channel" "dm_" + its id.
 import { db, fsM, $, esc, fbPhoto, residents, st, stM } from "./fb.js";
 import { ruleHit } from "./rules.js?v=1";
 import { LANGS } from "./i18n.js?v=12";
@@ -71,15 +82,27 @@ export function startCommunity(opts) {
 
   let cur = "general", first = "general", msgs = [], pins = [], limit = PAGE, last = {}, open = false, mod = {}, mods = {};
   let approve = async () => {}; // ISR only, set below
+  // direct messages: ISR's conversations all count as "isr", whichever admin writes
+  const MY = admin ? "isr" : me.uid, ISR_NAME = "Ibiza Stardust Radio";
+  let convs = [], conv = null, wantDm = "", readSent = {}, convsLoaded = false;
+  const isDm = ch => typeof ch === "string" && ch.startsWith("dm_");
+  const chOf = ch => isDm(ch) ? { id: ch, dm: true, info: "" } : (CHANNELS.find(c => c.id === ch) || CHANNELS[1]);
+  const msgCol = ch => isDm(ch) ? fsM.collection(db, "dms", ch.slice(3), "msgs") : fsM.collection(db, "community", ch, "msgs");
+  const msgRef = (ch, id) => isDm(ch) ? fsM.doc(db, "dms", ch.slice(3), "msgs", id) : fsM.doc(db, "community", ch, "msgs", id);
+  const otherOf = c => (c.m || []).find(x => x !== MY) || "";
+  const convName = c => { const o = otherOf(c); return o === "isr" ? ISR_NAME : (byUid[o]?.name || c.n?.[o] || "?"); };
+  const unreadDm = c => !!c.lt && c.lu !== MY && ms(c.lt) > ms(c.r?.[MY] || 0);
   let started = false, people = null, byUid = {}, bySlug = {}, igMap = {}, reply = null, editing = null, chUnsub = [];
 
   root.innerHTML = `<div class="card comm">${admin ? '<div class="cadmin"></div>' : ""}
-    <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}<button type="button" data-ch="people">${esc(t("Residents"))}</button>${admin || RO ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
+    <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}${RO ? "" : `<button type="button" data-ch="dms">✉️ ${esc(t("Direct messages"))}<span class="n" hidden></span></button>`}<button type="button" data-ch="people">${esc(t("Residents"))}</button>${admin || RO ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
     <div class="cpushbar hidden"></div>
     <p class="mute small cinfo"></p>
     <div class="ctip hidden"><span>🌍 ${esc(t("The whole chat appears in your chosen language. You can write in any language you like, including your chosen language. The other chat members see what you write in their own language."))}</span><button type="button" class="btn ghost">${esc(t("Got it"))}</button></div>
     <div class="cpins hidden"></div>
+    <div class="cdms hidden"><ul class="list"></ul></div>
     <div class="cbody">
+      <div class="cdmhead hidden"><button type="button" class="linkbtn" data-back><span class="arr">←</span> ${esc(t("Back"))}</button><button type="button" class="cname"></button></div>
       <div class="cmsgs" aria-live="polite"></div>
       <div class="cbar hidden"><span></span><button type="button" class="linkbtn" aria-label="${esc(t("Close"))}" title="${esc(t("Close"))}">✕</button></div>
       <div class="cimgpre hidden"><img alt=""><button type="button" class="linkbtn" aria-label="${esc(t("Close"))}" title="${esc(t("Close"))}">✕</button></div>
@@ -150,7 +173,7 @@ export function startCommunity(opts) {
     const counts = {}; for (const e of Object.values(m.react || {})) counts[e] = (counts[e] || 0) + 1;
     const myR = (m.react || {})[me.uid];
     const name = m.isr ? "Ibiza Stardust Radio" : m.name;
-    const canWrite = !(CHANNELS.find(c => c.id === cur).isrOnly && !admin);
+    const canWrite = !(chOf(cur).isrOnly && !admin);
     return `${newDay ? `<div class="cday">${esc(day(at))}</div>` : ""}<div class="cm${same ? " same" : ""}${m.isr ? " isr" : ""}${m.chk && m.ok !== true ? " unchecked" : ""}${m.pinned ? " pinned" : ""}" data-id="${esc(m.id)}">
       ${same ? '<span class="cav sp"></span>' : m.isr ? '<img class="cav" src="../img/favicon-64.png" alt="">' : `<button type="button" class="cavb" data-who="${esc(m.uid)}" data-slug="${esc(m.slug)}">${avatar(p, m.name)}</button>`}
       <div class="cmain">
@@ -166,7 +189,7 @@ export function startCommunity(opts) {
           ${canWrite ? `<button type="button" data-a="reply">${esc(t("Reply"))}</button>` : ""}
           ${mine ? `<button type="button" data-a="edit">${esc(t("Edit"))}</button>` : ""}
           ${mine || admin ? `<button type="button" data-a="del">${esc(t("Delete"))}</button>` : ""}
-          ${admin ? `<button type="button" data-a="pin">${m.pinned ? "Lösen" : "Anpinnen"}</button>` : ""}
+          ${admin && !isDm(cur) ? `<button type="button" data-a="pin">${m.pinned ? "Lösen" : "Anpinnen"}</button>` : ""}
           ${admin && m.chk && m.ok !== true ? `<button type="button" data-a="approve">Freigeben</button>` : ""}
         </div>`}
       </div></div>`;
@@ -203,7 +226,7 @@ export function startCommunity(opts) {
   function draw() {
     if (!started) return;
     const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 120;
-    const ch = CHANNELS.find(c => c.id === cur);
+    const ch = chOf(cur);
     list.innerHTML = (msgs.length >= limit ? `<div class="cmore"><button type="button" class="btn ghost">${esc(t("Load older messages"))}</button></div>` : "")
       + (msgs.map((m, i) => msgHtml(m, msgs[i - 1])).join("") || `<p class="mute cempty">${esc(t("No messages yet. Say hi!"))}</p>`);
     if (nearBottom || !list.dataset.drawn) list.scrollTop = list.scrollHeight;
@@ -218,7 +241,14 @@ export function startCommunity(opts) {
     const mutedText = t("You can't write in the community right now.");
     if (muted) setNote(mutedText); else if (note.textContent === mutedText) setNote("");
     // the newest message is read; the server time in communityMeta can be a moment later than the one seen here
-    if (open && msgs.length) { setSeen(cur, Math.max(mt(msgs[msgs.length - 1]), ms(last[cur] || 0))); badge(); }
+    if (open && msgs.length && !ch.dm) { setSeen(cur, Math.max(mt(msgs[msgs.length - 1]), ms(last[cur] || 0))); badge(); }
+    if (open && ch.dm) markRead();
+  }
+  // a conversation on screen is read: r.{me} = now (once per newest message)
+  function markRead() {
+    if (!conv || !conv.exists || !unreadDm(conv) || readSent[conv.id] === ms(conv.lt)) return;
+    readSent[conv.id] = ms(conv.lt);
+    fsM.updateDoc(fsM.doc(db, "dms", conv.id), { ["r." + MY]: fsM.serverTimestamp() }).catch(() => { readSent[conv.id] = 0; });
   }
 
   // ---- unread marks: one small document with the newest time per channel ----
@@ -229,6 +259,9 @@ export function startCommunity(opts) {
       const el = root.querySelector(`[data-ch="${c.id}"] .n`); el.hidden = !un; el.textContent = "•";
       if (un) n++;
     }
+    const dmN = convs.filter(c => unreadDm(c) && !(open && cur === "dm_" + c.id)).length;
+    const dmEl = root.querySelector('[data-ch="dms"] .n'); if (dmEl) { dmEl.hidden = !dmN; dmEl.textContent = "•"; }
+    n += dmN;
     if (tab) tab.innerHTML = esc(t("Community / Chats")) + (n ? `<span class="n">${n}</span>` : "");
   }
   unsub.push(fsM.onSnapshot(fsM.doc(db, "communityMeta", "last"), d => { last = d.exists() ? d.data() : {}; badge(); }, () => {}));
@@ -242,24 +275,82 @@ export function startCommunity(opts) {
   function stopChannel() { chUnsub.forEach(f => f()); chUnsub = []; }
   function watchChannel() {
     stopChannel();
-    const col = fsM.collection(db, "community", cur, "msgs");
+    if (isDm(cur) && !(conv && conv.exists)) { msgs = []; pins = []; return draw(); } // new conversation: starts with the first message
+    const col = msgCol(cur);
     chUnsub.push(fsM.onSnapshot(fsM.query(col, fsM.orderBy("t", "desc"), fsM.limit(limit)), s => {
       msgs = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(visible).reverse(); draw();
-    }, () => { list.innerHTML = `<p class="mute">${esc(t("The community could not be loaded right now."))}</p>`; }));
-    chUnsub.push(fsM.onSnapshot(fsM.query(col, fsM.where("pinned", "==", true)), s => {
+    }, () => {
+      list.innerHTML = `<p class="mute">${esc(t("The community could not be loaded right now."))}</p>`;
+      if (isDm(cur) && !list.dataset.retry) { list.dataset.retry = "1"; setTimeout(() => { if (isDm(cur)) watchChannel(); }, 2000); } // a new conversation: once more
+    }));
+    if (!isDm(cur)) chUnsub.push(fsM.onSnapshot(fsM.query(col, fsM.where("pinned", "==", true)), s => {
       pins = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(visible).sort((a, b) => mt(b) - mt(a)); draw();
     }, () => {}));
   }
   function pick(ch) {
-    root.querySelectorAll("[data-ch]").forEach(b => b.setAttribute("aria-selected", b.dataset.ch === ch));
-    const peopleView = ch === "people";
-    q(".cbody").classList.toggle("hidden", peopleView); q(".cpins").classList.toggle("hidden", peopleView || !pins.length);
+    const dm = isDm(ch);
+    if (dm) { // the conversation: a known one, or the new one just opened from a profile
+      const c = convs.find(x => "dm_" + x.id === ch); if (c) conv = c;
+      if (!conv || "dm_" + conv.id !== ch) return pick("dms");
+    }
+    root.querySelectorAll("[data-ch]").forEach(b => b.setAttribute("aria-selected", b.dataset.ch === ch || (dm && b.dataset.ch === "dms")));
+    const peopleView = ch === "people", dmsView = ch === "dms";
+    q(".cbody").classList.toggle("hidden", peopleView || dmsView); q(".cpins").classList.toggle("hidden", peopleView || dmsView || dm || !pins.length);
     q(".cpeople").classList.toggle("hidden", !peopleView);
+    q(".cdms").classList.toggle("hidden", !dmsView);
+    q(".cdmhead").classList.toggle("hidden", !dm);
     if (peopleView) { q(".cinfo").textContent = t("All residents. Tap a name to see their links and follow each other."); return drawPeople(); }
-    if (ch !== cur || !chUnsub.length) { cur = ch; limit = PAGE; msgs = []; pins = []; list.dataset.drawn = ""; list.innerHTML = `<p class="mute">${esc(t("Loading…"))}</p>`; clearBar(); watchChannel(); }
-    q(".cinfo").textContent = t(CHANNELS.find(c => c.id === ch).info);
+    if (dmsView) { q(".cinfo").textContent = admin ? "Direktnachrichten von Ibiza Stardust Radio an einzelne Residents. Neue Unterhaltung: Profil eines Residents öffnen, „Nachricht schreiben“." : t("Messages between you and one other resident. Open a resident's profile to start a conversation."); badge(); return drawDms(); }
+    if (dm) {
+      const head = q(".cdmhead .cname"), o = otherOf(conv);
+      head.textContent = convName(conv); head.dataset.who = o === "isr" ? "" : o; head.dataset.slug = conv.s?.[o] || ""; head.disabled = o === "isr";
+    }
+    if (ch !== cur || !chUnsub.length) { cur = ch; limit = PAGE; msgs = []; pins = []; list.dataset.drawn = ""; list.dataset.retry = ""; list.innerHTML = `<p class="mute">${esc(t("Loading…"))}</p>`; clearBar(); watchChannel(); }
+    q(".cinfo").textContent = dm ? "" : t(chOf(ch).info);
     badge();
   }
+  // ---- direct messages: the list of conversations, newest first ----
+  async function drawDms() {
+    const ul = q(".cdms ul");
+    if (!convsLoaded) { ul.innerHTML = `<li class="mute">${esc(t("Loading…"))}</li>`; return; }
+    await loadPeople().catch(() => {});
+    const rows = convs.filter(c => c.lt).sort((a, b) => ms(b.lt) - ms(a.lt));
+    ul.innerHTML = rows.map(c => {
+      const o = otherOf(c), p = o === "isr" ? null : (byUid[o] || bySlug[c.s?.[o]]), un = unreadDm(c), at = ms(c.lt);
+      const when = day(at) === day(Date.now()) ? hm(at) : new Date(at).toLocaleDateString(LOC, { ...tz, day: "numeric", month: "short" });
+      return `<li><button type="button" class="cdm${un ? " un" : ""}" data-dm="${esc(c.id)}">${o === "isr" ? '<img class="cav" src="../img/favicon-64.png" alt="">' : avatar(p, convName(c))}
+        <span class="cdmn">${esc(convName(c))}</span><time>${esc(when)}</time>${un ? '<span class="cdot" aria-hidden="true"></span>' : ""}</button></li>`;
+    }).join("") || `<li class="mute">${esc(t("No direct messages yet."))}</li>`;
+  }
+  q(".cdms ul").addEventListener("click", e => { const b = e.target.closest("[data-dm]"); if (b) pick("dm_" + b.dataset.dm); });
+  q(".cdmhead").addEventListener("click", e => {
+    if (e.target.closest("[data-back]")) return pick("dms");
+    const w = e.target.closest(".cname"); if (w && w.dataset.who) card(w.dataset.who, w.dataset.slug);
+  });
+  // open (or begin) the conversation with one resident; its document is only made with the first message
+  function openDm(uid, name, slug) {
+    if (!uid || uid === MY || RO) return;
+    const m = [MY, uid].sort(), id = m.join("_");
+    conv = convs.find(c => c.id === id) || { id, m, exists: false,
+      n: { [MY]: admin ? ISR_NAME : acc.name, [uid]: name || "" }, s: { [MY]: admin ? "" : acc.slug, [uid]: slug || "" } };
+    pop.classList.add("hidden");
+    pick("dm_" + id); ta.focus();
+  }
+  // all conversations of this login (one live query): unread marks and the list
+  function watchConvs() {
+    unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "dms"), fsM.where("m", "array-contains", MY)), s => {
+      // a conversation only just started here is still on its way to the server: it counts once the server has it
+      convs = s.docs.filter(d => !d.metadata.hasPendingWrites || d.data().lt).map(d => ({ id: d.id, exists: true, ...d.data() })); convsLoaded = true;
+      if (conv) {
+        const c = convs.find(x => x.id === conv.id);
+        if (c) { const was = conv.exists; conv = c; if (cur === "dm_" + c.id) { if (!was) watchChannel(); else markRead(); } }
+      }
+      if (wantDm && convs.some(c => c.id === wantDm)) { const w = wantDm; wantDm = ""; if (started) pick("dm_" + w); }
+      if (!q(".cdms").classList.contains("hidden")) drawDms();
+      badge();
+    }, () => { convsLoaded = true; }));
+  }
+  if (!RO) watchConvs();
   root.querySelector(".ctabs").addEventListener("click", e => { const b = e.target.closest("[data-ch]"); if (b) pick(b.dataset.ch); });
 
   // ---- residents list with Instagram buttons ----
@@ -289,6 +380,7 @@ export function startCommunity(opts) {
       ${p.page ? `<p class="small"><a href="../#dj-${encodeURIComponent(p.slug)}" target="_blank" rel="noopener">${esc(t("Resident page"))} →</a></p>` : ""}
       <div class="slinks">${icons || `<span class="mute small">${esc(t("No links yet."))}</span>`}</div>
       ${ig ? RO ? `<p class="mute small">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(igName(ig))}</p>` : `<div class="actions"><a class="btn" href="${esc(ig)}" target="_blank" rel="noopener">${esc(t("Follow on Instagram"))}</a></div>` : ""}</div></div>
+      ${!RO && uid && uid !== me.uid ? `<div class="actions"><button type="button" class="btn${ig ? " ghost" : ""}" data-dm-start>✉️ ${esc(admin ? "Nachricht schreiben" : t("Send a message"))}</button></div>` : ""}
       ${admin && uid ? `<div class="cmod"><p class="small mute">${m.banned ? "Gesperrt" : ms(m.muteUntil || 0) > Date.now() ? "Stumm bis " + esc(new Date(ms(m.muteUntil)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) + " Ibiza" : "Kann schreiben"}</p>
         <div class="actions"><button class="btn ghost" data-mod="mute1">24 Std. stumm</button><button class="btn ghost" data-mod="mute7">7 Tage stumm</button><button class="btn bad" data-mod="ban">Sperren</button>${m.banned || m.muteUntil ? '<button class="btn ghost" data-mod="free">Freigeben</button>' : ""}</div></div>` : ""}
       <div class="actions"><button type="button" class="btn ghost" data-close>${esc(t("Close"))}</button></div>`;
@@ -323,6 +415,7 @@ export function startCommunity(opts) {
       return;
     }
     if (e.target === pop || e.target.closest("[data-close]")) { pop.dataset.out = ""; return pop.classList.add("hidden"); }
+    if (e.target.closest("[data-dm-start]")) return openDm(pop.dataset.uid, pop.dataset.name, pop.dataset.slug);
     const b = e.target.closest("[data-mod]"); if (!b || !admin) return;
     const uid = pop.dataset.uid, ref = fsM.doc(db, "communityMod", uid), base = { name: pop.dataset.name, slug: pop.dataset.slug, by: me.email || "", t: fsM.serverTimestamp() };
     const v = { mute1: { muteUntil: fsM.Timestamp.fromMillis(Date.now() + 864e5), banned: false }, mute7: { muteUntil: fsM.Timestamp.fromMillis(Date.now() + 7 * 864e5), banned: false },
@@ -341,7 +434,7 @@ export function startCommunity(opts) {
     const row = e.target.closest(".cm"); if (!row) return;
     const m = msgs.find(x => x.id === row.dataset.id); if (!m) return;
     if (RO) { if (!e.target.closest("a,button")) row.classList.toggle("open"); return; } // reading only
-    const ref = fsM.doc(db, "community", cur, "msgs", m.id);
+    const ref = msgRef(cur, m.id);
     const r = e.target.closest("[data-react]");
     if (r) {
       const mine = (m.react || {})[me.uid] === r.dataset.react;
@@ -359,7 +452,7 @@ export function startCommunity(opts) {
       return;
     }
     if (a === "approve" && admin) return approve(cur, m.id).catch(err => setNote(err.message || String(err)));
-    if (a === "pin" && admin) return fsM.updateDoc(ref, { pinned: !m.pinned }).catch(err => setNote(err.message || String(err)));
+    if (a === "pin" && admin && !isDm(cur)) return fsM.updateDoc(ref, { pinned: !m.pinned }).catch(err => setNote(err.message || String(err)));
     if (!e.target.closest("a,button")) row.classList.toggle("open"); // phones: tap a message to show its buttons
   });
   q(".cpins").addEventListener("click", e => { const j = e.target.closest("[data-jump]"); if (j) jumpTo(j.dataset.jump); });
@@ -444,23 +537,32 @@ export function startCommunity(opts) {
     // quick word check (portal/rules.js): a new message that breaks it is stored already blocked, so ISR can still
     // release it on the admin page; an edit that breaks it is not saved
     const why = admin ? "" : ruleHit(text);
+    const dm = isDm(ch) ? conv : null, where = dm ? { ch: "dm", cid: dm.id } : { ch };
+    if (isDm(ch) && !dm) return;
     if (why && editing) {
-      fsM.addDoc(fsM.collection(db, "communityBlocked"), { uid: me.uid, slug: acc.slug, name: acc.name, ch, text: text.slice(0, MAXLEN), why, t: fsM.serverTimestamp() }).catch(() => {});
+      fsM.addDoc(fsM.collection(db, "communityBlocked"), { uid: me.uid, slug: acc.slug, name: acc.name, ...where, text: text.slice(0, MAXLEN), why, t: fsM.serverTimestamp() }).catch(() => {});
       return setNote(t("This message can't be posted in the community."));
     }
     sending = true; sendBtn.disabled = true;
     try {
+      const cref = dm ? fsM.doc(db, "dms", dm.id) : null;
+      if (dm && !dm.exists && !editing) { // first message: the conversation starts now (before a photo: storage.rules look at it)
+        await fsM.setDoc(cref, { m: dm.m, n: dm.n, s: dm.s, r: {}, t: fsM.serverTimestamp(), a: fsM.serverTimestamp() });
+        dm.exists = true;
+        if (cur === ch) watchChannel(); // now the messages can be read
+      }
       let img = null;
       if (photo && !editing) {
         setNote(t("Uploading photo…"), "");
-        const path = `community/${ch}/${me.uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`, r = stM.ref(st, path);
+        const path = `${dm ? "dms/" + dm.id : "community/" + ch}/${me.uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`, r = stM.ref(st, path);
         await stM.uploadBytes(r, photo.blob, { contentType: "image/jpeg" });
         img = { path, url: await stM.getDownloadURL(r), w: photo.w, h: photo.h };
       }
       if (editing) {
         // an edited message is checked again (ISR's own messages are never checked)
-        await fsM.updateDoc(fsM.doc(db, "community", ch, "msgs", editing), admin ? { text, edited: fsM.serverTimestamp() }
+        await fsM.updateDoc(msgRef(ch, editing), admin ? { text, edited: fsM.serverTimestamp() }
           : { text, edited: fsM.serverTimestamp(), chk: true, ok: fsM.deleteField(), why: fsM.deleteField() });
+        if (cref) fsM.updateDoc(cref, { a: fsM.serverTimestamp() }).catch(() => {});
       } else {
         const d = admin ? { uid: me.uid, slug: "", name: "Ibiza Stardust Radio", isr: true, text, t: fsM.serverTimestamp() }
           : { uid: me.uid, slug: acc.slug, name: acc.name, text, t: fsM.serverTimestamp() };
@@ -468,11 +570,13 @@ export function startCommunity(opts) {
         if (img) d.img = img;
         if (!admin) d.chk = true; // checked by the server before the others see it
         if (why) { d.ok = false; d.why = why; }
-        const nr = await fsM.addDoc(fsM.collection(db, "community", ch, "msgs"), d);
-        if (why) fsM.addDoc(fsM.collection(db, "communityBlocked"), { uid: me.uid, slug: acc.slug, name: acc.name, ch, text: text.slice(0, MAXLEN), why,
+        const nr = await fsM.addDoc(msgCol(ch), d);
+        if (why) fsM.addDoc(fsM.collection(db, "communityBlocked"), { uid: me.uid, slug: acc.slug, name: acc.name, ...where, text: text.slice(0, MAXLEN), why,
           msg: nr.id, ...(img ? { img: img.url } : {}), t: fsM.serverTimestamp() }).catch(() => {});
-        const lr = fsM.doc(db, "communityMeta", "last"); // also wakes the server's check right away
-        (admin ? fsM.setDoc(lr, { [ch]: fsM.serverTimestamp() }, { merge: true }) : fsM.updateDoc(lr, { [ch]: fsM.serverTimestamp() })).catch(() => {});
+        if (cref) // newest message of the conversation (unread mark of the other one), read for the sender
+          await fsM.updateDoc(cref, { lt: fsM.serverTimestamp(), lu: MY, a: fsM.serverTimestamp(), ["r." + MY]: fsM.serverTimestamp() }).catch(() => {});
+        const key = dm ? "dm" : ch, lr = fsM.doc(db, "communityMeta", "last"); // also wakes the server's check right away
+        (admin ? fsM.setDoc(lr, { [key]: fsM.serverTimestamp() }, { merge: true }) : fsM.updateDoc(lr, { [key]: fsM.serverTimestamp() })).catch(() => {});
         if (admin && ch === "announcements") askAlsoSend(nr.id);
       }
       ta.value = ""; editing = null; clearBar(); setNote(""); if (img) dropPhoto();
@@ -487,7 +591,7 @@ export function startCommunity(opts) {
   // ---- push notifications (portal/community-push.js, Dragan 17.12.2026); residents only, loaded with the tab ----
   if (!admin && !RO) {
     const bell = q(".cbell");
-    import("./community-push.js?v=3").then(m => {
+    import("./community-push.js?v=4").then(m => {
       const p = m.startCommunityPush({ me, t, LANG: opts.LANG, channels: CHANNELS, bar: q(".cpushbar"), pop: pop,
         onState: on => bell.classList.toggle("on", on) });
       bell.addEventListener("click", () => p.open());
@@ -511,9 +615,12 @@ export function startCommunity(opts) {
     // blocked messages in German for ISR (Dragan 19.12.2026): the translation the server made for the message
     // (tr.de, scripts/community_translate.py, a few seconds after sending), original text underneath
     const trMsg = {}, trWatch = {};
+    const bch = b => b.ch === "dm" ? "dm_" + (b.cid || "") : b.ch; // a blocked direct message: its conversation
+    const bwhere = b => b.ch === "dm" ? "Direktnachricht" + (b.cid ? " an " + esc(convNameOf(b)) : "") : "#" + esc(b.ch);
+    const convNameOf = b => { const o = String(b.cid || "").split("_").find(x => x !== b.uid) || ""; return o === "isr" ? ISR_NAME : (byUid[o]?.name || "?"); };
     const watchTr = () => {
       for (const b of blockedList) if (b.msg && b.ch && !trWatch[b.msg]) {
-        trWatch[b.msg] = fsM.onSnapshot(fsM.doc(db, "community", b.ch, "msgs", b.msg), d => { trMsg[b.msg] = d.exists() ? d.data() : null; drawAdmin(); }, () => {});
+        trWatch[b.msg] = fsM.onSnapshot(msgRef(bch(b), b.msg), d => { trMsg[b.msg] = d.exists() ? d.data() : null; drawAdmin(); }, () => {});
         unsub.push(trWatch[b.msg]);
       }
     };
@@ -530,15 +637,15 @@ export function startCommunity(opts) {
     };
     // release a blocked message (Dragan 19.12.2026): everyone sees it, its entry in the blocked list goes away
     approve = async (ch, id) => {
-      try { await fsM.updateDoc(fsM.doc(db, "community", ch, "msgs", id), { ok: true, why: fsM.deleteField() }); }
+      try { await fsM.updateDoc(msgRef(ch, id), { ok: true, why: fsM.deleteField() }); }
       catch (err) { if (err.code !== "not-found") throw err; } // deleted in the meantime
-      await Promise.all(blockedList.filter(b => b.msg === id).map(b => fsM.deleteDoc(fsM.doc(db, "communityBlocked", b.id))));
+      await Promise.all(blockedList.filter(b => b.msg === id && bch(b) === ch).map(b => fsM.deleteDoc(fsM.doc(db, "communityBlocked", b.id))));
     };
     const drawAdmin = () => {
       const active = Object.entries(mods).filter(([, m]) => m.banned || ms(m.muteUntil || 0) > Date.now());
       // blocked messages first, right at the top of the tab (Dragan 19.12.2026: "damit ich das direkt sehe")
       box.innerHTML = `<h3 style="margin-top:0">Blockierte Nachrichten (Chat-Regeln)${blockedList.length ? ` <span class="pill late">${blockedList.length}</span>` : ""}</h3><p class="mute small">Die KI-Prüfung und der Wortfilter halten alles zurück, was nicht positiv ist oder gegen die Regeln verstößt. Die anderen sehen diese Beiträge nicht, der DJ sieht nur „kann nicht gepostet werden“. „Freigeben“ zeigt den Beitrag allen.</p>
-        <ul class="list">${blockedList.map(b => `<li><b>${esc(b.name)}</b> · #${esc(b.ch)} · ${esc(new Date(mt(b)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))} <span class="pill late">${esc(b.why)}</span>
+        <ul class="list">${blockedList.map(b => `<li><b>${esc(b.name)}</b> · ${bwhere(b)} · ${esc(new Date(mt(b)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))} <span class="pill late">${esc(b.why)}</span>
           ${blockedText(b)}${followHtml(b)}${fbPhoto(b.img) ? `<button type="button" class="cimg" data-img="${esc(b.img)}"><img src="${esc(b.img)}" alt="" loading="lazy"></button>` : ""}<div class="actions">${follow[b.id] ? "" : `<button type="button" class="btn ghost" data-follow="${esc(b.id)}">Mario soll klären</button>`}<button type="button" class="btn ghost" data-who="${esc(b.uid)}" data-slug="${esc(b.slug)}" data-prof>Profil / stummschalten</button>${b.msg ? `<button type="button" class="btn" data-release="${esc(b.id)}">Freigeben</button>` : ""}<button type="button" class="btn ghost" data-unblock="${esc(b.id)}">${b.msg ? "Blockiert lassen" : "Erledigt"}</button></div></li>`).join("") || '<li class="mute small">Keine.</li>'}</ul>
         <h3 style="margin-top:24px">Gesperrt / stumm</h3><ul class="list">${active.map(([uid, m]) => `<li><button type="button" class="cname" data-who="${esc(uid)}" data-slug="${esc(m.slug || "")}">${esc(m.name || uid)}</button> <span class="pill ${m.banned ? "late" : ""}">${m.banned ? "gesperrt" : "stumm bis " + esc(new Date(ms(m.muteUntil)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</span></li>`).join("") || '<li class="mute small">Niemand.</li>'}</ul>
 `;
@@ -555,12 +662,12 @@ export function startCommunity(opts) {
         const b = blockedList.find(x => x.id === fo.dataset.follow); if (!b) return;
         fo.disabled = true;
         fsM.setDoc(fsM.doc(db, "communityFollowup", b.id), { uid: b.uid || "", slug: b.slug || "", name: b.name || "", ch: b.ch || "",
-          text: b.text || "", de: b.de || "", why: b.why || "", msg: b.msg || "", by: me.email || "", status: "neu", t: fsM.serverTimestamp() })
+          text: b.text || "", de: b.de || "", why: b.why || "", msg: b.msg || "", ...(b.cid ? { cid: b.cid } : {}), by: me.email || "", status: "neu", t: fsM.serverTimestamp() })
           .catch(err => { fo.disabled = false; alert(err.message || err); });
         return;
       }
       const rel = e.target.closest("[data-release]");
-      if (rel) { const b = blockedList.find(x => x.id === rel.dataset.release); if (b) approve(b.ch, b.msg).catch(err => alert(err.message || err)); return; }
+      if (rel) { const b = blockedList.find(x => x.id === rel.dataset.release); if (b) approve(bch(b), b.msg).catch(err => alert(err.message || err)); return; }
       const big = e.target.closest("[data-img]"); if (big) return bigImg(big.dataset.img);
       const w = e.target.closest("[data-who]"); if (w) card(w.dataset.who, w.dataset.slug);
     });
@@ -584,6 +691,7 @@ export function startCommunity(opts) {
       open = true;
       if (!started) {
         started = true; pick(first);
+        if (wantDm && convs.some(c => c.id === wantDm)) { const w = wantDm; wantDm = ""; pick("dm_" + w); }
         loadPeople().then(() => draw()).catch(() => {});
         if (!admin && !acc.test && !RO) {
           const ref = fsM.doc(db, "communityMembers", me.uid);
@@ -591,12 +699,17 @@ export function startCommunity(opts) {
           fsM.setDoc(ref, { slug: acc.slug, name: acc.name, t: fsM.serverTimestamp() }, { merge: true }).catch(() => {});
         } else if (acc?.test || RO) { try { if (!localStorage.getItem(TIP_LS)) chatTip(); } catch (e) {} }
       }
-      if (cur !== "people") { draw(); list.scrollTop = list.scrollHeight; }
+      if (!q(".cbody").classList.contains("hidden")) { draw(); list.scrollTop = list.scrollHeight; }
       badge();
     },
     hide() { open = false; badge(); },
     // open a channel, e.g. from a push notification (/resident/#community-general)
-    go(ch) { if (!CHANNELS.some(c => c.id === ch)) ch = "general"; if (started) pick(ch); else first = ch; },
+    // a direct message: /resident/#community-dm_{conversation}
+    go(ch) {
+      if (isDm(ch) && !RO) { wantDm = ch.slice(3); ch = "dms"; if (convs.some(c => c.id === wantDm)) { ch = "dm_" + wantDm; wantDm = ""; } }
+      else if (!CHANNELS.some(c => c.id === ch)) ch = "general";
+      if (started) pick(ch); else first = ch;
+    },
     stop() { stopChannel(); unsub.forEach(f => f()); },
   };
 }

@@ -672,4 +672,10 @@ export const T = [
 /*669*/ "Tvoja arhiva se uključuje za nekoliko minuta.",
 /*670*/ "Nagrada otključana ✓",
 /*671*/ "Važno: ova Fast-Track pozivnica ne znači automatski prijem u rezidentski tim.",
+/*672*/ "Direktne poruke",
+/*673*/ "Poruke između tebe i jednog drugog rezidenta. Otvori profil rezidenta da započneš razgovor.",
+/*674*/ "Još nema direktnih poruka.",
+/*675*/ "Pošalji poruku",
+/*676*/ "Poruka od {name}",
+/*677*/ "Nazad",
 ];

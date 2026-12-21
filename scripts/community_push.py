@@ -18,10 +18,15 @@ Push tokens that no longer work (app removed, notifications switched off) are de
 State: private/communityPush {t: newest message time handled}. The first run only sets it, older messages never go out.
 The message is shown in the reader's Mission Control language (access/{uid}.lang), from the chat's own translation
 (community_translate.py, Dragan 21.12.2026: everyone reads the chat in their language, the pushes too); the original
-only when there is no translation."""
+only when there is no translation.
+
+Direct messages (Dragan 21.12.2026, community_dm.py): every new message goes to the other person of the conversation
+(prefs.dm "all", the default, or "off"), title texts.dm "Message from {name}", tap opens the conversation. Messages to ISR
+get no push. State private/communityPushDm {t: last run, last: {conversation: newest message notified}}."""
 import datetime as dt, re
 import paypal_donations as pp
 import app_push
+import community_dm as dmx
 
 CHANNELS = ("announcements", "general", "collabs")
 DEFAULT = {"announcements": "all", "general": "mentions", "collabs": "mentions"}
@@ -83,7 +88,101 @@ def fill(tpl, **v):
     return re.sub(r"\{(\w+)\}", lambda m: str(v.get(m.group(1), m.group(0))), tpl or "")
 
 
+def send(s, fcm, tokens, title, body, url, tag, dry=False):
+    """One notification to every device in tokens: (number sent, tokens that no longer work)."""
+    sent, dead = 0, set()
+    for tok in tokens:
+        if dry:
+            print("would send", tok[:10], title, "|", body); sent += 1; continue
+        if app_push.is_app(tok):
+            msg = app_push.message(tok, title, body, 86400, url=url, tag=tag, data={"kind": "comm"})
+        else:
+            msg = {"token": tok, "data": {"kind": "comm", "title": title, "body": body, "url": url, "tag": tag},
+                   "webpush": {"headers": {"Urgency": "high", "TTL": "86400"}, "notification": {"title": title, "body": body, "tag": tag}}}
+        r = s.post(fcm, json={"message": msg}, timeout=30)
+        if r.ok:
+            sent += 1
+        elif r.status_code == 404 or "UNREGISTERED" in r.text or ("INVALID_ARGUMENT" in r.text and "token" in r.text.lower()):
+            dead.add(tok)
+        else:
+            print("community push: FCM error", r.status_code, r.text[:300])
+    return sent, dead
+
+
+def run_dm(s, project, dry=False):
+    """Push notifications for direct messages: the newest new message of each conversation to its other person."""
+    fs = pp.FS(s, project)
+    state = fs.get("private/communityPushDm") or {}
+    now = dt.datetime.now(dt.timezone.utc)
+    since = state.get("t")
+    if not isinstance(since, str) or not _ts(since):
+        fs.set("private/communityPushDm", {"t": now})
+        return "community push dm: started, only messages from now on"
+    last = state.get("last") if isinstance(state.get("last"), dict) else {}
+    fcm = f"https://fcm.googleapis.com/v1/projects/{project}/messages:send"
+    sent = n = 0; mods = None; subs = {}
+    for c in dmx.active(fs, dmx.back(since)):
+        cid = c["_id"]
+        start = last.get(cid) if _ts(last.get(cid)) and _ts(last.get(cid)) > _ts(dmx.back(since)) else dmx.back(since)
+        pick, upto = None, start
+        for m in dmx.messages(fs, cid, "t", start):
+            mt = _ts(m["_raw"])
+            if m.get("chk") is True and "ok" not in m:
+                break  # still being checked: this and everything after it next time
+            if m.get("trSrc") != m["text"] and now - mt < TR_WAIT:
+                break  # translation on its way
+            upto = m["_raw"]
+            if m.get("ok") is False or now - mt > STALE:
+                continue
+            pick = m
+        if upto != start:
+            last[cid] = upto
+        if not pick:
+            continue
+        n += 1
+        frm = "isr" if pick.get("isr") else pick.get("uid")
+        to = next((u for u in c["m"] if u != frm), "")
+        if not to or to == "isr":
+            continue
+        if to not in subs:
+            subs[to] = fs.get(f"communityPush/{to}") or {}
+        sub = subs[to]
+        tokens = [k for k in (sub.get("tokens") or []) if isinstance(k, str)]
+        if not tokens or ({**DEFAULT, **(sub.get("prefs") or {})}).get("dm", "all") == "off":
+            continue
+        acc = fs.get(f"access/{to}")
+        if mods is None:
+            mods = listall(fs, "communityMod")
+        if not acc or acc.get("disabled") or acc.get("role") in ("guest", "preview") or (mods.get(to) or {}).get("banned"):
+            continue
+        who = dmx.name_of(c, frm) if frm == "isr" else (pick.get("name") or dmx.name_of(c, frm))
+        title = fill((sub.get("texts") or {}).get("dm") or "Message from {name}", name=who)
+        lang = (acc.get("lang") or sub.get("lang") or "en").lower()
+        tr = pick.get("tr") if isinstance(pick.get("tr"), dict) and pick.get("trSrc") == pick["text"] else {}
+        shown = tr.get(lang) if tr.get(lang) and lang != (pick.get("trLang") or "").lower() else pick["text"]
+        body = re.sub(r"\s+", " ", shown).strip()
+        if pick.get("img"):
+            body = ("📷 " + body).strip()
+        if len(body) > MAX_BODY:
+            body = body[:MAX_BODY - 1].rstrip() + "…"
+        k, dead = send(s, fcm, tokens, title, body, URL + "dm_" + cid, "dm-" + cid, dry)
+        sent += k
+        if dead and not dry:
+            fs.set(f"communityPush/{to}", {"tokens": [x for x in tokens if x not in dead]})
+    # conversations quiet for a day drop out of the list, so it stays small
+    keep = {k: v for k, v in last.items() if _ts(v) and now - _ts(v) < dt.timedelta(days=1)}
+    if not dry:
+        fs.set("private/communityPushDm", {"t": now, "last": keep})
+    return f"community push dm: {n} conversation(s) with news, {sent} notification(s) sent" if n else "community push dm: nothing new"
+
+
 def run(s, project, dry=False):
+    try:  # direct messages first, on their own (a failure there must not stop the channels)
+        out = run_dm(s, project, dry)
+        if "nothing new" not in out:
+            print(out, flush=True)
+    except Exception as e:
+        print("community push dm failed:", type(e).__name__, str(e)[:200], flush=True)
     fs = pp.FS(s, project)
     state = fs.get("private/communityPush") or {}
     since = state.get("t")  # kept as Firestore's own timestamp text (nanoseconds), so no message comes twice

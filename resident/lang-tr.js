@@ -672,4 +672,10 @@ export const T = [
 /*669*/ "Arşivin birkaç dakika içinde açılır.",
 /*670*/ "Ödül açıldı ✓",
 /*671*/ "Önemli: Bu Fast-Track daveti resident ekibine otomatik kabul anlamına gelmez.",
+/*672*/ "Direkt mesajlar",
+/*673*/ "Seninle başka bir resident arasındaki mesajlar. Sohbet başlatmak için bir resident'ın profilini aç.",
+/*674*/ "Henüz direkt mesaj yok.",
+/*675*/ "Mesaj gönder",
+/*676*/ "Mesaj: {name}",
+/*677*/ "Geri",
 ];

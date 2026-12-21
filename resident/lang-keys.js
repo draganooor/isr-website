@@ -673,4 +673,10 @@ export const KEYS = [
 /*669*/ "Your archive switches on within a few minutes.",
 /*670*/ "Reward unlocked ✓",
 /*671*/ "Please note: a Fast-Track invitation does not guarantee a place on the Resident team.",
+/*672*/ "Direct messages",
+/*673*/ "Messages between you and one other resident. Open a resident's profile to start a conversation.",
+/*674*/ "No direct messages yet.",
+/*675*/ "Send a message",
+/*676*/ "Message from {name}",
+/*677*/ "Back",
 ];

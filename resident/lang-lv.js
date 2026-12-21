@@ -672,4 +672,10 @@ export const T = [
 /*669*/ "Tavs arhīvs ieslēgsies dažu minūšu laikā.",
 /*670*/ "Atlīdzība atbloķēta ✓",
 /*671*/ "Svarīgi: šis Fast-Track uzaicinājums nenozīmē automātisku uzņemšanu rezidentu komandā.",
+/*672*/ "Tiešās ziņas",
+/*673*/ "Ziņas starp tevi un vienu citu rezidentu. Atver rezidenta profilu, lai sāktu sarunu.",
+/*674*/ "Vēl nav tiešo ziņu.",
+/*675*/ "Sūtīt ziņu",
+/*676*/ "Ziņa: {name}",
+/*677*/ "Atpakaļ",
 ];

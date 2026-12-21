@@ -672,4 +672,10 @@ export const T = [
 /*669*/ "Twoje archiwum włączy się w ciągu kilku minut.",
 /*670*/ "Nagroda odblokowana ✓",
 /*671*/ "Ważne: to zaproszenie Fast-Track nie oznacza automatycznego przyjęcia do zespołu rezydentów.",
+/*672*/ "Wiadomości prywatne",
+/*673*/ "Wiadomości między tobą a jednym innym rezydentem. Otwórz profil rezydenta, aby rozpocząć rozmowę.",
+/*674*/ "Nie ma jeszcze wiadomości prywatnych.",
+/*675*/ "Wyślij wiadomość",
+/*676*/ "Wiadomość od {name}",
+/*677*/ "Wstecz",
 ];

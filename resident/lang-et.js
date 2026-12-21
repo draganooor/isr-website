@@ -672,4 +672,10 @@ export const T = [
 /*669*/ "Sinu arhiiv lülitub sisse mõne minuti jooksul.",
 /*670*/ "Tasu avatud ✓",
 /*671*/ "Oluline: see Fast-Track kutse ei tähenda automaatset vastuvõttu residentide meeskonda.",
+/*672*/ "Otsesõnumid",
+/*673*/ "Sõnumid sinu ja ühe teise residendi vahel. Ava residendi profiil, et vestlust alustada.",
+/*674*/ "Otsesõnumeid veel pole.",
+/*675*/ "Saada sõnum",
+/*676*/ "Sõnum: {name}",
+/*677*/ "Tagasi",
 ];
