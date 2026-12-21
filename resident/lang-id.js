@@ -655,7 +655,7 @@ export const T = [
 /*652*/ "Pesan di toko seperti biasa. Lalu masukkan nomor pesanan, total pesanan, dan email PayPal-mu: kami kirim jumlahnya dari kreditmu lewat PayPal.",
 /*653*/ "Bayar dengan kreditku",
 /*654*/ "Kredit tidak cukup.",
-/*655*/ "Ingin teman-teman DJ-mu di tim resident? Sekarang kamu bisa mengundang mereka dengan link undangan pribadimu jika menurutmu mereka cocok dengan tim kami.",
+/*655*/ "Ingin teman-teman DJ-mu juga ada di tim resident? Sekarang kamu bisa mengundang mereka dengan link undangan pribadimu jika menurutmu mereka cocok dengan tim kami.",
 /*656*/ "Ini undangan Fast-Track spesialmu, dan kami akan memutuskan dalam tiga hari.",
 /*657*/ "Hadiahmu: jika mereka bergabung dengan tim kami dan tetap menjadi resident minimal tiga bulan, kamu bisa memilih salah satu hadiah ini:",
 /*658*/ "Kredit 25 € untuk Show Archive, notifikasi push, Merch Shop kami, atau untuk membeli tiket pesta tahunan kami di Ibiza.",
