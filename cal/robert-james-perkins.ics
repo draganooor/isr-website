@@ -8,20 +8,4 @@ X-WR-CALDESC:Upcoming shows of Robert James Perkins on Ibiza Stardust Radi
  o
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
-BEGIN:VEVENT
-UID:robert-james-perkins-20261216T1400@ibizastardustradio
-DTSTAMP:20261017T130000Z
-DTSTART:20261216T130000Z
-DTEND:20261216T140000Z
-SUMMARY:Robert James Perkins on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-robert-james-perkins
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:Robert James Perkins starts in 15 minutes
-END:VALARM
-END:VEVENT
 END:VCALENDAR

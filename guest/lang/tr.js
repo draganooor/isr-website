@@ -93,5 +93,10 @@ export const G = {
 "No connection. Please try again.": "Bağlantı yok. Lütfen tekrar dene.",
 "Too many tries. Please wait a few minutes.": "Çok fazla deneme. Lütfen birkaç dakika bekle.",
 "Not allowed. Please log in again.": "İzin verilmedi. Lütfen tekrar giriş yap.",
-"Please check the email address.": "Lütfen e-posta adresini kontrol et."
+"Please check the email address.": "Lütfen e-posta adresini kontrol et.",
+"New: your own Mission Control. Book your slot and promote your show with a push message in our app.": "Yeni: kendi Mission Control'ün. Slotunu rezerve et ve uygulamamızda bir push bildirimiyle showunu tanıt.",
+"Open Mission Control": "Mission Control'ü aç",
+"Fast-Track invitation from {name}": "{name} kişisinden Fast-Track daveti",
+"You were invited by a Resident DJ of Ibiza Stardust Radio. Send us your mix below: you get our decision about a residency within 3 days.": "Ibiza Stardust Radio'nun bir Resident DJ'i seni davet etti. Miksini aşağıdan gönder: 3 gün içinde rezidanslık hakkındaki kararımızı alırsın.",
+"Your Fast-Track mix is with us. You get our decision about a residency by email within 3 days. Please also check your spam folder.": "Fast-Track miksin bize ulaştı. Rezidanslık kararımızı 3 gün içinde e-postayla alacaksın. Spam klasörünü de kontrol et.",
 };

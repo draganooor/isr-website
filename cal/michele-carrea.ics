@@ -13,11 +13,10 @@ DTSTAMP:20261028T170000Z
 DTSTART:20261227T170000Z
 DTEND:20261227T180000Z
 SUMMARY:MICHELE CARREA on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-michele-carrea
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:TENTATIVE
+DESCRIPTION:Listen live: https://ibizastardustradio.com/
+URL:https://ibizastardustradio.com/#dj-michele-carrea
+LOCATION:https://ibizastardustradio.com/
+STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M
@@ -30,10 +29,27 @@ DTSTAMP:20261202T170000Z
 DTSTART:20270131T170000Z
 DTEND:20270131T180000Z
 SUMMARY:MICHELE CARREA on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-michele-carrea
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-michele-carrea
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:MICHELE CARREA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:michele-carrea-20270228T1600@ibizastardustradio
+DTSTAMP:20261230T150000Z
+DTSTART:20270228T150000Z
+DTEND:20270228T160000Z
+SUMMARY:MICHELE CARREA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-michele-carrea
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY

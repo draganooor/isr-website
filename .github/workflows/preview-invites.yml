@@ -1,0 +1,29 @@
+name: Preview invites
+# Preview of Mission Control for former residents (Dragan 19.12.2026, scripts/preview_invites.py). Only by hand:
+# "count" writes and sends nothing; "send" makes the preview logins and mails the invitations from info@ (spread out,
+# one every few seconds). Only counts are printed, nothing personal.
+on:
+  workflow_dispatch:
+    inputs:
+      mode: {description: "count = nur zählen, send = Logins anlegen und Mails senden", type: choice, options: [count, send], default: count}
+      only: {description: "Nur diese Patreon-Mitglieds-IDs (Komma), leer = alle", type: string, default: ""}
+      limit: {description: "Höchstens so viele (0 = alle)", type: string, default: "0"}
+concurrency: {group: preview-invites, cancel-in-progress: false}
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/preview_invites.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
+          MODE: ${{ inputs.mode }}
+          ONLY: ${{ inputs.only }}
+          LIMIT: ${{ inputs.limit }}

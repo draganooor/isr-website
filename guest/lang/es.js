@@ -93,5 +93,10 @@ export const G = {
 "No connection. Please try again.": "Sin conexión. Inténtalo de nuevo.",
 "Too many tries. Please wait a few minutes.": "Demasiados intentos. Espera unos minutos.",
 "Not allowed. Please log in again.": "No permitido. Vuelve a iniciar sesión.",
-"Please check the email address.": "Revisa la dirección de email."
+"Please check the email address.": "Revisa la dirección de email.",
+"New: your own Mission Control. Book your slot and promote your show with a push message in our app.": "Nuevo: tu propia Mission Control. Reserva tu slot y promociona tu show con una notificación push en nuestra app.",
+"Open Mission Control": "Abrir Mission Control",
+"Fast-Track invitation from {name}": "Invitación Fast-Track de {name}",
+"You were invited by a Resident DJ of Ibiza Stardust Radio. Send us your mix below: you get our decision about a residency within 3 days.": "Te ha invitado un Resident DJ de Ibiza Stardust Radio. Envíanos tu mix aquí abajo: recibirás nuestra decisión sobre una residencia en 3 días.",
+"Your Fast-Track mix is with us. You get our decision about a residency by email within 3 days. Please also check your spam folder.": "Tu mix Fast-Track ya está con nosotros. Recibirás nuestra decisión sobre una residencia por e-mail en 3 días. Revisa también tu carpeta de spam.",
 };

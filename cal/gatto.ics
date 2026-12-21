@@ -8,15 +8,16 @@ X-WR-CALDESC:Upcoming shows of Gatto on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:gatto-20261219T0100@ibizastardustradio
-DTSTAMP:20261020T000000Z
-DTSTART:20261219T000000Z
-DTEND:20261219T010000Z
+UID:gatto-20270130T0100@ibizastardustradio
+DTSTAMP:20261201T000000Z
+DTSTART:20270130T000000Z
+DTEND:20270130T010000Z
 SUMMARY:Gatto on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-gatto
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:CONFIRMED
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-gatto
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M

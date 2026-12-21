@@ -1,0 +1,26 @@
+name: Photo notice
+# Mails residents whose page is hidden for a weak photo (photo-hidden.json), once each (scripts/photo_notice.py).
+on:
+  push:
+    branches: [main]
+    paths: [photo-hidden.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: {group: photo-notice, cancel-in-progress: false}
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/photo_notice.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}

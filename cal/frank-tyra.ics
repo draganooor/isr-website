@@ -8,31 +8,15 @@ X-WR-CALDESC:Upcoming shows of FRANK TYRA on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:frank-tyra-20261218T1900@ibizastardustradio
-DTSTAMP:20261019T180000Z
-DTSTART:20261218T180000Z
-DTEND:20261218T190000Z
-SUMMARY:FRANK TYRA on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-frank-tyra
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:FRANK TYRA starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:frank-tyra-20270115T1900@ibizastardustradio
 DTSTAMP:20261116T180000Z
 DTSTART:20270115T180000Z
 DTEND:20270115T190000Z
 SUMMARY:FRANK TYRA on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-frank-tyra
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-frank-tyra
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -46,10 +30,10 @@ DTSTAMP:20261221T180000Z
 DTSTART:20270219T180000Z
 DTEND:20270219T190000Z
 SUMMARY:FRANK TYRA on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-frank-tyra
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-frank-tyra
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -63,10 +47,10 @@ DTSTAMP:20270118T180000Z
 DTSTART:20270319T180000Z
 DTEND:20270319T190000Z
 SUMMARY:FRANK TYRA on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-frank-tyra
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-frank-tyra
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -80,10 +64,10 @@ DTSTAMP:20270215T170000Z
 DTSTART:20270416T170000Z
 DTEND:20270416T180000Z
 SUMMARY:FRANK TYRA on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-frank-tyra
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-frank-tyra
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -97,10 +81,27 @@ DTSTAMP:20270322T170000Z
 DTSTART:20270521T170000Z
 DTEND:20270521T180000Z
 SUMMARY:FRANK TYRA on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-frank-tyra
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-frank-tyra
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:FRANK TYRA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:frank-tyra-20270618T1900@ibizastardustradio
+DTSTAMP:20270419T170000Z
+DTSTART:20270618T170000Z
+DTEND:20270618T180000Z
+SUMMARY:FRANK TYRA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-frank-tyra
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY

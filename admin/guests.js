@@ -8,6 +8,9 @@ const fmtDate = s => s ? new Date(s + "T12:00:00").toLocaleDateString("de-DE", {
 const fmtTs = t => t?.toDate ? t.toDate().toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
 const url = path => stM.getDownloadURL(stM.ref(st, path));
 const pad = n => String(n).padStart(2, "0");
+// Instagram followers behind the handle (scripts/guest_followers.py, hourly): under 10,000 with one decimal (2,4K), above in whole thousands (37K)
+const kfmt = n => n < 10000 ? (Math.floor(n / 100) / 10).toFixed(1).replace(".", ",") + "K" : Math.round(n / 1000) + "K";
+const followers = x => typeof x.igFollowers === "number" ? ` <b title="${x.igFollowers.toLocaleString("de-DE")} Follower auf Instagram">${kfmt(x.igFollowers)}</b>` : "";
 const insta = h => h ? `<a href="https://www.instagram.com/${esc(h.replace(/^@/, ""))}/" target="_blank" rel="noopener">${esc(h)}</a>` : "";
 let G = {}, MAILCFG = {}, LAST = null;
 // processed guests are shown folded; remember which ones are open so a live refresh doesn't snap them shut
@@ -25,6 +28,7 @@ function fillMailForm() {
 // Mails to guests go out from info@ (residents keep the default sender residents@)
 const GUEST_FROM = { from: "Ibiza Stardust Radio <info@ibizastardustradio.com>", replyTo: "info@ibizastardustradio.com" };
 const BOOK_PAGE = "https://guest.ibizastardustradio.com/book/";
+const MC_PAGE = SITE + "resident/";
 const newKey = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, "-").replace(/\//g, "_");
 async function bookLink(x, kind) {
   const field = kind === "guest" ? "bookKey" : "supporterKey";
@@ -35,7 +39,9 @@ async function bookLink(x, kind) {
     await fsM.updateDoc(fsM.doc(db, "guests", x.id), { [field]: key, ...(kind !== "guest" ? { supporterKind: kind } : {}) });
     x[field] = key; if (kind !== "guest") x.supporterKind = kind;
   }
-  return BOOK_PAGE + "?k=" + key;
+  // since 15.12.2026 the button opens the guest's own Mission Control (resident/guest.js): password, then booking and push.
+  // The old booking page (BOOK_PAGE + "?k=" + key) keeps working for links already sent.
+  return MC_PAGE + "?guest=" + key;
 }
 async function sendAccept(x) {
   const link = await bookLink(x, "guest");
@@ -53,11 +59,26 @@ async function dropFiles(x) {
     await stM.deleteObject(stM.ref(st, p)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
 }
 
+// Fast-Track: who invited the friend (refCodes/{code}.name) and the deadline (sent + 3 days, Ibiza time)
+const REFNAME = {};
+function fastNote(x) {
+  const code = x.ref || "";
+  if (code && !(code in REFNAME)) {
+    REFNAME[code] = "";
+    fsM.getDoc(fsM.doc(db, "refCodes", code)).then(d => { REFNAME[code] = d.exists() ? d.data().name || "" : ""; render(); }).catch(() => {});
+  }
+  const due = x.t?.toDate ? new Date(x.t.toDate().getTime() + 3 * 864e5) : null;
+  const late = due && due < new Date();
+  return `<p class="small" style="margin:8px 0 0;padding:8px 12px;border-radius:10px;background:${late ? "#f6dcdc" : "#fbeee7"}">⚡ <b>Fast-Track</b>${REFNAME[code] ? ` · eingeladen von <b>${esc(REFNAME[code])}</b>` : ""}
+    · Entscheidung über eine Residency bis <b>${due ? esc(due.toLocaleString("de-DE", { timeZone: "Europe/Madrid", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : "?"}</b>${late ? " · <b>Frist abgelaufen</b>" : ""}<br>
+    „Residency: Zusage“ schickt sofort die Resident-Einladung (Mission-Control-Link, Knopf „Become a Resident“). Der Einlader bekommt 25 € Guthaben, sobald der Freund 3× bezahlt hat.</p>`;
+}
+
 function item(x, actions, extra = "", fold = "") {
   const body = `<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
     ${x.photoPath ? `<a data-gphoto="${esc(x.id)}" target="_blank" rel="noopener"><img class="photo" style="width:96px" alt="" data-gimg="${esc(x.id)}"></a>` : ""}
     <div style="flex:1 1 260px"><h3>${esc(x.name)} · ${esc(x.title)}</h3>
-    <div class="mute small">${insta(x.instagram)} · ${esc(x.email)}${x.size ? " · " + mb(x.size) : ""} · eingereicht ${esc(fmtTs(x.t))}${x.imported ? ` · <b>aus dem alten Formular</b> (Zeile ${esc(String(x.importRow || ""))})` : ""}</div>
+    <div class="mute small">${insta(x.instagram)}${followers(x)} · ${esc(x.email)}${x.size ? " · " + mb(x.size) : ""} · eingereicht ${esc(fmtTs(x.t))}${x.imported ? ` · <b>aus dem alten Formular</b> (Zeile ${esc(String(x.importRow || ""))})` : ""}</div>
     ${x.imported && !x.photoPath && x.photoLink ? `<div class="small"><a href="${esc(x.photoLink)}" target="_blank" rel="noopener">Foto in Drive</a></div>` : ""}
     ${x.genre || x.country || x.experience ? `<div class="mute small">${[[x.firstName, x.lastName].filter(Boolean).join(" "), x.genre, x.country, x.experience && "DJ seit " + x.experience.replace("under 1 year", "unter 1 Jahr").replace("1 - 5 years", "1–5 Jahren").replace("more than 5 years", "über 5 Jahren")].filter(Boolean).map(esc).join(" · ")}</div>` : ""}${extra}</div></div>
     ${x.caption ? `<details><summary class="small">Caption</summary><div class="pre">${esc(x.caption)}</div></details>` : ""}
@@ -87,7 +108,9 @@ async function render() {
   const l = LAST || [];
   {
     const by = st => l.filter(x => x.status === st);
-    const nw = NEWEST_FIRST ? by("new") : by("new").reverse(),  // default oldest first, so nobody waits longest
+    // Fast-Track mixes (a resident's personal link, Dragan 20.12.2026) always on top: decision about a residency within 3 days
+    const nw0 = NEWEST_FIRST ? by("new") : by("new").reverse(),  // default oldest first, so nobody waits longest
+      nw = [...nw0.filter(x => x.fastTrack), ...nw0.filter(x => !x.fastTrack)],
       ok = by("approved"), booked = by("booked").sort((a, b) => (a.airDate + a.airTime) < (b.airDate + b.airTime) ? -1 : 1);
     // done (aired) first, then declined, each group newest first
     const old = l.filter(x => x.status === "done" || x.status === "declined").slice(0, 30).sort((a, b) => (a.status === "done" ? 0 : 1) - (b.status === "done" ? 0 : 1));
@@ -97,8 +120,10 @@ async function render() {
     const b = $("#nGuests"); b.hidden = !nw.length; b.textContent = nw.length;
     const listen = x => x.path ? `<button class="btn ghost" data-glisten="${esc(x.id)}">Anhören</button>`
       : x.imported && x.driveLink ? `<span class="mute small">Mix wird gerade hierher kopiert…</span> <a class="btn ghost" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive anhören</a>` : "";
-    $("#guestsNew").innerHTML = nw.map(x => item(x,
-      `${listen(x)}<button class="btn" data-gaccept="${esc(x.id)}">Annehmen</button><button class="btn bad" data-gdecline="${esc(x.id)}">Ablehnen</button>`)).join("")
+    $("#guestsNew").innerHTML = nw.map(x => item(x, x.fastTrack
+      ? `${listen(x)}<button class="btn" data-gfast="${esc(x.id)}">Residency: Zusage</button><button class="btn ghost" data-gaccept="${esc(x.id)}">Nur Gast-Show</button><button class="btn bad" data-gdecline="${esc(x.id)}">Ablehnen</button>`
+      : `${listen(x)}<button class="btn" data-gaccept="${esc(x.id)}">Annehmen</button><button class="btn bad" data-gdecline="${esc(x.id)}">Ablehnen</button>`,
+      x.fastTrack ? fastNote(x) : "")).join("")
       || '<li class="mute">Keine neuen Gast-Mixe.</li>';
     const hours = `<option value="">Stunde…</option>` + [...Array(24).keys()].map(h => `<option value="${pad(h)}:00">${pad(h)}:00</option>`).join("");
     $("#guestsOk").innerHTML = ok.map(x => item(x,
@@ -146,27 +171,34 @@ document.addEventListener("click", async e => {
     } catch (err) { t.disabled = false; alert(niceError(err, true)); }
     return;
   }
-  if (t.dataset.gskip) {  // jump 2 minutes back/forward in the guest mix player
+  if (t.dataset.gskip) {  // jump 1, 2 or 5 minutes back/forward in the guest mix player
     const a = t.parentElement.parentElement.querySelector("audio"); if (!a) return;
     const end = isFinite(a.duration) ? a.duration : Infinity;
     a.currentTime = Math.min(Math.max(0, a.currentTime + Number(t.dataset.gskip)), Math.max(0, end - 0.5));
     return;
   }
   if (t.dataset.gdon) { t.disabled = true; await fsM.updateDoc(fsM.doc(db, "donations", t.dataset.gdon), { status: "done" }).catch(err => alert(niceError(err, true))); return; }
-  const d = t.dataset, id = d.glisten || d.gaccept || d.gdecline || d.gresend || d.gsetdate || d.gdl || d.gcopy || d.gaired || (d.gsup && d.gid);
+  const d = t.dataset, id = d.gfast || d.glisten || d.gaccept || d.gdecline || d.gresend || d.gsetdate || d.gdl || d.gcopy || d.gaired || (d.gsup && d.gid);
   if (!id) return;
   const x = G[id];
   try {
     if (d.glisten) {
       const box = document.querySelector(`[data-gplayer="${CSS.escape(id)}"]`);
       box.innerHTML = `<audio controls preload="none" style="width:100%;margin-top:12px" src="${esc(await url(x.path))}"></audio>`
-        + `<div style="display:flex;gap:10px;margin-top:8px"><button class="btn ghost" data-gskip="-120" style="flex:1;min-height:48px;font-size:17px">« 2 Min.</button><button class="btn ghost" data-gskip="120" style="flex:1;min-height:48px;font-size:17px">2 Min. »</button></div>`;
+        + `<div style="display:flex;gap:10px;margin-top:8px"><button class="btn ghost" data-gskip="-300" style="flex:1;min-height:48px;font-size:17px">« 5 Min.</button><button class="btn ghost" data-gskip="-120" style="flex:1;min-height:48px;font-size:17px">« 2 Min.</button><button class="btn ghost" data-gskip="-60" style="flex:1;min-height:48px;font-size:17px">« 1 Min.</button></div><div style="display:flex;gap:10px;margin-top:8px"><button class="btn ghost" data-gskip="60" style="flex:1;min-height:48px;font-size:17px">1 Min. »</button><button class="btn ghost" data-gskip="120" style="flex:1;min-height:48px;font-size:17px">2 Min. »</button><button class="btn ghost" data-gskip="300" style="flex:1;min-height:48px;font-size:17px">5 Min. »</button></div>`;
       box.querySelector("audio").play().catch(() => {}); t.remove();
     }
     if (d.gaccept) {
       if (!confirm(`${x.name} annehmen? Die Zusage-Mail mit dem Buchungslink geht an ${x.email}.` + (x.imported ? " Er steht schon im Sheet, es kommt keine zweite Zeile dazu." : ""))) return;
       t.disabled = true; await sendAccept(x);
       await fsM.updateDoc(fsM.doc(db, "guests", id), { status: "approved", approvedAt: fsM.serverTimestamp() });
+    }
+    if (d.gfast) {  // Fast-Track yes: the resident invitation goes out right away (not 3 days later, resident_invites.py)
+      if (!confirm(`${x.name} als Resident einladen? Die Resident-Einladung mit dem Mission-Control-Link geht sofort an ${x.email}. Er kann dort auch seine Gast-Show buchen.`)) return;
+      t.disabled = true;
+      const mc = await bookLink(x, "guest");
+      await fsM.updateDoc(fsM.doc(db, "guests", id), { status: "approved", approvedAt: fsM.serverTimestamp(), residentInviteAt: fsM.serverTimestamp(), fastTrackYesAt: fsM.serverTimestamp() });
+      await fsM.addDoc(fsM.collection(db, "mail"), { ...GUEST_FROM, to: x.email, message: residentMail(MAILCFG, { name: x.name, title: x.title, site: SITE, mc }), kind: "guest-resident-invite", t: fsM.serverTimestamp() });
     }
     if (d.gsup) {
       if (!confirm(`${x.name} hat ${d.gsup === "high" ? "20 € oder mehr" : "unter 20 €"} gespendet? Der passende Supporter-Link geht an ${x.email}.`)) return;
@@ -210,7 +242,7 @@ const preview = make => () => {
 };
 $("#gmPreview").addEventListener("click", preview(guestMail));
 $("#gmDeclinePreview").addEventListener("click", preview(declineMail));
-$("#gmResidentPreview").addEventListener("click", preview(residentMail));
-$("#gmReminderPreview").addEventListener("click", preview((c, v) => reminderMail(c, { ...v, date: "Monday, 1 March 2027", time: "11:00 – 12:00", slot: "Guest slot" })));
-$("#gmBookedPreview").addEventListener("click", preview((c, v) => bookedMail(c, { ...v, date: "Monday, 1 March 2027", time: "11:00 – 12:00" })));
+$("#gmResidentPreview").addEventListener("click", preview((c, v) => residentMail(c, { ...v, mc: MC_PAGE + "?guest=preview" })));
+$("#gmReminderPreview").addEventListener("click", preview((c, v) => reminderMail(c, { ...v, date: "Monday, 1 March 2027", time: "11:00 – 12:00", slot: "Guest slot", mc: MC_PAGE + "?guest=preview#push" })));
+$("#gmBookedPreview").addEventListener("click", preview((c, v) => bookedMail(c, { ...v, date: "Monday, 1 March 2027", time: "11:00 – 12:00", mc: MC_PAGE + "?guest=preview#push" })));
 $("#gmSupporterPreview").addEventListener("click", preview((c, v) => supporterMail(c, { ...v, tier: "high" })));

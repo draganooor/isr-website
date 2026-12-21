@@ -3,7 +3,7 @@
   {
    "start": "2026-12-26T19:00:00+01:00",
    "end": "2026-12-26T20:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/alex-mac-20261226T1800.ics"
   },
   {
@@ -41,7 +41,7 @@
   {
    "start": "2026-12-24T02:00:00+01:00",
    "end": "2026-12-24T03:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/alex-malagoli-20261224T0100.ics"
   },
   {
@@ -81,24 +81,30 @@
   {
    "start": "2026-12-23T22:00:00+01:00",
    "end": "2026-12-23T23:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/amaro-20261223T2100.ics"
+  },
+  {
+   "start": "2027-01-07T22:00:00+01:00",
+   "end": "2027-01-07T23:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/amaro-20270107T2100.ics"
+  }
+ ],
+ "amy-alexander": [
+  {
+   "start": "2026-12-30T01:00:00+01:00",
+   "end": "2026-12-30T02:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/amy-alexander-20261230T0000.ics"
   }
  ],
  "andreas-fischer": [
   {
    "start": "2026-12-24T10:00:00+01:00",
    "end": "2026-12-24T11:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/andreas-fischer-20261224T0900.ics"
-  }
- ],
- "antonia-deeson": [
-  {
-   "start": "2026-12-26T17:00:00+01:00",
-   "end": "2026-12-26T18:00:00+01:00",
-   "fixed": false,
-   "ics": "cal/show/antonia-deeson-20261226T1600.ics"
   }
  ],
  "antonio-rodriguez": [
@@ -113,15 +119,33 @@
   {
    "start": "2026-12-23T15:00:00+01:00",
    "end": "2026-12-23T16:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/asiich-20261223T1400.ics"
+  },
+  {
+   "start": "2026-12-30T12:00:00+01:00",
+   "end": "2026-12-30T13:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/asiich-20261230T1100.ics"
+  },
+  {
+   "start": "2027-01-20T15:00:00+01:00",
+   "end": "2027-01-20T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/asiich-20270120T1400.ics"
+  },
+  {
+   "start": "2027-02-11T15:00:00+01:00",
+   "end": "2027-02-11T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/asiich-20270211T1400.ics"
   }
  ],
  "b-a-r-t-w": [
   {
    "start": "2026-12-27T15:00:00+01:00",
    "end": "2026-12-27T16:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/b-a-r-t-w-20261227T1400.ics"
   }
  ],
@@ -137,7 +161,7 @@
   {
    "start": "2026-12-27T17:00:00+01:00",
    "end": "2026-12-27T18:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/bixo-20261227T1600.ics"
   },
   {
@@ -175,7 +199,7 @@
   {
    "start": "2026-12-26T01:00:00+01:00",
    "end": "2026-12-26T02:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/boza-20261226T0000.ics"
   }
  ],
@@ -199,6 +223,12 @@
    "end": "2027-02-04T18:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/cfbt-20270204T1600.ics"
+  },
+  {
+   "start": "2027-03-04T19:00:00+01:00",
+   "end": "2027-03-04T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/cfbt-20270304T1800.ics"
   }
  ],
  "chester-c": [
@@ -209,13 +239,23 @@
    "ics": "cal/show/chester-c-20261230T1900.ics"
   }
  ],
- "david-cee": [
+ "chucks-rsa": [
   {
-   "start": "2026-12-17T22:00:00+01:00",
-   "end": "2026-12-17T23:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/david-cee-20261217T2100.ics"
-  },
+   "start": "2026-12-30T02:00:00+01:00",
+   "end": "2026-12-30T03:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/chucks-rsa-20261230T0100.ics"
+  }
+ ],
+ "clements": [
+  {
+   "start": "2027-03-15T07:00:00+01:00",
+   "end": "2027-03-15T08:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/clements-20270315T0600.ics"
+  }
+ ],
+ "david-cee": [
   {
    "start": "2027-01-14T22:00:00+01:00",
    "end": "2027-01-14T23:00:00+01:00",
@@ -223,13 +263,15 @@
    "ics": "cal/show/david-cee-20270114T2100.ics"
   }
  ],
- "deeafro": [
+ "dee-j-pava": [
   {
-   "start": "2026-12-24T13:00:00+01:00",
-   "end": "2026-12-24T14:00:00+01:00",
+   "start": "2027-01-05T14:00:00+01:00",
+   "end": "2027-01-05T15:00:00+01:00",
    "fixed": false,
-   "ics": "cal/show/deeafro-20261224T1200.ics"
-  },
+   "ics": "cal/show/dee-j-pava-20270105T1300.ics"
+  }
+ ],
+ "deeafro": [
   {
    "start": "2027-01-28T15:00:00+01:00",
    "end": "2027-01-28T16:00:00+01:00",
@@ -239,26 +281,44 @@
  ],
  "deep-k": [
   {
-   "start": "2026-12-20T19:00:00+01:00",
-   "end": "2026-12-20T20:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/deep-k-20261220T1800.ics"
+   "start": "2027-01-21T14:00:00+01:00",
+   "end": "2027-01-21T15:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/deep-k-20270121T1300.ics"
   }
  ],
  "dennis-feldmann": [
   {
    "start": "2026-12-27T16:00:00+01:00",
    "end": "2026-12-27T17:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/dennis-feldmann-20261227T1500.ics"
+  },
+  {
+   "start": "2027-01-30T17:00:00+01:00",
+   "end": "2027-01-30T18:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dennis-feldmann-20270130T1600.ics"
+  },
+  {
+   "start": "2027-02-27T17:00:00+01:00",
+   "end": "2027-02-27T18:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dennis-feldmann-20270227T1600.ics"
   }
  ],
  "dj-akoj": [
   {
    "start": "2026-12-24T21:00:00+01:00",
    "end": "2026-12-24T22:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/dj-akoj-20261224T2000.ics"
+  },
+  {
+   "start": "2026-12-31T09:00:00+01:00",
+   "end": "2026-12-31T10:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-akoj-20261231T0800.ics"
   },
   {
    "start": "2027-01-07T20:00:00+01:00",
@@ -277,6 +337,24 @@
    "end": "2027-02-04T21:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/dj-akoj-20270204T1900.ics"
+  },
+  {
+   "start": "2027-02-18T21:00:00+01:00",
+   "end": "2027-02-18T22:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-akoj-20270218T2000.ics"
+  },
+  {
+   "start": "2027-03-04T20:00:00+01:00",
+   "end": "2027-03-04T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-akoj-20270304T1900.ics"
+  },
+  {
+   "start": "2027-03-18T21:00:00+01:00",
+   "end": "2027-03-18T22:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-akoj-20270318T2000.ics"
   }
  ],
  "dj-alex-lees": [
@@ -287,13 +365,15 @@
    "ics": "cal/show/dj-alex-lees-20270223T0800.ics"
   }
  ],
- "dj-bk": [
+ "dj-big-cola": [
   {
-   "start": "2026-12-17T18:00:00+01:00",
-   "end": "2026-12-17T19:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dj-bk-20261217T1700.ics"
-  },
+   "start": "2027-01-06T13:00:00+01:00",
+   "end": "2027-01-06T14:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-big-cola-20270106T1200.ics"
+  }
+ ],
+ "dj-bk": [
   {
    "start": "2027-01-07T18:00:00+01:00",
    "end": "2027-01-07T19:00:00+01:00",
@@ -359,15 +439,15 @@
    "end": "2027-06-03T19:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/dj-bk-20270603T1600.ics"
+  },
+  {
+   "start": "2027-06-17T18:00:00+02:00",
+   "end": "2027-06-17T19:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/dj-bk-20270617T1600.ics"
   }
  ],
  "dj-cuccino": [
-  {
-   "start": "2026-12-17T15:00:00+01:00",
-   "end": "2026-12-17T16:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dj-cuccino-20261217T1400.ics"
-  },
   {
    "start": "2027-01-07T15:00:00+01:00",
    "end": "2027-01-07T16:00:00+01:00",
@@ -379,6 +459,12 @@
    "end": "2027-01-19T16:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/dj-cuccino-20270119T1400.ics"
+  },
+  {
+   "start": "2027-02-16T15:00:00+01:00",
+   "end": "2027-02-16T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-cuccino-20270216T1400.ics"
   },
   {
    "start": "2027-03-09T10:00:00+01:00",
@@ -403,7 +489,7 @@
   {
    "start": "2026-12-27T20:00:00+01:00",
    "end": "2026-12-27T21:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/dj-dan-carver-20261227T1900.ics"
   },
   {
@@ -483,7 +569,7 @@
   {
    "start": "2026-12-27T01:00:00+01:00",
    "end": "2026-12-27T02:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/dj-day-v-20261227T0000.ics"
   }
  ],
@@ -493,14 +579,12 @@
    "end": "2027-01-07T22:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/dj-du-jour-20270107T2000.ics"
-  }
- ],
- "dj-ellis-dee": [
+  },
   {
-   "start": "2026-12-16T18:00:00+01:00",
-   "end": "2026-12-16T19:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dj-ellis-dee-20261216T1700.ics"
+   "start": "2027-02-18T15:00:00+01:00",
+   "end": "2027-02-18T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-du-jour-20270218T1400.ics"
   }
  ],
  "dj-erikk-raphael": [
@@ -515,6 +599,18 @@
    "end": "2027-01-03T21:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/dj-erikk-raphael-20270103T1900.ics"
+  },
+  {
+   "start": "2027-02-06T19:00:00+01:00",
+   "end": "2027-02-06T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-erikk-raphael-20270206T1800.ics"
+  },
+  {
+   "start": "2027-03-06T18:00:00+01:00",
+   "end": "2027-03-06T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-erikk-raphael-20270306T1700.ics"
   }
  ],
  "dj-eve-lin": [
@@ -523,29 +619,19 @@
    "end": "2026-12-29T16:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/dj-eve-lin-20261229T1400.ics"
-  }
- ],
- "dj-g-i-o-giovanni": [
+  },
   {
-   "start": "2026-12-17T21:00:00+01:00",
-   "end": "2026-12-17T22:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dj-g-i-o-giovanni-20261217T2000.ics"
-  }
- ],
- "dj-gmaj": [
-  {
-   "start": "2026-12-15T17:00:00+01:00",
-   "end": "2026-12-15T18:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dj-gmaj-20261215T1600.ics"
+   "start": "2026-12-31T10:00:00+01:00",
+   "end": "2026-12-31T11:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-eve-lin-20261231T0900.ics"
   }
  ],
  "dj-iperformer": [
   {
    "start": "2026-12-24T22:00:00+01:00",
    "end": "2026-12-24T23:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/dj-iperformer-20261224T2100.ics"
   }
  ],
@@ -591,13 +677,31 @@
    "end": "2027-02-28T19:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/dj-ka-h-register-20270228T1700.ics"
+  },
+  {
+   "start": "2027-03-06T20:00:00+01:00",
+   "end": "2027-03-06T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-ka-h-register-20270306T1900.ics"
+  },
+  {
+   "start": "2027-03-14T18:00:00+01:00",
+   "end": "2027-03-14T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-ka-h-register-20270314T1700.ics"
+  },
+  {
+   "start": "2027-03-20T23:00:00+01:00",
+   "end": "2027-03-21T00:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-ka-h-register-20270320T2200.ics"
   }
  ],
  "dj-karl-donovan": [
   {
    "start": "2026-12-27T21:00:00+01:00",
    "end": "2026-12-27T22:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/dj-karl-donovan-20261227T2000.ics"
   },
   {
@@ -611,17 +715,17 @@
   {
    "start": "2026-12-26T15:00:00+01:00",
    "end": "2026-12-26T16:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/dj-kevin-rucker-20261226T1400.ics"
+  },
+  {
+   "start": "2027-01-30T15:00:00+01:00",
+   "end": "2027-01-30T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-kevin-rucker-20270130T1400.ics"
   }
  ],
  "dj-leemac": [
-  {
-   "start": "2026-12-15T10:00:00+01:00",
-   "end": "2026-12-15T11:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dj-leemac-20261215T0900.ics"
-  },
   {
    "start": "2027-01-19T10:00:00+01:00",
    "end": "2027-01-19T11:00:00+01:00",
@@ -651,22 +755,28 @@
    "end": "2027-05-18T11:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/dj-leemac-20270518T0800.ics"
+  },
+  {
+   "start": "2027-06-15T10:00:00+02:00",
+   "end": "2027-06-15T11:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/dj-leemac-20270615T0800.ics"
   }
  ],
  "dj-leniwave": [
   {
    "start": "2026-12-24T18:00:00+01:00",
    "end": "2026-12-24T19:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/dj-leniwave-20261224T1700.ics"
   }
  ],
  "dj-mapj": [
   {
-   "start": "2026-12-20T22:00:00+01:00",
-   "end": "2026-12-20T23:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dj-mapj-20261220T2100.ics"
+   "start": "2027-01-24T22:00:00+01:00",
+   "end": "2027-01-24T23:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-mapj-20270124T2100.ics"
   }
  ],
  "dj-pleasure": [
@@ -693,23 +803,29 @@
  ],
  "dj-ronybee": [
   {
-   "start": "2026-12-15T20:00:00+01:00",
-   "end": "2026-12-15T21:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dj-ronybee-20261215T1900.ics"
-  },
-  {
    "start": "2027-01-13T20:00:00+01:00",
    "end": "2027-01-13T21:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/dj-ronybee-20270113T1900.ics"
+  },
+  {
+   "start": "2027-02-17T20:00:00+01:00",
+   "end": "2027-02-17T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-ronybee-20270217T1900.ics"
+  },
+  {
+   "start": "2027-03-10T20:00:00+01:00",
+   "end": "2027-03-10T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-ronybee-20270310T1900.ics"
   }
  ],
  "dj-sabsonic": [
   {
    "start": "2026-12-22T20:00:00+01:00",
    "end": "2026-12-22T21:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/dj-sabsonic-20261222T1900.ics"
   },
   {
@@ -783,7 +899,7 @@
   {
    "start": "2026-12-24T03:00:00+01:00",
    "end": "2026-12-24T04:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/dj-scratch-20261224T0200.ics"
   },
   {
@@ -797,6 +913,12 @@
    "end": "2027-01-26T16:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/dj-scratch-20270126T1400.ics"
+  },
+  {
+   "start": "2027-02-25T13:00:00+01:00",
+   "end": "2027-02-25T14:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-scratch-20270225T1200.ics"
   }
  ],
  "dj-speedy": [
@@ -831,7 +953,7 @@
   {
    "start": "2026-12-23T20:00:00+01:00",
    "end": "2026-12-23T21:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/djcj-20261223T1900.ics"
   },
   {
@@ -855,29 +977,31 @@
  ],
  "djette-mfk": [
   {
-   "start": "2026-12-20T21:00:00+01:00",
-   "end": "2026-12-20T22:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/djette-mfk-20261220T2000.ics"
-  },
-  {
    "start": "2027-01-17T20:00:00+01:00",
    "end": "2027-01-17T21:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/djette-mfk-20270117T1900.ics"
+  },
+  {
+   "start": "2027-01-31T19:00:00+01:00",
+   "end": "2027-01-31T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/djette-mfk-20270131T1800.ics"
+  }
+ ],
+ "dr-gee": [
+  {
+   "start": "2027-01-05T21:00:00+01:00",
+   "end": "2027-01-05T22:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dr-gee-20270105T2000.ics"
   }
  ],
  "dworak": [
   {
-   "start": "2026-12-19T18:00:00+01:00",
-   "end": "2026-12-19T19:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dworak-20261219T1700.ics"
-  },
-  {
    "start": "2026-12-26T18:00:00+01:00",
    "end": "2026-12-26T19:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/dworak-20261226T1700.ics"
   }
  ],
@@ -885,17 +1009,29 @@
   {
    "start": "2026-12-27T19:00:00+01:00",
    "end": "2026-12-27T20:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/el-ay-kay-20261227T1800.ics"
+  },
+  {
+   "start": "2027-01-30T18:00:00+01:00",
+   "end": "2027-01-30T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/el-ay-kay-20270130T1700.ics"
+  },
+  {
+   "start": "2027-02-27T16:00:00+01:00",
+   "end": "2027-02-27T17:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/el-ay-kay-20270227T1500.ics"
+  },
+  {
+   "start": "2027-03-20T16:00:00+01:00",
+   "end": "2027-03-20T17:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/el-ay-kay-20270320T1500.ics"
   }
  ],
  "frank-tyra": [
-  {
-   "start": "2026-12-18T19:00:00+01:00",
-   "end": "2026-12-18T20:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/frank-tyra-20261218T1800.ics"
-  },
   {
    "start": "2027-01-15T19:00:00+01:00",
    "end": "2027-01-15T20:00:00+01:00",
@@ -925,6 +1061,12 @@
    "end": "2027-05-21T20:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/frank-tyra-20270521T1700.ics"
+  },
+  {
+   "start": "2027-06-18T19:00:00+02:00",
+   "end": "2027-06-18T20:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/frank-tyra-20270618T1700.ics"
   }
  ],
  "garpox": [
@@ -937,10 +1079,18 @@
  ],
  "gatto": [
   {
-   "start": "2026-12-19T01:00:00+01:00",
-   "end": "2026-12-19T02:00:00+01:00",
+   "start": "2027-01-30T01:00:00+01:00",
+   "end": "2027-01-30T02:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/gatto-20270130T0000.ics"
+  }
+ ],
+ "gav-kemp": [
+  {
+   "start": "2026-12-27T12:00:00+01:00",
+   "end": "2026-12-27T13:00:00+01:00",
    "fixed": true,
-   "ics": "cal/show/gatto-20261219T0000.ics"
+   "ics": "cal/show/gav-kemp-20261227T1100.ics"
   }
  ],
  "green-mirror": [
@@ -949,6 +1099,12 @@
    "end": "2026-12-29T21:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/green-mirror-20261229T1900.ics"
+  },
+  {
+   "start": "2027-01-20T14:00:00+01:00",
+   "end": "2027-01-20T15:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/green-mirror-20270120T1300.ics"
   }
  ],
  "gregooz": [
@@ -987,13 +1143,19 @@
  ],
  "hellaehill": [
   {
-   "start": "2026-12-17T17:00:00+01:00",
-   "end": "2026-12-17T18:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/hellaehill-20261217T1600.ics"
+   "start": "2027-01-21T22:00:00+01:00",
+   "end": "2027-01-21T23:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/hellaehill-20270121T2100.ics"
   }
  ],
  "husbeat": [
+  {
+   "start": "2026-12-29T21:00:00+01:00",
+   "end": "2026-12-29T22:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/husbeat-20261229T2000.ics"
+  },
   {
    "start": "2027-01-21T20:00:00+01:00",
    "end": "2027-01-21T21:00:00+01:00",
@@ -1005,6 +1167,12 @@
    "end": "2027-02-18T20:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/husbeat-20270218T1800.ics"
+  },
+  {
+   "start": "2027-03-18T19:00:00+01:00",
+   "end": "2027-03-18T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/husbeat-20270318T1800.ics"
   }
  ],
  "ian-p": [
@@ -1029,12 +1197,6 @@
  ],
  "il-parlongo": [
   {
-   "start": "2026-12-17T20:00:00+01:00",
-   "end": "2026-12-17T21:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/il-parlongo-20261217T1900.ics"
-  },
-  {
    "start": "2027-01-20T18:00:00+01:00",
    "end": "2027-01-20T19:00:00+01:00",
    "fixed": false,
@@ -1045,6 +1207,12 @@
    "end": "2027-02-18T18:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/il-parlongo-20270218T1600.ics"
+  },
+  {
+   "start": "2027-03-18T22:00:00+01:00",
+   "end": "2027-03-18T23:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/il-parlongo-20270318T2100.ics"
   }
  ],
  "itchy-lemon": [
@@ -1056,12 +1224,6 @@
   }
  ],
  "james-bidwell": [
-  {
-   "start": "2026-12-18T21:00:00+01:00",
-   "end": "2026-12-18T22:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/james-bidwell-20261218T2000.ics"
-  },
   {
    "start": "2027-01-29T21:00:00+01:00",
    "end": "2027-01-29T22:00:00+01:00",
@@ -1079,8 +1241,14 @@
   {
    "start": "2026-12-24T19:00:00+01:00",
    "end": "2026-12-24T20:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/jan-syre-20261224T1800.ics"
+  },
+  {
+   "start": "2026-12-29T23:00:00+01:00",
+   "end": "2026-12-30T00:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/jan-syre-20261229T2200.ics"
   },
   {
    "start": "2026-12-31T19:00:00+01:00",
@@ -1111,19 +1279,25 @@
    "end": "2027-02-25T20:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/jan-syre-20270225T1800.ics"
+  },
+  {
+   "start": "2027-03-18T20:00:00+01:00",
+   "end": "2027-03-18T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/jan-syre-20270318T1900.ics"
   }
  ],
  "john-alenca": [
   {
-   "start": "2026-12-19T22:00:00+01:00",
-   "end": "2026-12-19T23:00:00+01:00",
+   "start": "2026-12-25T15:00:00+01:00",
+   "end": "2026-12-25T16:00:00+01:00",
    "fixed": true,
-   "ics": "cal/show/john-alenca-20261219T2100.ics"
+   "ics": "cal/show/john-alenca-20261225T1400.ics"
   },
   {
    "start": "2026-12-26T22:00:00+01:00",
    "end": "2026-12-26T23:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/john-alenca-20261226T2100.ics"
   },
   {
@@ -1173,13 +1347,25 @@
    "end": "2027-02-20T23:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/john-alenca-20270220T2100.ics"
+  },
+  {
+   "start": "2027-03-06T23:00:00+01:00",
+   "end": "2027-03-07T00:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/john-alenca-20270306T2200.ics"
+  },
+  {
+   "start": "2027-03-13T22:00:00+01:00",
+   "end": "2027-03-13T23:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/john-alenca-20270313T2100.ics"
   }
  ],
  "john-gabriel": [
   {
    "start": "2026-12-25T18:00:00+01:00",
    "end": "2026-12-25T19:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/john-gabriel-20261225T1700.ics"
   }
  ],
@@ -1187,17 +1373,11 @@
   {
    "start": "2026-12-24T12:00:00+01:00",
    "end": "2026-12-24T13:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/joven-peterson-20261224T1100.ics"
   }
  ],
  "kas-money": [
-  {
-   "start": "2026-12-17T19:00:00+01:00",
-   "end": "2026-12-17T20:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/kas-money-20261217T1800.ics"
-  },
   {
    "start": "2027-01-28T11:00:00+01:00",
    "end": "2027-01-28T12:00:00+01:00",
@@ -1223,8 +1403,16 @@
   {
    "start": "2026-12-26T16:00:00+01:00",
    "end": "2026-12-26T17:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/l-iii-v-20261226T1500.ics"
+  }
+ ],
+ "lenardj": [
+  {
+   "start": "2026-12-22T19:00:00+01:00",
+   "end": "2026-12-22T20:00:00+01:00",
+   "fixed": true,
+   "ics": "cal/show/lenardj-20261222T1800.ics"
   }
  ],
  "lp-remix": [
@@ -1273,11 +1461,31 @@
    "ics": "cal/show/luca-pigatto-20261231T1500.ics"
   }
  ],
+ "maik": [
+  {
+   "start": "2026-12-31T08:00:00+01:00",
+   "end": "2026-12-31T09:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/maik-20261231T0700.ics"
+  },
+  {
+   "start": "2027-01-28T13:00:00+01:00",
+   "end": "2027-01-28T14:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/maik-20270128T1200.ics"
+  },
+  {
+   "start": "2027-02-25T12:00:00+01:00",
+   "end": "2027-02-25T13:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/maik-20270225T1100.ics"
+  }
+ ],
  "mani": [
   {
    "start": "2026-12-22T15:00:00+01:00",
    "end": "2026-12-22T16:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/mani-20261222T1400.ics"
   },
   {
@@ -1305,10 +1513,10 @@
  ],
  "matthew-mares": [
   {
-   "start": "2026-12-15T19:00:00+01:00",
-   "end": "2026-12-15T20:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/matthew-mares-20261215T1800.ics"
+   "start": "2027-01-13T19:00:00+01:00",
+   "end": "2027-01-13T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/matthew-mares-20270113T1800.ics"
   }
  ],
  "maxim-beller": [
@@ -1335,7 +1543,7 @@
   {
    "start": "2026-12-27T18:00:00+01:00",
    "end": "2026-12-27T19:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/michele-carrea-20261227T1700.ics"
   },
   {
@@ -1343,15 +1551,15 @@
    "end": "2027-01-31T19:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/michele-carrea-20270131T1700.ics"
+  },
+  {
+   "start": "2027-02-28T16:00:00+01:00",
+   "end": "2027-02-28T17:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/michele-carrea-20270228T1500.ics"
   }
  ],
  "midular": [
-  {
-   "start": "2026-12-17T14:00:00+01:00",
-   "end": "2026-12-17T15:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/midular-20261217T1300.ics"
-  },
   {
    "start": "2027-01-13T15:00:00+01:00",
    "end": "2027-01-13T16:00:00+01:00",
@@ -1369,24 +1577,48 @@
   {
    "start": "2026-12-25T19:00:00+01:00",
    "end": "2026-12-25T20:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/monobosso-20261225T1800.ics"
+  },
+  {
+   "start": "2027-01-30T20:00:00+01:00",
+   "end": "2027-01-30T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/monobosso-20270130T1900.ics"
   }
  ],
  "mosca": [
   {
    "start": "2026-12-22T14:00:00+01:00",
    "end": "2026-12-22T15:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/mosca-20261222T1300.ics"
+  },
+  {
+   "start": "2027-01-14T14:00:00+01:00",
+   "end": "2027-01-14T15:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/mosca-20270114T1300.ics"
   }
  ],
  "mr-taffu-dj": [
+  {
+   "start": "2026-12-30T07:00:00+01:00",
+   "end": "2026-12-30T08:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/mr-taffu-dj-20261230T0600.ics"
+  },
   {
    "start": "2027-01-06T21:00:00+01:00",
    "end": "2027-01-06T22:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/mr-taffu-dj-20270106T2000.ics"
+  },
+  {
+   "start": "2027-02-04T21:00:00+01:00",
+   "end": "2027-02-04T22:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/mr-taffu-dj-20270204T2000.ics"
   }
  ],
  "newman": [
@@ -1405,15 +1637,9 @@
  ],
  "nyc-og-dj-bonds": [
   {
-   "start": "2026-12-19T21:00:00+01:00",
-   "end": "2026-12-19T22:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/nyc-og-dj-bonds-20261219T2000.ics"
-  },
-  {
    "start": "2026-12-26T21:00:00+01:00",
    "end": "2026-12-26T22:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/nyc-og-dj-bonds-20261226T2000.ics"
   },
   {
@@ -1559,6 +1785,28 @@
    "end": "2027-06-12T22:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/nyc-og-dj-bonds-20270612T1900.ics"
+  },
+  {
+   "start": "2027-06-19T21:00:00+02:00",
+   "end": "2027-06-19T22:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/nyc-og-dj-bonds-20270619T1900.ics"
+  }
+ ],
+ "oneofyou": [
+  {
+   "start": "2027-01-01T01:00:00+01:00",
+   "end": "2027-01-01T02:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/oneofyou-20270101T0000.ics"
+  }
+ ],
+ "p-la-cangri-boss-of-the-block": [
+  {
+   "start": "2026-12-31T04:00:00+01:00",
+   "end": "2026-12-31T05:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/p-la-cangri-boss-of-the-block-20261231T0300.ics"
   }
  ],
  "paul-scenic": [
@@ -1571,6 +1819,12 @@
  ],
  "phonomoon": [
   {
+   "start": "2026-12-25T16:00:00+01:00",
+   "end": "2026-12-25T17:00:00+01:00",
+   "fixed": true,
+   "ics": "cal/show/phonomoon-20261225T1500.ics"
+  },
+  {
    "start": "2027-01-29T23:00:00+01:00",
    "end": "2027-01-30T00:00:00+01:00",
    "fixed": false,
@@ -1579,41 +1833,77 @@
  ],
  "pm2am": [
   {
+   "start": "2026-12-30T10:00:00+01:00",
+   "end": "2026-12-30T11:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/pm2am-20261230T0900.ics"
+  },
+  {
    "start": "2026-12-31T15:00:00+01:00",
    "end": "2026-12-31T16:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/pm2am-20261231T1400.ics"
+  },
+  {
+   "start": "2027-01-28T14:00:00+01:00",
+   "end": "2027-01-28T15:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/pm2am-20270128T1300.ics"
+  },
+  {
+   "start": "2027-02-25T15:00:00+01:00",
+   "end": "2027-02-25T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/pm2am-20270225T1400.ics"
   }
  ],
  "renoir": [
   {
    "start": "2026-12-25T20:00:00+01:00",
    "end": "2026-12-25T21:00:00+01:00",
-   "fixed": false,
-   "ics": "cal/show/renoir-20261225T1900.ics"
-  }
- ],
- "robert-james-perkins": [
-  {
-   "start": "2026-12-16T14:00:00+01:00",
-   "end": "2026-12-16T15:00:00+01:00",
    "fixed": true,
-   "ics": "cal/show/robert-james-perkins-20261216T1300.ics"
+   "ics": "cal/show/renoir-20261225T1900.ics"
+  },
+  {
+   "start": "2027-01-29T20:00:00+01:00",
+   "end": "2027-01-29T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/renoir-20270129T1900.ics"
+  },
+  {
+   "start": "2027-02-26T20:00:00+01:00",
+   "end": "2027-02-26T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/renoir-20270226T1900.ics"
   }
  ],
  "roggen": [
   {
-   "start": "2026-12-19T20:00:00+01:00",
-   "end": "2026-12-19T21:00:00+01:00",
+   "start": "2026-12-25T13:00:00+01:00",
+   "end": "2026-12-25T14:00:00+01:00",
    "fixed": true,
-   "ics": "cal/show/roggen-20261219T1900.ics"
+   "ics": "cal/show/roggen-20261225T1200.ics"
+  }
+ ],
+ "sal-corson": [
+  {
+   "start": "2026-12-31T03:00:00+01:00",
+   "end": "2026-12-31T04:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/sal-corson-20261231T0200.ics"
+  },
+  {
+   "start": "2027-01-27T18:00:00+01:00",
+   "end": "2027-01-27T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/sal-corson-20270127T1700.ics"
   }
  ],
  "scottie-hart": [
   {
    "start": "2026-12-27T22:00:00+01:00",
    "end": "2026-12-27T23:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/scottie-hart-20261227T2100.ics"
   },
   {
@@ -1623,13 +1913,15 @@
    "ics": "cal/show/scottie-hart-20270101T1900.ics"
   }
  ],
- "sevenminds": [
+ "scotty-bounce": [
   {
-   "start": "2026-12-16T22:00:00+01:00",
-   "end": "2026-12-16T23:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/sevenminds-20261216T2100.ics"
-  },
+   "start": "2027-01-05T01:00:00+01:00",
+   "end": "2027-01-05T02:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/scotty-bounce-20270105T0000.ics"
+  }
+ ],
+ "sevenminds": [
   {
    "start": "2027-01-20T22:00:00+01:00",
    "end": "2027-01-20T23:00:00+01:00",
@@ -1659,15 +1951,15 @@
    "end": "2027-05-19T23:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/sevenminds-20270519T2000.ics"
+  },
+  {
+   "start": "2027-06-16T22:00:00+02:00",
+   "end": "2027-06-16T23:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/sevenminds-20270616T2000.ics"
   }
  ],
  "shyamasutra": [
-  {
-   "start": "2026-12-17T16:00:00+01:00",
-   "end": "2026-12-17T17:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/shyamasutra-20261217T1500.ics"
-  },
   {
    "start": "2027-01-21T16:00:00+01:00",
    "end": "2027-01-21T17:00:00+01:00",
@@ -1697,13 +1989,19 @@
    "end": "2027-05-20T17:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/shyamasutra-20270520T1400.ics"
+  },
+  {
+   "start": "2027-06-17T16:00:00+02:00",
+   "end": "2027-06-17T17:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/shyamasutra-20270617T1400.ics"
   }
  ],
  "simone-p": [
   {
    "start": "2026-12-24T14:00:00+01:00",
    "end": "2026-12-24T15:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/simone-p-20261224T1300.ics"
   },
   {
@@ -1711,13 +2009,19 @@
    "end": "2026-12-31T22:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/simone-p-20261231T2000.ics"
+  },
+  {
+   "start": "2027-01-28T18:00:00+01:00",
+   "end": "2027-01-28T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/simone-p-20270128T1700.ics"
   }
  ],
  "sir-phelentine": [
   {
    "start": "2026-12-24T17:00:00+01:00",
    "end": "2026-12-24T18:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/sir-phelentine-20261224T1600.ics"
   }
  ],
@@ -1733,6 +2037,12 @@
    "end": "2027-01-05T16:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/smbeats-20270105T1400.ics"
+  },
+  {
+   "start": "2027-01-20T19:00:00+01:00",
+   "end": "2027-01-20T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/smbeats-20270120T1800.ics"
   }
  ],
  "smiley": [
@@ -1753,7 +2063,7 @@
   {
    "start": "2026-12-24T20:00:00+01:00",
    "end": "2026-12-24T21:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/souljan-20261224T1900.ics"
   },
   {
@@ -1835,15 +2145,15 @@
    "end": "2027-01-26T19:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/soulmates-20270126T1700.ics"
+  },
+  {
+   "start": "2027-02-23T18:00:00+01:00",
+   "end": "2027-02-23T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/soulmates-20270223T1700.ics"
   }
  ],
  "spacemonkey": [
-  {
-   "start": "2026-12-19T19:00:00+01:00",
-   "end": "2026-12-19T20:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/spacemonkey-20261219T1800.ics"
-  },
   {
    "start": "2027-01-16T19:00:00+01:00",
    "end": "2027-01-16T20:00:00+01:00",
@@ -1873,22 +2183,34 @@
    "end": "2027-05-15T20:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/spacemonkey-20270515T1700.ics"
-  }
- ],
- "spee-deejay": [
+  },
   {
-   "start": "2026-12-19T16:00:00+01:00",
-   "end": "2026-12-19T17:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/spee-deejay-20261219T1500.ics"
-  }
- ],
- "the-housekeeper": [
-  {
-   "start": "2026-12-30T19:00:00+01:00",
-   "end": "2026-12-30T20:00:00+01:00",
+   "start": "2027-06-19T19:00:00+02:00",
+   "end": "2027-06-19T20:00:00+02:00",
    "fixed": false,
-   "ics": "cal/show/the-housekeeper-20261230T1800.ics"
+   "ics": "cal/show/spacemonkey-20270619T1700.ics"
+  }
+ ],
+ "st-rm": [
+  {
+   "start": "2027-01-01T16:00:00+01:00",
+   "end": "2027-01-01T17:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/st-rm-20270101T1500.ics"
+  }
+ ],
+ "stas": [
+  {
+   "start": "2026-12-24T23:00:00+01:00",
+   "end": "2026-12-25T00:00:00+01:00",
+   "fixed": true,
+   "ics": "cal/show/stas-20261224T2200.ics"
+  },
+  {
+   "start": "2026-12-31T01:00:00+01:00",
+   "end": "2026-12-31T02:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/stas-20261231T0000.ics"
   }
  ],
  "toni-mesas-dj": [
@@ -1903,15 +2225,21 @@
   {
    "start": "2026-12-23T17:00:00+01:00",
    "end": "2026-12-23T18:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/volar-20261223T1600.ics"
+  },
+  {
+   "start": "2027-01-13T17:00:00+01:00",
+   "end": "2027-01-13T18:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/volar-20270113T1600.ics"
   }
  ],
  "webby83": [
   {
    "start": "2026-12-26T23:00:00+01:00",
    "end": "2026-12-27T00:00:00+01:00",
-   "fixed": false,
+   "fixed": true,
    "ics": "cal/show/webby83-20261226T2200.ics"
   }
  ],
@@ -1919,16 +2247,8 @@
   {
    "start": "2026-12-27T11:00:00+01:00",
    "end": "2026-12-27T12:00:00+01:00",
-   "fixed": false,
-   "ics": "cal/show/will-j-20261227T1000.ics"
-  }
- ],
- "yaz-kay": [
-  {
-   "start": "2026-12-16T17:00:00+01:00",
-   "end": "2026-12-16T18:00:00+01:00",
    "fixed": true,
-   "ics": "cal/show/yaz-kay-20261216T1600.ics"
+   "ics": "cal/show/will-j-20261227T1000.ics"
   }
  ]
 }

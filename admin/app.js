@@ -2,9 +2,16 @@
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
 import { welcomeMail } from "../portal/welcome-mail.js";
 import { requestDeclineMail } from "../portal/access-mail.js";
-import { startGuests } from "./guests.js?v=10";
-import { startTracks, endTracks } from "./tracks.js?v=3";
-import { startWheel } from "./wheel.js?v=5";
+import { startGuests } from "./guests.js?v=14";
+import { startTracks, endTracks } from "./tracks.js?v=7";
+import { startWheel } from "./wheel.js?v=59";
+import { startPush } from "./push.js?v=2";
+import { startStats } from "./stats.js?v=2";
+import { startTranslateKey } from "./translate.js?v=1";
+import { startPhotos } from "./photos.js?v=1";
+import { startActivity, stopActivity } from "../portal/activity.js?v=1";
+import { startLog } from "./activity.js?v=2";
+import { startSignups } from "./signups.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
@@ -24,7 +31,7 @@ $("#logout").addEventListener("click", () => authM.signOut(auth));
 
 authM.onAuthStateChanged(auth, async u => {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
-  unsub.forEach(f => f()); unsub = [];
+  unsub.forEach(f => f()); unsub = []; stopActivity();
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) { try { localStorage.removeItem("isrPreview"); } catch {} return show("login"); } // logged out: homepage empty again
   show("loading");
@@ -42,12 +49,14 @@ authM.onAuthStateChanged(auth, async u => {
     $("#logout2").onclick = () => authM.signOut(auth);
     return show("noadmin");
   }
+  startActivity({ uid: u.uid, email: u.email.toLowerCase(), role: "admin" }); // admin actions go into the activity log
   show("portal"); start();
 });
 
 document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
   document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== b.dataset.tab));
+  if (COMM) b.dataset.tab === "community" ? COMM.show() : COMM.hide();
 }));
 const badge = (id, n) => { $(id).hidden = !n; $(id).textContent = n; };
 const docs = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -70,7 +79,7 @@ function drawHours(cfg) {
 }
 function drawGrid() {
   const tier = $("#tierSel").value, hours = tier ? tierHours(SCFG, tier) : (SCFG.hours || DEFAULT.hours);
-  const who = [...new Set([...PEOPLE.filter(p => p.profile === tier).map(p => p.name), ...(TIERS[tier] || [])])];
+  const who = [...new Set([...PEOPLE.filter(p => p.profileBy === "admin" && p.profile === tier).map(p => p.name), ...(TIERS[tier] || [])])];
   $("#tierWho").textContent = tier ? (who.length ? "Mit diesem Profil: " + who.join(", ") : "Gerade kein Resident mit diesem Profil.") : "";
   $("#weeksAhead").value = tierAhead(SCFG, tier);
   $("#tierNotice").value = tierNotice(SCFG, tier);
@@ -79,12 +88,52 @@ function drawGrid() {
     `<button type="button" class="slot${(hours?.[d] || []).map(Number).includes(h) ? " on" : ""}" data-wd="${d}" data-h="${h}">${pad(h)}</button>`).join("")}</div></div>`).join("");
 }
 $("#tierSel").addEventListener("change", drawGrid);
+// the one test login of Mission Control (scripts/test_login.py, Dragan 18.12.2026): one login, switched here between the
+// resident and the guest view. Its guest booking key can be opened again for the next test.
+let TESTACC = null;
+function drawTest() {
+  const a = TESTACC, box = $("#testLogin"); if (!box) return;
+  if (!a) { box.innerHTML = '<p class="mute small">Der Test-Login wird gerade angelegt.</p>'; return; }
+  const inv = a.role === "guest" && !!a.testInvited, guest = a.role === "guest" && !inv, pv = a.role === "preview";
+  box.innerHTML = `<p><b>${esc(a.email)}</b> · zeigt gerade die <b>${inv ? "eingeladener Gast" : guest ? "Gast" : pv ? "Ex-Resident (Probezugang)" : "Resident"}</b>-Ansicht von Mission Control.</p>
+    <p class="mute small">Nie auf der Website, nicht in der Resident-Liste, nicht im Community-Chat. Gebuchte Test-Slots landen echt im Kalender: nach dem Test wieder absagen bzw. unten zurücksetzen.</p>
+    <div class="actions"><button class="btn${guest || pv || inv ? " ghost" : ""}" data-testrole="resident">Als Resident testen</button><button class="btn${guest ? "" : " ghost"}" data-testrole="guest">Als Gast testen</button><button class="btn${pv ? "" : " ghost"}" data-testrole="preview">Als Ex-Resident (Probezugang) testen</button><button class="btn${inv ? "" : " ghost"}" data-testrole="guest" data-testinvite>Als Gast mit Resident-Einladung testen</button>
+    <button class="btn ghost" data-testreset>Gast-Buchung zurücksetzen</button><a class="btn ghost" href="../resident/" target="_blank" rel="noopener">Mission Control öffnen</a></div><p class="msg" id="testMsg"></p>`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-testrole],[data-testreset]"); if (!b || !TESTACC) return;
+  try {
+    if (b.dataset.testrole) {
+      // guest with a resident invitation (Dragan 20.12.2026): the invitation card, the residencies and "Take a look inside"
+      const inv = "testinvite" in b.dataset, gid = TESTACC.gid || "isr-test";
+      if (b.dataset.testrole === "guest") await fsM.setDoc(fsM.doc(db, "guests", gid), { residentInviteAt: inv ? fsM.serverTimestamp() : fsM.deleteField() }, { merge: true });
+      await fsM.updateDoc(fsM.doc(db, "access", TESTACC.id), { role: b.dataset.testrole, testInvited: inv });
+      return setMsg($("#testMsg"), "Umgestellt. Mission Control mit dem Test-Login neu laden.", "ok");
+    }
+    const ref = fsM.doc(db, "guestBook", TESTACC.bookKey), k = await fsM.getDoc(ref);
+    if (k.exists() && k.data().slot) await fsM.deleteDoc(fsM.doc(db, "slots", k.data().slot)).catch(() => {});
+    await fsM.updateDoc(ref, { status: "open", slot: fsM.deleteField(), bookedAt: fsM.deleteField() });
+    setMsg($("#testMsg"), "Gast-Buchung zurückgesetzt, der Test-Login kann wieder einen Gast-Slot buchen.", "ok");
+  } catch (err) { setMsg($("#testMsg"), niceError(err, true), "err"); }
+});
+// preview logins of former residents (scripts/preview_invites.py, Dragan 19.12.2026): who was invited, who looked around,
+// who came back as a resident (access.previewBackAt, set by scripts/patreon_logins.py)
+function drawPreviews(all) {
+  const box = $("#previews"); if (!box) return;
+  const inv = all.filter(a => a.previewInvitedAt && !a.test), opened = inv.filter(a => a.previewStart), back = inv.filter(a => a.previewBackAt);
+  const last = a => (a.previewSeen || a.previewStart)?.seconds || 0;
+  const rows = [...back.map(a => ({ a, k: 2 })), ...opened.filter(a => !a.previewBackAt).sort((x, y) => last(y) - last(x)).map(a => ({ a, k: 1 }))];
+  box.innerHTML = `<p><b>${inv.length}</b> eingeladen · <b>${opened.length}</b> haben sich umgesehen · <b>${back.length}</b> wieder Resident</p>
+    <ul class="list">${rows.map(({ a, k }) => `<li><b>${esc(a.name || "")}</b> <span class="mute small">${esc(a.email || "")}</span> ${k === 2 ? '<span class="pill done">wieder Resident ✓</span>' : `<span class="pill">zuletzt ${esc(fmtTs(a.previewSeen || a.previewStart))}</span>`}</li>`).join("") || '<li class="mute small">Noch niemand hat den Probezugang geöffnet.</li>'}</ul>`;
+}
 function drawPeople() {
     const opts = cur => `<option value="">Automatisch (Patreon-Tier)</option>` + profileNames().map(n => `<option value="${esc(n)}"${n === cur ? " selected" : ""}>${esc(n)}</option>`).join("");
-    $("#people").innerHTML = PEOPLE.map(x => `<li><b>${esc(x.name)}</b> <span class="mute small">${esc(x.email)}</span>${x.disabled ? ' <span class="pill">gesperrt</span>' : ""}
-      <label class="small">Buchungsprofil <select data-profile="${esc(x.id)}">${opts(x.profile || "")}</select></label>
+    $("#people").innerHTML = PEOPLE.map(x => `<li><b>${esc(x.name)}</b> <span class="mute small">${esc(x.email)}</span>${x.disabled ? ' <span class="pill">gesperrt</span>' : ""}${x.lang ? ` <span class="pill" title="Sprache für Mission Control, Mails und Instagram">${esc(langName(x.lang))}</span>` : ""}
+      <label class="small">Buchungsprofil <select data-profile="${esc(x.id)}">${opts(x.profileBy === "admin" ? x.profile || "" : "")}</select></label>
       <div class="actions"><button class="btn ghost" data-resend="${esc(x.id)}">${x.invite ? "Willkommensmail erneut senden" : "Passwort-Link senden"}</button>${x.invite ? `<button class="btn ghost" data-copylink="${esc(inviteLink(x.invite))}">Link kopieren</button>` : ""}<button class="btn ${x.disabled ? "ghost" : "bad"}" data-toggle="${esc(x.id)}">${x.disabled ? "Wieder freischalten" : "Zugang sperren"}</button></div></li>`).join("") || '<li class="mute">Noch niemand eingeladen.</li>';
 }
+// the language a DJ picked in Mission Control (access/{uid}.lang), in German
+const langName = c => { try { return new Intl.DisplayNames(["de"], { type: "language" }).of(c) || c; } catch (e) { return c; } };
 const profileNames = () => [...new Set([...Object.keys(TIERS), ...Object.keys(SCFG.tiers || {})])].sort();
 $("#addProfile").addEventListener("click", async () => {
   const name = $("#newProfile").value.trim();
@@ -122,10 +171,28 @@ $("#blockForm").addEventListener("submit", async e => {
   } catch (err) { setMsg($("#blMsg"), err.code ? niceError(err, true) : err.message, "err"); }
 });
 
+// community chat: same view as the residents, plus moderation; ISR's fixed texts in German (resident/lang-3.js, column 0)
+let COMM = null;
+async function startComm() {
+  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=32"), import("../resident/lang-3.js?v=65")]);
+  const t = (s, v) => { let o = (S3[s] || [])[0] || s; if (v) o = o.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m); return o; };
+  const tab = document.querySelector('[data-tab="community"]');
+  COMM = startCommunity({ root: $("#community"), tab, me: auth.currentUser, acc: null, admin: true, t, tn: (n, a, b) => t(n === 1 ? a : b, { n }), LOC: "de-DE", LANG: "de" });
+  const c = COMM; unsub.push(() => { c.stop(); if (COMM === c) COMM = null; });
+  if (tab.getAttribute("aria-selected") === "true") COMM.show();
+}
+
 function start() {
+  startSignups(unsub); // how many have signed in to Mission Control so far, live (admin/signups.js)
   startGuests(unsub); // guest DJ mixes (admin/guests.js)
   startTracks(unsub); // residents' tracks for the daily rotation (admin/tracks.js)
   startWheel(unsub); // prize wheel wins (admin/wheel.js)
+  startPush(unsub); // push messages booked in Mission Control (admin/push.js)
+  startStats(unsub); // website statistics from Plausible (admin/stats.js)
+  startTranslateKey(unsub); // Claude API key for the community chat translations (admin/translate.js)
+  startPhotos(unsub); // residents' photos from "Your page" (admin/photos.js)
+  startLog(unsub); // activity log of Mission Control (admin/activity.js)
+  startComm(); // community chat of the residents (portal/community.js)
   // slots
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("date", ">=", ibizaNow().date), fsM.orderBy("date"), fsM.limit(300)), s => {
     const l = docs(s).sort((a, b) => a.id < b.id ? -1 : 1);
@@ -158,7 +225,7 @@ function start() {
   }));
   // shows
   unsub.push(fsM.onSnapshot(recent("shows"), s => {
-    const l = docs(s), nw = l.filter(x => x.status === "new"), done = l.filter(x => x.status !== "new").slice(0, 30);
+    const l = docs(s), nw = l.filter(x => x.status === "new"), done = l.filter(x => x.status !== "new" && !x.imported).slice(0, 30);  // imported: old form shows (scripts/form_import.py), handled in the sheet as before
     badge("#nShows", nw.length);
     $("#showsNew").innerHTML = nw.map(x => `<li><h3>${esc(x.name)} · ${esc(x.title)}${x.late ? ' <span class="pill late">nach Deadline</span>' : ""}</h3>
       <div class="mute small">Sendetermin <b>${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) + " Uhr" : ""}</b>${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.fileName)}${x.converted ? " (umgewandelt aus " + esc(x.origName || "") + ")" : ""} · ${mb(x.size || 0)} · hochgeladen ${esc(fmtTs(x.t))}</div>
@@ -169,7 +236,7 @@ function start() {
   }));
   // promo
   unsub.push(fsM.onSnapshot(recent("promo"), async s => {
-    const l = docs(s), nw = l.filter(x => x.status === "new"), done = l.filter(x => x.status !== "new").slice(0, 30);
+    const l = docs(s), nw = l.filter(x => x.status === "new"), done = l.filter(x => x.status !== "new" && !x.imported).slice(0, 30);  // imported: old form shows (scripts/form_import.py), handled in the sheet as before
     badge("#nPromo", nw.length);
     PROMO = Object.fromEntries(l.map(x => [x.id, x]));
     $("#promoNew").innerHTML = nw.map(x => `<li><h3>${esc(x.name)}${x.showDate ? " · Show am " + esc(fmtDate(x.showDate)) : ""}</h3>
@@ -188,8 +255,10 @@ function start() {
   }));
   // people
   unsub.push(fsM.onSnapshot(fsM.collection(db, "access"), s => {
-    const l = docs(s).sort((a, b) => a.name.localeCompare(b.name));
-    PEOPLE = l; drawGrid(); drawPeople();
+    // guest DJs have a login too (resident/guest.js), but they are no residents: not in this list
+    const all = docs(s); TESTACC = all.find(a => a.test) || null; drawTest();
+    const l = all.filter(a => a.role !== "guest" && a.role !== "preview" && !a.test).sort((a, b) => a.name.localeCompare(b.name));
+    PEOPLE = l; drawGrid(); drawPeople(); drawPreviews(all);
   }));
   // self sign-ups waiting for ISR (resident/app.js, scripts/access_requests.py)
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "requests"), fsM.where("status", "==", "pending")), s => {
@@ -236,7 +305,7 @@ const readOverrides = async () => {
 document.addEventListener("change", async e => {
   const sel = e.target.closest("[data-profile]");
   if (!sel) return;
-  try { await fsM.updateDoc(fsM.doc(db, "access", sel.dataset.profile), sel.value ? { profile: sel.value } : { profile: fsM.deleteField() }); }
+  try { await fsM.updateDoc(fsM.doc(db, "access", sel.dataset.profile), sel.value ? { profile: sel.value, profileBy: "admin" } : { profile: fsM.deleteField(), profileBy: fsM.deleteField() }); }
   catch (err) { alert(niceError(err, true)); }
 });
 document.addEventListener("click", async e => {

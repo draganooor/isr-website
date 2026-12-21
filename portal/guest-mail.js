@@ -62,13 +62,13 @@ Big love,
 Ibiza Stardust Radio`,
   supporterLabel: "Book your Supporter slot",
   residentSubject: "{name}, become a Resident DJ on Ibiza Stardust Radio",
-  residentLabel: "See the memberships on Patreon",
-  residentLink: "https://www.patreon.com/ibizastardustradio",
+  residentLabel: "Open your Mission Control",
+  residentLink: "", // empty = the guest's own Mission Control (mc), since 16.12.2026 residency starts there
   residentText: `Hey {name}!
 
-## Become Resident DJ by joining our Patreon program
+## Become a Resident DJ on Ibiza Stardust Radio
 
-We would like to invite you to our Patreon program for Resident DJs. We offer this membership only to the DJs who we think would fit perfectly in our team.
+We would like to invite you to become a Resident DJ on Ibiza Stardust Radio. We offer this residency only to the DJs who we think would fit perfectly in our team.
 
 The reason why we started this program is based on our own experience as DJs and music producers. We know how important it is to play regularly, to get feedback and be able to show your work to the world. A DJ Residency at a radio station is the perfect setup that can help you to develop as a DJ, to get response from your fans, get followers, and most important - play on a regular basis!
 
@@ -105,11 +105,13 @@ We have 250.000 unique monthly listeners, which makes us one of the most popular
 
 Our Resident Team currently consists of more than 250 Resident DJs from Spain, Italy, UK, Ireland, Netherlands, Germany, Australia, Brazil, Canada, USA, Japan, India, Dubai, Czech Republic, South Korea, Chile, France and more.
 
-We only have a few free slots. If there are no spots available at the moment, we recommend checking our Patreon page regularly.
+## How to become a Resident
 
-You will find an overview over different memberships here:
+If you want to become a Resident DJ, just log into your Mission Control. You now have the option to become a Resident there directly.
 
 [resident-button]
+
+We only have a few free slots. If there are no spots available at the moment, we recommend checking your Mission Control again soon.
 
 We hope to welcome you in our Resident Team soon!
 
@@ -135,10 +137,11 @@ A few days before your show we will publish your poster on our Instagram page an
 
 If you want to give your show a real boost, you can book a push message that is going be pushed to more than 12,000 of users of our iOS and Android radio app when the show starts! The app users are going to see the message on their phone screen when the show starts and will just have to click on the message to tune in live!
 
-Unfortunately, we cannot offer this service for free because the sending of the push messages is pricey, one push message costs 0,1 cent. But we still want to give you the chance to promote your show the best way possible. That's why we are passing this to you at the cost price of €12!
+Unfortunately, we cannot offer this service for free because the sending of the push messages is pricey, one push message costs 0,1 cent. But we still want to give you the chance to promote your show the best way possible. That's why we are passing this to you at cost price: €11.90 per push message, paid once.
 
-To book the service just click on the payment link:
-https://buy.stripe.com/3cIcN4dPygny5zN1jKg360g
+You book it in your Mission Control, in the tab Push Message:
+
+[push-button]
 
 Ibiza Stardust Radio`,
   reminderSubject: "Your show is coming up: {date}",
@@ -150,10 +153,11 @@ Promote your show with Push Messages!
 
 If you want to give your show a real boost, you can book a push message that is going be pushed to more than 12,000 of users of our iOS and Android radio app when the show starts! The app users are going to see the message on their phone screen when the show starts and will just have to click on the message to tune in live!
 
-Unfortunately, we cannot offer this service for free because the sending of the push messages is pricey, one push message costs 0,1 cent. But we still want to give you the chance to promote your show the best way possible. That's why we are passing this to you at the cost price of €12!
+Unfortunately, we cannot offer this service for free because the sending of the push messages is pricey, one push message costs 0,1 cent. But we still want to give you the chance to promote your show the best way possible. That's why we are passing this to you at cost price: €11.90 per push message, paid once.
 
-To book the service just click on the payment link:
-https://buy.stripe.com/3cIcN4dPygny5zN1jKg360g`,
+You book it in your Mission Control, in the tab Push Message:
+
+[push-button]`,
   declineSubject: "Thank you for your mix, {name}",
   declineText: `Hi {name},
 
@@ -184,16 +188,27 @@ export function supporterMail(cfg, { name, title, site, tier }) {
 }
 
 // after the guest / supporter booked their hour on the booking page (sent by the calendar sync, scripts/sync_calendar.py)
-export function bookedMail(cfg, { name, title, site, date, time }) {
+export function bookedMail(cfg, { name, title, site, date, time, mc }) {
   const c = merged(cfg), v = { name, title, date, time };
-  return render(fill(c.bookedSubject, v), fill(c.bookedText, v), site, {}, "Your show", "You're booked");
+  return render(fill(c.bookedSubject, v), pushPart(fill(c.bookedText, v), mc), site, pushButton(mc), "Your show", "You're booked");
 }
 
 // one week before the show: reminder plus the push-message offer (sent by the calendar sync)
-export function reminderMail(cfg, { name, title, site, date, time, slot }) {
+export function reminderMail(cfg, { name, title, site, date, time, slot, mc }) {
   const c = merged(cfg), v = { name, title, date: time ? `${date}, ${time}` : date, slot };
-  return render(fill(c.reminderSubject, v), fill(c.reminderText, v), site, {}, "Your show", "Your show is coming up");
+  return render(fill(c.reminderSubject, v), pushPart(fill(c.reminderText, v), mc), site, pushButton(mc), "Your show", "Your show is coming up");
 }
+
+// Push messages are booked in Mission Control since 15.12.2026, no more Stripe; guests pay each push once with PayPal (16.12.2026)
+// link. mc = the guest's own Mission Control link (resident/?guest=<key>#push). Texts saved on the admin page before that
+// still carry the Stripe paragraph and the old price: both are swapped here, so no old link goes out.
+const STRIPE = /To book the service just click on the payment link:\s*\n\s*https:\/\/buy\.stripe\.com\/\S+/g;
+function pushPart(text, mc) {
+  if (!mc) return text.replace(/\n*\[push-button\]/g, "");
+  return text.replace(STRIPE, "You book it in your Mission Control, in the tab Push Message:\n\n[push-button]")
+    .replace("That's why we are passing this to you at the cost price of €12!", "That's why we are passing this to you at cost price: €11.90 per push message, paid once.");
+}
+const pushButton = mc => mc ? { push: [mc, "Book your push message", false] } : {};
 
 // "Thank you, but not this time" for declined mixes; no buttons
 export function declineMail(cfg, { name, title, site }) {
@@ -201,10 +216,16 @@ export function declineMail(cfg, { name, title, site }) {
   return render(fill(c.declineSubject, { name, title }), fill(c.declineText, { name, title }), site, {}, "Your submission", "Thank you for your mix");
 }
 
-// 3 days after the acceptance: invitation to the Patreon resident program (sent by the calendar sync, scripts/resident_invites.py)
-export function residentMail(cfg, { name, title, site }) {
+// 3 days after the acceptance: invitation to become a Resident DJ (sent by the calendar sync, scripts/resident_invites.py).
+// Since 16.12.2026 (Dragan) the way in is the guest's own Mission Control (mc = resident/?guest=<key>), where invited guests
+// get a "Become a Resident" button (resident/guest.js); no more Patreon link in the mail. Texts saved on the admin page
+// before that still point to Patreon: those parts fall back to the defaults, so no old Patreon invitation goes out.
+const OLD = x => /patreon/i.test(String(x || ""));
+export function residentMail(cfg, { name, title, site, mc }) {
   const c = merged(cfg);
-  return render(fill(c.residentSubject, { name, title }), fill(c.residentText, { name, title }), site, { resident: [c.residentLink, c.residentLabel, true] }, "Residency", "Become a Resident DJ");
+  for (const k of ["residentText", "residentLabel", "residentLink"]) if (OLD(c[k])) c[k] = GUEST_MAIL[k];
+  const link = c.residentLink || mc || site + "resident/";
+  return render(fill(c.residentSubject, { name, title }), fill(c.residentText, { name, title }), site, { resident: [link, c.residentLabel, true] }, "Residency", "Become a Resident DJ");
 }
 
 // Two looks: guests get the plain light layout in the friendly IBIZA blue of the logo; Resident DJs (opts.theme "gold")
@@ -226,6 +247,8 @@ export function render(subject, body, site, buttons, kicker = "Guest show", head
   const paras = blocks.map(p => {
     const m = p.trim().match(/^\[(\w+)-button\]$/);
     if (m) { used.add(m[1]); return buttons[m[1]] ? button(...buttons[m[1]]) : ""; }
+    // a row of example pictures (opts.examples: image URLs), e.g. the model photos in the photo-standard mail
+    if (p.trim() === "[examples]") return (opts.examples || []).length ? `<tr><td align="center" style="padding:4px 34px 18px 34px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${opts.examples.map(u => `<td style="padding:0 4px"><img src="${esc(u)}" width="150" height="188" alt="" style="display:block;border:0;width:150px;max-width:100%;height:auto;border-radius:8px"></td>`).join("")}</tr></table></td></tr>` : "";
     if (/^##\s/.test(p)) return `<tr><td style="padding:14px 40px 8px 40px;font:700 18px/25px ${F};color:${ACCENT}">${esc(p.replace(/^##\s*/, ""))}</td></tr>`;
     return `<tr><td style="padding:0 40px 14px 40px;font:400 16px/25px ${F};color:${T.text}">${link(esc(p)).replace(/\n/g, "<br>")}</td></tr>`;
   }).join("") + Object.entries(buttons).filter(([k]) => !used.has(k)).map(([, b]) => button(...b)).join("");
@@ -250,7 +273,7 @@ export function render(subject, body, site, buttons, kicker = "Guest show", head
 </td></tr></table>
 </td></tr></table></body></html>`;
   const btext = ([href, label]) => href ? `${label}:\n${href}` : "";
-  const text = body.trim().replace(/^\[(\w+)-button\]$/gm, (m, k) => buttons[k] ? btext(buttons[k]) : "").replace(/^##\s*/gm, "").replace(/\n{3,}/g, "\n\n")
+  const text = body.trim().replace(/^\[examples\]$/m, (opts.examples || []).join("\n")).replace(/^\[(\w+)-button\]$/gm, (m, k) => buttons[k] ? btext(buttons[k]) : "").replace(/^##\s*/gm, "").replace(/\n{3,}/g, "\n\n")
     + Object.entries(buttons).filter(([k, b]) => b[0] && !new RegExp(`^\\[${k}-button\\]$`, "m").test(body)).map(([, b]) => "\n\n" + btext(b)).join("")
     + `\n\nIbiza Stardust Radio · Cala Llonga s.n., 07849 Ibiza\nhttps://www.instagram.com/ibizastardustradio`;
   return { subject, html, text };

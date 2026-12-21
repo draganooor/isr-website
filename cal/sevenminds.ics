@@ -8,31 +8,15 @@ X-WR-CALDESC:Upcoming shows of SevenMindS on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:sevenminds-20261216T2200@ibizastardustradio
-DTSTAMP:20261017T210000Z
-DTSTART:20261216T210000Z
-DTEND:20261216T220000Z
-SUMMARY:SevenMindS on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-sevenminds
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:SevenMindS starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:sevenminds-20270120T2200@ibizastardustradio
 DTSTAMP:20261121T210000Z
 DTSTART:20270120T210000Z
 DTEND:20270120T220000Z
 SUMMARY:SevenMindS on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-sevenminds
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-sevenminds
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -46,10 +30,10 @@ DTSTAMP:20261219T210000Z
 DTSTART:20270217T210000Z
 DTEND:20270217T220000Z
 SUMMARY:SevenMindS on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-sevenminds
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-sevenminds
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -63,10 +47,10 @@ DTSTAMP:20270116T210000Z
 DTSTART:20270317T210000Z
 DTEND:20270317T220000Z
 SUMMARY:SevenMindS on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-sevenminds
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-sevenminds
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -80,10 +64,10 @@ DTSTAMP:20270220T200000Z
 DTSTART:20270421T200000Z
 DTEND:20270421T210000Z
 SUMMARY:SevenMindS on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-sevenminds
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-sevenminds
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -97,10 +81,27 @@ DTSTAMP:20270320T200000Z
 DTSTART:20270519T200000Z
 DTEND:20270519T210000Z
 SUMMARY:SevenMindS on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-sevenminds
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-sevenminds
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:SevenMindS starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:sevenminds-20270616T2200@ibizastardustradio
+DTSTAMP:20270417T200000Z
+DTSTART:20270616T200000Z
+DTEND:20270616T210000Z
+SUMMARY:SevenMindS on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-sevenminds
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY

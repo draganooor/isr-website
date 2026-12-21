@@ -6,8 +6,8 @@ Google Calendar (ibizastardustradio@gmail.com), run every 10 minutes by GitHub A
    Deleting that event in the calendar cancels the booking.
 2. Every other timed event in the calendar (Koalendar bookings, manual entries) is written to
    config/busy, so those hours are greyed out and cannot be booked in the resident area.
-3. Residents without a booking profile get the Koalendar page they last booked with
-   (the event text says "Event • resident-…" and the guest's e-mail).
+3. (Removed 15.12.2026: residents no longer get the Koalendar page they last booked with as booking
+   profile; the Patreon tier decides, portal/slots.js planFor.)
 4. Accepted guest DJs (Firestore "guests", status "approved") get their air date as soon as they book
    in Koalendar with the e-mail they submitted their mix with.
 5. New show uploads are archived in ISR's Google Drive with a sheet row each (archive_drive.py).
@@ -27,6 +27,9 @@ from google.auth.transport.requests import Request
 TZ = ZoneInfo("Europe/Madrid")
 CAL = os.environ.get("CALENDAR_ID", "ibizastardustradio@gmail.com")
 WEEKS = 27  # how far ahead busy hours are collected (longest booking window is 26 weeks)
+# how far ahead calendar events are read at all: fixed slots and old Koalendar bookings can lie up to a year ahead, and
+# every future booking has to show up in the resident's Mission Control (calbook, Dragan 19.12.2026)
+AHEAD_WEEKS = 53
 
 
 def session():
@@ -70,7 +73,7 @@ def run(s, project, full=True):
     # calendar events: the last 120 days (to learn which Koalendar page each DJ used) and ahead
     allev, token = [], None
     t_min = (now - dt.timedelta(days=120)).isoformat()
-    t_max = (now + dt.timedelta(weeks=WEEKS)).isoformat()
+    t_max = (now + dt.timedelta(weeks=AHEAD_WEEKS)).isoformat()
     while True:
         r = s.get(ev_url, params={"timeMin": t_min, "timeMax": t_max, "singleEvents": "true", "maxResults": 2500,
                                   "orderBy": "startTime", **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
@@ -80,27 +83,9 @@ def run(s, project, full=True):
     day0 = dt.datetime.combine(now.date(), dt.time(0), TZ).isoformat()
     events = [e for e in allev if e.get("end", {}).get("dateTime", "9") >= day0]
 
-    # residents without a booking profile get the Koalendar page they booked with last (matched by e-mail)
-    used = {}
-    for e in allev:  # ordered by start time, so the latest booking wins
-        m = re.search(r"Event\s*•\s*(\S+)", e.get("description", "")); g = re.search(r"Guest\s*•[^(\n]*\(([^)\s]+@[^)\s]+)\)", e.get("description", ""))
-        if m and g:
-            used[g.group(1).strip().lower()] = m.group(1).strip()
-    cfg = s.get(fs + "/config/slots", timeout=30)
-    known = set(cfg.json().get("fields", {}).get("tiers", {}).get("mapValue", {}).get("fields", {})) if cfg.ok else set()
-    assigned = 0; token = None
-    while full:
-        r = s.get(fs + "/access", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
-        j = r.json()
-        for d in j.get("documents", []):
-            f = {k: val(v) for k, v in d.get("fields", {}).items()}
-            p = used.get((f.get("email") or "").strip().lower())
-            if p and p in known and not f.get("profile"):
-                s.patch(fs.split("/projects/")[0] + "/" + d["name"], params={"updateMask.fieldPaths": "profile"},
-                        json={"fields": {"profile": {"stringValue": p}}}, timeout=30).raise_for_status(); assigned += 1
-        token = j.get("nextPageToken")
-        if not token:
-            break
+    # (until 15.12.2026 residents without a booking profile got the Koalendar page they last booked with; that gave some
+    # of them the wrong limit, e.g. ReNoir the 2-weekend page, so now the Patreon tier decides, see portal/slots.js planFor)
+    assigned = 0
 
     # accepted guest DJs: their Koalendar booking (matched by e-mail) becomes the air date of their mix
     booked_guests = book_guests(s, fs, events, now)
@@ -125,7 +110,9 @@ def run(s, project, full=True):
             continue
         h = int(f["hour"]); start = dt.datetime.fromisoformat(f["date"]).replace(hour=h, tzinfo=TZ)
         prof = profiles.get(f.get("uid")) or "resident"
-        desc = f"Event • {prof}\n\nBooked in the ISR resident area."
+        desc = f"Event • {prof}\n\nBooked in ISR Mission Control."
+        if f.get("extra"):  # prize-wheel extra slot, cancelled if the residency ends (scripts/booking_rules.py)
+            desc += "\n\nExtra slot won on the prize wheel."
         if f.get("guestKey"):  # guest DJ or supporter, booked on the guest page (guest/book.html)
             gb = guest_book(s, fs, f["guestKey"])
             desc = f"Event • {GUEST_LABEL.get(f.get('kind'), 'Guest slot')}\n\nGuest • {gb.get('name') or f.get('name')} ({gb.get('email') or '-'})\n\nBooked on the ISR guest page."
@@ -173,6 +160,12 @@ def run(s, project, full=True):
     taken = {"fields": {"hours": {"arrayValue": {"values": [{"stringValue": x} for x in sorted(busy | set(slots))]}},
                         "updated": doc["fields"]["updated"]}}
     s.patch(f"{fs}/config/taken", json=taken, timeout=30).raise_for_status()
+    # 2b. calendar bookings that were not made in Mission Control (Koalendar, fixed slots ISR entered by hand) show up in
+    #     the resident's own "Your booked slots" and count towards the monthly limit (calbook/{uid}, Dragan 15.12.2026)
+    try:
+        print(f"calendar bookings for residents: {calendar_bookings(s, fs, allev, now)}")
+    except Exception as e:  # never let this stop the sync
+        print("calendar bookings failed:", e)
     # 3. the public weekly schedule for the website's on-air view and schedule (public/schedule), every 5 minutes, so a show
     #    deleted or moved in the calendar disappears from the site within minutes (schedule.json is only rebuilt every few hours)
     try:
@@ -182,12 +175,100 @@ def run(s, project, full=True):
     print(f"guests booked: {booked_guests}, profiles assigned: {assigned}, bookings: {len(slots)}, new events: {made}, removed: {gone}, busy hours: {len(busy)}")
 
 
+_CB = {}  # uid -> last written list, so unchanged documents are not written again every few minutes
+_ACC = {"t": None, "by_mail": {}, "by_name": {}, "by_pid": {}}
+# second e-mails of residents (booking e-mail differs from the Patreon one): sha256(e-mail)[:16] -> Patreon member id
+# (slot-check-alias.json, also used by the weekly slot check); the login carries the member id (access/{uid}.pid)
+try:
+    ALIAS = json.load(open(os.path.join(os.path.dirname(__file__), "..", "slot-check-alias.json")))
+except Exception:
+    ALIAS = {}
+
+
+def alias_uid(acc, mail):
+    import hashlib
+    mid = ALIAS.get(hashlib.sha256((mail or "").strip().lower().encode()).hexdigest()[:16])
+    return mid and acc["by_pid"].get(mid)
+
+
+def _norm(x):
+    return re.sub(r"[^a-z0-9]+", "", (x or "").lower().replace("dj ", ""))
+
+
+def _logins(s, fs, now):
+    """access/{uid}: e-mail and resident name -> uid, refreshed every 30 minutes."""
+    if _ACC["t"] and now - _ACC["t"] < dt.timedelta(minutes=30):
+        return _ACC
+    by_mail, by_name, by_pid, token = {}, {}, {}, None
+    while True:
+        r = s.get(fs + "/access", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
+        j = r.json()
+        for d in j.get("documents", []):
+            f = {k: val(v) for k, v in d.get("fields", {}).items()}
+            uid = d["name"].rsplit("/", 1)[1]
+            if f.get("role") == "guest":  # guest DJ logins (resident/guest.js) never get resident bookings
+                continue
+            if f.get("email"):
+                by_mail[f["email"].strip().lower()] = uid
+            if f.get("pid"):
+                by_pid[f["pid"]] = uid
+            for n in (f.get("name"), f.get("slug")):
+                if _norm(n):
+                    by_name.setdefault(_norm(n), uid)
+        token = j.get("nextPageToken")
+        if not token:
+            break
+    _ACC.update(t=now, by_mail=by_mail, by_name=by_name, by_pid=by_pid)
+    return _ACC
+
+
+def calendar_bookings(s, fs, allev, now):
+    """Resident bookings in the calendar that are not Mission Control slots (Koalendar pages "Event • resident-…", also
+    recurring fixed slots): matched to the login by the booking e-mail, else by the DJ name / event title.
+    ISR's fixed slots are black (graphite, colorId 8) in the calendar, also when entered by hand (Dragan 15.12.2026).
+    Written to calbook/{uid} = {items: [{date, hour, fixed}]}, from the first of this month on (the monthly limit counts them)."""
+    acc = _logins(s, fs, now)
+    month0 = dt.datetime.combine(now.date().replace(day=1), dt.time(0), TZ).isoformat()
+    found = {}
+    for e in allev:
+        if e.get("status") == "cancelled" or "dateTime" not in e.get("start", {}):
+            continue
+        if e.get("extendedProperties", {}).get("private", {}).get("isrSlot"):
+            continue  # booked in Mission Control: already a slot
+        desc = e.get("description", "")
+        fixed = e.get("colorId") == "8" or bool(e.get("recurringEventId"))  # fixed slots are black (graphite) in the calendar
+        if not re.search(r"Event\s*•\s*resident", desc, re.I) and not (e.get("colorId") == "8" and "Guest slot" not in desc):
+            continue  # guest and supporter slots, other manual entries
+        a = dt.datetime.fromisoformat(e["start"]["dateTime"]).astimezone(TZ)
+        if a.isoformat() < month0:
+            continue
+        m = re.search(r"Guest\s*•[^(\n]*\(([^)\s]+@[^)\s]+)\)", desc)
+        n = re.search(r"DJ Name\s*\n\s*([^\n]+)", desc)
+        uid = (m and (acc["by_mail"].get(m.group(1).strip().lower()) or alias_uid(acc, m.group(1)))) \
+            or (n and acc["by_name"].get(_norm(n.group(1)))) \
+            or acc["by_name"].get(_norm(e.get("summary")))
+        if uid:
+            found.setdefault(uid, set()).add((a.date().isoformat(), a.hour, fixed))
+    n = 0
+    for uid in set(found) | set(_CB):
+        items = sorted({(d, h): f for d, h, f in sorted(found.get(uid, set()))}.items())
+        if _CB.get(uid) == items:
+            continue
+        doc = {"fields": {"items": {"arrayValue": {"values": [{"mapValue": {"fields": {
+            "date": {"stringValue": d}, "hour": {"integerValue": str(h)}, "fixed": {"booleanValue": f}}}} for (d, h), f in items]}},
+            "updated": {"timestampValue": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")}}}
+        s.patch(f"{fs}/calbook/{uid}", json=doc, timeout=30).raise_for_status()
+        _CB[uid] = items; n += 1
+    return f"{sum(len(v) for v in found.values())} for {len(found)} residents, {n} updated"
+
+
 _PUB = {}
 
 
 def public_schedule(s, fs, events, slots, now):
     """Same content as schedule.json (scripts/fetch_schedule.py): today up to and including next Monday, Ibiza time,
     only DJ name, start, end and slot type. Descriptions, e-mails and other private details are never written out."""
+    _PUB["events"] = events  # the same events give show_covers.py the DJ's e-mail/handle (never published)
     today = now.date(); next_monday = today + dt.timedelta(days=7 - today.weekday())
     days = [(today + dt.timedelta(days=i)).isoformat() for i in range((next_monday - today).days + 1)]
     lo = dt.datetime.combine(today, dt.time(0), TZ); hi = dt.datetime.combine(next_monday + dt.timedelta(days=1), dt.time(0), TZ)
@@ -381,10 +462,17 @@ def show_reminders(s, fs, now):
         f.set(f"guests/{gid}", {"reminderFor": g["airDate"]})  # mark first: never two reminders
         hour = int(str(g.get("airTime") or "0")[:2])
         msg = pp.render("reminder", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE, date=_when(g["airDate"]),
-                        time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", slot=SLOT_LABEL.get(g.get("bookedKind"), "Guest slot"))
+                        time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", slot=SLOT_LABEL.get(g.get("bookedKind"), "Guest slot"), mc=mc_link(g))
         f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-reminder", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
         n += 1
     return n
+
+
+def mc_link(g):
+    """The guest's own Mission Control, push tab (resident/guest.js): the link logs in / makes the guest login with their key."""
+    import paypal_donations as pp
+    key = g.get("supporterKey") or g.get("bookKey")
+    return f"{pp.SITE}resident/?guest={key}#push" if key else f"{pp.SITE}resident/#push"
 
 
 def booked_mail(s, fs, g, date, hour):
@@ -393,7 +481,7 @@ def booked_mail(s, fs, g, date, hour):
     f = pp.FS(s, "x"); f.base = fs
     cfg = f.get("config/guestMail") or {}
     msg = pp.render("booked", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE,
-                    date=_when(date), time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00")
+                    date=_when(date), time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", mc=mc_link(g))
     f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-booked", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
 
 
@@ -459,7 +547,7 @@ def show_reminders(s, fs, now):
         f.set(f"guests/{gid}", {"reminderFor": g["airDate"]})  # mark first: never two reminders
         hour = int(str(g.get("airTime") or "0")[:2])
         msg = pp.render("reminder", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE, date=_when(g["airDate"]),
-                        time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", slot=SLOT_LABEL.get(g.get("bookedKind"), "Guest slot"))
+                        time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", slot=SLOT_LABEL.get(g.get("bookedKind"), "Guest slot"), mc=mc_link(g))
         f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-reminder", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
         n += 1
     return n
@@ -471,7 +559,7 @@ def booked_mail(s, fs, g, date, hour):
     f = pp.FS(s, "x"); f.base = fs
     cfg = f.get("config/guestMail") or {}
     msg = pp.render("booked", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE,
-                    date=_when(date), time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00")
+                    date=_when(date), time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", mc=mc_link(g))
     f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-booked", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
 
 
@@ -480,6 +568,9 @@ def main():
     # LOOP_MINUTES and then starts the next job (see .github/workflows/calendar.yml)
     import time
     limit, t0, i = float(os.environ.get("LOOP_MINUTES", "0")) * 60, time.time(), 0
+    # community chat posts in every resident's language within seconds, in its own thread (community_translate.py)
+    import community_translate
+    community_translate.watch(session)
     while True:
         if i % 10 == 0:
             s, project = session()  # access tokens last an hour
@@ -489,6 +580,11 @@ def main():
             print("sync failed:", e)
             if not limit:
                 raise
+        try:  # server-side booking limits for Mission Control: tier hours, slots per month, counts (booking_rules.py)
+            import booking_rules
+            print(booking_rules.run(s, project))
+        except Exception as e:
+            print("booking rules failed:", e)
         try:  # copy new show uploads into ISR's Google Drive and the uploads sheet (archive_drive.py)
             import archive_drive
             print(archive_drive.run(s, project))
@@ -501,7 +597,7 @@ def main():
             print("mixcloud archive failed:", e)
         try:  # covers of the coming resident shows for "Coming up" on the homepage (show_covers.py)
             import show_covers
-            print(show_covers.run(s, project))
+            print(show_covers.run(s, project, _PUB.get("events")))
         except Exception as e:
             print("show covers failed:", e)
         try:  # profile changes from before 08.12.2026 still waiting in "edits" go live (pending_edits.py)
@@ -529,6 +625,16 @@ def main():
             print(paypal_archive.run(s, project))
         except Exception as e:
             print("paypal archive failed:", e)
+        try:  # push messages booked in Mission Control: check PayPal / prize ticket, mail ISR (paypal_push.py)
+            import paypal_push
+            print(paypal_push.run(s, project))
+        except Exception as e:
+            print("push messages failed:", e)
+        try:  # prize wheel shop vouchers: refund the order by PayPal payout (shop_voucher.py)
+            import shop_voucher
+            print(shop_voucher.run(s, project))
+        except Exception as e:
+            print("shop vouchers failed:", e)
         try:  # PayPal donations of accepted guests → supporter booking link (paypal_donations.py)
             import paypal_donations
             print(paypal_donations.run(s, project))
@@ -539,6 +645,25 @@ def main():
             print(track_plays.run(s, project))
         except Exception as e:
             print("rotation tracks failed:", e)
+        try:  # push notifications for the residents' community chat (community_push.py)
+            import community_push
+            print(community_push.run(s, project))
+        except Exception as e:
+            print("community push failed:", e)
+        try:  # app push to a resident whose photo ISR marked "no" in the admin tab Fotos (resident_push.py)
+            import resident_push
+            out = resident_push.photos(s, project)
+            if "0 new" not in out:
+                print(out)
+        except Exception as e:
+            print("photo push failed:", e)
+        try:  # blocked chat messages ISR wants cleared up on Instagram -> Google Sheet (community_followup.py)
+            import community_followup
+            out = community_followup.run(s, project)
+            if "nothing to do" not in out:
+                print(out)
+        except Exception as e:
+            print("chat follow-up failed:", e)
         i += 1
         if time.time() - t0 + 300 > limit:
             break
@@ -566,6 +691,20 @@ def main():
                     print(out)
             except Exception as e:
                 print("password links failed:", e)
+            try:  # community chat notifications go out within a minute (community_push.py)
+                import community_push
+                out = community_push.run(s, project)
+                if "nothing new" not in out:
+                    print(out)
+            except Exception as e:
+                print("community push failed:", e)
+            try:  # announcements also by email / Instagram when ISR chose so (community_announce.py)
+                import community_announce
+                out = community_announce.run(s, project)
+                if "nothing new" not in out:
+                    print(out)
+            except Exception as e:
+                print("announcements out failed:", e)
 
 
 if __name__ == "__main__":

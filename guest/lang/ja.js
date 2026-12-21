@@ -93,5 +93,10 @@ export const G = {
 "No connection. Please try again.": "接続できません。もう一度お試しください。",
 "Too many tries. Please wait a few minutes.": "試行回数が多すぎます。数分お待ちください。",
 "Not allowed. Please log in again.": "許可されていません。もう一度ログインしてください。",
-"Please check the email address.": "メールアドレスを確認してください。"
+"Please check the email address.": "メールアドレスを確認してください。",
+"New: your own Mission Control. Book your slot and promote your show with a push message in our app.": "新機能：あなた専用のMission Control。スロットを予約し、アプリのプッシュ通知でショーを宣伝しましょう。",
+"Open Mission Control": "Mission Controlを開く",
+"Fast-Track invitation from {name}": "{name}からのFast-Track招待",
+"You were invited by a Resident DJ of Ibiza Stardust Radio. Send us your mix below: you get our decision about a residency within 3 days.": "Ibiza Stardust RadioのレジデントDJがあなたを招待しました。下からミックスを送ってください。3日以内にレジデンシーについての判断をお知らせします。",
+"Your Fast-Track mix is with us. You get our decision about a residency by email within 3 days. Please also check your spam folder.": "Fast-Trackミックスを受け取りました。3日以内にレジデンシーについての判断をメールでお知らせします。迷惑メールフォルダもご確認ください。",
 };

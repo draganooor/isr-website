@@ -8,31 +8,15 @@ X-WR-CALDESC:Upcoming shows of il_parlongo on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:il-parlongo-20261217T2000@ibizastardustradio
-DTSTAMP:20261018T190000Z
-DTSTART:20261217T190000Z
-DTEND:20261217T200000Z
-SUMMARY:il_parlongo on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-il-parlongo
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:il_parlongo starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:il-parlongo-20270120T1800@ibizastardustradio
 DTSTAMP:20261121T170000Z
 DTSTART:20270120T170000Z
 DTEND:20270120T180000Z
 SUMMARY:il_parlongo on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-il-parlongo
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-il-parlongo
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -46,10 +30,27 @@ DTSTAMP:20261220T160000Z
 DTSTART:20270218T160000Z
 DTEND:20270218T170000Z
 SUMMARY:il_parlongo on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/\nPlanned. Th
- e show is confirmed on the Monday of its week.
-URL:https://beta.ibizastardustradio.com/#dj-il-parlongo
-LOCATION:https://beta.ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-il-parlongo
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:il_parlongo starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:il-parlongo-20270318T2200@ibizastardustradio
+DTSTAMP:20270117T210000Z
+DTSTART:20270318T210000Z
+DTEND:20270318T220000Z
+SUMMARY:il_parlongo on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-il-parlongo
+LOCATION:https://ibizastardustradio.com/
 STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY

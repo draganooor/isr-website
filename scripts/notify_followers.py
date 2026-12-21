@@ -21,6 +21,7 @@ Test: run the workflow by hand with a resident slug; their followers get a test 
 import datetime as dt, json, os, re, sys, unicodedata
 from zoneinfo import ZoneInfo
 import requests
+import app_push
 from google.oauth2 import service_account
 from google.auth.transport.requests import Request
 
@@ -29,7 +30,10 @@ CAL = os.environ.get("CALENDAR_ID", "ibizastardustradio@gmail.com")
 ANNOUNCE_HOUR = int(os.environ.get("ANNOUNCE_HOUR") or 12)
 DRY = os.environ.get("DRY_RUN") == "1"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ALIAS = {"gio": "dj-g-i-o-giovanni"}  # calendar name -> resident slug (same list as in index.html)
+ALIAS = {"gio": "dj-g-i-o-giovanni", "jonviz": "jon-viz", "jonathanvizcuna": "jon-viz"}  # calendar name -> resident slug (same list as in index.html)
+# calendar names of other DJs that must not match a longer resident name by prefix (same list as in index.html):
+# "Dj Dave" (Davide Mascoli) is a different resident than "Dj Dave Foxx"
+NO_PREFIX = {"dave"}
 
 
 def session():
@@ -74,7 +78,7 @@ def matcher(residents):
         for r in residents:
             if nkey(r["name"]) == k or nkey(r["slug"]) == k:
                 return r
-        if len(k) < 3:
+        if len(k) < 3 or k in NO_PREFIX:
             return None
         pre = [r for r in residents if nkey(r["name"]).startswith(k)]
         return pre[0] if len(pre) == 1 else None
@@ -91,7 +95,7 @@ def main():
     q = lambda t: requests.utils.quote(t, safe="")
 
     # followers: push token -> followed resident slugs
-    follows, token = {}, None
+    follows, apps, token = {}, set(), None
     while True:
         r = s.get(fs + "/follows", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
         j = r.json()
@@ -99,6 +103,8 @@ def main():
             f = {k: val(v) for k, v in d.get("fields", {}).items()}
             if f.get("token") and f.get("slugs"):
                 follows[f["token"]] = set(f["slugs"])
+                if f.get("app"):  # ISR app (native push), see app-bridge.js / scripts/app_push.py
+                    apps.add(f["token"])
         token = j.get("nextPageToken")
         if not token:
             break
@@ -121,14 +127,18 @@ def main():
     sent0 = set(sent)
     dead = set()
 
-    def push(tok, data, ttl, title, body):
+    def push(tok, data, ttl, title, body, url="/", play=False):
         # data: what push-sw.js turns into the message (in the listener's time zone).
         # notification: the same message as plain text. Safari (Apple's push service) only delivers pushes that
         # carry a visible notification; push-sw.js still shows the data version, so nothing appears twice.
         if DRY:
             print("would send", tok[:12], title, data); return
-        msg = {"token": tok, "data": data, "webpush": {"headers": {"Urgency": "high", "TTL": str(ttl)},
-                                                      "notification": {"title": title, "body": body, "tag": data.get("kind", "isr")}}}
+        if tok in apps:
+            tag = data.get("kind", "isr") + ("-" + data["week"] if data.get("week") else "")
+            msg = app_push.message(tok, title, body, ttl, url=url, play=play, tag=tag, data={"kind": data.get("kind")})
+        else:
+            msg = {"token": tok, "data": data, "webpush": {"headers": {"Urgency": "high", "TTL": str(ttl)},
+                                                          "notification": {"title": title, "body": body, "tag": data.get("kind", "isr")}}}
         r = s.post(fcm, json={"message": msg}, timeout=30)
         if r.ok:
             return
@@ -193,7 +203,8 @@ def main():
                 else:
                     title, body = "This week on Ibiza Stardust Radio", "\n".join(f"{x['n']} · {x['start']:%a %H:%M}" for x in lst) + "\n(Ibiza time)"
                 push(t, {"kind": "week", "week": monday.date().isoformat(),
-                         "shows": json.dumps([{k: x[k] for k in ("n", "s", "t")} for x in lst])}, 6 * 3600, title, body)
+                         "shows": json.dumps([{k: x[k] for k in ("n", "s", "t")} for x in lst])}, 6 * 3600, title, body,
+                     url=f"/#dj-{lst[0]['s']}" if len(lst) == 1 else "/#schedule")
             sent |= {"week|" + x["key"] for x in new}
             print(f"week: {len(new)} show(s) announced to {len(per)} follower(s)")
 
@@ -204,7 +215,7 @@ def main():
             toks = [t for t, sl in follows.items() if x["s"] in sl]
             for t in toks:
                 push(t, {"kind": "live", "shows": json.dumps([{k: x[k] for k in ("n", "s", "t")}])}, 1800,
-                     f"{x['n']} is live now", "Tap to listen on Ibiza Stardust Radio.")
+                     f"{x['n']} is live now", "Tap to listen on Ibiza Stardust Radio.", url="/", play=True)
             sent.add("live|" + x["key"])
             print(f"live: {x['n']} to {len(toks)} follower(s)")
 

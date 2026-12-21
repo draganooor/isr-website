@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:dj-erikk-raphael-20270306T1800@ibizastardustradio
+DTSTAMP:20270105T170000Z
+DTSTART:20270306T170000Z
+DTEND:20270306T180000Z
+SUMMARY:DJ Erikk Raphael on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dj-erikk-raphael
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Erikk Raphael starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

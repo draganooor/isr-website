@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:phonomoon-20261225T1600@ibizastardustradio
+DTSTAMP:20261026T150000Z
+DTSTART:20261225T150000Z
+DTEND:20261225T160000Z
+SUMMARY:Phonomoon on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/
+URL:https://ibizastardustradio.com/#dj-phonomoon
+LOCATION:https://ibizastardustradio.com/
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Phonomoon starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -11,7 +11,7 @@ import datetime as dt, json, os, subprocess, secrets
 import requests
 
 PP = os.environ.get("PAYPAL_API", "https://api-m.paypal.com")
-SITE = "https://beta.ibizastardustradio.com/"  # new site on the beta subdomain since 10.12.2026 (Dragan)
+SITE = "https://ibizastardustradio.com/"  # main address since the switch on 17.12.2026 (beta subdomain before)
 HIGH = 20.0
 
 
@@ -187,6 +187,8 @@ def run(s, project):
         tx, amount = ti.get("transaction_id"), float(ti.get("transaction_amount", {}).get("value") or 0)
         if not tx or amount <= 0 or ti.get("transaction_status") not in (None, "S"):
             continue  # only money that came in
+        if (ti.get("custom_field") or "").startswith(("push:", "pushbuy:")):
+            continue  # push message booked in Mission Control (paypal_push.py): not a donation
         if not first_payment(fs, ti):
             continue  # follow-up payments of a PayPal subscription are not donations (Dragan, 08.12.2026)
         if fs.get(f"donations/{tx}"):
@@ -214,7 +216,7 @@ def run(s, project):
             kind, key = "supporter-" + tier, secrets.token_urlsafe(18)
             fs.set(f"guestBook/{key}", {"gid": gid, "name": g.get("name") or "", "title": g.get("title") or "", "email": g["email"],
                                         "kind": kind, "status": "open", "t": now}, merge=False)
-            link = BOOK_PAGE + "?k=" + key
+            link = SITE + "resident/?guest=" + key  # the guest's Mission Control (resident/guest.js), Supporter calendar
             fs.add("mail", {**GUEST_FROM, "to": g["email"], "kind": "guest-supporter", "t": now,
                             "message": render("supporter", cfg={**cfg, "supporterLowLink": link, "supporterHighLink": link},
                                               name=g.get("name"), title=g.get("title"), site=SITE, tier=tier)})

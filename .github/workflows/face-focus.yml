@@ -1,10 +1,12 @@
 name: Face focus for resident photos
+# Also every photo cut to the standard frame (scripts/std_crop.py, photo-std.json, Dragan 19.12.2026), the small web copies of uploaded photos (scripts/web_photos.py, photo-web.json, Dragan 19.12.2026) and the automatic quality check of the photos residents upload under "Your page" (scripts/photo_quality.py,
+# photo-quality.json, Dragan 16.12.2026).
 # Finds the face in every new resident photo (photos/ and photos residents upload themselves), so the website shows the
 # whole head in the cards, profile and on-air spotlight (Dragan, 11.12.2026). Writes faces.json, never changes a photo.
 on:
   push:
     branches: [main]
-    paths: ["photos/**", "residents.json", "faces-manual.json", "scripts/face_focus.py"]
+    paths: ["photos/**", "!photos/web/**", "!photos/std/**", "residents.json", "faces-manual.json", "scripts/face_focus.py", "scripts/photo_quality.py", "scripts/web_photos.py", "scripts/std_crop.py"]
   schedule: [{cron: "*/15 * * * *"}]  # photos residents upload in the resident area
   workflow_dispatch:
     inputs:
@@ -20,13 +22,17 @@ jobs:
       - uses: actions/checkout@v4
       - id: check  # quick look without OpenCV: anything new?
         run: |
-          if [ "${{ inputs.all }}" = "true" ] || ! python scripts/face_focus.py --check; then echo "run=1" >> "$GITHUB_OUTPUT"; fi
+          if [ "${{ inputs.all }}" = "true" ] || ! python scripts/face_focus.py --check || ! python scripts/photo_quality.py --check || ! python scripts/web_photos.py --check || ! python scripts/std_crop.py --check; then echo "run=1" >> "$GITHUB_OUTPUT"; fi
       - if: steps.check.outputs.run == '1'
         run: pip install -q opencv-python-headless numpy
       - if: steps.check.outputs.run == '1'
-        run: python scripts/face_focus.py ${{ inputs.all && '--all' || '' }}
+        run: |
+          python scripts/face_focus.py ${{ inputs.all && '--all' || '' }}
+          python scripts/photo_quality.py ${{ inputs.all && '--all' || '' }}
+          python scripts/web_photos.py
+          python scripts/std_crop.py ${{ inputs.all && '--all' || '' }}
       - if: steps.check.outputs.run == '1'
         run: |
           git config user.name "isr-bot"; git config user.email "actions@users.noreply.github.com"
-          git add faces.json scripts/faces-seen.json
-          git diff --cached --quiet || (git commit -qm "Face focus for new resident photos" && git pull --rebase -q && git push)
+          git add faces.json scripts/faces-seen.json photo-quality.json photo-web.json photos/web photo-std.json photos/std
+          git diff --cached --quiet || (git commit -qm "Face focus and quality check for new resident photos" && bash scripts/push_with_retry.sh)

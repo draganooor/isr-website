@@ -8,7 +8,8 @@
 <link rel="icon" type="image/png" href="../img/favicon-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal/portal.css">
+<link rel="stylesheet" href="../portal/portal.css?v=6">
+<link rel="stylesheet" href="../portal/community.css?v=11">
 </head>
 <body>
 <style>
@@ -27,8 +28,14 @@
   #toTop{position:fixed;right:16px;bottom:16px;z-index:50;width:44px;height:44px;border-radius:50%;border:0;
     background:#222;color:#fff;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
 </style>
+<style>.pgal{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 4px}.pgal figure{margin:0;width:170px}.pgal img{width:170px;aspect-ratio:4/5;object-fit:cover;border-radius:10px;border:3px solid transparent;display:block;background:#eee}.pgal figcaption{font-size:12px;line-height:1.4;margin-top:4px}</style>
 <style>.search{margin:0 0 14px}.search input{width:100%;box-sizing:border-box;padding:10px 14px;border-radius:999px;border:1px solid rgba(0,0,0,.15);font:inherit;font-size:16px}
-  .search-hide{display:none!important}</style>
+  .search-hide{display:none!important}
+  #signups{margin:0 0 14px;padding:12px 16px}
+  #signups .suBig{font-size:20px}
+  #signups .suBar{height:6px;border-radius:999px;background:rgba(0,0,0,.08);margin:8px 0 4px;overflow:hidden}
+  #signups .suBar span{display:block;height:100%;background:#1e8e3e}
+  #signups details summary{cursor:pointer}</style>
 <script>
 // search: hides every list entry in the open tab that doesn't contain the words typed (also after the lists refresh)
 (() => {
@@ -57,7 +64,7 @@
   <section id="login" class="hidden">
     <h1>Admin</h1>
     <form class="card" id="loginForm">
-      <label for="lEmail">E-Mail</label><input id="lEmail" type="email" autocomplete="email" required>
+      <label for="lEmail">E-Mail</label><input id="lEmail" type="email" autocomplete="username" required>
       <label for="lPass">Passwort</label><input id="lPass" type="password" autocomplete="current-password" required>
       <div class="actions"><button class="btn">Anmelden</button></div>
       <p class="msg" id="lMsg"></p>
@@ -70,19 +77,25 @@
   </section>
 
   <section id="portal" class="hidden">
+    <div class="card" id="signups" hidden><p class="mute small">Mission-Control-Anmeldungen laden…</p></div>
     <div class="tabs" role="tablist">
-      <button role="tab" data-tab="shows" aria-selected="true">Shows<span class="n" id="nShows" hidden></span></button>
+      <button role="tab" data-tab="community" aria-selected="true">Community</button>
       <button role="tab" data-tab="guests" aria-selected="false">Gäste<span class="n" id="nGuests" hidden></span></button>
       <button role="tab" data-tab="tracks" aria-selected="false">Tracks<span class="n" id="nTracks" hidden></span></button>
+      <button role="tab" data-tab="stats" aria-selected="false">Statistik</button>
+      <button role="tab" data-tab="log" aria-selected="false">Protokoll</button>
+      <button role="tab" data-tab="wheel" aria-selected="false">Glücksrad<span class="n" id="nWheel" hidden></span></button>
+      <button role="tab" data-tab="shows" aria-selected="false">Shows<span class="n" id="nShows" hidden></span></button>
       <button role="tab" data-tab="promo" aria-selected="false">Promo<span class="n" id="nPromo" hidden></span></button>
       <button role="tab" data-tab="slots" aria-selected="false">Slots</button>
-      <button role="tab" data-tab="wheel" aria-selected="false">Glücksrad<span class="n" id="nWheel" hidden></span></button>
+      <button role="tab" data-tab="push" aria-selected="false">Push<span class="n" id="nPush" hidden></span></button>
       <button role="tab" data-tab="people" aria-selected="false">Residents<span class="n" id="nReqs" hidden></span></button>
+      <button role="tab" data-tab="photos" aria-selected="false">Fotos<span class="n" id="nPhotos" hidden></span></button>
     </div>
 
     <div class="search"><input type="search" id="adminSearch" placeholder="Suchen: DJ-Name, Name, E-Mail, Instagram, Titel …" autocomplete="off"></div>
 
-    <div data-panel="shows">
+    <div data-panel="shows" class="hidden">
       <div class="card"><h2>Neue Shows</h2>
         <p class="mute small">Herunterladen, bei Radio King hochladen, dann „Programmiert“ tippen. Die Datei wird dann hier gelöscht, damit kein Speicher kostet.</p>
         <ul class="list" id="showsNew"></ul></div>
@@ -174,8 +187,8 @@
         <label for="gm_declineText">Text</label><textarea id="gm_declineText" rows="10" maxlength="5000"></textarea>
         <div class="actions"><button type="button" class="btn ghost" id="gmDeclinePreview">Vorschau</button></div>
         <h2 style="margin-top:28px">Resident-Einladung</h2>
-        <p class="mute small">Geht automatisch 3 Tage nach der Zusage raus (mit dem Patreon-Knopf). Auch hier gehen {name} und {title}, [resident-button] setzt den Knopf.</p>
-        <label for="gm_residentLink">Patreon-Link</label><input id="gm_residentLink" type="url" maxlength="300">
+        <p class="mute small">Geht automatisch 3 Tage nach der Zusage raus. Der Knopf führt in die Mission Control des Gasts, dort hat er dann den Knopf „Become a Resident“. Auch hier gehen {name} und {title}, [resident-button] setzt den Knopf.</p>
+        <label for="gm_residentLink">Link des Knopfs (leer = Mission Control des Gasts)</label><input id="gm_residentLink" type="url" maxlength="300">
         <label for="gm_residentLabel">Text auf dem Knopf</label><input id="gm_residentLabel" maxlength="60">
         <label for="gm_residentSubject">Betreff</label><input id="gm_residentSubject" maxlength="200">
         <label for="gm_residentText">Text</label><textarea id="gm_residentText" rows="12" maxlength="8000"></textarea>
@@ -214,7 +227,20 @@
       <div class="card"><h2>Gepostet</h2><ul class="list" id="promoDone"></ul></div>
     </div>
 
+    <div data-panel="push" class="hidden">
+      <div class="card"><h2>Push-Nachrichten zu erledigen</h2>
+        <p class="mute small">In Mission Control gebucht (PayPal 12 € oder Glücksrad-Gewinn). In der Radio-King-App zum Showstart laut Kalender einplanen, Text 1:1, Titel leer. Danach „Eingeplant ✓“.</p>
+        <ul class="list" id="pushTodo"><li class="mute">Lädt…</li></ul></div>
+      <div class="card"><h2>Verlauf</h2><ul class="list" id="pushLog"></ul></div>
+    </div>
+
     <div data-panel="wheel" class="hidden">
+      <div class="card"><h2>Gewinne zu erledigen</h2><p class="mute small" id="wheelWaiting"></p><ul class="list" id="wheelTodo"><li class="mute">Lädt…</li></ul></div>
+      <details class="card" id="wheelWins"><summary style="cursor:pointer"><h2 style="display:inline">Wer hat was gewonnen</h2> <span class="mute small">(antippen zum Aufklappen)</span></summary>
+        <div class="actions"><select id="wheelMonth" aria-label="Monat"></select></div>
+        <p class="small" id="wheelSum"></p>
+        <div style="overflow-x:auto"><table class="small" style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left"><th>Gedreht</th><th>DJ</th><th>Gewinn</th><th>Stand</th></tr></thead><tbody id="wheelLog"><tr><td colspan="4" class="mute">Lädt…</td></tr></tbody></table></div>
+        <p class="mute small" id="wheelOdds"></p></details>
       <div class="card"><h2>Testbereich</h2>
         <p class="mute small" id="wheelMode"></p>
         <p class="small">Leg einen Test-Dreh an und dreh dann unten genau so, wie es ein Resident sieht. Test-Drehs zählen nicht und tauchen bei den Gewinnen nicht auf.</p>
@@ -223,8 +249,6 @@
         <p class="msg" id="wheelTestMsg"></p>
       </div>
       <div class="card" id="wheelTestCard"></div>
-      <div class="card"><h2>Gewinne zu erledigen</h2><p class="mute small" id="wheelWaiting"></p><ul class="list" id="wheelTodo"><li class="mute">Lädt…</li></ul></div>
-      <div class="card"><h2>Verlauf</h2><ul class="list" id="wheelLog"></ul><p class="mute small" id="wheelOdds"></p></div>
     </div>
 
     <div data-panel="slots" class="hidden">
@@ -258,6 +282,52 @@
       </form>
     </div>
 
+    <!-- community chat of the residents (portal/community.js): post as ISR, pin, delete, mute or block -->
+    <div data-panel="photos" class="hidden">
+      <div class="card"><h2>Resident-Fotos</h2>
+        <p class="mute small">Bis zu 5 Fotos pro Resident aus „Your page“. Jedes Foto wird beim Hochladen und danach noch einmal automatisch geprüft (Gesicht, Größe, Platz über dem Kopf, Schärfe, Licht; Wert 0–100). <b>Top</b> = bestes Foto für die Poster (mehrere Top-Fotos wechseln sich ab), <b>OK</b> = gut, <b>Blockieren</b> = nicht verwendbar (als Seitenfoto wird dann das alte Foto gezeigt und der DJ sieht in Mission Control, dass er ein anderes wählen muss). Ohne Top-Foto nehmen die Poster nur das freigegebene Foto mit dem höchsten Wert. Schwarzer Rahmen = Seitenfoto.</p>
+        <ul class="list" id="photoList"><li class="mute">Lädt…</li></ul></div>
+    </div>
+
+    <div data-panel="stats" class="hidden">
+      <div class="card" id="statsBox"><h2>Website-Statistik</h2>
+        <p class="mute small">Besucher, Quellen (Instagram, Google …), Seiten, Länder und Ziele (Play, Follow, Gast-Einsendungen, Gast-Buchungen, Resident-Logins) von ibizastardustradio.com, live aus Plausible. Ohne Cookies, nur Gesamtzahlen.</p>
+        <div id="statsFrame"></div>
+        <p class="small"><a href="https://plausible.io/ibizastardustradio.com" target="_blank" rel="noopener">In Plausible öffnen ↗</a> <span class="mute">(mit Login, inkl. Einstellungen und Mail-Berichten)</span></p>
+        <details id="statsSet"><summary class="small">Freigabe-Link ändern</summary>
+          <p class="mute small">In Plausible unter Settings › Visibility › Shared links einen Link anlegen und hier einfügen. Er wird nur in Firestore gespeichert (nur für Admins lesbar), nicht im öffentlichen Code.</p>
+          <form id="statsForm" class="row"><input id="statsLink" type="url" placeholder="https://plausible.io/share/ibizastardustradio.com?auth=…" required style="flex:1;min-width:240px"><button type="submit">Speichern</button></form>
+          <p class="small" id="statsMsg"></p>
+        </details>
+      </div>
+    </div>
+
+    <div data-panel="log" class="hidden">
+      <div class="card"><h2>Protokoll</h2>
+        <p class="mute small">Alles, was in Mission Control passiert, neueste zuerst, Zeiten in Ibiza-Zeit: Logins, Buchungen und Stornos, Show-Uploads, Page und Fotos, Tracks, Mixcloud/SoundCloud, Push, Glücksrad, Show-Archiv, Chat, Gast-Einreichungen, verschickte Mails und was im Admin getan wurde. Einträge vor dem 18.12.2026 stammen aus den gespeicherten Daten (Stornos, gelöschte Uploads und einzelne Logins von früher sind darin nicht mehr enthalten).</p>
+        <div class="row" style="flex-wrap:wrap;gap:10px">
+          <div style="flex:2;min-width:200px"><label for="logDj">DJ</label><input id="logDj" list="logDjs" placeholder="Alle DJs" autocomplete="off"><datalist id="logDjs"></datalist></div>
+          <div style="flex:1;min-width:160px"><label for="logKind">Art</label><select id="logKind"></select></div>
+          <div style="flex:1;min-width:150px"><label for="logDay">Tag</label><input id="logDay" type="date"></div>
+          <div style="flex:1;min-width:140px"><label for="logWho">Wer</label><select id="logWho"><option value="">Alle</option><option value="resident">Residents</option><option value="guest">Gäste</option><option value="admin">Admin / ISR</option><option value="system">System (Server, Mails)</option></select></div>
+        </div>
+        <div class="actions"><button type="button" class="btn ghost" id="logReload">Aktualisieren</button><span class="mute small" id="logInfo"></span></div>
+        <ul class="list" id="logList"><li class="mute">Wird beim Öffnen des Tabs geladen…</li></ul>
+        <div class="actions"><button type="button" class="btn ghost hidden" id="logMore">Mehr anzeigen</button><button type="button" class="btn ghost hidden" id="logOlder">Ältere Einträge laden</button></div>
+      </div>
+    </div>
+
+    <div data-panel="community">
+      <p class="mute small">Du schreibst hier als „Ibiza Stardust Radio“. In #announcements kann nur ISR schreiben. Bei jeder Nachricht: Anpinnen, Löschen. Auf einen Namen tippen: 24 Std. / 7 Tage stummschalten oder sperren. Nachrichten gegen die Hausregeln werden gar nicht erst gepostet und landen unten unter „Blockierte Nachrichten“.</p>
+      <div id="community"></div>
+      <details id="trKeySet" class="card" style="margin-top:16px"><summary class="small">Chat-Übersetzung: Claude-API-Schlüssel</summary>
+        <p class="mute small" id="trKeyState"></p>
+        <p class="mute small">Schlüssel unter platform.claude.com › API Keys anlegen und hier einfügen. Er wird nur in Firestore gespeichert und kann hier nicht mehr angezeigt werden, nur der Server liest ihn.</p>
+        <form id="trKeyForm" class="row"><input id="trKey" type="password" autocomplete="off" placeholder="sk-ant-…" required style="flex:1;min-width:240px"><button type="submit">Speichern</button></form>
+        <p class="small" id="trKeyMsg"></p>
+      </details>
+    </div>
+
     <div data-panel="people" class="hidden">
       <div class="card hidden" id="reqCard">
         <h2>Neue Anmeldungen</h2>
@@ -273,11 +343,13 @@
         <div class="actions"><button class="btn" id="iBtn">Einladen</button></div>
         <p class="msg" id="iMsg"></p>
       </form>
+      <div class="card"><h2>Test-Login</h2><div id="testLogin"></div></div>
+      <div class="card"><h2>Probezugänge Ex-Residents</h2><p class="mute small">14 Tage Mission Control zum Ansehen (Chat und Buchungskalender nur lesen). Wer wieder auf Patreon beitritt, bekommt automatisch den vollen Zugang.</p><div id="previews"></div></div>
       <div class="card"><h2>Residents mit Zugang</h2><ul class="list" id="people"></ul></div>
     </div>
   </section>
 </main>
 <script src="../social.js?v=3"></script>
-<script type="module" src="app.js?v=20"></script>
+<script type="module" src="app.js?v=110"></script>
 </body>
 </html>

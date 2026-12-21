@@ -8,15 +8,16 @@ X-WR-CALDESC:Upcoming shows of HELLÄHILL on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:hellaehill-20261217T1700@ibizastardustradio
-DTSTAMP:20261018T160000Z
-DTSTART:20261217T160000Z
-DTEND:20261217T170000Z
+UID:hellaehill-20270121T2200@ibizastardustradio
+DTSTAMP:20261122T210000Z
+DTSTART:20270121T210000Z
+DTEND:20270121T220000Z
 SUMMARY:HELLÄHILL on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://beta.ibizastardustradio.com/
-URL:https://beta.ibizastardustradio.com/#dj-hellaehill
-LOCATION:https://beta.ibizastardustradio.com/
-STATUS:CONFIRMED
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-hellaehill
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M

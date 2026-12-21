@@ -7,4 +7,21 @@ X-WR-CALNAME:P La Cangri · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of P La Cangri on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:p-la-cangri-boss-of-the-block-20261231T0400@ibizastardustradio
+DTSTAMP:20261101T030000Z
+DTSTART:20261231T030000Z
+DTEND:20261231T040000Z
+SUMMARY:P La Cangri on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-p-la-cangri-boss-of-the-block
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:P La Cangri starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR
