@@ -5,7 +5,7 @@
 // Keys are the English texts; resident/lang.js holds the translations. A missing translation simply shows the English text.
 // Languages of our residents (Dragan, 13.12.2026): whenever a resident comes from a language area we don't have yet, add it
 // (one file resident/lang-xx.js, an array in the order of resident/lang-keys.js, plus the entries below).
-import { STR } from "./lang.js?v=61";
+import { STR } from "./lang.js?v=62";
 import { KEYS } from "./lang-keys.js?v=60";
 
 import { LANGS, LANG, LOC, PAYPAL_LOCALE, makeT, languageMenu, useLang, langOptions, LANG_IN_URL } from "../portal/i18n.js?v=12";
