@@ -655,7 +655,7 @@ export const T = [
 /*652*/ "Užsisakyk parduotuvėje kaip įprasta. Tada įvesk užsakymo numerį, bendrą sumą ir savo PayPal el. paštą: sumą iš tavo kredito atsiųsime per PayPal.",
 /*653*/ "Mokėti mano kreditu",
 /*654*/ "Nepakanka kredito.",
-/*655*/ "Nori, kad tavo draugas DJ būtų ISR rezidentų komandoje? Dabar gali jį pakviesti savo asmenine kvietimo nuoroda, jei manai, kad jis tiktų mūsų komandai.",
+/*655*/ "Nori savo draugo DJ rezidentų komandoje? Dabar gali jį pakviesti savo asmenine kvietimo nuoroda, jei manai, kad jis tiktų mūsų komandai.",
 /*656*/ "Tai išskirtinis Fast-Track kvietimas, sprendimą priimsime per tris dienas.",
 /*657*/ "Tavo atlygis: jei jis prisijungs prie mūsų komandos ir liks rezidentu bent tris mėnesius, galėsi rinktis iš šių atlygių:",
 /*658*/ "25 € kredito Show Archive, push pranešimams, mūsų Merch Shop arba bilietams į mūsų kasmetinį vakarėlį Ibisoje.",

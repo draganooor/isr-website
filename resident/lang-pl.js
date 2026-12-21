@@ -655,7 +655,7 @@ export const T = [
 /*652*/ "Zamów w sklepie jak zwykle. Potem wpisz numer zamówienia, kwotę i swój e-mail PayPal: wyślemy Ci kwotę z Twojego kredytu przez PayPal.",
 /*653*/ "Zapłać moim kredytem",
 /*654*/ "Za mało kredytu.",
-/*655*/ "Chcesz, żeby twój znajomy DJ był w zespole rezydentów ISR? Teraz możesz go zaprosić swoim osobistym linkiem z zaproszeniem, jeśli uważasz, że pasowałby do naszego zespołu.",
+/*655*/ "Chcesz swojego znajomego DJ-a w zespole rezydentów? Teraz możesz go zaprosić swoim osobistym linkiem z zaproszeniem, jeśli uważasz, że pasowałby do naszego zespołu.",
 /*656*/ "To ekskluzywne zaproszenie Fast-Track, a decyzję podejmiemy w ciągu trzech dni.",
 /*657*/ "Twoja nagroda: jeśli dołączy do naszego zespołu i pozostanie rezydentem co najmniej trzy miesiące, możesz wybrać jedną z tych nagród:",
 /*658*/ "25 € kredytu na Show Archive, powiadomienia push, nasz Merch Shop lub bilety na naszą coroczną imprezę na Ibizie.",

@@ -656,7 +656,7 @@ export const KEYS = [
 /*652*/ "Order in the shop as usual. Then enter your order number, the order total and your PayPal email: we send you the amount from your credit with PayPal.",
 /*653*/ "Pay with my credit",
 /*654*/ "Not enough credit left.",
-/*655*/ "Want your DJ friend on the ISR resident team? Now you can invite them with your personal invitation link if you think they’d be a good fit for our team.",
+/*655*/ "Want your DJ friend on the resident team? Now you can invite them with your personal invitation link if you think they’d be a good fit for our team.",
 /*656*/ "This is an exclusive Fast-Track invitation, and we’ll make a decision within three days.",
 /*657*/ "Your reward: If they join our team and remain a resident for at least three months, you can choose between these rewards:",
 /*658*/ "€25 in credit to spend on your Show Archive, push notifications, in our Merch Shop, or you can use it to buy tickets for our annual party in Ibiza.",

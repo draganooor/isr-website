@@ -655,7 +655,7 @@ export const T = [
 /*652*/ "Mağazadan her zamanki gibi sipariş ver. Sonra sipariş numaranı, sipariş tutarını ve PayPal e-postanı gir: tutarı kredinden PayPal ile sana gönderiyoruz.",
 /*653*/ "Kredimle öde",
 /*654*/ "Yeterli kredi kalmadı.",
-/*655*/ "DJ arkadaşının ISR resident ekibinde olmasını ister misin? Ekibimize uyacağını düşünüyorsan artık onu kişisel davet linkinle davet edebilirsin.",
+/*655*/ "DJ arkadaşını resident ekibinde görmek ister misin? Ekibimize uyacağını düşünüyorsan artık onu kişisel davet linkinle davet edebilirsin.",
 /*656*/ "Bu özel bir Fast-Track davetidir ve üç gün içinde karar veririz.",
 /*657*/ "Ödülün: Ekibimize katılır ve en az üç ay resident olarak kalırsa şu ödüller arasından seçim yapabilirsin:",
 /*658*/ "Show Archive, push bildirimleri, Merch Shop'umuz veya İbiza'daki yıllık partimizin biletleri için kullanabileceğin 25 € kredi.",
