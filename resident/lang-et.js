@@ -671,4 +671,5 @@ export const T = [
 /*668*/ "Krediidiga makstud kuni {date}",
 /*669*/ "Sinu arhiiv lülitub sisse mõne minuti jooksul.",
 /*670*/ "Tasu avatud ✓",
+/*671*/ "Oluline: see Fast-Track kutse ei tähenda automaatset vastuvõttu residentide meeskonda.",
 ];

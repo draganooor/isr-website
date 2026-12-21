@@ -671,4 +671,5 @@ export const T = [
 /*668*/ "Zaplaceno kreditem do {date}",
 /*669*/ "Tvůj archiv se zapne během několika minut.",
 /*670*/ "Odměna odemčena ✓",
+/*671*/ "Důležité: tato Fast-Track pozvánka neznamená automatické přijetí do rezidentského týmu.",
 ];

@@ -671,4 +671,5 @@ export const T = [
 /*668*/ "Dibayar dengan kreditmu sampai {date}",
 /*669*/ "Arsipmu aktif dalam beberapa menit.",
 /*670*/ "Hadiah terbuka ✓",
+/*671*/ "Penting: undangan Fast-Track ini tidak berarti otomatis diterima di tim resident.",
 ];

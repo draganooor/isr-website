@@ -671,4 +671,5 @@ export const T = [
 /*668*/ "A jóváírásodból kifizetve eddig: {date}",
 /*669*/ "Az archívumod néhány percen belül bekapcsol.",
 /*670*/ "Jutalom feloldva ✓",
+/*671*/ "Fontos: ez a Fast-Track meghívó nem jelent automatikus felvételt a rezidens csapatba.",
 ];
