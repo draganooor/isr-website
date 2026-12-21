@@ -630,6 +630,18 @@ service cloud.firestore {
       allow delete: if signedIn();
     }
 
+    // ISR app: devices of a resident logged into Mission Control in the app, for Mission Control's own push messages
+    // (scripts/resident_push.py: payment declined, prize wheel spin, photo not approved)
+    match /residentPush/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if resident() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['tokens', 'lang', 't'])
+        && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 10
+        && request.resource.data.lang is string && request.resource.data.lang.size() <= 12
+        && request.resource.data.t == request.time;
+      allow read, write: if admin();
+    }
+
     match /communityPush/{uid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if resident() && request.auth.uid == uid

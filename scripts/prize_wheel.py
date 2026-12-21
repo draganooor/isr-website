@@ -107,6 +107,11 @@ def issue(fs, acc, pay, uid_of, dry=False, today=None):
                "yearly": uid in yearly, "odds": json.dumps(sorted((q["key"], q["odds"]) for q in w["prizes"] if q["odds"]))}  # free month for yearly payers = membership one month longer (Dragan 16.12.)
         if not dry:
             fs.set(f"spins/{tid}", doc, merge=False)
+            try:  # app push "your spin is ready" (resident_push.py, Dragan 21.12.2026)
+                import resident_push
+                resident_push.spin(fs.s, fs.base.split("/projects/")[1].split("/")[0], uid)
+            except Exception as e:
+                print("spin push failed:", e)
         issued.add(tid); new.append(p["key"])
     # Dragan 17.12.2026: the prize is drawn when the spin opens, so spins opened before an odds change still carried the
     # old odds (no shop vouchers in December). Spins not turned yet are drawn again whenever the odds change; nobody has

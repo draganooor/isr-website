@@ -650,6 +650,13 @@ def main():
             print(community_push.run(s, project))
         except Exception as e:
             print("community push failed:", e)
+        try:  # app push to a resident whose photo ISR marked "no" in the admin tab Fotos (resident_push.py)
+            import resident_push
+            out = resident_push.photos(s, project)
+            if "0 new" not in out:
+                print(out)
+        except Exception as e:
+            print("photo push failed:", e)
         try:  # blocked chat messages ISR wants cleared up on Instagram -> Google Sheet (community_followup.py)
             import community_followup
             out = community_followup.run(s, project)

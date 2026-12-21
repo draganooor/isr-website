@@ -189,6 +189,10 @@ def run(s, project, ms=None, dry=False):
     acc_pid = {a["pid"]: a for a in acc if a.get("pid")}
     pay_pid = {m["id"] for m in pay}
     gone_pid = {m["id"] for m in gone}
+    # declined charge (not a cancellation): the resident gets an app push (resident_push.payment, Dragan 21.12.2026)
+    dec = [m for m in gone if m["status"] == "declined_patron"]
+    dec_mail, dec_pid = {m["email"] for m in dec}, {m["id"] for m in dec}
+    dec_slugs = {p["slug"] for p in map(page_of, dec) if p} - pay_slugs
     # email changed on Patreon: the login moves to the new email (same login, same page), so the DJ signs in with it
     moved = []
     for m in pay:
@@ -317,6 +321,12 @@ def run(s, project, ms=None, dry=False):
                 fs.set(f"access/{a['uid']}", {"disabled": True, "disabledBy": "patreon"})
                 act(fs, "account", "Login gesperrt: Patreon-Zahlung abgelehnt oder Mitgliedschaft beendet", uid=a["uid"], slug=slug,
                     name=a.get("name", ""), ref=f"access/{a['uid']}")
+                if mail in dec_mail or slug in dec_slugs or pid in dec_pid:
+                    try:
+                        import resident_push
+                        resident_push.payment(s, project, a["uid"])
+                    except Exception as e:
+                        print("payment push failed:", e)
         elif ok and a.get("disabled") and a.get("disabledBy") == "patreon":
             unlocked.append(slug)
             if not dry:
