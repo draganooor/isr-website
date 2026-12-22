@@ -95,7 +95,7 @@ export function startCommunity(opts) {
   let started = false, people = null, byUid = {}, bySlug = {}, igMap = {}, reply = null, editing = null, chUnsub = [];
 
   root.innerHTML = `<div class="card comm">${admin ? '<div class="cadmin"></div>' : ""}
-    <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}${RO ? `<button type="button" data-ch="people">${esc(t("Residents"))}</button>` : `<button type="button" data-ch="dms">✉️ ${esc(t("Direct messages"))}<span class="n" hidden></span></button>`}${admin || RO ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
+    <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}${RO ? "" : `<button type="button" data-ch="dms">✉️ ${esc(t("Direct messages"))}<span class="n" hidden></span></button>`}${admin || RO ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
     <p class="mute small cinfo"></p>
     <div class="ctip hidden"><span>🌍 ${esc(t("The whole chat appears in your chosen language. You can write in any language you like, including your chosen language. The other chat members see what you write in their own language."))}</span><button type="button" class="btn ghost">${esc(t("Got it"))}</button></div>
     <div class="cpins hidden"></div>
@@ -266,7 +266,8 @@ export function startCommunity(opts) {
   if (!admin) unsub.push(fsM.onSnapshot(fsM.doc(db, "communityMod", me.uid), d => { mod = d.exists() ? d.data() : {}; if (mod.banned) blocked(); else draw(); }, () => {}));
   function blocked() {
     stopChannel();
-    root.querySelector(".comm").innerHTML = `<p class="mute">${esc(t("You don't have access to the community."))}</p>`;
+    for (const b of [root, resBox]) if (b) b.querySelector(".comm").innerHTML = `<p class="mute">${esc(t("You don't have access to the community."))}</p>`;
+    pop.classList.add("hidden");
   }
 
   // ---- channel ----
@@ -292,13 +293,12 @@ export function startCommunity(opts) {
       if (!conv || "dm_" + conv.id !== ch) return pick("dms");
     }
     root.querySelectorAll("[data-ch]").forEach(b => b.setAttribute("aria-selected", b.dataset.ch === ch || (dm && b.dataset.ch === "dms")));
-    const listView = ch === "people" || ch === "dms";
+    const listView = ch === "dms";
     q(".cbody").classList.toggle("hidden", listView); q(".cpins").classList.toggle("hidden", listView || dm || !pins.length);
     q(".cpeople").classList.toggle("hidden", !listView);
     q(".cdmhead").classList.toggle("hidden", !dm);
     if (listView) {
-      q(".cinfo").textContent = RO ? t("All residents. Tap a name to see their links and follow each other.")
-        : admin ? "Alle Residents. Tippe auf einen Namen, um als Ibiza Stardust Radio zu schreiben, und auf das Foto für das Profil."
+      q(".cinfo").textContent = admin ? "Alle Residents. Tippe auf einen Namen, um als Ibiza Stardust Radio zu schreiben, und auf das Foto für das Profil."
         : t("Tap a name to write to a resident. Tap the photo to see the profile.");
       badge(); return drawPeople();
     }
@@ -322,6 +322,7 @@ export function startCommunity(opts) {
     conv = convs.find(c => c.id === id) || { id, m, exists: false,
       n: { [MY]: admin ? ISR_NAME : acc.name, [uid]: name || "" }, s: { [MY]: admin ? "" : acc.slug, [uid]: slug || "" } };
     pop.classList.add("hidden");
+    if (!open) opts.toChat?.(); // from the tab "Residents"
     pick("dm_" + id); ta.focus();
   }
   // all conversations of this login (one live query): unread marks and the list
@@ -341,27 +342,25 @@ export function startCommunity(opts) {
   if (!RO) watchConvs();
   root.querySelector(".ctabs").addEventListener("click", e => { const b = e.target.closest("[data-ch]"); if (b) pick(b.dataset.ch); });
 
-  // ---- "Direct messages": conversations first (newest on top), then all other residents (Dragan 22.12.2026: the former tab
-  // "Residents" is part of it). Name = write, photo = profile card, Instagram button = only for following (Instagram has no
-  // way to follow from another website, so it opens there). In the preview (RO) just the residents, tab "Residents". ----
+  // ---- "Direct messages": conversations first (newest on top), then all other residents (Dragan 22.12.2026).
+  // Name = write, photo = profile card. ----
+  const whoAttr = (slug, uid) => `data-slug="${esc(slug || "")}" data-who="${esc(uid || "")}"`;
+  const finder = v => { const f = v.trim().toLowerCase(); return n => !f || String(n).toLowerCase().includes(f); };
   async function drawPeople() {
     const ul = q(".cpeople ul");
     if (!people) ul.innerHTML = `<li class="mute">${esc(t("Loading…"))}</li>`;
     await loadPeople().catch(() => {});
-    const f = q(".cpeople input").value.trim().toLowerCase(), hit = n => !f || String(n).toLowerCase().includes(f);
+    const hit = finder(q(".cpeople input").value);
     const rows = convs.filter(c => c.lt).sort((a, b) => ms(b.lt) - ms(a.lt)).map(c => {
       const o = otherOf(c); return { c, o, isr: o === "isr", name: convName(c), p: o === "isr" ? null : (byUid[o] || bySlug[c.s?.[o]] || { slug: c.s?.[o] || "", uid: o }) };
     });
     const have = new Set(rows.map(r => r.p?.slug).filter(Boolean));
     for (const p of pageList) if (!have.has(p.slug)) rows.push({ c: null, o: p.uid || "", isr: false, name: p.name, p });
     ul.innerHTML = rows.filter(r => hit(r.name)).map(({ c, o, isr, name, p }) => {
-      const ig = p ? instagram(p) : "", un = !!c && unreadDm(c), at = c ? ms(c.lt) : 0;
+      const un = !!c && unreadDm(c), at = c ? ms(c.lt) : 0, who = whoAttr(p?.slug, o);
       const when = !c ? "" : day(at) === day(Date.now()) ? hm(at) : new Date(at).toLocaleDateString(LOC, { ...tz, day: "numeric", month: "short" });
-      const who = `data-slug="${esc(p?.slug || "")}" data-who="${esc(o)}"`;
       return `<li class="cperson${un ? " un" : ""}">${isr ? '<img class="cav" src="../img/favicon-64.png" alt="">' : `<button type="button" class="cavb" ${who}>${avatar(p, name)}</button>`}
-        <button type="button" class="cname" ${who}${c ? ` data-dm="${esc(c.id)}"` : ""}>${esc(name)}${un ? '<span class="cdot" aria-hidden="true"></span>' : ""}${c ? `<time>✉️ ${esc(when)}</time>` : ""}</button>
-        ${!ig ? "" : RO ? `<span class="cig mute small">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(igName(ig))}</span>`
-          : `<a class="btn ghost small" href="${esc(ig)}" target="_blank" rel="noopener">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(t("Follow on Instagram"))}</a>`}</li>`;
+        <button type="button" class="cname" ${who}${c ? ` data-dm="${esc(c.id)}"` : ""}>${esc(name)}${un ? '<span class="cdot" aria-hidden="true"></span>' : ""}${c ? `<time>✉️ ${esc(when)}</time>` : ""}</button></li>`;
     }).join("") || `<li class="mute">–</li>`;
   }
   q(".cpeople input").addEventListener("input", drawPeople);
@@ -370,9 +369,32 @@ export function startCommunity(opts) {
     const { dm, who, slug } = w.dataset;
     if (dm) return pick("dm_" + dm);
     // residents who never opened the chat have no login known here yet: only their profile
-    if (w.classList.contains("cavb") || RO || !who || who === MY || who === me.uid) return card(who, slug);
+    if (w.classList.contains("cavb") || !who || who === MY || who === me.uid) return card(who, slug);
     openDm(who, bySlug[slug]?.name, slug);
   });
+
+  // ---- Mission Control tab "Residents" (Dragan 22.12.2026, opts.residents = its box): all residents with a visible page, only
+  // photo and name, both open the profile card (no Instagram button in the list) ----
+  const resBox = opts.residents || null;
+  if (resBox) {
+    resBox.innerHTML = `<div class="card comm"><p class="mute small cinfo">${esc(t("All residents. Tap a name to see their links and follow each other."))}</p>
+      <div class="cpeople cres"><input type="search" placeholder="${esc(t("Search residents"))}"><ul class="list"></ul></div></div>`;
+    resBox.querySelector("input").addEventListener("input", drawResidents);
+    resBox.querySelector("ul").addEventListener("click", e => { const w = e.target.closest(".cname,.cavb"); if (w) card(w.dataset.who, w.dataset.slug); });
+    document.body.appendChild(pop); // the profile card opens over both tabs
+    unsub.push(() => { pop.remove(); resBox.innerHTML = ""; });
+  }
+  async function drawResidents() {
+    const ul = resBox?.querySelector("ul"); if (!ul) return;
+    if (!people) ul.innerHTML = `<li class="mute">${esc(t("Loading…"))}</li>`;
+    await loadPeople().catch(() => {});
+    const hit = finder(resBox.querySelector("input")?.value || "");
+    ul.innerHTML = pageList.filter(p => hit(p.name)).map(p => {
+      const who = whoAttr(p.slug, p.uid);
+      return `<li class="cperson"><button type="button" class="cavb" ${who}>${avatar(p, p.name)}</button>
+        <button type="button" class="cname" ${who}>${esc(p.name)}</button></li>`;
+    }).join("") || `<li class="mute">–</li>`;
+  }
 
   // ---- profile card ----
   async function card(uid, slug) {
@@ -706,6 +728,7 @@ export function startCommunity(opts) {
       badge();
     },
     hide() { open = false; badge(); },
+    showResidents: drawResidents,
     // open a channel, e.g. from a push notification (/resident/#community-general)
     // a direct message: /resident/#community-dm_{conversation}
     go(ch) {

@@ -60,8 +60,6 @@
 .cpeople input{margin:4px 0 8px}
 .cperson{display:flex;align-items:center;gap:12px;padding:10px 0!important}
 .cperson .cname{flex:1;text-align:start}
-.cperson .btn{min-height:34px;font-size:13.5px;padding:0 12px}
-.cig{display:inline-flex;align-items:center;gap:6px;cursor:default;user-select:text}
 .slinks .slink.off{opacity:.6;cursor:default}
 .cpop{position:fixed;inset:0;background:rgba(28,28,30,.35);display:grid;place-items:center;z-index:50;padding:16px}
 .cpop.hidden{display:none}
@@ -109,7 +107,8 @@
 .cperson .cname{min-width:0;padding:6px 0;overflow-wrap:anywhere}
 .cperson.un .cname{font-weight:700}
 .cperson time{display:block;font-size:12px;font-weight:400;color:var(--mute)}
-.cperson .btn{flex:none}
+.cres .cav{width:56px;height:56px;font-size:16px}
+.cres .cname{font-size:16px;align-self:stretch}
 .cperson .cdot{display:inline-block;margin-inline-start:8px}
 .cdot{width:10px;height:10px;border-radius:50%;background:#e0644a;flex:none}
 .cdmhead{display:flex;align-items:center;gap:10px;margin:0 0 8px}
