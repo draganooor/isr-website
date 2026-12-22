@@ -673,7 +673,7 @@ export const T = [
 /*670*/ "Atlygis atrakintas ✓",
 /*671*/ "Svarbu: šis Fast-Track kvietimas nereiškia automatinio priėmimo į rezidentų komandą.",
 /*672*/ "Asmeninės žinutės",
-/*673*/ "Žinutės tarp tavęs ir vieno kito rezidento. Atidaryk rezidento profilį, kad pradėtum pokalbį.",
+/*673*/ "Paliesk vardą, kad parašytum rezidentui. Paliesk nuotrauką, kad pamatytum profilį.",
 /*674*/ "Asmeninių žinučių dar nėra.",
 /*675*/ "Siųsti žinutę",
 /*676*/ "Žinutė: {name}",

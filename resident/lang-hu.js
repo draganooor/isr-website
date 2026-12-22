@@ -673,7 +673,7 @@ export const T = [
 /*670*/ "Jutalom feloldva ✓",
 /*671*/ "Fontos: ez a Fast-Track meghívó nem jelent automatikus felvételt a rezidens csapatba.",
 /*672*/ "Közvetlen üzenetek",
-/*673*/ "Üzenetek közted és egy másik rezidens között. Nyisd meg egy rezidens profilját, hogy beszélgetést kezdj.",
+/*673*/ "Koppints egy névre, ha írni szeretnél egy rezidensnek. Koppints a fotóra a profil megtekintéséhez.",
 /*674*/ "Még nincsenek közvetlen üzenetek.",
 /*675*/ "Üzenet küldése",
 /*676*/ "Üzenet: {name}",

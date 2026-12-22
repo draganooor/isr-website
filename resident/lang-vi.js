@@ -673,7 +673,7 @@ export const T = [
 /*670*/ "Đã mở khóa phần thưởng ✓",
 /*671*/ "Quan trọng: lời mời Fast-Track này không có nghĩa là bạn ấy được tự động nhận vào đội resident.",
 /*672*/ "Tin nhắn riêng",
-/*673*/ "Tin nhắn giữa bạn và một resident khác. Mở hồ sơ của một resident để bắt đầu trò chuyện.",
+/*673*/ "Chạm vào tên để nhắn tin cho một resident. Chạm vào ảnh để xem hồ sơ.",
 /*674*/ "Chưa có tin nhắn riêng nào.",
 /*675*/ "Gửi tin nhắn",
 /*676*/ "Tin nhắn từ {name}",

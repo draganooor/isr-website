@@ -673,7 +673,7 @@ export const T = [
 /*670*/ "Shpërblimi u zhbllokua ✓",
 /*671*/ "E rëndësishme: kjo ftesë Fast-Track nuk do të thotë pranim automatik në ekipin e rezidentëve.",
 /*672*/ "Mesazhe direkte",
-/*673*/ "Mesazhe mes teje dhe një rezidenti tjetër. Hap profilin e një rezidenti për të nisur një bisedë.",
+/*673*/ "Prek një emër për t'i shkruar një rezidenti. Prek foton për të parë profilin.",
 /*674*/ "Ende nuk ka mesazhe direkte.",
 /*675*/ "Dërgo një mesazh",
 /*676*/ "Mesazh nga {name}",

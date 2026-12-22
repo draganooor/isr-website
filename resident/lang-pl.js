@@ -673,7 +673,7 @@ export const T = [
 /*670*/ "Nagroda odblokowana ✓",
 /*671*/ "Ważne: to zaproszenie Fast-Track nie oznacza automatycznego przyjęcia do zespołu rezydentów.",
 /*672*/ "Wiadomości prywatne",
-/*673*/ "Wiadomości między tobą a jednym innym rezydentem. Otwórz profil rezydenta, aby rozpocząć rozmowę.",
+/*673*/ "Dotknij imienia, aby napisać do rezydenta. Dotknij zdjęcia, aby zobaczyć profil.",
 /*674*/ "Nie ma jeszcze wiadomości prywatnych.",
 /*675*/ "Wyślij wiadomość",
 /*676*/ "Wiadomość od {name}",
