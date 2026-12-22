@@ -681,4 +681,5 @@ export const T = [
 /*678*/ "Seaded",
 /*679*/ "Sinu telefon või brauser vajab üks kord sinu luba. Puuduta nuppu ja vali „Luba“.",
 /*680*/ "Saad oma teavitusi igal ajal hallata jaotises „{tab}“.",
+/*681*/ "Sinu külalisslot",
 ];

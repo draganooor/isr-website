@@ -681,4 +681,5 @@ export const T = [
 /*678*/ "Indstillinger",
 /*679*/ "Din telefon eller browser skal have din tilladelse én gang. Tryk på knappen, og vælg \"Tillad\".",
 /*680*/ "Du kan altid administrere dine notifikationer under \"{tab}\".",
+/*681*/ "Din gæsteslot",
 ];

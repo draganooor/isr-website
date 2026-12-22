@@ -682,4 +682,5 @@ export const KEYS = [
 /*678*/ "Settings",
 /*679*/ "Your phone or browser needs your permission once. Tap the button and choose “Allow”.",
 /*680*/ "You can manage your notifications at any time under “{tab}”.",
+/*681*/ "Your guest slot",
 ];

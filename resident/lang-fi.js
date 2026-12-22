@@ -681,4 +681,5 @@ export const T = [
 /*678*/ "Asetukset",
 /*679*/ "Puhelimesi tai selaimesi tarvitsee lupasi kerran. Napauta painiketta ja valitse ”Salli”.",
 /*680*/ "Voit hallita ilmoituksiasi milloin tahansa kohdassa ”{tab}”.",
+/*681*/ "Vierasslottisi",
 ];

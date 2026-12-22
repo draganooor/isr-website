@@ -681,4 +681,5 @@ export const T = [
 /*678*/ "Nustatymai",
 /*679*/ "Tavo telefonui ar naršyklei vieną kartą reikia tavo leidimo. Paliesk mygtuką ir pasirink „Leisti“.",
 /*680*/ "Savo pranešimus bet kada gali tvarkyti skiltyje „{tab}“.",
+/*681*/ "Tavo svečio laikas",
 ];
