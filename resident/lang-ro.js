@@ -673,7 +673,7 @@ export const T = [
 /*670*/ "Recompensă deblocată ✓",
 /*671*/ "Important: această invitație Fast-Track nu înseamnă acceptarea automată în echipa de rezidenți.",
 /*672*/ "Mesaje directe",
-/*673*/ "Mesaje între tine și un alt rezident. Deschide profilul unui rezident ca să începi o conversație.",
+/*673*/ "Apasă pe un nume ca să îi scrii unui rezident. Apasă pe fotografie ca să vezi profilul.",
 /*674*/ "Încă nu ai mesaje directe.",
 /*675*/ "Trimite un mesaj",
 /*676*/ "Mesaj de la {name}",

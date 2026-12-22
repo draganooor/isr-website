@@ -32,8 +32,8 @@
 // The quick word check in the browser (portal/rules.js) still stops obvious cases before they are even sent.
 //
 // Direct messages (Dragan 21.12.2026): two residents talk one to one; ISR can write to any resident from the admin page
-// (as "Ibiza Stardust Radio", the resident can answer). Tab "Direct messages" next to the channels, a conversation starts
-// from a resident's profile card ("Send a message"). Same chat as the channels (replies, reactions, photos, edits) and the
+// (as "Ibiza Stardust Radio", the resident can answer). Tab "Direct messages" next to the channels lists the conversations
+// and all residents (Dragan 22.12.2026); a conversation starts from the name there or from a profile card ("Send a message"). Same chat as the channels (replies, reactions, photos, edits) and the
 // same watchdog, translations and push notifications, done by the same server scripts.
 //   dms/{a_b}              one conversation; a, b = the two uids sorted ("isr" for ISR): m [a, b], n {uid: name},
 //                          s {uid: slug}, t (start), lt / lu (time and sender of the newest message), r {uid: read up to},
@@ -84,7 +84,7 @@ export function startCommunity(opts) {
   let approve = async () => {}; // ISR only, set below
   // direct messages: ISR's conversations all count as "isr", whichever admin writes
   const MY = admin ? "isr" : me.uid, ISR_NAME = "Ibiza Stardust Radio";
-  let convs = [], conv = null, wantDm = "", readSent = {}, convsLoaded = false;
+  let convs = [], conv = null, wantDm = "", readSent = {};
   const isDm = ch => typeof ch === "string" && ch.startsWith("dm_");
   const chOf = ch => isDm(ch) ? { id: ch, dm: true, info: "" } : (CHANNELS.find(c => c.id === ch) || CHANNELS[1]);
   const msgCol = ch => isDm(ch) ? fsM.collection(db, "dms", ch.slice(3), "msgs") : fsM.collection(db, "community", ch, "msgs");
@@ -95,12 +95,11 @@ export function startCommunity(opts) {
   let started = false, people = null, byUid = {}, bySlug = {}, igMap = {}, reply = null, editing = null, chUnsub = [];
 
   root.innerHTML = `<div class="card comm">${admin ? '<div class="cadmin"></div>' : ""}
-    <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}${RO ? "" : `<button type="button" data-ch="dms">✉️ ${esc(t("Direct messages"))}<span class="n" hidden></span></button>`}<button type="button" data-ch="people">${esc(t("Residents"))}</button>${admin || RO ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
+    <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}${RO ? `<button type="button" data-ch="people">${esc(t("Residents"))}</button>` : `<button type="button" data-ch="dms">✉️ ${esc(t("Direct messages"))}<span class="n" hidden></span></button>`}${admin || RO ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
     <div class="cpushbar hidden"></div>
     <p class="mute small cinfo"></p>
     <div class="ctip hidden"><span>🌍 ${esc(t("The whole chat appears in your chosen language. You can write in any language you like, including your chosen language. The other chat members see what you write in their own language."))}</span><button type="button" class="btn ghost">${esc(t("Got it"))}</button></div>
     <div class="cpins hidden"></div>
-    <div class="cdms hidden"><ul class="list"></ul></div>
     <div class="cbody">
       <div class="cdmhead hidden"><button type="button" class="linkbtn" data-back><span class="arr">←</span> ${esc(t("Back"))}</button><button type="button" class="cname"></button></div>
       <div class="cmsgs" aria-live="polite"></div>
@@ -294,13 +293,16 @@ export function startCommunity(opts) {
       if (!conv || "dm_" + conv.id !== ch) return pick("dms");
     }
     root.querySelectorAll("[data-ch]").forEach(b => b.setAttribute("aria-selected", b.dataset.ch === ch || (dm && b.dataset.ch === "dms")));
-    const peopleView = ch === "people", dmsView = ch === "dms";
-    q(".cbody").classList.toggle("hidden", peopleView || dmsView); q(".cpins").classList.toggle("hidden", peopleView || dmsView || dm || !pins.length);
-    q(".cpeople").classList.toggle("hidden", !peopleView);
-    q(".cdms").classList.toggle("hidden", !dmsView);
+    const listView = ch === "people" || ch === "dms";
+    q(".cbody").classList.toggle("hidden", listView); q(".cpins").classList.toggle("hidden", listView || dm || !pins.length);
+    q(".cpeople").classList.toggle("hidden", !listView);
     q(".cdmhead").classList.toggle("hidden", !dm);
-    if (peopleView) { q(".cinfo").textContent = t("All residents. Tap a name to see their links and follow each other."); return drawPeople(); }
-    if (dmsView) { q(".cinfo").textContent = admin ? "Direktnachrichten von Ibiza Stardust Radio an einzelne Residents. Neue Unterhaltung: Profil eines Residents öffnen, „Nachricht schreiben“." : t("Messages between you and one other resident. Open a resident's profile to start a conversation."); badge(); return drawDms(); }
+    if (listView) {
+      q(".cinfo").textContent = RO ? t("All residents. Tap a name to see their links and follow each other.")
+        : admin ? "Alle Residents. Tippe auf einen Namen, um als Ibiza Stardust Radio zu schreiben, und auf das Foto für das Profil."
+        : t("Tap a name to write to a resident. Tap the photo to see the profile.");
+      badge(); return drawPeople();
+    }
     if (dm) {
       const head = q(".cdmhead .cname"), o = otherOf(conv);
       head.textContent = convName(conv); head.dataset.who = o === "isr" ? "" : o; head.dataset.slug = conv.s?.[o] || ""; head.disabled = o === "isr";
@@ -309,20 +311,7 @@ export function startCommunity(opts) {
     q(".cinfo").textContent = dm ? "" : t(chOf(ch).info);
     badge();
   }
-  // ---- direct messages: the list of conversations, newest first ----
-  async function drawDms() {
-    const ul = q(".cdms ul");
-    if (!convsLoaded) { ul.innerHTML = `<li class="mute">${esc(t("Loading…"))}</li>`; return; }
-    await loadPeople().catch(() => {});
-    const rows = convs.filter(c => c.lt).sort((a, b) => ms(b.lt) - ms(a.lt));
-    ul.innerHTML = rows.map(c => {
-      const o = otherOf(c), p = o === "isr" ? null : (byUid[o] || bySlug[c.s?.[o]]), un = unreadDm(c), at = ms(c.lt);
-      const when = day(at) === day(Date.now()) ? hm(at) : new Date(at).toLocaleDateString(LOC, { ...tz, day: "numeric", month: "short" });
-      return `<li><button type="button" class="cdm${un ? " un" : ""}" data-dm="${esc(c.id)}">${o === "isr" ? '<img class="cav" src="../img/favicon-64.png" alt="">' : avatar(p, convName(c))}
-        <span class="cdmn">${esc(convName(c))}</span><time>${esc(when)}</time>${un ? '<span class="cdot" aria-hidden="true"></span>' : ""}</button></li>`;
-    }).join("") || `<li class="mute">${esc(t("No direct messages yet."))}</li>`;
-  }
-  q(".cdms ul").addEventListener("click", e => { const b = e.target.closest("[data-dm]"); if (b) pick("dm_" + b.dataset.dm); });
+  // ---- direct messages ----
   q(".cdmhead").addEventListener("click", e => {
     if (e.target.closest("[data-back]")) return pick("dms");
     const w = e.target.closest(".cname"); if (w && w.dataset.who) card(w.dataset.who, w.dataset.slug);
@@ -340,45 +329,65 @@ export function startCommunity(opts) {
   function watchConvs() {
     unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "dms"), fsM.where("m", "array-contains", MY)), s => {
       // a conversation only just started here is still on its way to the server: it counts once the server has it
-      convs = s.docs.filter(d => !d.metadata.hasPendingWrites || d.data().lt).map(d => ({ id: d.id, exists: true, ...d.data() })); convsLoaded = true;
+      convs = s.docs.filter(d => !d.metadata.hasPendingWrites || d.data().lt).map(d => ({ id: d.id, exists: true, ...d.data() }));
       if (conv) {
         const c = convs.find(x => x.id === conv.id);
         if (c) { const was = conv.exists; conv = c; if (cur === "dm_" + c.id) { if (!was) watchChannel(); else markRead(); } }
       }
       if (wantDm && convs.some(c => c.id === wantDm)) { const w = wantDm; wantDm = ""; if (started) pick("dm_" + w); }
-      if (!q(".cdms").classList.contains("hidden")) drawDms();
+      if (!q(".cpeople").classList.contains("hidden")) drawPeople();
       badge();
-    }, () => { convsLoaded = true; }));
+    }, () => {}));
   }
   if (!RO) watchConvs();
   root.querySelector(".ctabs").addEventListener("click", e => { const b = e.target.closest("[data-ch]"); if (b) pick(b.dataset.ch); });
 
-  // ---- residents list with Instagram buttons ----
+  // ---- "Direct messages": conversations first (newest on top), then all other residents (Dragan 22.12.2026: the former tab
+  // "Residents" is part of it). Name = write, photo = profile card, Instagram button = only for following (Instagram has no
+  // way to follow from another website, so it opens there). In the preview (RO) just the residents, tab "Residents". ----
   async function drawPeople() {
-    const ul = q(".cpeople ul"); ul.innerHTML = `<li class="mute">${esc(t("Loading…"))}</li>`;
-    await loadPeople(); const f = q(".cpeople input").value.trim().toLowerCase();
-    ul.innerHTML = pageList.filter(p => !f || p.name.toLowerCase().includes(f)).map(p => {
-      const ig = instagram(p);
-      return `<li class="cperson"><button type="button" class="cavb" data-slug="${esc(p.slug)}" data-who="${esc(p.uid || "")}">${avatar(p, p.name)}</button>
-        <button type="button" class="cname" data-slug="${esc(p.slug)}" data-who="${esc(p.uid || "")}">${esc(p.name)}</button>
+    const ul = q(".cpeople ul");
+    if (!people) ul.innerHTML = `<li class="mute">${esc(t("Loading…"))}</li>`;
+    await loadPeople().catch(() => {});
+    const f = q(".cpeople input").value.trim().toLowerCase(), hit = n => !f || String(n).toLowerCase().includes(f);
+    const rows = convs.filter(c => c.lt).sort((a, b) => ms(b.lt) - ms(a.lt)).map(c => {
+      const o = otherOf(c); return { c, o, isr: o === "isr", name: convName(c), p: o === "isr" ? null : (byUid[o] || bySlug[c.s?.[o]] || { slug: c.s?.[o] || "", uid: o }) };
+    });
+    const have = new Set(rows.map(r => r.p?.slug).filter(Boolean));
+    for (const p of pageList) if (!have.has(p.slug)) rows.push({ c: null, o: p.uid || "", isr: false, name: p.name, p });
+    ul.innerHTML = rows.filter(r => hit(r.name)).map(({ c, o, isr, name, p }) => {
+      const ig = p ? instagram(p) : "", un = !!c && unreadDm(c), at = c ? ms(c.lt) : 0;
+      const when = !c ? "" : day(at) === day(Date.now()) ? hm(at) : new Date(at).toLocaleDateString(LOC, { ...tz, day: "numeric", month: "short" });
+      const who = `data-slug="${esc(p?.slug || "")}" data-who="${esc(o)}"`;
+      return `<li class="cperson${un ? " un" : ""}">${isr ? '<img class="cav" src="../img/favicon-64.png" alt="">' : `<button type="button" class="cavb" ${who}>${avatar(p, name)}</button>`}
+        <button type="button" class="cname" ${who}${c ? ` data-dm="${esc(c.id)}"` : ""}>${esc(name)}${un ? '<span class="cdot" aria-hidden="true"></span>' : ""}${c ? `<time>✉️ ${esc(when)}</time>` : ""}</button>
         ${!ig ? "" : RO ? `<span class="cig mute small">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(igName(ig))}</span>`
           : `<a class="btn ghost small" href="${esc(ig)}" target="_blank" rel="noopener">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(t("Follow on Instagram"))}</a>`}</li>`;
     }).join("") || `<li class="mute">–</li>`;
   }
   q(".cpeople input").addEventListener("input", drawPeople);
-  q(".cpeople ul").addEventListener("click", e => { const w = e.target.closest(".cname,.cavb"); if (w) card(w.dataset.who, w.dataset.slug); });
+  q(".cpeople ul").addEventListener("click", e => {
+    const w = e.target.closest(".cname,.cavb"); if (!w) return;
+    const { dm, who, slug } = w.dataset;
+    if (dm) return pick("dm_" + dm);
+    // residents who never opened the chat have no login known here yet: only their profile
+    if (w.classList.contains("cavb") || RO || !who || who === MY || who === me.uid) return card(who, slug);
+    openDm(who, bySlug[slug]?.name, slug);
+  });
 
   // ---- profile card ----
   async function card(uid, slug) {
     await loadPeople();
     const p = byUid[uid] || bySlug[slug] || { slug, name: (msgs.find(m => m.uid === uid) || {}).name || slug, links: {} };
     const links = { ...(p.links || {}) }; const ig = instagram(p); if (ig && !links.instagram) links.instagram = ig;
+    // Instagram only for following (Dragan 22.12.2026): no second, plain profile icon next to "Follow on Instagram"
+    if (!RO) delete links.instagram;
     // preview (former residents, invited guests): the residents' accounts are shown, but not clickable (Dragan 20.12.2026)
     const icons = !window.ISR_LINKS ? "" : RO ? window.ISR_LINKS.html(links).replace(/<a class="slink" href="[^"]*" target="_blank" rel="noopener"/g, '<span class="slink off"').replace(/<\/a>/g, "</span>") : window.ISR_LINKS.html(links);
     const m = uid && mods[uid] || {};
     pop.querySelector(".card").innerHTML = `<div class="cprof">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : avatar(p, p.name)}<div><h3>${esc(p.name)}</h3>
       ${p.page ? `<p class="small"><a href="../#dj-${encodeURIComponent(p.slug)}" target="_blank" rel="noopener">${esc(t("Resident page"))} →</a></p>` : ""}
-      <div class="slinks">${icons || `<span class="mute small">${esc(t("No links yet."))}</span>`}</div>
+      ${icons || !ig ? `<div class="slinks">${icons || `<span class="mute small">${esc(t("No links yet."))}</span>`}</div>` : ""}
       ${ig ? RO ? `<p class="mute small">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(igName(ig))}</p>` : `<div class="actions"><a class="btn" href="${esc(ig)}" target="_blank" rel="noopener">${esc(t("Follow on Instagram"))}</a></div>` : ""}</div></div>
       ${!RO && uid && uid !== me.uid ? `<div class="actions"><button type="button" class="btn${ig ? " ghost" : ""}" data-dm-start>✉️ ${esc(admin ? "Nachricht schreiben" : t("Send a message"))}</button></div>` : ""}
       ${admin && uid ? `<div class="cmod"><p class="small mute">${m.banned ? "Gesperrt" : ms(m.muteUntil || 0) > Date.now() ? "Stumm bis " + esc(new Date(ms(m.muteUntil)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) + " Ibiza" : "Kann schreiben"}</p>

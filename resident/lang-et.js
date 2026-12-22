@@ -673,7 +673,7 @@ export const T = [
 /*670*/ "Tasu avatud ✓",
 /*671*/ "Oluline: see Fast-Track kutse ei tähenda automaatset vastuvõttu residentide meeskonda.",
 /*672*/ "Otsesõnumid",
-/*673*/ "Sõnumid sinu ja ühe teise residendi vahel. Ava residendi profiil, et vestlust alustada.",
+/*673*/ "Residendile kirjutamiseks puuduta nime. Profiili vaatamiseks puuduta fotot.",
 /*674*/ "Otsesõnumeid veel pole.",
 /*675*/ "Saada sõnum",
 /*676*/ "Sõnum: {name}",

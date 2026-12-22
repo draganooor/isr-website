@@ -674,7 +674,7 @@ export const KEYS = [
 /*670*/ "Reward unlocked ✓",
 /*671*/ "Please note: a Fast-Track invitation does not guarantee a place on the Resident team.",
 /*672*/ "Direct messages",
-/*673*/ "Messages between you and one other resident. Open a resident's profile to start a conversation.",
+/*673*/ "Tap a name to write to a resident. Tap the photo to see the profile.",
 /*674*/ "No direct messages yet.",
 /*675*/ "Send a message",
 /*676*/ "Message from {name}",

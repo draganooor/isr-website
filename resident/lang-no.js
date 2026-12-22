@@ -673,7 +673,7 @@ export const T = [
 /*670*/ "Belønning låst opp ✓",
 /*671*/ "Viktig: Denne Fast-Track-invitasjonen betyr ikke automatisk opptak i resident-teamet.",
 /*672*/ "Direktemeldinger",
-/*673*/ "Meldinger mellom deg og én annen resident. Åpne profilen til en resident for å starte en samtale.",
+/*673*/ "Trykk på et navn for å skrive til en resident. Trykk på bildet for å se profilen.",
 /*674*/ "Ingen direktemeldinger ennå.",
 /*675*/ "Send en melding",
 /*676*/ "Melding fra {name}",
