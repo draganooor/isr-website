@@ -1,6 +1,6 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=67";
+import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=68";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=1";
@@ -263,7 +263,7 @@ async function appPush(uid) {
     await fsM.setDoc(fsM.doc(db, "residentPush", uid), { tokens: fsM.arrayUnion(tok), lang: LANG, t: fsM.serverTimestamp() }, { merge: true });
     const KEY = "isr-app-comm-auto-" + uid;
     if (localStorage.getItem(KEY)) return;
-    const m = await import("../portal/community-push.js?v=3");
+    const m = await import("../portal/community-push.js?v=4");
     await m.enableInApp({ me: { uid }, t, LANG });
     localStorage.setItem(KEY, "1");
   } catch (e) { console.warn("app push", e); }
@@ -321,7 +321,7 @@ async function onAuth(u) {
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
   import("../portal/chat.js?v=50").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
-  import("../portal/community.js?v=32").then(m => {
+  import("../portal/community.js?v=33").then(m => {
     const c = m.startCommunity({ root: $("#community"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW });
     const ch = location.hash.match(/^#community-(\w+)/); if (ch) c.go(ch[1]);
     COMM = c; unsub.push(() => { c.stop(); if (COMM === c) COMM = null; });

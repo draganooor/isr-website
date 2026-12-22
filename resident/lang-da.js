@@ -672,4 +672,10 @@ export const T = [
 /*669*/ "Dit arkiv bliver slået til om få minutter.",
 /*670*/ "Belønning låst op ✓",
 /*671*/ "Vigtigt: Denne Fast-Track-invitation betyder ikke automatisk optagelse i resident-teamet.",
+/*672*/ "Direkte beskeder",
+/*673*/ "Beskeder mellem dig og én anden resident. Åbn en residents profil for at starte en samtale.",
+/*674*/ "Ingen direkte beskeder endnu.",
+/*675*/ "Send en besked",
+/*676*/ "Besked fra {name}",
+/*677*/ "Tilbage",
 ];

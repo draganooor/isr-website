@@ -672,4 +672,10 @@ export const T = [
 /*669*/ "Tvoj archív sa zapne o pár minút.",
 /*670*/ "Odmena odomknutá ✓",
 /*671*/ "Dôležité: táto Fast-Track pozvánka neznamená automatické prijatie do rezidentského tímu.",
+/*672*/ "Priame správy",
+/*673*/ "Správy medzi tebou a jedným ďalším rezidentom. Otvor profil rezidenta a začni konverzáciu.",
+/*674*/ "Zatiaľ žiadne priame správy.",
+/*675*/ "Poslať správu",
+/*676*/ "Správa od {name}",
+/*677*/ "Späť",
 ];

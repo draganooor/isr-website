@@ -17,7 +17,9 @@ The Claude API key is entered on the admin page (tab Community, admin/translate.
 adminsecrets/anthropic (Dragan: no new secrets on GitHub). Without a key the script does nothing.
 Model: Claude Haiku 5.5, plenty for translating short chat posts, about 0.2 cent per post for all 40 languages.
 State: private/communityTranslate {t, e}: newest message time / edit time handled. The first run looks 7 days back,
-so posts that are already in the chat get their translation too."""
+so posts that are already in the chat get their translation too.
+Direct messages (Dragan 21.12.2026, community_dm.py) are translated only into the language of the other person of the
+conversation (ISR: German); state d = newest conversation activity handled."""
 import datetime as dt, json, re, threading, time
 from concurrent.futures import ThreadPoolExecutor
 import paypal_donations as pp
@@ -84,12 +86,14 @@ def _part(client, text, codes):
     return json.loads(next(b.text for b in r.content if b.type == "text"))
 
 
-def translate(client, text):
-    """(language of the post, {language code: translation}); ("", {}) when the post has no words."""
+def translate(client, text, codes=None):
+    """(language of the post, {language code: translation}); ("", {}) when the post has no words.
+    codes: only these languages (direct messages), else all of LANGS."""
     if not re.search(r"[^\W\d_]{2,}", text):  # no words at all: emojis, numbers, punctuation
         return "", {}
-    with ThreadPoolExecutor(len(GROUPS)) as ex:
-        parts = list(ex.map(lambda codes: _part(client, text, codes), GROUPS))
+    groups = GROUPS if codes is None else [sorted(c for c in codes if c in LANGS) or ["en"]]
+    with ThreadPoolExecutor(len(groups)) as ex:
+        parts = list(ex.map(lambda codes: _part(client, text, codes), groups))
     langs = [str(p.pop("lang", "")).lower()[:2] for p in parts]
     lang = max(set(langs), key=langs.count)
     out = {k: v for p in parts for k, v in p.items()}
@@ -148,8 +152,28 @@ def run(s, project):
                     new_t = m["_raw"]
                 if field == "edited" and _ts(m["_raw"]) > _ts(new_e):
                     new_e = m["_raw"]
-    if new_t != state.get("t") or new_e != state.get("e"):
-        fs.s.patch(f"{fs.base}/private/communityTranslate", json={"fields": {"t": {"timestampValue": new_t}, "e": {"timestampValue": new_e}}},
+    # direct messages: only into the language of the one who reads it (community_dm.py)
+    import community_dm as dmx
+    since_d = state.get("d") if _ts(state.get("d")) else start
+    look, new_d, langs = dmx.back(since_d), since_d, {}
+    for c in dmx.active(fs, look):
+        for field in ("t", "edited"):
+            for m in dmx.messages(fs, c["_id"], field, look):
+                if m.get("trSrc") != m["text"] and FAILS.get((m["_path"], m["text"]), 0) < 3:
+                    try:
+                        lang, tr = translate(client, m["text"], dmx.reader_langs(fs, c, "isr" if m.get("isr") else m.get("uid"), langs))
+                    except Exception:
+                        FAILS[(m["_path"], m["text"])] = FAILS.get((m["_path"], m["text"]), 0) + 1
+                        raise
+                    save(fs, m["_path"], lang, tr, m["text"])
+                    done += 1; translated += lang not in ("", "en")
+                    if field == "t":
+                        lags.append(round((dt.datetime.now(dt.timezone.utc) - _ts(m["_raw"])).total_seconds(), 1))
+        if c["_a"] and _ts(c["_a"]) > _ts(new_d):
+            new_d = c["_a"]
+    if new_t != state.get("t") or new_e != state.get("e") or new_d != state.get("d"):
+        fs.s.patch(f"{fs.base}/private/communityTranslate", json={"fields": {"t": {"timestampValue": new_t}, "e": {"timestampValue": new_e},
+                                                                             "d": {"timestampValue": new_d}}},
                    timeout=30).raise_for_status()
     return f"community translate: {done} translated, {translated} not in English, seconds after sending: {lags}" if done else "community translate: nothing new"
 

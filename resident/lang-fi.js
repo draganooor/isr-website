@@ -672,4 +672,10 @@ export const T = [
 /*669*/ "Arkistosi aktivoituu muutaman minuutin kuluessa.",
 /*670*/ "Palkkio avattu ✓",
 /*671*/ "Tärkeää: tämä Fast-Track-kutsu ei tarkoita automaattista pääsyä resident-tiimiin.",
+/*672*/ "Yksityisviestit",
+/*673*/ "Viestit sinun ja yhden toisen residentin välillä. Avaa residentin profiili aloittaaksesi keskustelun.",
+/*674*/ "Ei vielä yksityisviestejä.",
+/*675*/ "Lähetä viesti",
+/*676*/ "Viesti: {name}",
+/*677*/ "Takaisin",
 ];

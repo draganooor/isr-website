@@ -672,4 +672,10 @@ export const T = [
 /*669*/ "Arsipmu aktif dalam beberapa menit.",
 /*670*/ "Hadiah terbuka ✓",
 /*671*/ "Penting: undangan Fast-Track ini tidak berarti otomatis diterima di tim resident.",
+/*672*/ "Pesan langsung",
+/*673*/ "Pesan antara kamu dan satu resident lain. Buka profil seorang resident untuk memulai percakapan.",
+/*674*/ "Belum ada pesan langsung.",
+/*675*/ "Kirim pesan",
+/*676*/ "Pesan dari {name}",
+/*677*/ "Kembali",
 ];

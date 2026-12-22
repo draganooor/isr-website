@@ -672,4 +672,10 @@ export const T = [
 /*669*/ "Az archívumod néhány percen belül bekapcsol.",
 /*670*/ "Jutalom feloldva ✓",
 /*671*/ "Fontos: ez a Fast-Track meghívó nem jelent automatikus felvételt a rezidens csapatba.",
+/*672*/ "Közvetlen üzenetek",
+/*673*/ "Üzenetek közted és egy másik rezidens között. Nyisd meg egy rezidens profilját, hogy beszélgetést kezdj.",
+/*674*/ "Még nincsenek közvetlen üzenetek.",
+/*675*/ "Üzenet küldése",
+/*676*/ "Üzenet: {name}",
+/*677*/ "Vissza",
 ];

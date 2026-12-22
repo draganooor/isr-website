@@ -672,4 +672,10 @@ export const T = [
 /*669*/ "Kho lưu trữ của bạn sẽ bật trong vài phút.",
 /*670*/ "Đã mở khóa phần thưởng ✓",
 /*671*/ "Quan trọng: lời mời Fast-Track này không có nghĩa là bạn ấy được tự động nhận vào đội resident.",
+/*672*/ "Tin nhắn riêng",
+/*673*/ "Tin nhắn giữa bạn và một resident khác. Mở hồ sơ của một resident để bắt đầu trò chuyện.",
+/*674*/ "Chưa có tin nhắn riêng nào.",
+/*675*/ "Gửi tin nhắn",
+/*676*/ "Tin nhắn từ {name}",
+/*677*/ "Quay lại",
 ];

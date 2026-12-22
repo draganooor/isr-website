@@ -10,7 +10,7 @@
 import { app, db, fsM, esc } from "./fb.js";
 
 const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
-export const DEFAULT = { announcements: "all", general: "mentions", collabs: "mentions" };
+export const DEFAULT = { announcements: "all", general: "mentions", collabs: "mentions", dm: "all" }; // dm: direct messages (21.12.2026)
 const ua = navigator.userAgent;
 const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
@@ -33,7 +33,7 @@ export function startCommunityPush(opts) {
   let doc = null, msgP = null, busy = false;
 
   const texts = () => ({ announcements: t("Announcements"), general: t("Resident Chat"), collabs: t("Collab Chat"),
-    mention: t("{name} mentioned you in #{channel}"), reply: t("{name} replied to you in #{channel}") });
+    mention: t("{name} mentioned you in #{channel}"), reply: t("{name} replied to you in #{channel}"), dm: t("Message from {name}") });
   const prefs = () => ({ ...DEFAULT, ...(doc?.prefs || {}) });
   const onHere = () => !!local.get(KEY) && supported && perm() === "granted" && (doc?.tokens || []).includes(local.get(KEY));
   const write = extra => fsM.setDoc(ref, { prefs: prefs(), texts: texts(), lang: opts.LANG || "en", t: fsM.serverTimestamp(),
@@ -89,7 +89,8 @@ export function startCommunityPush(opts) {
       ${state}
       <div class="cpushprefs">${channels.map(c => `<label><span># ${esc(t(c.label))}</span><select data-pref="${c.id}">${c.isrOnly
         ? opt("all", "All messages", p[c.id]) + opt("off", "Off", p[c.id])
-        : opt("all", "All messages", p[c.id]) + opt("mentions", "Only mentions and replies", p[c.id]) + opt("off", "Off", p[c.id])}</select></label>`).join("")}</div>
+        : opt("all", "All messages", p[c.id]) + opt("mentions", "Only mentions and replies", p[c.id]) + opt("off", "Off", p[c.id])}</select></label>`).join("")}
+        <label><span>✉️ ${esc(t("Direct messages"))}</span><select data-pref="dm">${opt("all", "All messages", p.dm) + opt("off", "Off", p.dm)}</select></label></div>
       <p class="msg ${kind}">${esc(note)}</p>
       <div class="actions"><button type="button" class="btn ghost" data-close>${esc(t("Close"))}</button></div>`;
   }
@@ -160,7 +161,7 @@ export async function enableInApp({ me, t, LANG }) {
     if (list.length >= 10) await fsM.updateDoc(ref, { tokens: fsM.arrayRemove(list[0]), t: fsM.serverTimestamp() });
     await fsM.setDoc(ref, { prefs: { ...DEFAULT, ...(doc?.prefs || {}) }, lang: LANG || "en", t: fsM.serverTimestamp(), tokens: fsM.arrayUnion(tok),
       texts: { announcements: t("Announcements"), general: t("Resident Chat"), collabs: t("Collab Chat"),
-        mention: t("{name} mentioned you in #{channel}"), reply: t("{name} replied to you in #{channel}") } }, { merge: true });
+        mention: t("{name} mentioned you in #{channel}"), reply: t("{name} replied to you in #{channel}"), dm: t("Message from {name}") } }, { merge: true });
   }
   try { localStorage.setItem(`isr-comm-push-${me.uid}`, tok); localStorage.setItem(`isr-comm-push-hint-${me.uid}`, "1"); } catch (e) {}
 }
