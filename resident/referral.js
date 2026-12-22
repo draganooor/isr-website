@@ -7,7 +7,7 @@
 //   archive (walletArchive, tab "Your Show Archive"), push credits (resident/push.js, pushBuys wallet: true) and ISR Shop orders (walletShop/{id},
 //   refunded by PayPal payout up to the credit left; card in the tab "ISR Shop")
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=69";
+import { t, LOC } from "./i18n.js?v=70";
 
 const LINK = code => new URL("../guest/?ref=" + code, location.href).href;
 const eur = x => new Intl.NumberFormat(LOC, { style: "currency", currency: "EUR" }).format(+x || 0);

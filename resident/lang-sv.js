@@ -507,7 +507,7 @@ export const T = [
 /*504*/ "Shop 5 €",
 /*505*/ "Du får ett presentkort på 5 € till ISR:s merchshop. Beställ vad du vill i vår shop och ange sedan din beställning nedan: vi betalar tillbaka upp till 5 € till din PayPal.",
 /*506*/ "Notiser",
-/*507*/ "Få en notis på den här enheten om meddelanden och när någon nämner dig eller svarar dig.",
+/*507*/ "Alla notiser är automatiskt på. Här kan du själv slå på eller av var och en.",
 /*508*/ "Slå på notiser",
 /*509*/ "Stäng av på den här enheten",
 /*510*/ "Notiser är på för den här enheten.",
@@ -678,4 +678,7 @@ export const T = [
 /*675*/ "Skicka ett meddelande",
 /*676*/ "Meddelande från {name}",
 /*677*/ "Tillbaka",
+/*678*/ "Inställningar",
+/*679*/ "Din telefon eller webbläsare behöver ditt tillstånd en gång. Tryck på knappen och välj \"Tillåt\".",
+/*680*/ "Du kan när som helst hantera dina notiser under \"{tab}\".",
 ];

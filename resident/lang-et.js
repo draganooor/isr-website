@@ -507,7 +507,7 @@ export const T = [
 /*504*/ "Pood 5 €",
 /*505*/ "Saad 5 € kinkekaardi ISR-i merch-poodi. Telli meie poest mida iganes ja sisesta siis oma tellimus allpool: tagastame sulle kuni 5 € sinu PayPali.",
 /*506*/ "Teavitused",
-/*507*/ "Saa sellel seadmel teavitus teadaannete kohta ja siis, kui keegi sind mainib või sulle vastab.",
+/*507*/ "Kõik teavitused on automaatselt sees. Siin saad igaühe ise sisse või välja lülitada.",
 /*508*/ "Lülita teavitused sisse",
 /*509*/ "Lülita sellel seadmel välja",
 /*510*/ "Teavitused on sellel seadmel sees.",
@@ -678,4 +678,7 @@ export const T = [
 /*675*/ "Saada sõnum",
 /*676*/ "Sõnum: {name}",
 /*677*/ "Tagasi",
+/*678*/ "Seaded",
+/*679*/ "Sinu telefon või brauser vajab üks kord sinu luba. Puuduta nuppu ja vali „Luba“.",
+/*680*/ "Saad oma teavitusi igal ajal hallata jaotises „{tab}“.",
 ];

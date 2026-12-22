@@ -507,7 +507,7 @@ export const T = [
 /*504*/ "Bolt 5 €",
 /*505*/ "5 €-s utalványt kapsz az ISR merch boltjába. Rendelj bármit a boltunkból, majd add meg lent a rendelésedet: legfeljebb 5 €-t visszautalunk a PayPalodra.",
 /*506*/ "Értesítések",
-/*507*/ "Kapj értesítést ezen az eszközön a bejelentésekről, és ha valaki megemlít vagy válaszol neked.",
+/*507*/ "Minden értesítés automatikusan be van kapcsolva. Itt mindegyiket külön be- vagy kikapcsolhatod.",
 /*508*/ "Értesítések bekapcsolása",
 /*509*/ "Kikapcsolás ezen az eszközön",
 /*510*/ "Az értesítések be vannak kapcsolva ezen az eszközön.",
@@ -678,4 +678,7 @@ export const T = [
 /*675*/ "Üzenet küldése",
 /*676*/ "Üzenet: {name}",
 /*677*/ "Vissza",
+/*678*/ "Beállítások",
+/*679*/ "A telefonodnak vagy a böngésződnek egyszer szüksége van az engedélyedre. Koppints a gombra, és válaszd az „Engedélyezés” lehetőséget.",
+/*680*/ "Az értesítéseidet bármikor kezelheted itt: „{tab}”.",
 ];

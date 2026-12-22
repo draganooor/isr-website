@@ -43,7 +43,7 @@
 // Inside this file a conversation is the "channel" "dm_" + its id.
 import { db, fsM, $, esc, fbPhoto, residents, st, stM } from "./fb.js";
 import { ruleHit } from "./rules.js?v=1";
-import { LANGS } from "./i18n.js?v=12";
+import { LANGS } from "./i18n.js?v=13";
 
 export const CHANNELS = [
   { id: "announcements", label: "Announcements", info: "Only Ibiza Stardust Radio posts here. News and important info for all residents.", isrOnly: true },
@@ -96,7 +96,6 @@ export function startCommunity(opts) {
 
   root.innerHTML = `<div class="card comm">${admin ? '<div class="cadmin"></div>' : ""}
     <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}${RO ? `<button type="button" data-ch="people">${esc(t("Residents"))}</button>` : `<button type="button" data-ch="dms">✉️ ${esc(t("Direct messages"))}<span class="n" hidden></span></button>`}${admin || RO ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
-    <div class="cpushbar hidden"></div>
     <p class="mute small cinfo"></p>
     <div class="ctip hidden"><span>🌍 ${esc(t("The whole chat appears in your chosen language. You can write in any language you like, including your chosen language. The other chat members see what you write in their own language."))}</span><button type="button" class="btn ghost">${esc(t("Got it"))}</button></div>
     <div class="cpins hidden"></div>
@@ -597,14 +596,9 @@ export function startCommunity(opts) {
   });
 
 
-  // ---- push notifications (portal/community-push.js, Dragan 17.12.2026); residents only, loaded with the tab ----
+  // ---- the bell opens "Settings" of Mission Control (portal/community-push.js, Dragan 22.12.2026) ----
   if (!admin && !RO) {
-    const bell = q(".cbell");
-    import("./community-push.js?v=4").then(m => {
-      const p = m.startCommunityPush({ me, t, LANG: opts.LANG, channels: CHANNELS, bar: q(".cpushbar"), pop: pop,
-        onState: on => bell.classList.toggle("on", on) });
-      bell.addEventListener("click", () => p.open());
-    }).catch(err => { console.error(err); bell.hidden = true; });
+    q(".cbell").addEventListener("click", () => opts.onBell?.());
   }
 
   // ---- admin: blocked messages and who is muted or blocked ----

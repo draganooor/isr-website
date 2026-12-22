@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../portal/portal.css?v=6">
-<link rel="stylesheet" href="../portal/community.css?v=13">
+<link rel="stylesheet" href="../portal/community.css?v=14">
 <style>
 /* preview of Mission Control for former residents (Dragan 19.12.2026, resident/app.js previewMode) */
 #previewNote{background:#fbeee7}
@@ -41,7 +41,7 @@
 /* symmetric tab rows (Dragan 15.12.2026): app.js evenTabs() sets --cols, every row fills the width with equal buttons */
 #portal.guest .rescredit,#portal:not(.guest) .guestonly{display:none}
 /* Fast-Track invitations are for residents only (resident/referral.js) */
-#portal.guest [data-tab=invite],#portal.preview [data-tab=invite]{display:none!important}
+#portal.guest [data-tab=invite],#portal.preview [data-tab=invite],#portal.guest [data-tab=settings],#portal.preview [data-tab=settings]{display:none!important}
 /* clearer tab borders (Dragan 15.12.2026): visible, but not thick or dark */
 #portal .tabs button{border-color:var(--ink)}
 #portal .tabs button[aria-selected=true]{border-color:var(--ink)}
@@ -203,6 +203,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
       <button role="tab" data-tab="merch" aria-selected="false">ISR Shop</button>
       <button role="tab" data-tab="push" aria-selected="false">Push Message</button>
       <button role="tab" data-tab="invite" aria-selected="false">Invite friends</button>
+      <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
     </div>
     <p class="mute small hidden" id="preNote">Our new website goes live soon. Until then you can get your page ready: bio, photo and links. Booking, shows, chat and tracks open on launch day.</p>
 
@@ -398,11 +399,14 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 
     <!-- Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026) -->
     <div data-panel="invite" class="hidden"><div id="refBox"><p class="mute small">Loading…</p></div></div>
+
+    <!-- settings: all notifications of Mission Control, on by default (portal/community-push.js, Dragan 22.12.2026) -->
+    <div data-panel="settings" class="hidden"><div class="card" id="notifyBox"><p class="mute small">Loading…</p></div></div>
   </section>
 <p class="mute small" style="text-align:center;margin:32px 0"><a href="../legal/">Legal notice &amp; privacy</a></p>
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=139"></script>
+<script type="module" src="app.js?v=140"></script>
 </body>
 </html>

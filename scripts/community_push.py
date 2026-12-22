@@ -6,8 +6,9 @@ the listeners' Follow pushes). No new secret, no new server, nothing on the Wind
 
 Who gets what (communityPush/{uid}, written by the resident's own Mission Control, portal/community-push.js):
   tokens   [push tokens]  one per device where the resident switched notifications on (max 10)
-  prefs    {announcements: "all"|"off", general: "all"|"mentions"|"off", collabs: "all"|"mentions"|"off"}
-           default: announcements all, Resident Chat and Collab Chat only mentions and replies (DEFAULT below)
+  prefs    {announcements: "all"|"off", general: "all"|"mentions"|"off", collabs: "all"|"mentions"|"off", dm: "all"|"off",
+            wheel, photo, pay: "all"|"off" (scripts/resident_push.py), v: 2}
+           default: everything on (Dragan 22.12.2026), see DEFAULT and prefs_of() below
   texts    the resident's Mission Control language: channel names and "{name} mentioned you in #{channel}" /
            "{name} replied to you in #{channel}" (translated by hand in resident/lang*, never at runtime)
 Nobody gets their own messages. Locked logins (access/{uid}.disabled, e.g. stopped paying) and residents ISR blocked
@@ -29,12 +30,25 @@ import app_push
 import community_dm as dmx
 
 CHANNELS = ("announcements", "general", "collabs")
-DEFAULT = {"announcements": "all", "general": "mentions", "collabs": "mentions"}
+DEFAULT = {"announcements": "all", "general": "all", "collabs": "all", "dm": "all", "wheel": "all", "photo": "all", "pay": "all"}
 LABEL = {"announcements": "Announcements", "general": "Resident Chat", "collabs": "Collab Chat"}
 URL = "resident/#community-"  # relative to the site, push-sw.js makes it a full address
 MAX_BODY = 180
 TR_WAIT = dt.timedelta(minutes=2)  # longest wait for the chat's translation before the original goes out
 STALE = dt.timedelta(minutes=30)  # after a break of the sync loop: no late notifications for old messages
+
+
+def prefs_of(sub):
+    """The resident's choice per area. Before v 2 (22.12.2026) "mentions" was the default and was saved for everybody, so
+    there it counts as the new default "all"; "off" was always the resident's own choice and stays."""
+    p = (sub or {}).get("prefs")
+    p = p if isinstance(p, dict) else {}
+    out = {**DEFAULT, **p}
+    if not p.get("v"):
+        for ch in ("general", "collabs"):
+            if out[ch] == "mentions":
+                out[ch] = "all"
+    return out
 
 
 def _ts(v):
@@ -148,7 +162,7 @@ def run_dm(s, project, dry=False):
             subs[to] = fs.get(f"communityPush/{to}") or {}
         sub = subs[to]
         tokens = [k for k in (sub.get("tokens") or []) if isinstance(k, str)]
-        if not tokens or ({**DEFAULT, **(sub.get("prefs") or {})}).get("dm", "all") == "off":
+        if not tokens or prefs_of(sub)["dm"] == "off":
             continue
         acc = fs.get(f"access/{to}")
         if mods is None:
@@ -231,7 +245,7 @@ def run(s, project, dry=False):
             acc = fs.get(f"access/{uid}")
             if not acc or acc.get("disabled") or acc.get("role") in ("guest", "preview") or (mods.get(uid) or {}).get("banned"):
                 continue
-            prefs = {**DEFAULT, **(sub.get("prefs") or {})}
+            prefs = prefs_of(sub)
             texts = sub.get("texts") or {}
             name = acc.get("name") or sub.get("name") or ""
             for ch, ms in msgs.items():

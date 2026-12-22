@@ -716,8 +716,12 @@ service cloud.firestore {
       allow create, update: if resident() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['tokens', 'prefs', 'texts', 'lang', 't'])
         && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 10
-        && request.resource.data.prefs is map && request.resource.data.prefs.keys().hasOnly(['announcements', 'general', 'collabs', 'dm'])
+        && request.resource.data.prefs is map && request.resource.data.prefs.keys().hasOnly(['announcements', 'general', 'collabs', 'dm', 'wheel', 'photo', 'pay', 'v'])
         && request.resource.data.prefs.get('dm', 'all') in ['all', 'off']
+        && request.resource.data.prefs.get('wheel', 'all') in ['all', 'off']
+        && request.resource.data.prefs.get('photo', 'all') in ['all', 'off']
+        && request.resource.data.prefs.get('pay', 'all') in ['all', 'off']
+        && request.resource.data.prefs.get('v', 2) == 2
         && request.resource.data.prefs.get('announcements', 'all') in ['all', 'off']
         && request.resource.data.prefs.get('general', 'mentions') in ['all', 'mentions', 'off']
         && request.resource.data.prefs.get('collabs', 'mentions') in ['all', 'mentions', 'off']

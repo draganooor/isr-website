@@ -508,7 +508,7 @@ export const KEYS = [
 /*504*/ "Shop €5",
 /*505*/ "You get a €5 voucher for the ISR merch shop. Order anything in our shop, then enter your order below: we refund up to €5 to your PayPal.",
 /*506*/ "Notifications",
-/*507*/ "Get a notification on this device for announcements and when someone mentions you or replies to you.",
+/*507*/ "All notifications are on automatically. Here you can switch each one on or off yourself.",
 /*508*/ "Turn on notifications",
 /*509*/ "Turn off on this device",
 /*510*/ "Notifications are on for this device.",
@@ -679,4 +679,7 @@ export const KEYS = [
 /*675*/ "Send a message",
 /*676*/ "Message from {name}",
 /*677*/ "Back",
+/*678*/ "Settings",
+/*679*/ "Your phone or browser needs your permission once. Tap the button and choose “Allow”.",
+/*680*/ "You can manage your notifications at any time under “{tab}”.",
 ];

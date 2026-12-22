@@ -507,7 +507,7 @@ export const T = [
 /*504*/ "Veikals 5 €",
 /*505*/ "Tu saņem 5 € kuponu ISR apģērbu veikalam. Pasūti jebko mūsu veikalā, tad zemāk ievadi savu pasūtījumu: atmaksāsim līdz 5 € uz tavu PayPal.",
 /*506*/ "Paziņojumi",
-/*507*/ "Saņem paziņojumus šajā ierīcē par paziņojumiem un kad kāds tevi piemin vai tev atbild.",
+/*507*/ "Visi paziņojumi ir automātiski ieslēgti. Šeit katru vari ieslēgt vai izslēgt atsevišķi.",
 /*508*/ "Ieslēgt paziņojumus",
 /*509*/ "Izslēgt šajā ierīcē",
 /*510*/ "Paziņojumi šajā ierīcē ir ieslēgti.",
@@ -678,4 +678,7 @@ export const T = [
 /*675*/ "Sūtīt ziņu",
 /*676*/ "Ziņa: {name}",
 /*677*/ "Atpakaļ",
+/*678*/ "Iestatījumi",
+/*679*/ "Tavam telefonam vai pārlūkam vienreiz vajadzīga tava atļauja. Pieskaries pogai un izvēlies “Atļaut”.",
+/*680*/ "Savus paziņojumus jebkurā laikā vari pārvaldīt sadaļā “{tab}”.",
 ];
