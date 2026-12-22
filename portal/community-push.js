@@ -1,6 +1,6 @@
 // Notifications of Mission Control (community chat Dragan 17.12.2026: web push, no mails; in the tab "Settings" Dragan 22.12.2026).
 // Everything is ON by default for every resident. Under "Settings" they switch each area on or off:
-//   #Announcements, Direct messages, Prize wheel, Your photos, Payment    all (default) / off
+//   #Announcements, Blackboard (new offers and its group chats), Direct messages, Prize wheel, Your photos, Payment    all (default) / off
 //   #Resident Chat, #Collab Chat                                          all (default) / only mentions and replies / off
 // A phone or browser only shows notifications after its owner allowed them once, and it may only ask after a tap. So a
 // window without "Not now" asks for it when the resident first enters the chat (Dragan 22.12.2026) and points to this tab.
@@ -15,17 +15,18 @@ import { app, db, fsM, esc } from "./fb.js";
 const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
 // the same as DEFAULT and prefs_of() in scripts/community_push.py. v: 2 since 22.12.2026; before, "mentions" was the default
 // and saved for everybody, so without v it counts as "all". "off" was always the resident's own choice and stays.
-export const DEFAULT = { announcements: "all", general: "all", collabs: "all", dm: "all", wheel: "all", photo: "all", pay: "all" };
+export const DEFAULT = { announcements: "all", general: "all", collabs: "all", dm: "all", board: "all", wheel: "all", photo: "all", pay: "all" };
 const prefsOf = doc => {
   const p = doc?.prefs || {}, out = { ...DEFAULT, ...p, v: 2 };
   if (!p.v) for (const c of ["general", "collabs"]) if (out[c] === "mentions") out[c] = "all";
   return out;
 };
 const textsOf = t => ({ announcements: t("Announcements"), general: t("Resident Chat"), collabs: t("Collab Chat"),
-  mention: t("{name} mentioned you in #{channel}"), reply: t("{name} replied to you in #{channel}"), dm: t("Message from {name}") });
+  mention: t("{name} mentioned you in #{channel}"), reply: t("{name} replied to you in #{channel}"), dm: t("Message from {name}"),
+  board: "Blackboard", join: t("{name} is interested in this offer") });
 // [area, label, also "only mentions and replies"]
 const AREAS = [["announcements", t => "# " + t("Announcements")], ["general", t => "# " + t("Resident Chat"), true], ["collabs", t => "# " + t("Collab Chat"), true],
-  ["dm", t => "✉️ " + t("Direct messages")], ["wheel", t => "🎡 " + t("Prize wheel")], ["photo", t => "📷 " + t("Your photos")], ["pay", t => "💳 " + t("Payment")]];
+  ["board", () => "📌 Blackboard"], ["dm", t => "✉️ " + t("Direct messages")], ["wheel", t => "🎡 " + t("Prize wheel")], ["photo", t => "📷 " + t("Your photos")], ["pay", t => "💳 " + t("Payment")]];
 const ua = navigator.userAgent;
 const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;

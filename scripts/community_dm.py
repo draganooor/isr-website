@@ -8,7 +8,11 @@ Firestore (portal/community.js, firestore.rules):
   dms/{a_b}/msgs/{id}  the messages, the same fields as in the channels
 
 Mission Control writes the message first and then a of its conversation, so the scripts look a little further back than
-their saved time (MARGIN) and skip what they already did (ok set, trSrc == text, already notified)."""
+their saved time (MARGIN) and skip what they already did (ok set, trSrc == text, already notified).
+
+Blackboard (Dragan 22.12.2026, portal/board.js): board/{id} is an offer and at the same time the group chat of its author
+and everybody interested, with the same conversation fields (m has 1 or more uids) and board/{id}/msgs/{id}. chats() gives
+both kinds; _coll says which one it is. The offers themselves are handled like messages of the channel "boardpost"."""
 import datetime as dt
 import paypal_donations as pp
 
@@ -31,9 +35,14 @@ def back(since):
     return iso(ts(since) - MARGIN)
 
 
-def active(fs, since):
+def chats(fs, since):
+    """Direct message conversations and blackboard group chats with news after `since`."""
+    return active(fs, since) + active(fs, since, "board")
+
+
+def active(fs, since, coll="dms"):
     """Conversations with a new message or an edit (a) after `since`."""
-    q = {"structuredQuery": {"from": [{"collectionId": "dms"}],
+    q = {"structuredQuery": {"from": [{"collectionId": coll}],
                              "where": {"fieldFilter": {"field": {"fieldPath": "a"}, "op": "GREATER_THAN", "value": {"timestampValue": since}}},
                              "orderBy": [{"field": {"fieldPath": "a"}, "direction": "ASCENDING"}], "limit": 300}}
     r = fs.s.post(f"{fs.base}:runQuery", json=q, timeout=30); r.raise_for_status()
@@ -44,19 +53,20 @@ def active(fs, since):
             continue
         c = {k: pp._val(v) for k, v in doc.get("fields", {}).items()}
         c["_id"] = doc["name"].rsplit("/", 1)[1]
+        c["_coll"] = coll
         c["_a"] = (doc["fields"].get("a") or {}).get("timestampValue")
-        if isinstance(c.get("m"), list) and len(c["m"]) == 2:
+        if isinstance(c.get("m"), list) and (len(c["m"]) == 2 or coll == "board"):
             out.append(c)
     return out
 
 
-def messages(fs, cid, field, since, limit=100):
+def messages(fs, cid, field, since, limit=100, coll="dms"):
     """Messages of one conversation whose time (t) or edit time (edited) is after `since`, oldest first; each with
     _id, _path, _upd (update time), _raw (the field's timestamp text) and _t_raw (its sending time)."""
     q = {"structuredQuery": {"from": [{"collectionId": "msgs"}],
                              "where": {"fieldFilter": {"field": {"fieldPath": field}, "op": "GREATER_THAN", "value": {"timestampValue": since}}},
                              "orderBy": [{"field": {"fieldPath": field}, "direction": "ASCENDING"}], "limit": limit}}
-    r = fs.s.post(f"{fs.base}/dms/{cid}:runQuery", json=q, timeout=30); r.raise_for_status()
+    r = fs.s.post(f"{fs.base}/{coll}/{cid}:runQuery", json=q, timeout=30); r.raise_for_status()
     out = []
     for d in r.json():
         doc = d.get("document")
@@ -64,7 +74,7 @@ def messages(fs, cid, field, since, limit=100):
             continue
         m = {k: pp._val(v) for k, v in doc.get("fields", {}).items()}
         m["_id"] = doc["name"].rsplit("/", 1)[1]
-        m["_path"] = f"dms/{cid}/msgs/{m['_id']}"
+        m["_path"] = f"{coll}/{cid}/msgs/{m['_id']}"
         m["_upd"] = doc.get("updateTime")
         m["_raw"] = (doc["fields"].get(field) or {}).get("timestampValue")
         m["_t_raw"] = (doc["fields"].get("t") or {}).get("timestampValue") or m["_raw"]
@@ -73,12 +83,12 @@ def messages(fs, cid, field, since, limit=100):
     return out
 
 
-def context(fs, cid, before, n=8):
+def context(fs, cid, before, n=8, coll="dms"):
     """The last n messages of the conversation before this one, oldest first, as "Name: text" lines."""
     q = {"structuredQuery": {"from": [{"collectionId": "msgs"}],
                              "where": {"fieldFilter": {"field": {"fieldPath": "t"}, "op": "LESS_THAN", "value": {"timestampValue": before}}},
                              "orderBy": [{"field": {"fieldPath": "t"}, "direction": "DESCENDING"}], "limit": n}}
-    r = fs.s.post(f"{fs.base}/dms/{cid}:runQuery", json=q, timeout=30); r.raise_for_status()
+    r = fs.s.post(f"{fs.base}/{coll}/{cid}:runQuery", json=q, timeout=30); r.raise_for_status()
     out = []
     for d in r.json():
         f = {k: pp._val(v) for k, v in (d.get("document") or {}).get("fields", {}).items()}
@@ -94,7 +104,9 @@ def name_of(c, uid):
 
 def reader_langs(fs, c, sender, cache):
     """Mission Control languages of the people who read a message of `sender` in conversation c: the other member
-    (ISR reads German)."""
+    (ISR reads German). None = all languages: blackboard chats, whoever joins later reads the older messages too."""
+    if c["_coll"] == "board":
+        return None
     out = set()
     for u in c["m"]:
         if u == sender:

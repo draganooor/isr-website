@@ -4,13 +4,13 @@ import { welcomeMail } from "../portal/welcome-mail.js";
 import { requestDeclineMail } from "../portal/access-mail.js";
 import { startGuests } from "./guests.js?v=14";
 import { startTracks, endTracks } from "./tracks.js?v=7";
-import { startWheel } from "./wheel.js?v=62";
+import { startWheel } from "./wheel.js?v=63";
 import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";
 import { startTranslateKey } from "./translate.js?v=1";
 import { startPhotos } from "./photos.js?v=1";
-import { startActivity, stopActivity } from "../portal/activity.js?v=1";
-import { startLog } from "./activity.js?v=2";
+import { startActivity, stopActivity } from "../portal/activity.js?v=2";
+import { startLog } from "./activity.js?v=3";
 import { startSignups } from "./signups.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
@@ -175,7 +175,7 @@ $("#blockForm").addEventListener("submit", async e => {
 // community chat: same view as the residents, plus moderation; ISR's fixed texts in German (resident/lang-3.js, column 0)
 let COMM = null;
 async function startComm() {
-  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=38"), import("../resident/lang-3.js?v=70")]);
+  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=39"), import("../resident/lang-3.js?v=71")]);
   const t = (s, v) => { let o = (S3[s] || [])[0] || s; if (v) o = o.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m); return o; };
   const tab = document.querySelector('[data-tab="community"]');
   COMM = startCommunity({ root: $("#community"), tab, me: auth.currentUser, acc: null, admin: true, t, tn: (n, a, b) => t(n === 1 ? a : b, { n }), LOC: "de-DE", LANG: "de" });
