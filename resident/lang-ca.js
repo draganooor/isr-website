@@ -678,4 +678,5 @@ export const T = [
 /*675*/ "Envia un missatge",
 /*676*/ "Missatge de {name}",
 /*677*/ "Enrere",
+/*678*/ "El teu slot de convidat",
 ];

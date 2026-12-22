@@ -479,4 +479,5 @@ export const S3 = {
 "Send a message": ["Nachricht schreiben", "Enviar un mensaje", "Invia un messaggio", "Envoyer un message", "Enviar mensagem", "Stuur een bericht"],
 "Message from {name}": ["Nachricht von {name}", "Mensaje de {name}", "Messaggio da {name}", "Message de {name}", "Mensagem de {name}", "Bericht van {name}"],
 "Back": ["Zurück", "Atrás", "Indietro", "Retour", "Voltar", "Terug"],
+"Your guest slot": ["Dein Gast-Slot", "Tu slot de invitado", "Il tuo slot da ospite", "Ton créneau d'invité", "O teu slot de convidado", "Je gastslot"],
 };

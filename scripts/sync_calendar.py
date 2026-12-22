@@ -226,7 +226,8 @@ def calendar_bookings(s, fs, allev, now):
     """Resident bookings in the calendar that are not Mission Control slots (Koalendar pages "Event • resident-…", also
     recurring fixed slots): matched to the login by the booking e-mail, else by the DJ name / event title.
     ISR's fixed slots are black (graphite, colorId 8) in the calendar, also when entered by hand (Dragan 15.12.2026).
-    Written to calbook/{uid} = {items: [{date, hour, fixed}]}, from the first of this month on (the monthly limit counts them)."""
+    Guest and supporter slots of a DJ who is a resident now come along with guest: true (not counted towards the limit).
+    Written to calbook/{uid} = {items: [{date, hour, fixed, guest}]}, from the first of this month on (the monthly limit counts them)."""
     acc = _logins(s, fs, now)
     month0 = dt.datetime.combine(now.date().replace(day=1), dt.time(0), TZ).isoformat()
     found = {}
@@ -237,13 +238,22 @@ def calendar_bookings(s, fs, allev, now):
             continue  # booked in Mission Control: already a slot
         desc = e.get("description", "")
         fixed = e.get("colorId") == "8" or bool(e.get("recurringEventId"))  # fixed slots are black (graphite) in the calendar
-        if not re.search(r"Event\s*•\s*resident", desc, re.I) and not (e.get("colorId") == "8" and "Guest slot" not in desc):
-            continue  # guest and supporter slots, other manual entries
+        guest = bool(re.search(r"Event\s*•\s*(Guest|Supporters?) slot", desc, re.I))
+        if not guest and not re.search(r"Event\s*•\s*resident", desc, re.I) and not (e.get("colorId") == "8" and "Guest slot" not in desc):
+            continue  # other manual entries
         a = dt.datetime.fromisoformat(e["start"]["dateTime"]).astimezone(TZ)
         if a.isoformat() < month0:
             continue
         m = re.search(r"Guest\s*•[^(\n]*\(([^)\s]+@[^)\s]+)\)", desc)
         n = re.search(r"DJ Name\s*\n\s*([^\n]+)", desc)
+        if guest:
+            # a guest or supporter slot booked before the DJ became a resident (Da-Bear, 22.12.2026): it shows up in their
+            # resident Mission Control too (show upload, promo), matched only by the booking e-mail, and never counts
+            # towards the monthly limit (guest slots are free and separate from resident slots, Dragan 08.12.2026)
+            uid = m and (acc["by_mail"].get(m.group(1).strip().lower()) or alias_uid(acc, m.group(1)))
+            if uid:
+                found.setdefault(uid, set()).add((a.date().isoformat(), a.hour, "guest"))
+            continue
         uid = (m and (acc["by_mail"].get(m.group(1).strip().lower()) or alias_uid(acc, m.group(1)))) \
             or (n and acc["by_name"].get(_norm(n.group(1)))) \
             or acc["by_name"].get(_norm(e.get("summary")))
@@ -251,11 +261,12 @@ def calendar_bookings(s, fs, allev, now):
             found.setdefault(uid, set()).add((a.date().isoformat(), a.hour, fixed))
     n = 0
     for uid in set(found) | set(_CB):
-        items = sorted({(d, h): f for d, h, f in sorted(found.get(uid, set()))}.items())
+        items = sorted({(d, h): f for d, h, f in sorted(found.get(uid, set()), key=lambda x: (x[0], x[1], str(x[2])))}.items())
         if _CB.get(uid) == items:
             continue
         doc = {"fields": {"items": {"arrayValue": {"values": [{"mapValue": {"fields": {
-            "date": {"stringValue": d}, "hour": {"integerValue": str(h)}, "fixed": {"booleanValue": f}}}} for (d, h), f in items]}},
+            "date": {"stringValue": d}, "hour": {"integerValue": str(h)}, "fixed": {"booleanValue": f is True},
+            **({"guest": {"booleanValue": True}} if f == "guest" else {})}}} for (d, h), f in items]}},
             "updated": {"timestampValue": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")}}}
         s.patch(f"{fs}/calbook/{uid}", json=doc, timeout=30).raise_for_status()
         _CB[uid] = items; n += 1

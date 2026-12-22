@@ -678,4 +678,5 @@ export const T = [
 /*675*/ "Trimite un mesaj",
 /*676*/ "Mesaj de la {name}",
 /*677*/ "Înapoi",
+/*678*/ "Slotul tău de invitat",
 ];

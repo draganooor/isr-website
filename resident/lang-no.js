@@ -678,4 +678,5 @@ export const T = [
 /*675*/ "Send en melding",
 /*676*/ "Melding fra {name}",
 /*677*/ "Tilbake",
+/*678*/ "Gjesteslotten din",
 ];

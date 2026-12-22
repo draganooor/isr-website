@@ -678,4 +678,5 @@ export const T = [
 /*675*/ "Gửi tin nhắn",
 /*676*/ "Tin nhắn từ {name}",
 /*677*/ "Quay lại",
+/*678*/ "Khung giờ khách mời của bạn",
 ];

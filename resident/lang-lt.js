@@ -678,4 +678,5 @@ export const T = [
 /*675*/ "Siųsti žinutę",
 /*676*/ "Žinutė: {name}",
 /*677*/ "Atgal",
+/*678*/ "Tavo svečio laikas",
 ];

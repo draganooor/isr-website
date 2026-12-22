@@ -678,4 +678,5 @@ export const T = [
 /*675*/ "Üzenet küldése",
 /*676*/ "Üzenet: {name}",
 /*677*/ "Vissza",
+/*678*/ "A vendég-slotod",
 ];

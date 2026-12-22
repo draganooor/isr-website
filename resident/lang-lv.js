@@ -678,4 +678,5 @@ export const T = [
 /*675*/ "Sūtīt ziņu",
 /*676*/ "Ziņa: {name}",
 /*677*/ "Atpakaļ",
+/*678*/ "Tavs viesa slots",
 ];

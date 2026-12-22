@@ -679,4 +679,5 @@ export const KEYS = [
 /*675*/ "Send a message",
 /*676*/ "Message from {name}",
 /*677*/ "Back",
+/*678*/ "Your guest slot",
 ];

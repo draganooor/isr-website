@@ -678,4 +678,5 @@ export const T = [
 /*675*/ "Pošalji poruku",
 /*676*/ "Poruka od {name}",
 /*677*/ "Nazad",
+/*678*/ "Tvoj gostujući slot",
 ];
