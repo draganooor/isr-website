@@ -4,7 +4,7 @@ import { welcomeMail } from "../portal/welcome-mail.js";
 import { requestDeclineMail } from "../portal/access-mail.js";
 import { startGuests } from "./guests.js?v=14";
 import { startTracks, endTracks } from "./tracks.js?v=7";
-import { startWheel } from "./wheel.js?v=63";
+import { startWheel } from "./wheel.js?v=64";
 import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";
 import { startTranslateKey } from "./translate.js?v=1";

@@ -111,6 +111,7 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 .langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}
 .langbig{font-size:18px;padding:12px}
 .wheelbox[data-spin]{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.wheelbox[data-spin]:active{cursor:grabbing}.wheelhint{text-align:center}
+#wheelWon{margin:12px 0}#wheelWon summary{cursor:pointer}#wheelWon summary h3{display:inline}
 
 /* prize wheel hub: the sparkling ISR logo from the home page (index.html .glow), Dragan 16.12.2026 */
 .wheelhub{position:absolute;left:50%;top:50%;width:25%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle,#1d1a17 0,#0c0b0a 70%);box-shadow:0 0 0 1px rgba(251,190,72,.35),0 0 14px rgba(251,190,72,.45);--k:.5}
