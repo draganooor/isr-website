@@ -342,8 +342,8 @@ export function startCommunity(opts) {
   root.querySelector(".ctabs").addEventListener("click", e => { const b = e.target.closest("[data-ch]"); if (b) pick(b.dataset.ch); });
 
   // ---- "Direct messages": conversations first (newest on top), then all other residents (Dragan 22.12.2026: the former tab
-  // "Residents" is part of it). Name = write, photo = profile card, Instagram button = only for following (Instagram has no
-  // way to follow from another website, so it opens there). In the preview (RO) just the residents, tab "Residents". ----
+  // "Residents" is part of it). Name = write, photo = profile card, no Instagram button in the list (Dragan, same day); "Follow on
+  // Instagram" is only on the profile card. In the preview (RO) just the residents, tab "Residents". ----
   async function drawPeople() {
     const ul = q(".cpeople ul");
     if (!people) ul.innerHTML = `<li class="mute">${esc(t("Loading…"))}</li>`;
@@ -360,8 +360,7 @@ export function startCommunity(opts) {
       const who = `data-slug="${esc(p?.slug || "")}" data-who="${esc(o)}"`;
       return `<li class="cperson${un ? " un" : ""}">${isr ? '<img class="cav" src="../img/favicon-64.png" alt="">' : `<button type="button" class="cavb" ${who}>${avatar(p, name)}</button>`}
         <button type="button" class="cname" ${who}${c ? ` data-dm="${esc(c.id)}"` : ""}>${esc(name)}${un ? '<span class="cdot" aria-hidden="true"></span>' : ""}${c ? `<time>✉️ ${esc(when)}</time>` : ""}</button>
-        ${!ig ? "" : RO ? `<span class="cig mute small">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(igName(ig))}</span>`
-          : `<a class="btn ghost small" href="${esc(ig)}" target="_blank" rel="noopener">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(t("Follow on Instagram"))}</a>`}</li>`;
+        ${RO && ig ? `<span class="cig mute small">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(igName(ig))}</span>` : ""}</li>`;
     }).join("") || `<li class="mute">–</li>`;
   }
   q(".cpeople input").addEventListener("input", drawPeople);
