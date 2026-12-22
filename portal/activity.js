@@ -109,6 +109,13 @@ function describe({ op, path, data }) {
       if (op === "delete") return { kind: "chat", text: `${CH[id] || "#" + id}: eigene Nachricht gelöscht` };
       if (op === "update" && "text" in d) return { kind: "chat", text: `${CH[id] || "#" + id}: Nachricht bearbeitet: ${q(d.text)}` };
       return null;
+    case "board":
+      if (sub === "msgs") return op === "add" && d.join ? { kind: "chat", text: "Blackboard: Interesse an einem Angebot gezeigt" } : null;
+      if (op === "add") return { kind: "chat", text: `Blackboard: Angebot veröffentlicht: ${q(d.text)}` };
+      if (op === "delete") return { kind: "chat", text: "Blackboard: eigenes Angebot gelöscht" };
+      if ("text" in d) return { kind: "chat", text: `Blackboard: Angebot bearbeitet: ${q(d.text)}` };
+      if ("closed" in d) return { kind: "chat", text: d.closed ? "Blackboard: Angebot beendet" : "Blackboard: Angebot wieder geöffnet" };
+      return null;
     case "communityBlocked":
       return op === "add" ? { kind: "chat", text: `${CH[d.ch] || "#" + d.ch}: Nachricht blockiert (Hausregeln: ${cut(d.why, 60)}): ${q(d.text)}` } : null;
     case "access":
@@ -160,6 +167,15 @@ function describeAdmin({ op, path, data }) {
     else if (op === "delete") text = `Chat-Nachricht gelöscht (${CH[id] || "#" + id})`;
     else if ("pinned" in d) text = d.pinned ? "Chat-Nachricht angepinnt" : "Chat-Nachricht losgelöst";
     else if ("text" in d) text = "Eigene Chat-Nachricht bearbeitet";
+    else return null;
+  }
+  else if (col === "board") {
+    if (sub === "msgs") return null;
+    if (op === "add") text = `ISR stellt ein Angebot auf das Blackboard: ${q(d.text)}`;
+    else if (op === "delete") text = "Blackboard-Angebot gelöscht";
+    else if ("ok" in d) text = "Blackboard-Angebot freigegeben";
+    else if ("text" in d) text = "Eigenes Blackboard-Angebot bearbeitet";
+    else if ("closed" in d) text = d.closed ? "Eigenes Blackboard-Angebot beendet" : "Eigenes Blackboard-Angebot wieder geöffnet";
     else return null;
   }
   else if (col === "communityMod") text = "Chat-Moderation: Stummschaltung/Sperre geändert";

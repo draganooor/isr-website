@@ -58,6 +58,15 @@ service firebase.storage {
         && ((resident(uid) && commFree(uid) && uid in dmMembers(cid)) || (admin() && request.auth.uid == uid));
       allow delete: if admin() || (resident(uid) && uid in dmMembers(cid));
     }
+    // photos in the group chat of a blackboard offer (Dragan 22.12.2026): only the people in that chat (and ISR)
+    function boardMembers(cid) { return firestore.get(/databases/(default)/documents/board/$(cid)).data.m; }
+    match /board/{cid}/{uid}/{file} {
+      allow read: if admin() || (request.auth != null && resident(request.auth.uid) && commFree(request.auth.uid)
+        && request.auth.uid in boardMembers(cid));
+      allow create: if request.resource.size < 3 * 1024 * 1024 && request.resource.contentType.matches('image/(jpeg|png|webp)')
+        && ((resident(uid) && commFree(uid) && uid in boardMembers(cid)) || (admin() && request.auth.uid == uid));
+      allow delete: if admin() || (resident(uid) && uid in boardMembers(cid));
+    }
     // profile photos are public once approved, so anyone can view them
     match /photos/{uid}/{file} {
       allow read: if true;

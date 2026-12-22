@@ -118,5 +118,32 @@
 .cdot{width:10px;height:10px;border-radius:50%;background:#e0644a;flex:none}
 .cdmhead{display:flex;align-items:center;gap:10px;margin:0 0 8px}
 .cdmhead .linkbtn{padding-block:4px;padding-inline:0 8px;text-decoration:none;font-size:14px}
-.cdmhead .cname{font-size:16px}
+.cdmhead .linkbtn{flex:none;white-space:nowrap}
+.cdmhead .cname{font-size:16px;text-align:start;min-width:0;overflow-wrap:anywhere}
 .cdmhead .cname:disabled{cursor:default;text-decoration:none;color:inherit}
+/* blackboard: gig offers (portal/board.js, Dragan 22.12.2026) */
+.cjoin{text-align:center;font-size:13px;color:var(--mute);margin:10px 8px;overflow-wrap:anywhere}
+.bnew{margin:4px 0 0}
+.bnew.hidden,.bform.hidden{display:none}
+.bform{display:grid;gap:12px;margin:4px 0 8px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.bform>*,.brow>*{margin:0;min-width:0}
+.brow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bkinds{display:flex;gap:6px;flex-wrap:wrap}
+.bkinds label{margin:0;cursor:pointer}
+.bkinds input{position:absolute;opacity:0;width:1px;height:1px}
+.bkinds span{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:14.5px}
+.bkinds input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.bkinds input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.boffers{display:grid;gap:12px;margin-top:8px}
+.boffers .boffer,.boffers .boffer:first-child{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.boffer.closed{opacity:.65}
+.boffer h3{margin:8px 0 4px;overflow-wrap:anywhere}
+.bmeta{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;font-size:13.5px;overflow-wrap:anywhere}
+.bmeta .pill{margin-inline-start:0}
+.bfoot{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.bfoot .cavb{display:flex;align-items:center;gap:8px;text-align:start}
+.bfoot .cavb:disabled{cursor:default;color:inherit;opacity:1}
+.bfoot .cav{width:28px;height:28px;font-size:11px}
+.boffer .actions{margin-top:12px;flex-wrap:wrap}
+.boffer .cdot{display:inline-block;margin-inline-start:8px}
+@media(max-width:480px){.brow{grid-template-columns:1fr}}

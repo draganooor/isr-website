@@ -20,17 +20,19 @@ new post, looked at every 2 seconds, so a message is usually visible to everyone
 The Claude API key comes from Firestore adminsecrets/anthropic (admin page, tab Community), like the translations.
 Model: Claude Haiku 5.5. State: private/communityModerate {t, e}: every message up to these times is decided.
 Direct messages (Dragan 21.12.2026, community_dm.py) are checked the same way, with the same rules; state d = newest
-conversation activity (dms/{id}.a) handled. Blocked ones go to the same list with ch "dm" and cid (the conversation)."""
+conversation activity (dms/{id}.a) handled. Blocked ones go to the same list with ch "dm" and cid (the conversation).
+Blackboard (Dragan 22.12.2026, portal/board.js): offers are checked like channel messages (ch "boardpost"), their group
+chats like direct messages (ch "board" and cid)."""
 import base64, datetime as dt, json, os, urllib.parse
 import paypal_donations as pp
 import community_translate as ct
 import community_dm as dmx
 
-CHANNELS = ("general", "collabs")  # announcements: ISR only
+CHANNELS = ("general", "collabs", "boardpost")  # announcements: ISR only; boardpost: the offers on the blackboard
 MODEL = "claude-haiku-5-5"
 BUCKET = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "chat-config.json")))["firebase"]["storageBucket"]
 BACKFILL = dt.timedelta(days=1)
-LABEL = {"general": "Resident Chat", "collabs": "Collab Chat"}
+LABEL = {"general": "Resident Chat", "collabs": "Collab Chat", "boardpost": "Blackboard"}
 
 RULES = """You guard the private community chat of the paying resident DJs of Ibiza Stardust Radio (ISR), an internet
 radio station from Ibiza. The owner wants the chat to be 100% positive, friendly and about music. Decide whether the new
@@ -51,7 +53,8 @@ BLOCK the message if it does any of the following:
 8. Spam, scams, chain messages, selling unrelated things.
 
 ALLOW everything that is friendly and positive: greetings, congratulations, music talk, gear, tracks, sets, gigs,
-collab requests, B2B or remix offers, studio and party photos, flyers of club events, thanks, jokes that hurt nobody.
+collab requests, B2B or remix offers, gig offers and requests (somebody looks for DJs for a festival, party or line-up, or
+looks for a gig; date, place, fee, conditions and the own contact details are fine), studio and party photos, flyers of club events, thanks, jokes that hurt nobody.
 When a message is harmless, allow it; don't block for spelling, language or short replies like "thanks" or emojis.
 
 Answer with ok (true = show it, false = block it) and, only when blocking, why: a very short reason IN GERMAN for the
@@ -93,10 +96,17 @@ def photo(s, img):
 
 def judge(client, s, fs, ch, m, conv=None):
     """(ok, why) for one message; conv: the conversation of a direct message."""
-    lines = dmx.context(fs, conv["_id"], m["_t_raw"]) if conv else context(fs, ch, m["_t_raw"])
+    lines = (dmx.context(fs, conv["_id"], m["_t_raw"], coll=conv["_coll"]) if conv else [] if ch == "boardpost"
+             else context(fs, ch, m["_t_raw"]))
     rp = m.get("reply") if isinstance(m.get("reply"), dict) else None
-    where = (f"Direct message between {dmx.name_of(conv, conv['m'][0])} and {dmx.name_of(conv, conv['m'][1])} "
-             "(private, but the same chat rules apply)") if conv else f"Channel: #{LABEL[ch]}"
+    if ch == "boardpost":
+        where = ("Blackboard: a gig offer to all residents (first line = title)"
+                 + (f"\nDate: {m['date']}" if m.get("date") else "") + (f"\nPlace: {m['place']}" if m.get("place") else ""))
+    elif ch == "board":
+        where = f"Group chat of the DJs interested in this gig offer: \"{str(conv.get('text') or '')[:300]}\" (the same chat rules apply)"
+    else:
+        where = (f"Direct message between {dmx.name_of(conv, conv['m'][0])} and {dmx.name_of(conv, conv['m'][1])} "
+                 "(private, but the same chat rules apply)") if conv else f"Channel: #{LABEL[ch]}"
     txt = (f"{where}\n\nEarlier messages (context only, already checked):\n<context>\n" + ("\n".join(lines) or "(none)")
            + "\n</context>\n\n" + (f"The new message answers {rp.get('name', '?')}: \"{str(rp.get('text', ''))[:200]}\"\n\n" if rp else "")
            + f"New message by {m.get('name') or '?'}" + (" (with the photo above)" if m.get("img") else "")
@@ -116,10 +126,11 @@ def judge(client, s, fs, ch, m, conv=None):
 
 
 def pending(fs, ch, field, since):
-    q = {"structuredQuery": {"from": [{"collectionId": "msgs"}],
+    path = ct.msgs_path(ch)
+    q = {"structuredQuery": {"from": [{"collectionId": path.rsplit("/", 1)[-1]}],
                              "where": {"fieldFilter": {"field": {"fieldPath": field}, "op": "GREATER_THAN", "value": {"timestampValue": since}}},
                              "orderBy": [{"field": {"fieldPath": field}, "direction": "ASCENDING"}], "limit": 100}}
-    r = fs.s.post(f"{fs.base}/community/{ch}:runQuery", json=q, timeout=30); r.raise_for_status()
+    r = fs.s.post(f"{fs.base}{ct.parent_of(path)}:runQuery", json=q, timeout=30); r.raise_for_status()
     out = []
     for d in r.json():
         doc = d.get("document")
@@ -127,7 +138,7 @@ def pending(fs, ch, field, since):
             continue
         m = {k: pp._val(v) for k, v in doc.get("fields", {}).items()}
         m["_id"] = doc["name"].rsplit("/", 1)[1]
-        m["_path"] = f"community/{ch}/msgs/{m['_id']}"
+        m["_path"] = f"{path}/{m['_id']}"
         m["_upd"] = doc.get("updateTime")
         m["_raw"] = (doc["fields"].get(field) or {}).get("timestampValue")
         m["_t_raw"] = (doc["fields"].get("t") or {}).get("timestampValue") or m["_raw"]
@@ -233,19 +244,20 @@ def run(s, project, client):
     # direct messages: every conversation with activity since the last time (a little further back, see community_dm)
     since_d = state.get("d") if _ts(state.get("d")) else start
     look, upto_d, stuck_d = dmx.back(since_d), since_d, False
-    for c in dmx.active(fs, look):
+    for c in dmx.chats(fs, look):
+        kind = "board" if c["_coll"] == "board" else "dm"
         for field in ("t", "edited"):
-            for m in dmx.messages(fs, c["_id"], field, look):
+            for m in dmx.messages(fs, c["_id"], field, look, coll=c["_coll"]):
                 if m.get("chk") is True and "ok" not in m and not m.get("isr"):
                     try:
-                        ok, why = judge(client, s, fs, "dm", m, c)
+                        ok, why = judge(client, s, fs, kind, m, c)
                     except Exception as e:
                         FAILS[m["_path"]] = FAILS.get(m["_path"], 0) + 1
                         print("community check failed:", m["_path"], type(e).__name__, str(e)[:200], flush=True)
                         if FAILS[m["_path"]] < 3:
                             stuck_d = True; continue
                         ok, why = False, "Prüfung nicht möglich (technischer Fehler), bitte selbst ansehen"
-                    if not decide(fs, "dm", m, ok, why, c["_id"]):
+                    if not decide(fs, kind, m, ok, why, c["_id"]):
                         stuck_d = True; continue
                     FAILS.pop(m["_path"], None)
                     done += 1; blocked += not ok

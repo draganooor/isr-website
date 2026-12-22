@@ -583,12 +583,13 @@ service cloud.firestore {
       && !(get(/databases/$(db)/documents/access/$(u)).data.get('role', 'resident') in ['guest', 'preview']); }
     function dmDoc(cid) { return get(/databases/$(db)/documents/dms/$(cid)).data; }
     function dmIn(cid) { return commIn() && exists(/databases/$(db)/documents/dms/$(cid)) && request.auth.uid in dmDoc(cid).m; }
-    function dmImgValid(d, cid) { return d.img is map && d.img.keys().hasOnly(['path', 'url', 'w', 'h'])
-      && d.img.path is string && d.img.path.matches('dms/' + cid + '/' + request.auth.uid + '/[A-Za-z0-9._-]{1,80}')
+    // base: the conversation's folder in Storage, dms/{cid} or board/{id}
+    function dmImgValid(d, base) { return d.img is map && d.img.keys().hasOnly(['path', 'url', 'w', 'h'])
+      && d.img.path is string && d.img.path.matches(base + '/' + request.auth.uid + '/[A-Za-z0-9._-]{1,80}')
       && d.img.url is string && d.img.url.size() < 1000 && d.img.url.matches('https://firebasestorage[.]googleapis[.]com/.*')
       && d.img.w is number && d.img.h is number && d.img.w > 0 && d.img.h > 0 && d.img.w <= 4000 && d.img.h <= 4000; }
-    function dmBodyOk(d, cid) { return (!('img' in d) && textOk(d))
-      || ('img' in d && dmImgValid(d, cid) && d.text is string && d.text.size() <= 2000); }
+    function dmBodyOk(d, base) { return (!('img' in d) && textOk(d))
+      || ('img' in d && dmImgValid(d, base) && d.text is string && d.text.size() <= 2000); }
     match /dms/{cid} {
       allow read: if commIn() && request.auth.uid in resource.data.m;
       allow create: if commWrite() && request.resource.data.keys().hasOnly(['m', 'n', 's', 'r', 't', 'a'])
@@ -621,7 +622,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'text', 't', 'reply', 'img', 'chk', 'ok', 'why'])
         && chkOk(request.resource.data)
         && request.resource.data.uid == request.auth.uid && request.resource.data.slug == acc().slug
-        && request.resource.data.name == acc().name && dmBodyOk(request.resource.data, cid) && request.resource.data.t == request.time
+        && request.resource.data.name == acc().name && dmBodyOk(request.resource.data, 'dms/' + cid) && request.resource.data.t == request.time
         && (!('reply' in request.resource.data) || (request.resource.data.reply is map && request.resource.data.reply.size() <= 3
           && request.resource.data.reply.get('text', '') is string && request.resource.data.reply.get('text', '').size() <= 200));
       allow update: if commWrite() && dmIn(cid) && resource.data.uid == request.auth.uid
@@ -635,6 +636,84 @@ service cloud.firestore {
         && (!(request.auth.uid in request.resource.data.react)
           || request.resource.data.react[request.auth.uid] in ['🔥', '🙌', '❤️', '😂', '👏', '🎧']);
       allow delete: if dmIn(cid) && resource.data.uid == request.auth.uid;
+      allow read, write: if admin();
+    }
+    // Blackboard (Dragan 22.12.2026, portal/board.js): gig offers of the residents, read by the whole community. The offer is
+    // checked like a chat message (chk/ok) and is also the group chat of its author (m[0]) and everybody interested
+    // (m, n, s, r, lt, lu, a like dms/{cid}); only those read and write board/{cid}/msgs.
+    function boardDoc(cid) { return get(/databases/$(db)/documents/board/$(cid)).data; }
+    function boardIn(cid) { return commIn() && exists(/databases/$(db)/documents/board/$(cid)) && request.auth.uid in boardDoc(cid).m; }
+    function offerOk(d) { return textOk(d) && d.kind in ['festival', 'party', 'lineup', 'other']
+      && d.date is string && (d.date == '' || d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'))
+      && d.place is string && d.place.size() <= 100; }
+    match /board/{cid} {
+      allow read: if commRead() || admin();
+      allow create: if commWrite()
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'text', 'kind', 'date', 'place', 'm', 'n', 's', 'r', 't', 'a', 'chk', 'ok', 'why'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
+        && offerOk(request.resource.data) && chkOk(request.resource.data)
+        && request.resource.data.m == [request.auth.uid]
+        && request.resource.data.n.keys().hasOnly([request.auth.uid]) && request.resource.data.n[request.auth.uid] == acc().name
+        && request.resource.data.s.keys().hasOnly([request.auth.uid]) && request.resource.data.s[request.auth.uid] == acc().slug
+        && request.resource.data.r == {} && request.resource.data.t == request.time && request.resource.data.a == request.time;
+      // (what tells the updates apart comes first in each rule: Firestore stops at 1000 evaluated expressions per write)
+      // the author changes the offer (it is checked again) or closes / reopens it
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'kind', 'date', 'place', 'edited', 'chk', 'ok', 'why'])
+        && commWrite() && offerOk(request.resource.data) && request.resource.data.chk == true && !('ok' in request.resource.data)
+        && !('why' in request.resource.data) && request.resource.data.edited == request.time;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['closed']) && commIn() && request.resource.data.closed is bool;
+      // "I'm interested": adds oneself to the group chat of an open, checked offer
+      allow update: if signedIn() && !(request.auth.uid in resource.data.m) && commWrite() && resource.data.get('closed', false) != true
+        && (resource.data.get('ok', false) == true || resource.data.get('isr', false) == true)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m', 'n', 's', 'r', 'lt', 'lu', 'a'])
+        && request.resource.data.m == resource.data.m.concat([request.auth.uid])
+        && request.resource.data.n.diff(resource.data.n).affectedKeys().hasOnly([request.auth.uid]) && request.resource.data.n[request.auth.uid] == acc().name
+        && request.resource.data.s.diff(resource.data.s).affectedKeys().hasOnly([request.auth.uid]) && request.resource.data.s[request.auth.uid] == acc().slug
+        && request.resource.data.r.diff(resource.data.r).affectedKeys().hasOnly([request.auth.uid]) && request.resource.data.r[request.auth.uid] == request.time
+        && request.resource.data.lt == request.time && request.resource.data.lu == request.auth.uid && request.resource.data.a == request.time;
+      // "No longer interested"
+      allow update: if signedIn() && request.auth.uid in resource.data.m && resource.data.uid != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m']) && commIn()
+        && request.resource.data.m == resource.data.m.removeAll([request.auth.uid]);
+      // people in the chat: newest message (lt, lu, a: sender only), an edit (a) and the own read mark (r)
+      allow update: if signedIn() && request.auth.uid in resource.data.m
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lt', 'lu', 'a', 'r']) && commIn()
+        && (request.resource.data.get('lt', null) == resource.data.get('lt', null)
+          || (commWrite() && request.resource.data.lt == request.time && request.resource.data.lu == request.auth.uid))
+        && (request.resource.data.get('lu', null) == resource.data.get('lu', null) || request.resource.data.lu == request.auth.uid)
+        && (request.resource.data.a == resource.data.a || (commWrite() && request.resource.data.a == request.time))
+        && (request.resource.data.r == resource.data.r
+          || (request.resource.data.r.diff(resource.data.r).affectedKeys().hasOnly([request.auth.uid]) && request.resource.data.r[request.auth.uid] == request.time));
+      // only while nobody else is in the chat; later the author closes it
+      allow delete: if commIn() && resource.data.uid == request.auth.uid && resource.data.m == [request.auth.uid];
+      allow read, write: if admin();
+    }
+    match /board/{cid}/msgs/{id} {
+      allow read: if boardIn(cid) || admin();
+      allow create: if !('join' in request.resource.data) && commWrite() && boardIn(cid)
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'text', 't', 'reply', 'img', 'chk', 'ok', 'why'])
+        && chkOk(request.resource.data)
+        && request.resource.data.uid == request.auth.uid && request.resource.data.slug == acc().slug
+        && request.resource.data.name == acc().name && dmBodyOk(request.resource.data, 'board/' + cid) && request.resource.data.t == request.time
+        && (!('reply' in request.resource.data) || (request.resource.data.reply is map && request.resource.data.reply.size() <= 3
+          && request.resource.data.reply.get('text', '') is string && request.resource.data.reply.get('text', '').size() <= 200));
+      // the button "I'm interested": one line without words, so nothing to check
+      allow create: if request.resource.data.get('join', false) == true && commWrite() && boardIn(cid)
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'text', 'join', 't']) && request.resource.data.text == '' && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name && request.resource.data.t == request.time;
+      allow update: if commWrite() && boardIn(cid) && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited', 'chk', 'ok', 'why'])
+        && request.resource.data.chk == true && !('ok' in request.resource.data) && !('why' in request.resource.data)
+        && (textOk(request.resource.data) || ('img' in resource.data && request.resource.data.text is string && request.resource.data.text.size() <= 2000))
+        && request.resource.data.edited == request.time;
+      allow update: if boardIn(cid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['react'])
+        && request.resource.data.react is map && request.resource.data.react.size() <= 300
+        && request.resource.data.react.diff(resource.data.get('react', {})).affectedKeys().hasOnly([request.auth.uid])
+        && (!(request.auth.uid in request.resource.data.react)
+          || request.resource.data.react[request.auth.uid] in ['🔥', '🙌', '❤️', '😂', '👏', '🎧']);
+      allow delete: if boardIn(cid) && resource.data.uid == request.auth.uid;
       allow read, write: if admin();
     }
     // newest message time per channel, for the unread mark (residents only touch the channels they can write in)
@@ -655,9 +734,10 @@ service cloud.firestore {
     match /communityMeta/{doc} {
       allow read: if commRead() || admin();
       allow update: if commWrite() && doc == 'last'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['general', 'collabs', 'dm'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['general', 'collabs', 'dm', 'board'])
         && request.resource.data.diff(resource.data).affectedKeys().size() == 1
         && (request.resource.data.get('dm', null) == resource.data.get('dm', null) || request.resource.data.dm == request.time)
+        && (request.resource.data.get('board', null) == resource.data.get('board', null) || request.resource.data.board == request.time)
         && (request.resource.data.get('general', null) == resource.data.get('general', null) || request.resource.data.general == request.time)
         && (request.resource.data.get('collabs', null) == resource.data.get('collabs', null) || request.resource.data.collabs == request.time);
       allow write: if admin();
@@ -717,8 +797,9 @@ service cloud.firestore {
       allow create, update: if resident() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['tokens', 'prefs', 'texts', 'lang', 't'])
         && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 10
-        && request.resource.data.prefs is map && request.resource.data.prefs.keys().hasOnly(['announcements', 'general', 'collabs', 'dm', 'wheel', 'photo', 'pay', 'v'])
+        && request.resource.data.prefs is map && request.resource.data.prefs.keys().hasOnly(['announcements', 'general', 'collabs', 'dm', 'board', 'wheel', 'photo', 'pay', 'v'])
         && request.resource.data.prefs.get('dm', 'all') in ['all', 'off']
+        && request.resource.data.prefs.get('board', 'all') in ['all', 'off']
         && request.resource.data.prefs.get('wheel', 'all') in ['all', 'off']
         && request.resource.data.prefs.get('photo', 'all') in ['all', 'off']
         && request.resource.data.prefs.get('pay', 'all') in ['all', 'off']
@@ -726,7 +807,7 @@ service cloud.firestore {
         && request.resource.data.prefs.get('announcements', 'all') in ['all', 'off']
         && request.resource.data.prefs.get('general', 'mentions') in ['all', 'mentions', 'off']
         && request.resource.data.prefs.get('collabs', 'mentions') in ['all', 'mentions', 'off']
-        && request.resource.data.texts is map && request.resource.data.texts.keys().hasOnly(['announcements', 'general', 'collabs', 'mention', 'reply', 'dm'])
+        && request.resource.data.texts is map && request.resource.data.texts.keys().hasOnly(['announcements', 'general', 'collabs', 'mention', 'reply', 'dm', 'board', 'join'])
         && request.resource.data.t == request.time;
       allow read, write: if admin();
     }

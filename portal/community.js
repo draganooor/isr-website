@@ -41,9 +41,17 @@
 //   dms/{a_b}/msgs/{id}    the messages, fields as in the channels (no pins)
 //   Storage dms/{a_b}/{uid}/{file}  photos
 // Inside this file a conversation is the "channel" "dm_" + its id.
+//
+// Blackboard (Dragan 22.12.2026, portal/board.js): gig offers of the residents. Tapping "I'm interested" opens the group chat
+// of that offer (its author and everybody interested); it works like a direct message conversation with more than two people:
+//   board/{id}             the offer itself, with the conversation fields m, n, s, lt, lu, r, a (see portal/board.js)
+//   board/{id}/msgs/{id}   the messages; join: true = "{name} is interested in this offer", written by the button
+//   Storage board/{id}/{uid}/{file}  photos
+// Inside this file the group chat of an offer is the "channel" "bd_" + its id.
 import { db, fsM, $, esc, fbPhoto, residents, st, stM } from "./fb.js";
 import { ruleHit } from "./rules.js?v=1";
 import { LANGS } from "./i18n.js?v=13";
+import { startBoard } from "./board.js?v=1";
 
 export const CHANNELS = [
   { id: "announcements", label: "Announcements", info: "Only Ibiza Stardust Radio posts here. News and important info for all residents.", isrOnly: true },
@@ -85,17 +93,27 @@ export function startCommunity(opts) {
   // direct messages: ISR's conversations all count as "isr", whichever admin writes
   const MY = admin ? "isr" : me.uid, ISR_NAME = "Ibiza Stardust Radio";
   let convs = [], conv = null, wantDm = "", readSent = {};
-  const isDm = ch => typeof ch === "string" && ch.startsWith("dm_");
+  // conversations (not channels): direct messages "dm_…" and the group chats of the blackboard "bd_…"
+  const isBd = ch => typeof ch === "string" && ch.startsWith("bd_");
+  const isDm = ch => typeof ch === "string" && (ch.startsWith("dm_") || isBd(ch));
+  const chId = c => (c.coll === "board" ? "bd_" : "dm_") + c.id;
+  const collOf = ch => isBd(ch) ? "board" : "dms";
+  let boards = [], wantBd = "", board = null; // the offers whose group chat this login is in, see watchBoards
+  const allConvs = () => [...convs, ...boards];
+  // the chat on screen (not one that is still loaded behind a list)
+  const reading = () => open && !q(".cbody").classList.contains("hidden");
   const chOf = ch => isDm(ch) ? { id: ch, dm: true, info: "" } : (CHANNELS.find(c => c.id === ch) || CHANNELS[1]);
-  const msgCol = ch => isDm(ch) ? fsM.collection(db, "dms", ch.slice(3), "msgs") : fsM.collection(db, "community", ch, "msgs");
-  const msgRef = (ch, id) => isDm(ch) ? fsM.doc(db, "dms", ch.slice(3), "msgs", id) : fsM.doc(db, "community", ch, "msgs", id);
+  const msgCol = ch => isDm(ch) ? fsM.collection(db, collOf(ch), ch.slice(3), "msgs") : fsM.collection(db, "community", ch, "msgs");
+  // "boardpost": the offer on the blackboard itself (blocked offers on the admin page)
+  const msgRef = (ch, id) => ch === "boardpost" ? fsM.doc(db, "board", id)
+    : isDm(ch) ? fsM.doc(db, collOf(ch), ch.slice(3), "msgs", id) : fsM.doc(db, "community", ch, "msgs", id);
   const otherOf = c => (c.m || []).find(x => x !== MY) || "";
   const convName = c => { const o = otherOf(c); return o === "isr" ? ISR_NAME : (byUid[o]?.name || c.n?.[o] || "?"); };
   const unreadDm = c => !!c.lt && c.lu !== MY && ms(c.lt) > ms(c.r?.[MY] || 0);
   let started = false, people = null, byUid = {}, bySlug = {}, igMap = {}, reply = null, editing = null, chUnsub = [];
 
   root.innerHTML = `<div class="card comm">${admin ? '<div class="cadmin"></div>' : ""}
-    <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}${RO ? "" : `<button type="button" data-ch="dms">✉️ ${esc(t("Direct messages"))}<span class="n" hidden></span></button>`}${admin || RO ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
+    <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}<button type="button" data-ch="board">📌 Blackboard<span class="n" hidden></span></button>${RO ? "" : `<button type="button" data-ch="dms">✉️ ${esc(t("Direct messages"))}<span class="n" hidden></span></button>`}${admin || RO ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
     <p class="mute small cinfo"></p>
     <div class="ctip hidden"><span>🌍 ${esc(t("The whole chat appears in your chosen language. You can write in any language you like, including your chosen language. The other chat members see what you write in their own language."))}</span><button type="button" class="btn ghost">${esc(t("Got it"))}</button></div>
     <div class="cpins hidden"></div>
@@ -108,6 +126,7 @@ export function startCommunity(opts) {
       <div class="cmention hidden"></div>
       <p class="msg cnote"></p>
     </div>
+    <div class="cboard hidden"></div>
     <div class="cpeople hidden">${admin || RO ? "" : `<button type="button" class="cisr"></button>`}<input type="search" placeholder="${esc(t("Search residents"))}"><ul class="list"></ul></div>
     ${admin ? "" : RO ? `<p class="mute small">${esc(t("Preview: you can read the chats. Writing is only for residents."))}</p>` : `<p class="mute small">${esc(t("Only paying residents can see this community. Please keep it friendly and respectful."))}</p>`}
   </div>
@@ -165,9 +184,10 @@ export function startCommunity(opts) {
   }
 
   function msgHtml(m, prev) {
+    if (m.join) return `${!prev || day(mt(prev)) !== day(mt(m)) ? `<div class="cday">${esc(day(mt(m)))}</div>` : ""}<div class="cjoin">🙌 ${esc(t("{name} is interested in this offer", { name: m.isr ? ISR_NAME : m.name }))}</div>`;
     const at = mt(m), p = m.isr ? null : (byUid[m.uid] || bySlug[m.slug]);
     const mine = m.uid === me.uid, newDay = !prev || day(mt(prev)) !== day(at);
-    const same = !newDay && prev && prev.uid === m.uid && at - mt(prev) < 5 * 60000 && !m.reply;
+    const same = !newDay && prev && !prev.join && prev.uid === m.uid && at - mt(prev) < 5 * 60000 && !m.reply;
     const counts = {}; for (const e of Object.values(m.react || {})) counts[e] = (counts[e] || 0) + 1;
     const myR = (m.react || {})[me.uid];
     const name = m.isr ? "Ibiza Stardust Radio" : m.name;
@@ -244,9 +264,9 @@ export function startCommunity(opts) {
   }
   // a conversation on screen is read: r.{me} = now (once per newest message)
   function markRead() {
-    if (!conv || !conv.exists || !unreadDm(conv) || readSent[conv.id] === ms(conv.lt)) return;
+    if (!reading() || !conv || !conv.exists || !unreadDm(conv) || readSent[conv.id] === ms(conv.lt)) return;
     readSent[conv.id] = ms(conv.lt);
-    fsM.updateDoc(fsM.doc(db, "dms", conv.id), { ["r." + MY]: fsM.serverTimestamp() }).catch(() => { readSent[conv.id] = 0; });
+    fsM.updateDoc(fsM.doc(db, conv.coll || "dms", conv.id), { ["r." + MY]: fsM.serverTimestamp() }).catch(() => { readSent[conv.id] = 0; });
   }
 
   // ---- unread marks: one small document with the newest time per channel ----
@@ -257,9 +277,16 @@ export function startCommunity(opts) {
       const el = root.querySelector(`[data-ch="${c.id}"] .n`); el.hidden = !un; el.textContent = "•";
       if (un) n++;
     }
-    const dmN = convs.filter(c => unreadDm(c) && !(open && cur === "dm_" + c.id)).length;
+    const news = c => unreadDm(c) && !(reading() && cur === chId(c));
+    const dmN = convs.filter(news).length;
     const dmEl = root.querySelector('[data-ch="dms"] .n'); if (dmEl) { dmEl.hidden = !dmN; dmEl.textContent = "•"; }
     n += dmN;
+    // blackboard: news in one of its group chats, or a new offer since the last look at the board
+    const bdN = boards.filter(news).length, onBoard = open && !q(".cboard").classList.contains("hidden"), fresh = ms(last.board || 0) > getSeen("board");
+    if (onBoard && fresh) setSeen("board", ms(last.board));
+    const bdNew = bdN || (fresh && !onBoard ? 1 : 0);
+    const bdEl = root.querySelector('[data-ch="board"] .n'); bdEl.hidden = !bdNew; bdEl.textContent = "•";
+    n += bdNew;
     if (tab) tab.innerHTML = esc(t("Community / Chats")) + (n ? `<span class="n">${n}</span>` : "");
   }
   unsub.push(fsM.onSnapshot(fsM.doc(db, "communityMeta", "last"), d => { last = d.exists() ? d.data() : {}; badge(); }, () => {}));
@@ -289,30 +316,39 @@ export function startCommunity(opts) {
   function pick(ch) {
     const dm = isDm(ch);
     if (dm) { // the conversation: a known one, or the new one just opened from a profile
-      const c = convs.find(x => "dm_" + x.id === ch); if (c) conv = c;
-      if (!conv || "dm_" + conv.id !== ch) return pick("dms");
+      const c = allConvs().find(x => chId(x) === ch); if (c) conv = c;
+      if (!conv || chId(conv) !== ch) return pick(isBd(ch) ? "board" : "dms");
     }
-    root.querySelectorAll("[data-ch]").forEach(b => b.setAttribute("aria-selected", b.dataset.ch === ch || (dm && b.dataset.ch === "dms")));
-    const listView = ch === "dms";
+    root.querySelectorAll("[data-ch]").forEach(b => b.setAttribute("aria-selected", b.dataset.ch === ch || (dm && b.dataset.ch === (isBd(ch) ? "board" : "dms"))));
+    const onBoard = ch === "board", listView = ch === "dms" || onBoard;
     q(".cbody").classList.toggle("hidden", listView); q(".cpins").classList.toggle("hidden", listView || dm || !pins.length);
-    q(".cpeople").classList.toggle("hidden", !listView);
+    q(".cpeople").classList.toggle("hidden", !listView || onBoard);
+    q(".cboard").classList.toggle("hidden", !onBoard);
     q(".cdmhead").classList.toggle("hidden", !dm);
+    if (onBoard) {
+      q(".cinfo").textContent = t("Looking for DJs for a festival, a party or a line-up? Post your offer here. As soon as someone is interested, a group chat for your offer opens automatically.");
+      badge(); return board.show();
+    }
     if (listView) {
       q(".cinfo").textContent = admin ? "Alle Residents. Tippe auf einen Namen, um als Ibiza Stardust Radio zu schreiben, und auf das Foto für das Profil."
         : t("Tap a name to write to a resident. Tap the photo to see the profile.");
       badge(); return drawPeople();
     }
-    if (dm) {
+    if (isBd(ch)) {
+      const head = q(".cdmhead .cname");
+      head.textContent = "📌 " + board.title(conv); head.dataset.who = head.dataset.slug = ""; head.disabled = true;
+    } else if (dm) {
       const head = q(".cdmhead .cname"), o = otherOf(conv);
       head.textContent = convName(conv); head.dataset.who = o === "isr" ? "" : o; head.dataset.slug = conv.s?.[o] || ""; head.disabled = o === "isr";
     }
     if (ch !== cur || !chUnsub.length) { cur = ch; limit = PAGE; msgs = []; pins = []; list.dataset.drawn = ""; list.dataset.retry = ""; list.innerHTML = `<p class="mute">${esc(t("Loading…"))}</p>`; clearBar(); watchChannel(); }
-    q(".cinfo").textContent = dm ? "" : t(chOf(ch).info);
+    else if (list.dataset.drawn) draw(); // back on screen: its news count as read now
+    q(".cinfo").textContent = isBd(ch) ? "👥 " + board.members(conv) : dm ? "" : t(chOf(ch).info);
     badge();
   }
   // ---- direct messages ----
   q(".cdmhead").addEventListener("click", e => {
-    if (e.target.closest("[data-back]")) return pick("dms");
+    if (e.target.closest("[data-back]")) return pick(isBd(cur) ? "board" : "dms");
     const w = e.target.closest(".cname"); if (w && w.dataset.who) card(w.dataset.who, w.dataset.slug);
   });
   // open (or begin) the conversation with one resident; its document is only made with the first message
@@ -330,7 +366,7 @@ export function startCommunity(opts) {
     unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "dms"), fsM.where("m", "array-contains", MY)), s => {
       // a conversation only just started here is still on its way to the server: it counts once the server has it
       convs = s.docs.filter(d => !d.metadata.hasPendingWrites || d.data().lt).map(d => ({ id: d.id, exists: true, ...d.data() }));
-      if (conv) {
+      if (conv && conv.coll !== "board") {
         const c = convs.find(x => x.id === conv.id);
         if (c) { const was = conv.exists; conv = c; if (cur === "dm_" + c.id) { if (!was) watchChannel(); else markRead(); } }
       }
@@ -340,6 +376,22 @@ export function startCommunity(opts) {
     }, () => {}));
   }
   if (!RO) watchConvs();
+  // the group chats of the blackboard this login is in: own offers and the ones they are interested in
+  function watchBoards() {
+    unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "board"), fsM.where("m", "array-contains", MY)), s => {
+      boards = s.docs.filter(d => !d.metadata.hasPendingWrites || d.data().t).map(d => ({ id: d.id, coll: "board", exists: true, ...d.data() }));
+      const c = conv && conv.coll === "board" && boards.find(x => x.id === conv.id);
+      if (c) { conv = c; if (cur === "bd_" + c.id && reading()) { q(".cinfo").textContent = "👥 " + board.members(c); markRead(); } }
+      if (wantBd && boards.some(x => x.id === wantBd)) { const w = wantBd; wantBd = ""; if (started) pick("bd_" + w); }
+      badge(); board.draw();
+    }, () => {}));
+  }
+  board = startBoard({ box: q(".cboard"), me, acc, admin, RO, MY, ISR_NAME, t, LOC, tz, ms, trOf, fmt, avatar, ruleHit, unread: unreadDm,
+    person: o => byUid[o.uid] || bySlug[o.slug], load: loadPeople, profile: (uid, slug) => card(uid, slug),
+    canWrite: () => admin || !(mod.banned || ms(mod.muteUntil || 0) > Date.now()),
+    chat: o => { conv = { ...o, coll: "board", exists: true }; pick("bd_" + o.id); ta.focus(); } });
+  unsub.push(() => board.stop());
+  if (!RO) watchBoards();
   root.querySelector(".ctabs").addEventListener("click", e => { const b = e.target.closest("[data-ch]"); if (b) pick(b.dataset.ch); });
 
   // ---- "Direct messages": conversations first (newest on top), then all other residents (Dragan 22.12.2026).
@@ -574,7 +626,7 @@ export function startCommunity(opts) {
     // quick word check (portal/rules.js): a new message that breaks it is stored already blocked, so ISR can still
     // release it on the admin page; an edit that breaks it is not saved
     const why = admin ? "" : ruleHit(text);
-    const dm = isDm(ch) ? conv : null, where = dm ? { ch: "dm", cid: dm.id } : { ch };
+    const dm = isDm(ch) ? conv : null, where = dm ? { ch: isBd(ch) ? "board" : "dm", cid: dm.id } : { ch };
     if (isDm(ch) && !dm) return;
     if (why && editing) {
       fsM.addDoc(fsM.collection(db, "communityBlocked"), { uid: me.uid, slug: acc.slug, name: acc.name, ...where, text: text.slice(0, MAXLEN), why, t: fsM.serverTimestamp() }).catch(() => {});
@@ -582,7 +634,7 @@ export function startCommunity(opts) {
     }
     sending = true; sendBtn.disabled = true;
     try {
-      const cref = dm ? fsM.doc(db, "dms", dm.id) : null;
+      const cref = dm ? fsM.doc(db, collOf(ch), dm.id) : null;
       if (dm && !dm.exists && !editing) { // first message: the conversation starts now (before a photo: storage.rules look at it)
         await fsM.setDoc(cref, { m: dm.m, n: dm.n, s: dm.s, r: {}, t: fsM.serverTimestamp(), a: fsM.serverTimestamp() });
         dm.exists = true;
@@ -591,7 +643,7 @@ export function startCommunity(opts) {
       let img = null;
       if (photo && !editing) {
         setNote(t("Uploading photo…"), "");
-        const path = `${dm ? "dms/" + dm.id : "community/" + ch}/${me.uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`, r = stM.ref(st, path);
+        const path = `${dm ? collOf(ch) + "/" + dm.id : "community/" + ch}/${me.uid}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`, r = stM.ref(st, path);
         await stM.uploadBytes(r, photo.blob, { contentType: "image/jpeg" });
         img = { path, url: await stM.getDownloadURL(r), w: photo.w, h: photo.h };
       }
@@ -647,8 +699,8 @@ export function startCommunity(opts) {
     // blocked messages in German for ISR (Dragan 19.12.2026): the translation the server made for the message
     // (tr.de, scripts/community_translate.py, a few seconds after sending), original text underneath
     const trMsg = {}, trWatch = {};
-    const bch = b => b.ch === "dm" ? "dm_" + (b.cid || "") : b.ch; // a blocked direct message: its conversation
-    const bwhere = b => b.ch === "dm" ? "Direktnachricht" + (b.cid ? " an " + esc(convNameOf(b)) : "") : "#" + esc(b.ch);
+    const bch = b => b.ch === "dm" ? "dm_" + (b.cid || "") : b.ch === "board" ? "bd_" + (b.cid || "") : b.ch; // a blocked direct message: its conversation
+    const bwhere = b => b.ch === "boardpost" ? "Blackboard-Angebot" : b.ch === "board" ? "Blackboard-Gruppenchat" : b.ch === "dm" ? "Direktnachricht" + (b.cid ? " an " + esc(convNameOf(b)) : "") : "#" + esc(b.ch);
     const convNameOf = b => { const o = String(b.cid || "").split("_").find(x => x !== b.uid) || ""; return o === "isr" ? ISR_NAME : (byUid[o]?.name || "?"); };
     const watchTr = () => {
       for (const b of blockedList) if (b.msg && b.ch && !trWatch[b.msg]) {
@@ -723,6 +775,7 @@ export function startCommunity(opts) {
       open = true;
       if (!started) {
         started = true; pick(first);
+        if (wantBd && boards.some(c => c.id === wantBd)) { const w = wantBd; wantBd = ""; pick("bd_" + w); }
         if (wantDm && convs.some(c => c.id === wantDm)) { const w = wantDm; wantDm = ""; pick("dm_" + w); }
         loadPeople().then(() => draw()).catch(() => {});
         if (!admin && !acc.test && !RO) {
@@ -739,7 +792,10 @@ export function startCommunity(opts) {
     // open a channel, e.g. from a push notification (/resident/#community-general)
     // a direct message: /resident/#community-dm_{conversation}
     go(ch) {
-      if (isDm(ch) && !RO) { wantDm = ch.slice(3); ch = "dms"; if (convs.some(c => c.id === wantDm)) { ch = "dm_" + wantDm; wantDm = ""; } }
+      // the blackboard: /resident/#community-board, the group chat of an offer: /resident/#community-bd_{offer}
+      if (isBd(ch)) { const id = ch.slice(3); if (boards.some(c => c.id === id)) wantBd = ""; else { wantBd = RO ? "" : id; ch = "board"; } }
+      else if (isDm(ch) && !RO) { wantDm = ch.slice(3); ch = "dms"; if (convs.some(c => c.id === wantDm)) { ch = "dm_" + wantDm; wantDm = ""; } }
+      else if (ch === "board") ch = "board";
       else if (!CHANNELS.some(c => c.id === ch)) ch = "general";
       if (started) pick(ch); else first = ch;
     },
