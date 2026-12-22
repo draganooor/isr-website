@@ -682,4 +682,5 @@ export const T = [
 /*679*/ "Telefonul sau browserul tău are nevoie o singură dată de permisiunea ta. Apasă butonul și alege „Permite”.",
 /*680*/ "Îți poți gestiona notificările oricând la „{tab}”.",
 /*681*/ "Slotul tău de invitat",
+/*682*/ "Scrie-ne la ISR",
 ];

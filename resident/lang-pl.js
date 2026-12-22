@@ -682,4 +682,5 @@ export const T = [
 /*679*/ "Twój telefon lub przeglądarka potrzebuje jednorazowo Twojej zgody. Dotknij przycisku i wybierz „Zezwól”.",
 /*680*/ "Swoimi powiadomieniami możesz zarządzać w każdej chwili w sekcji „{tab}”.",
 /*681*/ "Twój slot gościnny",
+/*682*/ "Porozmawiaj z ISR",
 ];

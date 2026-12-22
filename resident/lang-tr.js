@@ -682,4 +682,5 @@ export const T = [
 /*679*/ "Telefonunun veya tarayıcının bir kez iznine ihtiyacı var. Düğmeye dokun ve “İzin ver”i seç.",
 /*680*/ "Bildirimlerini istediğin zaman “{tab}” bölümünden yönetebilirsin.",
 /*681*/ "Misafir slotun",
+/*682*/ "ISR ile sohbet et",
 ];

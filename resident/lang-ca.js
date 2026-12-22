@@ -682,4 +682,5 @@ export const T = [
 /*679*/ "El teu mòbil o navegador necessita el teu permís una vegada. Toca el botó i tria «Permet».",
 /*680*/ "Pots gestionar les teves notificacions en qualsevol moment a «{tab}».",
 /*681*/ "El teu slot de convidat",
+/*682*/ "Xateja amb ISR",
 ];

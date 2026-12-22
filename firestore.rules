@@ -574,7 +574,7 @@ service cloud.firestore {
       allow update, delete: if admin();
     }
     // Direct messages (Dragan 21.12.2026, portal/community.js): one conversation between two residents, or between ISR
-    // ("isr", only ISR starts those) and a resident. dms/{a_b}: m = the two ids sorted, the id is m[0] + '_' + m[1].
+    // ("isr"; since 22.12.2026 the resident may start that one too) and a resident. dms/{a_b}: m = the two ids sorted, the id is m[0] + '_' + m[1].
     // Only the two (and ISR) read it; the other resident must be an active resident login. Same message rules as the
     // channels (watchdog chk/ok, photos in Storage dms/{a_b}/{uid}/…), no pins. Muted residents can't write.
     function dmOther(m) { return m[0] == request.auth.uid ? m[1] : m[0]; }
@@ -594,7 +594,8 @@ service cloud.firestore {
       allow create: if commWrite() && request.resource.data.keys().hasOnly(['m', 'n', 's', 'r', 't', 'a'])
         && request.resource.data.m is list && request.resource.data.m.size() == 2 && request.resource.data.m[0] < request.resource.data.m[1]
         && request.auth.uid in request.resource.data.m && cid == request.resource.data.m[0] + '_' + request.resource.data.m[1]
-        && residentUid(dmOther(request.resource.data.m))
+        && (residentUid(dmOther(request.resource.data.m)) || (dmOther(request.resource.data.m) == 'isr'
+          && request.resource.data.n['isr'] == 'Ibiza Stardust Radio' && request.resource.data.s['isr'] == ''))
         && request.resource.data.n is map && request.resource.data.n.keys().hasOnly(request.resource.data.m)
         && request.resource.data.n[request.auth.uid] == acc().name
         && request.resource.data.n[dmOther(request.resource.data.m)] is string && request.resource.data.n[dmOther(request.resource.data.m)].size() <= 100

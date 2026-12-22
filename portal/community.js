@@ -32,7 +32,7 @@
 // The quick word check in the browser (portal/rules.js) still stops obvious cases before they are even sent.
 //
 // Direct messages (Dragan 21.12.2026): two residents talk one to one; ISR can write to any resident from the admin page
-// (as "Ibiza Stardust Radio", the resident can answer). Tab "Direct messages" next to the channels lists the conversations
+// (as "Ibiza Stardust Radio"), and every resident to ISR ("Chat with ISR", Dragan 22.12.2026). Tab "Direct messages" next to the channels lists the conversations
 // and all residents (Dragan 22.12.2026); a conversation starts from the name there or from a profile card ("Send a message"). Same chat as the channels (replies, reactions, photos, edits) and the
 // same watchdog, translations and push notifications, done by the same server scripts.
 //   dms/{a_b}              one conversation; a, b = the two uids sorted ("isr" for ISR): m [a, b], n {uid: name},
@@ -108,7 +108,7 @@ export function startCommunity(opts) {
       <div class="cmention hidden"></div>
       <p class="msg cnote"></p>
     </div>
-    <div class="cpeople hidden"><input type="search" placeholder="${esc(t("Search residents"))}"><ul class="list"></ul></div>
+    <div class="cpeople hidden">${admin || RO ? "" : `<button type="button" class="cisr"></button>`}<input type="search" placeholder="${esc(t("Search residents"))}"><ul class="list"></ul></div>
     ${admin ? "" : RO ? `<p class="mute small">${esc(t("Preview: you can read the chats. Writing is only for residents."))}</p>` : `<p class="mute small">${esc(t("Only paying residents can see this community. Please keep it friendly and respectful."))}</p>`}
   </div>
   <div class="cpop hidden" role="dialog" aria-modal="true"><div class="card"></div></div>`;
@@ -346,24 +346,31 @@ export function startCommunity(opts) {
   // Name = write, photo = profile card. ----
   const whoAttr = (slug, uid) => `data-slug="${esc(slug || "")}" data-who="${esc(uid || "")}"`;
   const finder = v => { const f = v.trim().toLowerCase(); return n => !f || String(n).toLowerCase().includes(f); };
+  const whenOf = c => { const at = ms(c.lt); return day(at) === day(Date.now()) ? hm(at) : new Date(at).toLocaleDateString(LOC, { ...tz, day: "numeric", month: "short" }); };
   async function drawPeople() {
     const ul = q(".cpeople ul");
     if (!people) ul.innerHTML = `<li class="mute">${esc(t("Loading…"))}</li>`;
     await loadPeople().catch(() => {});
+    // residents: "Chat with ISR" always comes first, above the search (Dragan 22.12.2026); it opens or begins that conversation
+    const top = q(".cisr"), ic = top && convs.find(c => c.lt && otherOf(c) === "isr");
+    if (top) {
+      top.classList.toggle("un", !!ic && unreadDm(ic));
+      top.innerHTML = `<img class="cav" src="../img/favicon-64.png" alt=""><span class="cname">${esc(t("Chat with ISR"))}${ic && unreadDm(ic) ? '<span class="cdot" aria-hidden="true"></span>' : ""}${ic ? `<time>✉️ ${esc(whenOf(ic))}</time>` : ""}</span><span class="arr" aria-hidden="true">→</span>`;
+    }
     const hit = finder(q(".cpeople input").value);
-    const rows = convs.filter(c => c.lt).sort((a, b) => ms(b.lt) - ms(a.lt)).map(c => {
+    const rows = convs.filter(c => c.lt && c !== ic).sort((a, b) => ms(b.lt) - ms(a.lt)).map(c => {
       const o = otherOf(c); return { c, o, isr: o === "isr", name: convName(c), p: o === "isr" ? null : (byUid[o] || bySlug[c.s?.[o]] || { slug: c.s?.[o] || "", uid: o }) };
     });
     const have = new Set(rows.map(r => r.p?.slug).filter(Boolean));
     for (const p of pageList) if (!have.has(p.slug)) rows.push({ c: null, o: p.uid || "", isr: false, name: p.name, p });
     ul.innerHTML = rows.filter(r => hit(r.name)).map(({ c, o, isr, name, p }) => {
-      const un = !!c && unreadDm(c), at = c ? ms(c.lt) : 0, who = whoAttr(p?.slug, o);
-      const when = !c ? "" : day(at) === day(Date.now()) ? hm(at) : new Date(at).toLocaleDateString(LOC, { ...tz, day: "numeric", month: "short" });
+      const un = !!c && unreadDm(c), who = whoAttr(p?.slug, o);
       return `<li class="cperson${un ? " un" : ""}">${isr ? '<img class="cav" src="../img/favicon-64.png" alt="">' : `<button type="button" class="cavb" ${who}>${avatar(p, name)}</button>`}
-        <button type="button" class="cname" ${who}${c ? ` data-dm="${esc(c.id)}"` : ""}>${esc(name)}${un ? '<span class="cdot" aria-hidden="true"></span>' : ""}${c ? `<time>✉️ ${esc(when)}</time>` : ""}</button></li>`;
+        <button type="button" class="cname" ${who}${c ? ` data-dm="${esc(c.id)}"` : ""}>${esc(name)}${un ? '<span class="cdot" aria-hidden="true"></span>' : ""}${c ? `<time>✉️ ${esc(whenOf(c))}</time>` : ""}</button></li>`;
     }).join("") || `<li class="mute">–</li>`;
   }
   q(".cpeople input").addEventListener("input", drawPeople);
+  q(".cisr")?.addEventListener("click", () => openDm("isr", ISR_NAME, ""));
   q(".cpeople ul").addEventListener("click", e => {
     const w = e.target.closest(".cname,.cavb"); if (!w) return;
     const { dm, who, slug } = w.dataset;

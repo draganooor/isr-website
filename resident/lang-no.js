@@ -682,4 +682,5 @@ export const T = [
 /*679*/ "Telefonen eller nettleseren din trenger tillatelsen din én gang. Trykk på knappen og velg «Tillat».",
 /*680*/ "Du kan når som helst administrere varslene dine under «{tab}».",
 /*681*/ "Gjesteslotten din",
+/*682*/ "Chat med ISR",
 ];

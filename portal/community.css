@@ -107,6 +107,11 @@
 .cperson .cname{min-width:0;padding:6px 0;overflow-wrap:anywhere}
 .cperson.un .cname{font-weight:700}
 .cperson time{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.cisr{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 10px;padding:12px 14px;border:1px solid var(--ink);border-radius:14px;background:#fbefe9;text-align:start;cursor:pointer}
+.cisr .cname{flex:1;font-size:16px}
+.cisr.un .cname{font-weight:700}
+.cisr time{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.cisr .cdot{display:inline-block;margin-inline-start:8px}
 .cres .cav{width:56px;height:56px;font-size:16px}
 .cres .cname{font-size:16px;align-self:stretch}
 .cperson .cdot{display:inline-block;margin-inline-start:8px}
