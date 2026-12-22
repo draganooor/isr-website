@@ -323,12 +323,14 @@ async function onAuth(u) {
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
   import("../portal/chat.js?v=52").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
-  import("../portal/community.js?v=36").then(m => {
-    const c = m.startCommunity({ root: $("#community"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW,
+  import("../portal/community.js?v=37").then(m => {
+    const c = m.startCommunity({ root: $("#community"), residents: $("#residents"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW,
+      toChat: () => document.querySelector('[data-tab="community"]').click(),
       onBell: () => { const b = document.querySelector('[data-tab="settings"]'); b.click(); b.scrollIntoView({ behavior: "smooth", block: "start" }); } });
     const ch = location.hash.match(/^#community-(\w+)/); if (ch) c.go(ch[1]);
     COMM = c; unsub.push(() => { c.stop(); if (COMM === c) COMM = null; });
     if (document.querySelector('[data-tab="community"]').getAttribute("aria-selected") === "true") c.show();
+    if (document.querySelector('[data-tab="residents"]').getAttribute("aria-selected") === "true") c.showResidents();
     // one-time note about the languages, right after the language choice; the "New in Mission Control" window only on a later visit
     m.languageNote({ me, acc: PREVIEW ? { ...acc, test: true } : acc, t, LANG }).then(shown => shown === false && !PREVIEW
       && import("../portal/whatsnew.js?v=1").then(w => w.whatsNew({ me, acc, t, LANG }))).catch(() => {});
@@ -354,7 +356,7 @@ async function onAuth(u) {
 const PREVIEW_DAYS = 14;
 const previewStartMs = () => acc?.previewStart?.toMillis ? acc.previewStart.toMillis() : 0;
 const previewEnded = () => !acc.test && previewStartMs() > 0 && Date.now() > previewStartMs() + PREVIEW_DAYS * 864e5;
-const OPEN_PANELS = ["book", "community", "chat", "merch"]; // reading these is the preview; the rest is shown, but locked
+const OPEN_PANELS = ["book", "community", "residents", "chat", "merch"]; // reading these is the preview; the rest is shown, but locked
 function previewMode(on) {
   PREVIEW = on; if (!on) PEEK = false;
   $("#portal").classList.toggle("preview", on);
@@ -549,6 +551,7 @@ document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click",
   if (panel === "locked" && guestMod) $("#lockedCard").innerHTML = guestMod.lockedPanel(b.dataset.tab);
   document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== panel));
   if (COMM) b.dataset.tab === "community" ? COMM.show() : COMM.hide();
+  if (COMM && b.dataset.tab === "residents") COMM.showResidents();
 }));
 
 // Guest version of Mission Control (resident/guest.js, Dragan 15.12.2026): same page, everything but booking and push

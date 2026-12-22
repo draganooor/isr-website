@@ -17,13 +17,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../portal/portal.css?v=6">
-<link rel="stylesheet" href="../portal/community.css?v=14">
+<link rel="stylesheet" href="../portal/community.css?v=15">
 <style>
 /* preview of Mission Control for former residents (Dragan 19.12.2026, resident/app.js previewMode) */
 #previewNote{background:#fbeee7}
 #previewNote h2{margin-top:0}
-#portal.preview [data-panel]:not([data-panel=book]):not([data-panel=community]):not([data-panel=chat]):not([data-panel=merch]){position:relative}
-#portal.preview [data-panel]:not([data-panel=book]):not([data-panel=community]):not([data-panel=chat]):not([data-panel=merch])::after{content:"";position:absolute;inset:0;cursor:not-allowed;z-index:5}
+#portal.preview [data-panel]:not([data-panel=book]):not([data-panel=community]):not([data-panel=residents]):not([data-panel=chat]):not([data-panel=merch]){position:relative}
+#portal.preview [data-panel]:not([data-panel=book]):not([data-panel=community]):not([data-panel=residents]):not([data-panel=chat]):not([data-panel=merch])::after{content:"";position:absolute;inset:0;cursor:not-allowed;z-index:5}
 #portal.preview [data-panel] > .pvlock{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fbeee7;font-weight:600;font-size:14px}
 #portal.preview #wheelCard,#portal.preview #pushNudge{display:none!important}
 #pvToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.2s;background:#16130f;color:#fff;padding:12px 18px;border-radius:99px;font-size:14px;z-index:1000;max-width:92vw;text-align:center}
@@ -41,7 +41,7 @@
 /* symmetric tab rows (Dragan 15.12.2026): app.js evenTabs() sets --cols, every row fills the width with equal buttons */
 #portal.guest .rescredit,#portal:not(.guest) .guestonly{display:none}
 /* Fast-Track invitations are for residents only (resident/referral.js) */
-#portal.guest [data-tab=invite],#portal.preview [data-tab=invite],#portal.guest [data-tab=settings],#portal.preview [data-tab=settings]{display:none!important}
+#portal.guest [data-tab=residents],#portal.guest [data-tab=invite],#portal.preview [data-tab=invite],#portal.guest [data-tab=settings],#portal.preview [data-tab=settings]{display:none!important}
 /* clearer tab borders (Dragan 15.12.2026): visible, but not thick or dark */
 #portal .tabs button{border-color:var(--ink)}
 #portal .tabs button[aria-selected=true]{border-color:var(--ink)}
@@ -195,6 +195,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <button role="tab" data-tab="chat" aria-selected="false">Your Chat</button>
       </div>
       <button role="tab" data-tab="community" aria-selected="false">Community / Chats</button>
+      <button role="tab" data-tab="residents" aria-selected="false">Residents</button>
       <button role="tab" data-tab="page" aria-selected="false">Your Page</button>
       <button role="tab" data-tab="tracks" aria-selected="false">Your Tracks</button>
       <button role="tab" data-tab="archive" aria-selected="false">Your Show Archive</button>
@@ -336,6 +337,8 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 
     <!-- community chat of the paying residents (portal/community.js, Dragan 15.12.2026) -->
     <div data-panel="community" class="hidden"><div id="community"></div></div>
+    <!-- all residents: photo and name, a tap opens the profile card (portal/community.js, Dragan 22.12.2026) -->
+    <div data-panel="residents" class="hidden"><div id="residents"></div></div>
 
     <div data-panel="chat" class="hidden">
       <div class="card">
@@ -407,6 +410,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=142"></script>
+<script type="module" src="app.js?v=143"></script>
 </body>
 </html>
