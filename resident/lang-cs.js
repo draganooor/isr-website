@@ -507,7 +507,7 @@ export const T = [
 /*504*/ "Obchod 5 €",
 /*505*/ "Získáváš poukázku 5 € do merch obchodu ISR. Objednej si v našem obchodě cokoli a pak níže zadej svou objednávku: vrátíme ti až 5 € na tvůj PayPal.",
 /*506*/ "Oznámení",
-/*507*/ "Dostávej na tomto zařízení oznámení o novinkách a když tě někdo zmíní nebo ti odpoví.",
+/*507*/ "Všechna oznámení jsou automaticky zapnutá. Tady si každé můžeš zapnout nebo vypnout.",
 /*508*/ "Zapnout oznámení",
 /*509*/ "Vypnout na tomto zařízení",
 /*510*/ "Oznámení jsou na tomto zařízení zapnutá.",
@@ -678,4 +678,7 @@ export const T = [
 /*675*/ "Poslat zprávu",
 /*676*/ "Zpráva od {name}",
 /*677*/ "Zpět",
+/*678*/ "Nastavení",
+/*679*/ "Tvůj telefon nebo prohlížeč potřebuje jednou tvé povolení. Klepni na tlačítko a zvol „Povolit“.",
+/*680*/ "Oznámení si můžeš kdykoli upravit v sekci „{tab}“.",
 ];

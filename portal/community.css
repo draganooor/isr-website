@@ -81,14 +81,14 @@
 /* push notifications (portal/community-push.js) */
 .ctabs .cbell{margin-inline-start:auto;padding:0 12px;opacity:.55}
 .ctabs .cbell.on{opacity:1}
-.cpushbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;font-size:14px}
-.cpushbar.hidden{display:none}
-.cpushbar .actions{display:flex;align-items:center;gap:10px;margin:0}
-.cpushbar .btn.small{min-height:34px;padding:0 14px;font-size:14px}
-.cpushprefs{display:grid;gap:10px;margin:16px 0 6px}
-.cpushprefs label{display:grid;gap:4px;font-size:14.5px}
-.cpushprefs label span{white-space:nowrap}
-.cpushprefs select{width:100%}
+.nrows{margin:18px 0 0}
+.nrows .nrow{margin:0;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.nrow.sub{border-top:0;padding:0 0 10px;padding-inline-start:18px;min-height:40px;font-size:14.5px;color:var(--mute)}
+.nrow input{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;margin:0;padding:0;border:0;border-radius:99px;background:rgba(28,28,30,.22);position:relative;cursor:pointer;transition:background .15s}
+.nrow input::before{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
+.nrow input:checked{background:var(--ok)}
+.nrow input:checked::before{inset-inline-start:23px}
+.nrow input:disabled{opacity:.5}
 /* photos in the chat (Dragan 19.12.2026) */
 .cphoto{flex:none;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:20px;cursor:pointer}
 .cphoto:hover{background:var(--bg2)}

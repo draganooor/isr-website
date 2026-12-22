@@ -507,7 +507,7 @@ export const T = [
 /*504*/ "Parduotuvė 5 €",
 /*505*/ "Gauni 5 € kuponą ISR atributikos parduotuvei. Užsisakyk bet ką mūsų parduotuvėje, tada žemiau įvesk savo užsakymą: grąžinsime iki 5 € į tavo PayPal.",
 /*506*/ "Pranešimai",
-/*507*/ "Gauk pranešimus šiame įrenginyje apie skelbimus ir kai kas nors tave pamini ar tau atsako.",
+/*507*/ "Visi pranešimai įjungti automatiškai. Čia kiekvieną gali įjungti arba išjungti atskirai.",
 /*508*/ "Įjungti pranešimus",
 /*509*/ "Išjungti šiame įrenginyje",
 /*510*/ "Pranešimai šiame įrenginyje įjungti.",
@@ -678,4 +678,7 @@ export const T = [
 /*675*/ "Siųsti žinutę",
 /*676*/ "Žinutė: {name}",
 /*677*/ "Atgal",
+/*678*/ "Nustatymai",
+/*679*/ "Tavo telefonui ar naršyklei vieną kartą reikia tavo leidimo. Paliesk mygtuką ir pasirink „Leisti“.",
+/*680*/ "Savo pranešimus bet kada gali tvarkyti skiltyje „{tab}“.",
 ];

@@ -507,7 +507,7 @@ export const T = [
 /*504*/ "Shop 5 €",
 /*505*/ "Bạn nhận voucher 5 € cho shop thời trang ISR. Đặt bất cứ thứ gì trong shop của chúng tôi, rồi nhập đơn hàng bên dưới: chúng tôi hoàn tối đa 5 € vào PayPal của bạn.",
 /*506*/ "Thông báo",
-/*507*/ "Nhận thông báo trên thiết bị này cho các thông báo chung và khi có người nhắc đến hoặc trả lời bạn.",
+/*507*/ "Tất cả thông báo được bật tự động. Tại đây bạn có thể tự bật hoặc tắt từng loại.",
 /*508*/ "Bật thông báo",
 /*509*/ "Tắt trên thiết bị này",
 /*510*/ "Thông báo đang bật trên thiết bị này.",
@@ -678,4 +678,7 @@ export const T = [
 /*675*/ "Gửi tin nhắn",
 /*676*/ "Tin nhắn từ {name}",
 /*677*/ "Quay lại",
+/*678*/ "Cài đặt",
+/*679*/ "Điện thoại hoặc trình duyệt cần bạn cho phép một lần. Nhấn nút và chọn “Cho phép”.",
+/*680*/ "Bạn có thể quản lý thông báo bất cứ lúc nào trong mục “{tab}”.",
 ];

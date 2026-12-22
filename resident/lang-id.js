@@ -507,7 +507,7 @@ export const T = [
 /*504*/ "Toko 5 €",
 /*505*/ "Kamu mendapat voucher 5 € untuk toko pakaian ISR. Pesan apa saja di toko kami, lalu masukkan pesananmu di bawah: kami mengembalikan hingga 5 € ke PayPal-mu.",
 /*506*/ "Notifikasi",
-/*507*/ "Dapatkan notifikasi di perangkat ini untuk pengumuman dan saat seseorang menyebut atau membalasmu.",
+/*507*/ "Semua notifikasi otomatis aktif. Di sini kamu bisa mengaktifkan atau menonaktifkan masing-masing.",
 /*508*/ "Aktifkan notifikasi",
 /*509*/ "Matikan di perangkat ini",
 /*510*/ "Notifikasi aktif di perangkat ini.",
@@ -678,4 +678,7 @@ export const T = [
 /*675*/ "Kirim pesan",
 /*676*/ "Pesan dari {name}",
 /*677*/ "Kembali",
+/*678*/ "Pengaturan",
+/*679*/ "Ponsel atau browser kamu perlu izinmu satu kali. Ketuk tombolnya lalu pilih “Izinkan”.",
+/*680*/ "Kamu bisa mengelola notifikasimu kapan saja di “{tab}”.",
 ];

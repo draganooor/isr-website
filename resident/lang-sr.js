@@ -507,7 +507,7 @@ export const T = [
 /*504*/ "Shop 5 €",
 /*505*/ "Dobijaš vaučer od 5 € za ISR merch prodavnicu. Naruči šta god želiš u našoj prodavnici, a zatim ispod upiši svoju porudžbinu: vraćamo ti do 5 € na tvoj PayPal.",
 /*506*/ "Obaveštenja",
-/*507*/ "Primaj obaveštenje na ovom uređaju za objave i kada te neko pomene ili ti odgovori.",
+/*507*/ "Sva obaveštenja su automatski uključena. Ovde svako možeš pojedinačno da uključiš ili isključiš.",
 /*508*/ "Uključi obaveštenja",
 /*509*/ "Isključi na ovom uređaju",
 /*510*/ "Obaveštenja su uključena na ovom uređaju.",
@@ -678,4 +678,7 @@ export const T = [
 /*675*/ "Pošalji poruku",
 /*676*/ "Poruka od {name}",
 /*677*/ "Nazad",
+/*678*/ "Podešavanja",
+/*679*/ "Tvom telefonu ili pregledaču je samo jednom potrebna tvoja dozvola. Dodirni dugme i izaberi „Dozvoli“.",
+/*680*/ "Svojim obaveštenjima možeš da upravljaš u svakom trenutku pod „{tab}“.",
 ];

@@ -507,7 +507,7 @@ export const T = [
 /*504*/ "Magazin 5 €",
 /*505*/ "Primești un voucher de 5 € pentru magazinul de merch ISR. Comandă orice din magazinul nostru, apoi introdu comanda mai jos: îți rambursăm până la 5 € în PayPal.",
 /*506*/ "Notificări",
-/*507*/ "Primește pe acest dispozitiv notificări pentru anunțuri și când cineva te menționează sau îți răspunde.",
+/*507*/ "Toate notificările sunt activate automat. Aici o poți activa sau dezactiva pe fiecare.",
 /*508*/ "Activează notificările",
 /*509*/ "Dezactivează pe acest dispozitiv",
 /*510*/ "Notificările sunt active pe acest dispozitiv.",
@@ -678,4 +678,7 @@ export const T = [
 /*675*/ "Trimite un mesaj",
 /*676*/ "Mesaj de la {name}",
 /*677*/ "Înapoi",
+/*678*/ "Setări",
+/*679*/ "Telefonul sau browserul tău are nevoie o singură dată de permisiunea ta. Apasă butonul și alege „Permite”.",
+/*680*/ "Îți poți gestiona notificările oricând la „{tab}”.",
 ];

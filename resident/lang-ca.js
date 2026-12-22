@@ -507,7 +507,7 @@ export const T = [
 /*504*/ "Botiga 5 €",
 /*505*/ "Tens un val de 5 € per a la botiga de roba d'ISR. Compra el que vulguis a la nostra botiga i després introdueix la teva comanda a sota: et retornarem fins a 5 € al teu PayPal.",
 /*506*/ "Notificacions",
-/*507*/ "Rep avisos en aquest dispositiu dels anuncis i quan algú t'esmenta o et respon.",
+/*507*/ "Totes les notificacions estan activades automàticament. Aquí pots activar o desactivar cadascuna.",
 /*508*/ "Activa les notificacions",
 /*509*/ "Desactiva-les en aquest dispositiu",
 /*510*/ "Les notificacions estan activades en aquest dispositiu.",
@@ -678,4 +678,7 @@ export const T = [
 /*675*/ "Envia un missatge",
 /*676*/ "Missatge de {name}",
 /*677*/ "Enrere",
+/*678*/ "Configuració",
+/*679*/ "El teu mòbil o navegador necessita el teu permís una vegada. Toca el botó i tria «Permet».",
+/*680*/ "Pots gestionar les teves notificacions en qualsevol moment a «{tab}».",
 ];

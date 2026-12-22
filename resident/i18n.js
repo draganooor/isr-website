@@ -5,10 +5,10 @@
 // Keys are the English texts; resident/lang.js holds the translations. A missing translation simply shows the English text.
 // Languages of our residents (Dragan, 13.12.2026): whenever a resident comes from a language area we don't have yet, add it
 // (one file resident/lang-xx.js, an array in the order of resident/lang-keys.js, plus the entries below).
-import { STR } from "./lang.js?v=68";
-import { KEYS } from "./lang-keys.js?v=66";
+import { STR } from "./lang.js?v=69";
+import { KEYS } from "./lang-keys.js?v=67";
 
-import { LANGS, LANG, LOC, PAYPAL_LOCALE, makeT, languageMenu, useLang, langOptions, LANG_IN_URL } from "../portal/i18n.js?v=12";
+import { LANGS, LANG, LOC, PAYPAL_LOCALE, makeT, languageMenu, useLang, langOptions, LANG_IN_URL } from "../portal/i18n.js?v=13";
 export { LANGS, LANG, LOC, PAYPAL_LOCALE, languageMenu, useLang, langOptions, LANG_IN_URL };
 const ORDER = ["de", "es", "it", "fr", "pt", "nl"]; // column order in lang.js
 const FILES = ["da", "cs", "el", "et", "fi", "hu", "bg", "hr", "bs", "sr", "tr", "ja",
@@ -19,7 +19,7 @@ const col = ORDER.indexOf(LANG);
 const MAP = {};
 if (col >= 0) for (const [k, row] of Object.entries(STR)) { if (row[col]) MAP[k] = row[col]; }
 else if (FILES.includes(LANG)) {
-  const { T } = await import(`./lang-${LANG}.js?v=66`).catch(() => ({ T: [] }));
+  const { T } = await import(`./lang-${LANG}.js?v=67`).catch(() => ({ T: [] }));
   KEYS.forEach((k, i) => { if (T[i]) MAP[k] = T[i]; });
 }
 export const { t, tn, translatePage } = makeT(MAP);

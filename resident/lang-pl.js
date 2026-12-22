@@ -507,7 +507,7 @@ export const T = [
 /*504*/ "Sklep 5 €",
 /*505*/ "Dostajesz bon 5 € do sklepu ISR z merchem. Zamów cokolwiek w naszym sklepie, potem wpisz poniżej swoje zamówienie: zwrócimy do 5 € na twój PayPal.",
 /*506*/ "Powiadomienia",
-/*507*/ "Dostawaj na tym urządzeniu powiadomienia o ogłoszeniach i gdy ktoś cię oznaczy albo ci odpowie.",
+/*507*/ "Wszystkie powiadomienia są automatycznie włączone. Tutaj możesz każde z nich włączyć lub wyłączyć.",
 /*508*/ "Włącz powiadomienia",
 /*509*/ "Wyłącz na tym urządzeniu",
 /*510*/ "Powiadomienia są włączone na tym urządzeniu.",
@@ -678,4 +678,7 @@ export const T = [
 /*675*/ "Wyślij wiadomość",
 /*676*/ "Wiadomość od {name}",
 /*677*/ "Wstecz",
+/*678*/ "Ustawienia",
+/*679*/ "Twój telefon lub przeglądarka potrzebuje jednorazowo Twojej zgody. Dotknij przycisku i wybierz „Zezwól”.",
+/*680*/ "Swoimi powiadomieniami możesz zarządzać w każdej chwili w sekcji „{tab}”.",
 ];

@@ -507,7 +507,7 @@ export const T = [
 /*504*/ "Kauppa 5 €",
 /*505*/ "Saat 5 € lahjakortin ISR:n merch-kauppaan. Tilaa kaupastamme mitä haluat ja syötä sitten tilauksesi alle: palautamme sinulle enintään 5 € PayPaliisi.",
 /*506*/ "Ilmoitukset",
-/*507*/ "Saat tähän laitteeseen ilmoituksen tiedotteista ja kun joku mainitsee sinut tai vastaa sinulle.",
+/*507*/ "Kaikki ilmoitukset ovat automaattisesti päällä. Täällä voit itse kytkeä jokaisen päälle tai pois.",
 /*508*/ "Ota ilmoitukset käyttöön",
 /*509*/ "Poista käytöstä tässä laitteessa",
 /*510*/ "Ilmoitukset ovat käytössä tässä laitteessa.",
@@ -678,4 +678,7 @@ export const T = [
 /*675*/ "Lähetä viesti",
 /*676*/ "Viesti: {name}",
 /*677*/ "Takaisin",
+/*678*/ "Asetukset",
+/*679*/ "Puhelimesi tai selaimesi tarvitsee lupasi kerran. Napauta painiketta ja valitse ”Salli”.",
+/*680*/ "Voit hallita ilmoituksiasi milloin tahansa kohdassa ”{tab}”.",
 ];

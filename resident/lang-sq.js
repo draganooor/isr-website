@@ -507,7 +507,7 @@ export const T = [
 /*504*/ "Dyqan 5 €",
 /*505*/ "Merr një kupon 5 € për dyqanin e merch-it ISR. Porosit çfarëdo në dyqanin tonë, pastaj shkruaj porosinë më poshtë: të rimbursojmë deri në 5 € në PayPal.",
 /*506*/ "Njoftimet",
-/*507*/ "Merr njoftime në këtë pajisje për lajmërime dhe kur dikush të përmend ose të përgjigjet.",
+/*507*/ "Të gjitha njoftimet janë aktive automatikisht. Këtu mund ta aktivizosh ose çaktivizosh secilin.",
 /*508*/ "Aktivizo njoftimet",
 /*509*/ "Çaktivizo në këtë pajisje",
 /*510*/ "Njoftimet janë aktive në këtë pajisje.",
@@ -678,4 +678,7 @@ export const T = [
 /*675*/ "Dërgo një mesazh",
 /*676*/ "Mesazh nga {name}",
 /*677*/ "Kthehu",
+/*678*/ "Cilësimet",
+/*679*/ "Telefoni ose shfletuesi yt ka nevojë një herë për lejen tënde. Prek butonin dhe zgjidh “Lejo”.",
+/*680*/ "Mund t'i menaxhosh njoftimet e tua në çdo kohë te “{tab}”.",
 ];

@@ -507,7 +507,7 @@ export const T = [
 /*504*/ "Mağaza 5 €",
 /*505*/ "ISR merch mağazası için 5 € hediye çeki kazandın. Mağazamızdan istediğini sipariş et, ardından siparişini aşağıya gir: PayPal hesabına 5 €'ya kadar iade ediyoruz.",
 /*506*/ "Bildirimler",
-/*507*/ "Duyurular için ve biri senden bahsettiğinde ya da sana yanıt verdiğinde bu cihazda bildirim al.",
+/*507*/ "Tüm bildirimler otomatik olarak açık. Burada her birini kendin açıp kapatabilirsin.",
 /*508*/ "Bildirimleri aç",
 /*509*/ "Bu cihazda kapat",
 /*510*/ "Bu cihazda bildirimler açık.",
@@ -678,4 +678,7 @@ export const T = [
 /*675*/ "Mesaj gönder",
 /*676*/ "Mesaj: {name}",
 /*677*/ "Geri",
+/*678*/ "Ayarlar",
+/*679*/ "Telefonunun veya tarayıcının bir kez iznine ihtiyacı var. Düğmeye dokun ve “İzin ver”i seç.",
+/*680*/ "Bildirimlerini istediğin zaman “{tab}” bölümünden yönetebilirsin.",
 ];
