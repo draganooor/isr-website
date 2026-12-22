@@ -80,7 +80,7 @@ function shipHTML(x) {
 // Residents see nothing while wheel.json has live: false.
 export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
   if (!test && !W.live) return () => {};
-  let busy = false, list = [], drag = null, rot = 0;
+  let busy = false, list = [], drag = null, rot = 0, justWon = false;
   // the day of the next spin (Dragan 19.12.2026), from the server: next Patreon charge + 7 days (scripts/prize_wheel.py)
   const nextSpin = () => {
     const d = list.filter(x => !!x.test === test && x.nextSpin).sort((a, b) => a.month < b.month ? 1 : -1)[0]?.nextSpin;
@@ -93,12 +93,15 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
     const won = list.filter(x => !!x.test === test && x.spun && P[x.prize] && x.prize !== "none").sort((a, b) => a.charge < b.charge ? 1 : -1).slice(0, 6);
     card.classList.toggle("hidden", !test && !open && !won.length);
     if (!open && !won.length) { card.innerHTML = test ? '<p class="mute small">No test spin yet. Tap "Test-Dreh anlegen".</p>' : ""; return; }
+    // the won prizes are folded up (Dragan 22.12.2026); right after a win they open once, and a redraw keeps them as they are
+    const showWon = justWon || !!card.querySelector("#wheelWon")?.open;
+    justWon = false;
     card.innerHTML = `<h2>🎡 ${t("Prize wheel")}${test ? " · TEST" : ""}</h2>` + (open
       ? `<p>${t("Your spin for this month is ready!")}</p>
          <div class="wheelbox" data-spin="${esc(open.id)}" tabindex="0" role="button" aria-label="${esc(t("Spin the wheel"))}">${svg()}${hub()}</div>
          <p class="mute small wheelhint">👆 ${t("Swipe the wheel to spin it!")}</p><p class="msg" id="spinMsg"></p>`
       : `<p class="mute small">${nextSpin() ? t("Your next spin comes by {date} at the latest.", { date: nextSpin() }) : t("Your next spin comes next month.")}</p>`)
-      + (won.length ? `<h3>${t("Your prizes")}</h3><ul class="list">${won.map(x => `<li><b>${esc(t(P[x.prize].label))}</b> <span class="mute small">· ${esc(fmt(x.charge))}${x.status === "done" ? " · " + t("done ✓") : ""}</span><div class="small">${esc(wonText(x, P[x.prize]))}</div>${codeHTML(x)}${shipHTML(x)}</li>`).join("")}</ul>` : "")
+      + (won.length ? `<details id="wheelWon"${showWon ? " open" : ""}><summary><h3>${t("Your prizes")} <span class="mute small">(${won.length})</span></h3></summary><ul class="list">${won.map(x => `<li><b>${esc(t(P[x.prize].label))}</b> <span class="mute small">· ${esc(fmt(x.charge))}${x.status === "done" ? " · " + t("done ✓") : ""}</span><div class="small">${esc(wonText(x, P[x.prize]))}</div>${codeHTML(x)}${shipHTML(x)}</li>`).join("")}</ul></details>` : "")
       + odds();
   };
   card.onsubmit = async e => {
@@ -160,6 +163,7 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
         if (!reduce) confetti();
         applause();
       }
+      justWon = x.prize !== "none";
       setTimeout(() => { busy = false; draw(); }, 7000);
     }, ms + 150);
   }
