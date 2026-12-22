@@ -709,6 +709,13 @@ def main():
                     print(out)
             except Exception as e:
                 print("community push failed:", e)
+            try:  # messages residents write to ISR -> Google Sheet, Claude's answers -> chat (community_inbox.py)
+                import community_inbox
+                out = community_inbox.run(s, project)
+                if "nothing new" not in out:
+                    print(out)
+            except Exception as e:
+                print("messages to ISR failed:", e)
             try:  # announcements also by email / Instagram when ISR chose so (community_announce.py)
                 import community_announce
                 out = community_announce.run(s, project)
