@@ -681,4 +681,5 @@ export const T = [
 /*678*/ "Nastavení",
 /*679*/ "Tvůj telefon nebo prohlížeč potřebuje jednou tvé povolení. Klepni na tlačítko a zvol „Povolit“.",
 /*680*/ "Oznámení si můžeš kdykoli upravit v sekci „{tab}“.",
+/*681*/ "Tvůj slot hosta",
 ];

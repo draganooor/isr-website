@@ -681,4 +681,5 @@ export const T = [
 /*678*/ "Cilësimet",
 /*679*/ "Telefoni ose shfletuesi yt ka nevojë një herë për lejen tënde. Prek butonin dhe zgjidh “Lejo”.",
 /*680*/ "Mund t'i menaxhosh njoftimet e tua në çdo kohë te “{tab}”.",
+/*681*/ "Sloti yt si mysafir",
 ];

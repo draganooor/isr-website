@@ -1,6 +1,6 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=70";
+import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=71";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=1";
@@ -953,7 +953,7 @@ function wheelCredit() {
   const pool = [...WINS].sort(), used = {};
   if (pool.length) {
     const plan = PLAN(), w = perWeek(plan), base = tierMax(SLOTCFG, plan), by = {};
-    ALLMINE.forEach(x => { const m = x.date.slice(0, 7); if (m >= pool[0]) (by[m] ||= []).push(x.date); });
+    LIMMINE().forEach(x => { const m = x.date.slice(0, 7); if (m >= pool[0]) (by[m] ||= []).push(x.date); });
     for (const m of Object.keys(by).sort()) {
       const ds = by[m]; let over = 0;
       if (w) { const wk = {}; ds.forEach(d => { wk[mondayOf(d)] = (wk[mondayOf(d)] || 0) + 1; }); over = Object.values(wk).reduce((a, n) => a + Math.max(0, n - w), 0); }
@@ -969,9 +969,9 @@ const maxFor = month => { if (perWeek(PLAN())) return 0; const m = tierMax(SLOTC
 // weekly profiles: is the Monday–Sunday week of this date already full? (prize-wheel extra slots still allowed)
 const weekFull = date => {
   const w = perWeek(PLAN()); if (!w) return false;
-  const inWeek = ALLMINE.filter(m => mondayOf(m.date) === mondayOf(date)).length;
+  const inWeek = LIMMINE().filter(m => mondayOf(m.date) === mondayOf(date)).length;
   if (inWeek < w) return false;
-  const month = date.slice(0, 7), mine = ALLMINE.filter(m => m.date.slice(0, 7) === month);
+  const month = date.slice(0, 7), mine = LIMMINE().filter(m => m.date.slice(0, 7) === month);
   const extra = mine.length - new Set(mine.map(m => mondayOf(m.date))).size;
   return extra >= extraFor(month);
 };
@@ -997,7 +997,7 @@ function startSlots() {
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "slots"), d => { SLOTCFG = d.exists() ? { ...DEFAULT, ...d.data() } : DEFAULT; watchWeek(); }, () => watchWeek()));
   // bookings in the station calendar that were not made here (Koalendar, fixed slots): calbook/{uid}, from the calendar sync
   unsub.push(fsM.onSnapshot(fsM.doc(db, "calbook", me.uid), d => {
-    CALMINE = (d.exists() ? d.data().items || [] : []).map(x => ({ id: `${x.date}_${pad(x.hour)}`, date: x.date, hour: +x.hour, cal: true, fixed: !!x.fixed }));
+    CALMINE = (d.exists() ? d.data().items || [] : []).map(x => ({ id: `${x.date}_${pad(x.hour)}`, date: x.date, hour: +x.hour, cal: true, fixed: !!x.fixed, guest: !!x.guest }));
     showMine();
   }, () => {}));
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("uid", "==", me.uid)), s => {
@@ -1007,6 +1007,8 @@ function startSlots() {
   unsub.push(() => weekUnsub && weekUnsub());
 }
 let SLOTMINE = [], CALMINE = [];
+// guest or supporter slots booked before the DJ became a resident (calbook guest: true) are listed, but never count towards the limit
+const LIMMINE = () => ALLMINE.filter(x => !x.guest);
 function showMine() {
     const own = new Set(SLOTMINE.map(x => `${x.date}_${pad(x.hour)}`));
     ALLMINE = [...SLOTMINE, ...CALMINE.filter(x => !own.has(x.id))];
@@ -1021,7 +1023,7 @@ function showMine() {
     tierInfo();
     $("#bMine").innerHTML = MINE.map(x => { const c = calendarLinks(x.date, x.hour);
       return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}${ltHTML(x.date, x.hour)}
-      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">${t("Add to Google Calendar")}</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">${t("Apple / Outlook calendar")}</a>${x.cal ? `<span class="mute small">${t(x.fixed ? "Your fixed slot" : "Booked in Koalendar")}</span>` : isLate(x.date) ? `<span class="mute small">${t("Fixed, the cancel deadline has passed")}</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">${t("Cancel")}</button>`}${pushCell(x)}</div></li>`; }).join("") + AIRED.map(x => `<li class="mute"><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}<br><span class="small">${t("Already aired")}</span></li>`).join("")
+      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">${t("Add to Google Calendar")}</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">${t("Apple / Outlook calendar")}</a>${x.cal ? `<span class="mute small">${t(x.guest ? "Your guest slot" : x.fixed ? "Your fixed slot" : "Booked in Koalendar")}</span>` : isLate(x.date) ? `<span class="mute small">${t("Fixed, the cancel deadline has passed")}</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">${t("Cancel")}</button>`}${pushCell(x)}</div></li>`; }).join("") + AIRED.map(x => `<li class="mute"><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}<br><span class="small">${t("Already aired")}</span></li>`).join("")
       || `<li class="mute">${t("No slots booked yet.")}</li>`;
     if (MONTH && $("#bCal").childElementCount) drawCal();
     drawPushNudge(); if (TIP) pushTip(TIP);
@@ -1049,7 +1051,7 @@ function watchWeek() {
 // a day is only highlighted while the resident may still book in it: monthly limit (Patreon tier + prize-wheel extra
 // slots) and, for the weekly tiers, the week. Before, days stayed highlighted with the limit used up and only the tap said
 // no, so it looked as if one more slot was allowed (St:rM, 17.12.2026)
-const monthFull = date => { const m = date.slice(0, 7), max = maxFor(m); return !!max && ALLMINE.filter(x => x.date.slice(0, 7) === m).length >= max; };
+const monthFull = date => { const m = date.slice(0, 7), max = maxFor(m); return !!max && LIMMINE().filter(x => x.date.slice(0, 7) === m).length >= max; };
 const isOpen = date => !monthFull(date) && !weekFull(date) && freeHours(date).length > 0;
 const hasMine = date => ALLMINE.some(m => m.date === date && !isPast(m.date, m.hour));
 // weekday heads Monday to Sunday in the resident's language (1 Jan 2024 was a Monday)
@@ -1077,9 +1079,9 @@ function drawTimes() {
 }
 $("#bCal").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { SEL = b.dataset.day; drawCal(); } });
 function tierInfo() {
-  const month = ibizaNow().date.slice(0, 7), cr = wheelCredit(), max = maxFor(month) && maxFor(month) - cr.freeFor(month), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
+  const month = ibizaNow().date.slice(0, 7), cr = wheelCredit(), max = maxFor(month) && maxFor(month) - cr.freeFor(month), used = LIMMINE().filter(m => m.date.slice(0, 7) === month).length;
   const nb = cr.left ? tn(cr.left, "{n} extra slot left, book it whenever you like", "{n} extra slots left, book them whenever you like") + " 🎡" : "";
-  const pw = perWeek(PLAN()), wUsed = ALLMINE.filter(m => mondayOf(m.date) === mondayOf(ibizaNow().date)).length;
+  const pw = perWeek(PLAN()), wUsed = LIMMINE().filter(m => mondayOf(m.date) === mondayOf(ibizaNow().date)).length;
   $("#bTier").textContent = (pw ? t("You can book 1 slot per week ({used} booked this week).", { used: wUsed }) + " " : "") + (max ? tn(max, "You can book {n} slot this month ({used} booked).", "You can book {n} slots this month ({used} booked).", { used }) + " " : "") + (nb ? t("Prize wheel: {list}.", { list: nb }) + " " : "") + t("Slots can be booked from Tuesday of next week on (Mondays are reserved).");
 }
 $("#bPrev").addEventListener("click", () => { MONTH = addDays(MONTH + "-01", -1).slice(0, 7); SEL = null; watchWeek(); });
@@ -1095,13 +1097,13 @@ document.addEventListener("click", async e => {
   }
   if (b.dataset.book) {
     const [date, hour] = b.dataset.book.split("_");
-    const month = date.slice(0, 7), max = maxFor(month), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
+    const month = date.slice(0, 7), max = maxFor(month), used = LIMMINE().filter(m => m.date.slice(0, 7) === month).length;
     if (max && used >= max) return setMsg(msg, tn(max, "You've already booked {used} of {n} slot for {month}. Cancel one first if you'd like a different time.", "You've already booked {used} of {n} slots for {month}. Cancel one first if you'd like a different time.", { used, month: new Date(date + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", month: "long" }) }), "err");
     if (weekFull(date)) return setMsg(msg, t("You've already booked a slot in this week. Cancel it first if you'd like a different time."), "err");
     // a booking above the tier's limit uses a prize-wheel extra slot (Dragan 19.12.2026): it comes on top of the regular
     // slots of that month and needs an active residency; scripts/booking_rules.py cancels it if the login gets locked
     const pw = perWeek(PLAN()), base = tierMax(SLOTCFG, PLAN());
-    const extra = WINS.length > 0 && (pw ? ALLMINE.filter(m => mondayOf(m.date) === mondayOf(date)).length >= pw : !!base && used >= base);
+    const extra = WINS.length > 0 && (pw ? LIMMINE().filter(m => mondayOf(m.date) === mondayOf(date)).length >= pw : !!base && used >= base);
     if (!confirm(t("Book {day}, {hour} (Ibiza time)?", { day: dayLabel(date), hour: hourLabel(hour) }) + (extra ? "\n\n🎡 " + t("This is your extra slot from the prize wheel. It needs an active residency: if your residency ends before this date, the extra slot is cancelled.") : ""))) return;
     b.disabled = true;
     try {

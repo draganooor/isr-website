@@ -681,4 +681,5 @@ export const T = [
 /*678*/ "Beállítások",
 /*679*/ "A telefonodnak vagy a böngésződnek egyszer szüksége van az engedélyedre. Koppints a gombra, és válaszd az „Engedélyezés” lehetőséget.",
 /*680*/ "Az értesítéseidet bármikor kezelheted itt: „{tab}”.",
+/*681*/ "A vendég-slotod",
 ];
