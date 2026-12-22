@@ -682,4 +682,5 @@ export const T = [
 /*679*/ "Điện thoại hoặc trình duyệt cần bạn cho phép một lần. Nhấn nút và chọn “Cho phép”.",
 /*680*/ "Bạn có thể quản lý thông báo bất cứ lúc nào trong mục “{tab}”.",
 /*681*/ "Khung giờ khách mời của bạn",
+/*682*/ "Chat với ISR",
 ];

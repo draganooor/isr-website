@@ -682,4 +682,5 @@ export const T = [
 /*679*/ "Tvoj telefón alebo prehliadač potrebuje raz tvoje povolenie. Ťukni na tlačidlo a zvoľ „Povoliť“.",
 /*680*/ "Svoje notifikácie môžeš kedykoľvek spravovať v časti „{tab}“.",
 /*681*/ "Tvoj slot hosťa",
+/*682*/ "Napíš si s ISR",
 ];

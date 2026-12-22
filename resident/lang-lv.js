@@ -682,4 +682,5 @@ export const T = [
 /*679*/ "Tavam telefonam vai pārlūkam vienreiz vajadzīga tava atļauja. Pieskaries pogai un izvēlies “Atļaut”.",
 /*680*/ "Savus paziņojumus jebkurā laikā vari pārvaldīt sadaļā “{tab}”.",
 /*681*/ "Tavs viesa slots",
+/*682*/ "Tērzē ar ISR",
 ];

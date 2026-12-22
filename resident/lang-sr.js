@@ -682,4 +682,5 @@ export const T = [
 /*679*/ "Tvom telefonu ili pregledaču je samo jednom potrebna tvoja dozvola. Dodirni dugme i izaberi „Dozvoli“.",
 /*680*/ "Svojim obaveštenjima možeš da upravljaš u svakom trenutku pod „{tab}“.",
 /*681*/ "Tvoj gostujući slot",
+/*682*/ "Razgovaraj sa ISR-om",
 ];

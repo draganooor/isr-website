@@ -682,4 +682,5 @@ export const T = [
 /*679*/ "Ponsel atau browser kamu perlu izinmu satu kali. Ketuk tombolnya lalu pilih “Izinkan”.",
 /*680*/ "Kamu bisa mengelola notifikasimu kapan saja di “{tab}”.",
 /*681*/ "Slot tamu kamu",
+/*682*/ "Chat dengan ISR",
 ];
