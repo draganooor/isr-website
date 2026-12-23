@@ -243,6 +243,11 @@ if (GUESTKEY && !INVITE && !RESET) {
     const u = auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null;
     if (u && u.email.toLowerCase() === String(guestInvite.email).toLowerCase()) { activating = false; return onAuth(u); }
     if (u) authM.signOut(auth).catch(() => {});
+    // the DJ chose a password right after sending the mix (guest/app.js): log in, no second password
+    if (guestInvite.login) {
+      activating = false; $("#lEmail").value = guestInvite.email; show("login"); $("#lPass").focus();
+      return setMsg($("#lMsg"), "This email already has a login. Log in with your password, or tap the link below to set a new one.", "ok");
+    }
     $("#wHello").textContent = t("Welcome, {name}", { name: guestInvite.name }); $("#wEmail").textContent = guestInvite.email;
     show("welcome"); $("#wPass").focus();
   }).catch(() => {
@@ -270,6 +275,27 @@ async function appPush(uid) {
     localStorage.setItem(KEY, "1");
   } catch (e) { console.warn("app push", e); }
 }
+// The area right after the submission (Dragan 23.12.2026): a DJ who sent a mix on /guest and chose a password there has a login
+// but no access document yet; their own submission makes it a guest login (firestore.rules), before ISR has decided.
+// resident/guest.js shows the status until a mix is accepted. isrMix: the mix just sent, for a login that existed before.
+async function claimMix(u) {
+  let mix = ""; try { mix = localStorage.getItem("isrMix") || ""; } catch (e) {}
+  if (mix) {
+    let ok = true;
+    try { await fsM.updateDoc(fsM.doc(db, "guests", mix), { uid: u.uid }); } catch (e) { ok = e.code === "permission-denied" || e.code === "not-found"; }
+    if (ok) try { localStorage.removeItem("isrMix"); } catch (e) {}
+  }
+  if (acc) return;
+  try {
+    const l = (await fsM.getDocs(fsM.query(fsM.collection(db, "guests"), fsM.where("uid", "==", u.uid)))).docs.map(d => ({ id: d.id, ...d.data() }));
+    const yes = x => ["approved", "booked", "done"].includes(x.status) ? 1 : 0;
+    const g = l.sort((a, b) => yes(b) - yes(a) || (b.t?.seconds || 0) - (a.t?.seconds || 0))[0];
+    if (!g) return;
+    const ref = fsM.doc(db, "access", u.uid);
+    await fsM.setDoc(ref, { role: "guest", gid: g.id, name: g.name, email: u.email.toLowerCase(), slug: "guest-" + g.id, kind: "guest", via: "submission", t: fsM.serverTimestamp() });
+    acc = (await fsM.getDoc(ref)).data(); LOGIN_HOW = "Eigener Bereich nach der Mix-Einreichung";
+  } catch (e) { console.error(e); }
+}
 async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
   unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); refMod?.stopReferral(); guestMode(false); previewMode(false); d0 = false;
@@ -288,10 +314,11 @@ async function onAuth(u) {
   if (guestInvite && u.email.toLowerCase() === String(guestInvite.email).toLowerCase()) try {
     const ref = fsM.doc(db, "access", u.uid);
     if (!acc && !d0) { await fsM.setDoc(ref, { role: "guest", gid: guestInvite.gid, name: guestInvite.name, email: u.email.toLowerCase(), slug: "guest-" + guestInvite.gid, bookKey: GUESTKEY, kind: guestInvite.kind, t: fsM.serverTimestamp() }); window.plausible?.("Guest login"); }
-    else if (acc && acc.role === "guest" && acc.bookKey !== GUESTKEY && acc.gid === guestInvite.gid) await fsM.updateDoc(ref, { bookKey: GUESTKEY, kind: guestInvite.kind });
+    else if (acc && acc.role === "guest" && acc.bookKey !== GUESTKEY) await fsM.updateDoc(ref, { bookKey: GUESTKEY, kind: guestInvite.kind, ...(acc.gid !== guestInvite.gid ? { gid: guestInvite.gid, name: guestInvite.name } : {}) });
     const d = await fsM.getDoc(ref); acc = d.exists() && !d.data().disabled ? d.data() : null;
   } catch (e) { console.error(e); }
   if (!acc && guestInvite) { show("login"); return setMsg($("#lMsg"), "Something went wrong with your guest login. Please reply to our email and we'll sort it out.", "err"); }
+  if (acc ? acc.role === "guest" : !d0) await claimMix(u);
   if (!acc) return waiting(u);
   if (acc.role === "preview" && previewEnded()) return previewOver(u);
   saveLangs(u.uid);
@@ -560,6 +587,7 @@ function guestMode(on) {
   GUEST = on;
   $("#portal").classList.toggle("guest", on);
   $("#guestNote").classList.toggle("hidden", !on);
+  if (!on) guestMod?.applicant(false);
   if (!on) $("#residentInvite").classList.add("hidden"); // only invited guests see it (resident/guest.js)
   document.querySelectorAll("[data-tab]").forEach(b => {
     const lock = on && !["book", "push", "merch"].includes(b.dataset.tab); // the shop is open to guests too (Dragan 15.12.2026)
@@ -613,13 +641,13 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=53"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=54"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
   document.querySelector(`[data-tab="${deep === "push" ? "push" : "book"}"]`).click();
   let booked = [];
-  guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); } });
+  guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); }, reload: () => onAuth(me) });
   // the push tab works like for residents, with the guest's booked show
   import("./push.js?v=52").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
 }

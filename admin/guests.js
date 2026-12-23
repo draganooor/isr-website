@@ -30,12 +30,25 @@ const GUEST_FROM = { from: "Ibiza Stardust Radio <info@ibizastardustradio.com>",
 const BOOK_PAGE = "https://guest.ibizastardustradio.com/book/";
 const MC_PAGE = SITE + "resident/";
 const newKey = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, "-").replace(/\//g, "_");
+// Does this DJ have an area in Mission Control where the status of this mix shows (password chosen right after sending it,
+// guest/app.js)? Not when an earlier mix was accepted: then the area shows the booking calendar instead of the status.
+async function hasArea(x) {
+  if (!x.uid) return false;
+  const d = await fsM.getDoc(fsM.doc(db, "access", x.uid)), a = d.exists() ? d.data() : null;
+  if (!a || a.role !== "guest" || a.disabled || a.bookKey) return false;
+  const yes = g => ["approved", "booked", "done"].includes(g.status);
+  if (a.gid && a.gid !== x.id) { const g = await fsM.getDoc(fsM.doc(db, "guests", a.gid)); if (g.exists() && yes(g.data())) return false; }
+  return !(await fsM.getDocs(fsM.query(fsM.collection(db, "guests"), fsM.where("uid", "==", x.uid)))).docs.some(g => g.id !== x.id && yes(g.data()));
+}
+// Rejections (Dragan 23.12.2026): only in the DJ's own area, so they come back to the website; whoever has no area gets the
+// mail. Set to true to mail every rejection again. Acceptances always go out by mail.
+const DECLINE_MAIL_ALWAYS = false;
 async function bookLink(x, kind) {
   const field = kind === "guest" ? "bookKey" : "supporterKey";
   let key = x[field];
   if (!key || (kind !== "guest" && x.supporterKind !== kind)) {
     key = newKey();
-    await fsM.setDoc(fsM.doc(db, "guestBook", key), { gid: x.id, name: x.name, title: x.title || "", email: x.email, kind, status: "open", t: fsM.serverTimestamp() });
+    await fsM.setDoc(fsM.doc(db, "guestBook", key), { gid: x.id, name: x.name, title: x.title || "", email: x.email, kind, status: "open", ...(await hasArea(x) ? { login: true } : {}), t: fsM.serverTimestamp() });
     await fsM.updateDoc(fsM.doc(db, "guests", x.id), { [field]: key, ...(kind !== "guest" ? { supporterKind: kind } : {}) });
     x[field] = key; if (kind !== "guest") x.supporterKind = kind;
   }
@@ -207,9 +220,10 @@ document.addEventListener("click", async e => {
     }
     if (d.gresend) { t.disabled = true; await sendAccept(x); t.textContent = "Gesendet ✓"; }
     if (d.gdecline) {
-      if (!confirm(x.imported ? `Mix von ${x.name} ablehnen? Die Absage-Mail geht an ${x.email}. Nur die Kopie hier wird gelöscht, Drive und Sheet bleiben, wie sie sind.`
+      const area = await hasArea(x), byMail = DECLINE_MAIL_ALWAYS || !area;
+      if (!confirm(!byMail ? `Mix von ${x.name} ablehnen? Die Absage steht dann nur im eigenen Bereich des DJs in Mission Control, es geht keine Mail raus. Mix und Foto werden gelöscht, ins Sheet kommt nichts.` : x.imported ? `Mix von ${x.name} ablehnen? Die Absage-Mail geht an ${x.email}. Nur die Kopie hier wird gelöscht, Drive und Sheet bleiben, wie sie sind.`
         : `Mix von ${x.name} ablehnen? Die Absage-Mail geht an ${x.email}. Mix und Foto werden gelöscht, ins Sheet kommt nichts.`)) return;
-      t.disabled = true; await sendDecline(x); await dropFiles(x);
+      t.disabled = true; if (byMail) await sendDecline(x); await dropFiles(x);
       await fsM.updateDoc(fsM.doc(db, "guests", id), { status: "declined", path: "", photoPath: "", doneAt: fsM.serverTimestamp() });
     }
     if (d.gsetdate) {

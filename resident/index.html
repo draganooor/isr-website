@@ -53,6 +53,7 @@
 /* guests: Book Your Slot, Push Message and ISR Shop in the first row, no arrows (Dragan 15.12.2026) */
 #portal.guest .tabs .steps{display:contents}
 #portal.guest .tabs .arr{display:none}
+#portal.applicant [data-tab=push]{display:none!important}
 #portal.guest .tabs [data-tab]{order:10}
 #portal.guest .tabs [data-tab=book]{order:1}
 #portal.guest .tabs [data-tab=push]{order:2}
@@ -308,8 +309,10 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 
     <!-- guest DJs (resident/guest.js): their guest or Supporter slot, with the personal key from the mail -->
     <div data-panel="gbook" class="hidden" id="gbPanel">
+      <!-- status of the submission, until a mix is accepted (resident/guest.js drawSub, Dragan 23.12.2026) -->
+      <div class="card hidden" id="gbSub"></div>
       <div class="card hidden" id="gbDonate"></div>
-      <div class="card">
+      <div class="card" id="gbCard">
         <h2 id="gbTitle">Book your slot</h2>
         <p class="msg" id="gbMsg">Loading…</p>
         <div class="hidden" id="gbPick"><p class="mute small" id="gbIntro"></p><div id="gbDays"></div></div>
@@ -410,6 +413,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=146"></script>
+<script type="module" src="app.js?v=147"></script>
 </body>
 </html>
