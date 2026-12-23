@@ -60,7 +60,7 @@
 .cpeople input{margin:4px 0 8px}
 .cperson{display:flex;align-items:center;gap:12px;padding:10px 0!important}
 .cperson .cname{flex:1;text-align:start}
-.cperson .btn{min-height:34px;font-size:13.5px;padding:0 12px}
+.slinks .slink.off{opacity:.6;cursor:default}
 .cpop{position:fixed;inset:0;background:rgba(28,28,30,.35);display:grid;place-items:center;z-index:50;padding:16px}
 .cpop.hidden{display:none}
 .cpop .card{max-width:420px;width:100%;margin:0;max-height:90vh;overflow:auto}
@@ -79,14 +79,14 @@
 /* push notifications (portal/community-push.js) */
 .ctabs .cbell{margin-inline-start:auto;padding:0 12px;opacity:.55}
 .ctabs .cbell.on{opacity:1}
-.cpushbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;font-size:14px}
-.cpushbar.hidden{display:none}
-.cpushbar .actions{display:flex;align-items:center;gap:10px;margin:0}
-.cpushbar .btn.small{min-height:34px;padding:0 14px;font-size:14px}
-.cpushprefs{display:grid;gap:10px;margin:16px 0 6px}
-.cpushprefs label{display:grid;gap:4px;font-size:14.5px}
-.cpushprefs label span{white-space:nowrap}
-.cpushprefs select{width:100%}
+.nrows{margin:18px 0 0}
+.nrows .nrow{margin:0;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.nrow.sub{border-top:0;padding:0 0 10px;padding-inline-start:18px;min-height:40px;font-size:14.5px;color:var(--mute)}
+.nrow input{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;margin:0;padding:0;border:0;border-radius:99px;background:rgba(28,28,30,.22);position:relative;cursor:pointer;transition:background .15s}
+.nrow input::before{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
+.nrow input:checked{background:var(--ok)}
+.nrow input:checked::before{inset-inline-start:23px}
+.nrow input:disabled{opacity:.5}
 /* photos in the chat (Dragan 19.12.2026) */
 .cphoto{flex:none;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:20px;cursor:pointer}
 .cphoto:hover{background:var(--bg2)}
@@ -102,3 +102,48 @@
 .cpop.cbig img{max-width:100%;max-height:calc(100vh - 110px);border-radius:8px;align-self:center;justify-self:center}
 .cpop.cbig .btn{justify-self:center;background:#fff}
 .cadmin{margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+/* direct messages (Dragan 21.12.2026) */
+.cdmhead.hidden{display:none}
+.cperson .cname{min-width:0;padding:6px 0;overflow-wrap:anywhere}
+.cperson.un .cname{font-weight:700}
+.cperson time{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.cisr{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 10px;padding:12px 14px;border:1px solid var(--ink);border-radius:14px;background:#fbefe9;text-align:start;cursor:pointer}
+.cisr .cname{flex:1;font-size:16px}
+.cisr.un .cname{font-weight:700}
+.cisr time{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.cisr .cdot{display:inline-block;margin-inline-start:8px}
+.cres .cav{width:56px;height:56px;font-size:16px}
+.cres .cname{font-size:16px;align-self:stretch}
+.cperson .cdot{display:inline-block;margin-inline-start:8px}
+.cdot{width:10px;height:10px;border-radius:50%;background:#e0644a;flex:none}
+.cdmhead{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.cdmhead .linkbtn{padding-block:4px;padding-inline:0 8px;text-decoration:none;font-size:14px}
+.cdmhead .linkbtn{flex:none;white-space:nowrap}
+.cdmhead .cname{font-size:16px;text-align:start;min-width:0;overflow-wrap:anywhere}
+.cdmhead .cname:disabled{cursor:default;text-decoration:none;color:inherit}
+/* blackboard: gig offers (portal/board.js, Dragan 22.12.2026) */
+.cjoin{text-align:center;font-size:13px;color:var(--mute);margin:10px 8px;overflow-wrap:anywhere}
+.bnew{margin:4px 0 0}
+.bnew.hidden,.bform.hidden{display:none}
+.bform{display:grid;gap:12px;margin:4px 0 8px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.bform>*,.brow>*{margin:0;min-width:0}
+.brow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bkinds{display:flex;gap:6px;flex-wrap:wrap}
+.bkinds label{margin:0;cursor:pointer}
+.bkinds input{position:absolute;opacity:0;width:1px;height:1px}
+.bkinds span{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:14.5px}
+.bkinds input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.bkinds input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.boffers{display:grid;gap:12px;margin-top:8px}
+.boffers .boffer,.boffers .boffer:first-child{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.boffer.closed{opacity:.65}
+.boffer h3{margin:8px 0 4px;overflow-wrap:anywhere}
+.bmeta{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;font-size:13.5px;overflow-wrap:anywhere}
+.bmeta .pill{margin-inline-start:0}
+.bfoot{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.bfoot .cavb{display:flex;align-items:center;gap:8px;text-align:start}
+.bfoot .cavb:disabled{cursor:default;color:inherit;opacity:1}
+.bfoot .cav{width:28px;height:28px;font-size:11px}
+.boffer .actions{margin-top:12px;flex-wrap:wrap}
+.boffer .cdot{display:inline-block;margin-inline-start:8px}
+@media(max-width:480px){.brow{grid-template-columns:1fr}}

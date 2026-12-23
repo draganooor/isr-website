@@ -13,7 +13,8 @@ function draw() {
   const box = $("#signups");
   if (!ACC || !FIRST) return;
   const res = ACC.filter(a => a.role !== "guest" && !a.test && !a.disabled);
-  const gst = ACC.filter(a => a.role === "guest" && !a.test && !a.disabled);
+  const sent = a => a.via === "submission" && !a.bookKey; // area right after the submission (guest/app.js), no accepted mix opened yet
+  const gst = ACC.filter(a => a.role === "guest" && !a.test && !a.disabled && !sent(a)), app = ACC.filter(a => a.role === "guest" && !a.test && !a.disabled && sent(a));
   const inRes = res.filter(a => FIRST[a.id]), inGst = gst.filter(a => FIRST[a.id]);
   const never = res.filter(a => !FIRST[a.id]).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
   const today = day.format(Date.now());
@@ -21,7 +22,7 @@ function draw() {
   const sinceLaunch = inRes.filter(a => FIRST[a.id] >= LAUNCH).length;
   const pct = res.length ? Math.round(inRes.length / res.length * 100) : 0;
   box.innerHTML = `<div class="suTop"><b>Mission Control:</b> <b class="suBig">${inRes.length}</b> von ${res.length} Residents eingeloggt (${pct} %)
-    · ${inGst.length} Gast-DJ${inGst.length === 1 ? "" : "s"} · heute neu: ${newToday} · erstmals seit der Umstellung am 17.12.: ${sinceLaunch}</div>
+    · ${inGst.length} Gast-DJ${inGst.length === 1 ? "" : "s"} · ${app.length} mit Bereich nach der Einreichung · heute neu: ${newToday} · erstmals seit der Umstellung am 17.12.: ${sinceLaunch}</div>
     <div class="suBar"><span style="width:${pct}%"></span></div>
     <details><summary class="small">${never.length} Residents noch nie eingeloggt</summary>
     <p class="small mute">${never.map(a => esc(a.name || a.email || a.slug || a.id)).join(" · ") || "–"}</p></details>`;

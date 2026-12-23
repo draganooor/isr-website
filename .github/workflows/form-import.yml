@@ -1,0 +1,24 @@
+name: form import
+# Once: old Google Form uploads with a future air date -> Mission Control "Your Shows", and calendar bookings up to a
+# year ahead -> "Your booked slots" (scripts/form_import.py). Safe to run again; mode dry only reports.
+on:
+  workflow_dispatch:
+    inputs:
+      mode: {description: "live = apply, dry = only report", required: true, default: live, type: choice, options: [live, dry]}
+  push:
+    branches: [main]
+    paths: ["scripts/form_import.py"]
+permissions: {contents: read}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/form_import.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          GOOGLE_OAUTH_SECRET: ${{ secrets.GOOGLE_OAUTH_SECRET }}
+          DRY: ${{ inputs.mode == 'dry' && '1' || '' }}

@@ -4,16 +4,21 @@
 // Every other tab carries an "Only for Residents" stamp and shows what Resident DJs can do there. Residency is by invitation:
 // we show it, we don't offer it. Once ISR has invited the guest (guests/{gid}.residentInviteAt, the invitation mail from
 // scripts/resident_invites.py), a card above the tabs and every locked tab offer "Become a Resident" (Dragan 16.12.2026):
-// it opens our page /join/ with the residencies; joining with the email of this login turns it into a resident login
+// it opens the residencies right here (Dragan 20.12.2026, was our page /join/), and "Take a look inside" switches to the
+// resident Mission Control to read (resident/app.js startPeek); joining with the email of this login turns it into a resident login
 // (scripts/patreon_logins.py). Guest slots stay strictly apart from resident slots (guestBook keys, firestore.rules).
 // Booking: guests/{gid} (readable by this login) holds bookKey (guest slot) and, after a donation, supporterKey: the
 // Supporter key always wins, so the calendar switches by itself once paypal_donations.py (or ISR on the admin page) has
 // matched the donation. Before a guest books the free guest slot, we point out the donation once more (Dragan 15.12.2026);
 // the donation tiers are never named.
-import { db, fsM, $, esc } from "../portal/fb.js";
-import { t } from "./i18n.js?v=51";
-import { t as gt } from "../guest/i18n.js?v=9";
-import { mountBooking } from "../guest/booking.js?v=2";
+// Before the acceptance (Dragan 23.12.2026): DJs get this area right after sending their mix on /guest (access.via "submission",
+// no booking key). They see the status of their submission instead of the calendar, no push tab, and the locked tabs. A
+// rejection is shown only here (admin/guests.js sends no mail then); an acceptance also goes out by mail. As soon as a mix is
+// accepted, the calendar opens by itself. The texts are in guest/lang/ (gt).
+import { db, fsM, $, esc, upload, shrink, typeOf, safeName, setMsg, niceError } from "../portal/fb.js";
+import { t, LOC } from "./i18n.js?v=73";
+import { t as gt } from "../guest/i18n.js?v=12";
+import { mountBooking } from "../guest/booking.js?v=4";
 import { GUEST_MAIL } from "../portal/guest-mail.js";
 
 // what Resident DJs get on each tab a guest can't use
@@ -33,11 +38,11 @@ export function lockedPanel(tab) {
   const [name, what] = LOCKED[tab] || ["", ""];
   return `<div class="stampwrap"><h2>${esc(t(name))}</h2><p>${esc(t(what))}</p><span class="stamp" aria-hidden="true">${esc(STAMP())}</span></div>
     <p class="mute small">${esc(t("This area is for the Resident DJs of Ibiza Stardust Radio. Residency is by invitation only."))}</p>
-    ${invited() ? `<div class="actions"><a class="btn" href="${JOIN}">${esc(t("Become a Resident"))}</a></div>` : ""}`;
+    ${invited() ? `<div class="actions"><button type="button" class="btn" data-pvtiers>${esc(t("Become a Resident"))}</button>
+    <button type="button" class="btn ghost" data-peek>${esc(t("Take a look inside"))}</button></div>` : ""}`;
 }
 
 let KEY = "", GDOC = null, CFG = null, BOOKED = null, EMAIL = "";
-const JOIN = "../join/#tiers";
 const invited = () => !!GDOC?.residentInviteAt;
 
 // the invitation card above the tabs, only after ISR invited this guest
@@ -48,7 +53,8 @@ function invite() {
   box.innerHTML = `<h2>${esc(t("You're invited to become a Resident DJ"))}</h2>
     <p>${esc(t("We'd love to have you in our Resident Team: your own shows every month, your own page on our website, promotion on our Instagram and everything else you see in the tabs below."))}</p>
     <p class="mute small">${esc(t("Choose your residency and join with the email address of this login ({email}). Your Mission Control then becomes your resident Mission Control by itself.", { email: EMAIL }))}</p>
-    <div class="actions"><a class="btn" href="${JOIN}">${esc(t("Become a Resident"))}</a></div>`;
+    <div class="actions"><button type="button" class="btn" data-pvtiers>${esc(t("Become a Resident"))}</button>
+    <button type="button" class="btn ghost" data-peek>${esc(t("Take a look inside"))}</button></div>`;
 }
 
 // shows of this guest for the push tab: the booked hour from the booking key, or the air date the calendar sync found
@@ -63,13 +69,46 @@ function shows() {
   return l.filter(x => x.date >= today);
 }
 
-export function startGuest({ me, acc, unsub, onShows }) {
-  KEY = ""; GDOC = null; BOOKED = null; EMAIL = me?.email || acc.email || "";
+// status of the submission(s) of a DJ without an accepted mix
+const ACCEPTED = ["approved", "booked", "done"];
+let SUBS = null, NOTE = null, TAB = null;
+export function applicant(on) {
+  $("#portal").classList.toggle("applicant", on);
+  $("#gbSub").classList.toggle("hidden", !on); $("#gbCard").classList.toggle("hidden", on);
+  const note = $("#guestNote"), tab = document.querySelector('.tabs [data-tab="book"]');
+  if (NOTE === null) { NOTE = note.textContent; TAB = tab.textContent; }
+  note.textContent = on ? gt("This is your own area at Ibiza Stardust Radio. Here you see where your submission stands. The other areas show what our Resident DJs can do.") : NOTE;
+  tab.textContent = on ? gt("Your submission") : TAB;
+  if (on && document.querySelector('.tabs [data-tab="push"]').getAttribute("aria-selected") === "true") tab.click();
+}
+const subDate = x => x.t?.toDate ? x.t.toDate().toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }) : "";
+const subState = x => x.status === "declined" ? ["Not accepted", ""] : ["In review", "new"];
+const pill = x => { const [s, c] = subState(x); return `<span class="pill ${c}">${esc(gt(s))}</span>`; };
+function drawSub() {
+  const l = [...(SUBS || [])];
+  if (GDOC?.t && !l.some(x => x.id === GID)) l.push({ id: GID, ...GDOC });
+  l.sort((a, b) => (b.t?.seconds || Infinity) - (a.t?.seconds || Infinity));
+  const x = l[0], box = $("#gbSub");
+  const again = `<div class="actions"><a class="btn" href="../guest/">${esc(gt("Send another mix"))}</a></div>`;
+  if (!x) { box.innerHTML = `<h2>${esc(gt("Your submission"))}</h2>${again}`; return; }
+  // South Africa: never a hint to try again (Dragan 17.12.2026, far too many submissions from there)
+  const retry = x.country !== "South Africa";
+  const text = x.status === "declined"
+    ? `<p>${esc(gt("Thank you so much for sending us your mix. This time it isn't the right fit for our program, so we can't offer you a guest show."))}</p>${retry ? `<p>${esc(gt("Feel free to try again with another mix."))}</p>${again}` : ""}`
+    : `<p>${esc(gt(x.fastTrack ? "Your mix is with us and our team is reviewing it. You find our decision here within 3 days."
+      : "Your mix is with us and our team is reviewing it. This can take up to 4 weeks. You find our decision here, so check back from time to time."))} ${esc(gt("If your mix is accepted, we also send you an email."))}</p>`;
+  box.innerHTML = `<h2>${esc(gt("Your submission"))}</h2>
+    <h3 dir="auto">${esc(x.title)} ${pill(x)}</h3><p class="mute small">${esc(subDate(x))}</p>${text}
+    ${l.length > 1 ? `<h3 style="margin-top:22px">${esc(gt("Earlier submissions"))}</h3><ul class="list">${l.slice(1).map(y => `<li><span dir="auto">${esc(y.title)}</span> ${pill(y)}<div class="mute small">${esc(subDate(y))}</div></li>`).join("")}</ul>` : ""}`;
+}
+
+export function startGuest({ me, acc, unsub, onShows, reload }) {
+  KEY = ""; GDOC = null; BOOKED = null; CUR = null; SUBS = null; applicant(false); EMAIL = me?.email || acc.email || "";
   const root = $("#gbPanel");
   const els = { root, msg: $("#gbMsg"), pick: $("#gbPick"), days: $("#gbDays"), done: $("#gbDone"), when: $("#gbWhen"), title: $("#gbTitle") };
   $("#gbDoneH").textContent = gt("You're booked ✨"); $("#gbDoneP").textContent = gt("Your mix is already with us, there's nothing else to upload.");
   $("#gbIntro").textContent = gt("All times are Ibiza time (Central European Time). Each show is one hour. You can book once with this link.");
-  const tell = () => onShows?.(shows());
+  const tell = () => { onShows?.(shows()); promo(); };
   fsM.getDoc(fsM.doc(db, "config", "guestMail")).then(d => { CFG = d.exists() ? d.data() : {}; donate(); }).catch(() => { CFG = {}; donate(); });
 
   const mount = key => {
@@ -77,17 +116,40 @@ export function startGuest({ me, acc, unsub, onShows }) {
     KEY = key; BOOKED = null;
     els.pick.classList.add("hidden"); els.done.classList.add("hidden");
     mountBooking(els, key, {
-      onLoad: b => { CUR = b; BOOKED = b.status === "booked" ? b.slot : null; donate(); tell(); },
-      onBooked: slot => { BOOKED = slot; CUR = { ...CUR, status: "booked" }; donate(); tell(); },
+      onLoad: b => {
+        CUR = b; BOOKED = b.status === "booked" ? b.slot : null; donate(); tell();
+        // a booked slot is fixed: no "Book your slot" heading, guests read it as "pick a slot" (NOZI, 20.12.2026)
+        if (BOOKED) els.title.textContent = t("Your booked slots");
+      },
+      onBooked: slot => { BOOKED = slot; CUR = { ...CUR, status: "booked" }; els.title.textContent = t("Your booked slots"); donate(); tell(); },
       beforeBook: ask,
     });
+  };
+  const isAccepted = () => !!(acc.bookKey || GDOC.bookKey || GDOC.supporterKey || ACCEPTED.includes(GDOC.status));
+  // no accepted mix yet: status card; all mixes of this login, live (the one that gets accepted may be a later one)
+  let watching = false, moving = false;
+  const waitForYes = () => {
+    applicant(true); drawSub();
+    if (watching) return; watching = true;
+    unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "guests"), fsM.where("uid", "==", me.uid)), s => {
+      SUBS = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (isAccepted()) return;
+      const yes = SUBS.find(x => x.id !== acc.gid && ACCEPTED.includes(x.status));
+      if (yes && !moving) { moving = true; fsM.updateDoc(fsM.doc(db, "access", me.uid), { gid: yes.id, name: yes.name }).then(() => reload?.()).catch(e => console.error(e)); return; }
+      drawSub();
+    }, e => console.warn("submissions", e)));
   };
   // the guest's own submission: keys and air date, live (a donation switches to the Supporter key by itself)
   if (acc.gid) unsub.push(fsM.onSnapshot(fsM.doc(db, "guests", acc.gid), d => {
     GDOC = d.exists() ? d.data() : {}; invite();
-    mount(GDOC.supporterKey || GDOC.bookKey || acc.bookKey); tell();
+    if (!isAccepted()) return waitForYes();
+    applicant(false);
+    mount(GDOC.supporterKey || GDOC.bookKey || acc.bookKey); tell(); promo();
   }, () => mount(acc.bookKey)));
   else mount(acc.bookKey);
+  // what the guest sent for the Instagram post of the show (guestPromo/{gid}, see promo())
+  PROMO = null; PROMO_DRAWN = ""; UID = me?.uid || ""; GID = acc.gid || "";
+  if (acc.gid) unsub.push(fsM.onSnapshot(fsM.doc(db, "guestPromo", acc.gid), d => { PROMO = d.exists() ? d.data() : {}; promo(); }, () => { PROMO = {}; promo(); }));
 }
 
 let CUR = null;
@@ -122,4 +184,90 @@ function ask(slot, when) {
       ok(a === "yes");
     };
   });
+}
+
+// Instagram post of a booked guest show (Dragan 20.12.2026): the old Google Form "Guest Promotion" is closed, so the guest
+// sends caption and portrait here, once the show has a date. scripts/archive_drive.py (guest_promotion) turns it into a row
+// of the sheet "1. Guest Promotion", in the form's columns, and the poster run works from there as always (posted 3 days
+// before the show). The caption goes over exactly as typed (same limits as /guest: 2,200 characters, 20 artists, 5 hashtags).
+// Once the row is in the sheet (sheetRow), the guest only sees that we have it.
+let PROMO = null, UID = "", GID = "", PROMO_DRAWN = "";
+const countTags = s => ({ at: (s.match(/(^|\s)@[\w.]+/g) || []).length, hash: (s.match(/(^|\s)#[^\s#]+/g) || []).length });
+const WHY = {
+  small: "\"{name}\" is too small. Please upload a bigger photo (at least 1000 pixels wide).",
+  noface: "\"{name}\": we can't see a face. Please upload a portrait where your face is clearly visible (no logo, artwork or photo from behind).",
+  cut: "\"{name}\": your head is cut off at the top. Please upload a photo with your whole head and some space above it.",
+  blurry: "\"{name}\" is blurry. Please upload a sharp photo."
+};
+
+function promo() {
+  const box = $("#gbPromo"); if (!box || !GID || PROMO === null || GDOC === null) return;
+  const show = shows()[0];
+  const done = !!PROMO.status; // sent (it reaches the sheet with the next sync, within 5 minutes)
+  const state = !show ? "none" : done ? "done" : "form";
+  box.classList.toggle("hidden", state === "none");
+  // "nothing else to upload" would contradict the open Instagram card right below it
+  const doneP = $("#gbDoneP"); if (doneP) doneP.hidden = state === "form";
+  if (state === PROMO_DRAWN && state !== "done") return; // never wipe what the guest is typing
+  PROMO_DRAWN = state;
+  if (state === "none") { box.innerHTML = ""; return; }
+  if (state === "done") {
+    box.innerHTML = `<h2>${esc(t("Your Instagram post"))}</h2><p>${esc(t("Thank you! We have your caption and portrait. Your poster goes out on our Instagram 3 days before your show. Need a change? Message us on Instagram."))}</p>
+      ${PROMO.caption ? `<p class="mute small" style="white-space:pre-wrap">${esc(PROMO.caption)}</p>` : ""}`;
+    return;
+  }
+  const sub = !!(GDOC.photoPath || GDOC.photoLink); // imported guests of the old form only have the Drive link
+  box.innerHTML = `<h2>${esc(t("Your Instagram post"))}</h2>
+    <p class="mute small">${esc(t("We post your poster with your caption on @ibizastardustradio 3 days before your show, at your show time. Send us your caption and a portrait photo here."))}</p>
+    <label for="gpCap">${esc(t("Instagram caption"))}</label>
+    <p class="mute small hint">${esc(t("Write something personal about the mix and say hi to your fans. Tag up to 20 artists whose music you play: when they find out their track is in your set, they often tune in and comment on Instagram, which is great for the algorithm, and sometimes they follow you back. Use up to 5 hashtags."))}</p>
+    <textarea id="gpCap" maxlength="2200" rows="7"></textarea>
+    <p class="mute small" id="gpCount"></p>
+    <label for="gpPhoto">${esc(t("Your portrait photo for the Instagram promo"))}</label>
+    <p class="mute small hint">${esc(t("A photo of you, not a cover or artwork. Ideally a sharp, high-resolution portrait or a photo of you at the decks, with your face clearly visible."))}</p>
+    ${sub ? `<label class="aired"><input type="checkbox" id="gpSub" checked> ${esc(t("Use the portrait from my mix submission"))}</label>` : ""}
+    <input id="gpPhoto" type="file" accept="image/*,.heic"${sub ? ' class="hidden"' : ""}>
+    <progress id="gpBar" max="1" hidden></progress>
+    <div class="actions"><button type="button" class="btn" id="gpBtn">${esc(t("Send"))}</button></div>
+    <p class="msg" id="gpMsg"></p>`;
+  const cap = $("#gpCap");
+  cap.value = PROMO.caption || GDOC.caption || ""; // the guest's own words from the mix submission, as typed
+  const count = () => {
+    const c = countTags(cap.value), n = cap.value.length;
+    $("#gpCount").innerHTML = `${esc(t("Characters"))}: <b class="${n > 2200 ? "warn" : ""}">${n} / 2200</b> · ${esc(t("Artists tagged"))}: <b class="${c.at > 20 ? "warn" : ""}">${c.at} / 20</b> · ${esc(t("Hashtags"))}: <b class="${c.hash > 5 ? "warn" : ""}">${c.hash} / 5</b>`;
+    return { ...c, n };
+  };
+  cap.addEventListener("input", count); count();
+  $("#gpSub")?.addEventListener("change", e => $("#gpPhoto").classList.toggle("hidden", e.target.checked));
+  $("#gpBtn").addEventListener("click", () => sendPromo(count));
+}
+
+async function sendPromo(count) {
+  const msg = $("#gpMsg"), btn = $("#gpBtn"), say = (s, k, v) => setMsg(msg, t(s, v), k);
+  const caption = $("#gpCap").value.trim(), c = count();
+  if (!caption) return say("Please add your Instagram caption, so we can promote your show.", "err");
+  if (c.at > 20) return say("Please tag at most 20 artists in your caption.", "err");
+  if (c.hash > 5) return say("Please use at most 5 hashtags in your caption.", "err");
+  const useSub = !!$("#gpSub")?.checked && !!(GDOC.photoPath || GDOC.photoLink), f = $("#gpPhoto").files[0];
+  if (!useSub && !f) return say("Please add a portrait photo for your Instagram promo.", "err");
+  btn.disabled = true;
+  try {
+    const doc = { uid: UID, caption, status: "new", t: fsM.serverTimestamp() };
+    if (useSub) doc.useSubmission = true;
+    else {
+      if (!/^image\//.test(typeOf(f))) { btn.disabled = false; return say('"{name}" is not a photo. Please choose a JPG, PNG or HEIC photo.', "err", { name: f.name }); }
+      say("Checking \"{name}\"…", "", { name: f.name });
+      const { checkPhoto } = await import("../portal/photocheck.js?v=1");
+      const ck = await checkPhoto(f).catch(() => ({ ok: true }));
+      if (!ck.ok) { btn.disabled = false; return say(WHY[ck.reason] || WHY.noface, "err", { name: f.name }); }
+      const heic = /heic|heif/i.test(typeOf(f)), pic = heic ? f : await shrink(f, 2400);
+      const name = pic === f ? f.name : f.name.replace(/\.[^.]+$/, "") + ".jpg";
+      say("Uploading your photo… {p}%", "", { p: 0 });
+      doc.photoPath = await upload(`guests/${UID}/promo-${Date.now()}-${safeName(name)}`, pic, $("#gpBar"), pic === f ? typeOf(f) : "image/jpeg",
+        p => say("Uploading your photo… {p}%", "", { p: Math.round(p * 100) }));
+      doc.photoName = name;
+    }
+    await fsM.setDoc(fsM.doc(db, "guestPromo", GID), doc);
+    PROMO = { ...doc }; promo();
+  } catch (e) { btn.disabled = false; setMsg(msg, niceError(e), "err"); }
 }

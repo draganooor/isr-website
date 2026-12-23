@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="../img/favicon-64.png">
 <!-- Mission Control as a Home Screen app: on iPhone/iPad web push only works there (community notifications) -->
 <link rel="manifest" href="manifest.webmanifest">
-<script src="../app-bridge.js?v=1"></script>
+<script src="../app-bridge.js?v=2"></script>
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,14 +16,14 @@
 <meta name="theme-color" content="#f8f6f2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal/portal.css?v=5">
-<link rel="stylesheet" href="../portal/community.css?v=10">
+<link rel="stylesheet" href="../portal/portal.css?v=7">
+<link rel="stylesheet" href="../portal/community.css?v=17">
 <style>
 /* preview of Mission Control for former residents (Dragan 19.12.2026, resident/app.js previewMode) */
 #previewNote{background:#fbeee7}
 #previewNote h2{margin-top:0}
-#portal.preview [data-panel]:not([data-panel=book]):not([data-panel=community]):not([data-panel=chat]):not([data-panel=merch]){position:relative}
-#portal.preview [data-panel]:not([data-panel=book]):not([data-panel=community]):not([data-panel=chat]):not([data-panel=merch])::after{content:"";position:absolute;inset:0;cursor:not-allowed;z-index:5}
+#portal.preview [data-panel]:not([data-panel=book]):not([data-panel=community]):not([data-panel=residents]):not([data-panel=chat]):not([data-panel=merch]){position:relative}
+#portal.preview [data-panel]:not([data-panel=book]):not([data-panel=community]):not([data-panel=residents]):not([data-panel=chat]):not([data-panel=merch])::after{content:"";position:absolute;inset:0;cursor:not-allowed;z-index:5}
 #portal.preview [data-panel] > .pvlock{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fbeee7;font-weight:600;font-size:14px}
 #portal.preview #wheelCard,#portal.preview #pushNudge{display:none!important}
 #pvToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.2s;background:#16130f;color:#fff;padding:12px 18px;border-radius:99px;font-size:14px;z-index:1000;max-width:92vw;text-align:center}
@@ -40,6 +40,8 @@
 #peBody #peTiers{margin-top:16px}
 /* symmetric tab rows (Dragan 15.12.2026): app.js evenTabs() sets --cols, every row fills the width with equal buttons */
 #portal.guest .rescredit,#portal:not(.guest) .guestonly{display:none}
+/* Fast-Track invitations are for residents only (resident/referral.js) */
+#portal.guest [data-tab=residents],#portal.guest [data-tab=invite],#portal.preview [data-tab=invite],#portal.guest [data-tab=settings],#portal.preview [data-tab=settings]{display:none!important}
 /* clearer tab borders (Dragan 15.12.2026): visible, but not thick or dark */
 #portal .tabs button{border-color:var(--ink)}
 #portal .tabs button[aria-selected=true]{border-color:var(--ink)}
@@ -51,6 +53,7 @@
 /* guests: Book Your Slot, Push Message and ISR Shop in the first row, no arrows (Dragan 15.12.2026) */
 #portal.guest .tabs .steps{display:contents}
 #portal.guest .tabs .arr{display:none}
+#portal.applicant [data-tab=push]{display:none!important}
 #portal.guest .tabs [data-tab]{order:10}
 #portal.guest .tabs [data-tab=book]{order:1}
 #portal.guest .tabs [data-tab=push]{order:2}
@@ -161,6 +164,16 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
     </form>
   </section>
 
+  <section id="djChoice" class="hidden">
+    <h1>Your DJ name</h1>
+    <form class="card" id="djForm">
+      <p class="mute">Exactly as it should appear on your posters, in Mission Control and everywhere at ISR.</p>
+      <input id="djSel" aria-label="Your DJ name" maxlength="80" required autocomplete="off">
+      <div class="actions"><button class="btn">Continue</button></div>
+      <p class="msg" id="djMsg"></p>
+    </form>
+  </section>
+
   <section id="portal" class="hidden">
     <h1 id="hello">Hi</h1>
     <p class="fans hidden" id="fans"></p>
@@ -183,6 +196,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <button role="tab" data-tab="chat" aria-selected="false">Your Chat</button>
       </div>
       <button role="tab" data-tab="community" aria-selected="false">Community / Chats</button>
+      <button role="tab" data-tab="residents" aria-selected="false">Residents</button>
       <button role="tab" data-tab="page" aria-selected="false">Your Page</button>
       <button role="tab" data-tab="tracks" aria-selected="false">Your Tracks</button>
       <button role="tab" data-tab="archive" aria-selected="false">Your Show Archive</button>
@@ -190,6 +204,8 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
       <button role="tab" data-tab="soundcloud" aria-selected="false">SoundCloud</button>
       <button role="tab" data-tab="merch" aria-selected="false">ISR Shop</button>
       <button role="tab" data-tab="push" aria-selected="false">Push Message</button>
+      <button role="tab" data-tab="invite" aria-selected="false">Invite friends</button>
+      <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
     </div>
     <p class="mute small hidden" id="preNote">Our new website goes live soon. Until then you can get your page ready: bio, photo and links. Booking, shows, chat and tracks open on launch day.</p>
 
@@ -275,6 +291,8 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <div id="archBook"><p class="mute small">Loading…</p></div>
         <p class="msg" id="archMsg"></p>
       </div>
+      <!-- the show archive paid with the Fast-Track credit (resident/referral.js drawArchive) -->
+      <div class="card hidden" id="archCredit"></div>
     </div>
 
     <div data-panel="push" class="hidden">
@@ -291,14 +309,18 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 
     <!-- guest DJs (resident/guest.js): their guest or Supporter slot, with the personal key from the mail -->
     <div data-panel="gbook" class="hidden" id="gbPanel">
+      <!-- status of the submission, until a mix is accepted (resident/guest.js drawSub, Dragan 23.12.2026) -->
+      <div class="card hidden" id="gbSub"></div>
       <div class="card hidden" id="gbDonate"></div>
-      <div class="card">
+      <div class="card" id="gbCard">
         <h2 id="gbTitle">Book your slot</h2>
         <p class="msg" id="gbMsg">Loading…</p>
         <div class="hidden" id="gbPick"><p class="mute small" id="gbIntro"></p><div id="gbDays"></div></div>
         <div class="hidden" id="gbAsk" style="margin:16px 0 0;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#fffaf0"></div>
         <div class="hidden" id="gbDone"><h3 id="gbDoneH"></h3><p id="gbWhen"></p><p class="mute small" id="gbDoneP"></p></div>
       </div>
+      <!-- caption + portrait for the Instagram post of the booked show (resident/guest.js promo()) -->
+      <div class="card hidden" id="gbPromo"></div>
     </div>
     <div data-panel="locked" class="hidden"><div class="card" id="lockedCard"></div></div>
 
@@ -318,6 +340,8 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 
     <!-- community chat of the paying residents (portal/community.js, Dragan 15.12.2026) -->
     <div data-panel="community" class="hidden"><div id="community"></div></div>
+    <!-- all residents: photo and name, a tap opens the profile card (portal/community.js, Dragan 22.12.2026) -->
+    <div data-panel="residents" class="hidden"><div id="residents"></div></div>
 
     <div data-panel="chat" class="hidden">
       <div class="card">
@@ -375,12 +399,20 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <p>Wear the station: shirts, hoodies, caps and bags with the Ibiza Stardust Radio logo. Our shop partner prints, ships and takes care of everything.</p>
         <div class="actions"><a class="btn" href="https://ibizastardustradio.myspreadshop.net/" data-shop target="_blank" rel="noopener">Open the shop →</a></div>
       </div>
+      <!-- an order paid with the Fast-Track credit (resident/referral.js drawShop) -->
+      <div class="card hidden" id="shopCredit"></div>
     </div>
+
+    <!-- Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026) -->
+    <div data-panel="invite" class="hidden"><div id="refBox"><p class="mute small">Loading…</p></div></div>
+
+    <!-- settings: all notifications of Mission Control, on by default (portal/community-push.js, Dragan 22.12.2026) -->
+    <div data-panel="settings" class="hidden"><div class="card" id="notifyBox"><p class="mute small">Loading…</p></div></div>
   </section>
 <p class="mute small" style="text-align:center;margin:32px 0"><a href="../legal/">Legal notice &amp; privacy</a></p>
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=109"></script>
+<script type="module" src="app.js?v=147"></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
 <link rel="icon" type="image/png" href="../img/favicon-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal/portal.css?v=5">
-<link rel="stylesheet" href="../portal/community.css?v=10">
+<link rel="stylesheet" href="../portal/portal.css?v=7">
+<link rel="stylesheet" href="../portal/community.css?v=17">
 </head>
 <body>
 <style>
@@ -83,6 +83,7 @@
       <button role="tab" data-tab="guests" aria-selected="false">Gäste<span class="n" id="nGuests" hidden></span></button>
       <button role="tab" data-tab="tracks" aria-selected="false">Tracks<span class="n" id="nTracks" hidden></span></button>
       <button role="tab" data-tab="stats" aria-selected="false">Statistik</button>
+      <button role="tab" data-tab="listeners" aria-selected="false">Hörer</button>
       <button role="tab" data-tab="log" aria-selected="false">Protokoll</button>
       <button role="tab" data-tab="wheel" aria-selected="false">Glücksrad<span class="n" id="nWheel" hidden></span></button>
       <button role="tab" data-tab="shows" aria-selected="false">Shows<span class="n" id="nShows" hidden></span></button>
@@ -252,26 +253,6 @@
     </div>
 
     <div data-panel="slots" class="hidden">
-      <div class="card" id="ttCard"><h2>Test: Buchungskalender je Stufe</h2>
-        <p class="mute small">Zeigt den Buchungskalender genau so, wie ein Resident dieser Patreon-Stufe ihn in Mission Control sieht (gleicher Code). Es wird nichts gebucht. Buchungen anderer Residents sind hier nicht eingezeichnet.</p>
-        <label for="ttTier">Patreon-Stufe</label><select id="ttTier"></select>
-        <div class="row">
-          <div><label for="ttBooked">Diesen Monat schon gebucht</label><input id="ttBooked" type="number" min="0" max="9" value="0"></div>
-          <div><label><input type="checkbox" id="ttBonus"> Glücksrad: Extra-Slot gewonnen (diesen Monat)</label>
-            <label><input type="checkbox" id="ttFixed"> Hat feste Slots (schwarz im Kalender)</label></div>
-        </div>
-        <p class="small" id="ttInfo"></p>
-        <p class="mute small" id="ttFixedNote" hidden>Residents mit festen Slots sehen keinen Buchungskalender, nur ihre Termine unter „Your booked slots“.</p>
-        <div id="ttCalWrap">
-          <div class="weeknav"><button type="button" class="btn ghost" id="ttPrev" aria-label="Voriger Monat">‹</button><b id="ttMonth"></b><button type="button" class="btn ghost" id="ttNext" aria-label="Nächster Monat">›</button></div>
-          <div class="cal" id="ttCal" role="grid"></div>
-          <div id="ttTimes"></div>
-        </div>
-      </div>
-      <div class="card"><h2>Soll je Stufe zum Abhaken</h2>
-        <p class="mute small">Startzeiten der Shows in Ibiza-Zeit. Stufe antippen = oben im Test-Kalender öffnen. Häkchen werden nur in diesem Browser gespeichert.</p>
-        <div style="overflow-x:auto"><table class="small" id="ttTable" style="border-collapse:collapse;width:100%"></table></div>
-      </div>
       <div class="card"><h2>Gebuchte Slots</h2>
         <p class="mute small">Alle Zeiten in Ibiza-Zeit. „Stornieren“ löscht die Buchung (auch im Google-Kalender), der Slot ist dann wieder frei. „Entsperren“ hebt eine Sperre oder Reservierung auf.</p>
         <ul class="list" id="slotList"></ul></div>
@@ -322,6 +303,18 @@
       </div>
     </div>
 
+    <div data-panel="listeners" class="hidden">
+      <div class="card"><h2>Hörer jetzt</h2>
+        <p class="mute small">Live aus Radio King, jede Minute vom Server mitgeschrieben. Zeiten in Ibiza-Zeit.</p>
+        <div id="lsNow"><p class="mute">Lädt …</p></div>
+      </div>
+      <div class="card"><h2>Hörer pro Show</h2>
+        <p class="mute small">Ein Report pro Stunde, ein paar Minuten nach Ende der Show. Antippen für Verlauf, Länder, Städte und Player.</p>
+        <div class="search"><input id="lsSearch" type="search" placeholder="DJ oder Datum (2026-12-23) suchen"></div>
+        <ul class="list" id="lsList"><li class="mute">Lädt …</li></ul>
+      </div>
+    </div>
+
     <div data-panel="log" class="hidden">
       <div class="card"><h2>Protokoll</h2>
         <p class="mute small">Alles, was in Mission Control passiert, neueste zuerst, Zeiten in Ibiza-Zeit: Logins, Buchungen und Stornos, Show-Uploads, Page und Fotos, Tracks, Mixcloud/SoundCloud, Push, Glücksrad, Show-Archiv, Chat, Gast-Einreichungen, verschickte Mails und was im Admin getan wurde. Einträge vor dem 18.12.2026 stammen aus den gespeicherten Daten (Stornos, gelöschte Uploads und einzelne Logins von früher sind darin nicht mehr enthalten).</p>
@@ -365,11 +358,11 @@
       </form>
       <div class="card"><h2>Test-Login</h2><div id="testLogin"></div></div>
       <div class="card"><h2>Probezugänge Ex-Residents</h2><p class="mute small">14 Tage Mission Control zum Ansehen (Chat und Buchungskalender nur lesen). Wer wieder auf Patreon beitritt, bekommt automatisch den vollen Zugang.</p><div id="previews"></div></div>
-      <div class="card"><h2>Residents mit Zugang</h2><ul class="list" id="people"></ul></div>
+      <details class="card" id="peopleBox"><summary style="cursor:pointer"><h2 style="display:inline">Residents mit Zugang</h2> <span class="mute small" id="peopleCount"></span> <span class="mute small">(antippen zum Aufklappen)</span></summary><ul class="list" id="people"></ul></details>
     </div>
   </section>
 </main>
 <script src="../social.js?v=3"></script>
-<script type="module" src="app.js?v=88"></script>
+<script type="module" src="app.js?v=122"></script>
 </body>
 </html>

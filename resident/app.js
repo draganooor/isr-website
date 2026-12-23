@@ -1,10 +1,10 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=51";
+import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=73";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
-import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=1";
-import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, firstBookable, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks, planFor, perWeek } from "../portal/slots.js?v=8";
+import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=2";
+import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, firstBookable, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks, planFor, perWeek } from "../portal/slots.js?v=9";
 
 // language from the browser (resident/i18n.js): fixed texts of the page, plus the menu to change it
 translatePage();
@@ -38,11 +38,12 @@ function askLangChange(code) {
 }
 const setMsg = (el, s, k) => setMsg0(el, t(s), k);
 const niceError = e => { const s = niceError0(e), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };
-const show = id => ["loading", "welcome", "login", "signup", "nolink", "langChoice", "portal", "previewEnd"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
-let me = null, acc = null, unsub = [], COMM = null, GUEST = false, guestMod = null, PREVIEW = false;
+const show = id => ["loading", "welcome", "login", "signup", "nolink", "langChoice", "djChoice", "portal", "previewEnd"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
+let me = null, acc = null, unsub = [], COMM = null, GUEST = false, guestMod = null, PREVIEW = false, PEEK = false;
 let LOGIN_HOW = ""; // activity log: how the login that is starting now came about (password, new password, …)
 const FREQ = { weekly: "weekly", biweekly: "every two weeks", monthly: "monthly", once: "one-off" };
-const STATUS = { new: ["Received", "new"], done: ["In the schedule", "done"] };
+// "form": sent with ISR's old Google Form before Mission Control, brought in by scripts/form_import.py (19.12.2026)
+const STATUS = { new: ["Received", "new"], done: ["In the schedule", "done"], form: ["Received", "new"] };
 const today = () => new Date().toISOString().slice(0, 10);
 const fmtDate = s => s ? new Date(s + "T12:00:00").toLocaleDateString(LOC, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "";
 
@@ -242,6 +243,11 @@ if (GUESTKEY && !INVITE && !RESET) {
     const u = auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null;
     if (u && u.email.toLowerCase() === String(guestInvite.email).toLowerCase()) { activating = false; return onAuth(u); }
     if (u) authM.signOut(auth).catch(() => {});
+    // the DJ chose a password right after sending the mix (guest/app.js): log in, no second password
+    if (guestInvite.login) {
+      activating = false; $("#lEmail").value = guestInvite.email; show("login"); $("#lPass").focus();
+      return setMsg($("#lMsg"), "This email already has a login. Log in with your password, or tap the link below to set a new one.", "ok");
+    }
     $("#wHello").textContent = t("Welcome, {name}", { name: guestInvite.name }); $("#wEmail").textContent = guestInvite.email;
     show("welcome"); $("#wPass").focus();
   }).catch(() => {
@@ -253,11 +259,48 @@ if (GUESTKEY && !INVITE && !RESET) {
 
 authM.onAuthStateChanged(auth, u => { if (!activating) onAuth(u); });
 let d0 = false;
+// ISR app (../app-bridge.js): this phone gets Mission Control's own push messages (payment declined, prize wheel spin,
+// photo not approved; scripts/resident_push.py) and, the first time, the community chat notifications (Dragan 21.12.2026).
+// Switched off on this device under "Settings" (portal/community-push.js): it stays off
+async function appPush(uid) {
+  try {
+    if (await window.ISRApp.permission() !== "granted") return;
+    const tok = await window.ISRApp.token();
+    const KEY = "isr-app-comm-auto-" + uid;
+    if (localStorage.getItem(KEY) && !localStorage.getItem("isr-comm-push-" + uid)) return;
+    await fsM.setDoc(fsM.doc(db, "residentPush", uid), { tokens: fsM.arrayUnion(tok), lang: LANG, t: fsM.serverTimestamp() }, { merge: true });
+    if (localStorage.getItem(KEY)) return;
+    const m = await import("../portal/community-push.js?v=6");
+    await m.enableInApp({ me: { uid }, t, LANG });
+    localStorage.setItem(KEY, "1");
+  } catch (e) { console.warn("app push", e); }
+}
+// The area right after the submission (Dragan 23.12.2026): a DJ who sent a mix on /guest and chose a password there has a login
+// but no access document yet; their own submission makes it a guest login (firestore.rules), before ISR has decided.
+// resident/guest.js shows the status until a mix is accepted. isrMix: the mix just sent, for a login that existed before.
+async function claimMix(u) {
+  let mix = ""; try { mix = localStorage.getItem("isrMix") || ""; } catch (e) {}
+  if (mix) {
+    let ok = true;
+    try { await fsM.updateDoc(fsM.doc(db, "guests", mix), { uid: u.uid }); } catch (e) { ok = e.code === "permission-denied" || e.code === "not-found"; }
+    if (ok) try { localStorage.removeItem("isrMix"); } catch (e) {}
+  }
+  if (acc) return;
+  try {
+    const l = (await fsM.getDocs(fsM.query(fsM.collection(db, "guests"), fsM.where("uid", "==", u.uid)))).docs.map(d => ({ id: d.id, ...d.data() }));
+    const yes = x => ["approved", "booked", "done"].includes(x.status) ? 1 : 0;
+    const g = l.sort((a, b) => yes(b) - yes(a) || (b.t?.seconds || 0) - (a.t?.seconds || 0))[0];
+    if (!g) return;
+    const ref = fsM.doc(db, "access", u.uid);
+    await fsM.setDoc(ref, { role: "guest", gid: g.id, name: g.name, email: u.email.toLowerCase(), slug: "guest-" + g.id, kind: "guest", via: "submission", t: fsM.serverTimestamp() });
+    acc = (await fsM.getDoc(ref)).data(); LOGIN_HOW = "Eigener Bereich nach der Mix-Einreichung";
+  } catch (e) { console.error(e); }
+}
 async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
-  unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); guestMode(false); previewMode(false); d0 = false;
+  unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); refMod?.stopReferral(); guestMode(false); previewMode(false); d0 = false;
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
-  import("../portal/chat.js?v=36").then(m => m.stopChat()).catch(() => {});
+  import("../portal/chat.js?v=54").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) return show("login");
   show("loading");
@@ -271,10 +314,11 @@ async function onAuth(u) {
   if (guestInvite && u.email.toLowerCase() === String(guestInvite.email).toLowerCase()) try {
     const ref = fsM.doc(db, "access", u.uid);
     if (!acc && !d0) { await fsM.setDoc(ref, { role: "guest", gid: guestInvite.gid, name: guestInvite.name, email: u.email.toLowerCase(), slug: "guest-" + guestInvite.gid, bookKey: GUESTKEY, kind: guestInvite.kind, t: fsM.serverTimestamp() }); window.plausible?.("Guest login"); }
-    else if (acc && acc.role === "guest" && acc.bookKey !== GUESTKEY && acc.gid === guestInvite.gid) await fsM.updateDoc(ref, { bookKey: GUESTKEY, kind: guestInvite.kind });
+    else if (acc && acc.role === "guest" && acc.bookKey !== GUESTKEY) await fsM.updateDoc(ref, { bookKey: GUESTKEY, kind: guestInvite.kind, ...(acc.gid !== guestInvite.gid ? { gid: guestInvite.gid, name: guestInvite.name } : {}) });
     const d = await fsM.getDoc(ref); acc = d.exists() && !d.data().disabled ? d.data() : null;
   } catch (e) { console.error(e); }
   if (!acc && guestInvite) { show("login"); return setMsg($("#lMsg"), "Something went wrong with your guest login. Please reply to our email and we'll sort it out.", "err"); }
+  if (acc ? acc.role === "guest" : !d0) await claimMix(u);
   if (!acc) return waiting(u);
   if (acc.role === "preview" && previewEnded()) return previewOver(u);
   saveLangs(u.uid);
@@ -286,34 +330,49 @@ async function onAuth(u) {
   // Preferred language (Dragan 19.12.2026): every DJ picks it once before Mission Control opens; it is used everywhere
   // (Mission Control, community chat, our emails and Instagram messages), the browser language is only the suggestion
   if (!LANGS[acc.lang]) return chooseLang(u.uid);
+  // DJ name (Dragan 20.12.2026): always exactly the DJ name, never the Patreon name. scripts/patreon_logins.py takes it from
+  // the DJ's bookings and submissions; when there is none yet, the DJ enters it once here before Mission Control opens
+  if (acc.nameMissing && acc.role !== "guest") return chooseDjName(u.uid);
   if (acc.lang !== LANG) {
     if (LANG_IN_URL) await saveLang(u.uid, LANG).catch(() => {}); // ?lang=xx in the address is the DJ's own pick right now
     else if ((() => { try { return sessionStorage.getItem(SESSION_LANG) === LANG; } catch (e) { return false; } })()) {} // only for this session
     else return useLang(acc.lang); // another browser or device: show their language
   }
-  if (acc.role === "guest") return startGuestMode();
-  if (acc.role === "preview") startPreview(u);
+  if (acc.role === "guest" && !(peeking() && await invitedGuest())) return startGuestMode();
+  if (acc.role === "guest") startPeek(u);
+  else if (acc.role === "preview") startPreview(u);
   $("#hello").textContent = t("Hi {name}", { name: acc.name }); watchFans();
   $("#sDate").min = ibizaDay(); checkDeadline();
   show("portal"); watchLists(); loadPage(); startSlots();
+  if (window.ISRApp?.native && acc.role !== "guest" && acc.role !== "preview") appPush(u.uid);
   // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
   // /resident/#community-general opens a channel of the community (link in its push notifications)
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
-  import("../portal/chat.js?v=36").then(m => m.watchChat(acc.slug)).catch(() => {});
+  import("../portal/chat.js?v=54").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
-  import("../portal/community.js?v=27").then(m => {
-    const c = m.startCommunity({ root: $("#community"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW });
+  import("../portal/community.js?v=39").then(m => {
+    const c = m.startCommunity({ root: $("#community"), residents: $("#residents"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW,
+      toChat: () => document.querySelector('[data-tab="community"]').click(),
+      onBell: () => { const b = document.querySelector('[data-tab="settings"]'); b.click(); b.scrollIntoView({ behavior: "smooth", block: "start" }); } });
     const ch = location.hash.match(/^#community-(\w+)/); if (ch) c.go(ch[1]);
     COMM = c; unsub.push(() => { c.stop(); if (COMM === c) COMM = null; });
     if (document.querySelector('[data-tab="community"]').getAttribute("aria-selected") === "true") c.show();
+    if (document.querySelector('[data-tab="residents"]').getAttribute("aria-selected") === "true") c.showResidents();
     // one-time note about the languages, right after the language choice; the "New in Mission Control" window only on a later visit
     m.languageNote({ me, acc: PREVIEW ? { ...acc, test: true } : acc, t, LANG }).then(shown => shown === false && !PREVIEW
       && import("../portal/whatsnew.js?v=1").then(w => w.whatsNew({ me, acc, t, LANG }))).catch(() => {});
   }).catch(err => console.error(err));
-  import("./tracks.js?v=45").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./tracks.js?v=63").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
   if (PREVIEW) return; // no prize wheel and no push banner in the preview
-  import("./wheel.js?v=63").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }))).catch(err => console.error(err));
+  // Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026)
+  // live for all residents since Dragan's OK (21.12.2026); hidden in the sneak peeks for guests and former residents (CSS .preview/.guest)
+  import("./referral.js?v=18").then(m => { refMod = m; m.startReferral(me, acc, unsub);
+    if (document.querySelector('[data-tab="invite"]').getAttribute("aria-selected") === "true") m.openReferral(); }).catch(err => console.error(err));
+  import("./wheel.js?v=82").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }))).catch(err => console.error(err));
   watchPushNudge();
+  // notifications: all on by default, managed under "Settings" (Dragan 22.12.2026)
+  import("../portal/community-push.js?v=6").then(m => { if (me === u) unsub.push(m.startNotifications({ me: u, t, LANG, box: $("#notifyBox"),
+    tab: document.querySelector('[data-tab="settings"]'), chatTab: document.querySelector('[data-tab="community"]'), onState: on => $("#community .cbell")?.classList.toggle("on", on) })); }).catch(err => console.error(err));
 }
 
 // Preview of Mission Control for former residents (Dragan 19.12.2026). scripts/preview_invites.py makes their login
@@ -324,16 +383,16 @@ async function onAuth(u) {
 const PREVIEW_DAYS = 14;
 const previewStartMs = () => acc?.previewStart?.toMillis ? acc.previewStart.toMillis() : 0;
 const previewEnded = () => !acc.test && previewStartMs() > 0 && Date.now() > previewStartMs() + PREVIEW_DAYS * 864e5;
-const OPEN_PANELS = ["book", "community", "chat", "merch"]; // reading these is the preview; the rest is shown, but locked
+const OPEN_PANELS = ["book", "community", "residents", "chat", "merch"]; // reading these is the preview; the rest is shown, but locked
 function previewMode(on) {
-  PREVIEW = on;
+  PREVIEW = on; if (!on) PEEK = false;
   $("#portal").classList.toggle("preview", on);
   $("#previewNote").classList.toggle("hidden", !on);
   $("#previewTiers").classList.add("hidden");  // residencies only after a tap on "Become a resident again" (Dragan 19.12.2026)
   document.querySelectorAll("[data-panel] > .pvlock").forEach(x => x.remove());
   if (on) document.querySelectorAll("[data-panel]").forEach(p => {
     if (OPEN_PANELS.includes(p.dataset.panel) || ["gbook", "locked"].includes(p.dataset.panel)) return;
-    p.insertAdjacentHTML("afterbegin", `<p class="pvlock">🔒 ${esc(t("Only for Residents"))} · ${esc(t("This is how it works. Rejoin as a resident to use it."))}</p>`);
+    p.insertAdjacentHTML("afterbegin", `<p class="pvlock">🔒 ${esc(t("Only for Residents"))} · ${esc(t(PEEK ? "This is how it works. Become a resident to use it." : "This is how it works. Rejoin as a resident to use it."))}</p>`);
   });
 }
 function startPreview(u) {
@@ -355,6 +414,36 @@ function startPreview(u) {
     if (a && a.role !== "preview" && !a.disabled && PREVIEW) onAuth(u);
   }, () => {}));
 }
+// Sneak peek for invited guests (Dragan 20.12.2026): a guest with a resident invitation (guests/{gid}.residentInviteAt)
+// can switch from the guest area to the resident Mission Control and look around, exactly like a former resident's
+// preview (community chat and booking calendar to read, the rest locked), as long as the invitation stands. Back with
+// "Back to my guest area". Joining on Patreon with this login's email makes it a resident login (patreon_logins.py).
+const PEEK_KEY = "isr-peek";
+const peeking = () => { try { return sessionStorage.getItem(PEEK_KEY) === "1"; } catch (e) { return false; } };
+async function invitedGuest() {
+  if (!acc?.gid) return false;
+  try { const d = await fsM.getDoc(fsM.doc(db, "guests", acc.gid)); return !!(d.exists() && d.data().residentInviteAt); } catch (e) { return false; }
+}
+function startPeek(u) {
+  PEEK = true; previewMode(true);
+  logActivity("peek", "Resident-Vorschau angesehen (Gast)");
+  $("#previewNote").innerHTML = `<h2>${esc(t("You're invited to become a Resident DJ"))}</h2>
+    <p>${esc(t("This is the Mission Control of our Resident DJs. Look around and see how everything works: you can read the community chats and the booking calendar. Everything else is shown, but only residents can use it."))}</p>
+    <div class="actions"><button type="button" class="btn" data-pvtiers>${esc(t("Become a Resident"))}</button>
+    <button type="button" class="btn ghost" data-unpeek>${esc(t("Back to my guest area"))}</button></div>`;
+  previewTiers($("#previewTiers"));
+  // joined on Patreon: the server makes this a resident login; open the full Mission Control
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "access", u.uid), d => {
+    const a = d.exists() ? d.data() : null;
+    if (a && a.role !== "guest" && !a.disabled && PEEK) { try { sessionStorage.removeItem(PEEK_KEY); } catch (e) {} onAuth(u); }
+  }, () => {}));
+}
+document.addEventListener("click", e => {
+  const on = e.target.closest("[data-peek]"), off = e.target.closest("[data-unpeek]");
+  if (!(on || off) || !me) return;
+  try { on ? sessionStorage.setItem(PEEK_KEY, "1") : sessionStorage.removeItem(PEEK_KEY); } catch (e) {}
+  scrollTo(0, 0); onAuth(me);
+});
 function previewOver(u) {
   $("#peBody").innerHTML = `<p>${esc(t("Your preview of Mission Control has ended. We'd love to have you back on Ibiza Stardust Radio!"))}</p>
     <p>${esc(t("Rejoin as a resident on Patreon and this login becomes your full Mission Control within a few minutes, nothing else to do."))}</p>
@@ -404,6 +493,7 @@ document.addEventListener("click", e => {
   if (!e.target.closest("[data-pvtiers]")) return;
   $("#pvToast")?.classList.remove("on");
   const box = $("#previewEnd").offsetParent ? $("#peTiers") : $("#previewTiers");
+  if (!box.childElementCount) previewTiers(box); // invited guests open the residencies from their guest area too
   box.classList.remove("hidden");
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 });
@@ -424,7 +514,7 @@ document.addEventListener("submit", previewBlocked, true);
 function previewToast() {
   let el = $("#pvToast");
   if (!el) { el = document.createElement("div"); el.id = "pvToast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
-  el.innerHTML = `🔒 ${esc(t("Only for Residents"))}. <button type="button" class="linkbtn" data-pvtiers>${esc(t("Become a resident again"))}</button>`;
+  el.innerHTML = `🔒 ${esc(t("Only for Residents"))}. <button type="button" class="linkbtn" data-pvtiers>${esc(t(PEEK ? "Become a Resident" : "Become a resident again"))}</button>`;
   el.classList.add("on"); clearTimeout(previewToast.h); previewToast.h = setTimeout(() => el.classList.remove("on"), 4000);
 }
 
@@ -443,6 +533,18 @@ function chooseLang(uid) {
     const code = $("#langSel").value, b = $("#langForm button"); b.disabled = true;
     try { await saveLang(uid, code); useLang(code); }
     catch (err) { b.disabled = false; setMsg($("#langMsg"), niceError(err), "err"); }
+  };
+}
+
+function chooseDjName(uid) {
+  show("djChoice");
+  $("#djForm").onsubmit = async e => {
+    e.preventDefault();
+    const name = $("#djSel").value.trim().replace(/\s+/g, " "), b = $("#djForm button");
+    if (name.length < 2) return setMsg($("#djMsg"), "Please enter your DJ name.", "err");
+    b.disabled = true;
+    try { await fsM.updateDoc(fsM.doc(db, "access", uid), { name, nameMissing: fsM.deleteField() }); location.reload(); }
+    catch (err) { b.disabled = false; setMsg($("#djMsg"), niceError(err), "err"); }
   };
 }
 
@@ -476,6 +578,7 @@ document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click",
   if (panel === "locked" && guestMod) $("#lockedCard").innerHTML = guestMod.lockedPanel(b.dataset.tab);
   document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== panel));
   if (COMM) b.dataset.tab === "community" ? COMM.show() : COMM.hide();
+  if (COMM && b.dataset.tab === "residents") COMM.showResidents();
 }));
 
 // Guest version of Mission Control (resident/guest.js, Dragan 15.12.2026): same page, everything but booking and push
@@ -484,6 +587,7 @@ function guestMode(on) {
   GUEST = on;
   $("#portal").classList.toggle("guest", on);
   $("#guestNote").classList.toggle("hidden", !on);
+  if (!on) guestMod?.applicant(false);
   if (!on) $("#residentInvite").classList.add("hidden"); // only invited guests see it (resident/guest.js)
   document.querySelectorAll("[data-tab]").forEach(b => {
     const lock = on && !["book", "push", "merch"].includes(b.dataset.tab); // the shop is open to guests too (Dragan 15.12.2026)
@@ -537,15 +641,15 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=31"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=54"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
   document.querySelector(`[data-tab="${deep === "push" ? "push" : "book"}"]`).click();
   let booked = [];
-  guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); } });
+  guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); }, reload: () => onAuth(me) });
   // the push tab works like for residents, with the guest's booked show
-  import("./push.js?v=34").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
+  import("./push.js?v=52").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
 }
 
 // pre-launch: until the new website is public, residents can only prepare their page; the other tabs are greyed out.
@@ -803,9 +907,12 @@ async function startArchive() {
   } catch (err) { box.innerHTML = `<p class="mute">${t("Could not load right now. Please try again later.")}</p>`; }
 }
 document.querySelector('[data-tab="archive"]').addEventListener("click", () => { if (!GUEST) startArchive(); });
+// Fast-Track invitations (resident/referral.js): the link is made the first time the tab is opened
+let refMod = null;
+document.querySelector('[data-tab="invite"]').addEventListener("click", () => { if (!GUEST && refMod) refMod.openReferral(); });
 // push message for one of the coming shows, paid with PayPal or won on the prize wheel (resident/push.js, Dragan 15.12.2026)
 let pushMod = null;
-document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=34")
+document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=52")
   .then(m => { pushMod = m; m.startPush(me, acc, unsub, MINE); }).catch(err => console.error(err)); });
 
 // Push message advertised inside Mission Control (Dragan 18.12.2026, instead of the two Koalendar emails: after the
@@ -860,7 +967,7 @@ document.addEventListener("click", e => {
   logActivity("push nudge", key);
   window.plausible?.("Push nudge");
   document.querySelector('[data-tab="push"]').click();
-  import("./push.js?v=34").then(m => m.preselect(key)).catch(err => console.error(err));
+  import("./push.js?v=52").then(m => m.preselect(key)).catch(err => console.error(err));
   document.querySelector('[data-tab="push"]').scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
@@ -877,7 +984,7 @@ function wheelCredit() {
   const pool = [...WINS].sort(), used = {};
   if (pool.length) {
     const plan = PLAN(), w = perWeek(plan), base = tierMax(SLOTCFG, plan), by = {};
-    ALLMINE.forEach(x => { const m = x.date.slice(0, 7); if (m >= pool[0]) (by[m] ||= []).push(x.date); });
+    LIMMINE().forEach(x => { const m = x.date.slice(0, 7); if (m >= pool[0]) (by[m] ||= []).push(x.date); });
     for (const m of Object.keys(by).sort()) {
       const ds = by[m]; let over = 0;
       if (w) { const wk = {}; ds.forEach(d => { wk[mondayOf(d)] = (wk[mondayOf(d)] || 0) + 1; }); over = Object.values(wk).reduce((a, n) => a + Math.max(0, n - w), 0); }
@@ -893,9 +1000,9 @@ const maxFor = month => { if (perWeek(PLAN())) return 0; const m = tierMax(SLOTC
 // weekly profiles: is the Monday–Sunday week of this date already full? (prize-wheel extra slots still allowed)
 const weekFull = date => {
   const w = perWeek(PLAN()); if (!w) return false;
-  const inWeek = ALLMINE.filter(m => mondayOf(m.date) === mondayOf(date)).length;
+  const inWeek = LIMMINE().filter(m => mondayOf(m.date) === mondayOf(date)).length;
   if (inWeek < w) return false;
-  const month = date.slice(0, 7), mine = ALLMINE.filter(m => m.date.slice(0, 7) === month);
+  const month = date.slice(0, 7), mine = LIMMINE().filter(m => m.date.slice(0, 7) === month);
   const extra = mine.length - new Set(mine.map(m => mondayOf(m.date))).size;
   return extra >= extraFor(month);
 };
@@ -921,7 +1028,7 @@ function startSlots() {
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "slots"), d => { SLOTCFG = d.exists() ? { ...DEFAULT, ...d.data() } : DEFAULT; watchWeek(); }, () => watchWeek()));
   // bookings in the station calendar that were not made here (Koalendar, fixed slots): calbook/{uid}, from the calendar sync
   unsub.push(fsM.onSnapshot(fsM.doc(db, "calbook", me.uid), d => {
-    CALMINE = (d.exists() ? d.data().items || [] : []).map(x => ({ id: `${x.date}_${pad(x.hour)}`, date: x.date, hour: +x.hour, cal: true, fixed: !!x.fixed }));
+    CALMINE = (d.exists() ? d.data().items || [] : []).map(x => ({ id: `${x.date}_${pad(x.hour)}`, date: x.date, hour: +x.hour, cal: true, fixed: !!x.fixed, guest: !!x.guest }));
     showMine();
   }, () => {}));
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("uid", "==", me.uid)), s => {
@@ -931,6 +1038,8 @@ function startSlots() {
   unsub.push(() => weekUnsub && weekUnsub());
 }
 let SLOTMINE = [], CALMINE = [];
+// guest or supporter slots booked before the DJ became a resident (calbook guest: true) are listed, but never count towards the limit
+const LIMMINE = () => ALLMINE.filter(x => !x.guest);
 function showMine() {
     const own = new Set(SLOTMINE.map(x => `${x.date}_${pad(x.hour)}`));
     ALLMINE = [...SLOTMINE, ...CALMINE.filter(x => !own.has(x.id))];
@@ -945,7 +1054,7 @@ function showMine() {
     tierInfo();
     $("#bMine").innerHTML = MINE.map(x => { const c = calendarLinks(x.date, x.hour);
       return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}${ltHTML(x.date, x.hour)}
-      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">${t("Add to Google Calendar")}</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">${t("Apple / Outlook calendar")}</a>${x.cal ? `<span class="mute small">${t(x.fixed ? "Your fixed slot" : "Booked in Koalendar")}</span>` : isLate(x.date) ? `<span class="mute small">${t("Fixed, the cancel deadline has passed")}</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">${t("Cancel")}</button>`}${pushCell(x)}</div></li>`; }).join("") + AIRED.map(x => `<li class="mute"><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}<br><span class="small">${t("Already aired")}</span></li>`).join("")
+      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">${t("Add to Google Calendar")}</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">${t("Apple / Outlook calendar")}</a>${x.cal ? `<span class="mute small">${t(x.guest ? "Your guest slot" : x.fixed ? "Your fixed slot" : "Booked in Koalendar")}</span>` : isLate(x.date) ? `<span class="mute small">${t("Fixed, the cancel deadline has passed")}</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">${t("Cancel")}</button>`}${pushCell(x)}</div></li>`; }).join("") + AIRED.map(x => `<li class="mute"><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}<br><span class="small">${t("Already aired")}</span></li>`).join("")
       || `<li class="mute">${t("No slots booked yet.")}</li>`;
     if (MONTH && $("#bCal").childElementCount) drawCal();
     drawPushNudge(); if (TIP) pushTip(TIP);
@@ -973,7 +1082,7 @@ function watchWeek() {
 // a day is only highlighted while the resident may still book in it: monthly limit (Patreon tier + prize-wheel extra
 // slots) and, for the weekly tiers, the week. Before, days stayed highlighted with the limit used up and only the tap said
 // no, so it looked as if one more slot was allowed (St:rM, 17.12.2026)
-const monthFull = date => { const m = date.slice(0, 7), max = maxFor(m); return !!max && ALLMINE.filter(x => x.date.slice(0, 7) === m).length >= max; };
+const monthFull = date => { const m = date.slice(0, 7), max = maxFor(m); return !!max && LIMMINE().filter(x => x.date.slice(0, 7) === m).length >= max; };
 const isOpen = date => !monthFull(date) && !weekFull(date) && freeHours(date).length > 0;
 const hasMine = date => ALLMINE.some(m => m.date === date && !isPast(m.date, m.hour));
 // weekday heads Monday to Sunday in the resident's language (1 Jan 2024 was a Monday)
@@ -1001,9 +1110,9 @@ function drawTimes() {
 }
 $("#bCal").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { SEL = b.dataset.day; drawCal(); } });
 function tierInfo() {
-  const month = ibizaNow().date.slice(0, 7), cr = wheelCredit(), max = maxFor(month) && maxFor(month) - cr.freeFor(month), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
+  const month = ibizaNow().date.slice(0, 7), cr = wheelCredit(), max = maxFor(month) && maxFor(month) - cr.freeFor(month), used = LIMMINE().filter(m => m.date.slice(0, 7) === month).length;
   const nb = cr.left ? tn(cr.left, "{n} extra slot left, book it whenever you like", "{n} extra slots left, book them whenever you like") + " 🎡" : "";
-  const pw = perWeek(PLAN()), wUsed = ALLMINE.filter(m => mondayOf(m.date) === mondayOf(ibizaNow().date)).length;
+  const pw = perWeek(PLAN()), wUsed = LIMMINE().filter(m => mondayOf(m.date) === mondayOf(ibizaNow().date)).length;
   $("#bTier").textContent = (pw ? t("You can book 1 slot per week ({used} booked this week).", { used: wUsed }) + " " : "") + (max ? tn(max, "You can book {n} slot this month ({used} booked).", "You can book {n} slots this month ({used} booked).", { used }) + " " : "") + (nb ? t("Prize wheel: {list}.", { list: nb }) + " " : "") + t("Slots can be booked from Tuesday of next week on (Mondays are reserved).");
 }
 $("#bPrev").addEventListener("click", () => { MONTH = addDays(MONTH + "-01", -1).slice(0, 7); SEL = null; watchWeek(); });
@@ -1019,13 +1128,13 @@ document.addEventListener("click", async e => {
   }
   if (b.dataset.book) {
     const [date, hour] = b.dataset.book.split("_");
-    const month = date.slice(0, 7), max = maxFor(month), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
+    const month = date.slice(0, 7), max = maxFor(month), used = LIMMINE().filter(m => m.date.slice(0, 7) === month).length;
     if (max && used >= max) return setMsg(msg, tn(max, "You've already booked {used} of {n} slot for {month}. Cancel one first if you'd like a different time.", "You've already booked {used} of {n} slots for {month}. Cancel one first if you'd like a different time.", { used, month: new Date(date + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", month: "long" }) }), "err");
     if (weekFull(date)) return setMsg(msg, t("You've already booked a slot in this week. Cancel it first if you'd like a different time."), "err");
     // a booking above the tier's limit uses a prize-wheel extra slot (Dragan 19.12.2026): it comes on top of the regular
     // slots of that month and needs an active residency; scripts/booking_rules.py cancels it if the login gets locked
     const pw = perWeek(PLAN()), base = tierMax(SLOTCFG, PLAN());
-    const extra = WINS.length > 0 && (pw ? ALLMINE.filter(m => mondayOf(m.date) === mondayOf(date)).length >= pw : !!base && used >= base);
+    const extra = WINS.length > 0 && (pw ? LIMMINE().filter(m => mondayOf(m.date) === mondayOf(date)).length >= pw : !!base && used >= base);
     if (!confirm(t("Book {day}, {hour} (Ibiza time)?", { day: dayLabel(date), hour: hourLabel(hour) }) + (extra ? "\n\n🎡 " + t("This is your extra slot from the prize wheel. It needs an active residency: if your residency ends before this date, the extra slot is cancelled.") : ""))) return;
     b.disabled = true;
     try {
@@ -1069,8 +1178,9 @@ function watchLists() {
   unsub.push(fsM.onSnapshot(mine("shows"), s => {
     const l = sorted(s);
     $("#showList").innerHTML = l.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(t(STATUS[x.status]?.[0] || x.status))}</span></h3>
-      <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(t(FREQ[x.freq] || "")) : ""} · ${esc(x.origName || x.fileName)}</div>
+      <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(t(FREQ[x.freq] || "")) : ""}${x.origName || x.fileName ? " · " + esc(x.origName || x.fileName) : ""}</div>
       <div class="mute small">${t("Instagram promo:")} ${x.postAt && ibizaToDate(...x.postAt.split("T")) ? atHTML(ibizaToDate(...x.postAt.split("T"))) : esc(t("3 days before your show (standard)"))}</div>
+      ${promoFix(x)}
       ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">${t("Delete this upload")}</button>` : ""}</li>`).join("") || `<li class="mute">${t("No shows uploaded yet.")}</li>`;
   }));
   unsub.push(fsM.onSnapshot(mine("publish"), s => {
@@ -1162,7 +1272,51 @@ $("#pubList").addEventListener("click", async e => {
     await fsM.deleteDoc(fsM.doc(db, "publish", id));
   } catch (err) { alert(niceError(err)); }
 });
+// Missing promo parts (19.12.2026): shows sent with the old Google Form have no caption, and some have no usable portrait
+// (archive_drive.promotion marks them noPhoto). Their row in "2. Resident Promotion" is already there; what the DJ adds here
+// goes into it (promoDirty), so the poster run can make the Instagram post.
+function promoFix(x) {
+  if (!["new", "form"].includes(x.status) || (x.airDate || "") < ibizaDay() || x.promoDirty) return "";
+  const cap = !x.caption, photo = !!x.noPhoto;
+  if (!cap && !photo) return "";
+  return `<div class="promofix" data-fix="${esc(x.id)}">
+    ${cap ? `<p class="msg err">${esc(t("Please add your Instagram caption, so we can promote your show."))}</p>
+      <label>${esc(t("Instagram caption"))}</label><textarea data-fixcap maxlength="2200" rows="5"></textarea>` : ""}
+    ${photo ? `<p class="msg err">${esc(t("Please add a portrait photo for your Instagram promo."))}</p>` : ""}
+    ${photo ? "" : `<label>${esc(t("Your portrait photo for the Instagram promo (optional)"))}</label>`}
+    <input type="file" data-fixphoto accept="image/*,.heic">
+    <button type="button" data-fixsave="${esc(x.id)}">${esc(t("Save"))}</button><p class="msg" data-fixmsg></p></div>`;
+}
+async function savePromoFix(id, box) {
+  const msg = box.querySelector("[data-fixmsg]"), btn = box.querySelector("[data-fixsave]");
+  const capEl = box.querySelector("[data-fixcap]"), photo = box.querySelector("[data-fixphoto]").files[0];
+  const caption = capEl ? capEl.value.trim() : null;
+  if (capEl && !caption) return setMsg(msg, "Please add your Instagram caption, so we can promote your show.", "err");
+  if (caption) {
+    const c = countTags(caption);
+    if (c.at > 20) return setMsg(msg, "Please tag at most 20 artists in your caption.", "err");
+    if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
+  }
+  if (!capEl && !photo) return setMsg(msg, "Please add a portrait photo for your Instagram promo.", "err");
+  if (photo && (photo.size > 3e8 || !/^image\//.test(typeOf(photo)))) return setMsg(msg, t('"{name}" is not a photo. Please choose a JPG, PNG or HEIC photo.', { name: photo.name }), "err");
+  btn.disabled = true;
+  try {
+    const d = await fsM.getDoc(fsM.doc(db, "shows", id)), sh = d.data() || {};
+    if (photo) {
+      setMsg(msg, t("Uploading your photo… {p}%", { p: 0 }));
+      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(photo.name)}`, photo, null, typeOf(photo), p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
+      await fsM.addDoc(fsM.collection(db, "promo"), {
+        uid: me.uid, slug: acc.slug, name: acc.name, caption: caption || sh.caption || "", instagram: "", showDate: sh.airDate,
+        files: [{ path: ppath, name: photo.name, type: typeOf(photo) }], status: "new", t: fsM.serverTimestamp()
+      });
+    }
+    await fsM.updateDoc(fsM.doc(db, "shows", id), { ...(caption ? { caption } : {}), promoDirty: true });
+    setMsg(msg, "Saved ✓", "ok");
+  } catch (err) { btn.disabled = false; setMsg(msg, niceError(err), "err"); }
+}
 $("#showList").addEventListener("click", async e => {
+  const fix = e.target.dataset.fixsave;
+  if (fix) return savePromoFix(fix, e.target.closest(".promofix"));
   const id = e.target.dataset.delShow; if (!id || !confirm(t("Delete this upload?"))) return;
   try {
     const d = await fsM.getDoc(fsM.doc(db, "shows", id));

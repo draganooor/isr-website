@@ -24,6 +24,12 @@ service cloud.firestore {
     function preview() { return signedIn() && exists(/databases/$(db)/documents/access/$(request.auth.uid))
       && acc().get('role', '') == 'preview'
       && (acc().get('previewStart', null) == null || request.time < acc().previewStart + duration.value(14, 'd')); }
+    // Sneak peek for guests (Dragan 20.12.2026): a guest login whose guest has a resident invitation
+    // (guests/{gid}.residentInviteAt, scripts/resident_invites.py) may read the same as a former resident's preview:
+    // the community chat and the booking calendar, nothing else, no writes.
+    function guestPeek() { return signedIn() && exists(/databases/$(db)/documents/access/$(request.auth.uid))
+      && acc().get('role', '') == 'guest' && acc().get('disabled', false) != true && acc().get('gid', '') != ''
+      && get(/databases/$(db)/documents/guests/$(acc().gid)).data.get('residentInviteAt', null) != null; }
     function ownNew() { return resident() && request.resource.data.uid == request.auth.uid
       && request.resource.data.slug == acc().slug && request.resource.data.status == 'new' && capOk(); }
     // Instagram's caption limit
@@ -41,6 +47,7 @@ service cloud.firestore {
     function guestKeyOk(k) { return signedIn() && k is string && k.size() >= 20 && request.auth.token.email is string
       && exists(/databases/$(db)/documents/guestBook/$(k))
       && guestKey(k).email.lower() == request.auth.token.email.lower(); }
+    function ownMix(gid) { return get(/databases/$(db)/documents/guests/$(gid)).data; }
     // which login belongs to which resident page (written by the admin page)
     match /access/{uid} {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
@@ -55,15 +62,35 @@ service cloud.firestore {
         && request.resource.data.kind == guestKey(request.resource.data.bookKey).kind
         && request.resource.data.email == request.auth.token.email.lower()
         && request.resource.data.slug == 'guest-' + request.resource.data.gid;
-      // a later key of the same guest (e.g. the Supporter slot after a donation) replaces the old one
+      // Area right after the submission (Dragan 23.12.2026, guest/app.js + resident/app.js claimMix): a DJ who has sent a mix
+      // may open a guest login for it before ISR has decided. It holds no booking key, so nothing can be booked with it.
+      allow create: if signedIn() && request.auth.uid == uid && request.auth.token.email is string
+        && request.resource.data.keys().hasOnly(['role', 'gid', 'name', 'email', 'slug', 'kind', 'via', 't'])
+        && request.resource.data.role == 'guest' && request.resource.data.kind == 'guest'
+        && request.resource.data.via == 'submission' && request.resource.data.t == request.time
+        && ownMix(request.resource.data.gid).uid == uid && request.resource.data.name == ownMix(request.resource.data.gid).name
+        && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.slug == 'guest-' + request.resource.data.gid;
+      // another mix of the same DJ was accepted: the login moves on to that one
       allow update: if signedIn() && request.auth.uid == uid && resource.data.get('role', '') == 'guest'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bookKey', 'kind'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gid', 'name'])
+        && ownMix(request.resource.data.gid).uid == uid && request.resource.data.name == ownMix(request.resource.data.gid).name
+        && ownMix(request.resource.data.gid).status in ['approved', 'booked', 'done'];
+      // a later key (the Supporter slot after a donation, or the acceptance of a later mix) replaces the old one
+      allow update: if signedIn() && request.auth.uid == uid && resource.data.get('role', '') == 'guest'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bookKey', 'kind', 'gid', 'name'])
         && guestKeyOk(request.resource.data.bookKey)
-        && guestKey(request.resource.data.bookKey).gid == resource.data.gid
+        && guestKey(request.resource.data.bookKey).gid == request.resource.data.gid
+        && (request.resource.data.name == resource.data.name || request.resource.data.name == guestKey(request.resource.data.bookKey).name)
         && request.resource.data.kind == guestKey(request.resource.data.bookKey).kind;
       // the resident clears their used invite after setting a password
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['invite']) && !('invite' in request.resource.data);
+      // a resident whose DJ name we could not find anywhere enters it once at the first login (resident/app.js chooseDjName)
+      allow update: if signedIn() && request.auth.uid == uid && resource.data.get('nameMissing', false) == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'nameMissing'])
+        && !('nameMissing' in request.resource.data)
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80;
       // the resident's browser languages (resident/app.js saveLangs), read by scripts/resident_langs.py
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['langs'])
@@ -116,6 +143,10 @@ service cloud.firestore {
     match /verify/{token} {
       allow create: if token.size() == 48 && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t == request.time;
     }
+    // announcement also by email / Instagram (portal/community.js askAlsoSend, scripts/community_announce.py)
+    match /announceOut/{id} {
+      allow read, write: if admin();
+    }
     // outgoing emails, sent by the "Trigger Email" extension
     match /mail/{id} {
       allow create: if admin();
@@ -125,7 +156,12 @@ service cloud.firestore {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if ownNew();
       allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new');
-      allow update: if admin();
+      // the DJ adds a missing Instagram caption (or a new promo photo, see promo) to a show that still lies ahead:
+      // only caption and the flag promoDirty, which tells archive_drive.promotion to refresh the promotion row
+      allow update: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status in ['new', 'form']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption', 'promoDirty'])
+        && request.resource.data.promoDirty == true
+        && request.resource.data.get('caption', '') is string && request.resource.data.get('caption', '').size() <= 2200);
     }
     // Mixcloud upload, SoundCloud upload and SoundCloud repost requests (resident area → archive_drive.publish → the
     // old forms' sheets, read by ISR's uploader): the DJ uploads mix (path) and cover (coverPath) and writes title, genre, text
@@ -154,14 +190,19 @@ service cloud.firestore {
       allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new');
       allow update: if admin();
     }
-    // guest DJ submissions from /guest (visitors are signed in anonymously, no account).
+    // guest DJ submissions from /guest (visitors are signed in anonymously; after sending, a password turns that visitor
+    // into a login with the same uid, so the mixes stay theirs).
     // One document per mix; only ISR reads them all. The admin page approves, books and archives them.
     match /guests/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid) || (member() && acc().get('gid', '') == id);
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'new' && request.resource.data.t == request.time
         && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'instagram', 'title', 'caption', 'path', 'fileName',
-             'size', 'converted', 'origName', 'photoPath', 'photoName', 'status', 't', 'genre', 'country', 'experience', 'firstName', 'lastName'])
+             'size', 'converted', 'origName', 'photoPath', 'photoName', 'status', 't', 'genre', 'country', 'experience', 'firstName', 'lastName', 'ref', 'fastTrack'])
+        // Fast-Track mix through a resident's personal link (refCodes, Dragan 20.12.2026): ref = an existing code, fastTrack true
+        && ((!('ref' in request.resource.data) && !('fastTrack' in request.resource.data))
+            || (request.resource.data.ref is string && request.resource.data.ref.size() >= 8 && request.resource.data.ref.size() <= 40
+                && exists(/databases/$(db)/documents/refCodes/$(request.resource.data.ref)) && request.resource.data.fastTrack == true))
         && (!('firstName' in request.resource.data) || (request.resource.data.firstName is string && request.resource.data.firstName.size() <= 60))
         && (!('lastName' in request.resource.data) || (request.resource.data.lastName is string && request.resource.data.lastName.size() <= 60))
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
@@ -174,6 +215,25 @@ service cloud.firestore {
         && request.resource.data.experience in ['under 1 year', '1 - 5 years', 'more than 5 years']
         && request.resource.data.path.matches('guests/' + request.auth.uid + '/.+')
         && request.resource.data.photoPath.matches('guests/' + request.auth.uid + '/.+');
+      // a DJ who already had a login sent the mix logged out: the login takes it over. The document id is known only to the
+      // browser that sent the mix, and the email of the mix must be the one of the login.
+      allow update: if signedIn() && request.auth.token.email is string && resource.data.status == 'new'
+        && resource.data.email.lower() == request.auth.token.email.lower()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if admin();
+    }
+    // caption + portrait of a booked guest for the Instagram post of the show (Mission Control, resident/guest.js; Dragan
+    // 20.12.2026, replaces the old Google Form "Guest Promotion"). One per guest (id = guests/{gid}), sent once; the calendar
+    // sync writes it into the sheet "1. Guest Promotion" (scripts/archive_drive.py guest_promotion).
+    match /guestPromo/{gid} {
+      allow read: if admin() || (member() && acc().get('role', '') == 'guest' && acc().get('gid', '') == gid);
+      allow create: if member() && acc().get('role', '') == 'guest' && acc().get('gid', '') == gid
+        && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'new' && request.resource.data.t == request.time
+        && request.resource.data.keys().hasOnly(['uid', 'caption', 'photoPath', 'photoName', 'useSubmission', 'status', 't'])
+        && request.resource.data.caption is string && request.resource.data.caption.size() > 0 && request.resource.data.caption.size() <= 2200
+        && ((request.resource.data.get('useSubmission', false) == true && !('photoPath' in request.resource.data))
+            || (request.resource.data.photoPath is string && request.resource.data.photoPath.matches('guests/' + request.auth.uid + '/.+')
+                && request.resource.data.photoName is string && request.resource.data.photoName.size() <= 200));
       allow update, delete: if admin();
     }
     // tracks a resident sends for the daily rotation (tab "Your Tracks"); ISR accepts or declines them on the admin page,
@@ -233,9 +293,66 @@ service cloud.firestore {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if member() && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
-        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'pack', 'order', 'status', 't'])
-        && request.resource.data.pack in [1, 10] && request.resource.data.order is string && request.resource.data.order.size() <= 64
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'pack', 'order', 'wallet', 'status', 't'])
+        && request.resource.data.pack in [1, 10]
+        // paid with PayPal (order), or with the Fast-Track credit (wallet: true; scripts/referrals.py spend checks the credit)
+        && ((!('wallet' in request.resource.data) && request.resource.data.order is string && request.resource.data.order.size() <= 64)
+            || (resident() && request.resource.data.wallet == true && !('order' in request.resource.data)))
         && request.resource.data.status == 'new' && request.resource.data.t == request.time;
+      allow update, delete: if admin();
+    }
+    // Fast-Track invitations (Dragan 20.12.2026, scripts/referrals.py, resident/referral.js): one personal code per
+    // resident. Anyone may open a code (the friend's mix form shows who invited them), only its resident sees the list.
+    match /refCodes/{code} {
+      allow get: if true;
+      allow list: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if resident() && code.size() >= 8 && code.size() <= 40 && code.matches('[A-Za-z0-9_-]+')
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 't']) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name && request.resource.data.t == request.time;
+      allow update, delete: if admin();
+    }
+    // the friends a resident invited and how far they are (written only by the server)
+    match /referrals/{gid} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    // credit per login {earned, pending, spent, available} in euros, written only by scripts/referrals.py
+    match /wallet/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow write: if false;
+    }
+    // an ISR Shop order paid with the credit: the server refunds it by PayPal payout, up to the credit left
+    match /walletShop/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if resident() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'order', 'total', 'paypal', 'status', 't'])
+        && request.resource.data.order is string && request.resource.data.order.size() > 0 && request.resource.data.order.size() <= 40
+        && request.resource.data.total is number && request.resource.data.total > 0 && request.resource.data.total < 10000
+        && request.resource.data.paypal is string && request.resource.data.paypal.matches('[^@ ]+@[^@ ]+[.][^@ ]+') && request.resource.data.paypal.size() <= 120
+        && request.resource.data.status == 'new' && request.resource.data.t == request.time;
+      allow update, delete: if admin();
+    }
+    // the reward for an unlocked friend, chosen once by the resident: €25 credit or €15 cash to their PayPal
+    // (Dragan 20.12.2026); scripts/referrals.py pays the cash and counts the credit
+    match /refChoice/{gid} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if resident() && request.resource.data.uid == request.auth.uid
+        && get(/databases/$(db)/documents/referrals/$(gid)).data.uid == request.auth.uid
+        && get(/databases/$(db)/documents/referrals/$(gid)).data.status == 'unlocked'
+        && request.resource.data.keys().hasOnly(['uid', 'choice', 'paypal', 't']) && request.resource.data.t == request.time
+        && (request.resource.data.choice == 'credit' && !('paypal' in request.resource.data)
+            || request.resource.data.choice == 'cash' && request.resource.data.paypal is string
+               && request.resource.data.paypal.matches('[^@ ]+@[^@ ]+[.][^@ ]+') && request.resource.data.paypal.size() <= 120);
+      allow update, delete: if admin();
+    }
+    // show archive paid with the credit, 1 month or 1 year (scripts/referrals.py spend, paypal_archive.py)
+    match /walletArchive/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if resident() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'months', 'status', 't'])
+        && request.resource.data.months in [1, 12] && request.resource.data.status == 'new' && request.resource.data.t == request.time;
       allow update, delete: if admin();
     }
     // credits left per login {paid, free}, written only by scripts/paypal_push.py
@@ -289,7 +406,7 @@ service cloud.firestore {
       let ahead = kind == 'guest' ? 183 : 85;
       return (d.dayOfWeek() in days && h >= lo && h <= hi || kind != 'guest' && d.dayOfWeek() == 3 && h >= 1 && h <= 23)
         && d > request.time + duration.value(6, 'd') && d < request.time + duration.value(ahead, 'd') && bookableDate(date, kind == 'guest')
-        && (kind != 'guest' || date >= '2027-03-01');  // guest slots blocked before 1 March 2027 (Dragan, 07.12.2026)
+        && (kind != 'guest' || date >= '2027-03-20');  // guest slots blocked for 3 months from 20.12.2026 (Dragan; before: until 1 March 2027)
     }
     // a guest or supporter books with the personal key from their mail (guestBook/{key}), together with marking the key used
     function guestSlot(id) {
@@ -314,6 +431,16 @@ service cloud.firestore {
     }
     // resident bookings from the calendar that were not made in Mission Control (Koalendar, fixed slots), written by
     // the calendar sync (scripts/sync_calendar.py): only the resident (and ISR) can read them
+    // listener reports per show (scripts/listener_reports.py): only the resident of that show and ISR can read them;
+    // the minute-by-minute log behind them (written by ISR's server): admins only (admin tab "Hörer")
+    match /listenerLive/{id} {
+      allow read: if admin();
+      allow write: if false;
+    }
+    match /listenerReports/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
     match /calbook/{uid} {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
       allow write: if false;
@@ -359,7 +486,7 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /slots/{id} {
-      allow read: if admin() || resident() || preview();
+      allow read: if admin() || resident() || preview() || guestPeek();
       allow create: if admin() || guestSlot(id) || (resident() && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && !('blocked' in request.resource.data)
         && id == request.resource.data.date + '_' + request.resource.data.hour
@@ -436,7 +563,7 @@ service cloud.firestore {
     function modDoc() { return /databases/$(db)/documents/communityMod/$(request.auth.uid); }
     function commIn() { return resident() && (!exists(modDoc()) || get(modDoc()).data.get('banned', false) != true); }
     // reading only: the residents and the preview logins of former residents (Dragan 19.12.2026)
-    function commRead() { return commIn() || (preview() && (!exists(modDoc()) || get(modDoc()).data.get('banned', false) != true)); }
+    function commRead() { return commIn() || ((preview() || guestPeek()) && (!exists(modDoc()) || get(modDoc()).data.get('banned', false) != true)); }
     function commWrite() { return commIn() && (!exists(modDoc())
       || get(modDoc()).data.get('muteUntil', null) == null || get(modDoc()).data.muteUntil < request.time); }
     function textOk(d) { return d.text is string && d.text.size() > 0 && d.text.size() <= 2000; }
@@ -478,6 +605,149 @@ service cloud.firestore {
       allow delete: if (commIn() && resource.data.uid == request.auth.uid);
       allow update, delete: if admin();
     }
+    // Direct messages (Dragan 21.12.2026, portal/community.js): one conversation between two residents, or between ISR
+    // ("isr"; since 22.12.2026 the resident may start that one too) and a resident. dms/{a_b}: m = the two ids sorted, the id is m[0] + '_' + m[1].
+    // Only the two (and ISR) read it; the other resident must be an active resident login. Same message rules as the
+    // channels (watchdog chk/ok, photos in Storage dms/{a_b}/{uid}/…), no pins. Muted residents can't write.
+    function dmOther(m) { return m[0] == request.auth.uid ? m[1] : m[0]; }
+    function residentUid(u) { return u != 'isr' && exists(/databases/$(db)/documents/access/$(u))
+      && get(/databases/$(db)/documents/access/$(u)).data.get('disabled', false) != true
+      && !(get(/databases/$(db)/documents/access/$(u)).data.get('role', 'resident') in ['guest', 'preview']); }
+    function dmDoc(cid) { return get(/databases/$(db)/documents/dms/$(cid)).data; }
+    function dmIn(cid) { return commIn() && exists(/databases/$(db)/documents/dms/$(cid)) && request.auth.uid in dmDoc(cid).m; }
+    // base: the conversation's folder in Storage, dms/{cid} or board/{id}
+    function dmImgValid(d, base) { return d.img is map && d.img.keys().hasOnly(['path', 'url', 'w', 'h'])
+      && d.img.path is string && d.img.path.matches(base + '/' + request.auth.uid + '/[A-Za-z0-9._-]{1,80}')
+      && d.img.url is string && d.img.url.size() < 1000 && d.img.url.matches('https://firebasestorage[.]googleapis[.]com/.*')
+      && d.img.w is number && d.img.h is number && d.img.w > 0 && d.img.h > 0 && d.img.w <= 4000 && d.img.h <= 4000; }
+    function dmBodyOk(d, base) { return (!('img' in d) && textOk(d))
+      || ('img' in d && dmImgValid(d, base) && d.text is string && d.text.size() <= 2000); }
+    match /dms/{cid} {
+      allow read: if commIn() && request.auth.uid in resource.data.m;
+      allow create: if commWrite() && request.resource.data.keys().hasOnly(['m', 'n', 's', 'r', 't', 'a'])
+        && request.resource.data.m is list && request.resource.data.m.size() == 2 && request.resource.data.m[0] < request.resource.data.m[1]
+        && request.auth.uid in request.resource.data.m && cid == request.resource.data.m[0] + '_' + request.resource.data.m[1]
+        && (residentUid(dmOther(request.resource.data.m)) || (dmOther(request.resource.data.m) == 'isr'
+          && request.resource.data.n['isr'] == 'Ibiza Stardust Radio' && request.resource.data.s['isr'] == ''))
+        && request.resource.data.n is map && request.resource.data.n.keys().hasOnly(request.resource.data.m)
+        && request.resource.data.n[request.auth.uid] == acc().name
+        && request.resource.data.n[dmOther(request.resource.data.m)] is string && request.resource.data.n[dmOther(request.resource.data.m)].size() <= 100
+        && request.resource.data.s is map && request.resource.data.s.keys().hasOnly(request.resource.data.m)
+        && request.resource.data.s[request.auth.uid] == acc().slug
+        && request.resource.data.s[dmOther(request.resource.data.m)] is string && request.resource.data.s[dmOther(request.resource.data.m)].size() <= 100
+        && request.resource.data.r == {} && request.resource.data.t == request.time && request.resource.data.a == request.time;
+      // the newest message (lt, lu, a: sender only), an edit (a) and the own read mark (r)
+      allow update: if commIn() && request.auth.uid in resource.data.m
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lt', 'lu', 'a', 'r'])
+        && (request.resource.data.get('lt', null) == resource.data.get('lt', null)
+          || (commWrite() && request.resource.data.lt == request.time && request.resource.data.lu == request.auth.uid))
+        && (request.resource.data.get('lu', null) == resource.data.get('lu', null) || request.resource.data.lu == request.auth.uid)
+        && (request.resource.data.get('a', null) == resource.data.get('a', null) || (commWrite() && request.resource.data.a == request.time))
+        && (request.resource.data.get('r', {}) == resource.data.get('r', {})
+          || (request.resource.data.r is map && request.resource.data.r.diff(resource.data.get('r', {})).affectedKeys().hasOnly([request.auth.uid])
+            && request.resource.data.r[request.auth.uid] == request.time));
+      allow read, write: if admin();
+    }
+    match /dms/{cid}/msgs/{id} {
+      allow read: if dmIn(cid) || admin();
+      allow create: if commWrite() && dmIn(cid)
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'text', 't', 'reply', 'img', 'chk', 'ok', 'why'])
+        && chkOk(request.resource.data)
+        && request.resource.data.uid == request.auth.uid && request.resource.data.slug == acc().slug
+        && request.resource.data.name == acc().name && dmBodyOk(request.resource.data, 'dms/' + cid) && request.resource.data.t == request.time
+        && (!('reply' in request.resource.data) || (request.resource.data.reply is map && request.resource.data.reply.size() <= 3
+          && request.resource.data.reply.get('text', '') is string && request.resource.data.reply.get('text', '').size() <= 200));
+      allow update: if commWrite() && dmIn(cid) && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited', 'chk', 'ok', 'why'])
+        && request.resource.data.chk == true && !('ok' in request.resource.data) && !('why' in request.resource.data)
+        && (textOk(request.resource.data) || ('img' in resource.data && request.resource.data.text is string && request.resource.data.text.size() <= 2000))
+        && request.resource.data.edited == request.time;
+      allow update: if dmIn(cid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['react'])
+        && request.resource.data.react is map && request.resource.data.react.size() <= 3
+        && request.resource.data.react.diff(resource.data.get('react', {})).affectedKeys().hasOnly([request.auth.uid])
+        && (!(request.auth.uid in request.resource.data.react)
+          || request.resource.data.react[request.auth.uid] in ['🔥', '🙌', '❤️', '😂', '👏', '🎧']);
+      allow delete: if dmIn(cid) && resource.data.uid == request.auth.uid;
+      allow read, write: if admin();
+    }
+    // Blackboard (Dragan 22.12.2026, portal/board.js): gig offers of the residents, read by the whole community. The offer is
+    // checked like a chat message (chk/ok) and is also the group chat of its author (m[0]) and everybody interested
+    // (m, n, s, r, lt, lu, a like dms/{cid}); only those read and write board/{cid}/msgs.
+    function boardDoc(cid) { return get(/databases/$(db)/documents/board/$(cid)).data; }
+    function boardIn(cid) { return commIn() && exists(/databases/$(db)/documents/board/$(cid)) && request.auth.uid in boardDoc(cid).m; }
+    function offerOk(d) { return textOk(d) && d.kind in ['festival', 'party', 'lineup', 'other']
+      && d.date is string && (d.date == '' || d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'))
+      && d.place is string && d.place.size() <= 100; }
+    match /board/{cid} {
+      allow read: if commRead() || admin();
+      allow create: if commWrite()
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'text', 'kind', 'date', 'place', 'm', 'n', 's', 'r', 't', 'a', 'chk', 'ok', 'why'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
+        && offerOk(request.resource.data) && chkOk(request.resource.data)
+        && request.resource.data.m == [request.auth.uid]
+        && request.resource.data.n.keys().hasOnly([request.auth.uid]) && request.resource.data.n[request.auth.uid] == acc().name
+        && request.resource.data.s.keys().hasOnly([request.auth.uid]) && request.resource.data.s[request.auth.uid] == acc().slug
+        && request.resource.data.r == {} && request.resource.data.t == request.time && request.resource.data.a == request.time;
+      // (what tells the updates apart comes first in each rule: Firestore stops at 1000 evaluated expressions per write)
+      // the author changes the offer (it is checked again) or closes / reopens it
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'kind', 'date', 'place', 'edited', 'chk', 'ok', 'why'])
+        && commWrite() && offerOk(request.resource.data) && request.resource.data.chk == true && !('ok' in request.resource.data)
+        && !('why' in request.resource.data) && request.resource.data.edited == request.time;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['closed']) && commIn() && request.resource.data.closed is bool;
+      // "I'm interested": adds oneself to the group chat of an open, checked offer
+      allow update: if signedIn() && !(request.auth.uid in resource.data.m) && commWrite() && resource.data.get('closed', false) != true
+        && (resource.data.get('ok', false) == true || resource.data.get('isr', false) == true)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m', 'n', 's', 'r', 'lt', 'lu', 'a'])
+        && request.resource.data.m == resource.data.m.concat([request.auth.uid])
+        && request.resource.data.n.diff(resource.data.n).affectedKeys().hasOnly([request.auth.uid]) && request.resource.data.n[request.auth.uid] == acc().name
+        && request.resource.data.s.diff(resource.data.s).affectedKeys().hasOnly([request.auth.uid]) && request.resource.data.s[request.auth.uid] == acc().slug
+        && request.resource.data.r.diff(resource.data.r).affectedKeys().hasOnly([request.auth.uid]) && request.resource.data.r[request.auth.uid] == request.time
+        && request.resource.data.lt == request.time && request.resource.data.lu == request.auth.uid && request.resource.data.a == request.time;
+      // "No longer interested"
+      allow update: if signedIn() && request.auth.uid in resource.data.m && resource.data.uid != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m']) && commIn()
+        && request.resource.data.m == resource.data.m.removeAll([request.auth.uid]);
+      // people in the chat: newest message (lt, lu, a: sender only), an edit (a) and the own read mark (r)
+      allow update: if signedIn() && request.auth.uid in resource.data.m
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lt', 'lu', 'a', 'r']) && commIn()
+        && (request.resource.data.get('lt', null) == resource.data.get('lt', null)
+          || (commWrite() && request.resource.data.lt == request.time && request.resource.data.lu == request.auth.uid))
+        && (request.resource.data.get('lu', null) == resource.data.get('lu', null) || request.resource.data.lu == request.auth.uid)
+        && (request.resource.data.a == resource.data.a || (commWrite() && request.resource.data.a == request.time))
+        && (request.resource.data.r == resource.data.r
+          || (request.resource.data.r.diff(resource.data.r).affectedKeys().hasOnly([request.auth.uid]) && request.resource.data.r[request.auth.uid] == request.time));
+      // only while nobody else is in the chat; later the author closes it
+      allow delete: if commIn() && resource.data.uid == request.auth.uid && resource.data.m == [request.auth.uid];
+      allow read, write: if admin();
+    }
+    match /board/{cid}/msgs/{id} {
+      allow read: if boardIn(cid) || admin();
+      allow create: if !('join' in request.resource.data) && commWrite() && boardIn(cid)
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'text', 't', 'reply', 'img', 'chk', 'ok', 'why'])
+        && chkOk(request.resource.data)
+        && request.resource.data.uid == request.auth.uid && request.resource.data.slug == acc().slug
+        && request.resource.data.name == acc().name && dmBodyOk(request.resource.data, 'board/' + cid) && request.resource.data.t == request.time
+        && (!('reply' in request.resource.data) || (request.resource.data.reply is map && request.resource.data.reply.size() <= 3
+          && request.resource.data.reply.get('text', '') is string && request.resource.data.reply.get('text', '').size() <= 200));
+      // the button "I'm interested": one line without words, so nothing to check
+      allow create: if request.resource.data.get('join', false) == true && commWrite() && boardIn(cid)
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'text', 'join', 't']) && request.resource.data.text == '' && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name && request.resource.data.t == request.time;
+      allow update: if commWrite() && boardIn(cid) && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited', 'chk', 'ok', 'why'])
+        && request.resource.data.chk == true && !('ok' in request.resource.data) && !('why' in request.resource.data)
+        && (textOk(request.resource.data) || ('img' in resource.data && request.resource.data.text is string && request.resource.data.text.size() <= 2000))
+        && request.resource.data.edited == request.time;
+      allow update: if boardIn(cid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['react'])
+        && request.resource.data.react is map && request.resource.data.react.size() <= 300
+        && request.resource.data.react.diff(resource.data.get('react', {})).affectedKeys().hasOnly([request.auth.uid])
+        && (!(request.auth.uid in request.resource.data.react)
+          || request.resource.data.react[request.auth.uid] in ['🔥', '🙌', '❤️', '😂', '👏', '🎧']);
+      allow delete: if boardIn(cid) && resource.data.uid == request.auth.uid;
+      allow read, write: if admin();
+    }
     // newest message time per channel, for the unread mark (residents only touch the channels they can write in)
     // blackboard in the community (Dragan 16.12.2026): prize wheel wins. The winner's page adds its own win right after the
     // spin, only for a real, spun, non-blank ticket of their own, with the ticket's name and prize; the server adds missed ones
@@ -496,8 +766,10 @@ service cloud.firestore {
     match /communityMeta/{doc} {
       allow read: if commRead() || admin();
       allow update: if commWrite() && doc == 'last'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['general', 'collabs'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['general', 'collabs', 'dm', 'board'])
         && request.resource.data.diff(resource.data).affectedKeys().size() == 1
+        && (request.resource.data.get('dm', null) == resource.data.get('dm', null) || request.resource.data.dm == request.time)
+        && (request.resource.data.get('board', null) == resource.data.get('board', null) || request.resource.data.board == request.time)
         && (request.resource.data.get('general', null) == resource.data.get('general', null) || request.resource.data.general == request.time)
         && (request.resource.data.get('collabs', null) == resource.data.get('collabs', null) || request.resource.data.collabs == request.time);
       allow write: if admin();
@@ -518,7 +790,8 @@ service cloud.firestore {
       allow read, write: if admin();
     }
     match /communityBlocked/{id} {
-      allow create: if resident() && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'ch', 'text', 'why', 't', 'msg', 'img'])
+      allow create: if resident() && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'ch', 'cid', 'text', 'why', 't', 'msg', 'img'])
+        && request.resource.data.get('cid', '') is string && request.resource.data.get('cid', '').size() <= 130
         && request.resource.data.get('msg', '') is string && request.resource.data.get('msg', '').size() <= 40
         && request.resource.data.get('img', '') is string && request.resource.data.get('img', '').size() < 1000
         && request.resource.data.uid == request.auth.uid && request.resource.data.text is string
@@ -539,16 +812,34 @@ service cloud.firestore {
       allow delete: if signedIn();
     }
 
+    // ISR app: devices of a resident logged into Mission Control in the app, for Mission Control's own push messages
+    // (scripts/resident_push.py: payment declined, prize wheel spin, photo not approved)
+    match /residentPush/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if resident() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['tokens', 'lang', 't'])
+        && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 10
+        && request.resource.data.lang is string && request.resource.data.lang.size() <= 12
+        && request.resource.data.t == request.time;
+      allow read, write: if admin();
+    }
+
     match /communityPush/{uid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if resident() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['tokens', 'prefs', 'texts', 'lang', 't'])
         && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 10
-        && request.resource.data.prefs is map && request.resource.data.prefs.keys().hasOnly(['announcements', 'general', 'collabs'])
+        && request.resource.data.prefs is map && request.resource.data.prefs.keys().hasOnly(['announcements', 'general', 'collabs', 'dm', 'board', 'wheel', 'photo', 'pay', 'v'])
+        && request.resource.data.prefs.get('dm', 'all') in ['all', 'off']
+        && request.resource.data.prefs.get('board', 'all') in ['all', 'off']
+        && request.resource.data.prefs.get('wheel', 'all') in ['all', 'off']
+        && request.resource.data.prefs.get('photo', 'all') in ['all', 'off']
+        && request.resource.data.prefs.get('pay', 'all') in ['all', 'off']
+        && request.resource.data.prefs.get('v', 2) == 2
         && request.resource.data.prefs.get('announcements', 'all') in ['all', 'off']
         && request.resource.data.prefs.get('general', 'mentions') in ['all', 'mentions', 'off']
         && request.resource.data.prefs.get('collabs', 'mentions') in ['all', 'mentions', 'off']
-        && request.resource.data.texts is map && request.resource.data.texts.keys().hasOnly(['announcements', 'general', 'collabs', 'mention', 'reply'])
+        && request.resource.data.texts is map && request.resource.data.texts.keys().hasOnly(['announcements', 'general', 'collabs', 'mention', 'reply', 'dm', 'board', 'join'])
         && request.resource.data.t == request.time;
       allow read, write: if admin();
     }

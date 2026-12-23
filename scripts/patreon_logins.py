@@ -25,6 +25,69 @@ def slugify(x):  # same as admin/app.js
     return re.sub(r"[^a-z0-9]+", "-", x).strip("-")
 
 
+def known_dj_name(s, project, email):
+    """The DJ name a new resident already gave us themselves, so their login gets exactly that name, never the Patreon name
+    (Dragan 20.12.2026: the name in Mission Control is always the DJ name; Patreon names are often real names, or made from
+    the e-mail, e.g. "Bookings Yugothebishop"). Sources in Dragan's order, by the DJ's e-mail:
+    1. the field "DJ Name" of their latest Koalendar booking in the ISR calendar (up to 2 years back),
+    2. their latest resident submission: sheets "4. Resident Upload" (B) and "2. Resident Promotion" (E),
+    3. their latest guest submission: sheet "3. Guest Submissions" (F "DJ Name"), "1. Guest Promotion" (C), or their
+       guest login in Mission Control (/guest, Firestore guests).
+    Returns (name, source) or (None, None)."""
+    import requests
+    from sync_calendar import CAL, TZ
+    mail = email.strip().lower()
+    try:
+        r = s.get(f"https://www.googleapis.com/calendar/v3/calendars/{requests.utils.quote(CAL)}/events",
+                  params={"q": mail, "singleEvents": "true", "maxResults": 250, "orderBy": "startTime",
+                          "timeMin": (dt.datetime.now(TZ) - dt.timedelta(days=730)).isoformat()}, timeout=30)
+        r.raise_for_status()
+        best = None
+        for e in r.json().get("items", []):
+            desc = e.get("description") or ""
+            m = re.search(r"Guest\s*•[^(\n]*\(([^)\s]+@[^)\s]+)\)", desc)
+            n = re.search(r"DJ Name\s*\n\s*([^\n]+)", desc)
+            if m and n and m.group(1).strip().lower() == mail and n.group(1).strip():
+                best = " ".join(n.group(1).split())  # ordered by start: the latest booking wins
+        if best:
+            return best, "Kalender"
+    except Exception as e:
+        print("calendar lookup of the DJ name failed:", e)
+    try:
+        import archive_drive as ad
+        A = ad.Archive(s, project)
+        if A.connect():
+            def last(sheet, rng, mcol, ncols, skip=None):
+                r = A.g.get(f"{ad.SHEETS}/v4/spreadsheets/{sheet}/values/'Form Responses 1'!{rng}", timeout=90)
+                if not r.ok:
+                    return None
+                hit = None
+                for row in r.json().get("values", [])[1:]:
+                    row = row + [""] * 20
+                    if any(row[c].strip().lower() == mail for c in mcol) and not (skip and skip(row)):
+                        nm = next((" ".join(row[c].split()) for c in ncols if row[c].strip()), "")
+                        hit = nm or hit  # later rows are later submissions
+                return hit
+            res = [last(ad.SHEET_ID, "A:I", [8], [1]), last(ad.PROMO_SHEET_ID, "A:F", [1], [4])]
+            for n in res:
+                if n:
+                    return n, "Resident-Einreichung"
+            for n in (last(ad.GUEST_SHEET_ID, "A:I", [1, 8], [5]), last(ad.GUEST_PROMO_SHEET_ID, "A:C", [1], [2])):
+                if n:
+                    return n, "Gast-Einreichung"
+    except Exception as e:
+        print("sheet lookup of the DJ name failed:", e)
+    try:
+        fs = FS(s, project)
+        for coll in ("guests", "access"):
+            for _, d in fs.query(coll, "email", mail):
+                if d.get("name") and (coll == "guests" or d.get("role") == "guest"):
+                    return " ".join(d["name"].split()), "Gast-Mission-Control"
+    except Exception as e:
+        print("guest lookup of the DJ name failed:", e)
+    return None, None
+
+
 PUSH_TIERS = re.compile(r"^(EMERGING TALENT|RISING STAR)\b", re.I)  # residencies with one push credit per paid month
 PUSH_FROM = "2026-12"  # first month with an included push credit (Dragan 19.12.2026)
 
@@ -126,6 +189,10 @@ def run(s, project, ms=None, dry=False):
     acc_pid = {a["pid"]: a for a in acc if a.get("pid")}
     pay_pid = {m["id"] for m in pay}
     gone_pid = {m["id"] for m in gone}
+    # declined charge (not a cancellation): the resident gets an app push (resident_push.payment, Dragan 21.12.2026)
+    dec = [m for m in gone if m["status"] == "declined_patron"]
+    dec_mail, dec_pid = {m["email"] for m in dec}, {m["id"] for m in dec}
+    dec_slugs = {p["slug"] for p in map(page_of, dec) if p} - pay_slugs
     # email changed on Patreon: the login moves to the new email (same login, same page), so the DJ signs in with it
     moved = []
     for m in pay:
@@ -175,17 +242,16 @@ def run(s, project, ms=None, dry=False):
         if m["email"] in acc_mail or (p and p["slug"] in acc_slug) or m["id"] in acc_pid:
             continue
         g = None if p else guest_of(m)
+        name_from = None
         if p:
             slug, name, new = p["slug"], p["name"], False
-        elif g and g.get("name"):  # their DJ name as they gave it to us as a guest, not the Patreon (real) name
-            name = g["name"]
-            base = slugify(name) or "resident"; slug, i = base, 2
-            while slug in by_slug or slug in acc_slug:
-                slug, i = f"{base}-{i}", i + 1
-            new = True
         else:
-            name = next((n.strip() for n in m["names"] if n and n.strip()), "") or m["email"].split("@")[0]
-            base = slugify(name) or "resident"; slug, i = base, 2
+            # never the Patreon name (Dragan 20.12.2026): the DJ name they gave us themselves; none known -> Mission Control
+            # asks for it at the first login (access.nameMissing, resident/app.js chooseDjName)
+            name, name_from = known_dj_name(s, project, m["email"])
+            if not name and g and g.get("name"):
+                name, name_from = " ".join(g["name"].split()), "Gast-Login"
+            base = slugify(name or "") or "resident"; slug, i = base, 2
             while slug in by_slug or slug in acc_slug:
                 slug, i = f"{base}-{i}", i + 1
             new = True
@@ -205,21 +271,23 @@ def run(s, project, ms=None, dry=False):
                 uid = users[0]["localId"]
             else:
                 c = s.post(f"{idt}/accounts", json={"email": m["email"], "password": secrets.token_urlsafe(24) + "Aa1!",
-                                                   "emailVerified": True, "displayName": name}, timeout=30); c.raise_for_status()
+                                                   "emailVerified": True, "displayName": name or ""}, timeout=30); c.raise_for_status()
                 uid = c.json()["localId"]
             # a guest DJ who joins Patreon with the same email: the same login becomes a resident login (merge=False drops
             # role "guest"); their guest slot stays a guest slot and their push credits stay with the login (Dragan 15.12.2026)
             was_guest = m["email"] in guests
             keep = {k: v for k, v in (fs.get(f"access/{uid}") or {}).items() if k in ("lang", "langs") and v} if was_guest else {}  # language already chosen
-            fs.set(f"access/{uid}", {"slug": slug, "name": name, "email": m["email"], "isNew": new, "disabled": False, **keep,
+            fs.set(f"access/{uid}", {"slug": slug, "name": name or "", "email": m["email"], "isNew": new, "disabled": False, **keep,
+                                     **({"nameMissing": True} if not p and not name else {}), **({"nameFrom": name_from} if name_from else {}),
                                      "via": "patreon", "pid": m["id"], "t": now, **({"wasGuest": guests[m["email"]].get("gid") or True} if was_guest else {})}, merge=False)
             if (not users or was_guest) and fresh(m):  # a new member: welcome mail with the way in, once (the login is made once)
                 fs.set(f"access/{uid}", {"welcomeAt": now})
                 fs.add("mail", {"to": m["email"], "kind": "welcome-patreon", "t": now,
-                                "message": render("welcome", name=name, link=f"{SITE}resident/", site=SITE, patreon=True, email=m["email"])})
+                                "message": render("welcome", name=name or "there", link=f"{SITE}resident/", site=SITE, patreon=True, email=m["email"])})
                 welcomed.append(slug)
         if not dry:
-            act(fs, "account", "Login angelegt (zahlt auf Patreon)" + (", Willkommens-Mail verschickt" if slug in welcomed else ""),
+            act(fs, "account", "Login angelegt (zahlt auf Patreon)" + (f", DJ-Name aus {name_from}" if name_from else ", DJ-Name noch unbekannt (wird beim ersten Login abgefragt)" if not p else "")
+                + (", Willkommens-Mail verschickt" if slug in welcomed else ""),
                 uid=uid, slug=slug, name=name, ref=f"access/{uid}")
         acc_mail.add(m["email"]); acc_slug.add(slug); created.append(slug)
         acc.append({"email": m["email"], "slug": slug, "name": name, "pid": m["id"]})
@@ -253,6 +321,12 @@ def run(s, project, ms=None, dry=False):
                 fs.set(f"access/{a['uid']}", {"disabled": True, "disabledBy": "patreon"})
                 act(fs, "account", "Login gesperrt: Patreon-Zahlung abgelehnt oder Mitgliedschaft beendet", uid=a["uid"], slug=slug,
                     name=a.get("name", ""), ref=f"access/{a['uid']}")
+                if mail in dec_mail or slug in dec_slugs or pid in dec_pid:
+                    try:
+                        import resident_push
+                        resident_push.payment(s, project, a["uid"])
+                    except Exception as e:
+                        print("payment push failed:", e)
         elif ok and a.get("disabled") and a.get("disabledBy") == "patreon":
             unlocked.append(slug)
             if not dry:
@@ -324,6 +398,14 @@ def run(s, project, ms=None, dry=False):
         wheel += "; " + tier_push(fs, pay, uid_of, dry=dry)
     except Exception as e:
         wheel += f"; tier push credits failed: {e}"
+
+    # 2e. Fast-Track invitations (Dragan 20.12.2026): status of every friend a resident invited and the €25 credit,
+    # usable once the friend has paid the residency 3 times (referrals/{gid}, wallet/{uid}; scripts/referrals.py)
+    try:
+        import referrals
+        wheel += "; " + referrals.run(fs, ms, acc, dry=dry)
+    except Exception as e:
+        wheel += f"; referrals failed: {e}"
 
     # 3. resident pages on the website follow the same rule within minutes: public/patreon = {slug: shown?}, applied by
     # index.html over residents.json (which the daily Patreon sync updates as well). New residents appear only once ISR

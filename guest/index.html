@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="../img/favicon-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal/portal.css?v=5">
+<link rel="stylesheet" href="../portal/portal.css?v=7">
 <script async src="https://plausible.io/js/pa-rRraWJuU1-Lz2gz2w1bWf.js"></script>
 <script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({autoCapturePageviews:false});
 // count a visit only after 2 s on the visible page or the first tap/scroll/key, so 0-1 s hits (bots, link previews) stay out;
@@ -17,7 +17,7 @@
 var iab=/Instagram|FBAN|FBAV|FB_IAB/.test(navigator.userAgent);
 function arm(){if(!iab&&document.visibilityState==="visible"&&!t)t=setTimeout(pv,2000)}ev.forEach(function(e){addEventListener(e,pv,{capture:true,passive:true})});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible"){clearTimeout(t);t=0}else arm()});arm()})();</script>
-<style>.langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}</style>
+<style>main:has(#gForm.hidden) #gSelf{display:none}.langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}</style>
 </head>
 <body>
 <header><a class="home" href="../" aria-label="Ibiza Stardust Radio – home page"><img src="../img/logo-128.png" alt="" width="40" height="40"><span>Ibiza Stardust Radio</span></a><a class="small mute" href="../resident/">Mission Control</a></header>
@@ -25,6 +25,13 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
   <span class="mute small">Ibiza Stardust Radio · Guest DJs</span>
   <h1>Play a guest show</h1>
   <p>Submit your mix for a guest show. Our team reviews every submission. A mix is only accepted if it meets our artistic, musical and technical criteria. You will receive our decision by email.</p>
+
+  <div class="card hidden" id="gSelf">
+    <h2>Is your mix on your computer?</h2>
+    <p>Send the link to yourself and upload your mix there.</p>
+    <div class="actions"><button type="button" class="btn" id="gSend">Send me the link</button><button type="button" class="btn ghost" id="gCopy">Copy link</button></div>
+    <p class="msg" id="gSelfMsg"></p>
+  </div>
 
   <form class="card" id="gForm">
     <h2>Submit your mix</h2>
@@ -68,18 +75,36 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
     <textarea id="gCap" maxlength="2200" rows="6" required placeholder="Super happy to play on Ibiza Stardust Radio! This mix is…&#10;&#10;@artist1 @artist2&#10;&#10;#ibizastardustradio #deephouse"></textarea>
     <p class="mute small" id="gCount"></p>
 
-    <p class="mute small hint" style="margin-top:18px">You will receive an email with our decision in any case, acceptance or rejection.</p>
     <div class="actions"><button class="btn" id="gBtn" disabled>Send my mix</button></div>
     <p class="msg" id="gMsg"></p>
   </form>
 
   <div class="card hidden" id="gDone">
     <h2>Thank you, <span id="gDoneName"></span> ✨</h2>
-    <p>Your mix is with us. Our team reviews it. You will receive our decision by email. Due to the high number of submissions, it can take up to 4 weeks until you receive our decision. Please also check your spam folder.</p>
+    <p id="gDoneP">Your mix is with us. Our team reviews it. You will receive our decision by email. Due to the high number of submissions, it can take up to 4 weeks until you receive our decision. Please also check your spam folder.</p>
     <p class="mute small">Each DJ can play one guest show with us. If our team feels you'd be a great fit, your guest submission can also lead to an invitation to join us as a Resident DJ.</p>
+    <!-- right after sending (Dragan 23.12.2026): a password makes the DJ's own area in Mission Control (guest/app.js) -->
+    <form class="hidden" id="gAcc" style="margin-top:22px;padding-top:20px;border-top:1px solid var(--line)">
+      <h3 id="gAccH">Follow your submission in your own area</h3>
+      <p><span id="gAccP">Choose a password and you can check at any time where your submission stands, and see what our Resident DJs can do. You find our decision there.</span> <span>If your mix is accepted, we also send you an email.</span></p>
+      <label for="gAccEmail">Email</label><input id="gAccEmail" type="email" autocomplete="username" readonly>
+      <label for="gPass" id="gPassL">New password (at least 8 characters)</label><input id="gPass" type="password" autocomplete="new-password" required>
+      <div id="gPass2Box"><label for="gPass2">Repeat password</label><input id="gPass2" type="password" autocomplete="new-password"></div>
+      <div class="actions"><button class="btn" id="gAccBtn">Open my area</button></div>
+      <button type="button" class="linkbtn hidden" id="gReset">Send me a link to set a new password</button>
+      <p class="msg" id="gAccMsg"></p>
+      <p class="mute small">Without a password you get our decision by email.</p>
+    </form>
+    <div class="actions hidden" id="gArea"><a class="btn" href="../resident/">Open my area</a></div>
+  </div>
+  <!-- logged-in guest DJ whose mix was accepted before: one guest show per DJ -->
+  <div class="card hidden" id="gHad">
+    <h2>Your mix was already accepted</h2>
+    <p>Each DJ can play one guest show with us. You find everything about yours in your Mission Control.</p>
+    <div class="actions"><a class="btn" href="../resident/">Open Mission Control</a></div>
   </div>
 <p class="mute small" style="text-align:center;margin:32px 0"><a href="https://ibizastardustradio.com/legal/">Legal notice &amp; privacy</a></p>
 </main>
-<script type="module" src="app.js?v=11"></script>
+<script type="module" src="app.js?v=14"></script>
 </body>
 </html>
