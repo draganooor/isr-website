@@ -3,7 +3,7 @@
 import { cfg, auth, db, st, authM, fsM, stM, $, safeName, setMsg, niceError, typeOf, upload, shrink } from "../portal/fb.js?v=4";
 import { checkAudio } from "../portal/audio.js?v=4";
 import { bigUpload } from "../portal/bigupload.js?v=4";
-import { t, LOC, translatePage, languageMenu } from "./i18n.js?v=5";
+import { t, LOC, translatePage, languageMenu } from "./i18n.js?v=6";
 
 // the page in the visitor's language (guest/i18n.js); messages go through t() as well
 // option values are fixed in English first (they go to ISR), only the visible text is translated
@@ -124,6 +124,26 @@ let REF = null;
     const p = $("#gDone p"); if (p) p.textContent = t("Your Fast-Track mix is with us. You get our decision about a residency by email within 3 days. Please also check your spam folder.");
   } catch (e) { REF = null; }
 })();
+
+// Phones only: most mixes are on a computer, so the DJ can send the page to themselves (Dragan 23.12.2026, Instagram ads).
+// The link keeps the campaign (utm_*) and the Fast-Track code; utm_content=self-link marks the visit in Plausible.
+if (matchMedia("(pointer: coarse) and (max-width: 820px)").matches) {
+  const from = new URLSearchParams(location.search), url = new URL(location.origin + location.pathname);
+  for (const [k, v] of from) if (/^utm_/.test(k) || k === "ref") url.searchParams.set(k, v);
+  url.searchParams.set("utm_content", "self-link");
+  const link = url.href, msg = $("#gSelfMsg"), sent = () => window.plausible?.("Guest link sent");
+  $("#gSelf").classList.remove("hidden");
+  $("#gSend").addEventListener("click", async () => {
+    // the in-app browsers of Instagram and Facebook have no share menu on some phones: open an email instead
+    if (!navigator.share) { sent(); location.href = `mailto:?subject=${encodeURIComponent(t("Submit your mix") + " · Ibiza Stardust Radio")}&body=${encodeURIComponent(link)}`; return; }
+    try { await navigator.share({ title: t("Submit your mix") + " · Ibiza Stardust Radio", url: link }); sent(); }
+    catch (err) { if (err.name !== "AbortError") setMsg(msg, link); }
+  });
+  $("#gCopy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(link); setMsg(msg, t("Link copied ✓"), "ok"); sent(); }
+    catch (err) { setMsg(msg, link); }
+  });
+}
 
 const handle = s => { s = s.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[/?].*$/, "").replace(/^@+/, ""); return s ? "@" + s : ""; };
 

@@ -99,4 +99,9 @@ export const G = {
 "Fast-Track invitation from {name}": "{name}님의 Fast-Track 초대",
 "You were invited by a Resident DJ of Ibiza Stardust Radio. Send us your mix below: you get our decision about a residency within 3 days.": "Ibiza Stardust Radio의 레지던트 DJ가 당신을 초대했습니다. 아래에서 믹스를 보내 주세요. 3일 안에 레지던시에 대한 결정을 알려 드립니다.",
 "Your Fast-Track mix is with us. You get our decision about a residency by email within 3 days. Please also check your spam folder.": "Fast-Track 믹스가 도착했습니다. 3일 안에 레지던시에 대한 결정을 이메일로 알려 드립니다. 스팸 폴더도 확인해 주세요.",
+"Is your mix on your computer?": "믹스가 컴퓨터에 있나요?",
+"Send the link to yourself and upload your mix there.": "링크를 자신에게 보내고 컴퓨터에서 믹스를 업로드하세요.",
+"Send me the link": "나에게 링크 보내기",
+"Copy link": "링크 복사",
+"Link copied ✓": "링크가 복사되었습니다 ✓",
 };

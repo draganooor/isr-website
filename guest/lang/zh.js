@@ -99,4 +99,9 @@ export const G = {
 "Fast-Track invitation from {name}": "来自 {name} 的 Fast-Track 邀请",
 "You were invited by a Resident DJ of Ibiza Stardust Radio. Send us your mix below: you get our decision about a residency within 3 days.": "Ibiza Stardust Radio 的一位驻场 DJ 邀请了你。请在下方发送你的混音：3 天内你会收到我们关于驻场的决定。",
 "Your Fast-Track mix is with us. You get our decision about a residency by email within 3 days. Please also check your spam folder.": "我们已收到你的 Fast-Track 混音。3 天内你会通过邮件收到我们关于驻场的决定。也请查看垃圾邮件文件夹。",
+"Is your mix on your computer?": "你的混音在电脑上吗？",
+"Send the link to yourself and upload your mix there.": "把链接发给自己，然后在电脑上上传混音。",
+"Send me the link": "把链接发给我",
+"Copy link": "复制链接",
+"Link copied ✓": "链接已复制 ✓",
 };
