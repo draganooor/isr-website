@@ -125,4 +125,9 @@ export const G = {
 "Fast-Track invitation from {name}": "Fast-Track-uitnodiging van {name}",
 "You were invited by a Resident DJ of Ibiza Stardust Radio. Send us your mix below: you get our decision about a residency within 3 days.": "Een Resident DJ van Ibiza Stardust Radio heeft je uitgenodigd. Stuur ons hieronder je mix: binnen 3 dagen krijg je ons besluit over een residency.",
 "Your Fast-Track mix is with us. You get our decision about a residency by email within 3 days. Please also check your spam folder.": "Je Fast-Track-mix is bij ons. Binnen 3 dagen krijg je ons besluit over een residency per e-mail. Kijk ook in je spammap.",
+"Is your mix on your computer?": "Staat je mix op je computer?",
+"Send the link to yourself and upload your mix there.": "Stuur de link naar jezelf en upload je mix daar.",
+"Send me the link": "Stuur mij de link",
+"Copy link": "Link kopiëren",
+"Link copied ✓": "Link gekopieerd ✓",
 };

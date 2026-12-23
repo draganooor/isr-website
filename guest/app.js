@@ -149,6 +149,26 @@ let REF = null;
   } catch (e) { REF = null; }
 })();
 
+// Phones only: most mixes are on a computer, so the DJ can send the page to themselves (Dragan 23.12.2026, Instagram ads).
+// The link keeps the campaign (utm_*) and the Fast-Track code; utm_content=self-link marks the visit in Plausible.
+if (matchMedia("(pointer: coarse) and (max-width: 820px)").matches) {
+  const from = new URLSearchParams(location.search), url = new URL(location.origin + location.pathname);
+  for (const [k, v] of from) if (/^utm_/.test(k) || k === "ref") url.searchParams.set(k, v);
+  url.searchParams.set("utm_content", "self-link");
+  const link = url.href, msg = $("#gSelfMsg"), sent = () => window.plausible?.("Guest link sent");
+  $("#gSelf").classList.remove("hidden");
+  $("#gSend").addEventListener("click", async () => {
+    // the in-app browsers of Instagram and Facebook have no share menu on some phones: open an email instead
+    if (!navigator.share) { sent(); location.href = `mailto:?subject=${encodeURIComponent(t("Submit your mix") + " · Ibiza Stardust Radio")}&body=${encodeURIComponent(link)}`; return; }
+    try { await navigator.share({ title: t("Submit your mix") + " · Ibiza Stardust Radio", url: link }); sent(); }
+    catch (err) { if (err.name !== "AbortError") setMsg(msg, link); }
+  });
+  $("#gCopy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(link); setMsg(msg, t("Link copied ✓"), "ok"); sent(); }
+    catch (err) { setMsg(msg, link); }
+  });
+}
+
 const handle = s => { s = s.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[/?].*$/, "").replace(/^@+/, ""); return s ? "@" + s : ""; };
 
 $("#gForm").addEventListener("submit", async e => {

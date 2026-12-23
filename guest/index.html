@@ -17,7 +17,7 @@
 var iab=/Instagram|FBAN|FBAV|FB_IAB/.test(navigator.userAgent);
 function arm(){if(!iab&&document.visibilityState==="visible"&&!t)t=setTimeout(pv,2000)}ev.forEach(function(e){addEventListener(e,pv,{capture:true,passive:true})});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible"){clearTimeout(t);t=0}else arm()});arm()})();</script>
-<style>.langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}</style>
+<style>main:has(#gForm.hidden) #gSelf{display:none}.langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}</style>
 </head>
 <body>
 <header><a class="home" href="../" aria-label="Ibiza Stardust Radio – home page"><img src="../img/logo-128.png" alt="" width="40" height="40"><span>Ibiza Stardust Radio</span></a><a class="small mute" href="../resident/">Mission Control</a></header>
@@ -25,6 +25,13 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
   <span class="mute small">Ibiza Stardust Radio · Guest DJs</span>
   <h1>Play a guest show</h1>
   <p>Submit your mix for a guest show. Our team reviews every submission. A mix is only accepted if it meets our artistic, musical and technical criteria. You will receive our decision by email.</p>
+
+  <div class="card hidden" id="gSelf">
+    <h2>Is your mix on your computer?</h2>
+    <p>Send the link to yourself and upload your mix there.</p>
+    <div class="actions"><button type="button" class="btn" id="gSend">Send me the link</button><button type="button" class="btn ghost" id="gCopy">Copy link</button></div>
+    <p class="msg" id="gSelfMsg"></p>
+  </div>
 
   <form class="card" id="gForm">
     <h2>Submit your mix</h2>

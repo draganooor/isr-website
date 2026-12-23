@@ -125,4 +125,9 @@ export const G = {
 "Fast-Track invitation from {name}": "Πρόσκληση Fast-Track από {name}",
 "You were invited by a Resident DJ of Ibiza Stardust Radio. Send us your mix below: you get our decision about a residency within 3 days.": "Σε κάλεσε ένας Resident DJ του Ibiza Stardust Radio. Στείλε μας το mix σου παρακάτω: θα πάρεις την απόφασή μας για residency μέσα σε 3 ημέρες.",
 "Your Fast-Track mix is with us. You get our decision about a residency by email within 3 days. Please also check your spam folder.": "Το Fast-Track mix σου έφτασε. Θα πάρεις την απόφασή μας για residency με email μέσα σε 3 ημέρες. Έλεγξε και τον φάκελο ανεπιθύμητων.",
+"Is your mix on your computer?": "Το mix σου είναι στον υπολογιστή;",
+"Send the link to yourself and upload your mix there.": "Στείλε τον σύνδεσμο στον εαυτό σου και ανέβασε το mix από εκεί.",
+"Send me the link": "Στείλε μου τον σύνδεσμο",
+"Copy link": "Αντιγραφή συνδέσμου",
+"Link copied ✓": "Ο σύνδεσμος αντιγράφηκε ✓",
 };
