@@ -8,10 +8,44 @@ X-WR-CALDESC:Upcoming shows of Mr TAFFU dj on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
+UID:mr-taffu-dj-20261230T0700@ibizastardustradio
+DTSTAMP:20261031T060000Z
+DTSTART:20261230T060000Z
+DTEND:20261230T070000Z
+SUMMARY:Mr TAFFU dj on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-mr-taffu-dj
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Mr TAFFU dj starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:mr-taffu-dj-20270106T2100@ibizastardustradio
 DTSTAMP:20261107T200000Z
 DTSTART:20270106T200000Z
 DTEND:20270106T210000Z
+SUMMARY:Mr TAFFU dj on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-mr-taffu-dj
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Mr TAFFU dj starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:mr-taffu-dj-20270204T2100@ibizastardustradio
+DTSTAMP:20261206T200000Z
+DTSTART:20270204T200000Z
+DTEND:20270204T210000Z
 SUMMARY:Mr TAFFU dj on Ibiza Stardust Radio
 DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
  w is confirmed on the Monday of its week.

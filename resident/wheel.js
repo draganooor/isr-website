@@ -2,9 +2,12 @@
 // payment, everyone else on the 1st; payment is never mentioned). The prize was already drawn on the server (scripts/prize_wheel.py, odds in wheel.json); the wheel only turns to it. Spinning = spun: true on the
 // own ticket (firestore.rules, spins/{id}), allowed once and only while the ticket is valid.
 import { db, fsM, $, esc, niceError } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=17";
-import { addDays, mondayOf } from "../portal/slots.js?v=8";
+import { t, LOC } from "./i18n.js?v=73";
 
+// prizes won from this moment on (except the shop vouchers) can only be used from the month after the win on, with an
+// active residency (Dragan 19.12.2026); same date in scripts/booking_rules.mjs, paypal_push.py, mixcloud_archive.py
+export const NEXT_MONTH_FROM = "2026-12-19T07:00:00Z";
+export const nextMonth = m => { const [y, n] = m.split("-").map(Number); return n === 12 ? `${y + 1}-01` : `${y}-${String(n + 1).padStart(2, "0")}`; };
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
 const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
 const fmt = s => new Date(s + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", day: "numeric", month: "long" });
@@ -13,28 +16,57 @@ const ts = t => t?.toDate ? t.toDate() : new Date(t || 0);
 // the wheel's fields (wheel.json "fields"), all the same size, first one at the top (pointer). Dragan 15.12.2026:
 // 15 fields, 1 free residency month and 7 Show Archive / 7 push messages alternating. The chances come only from "odds".
 const LIVE = W.prizes.filter(p => p.odds > 0);
-const COLORS = { residency: { color: "#f8b030", ink: "#1c1c1e" }, push: { color: "#3a3d42", ink: "#f8b030" },
-  slot: { color: "#a6a6a6", ink: "#1c1c1e" }, archive: { color: "#e2e2e2", ink: "#1c1c1e" }, other: { color: "#d9d4cc", ink: "#1c1c1e" } };
+// Dragan 16.12.2026: free month green, no prize red, push / archive / extra slot greys getting lighter, white text everywhere
+const COLORS = { residency: { color: "#1f9d55", ink: "#ffffff" }, none: { color: "#d7332b", ink: "#ffffff" },
+  push: { color: "#4a4d53", ink: "#ffffff" }, archive: { color: "#7b7e84", ink: "#ffffff" }, slot: { color: "#aeb1b6", ink: "#ffffff" },
+  shop: { color: "#c8901f", ink: "#ffffff" }, shop15: { color: "#9a6a12", ink: "#ffffff" }, shop5: { color: "#c8901f", ink: "#ffffff" }, shop10: { color: "#9a6a12", ink: "#ffffff" }, // shop vouchers €10 / €15 (Dragan 16.12.2026): ISR gold, darker for €15
+  other: { color: "#d9d4cc", ink: "#ffffff" } };
 function segs() {
   const keys = (W.fields || LIVE.map(p => p.key)).filter(k => P[k]), w = 360 / keys.length;
   // colours (Dragan 15.12.2026; gold = flat logo yellow #f8b030, push anthracite): one colour per prize from the logo (black, gold, white, cream), the free month gold; extra slot mid grey, archive light grey (Dragan 15.12.).
   // Kept here, not in wheel.json, so a cached page never mixes old colours with new fields.
   return keys.map((k, i) => ({ ...P[k], from: i * w, to: (i + 1) * w, ...(COLORS[k] || COLORS.other) }));
 }
+// the sparkling ISR logo from the home page in the middle of the wheel (Dragan 16.12.2026); it stays still while the wheel turns
+const img = f => new URL(`../img/${f}`, import.meta.url).href;
+const SPARKS = [[8, 14, 18, 2.6, 0], [86, 10, 14, 3.1, .7], [92, 62, 20, 2.2, 1.3], [2, 70, 12, 2.8, 1.9], [70, 2, 10, 2.4, .4], [20, 92, 16, 3.4, 1.1], [78, 88, 12, 2.5, 2.2], [34, 4, 9, 2, 1.6]];
+const hub = () => `<span class="wheelhub glow" aria-hidden="true"><img class="l-ring" src="${img("logo-ring.png")}" alt=""><img class="l-text" src="${img("logo-text.png")}" alt=""><img class="l-star" src="${img("logo-star.png")}" alt="">${SPARKS.map(([x, y, sz, d, tt]) => `<i style="--x:${x}%;--y:${y}%;--s:${sz}px;--d:${d}s;--t:${tt}s"></i>`).join("")}</span>`;
 function svg() {
   const r = 150, c = 160, pt = deg => [c + r * Math.sin(deg * Math.PI / 180), c - r * Math.cos(deg * Math.PI / 180)];
   const all = segs();
   return `<svg viewBox="0 0 320 320" class="wheel" id="wheelSvg" aria-hidden="true"><g id="wheelRot">${all.map((s, i) => {
     const [x1, y1] = pt(s.from), [x2, y2] = pt(s.to), mid = (s.from + s.to) / 2, big = s.to - s.from > 180 ? 1 : 0;
-    const label = `<text transform="rotate(${mid} ${c} ${c}) translate(${c} ${c - r * .6}) rotate(90)" text-anchor="middle" dominant-baseline="middle"${s.ink ? ` style="fill:${esc(s.ink)}"` : ""}>${esc(t(s.short || s.label))}</text>`;
+    const label = `<text transform="rotate(${mid} ${c} ${c}) translate(${c} ${c - r * .6}) rotate(90)" text-anchor="middle" dominant-baseline="middle"${s.ink ? ` style="fill:${esc(s.ink)};stroke:rgba(0,0,0,.35);stroke-width:.8px;paint-order:stroke"` : ""}>${esc(t(s.short || s.label))}</text>`;
     return `<path d="M${c},${c} L${x1},${y1} A${r},${r} 0 ${big} 1 ${x2},${y2} Z" fill="${esc(s.color)}" stroke="#d99a26" stroke-width="1.5"/>${label}`;
-  }).join("")}<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#1c1c1e" stroke-width="3"/><circle cx="${c}" cy="${c}" r="26" fill="#f8b030" stroke="#1c1c1e" stroke-width="3"/></g><path d="M${c - 12},4 L${c + 12},4 L${c},30 Z" fill="#f8b030" stroke="#1c1c1e" stroke-width="2"/></svg>`;
+  }).join("")}<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#1c1c1e" stroke-width="3"/><circle cx="${c}" cy="${c}" r="38" fill="#0c0b0a" stroke="#f8b030" stroke-width="2"/></g><path d="M${c - 12},4 L${c + 12},4 L${c},30 Z" fill="#f8b030" stroke="#1c1c1e" stroke-width="2"/></svg>`;
 }
-const odds = () => `<details class="small"><summary class="mute">${t("Prizes and chances")}</summary><ul class="odds">${LIVE.map(p =>
+const odds = () => `<details class="small"><summary class="mute">${t("Prizes and chances")}</summary><ul class="odds">${LIVE.filter(p => p.key !== "none").map(p =>
   `<li><span class="dot" style="background:${esc((COLORS[p.key] || COLORS.other).color)}"></span>${esc(t(p.label))}</li>`).join("")}</ul>
   <p class="mute small">${t("The prize is drawn by our server, the wheel only shows it. One spin a month for every DJ with a Mission Control login. Spin within {days} days. Prizes can't be swapped or paid out in cash. Prizes and chances can change for future spins.", { days: W.days })}</p></details>`;
 
 // T-shirt / cap: the winner tells us size and shipping address once (spins/{id}.ship, firestore.rules)
+// the text under a won prize; a yearly payer's free month extends the membership instead of a refund (Dragan 16.12.2026)
+// wins from before 19.12.2026 keep the rule they were won with (wonBefore)
+const before = x => x.spun && x.spunAt?.toDate && x.spunAt.toDate().toISOString() < NEXT_MONTH_FROM;
+const wonText = (x, p) => x.prize === "residency" && x.yearly ? t("Your next month of residency is on us: your yearly membership is extended by one month. Nothing to do for you.") : t(before(x) && p.wonBefore || p.won);
+// €10 / €15 shop voucher: ISR enters the code in the admin tab (spins/{id}.code), the winner sees it here with a link to the shop
+const VALUE = { shop: 10, shop15: 15, shop5: 5, shop10: 10 }; // € (wheel.json keys; shop5 / shop10 since 17.12.2026, the others for earlier wins)
+const eur = n => Number(n).toLocaleString(LOC, { style: "currency", currency: "EUR" });
+// Dragan 16.12.2026: our own ISR voucher; the winner orders anything in the shop, enters order number, total and PayPal
+// address (spins/{id}.claim, once, firestore.rules) and scripts/shop_voucher.py refunds up to the voucher's value by PayPal.
+function codeHTML(x) {
+  if (!VALUE[x.prize]) return "";
+  const code = x.code || "ISR-" + x.id.slice(0, 6).toUpperCase(), shop = esc(window.ISR_SHOP_URL || "https://ibizastardustradio.myspreadshop.net/");
+  let h = `<div class="small">${t("Your voucher code: {code}", { code: `<b>${esc(code)}</b>` })} · <a href="${shop}" target="_blank" rel="noopener">${t("Go to the shop")}</a></div>`;
+  const c = x.claim, p = x.payout;
+  if (p && p.amount) return h + `<div class="small mute">${esc(t("Refunded: {amount} sent to your PayPal ({email}) ✓", { amount: eur(p.amount), email: c?.paypal || "" }))}</div>`;
+  if (c) return h + `<div class="small mute">${esc(t("Thanks! We'll send {amount} to your PayPal ({email}) within a few hours.", { amount: eur(Math.min(VALUE[x.prize], c.total)), email: c.paypal }))}</div>`;
+  return h + `<form class="shipform" data-claim="${esc(x.id)}">
+    <label>${t("Order number")}</label><input name="order" maxlength="40" autocomplete="off">
+    <label>${t("Order total in € (incl. shipping)")}</label><input name="total" inputmode="decimal" maxlength="10">
+    <label>${t("Your PayPal email")}</label><input name="paypal" type="email" maxlength="120" autocomplete="email">
+    <div class="actions"><button class="btn">${t("Request my refund")}</button></div><p class="msg"></p></form>`;
+}
 function shipHTML(x) {
   const p = P[x.prize];
   if (!p.ship) return "";
@@ -48,23 +80,43 @@ function shipHTML(x) {
 // Residents see nothing while wheel.json has live: false.
 export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
   if (!test && !W.live) return () => {};
-  let busy = false, list = [], drag = null, rot = 0;
+  let busy = false, list = [], drag = null, rot = 0, justWon = false;
+  // the day of the next spin (Dragan 19.12.2026), from the server: next Patreon charge + 7 days (scripts/prize_wheel.py)
+  const nextSpin = () => {
+    const d = list.filter(x => !!x.test === test && x.nextSpin).sort((a, b) => a.month < b.month ? 1 : -1)[0]?.nextSpin;
+    return d ? new Date(d + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }) : "";
+  };
   const draw = () => {
     if (busy || drag) return;
     rot = 0;
     const now = Date.now(), open = list.filter(x => !!x.test === test).filter(x => !x.spun && ts(x.until) > now).sort((a, b) => a.charge < b.charge ? -1 : 1)[0];
-    const won = list.filter(x => !!x.test === test && x.spun && P[x.prize]).sort((a, b) => a.charge < b.charge ? 1 : -1).slice(0, 6);
+    const won = list.filter(x => !!x.test === test && x.spun && P[x.prize] && x.prize !== "none").sort((a, b) => a.charge < b.charge ? 1 : -1).slice(0, 6);
     card.classList.toggle("hidden", !test && !open && !won.length);
     if (!open && !won.length) { card.innerHTML = test ? '<p class="mute small">No test spin yet. Tap "Test-Dreh anlegen".</p>' : ""; return; }
+    // the won prizes are folded up (Dragan 22.12.2026); right after a win they open once, and a redraw keeps them as they are
+    const showWon = justWon || !!card.querySelector("#wheelWon")?.open;
+    justWon = false;
     card.innerHTML = `<h2>🎡 ${t("Prize wheel")}${test ? " · TEST" : ""}</h2>` + (open
-      ? `<p>${t("Your spin for this month is ready! Every spin wins something.")}</p>
-         <div class="wheelbox" data-spin="${esc(open.id)}" tabindex="0" role="button" aria-label="${esc(t("Spin the wheel"))}">${svg()}</div>
+      ? `<p>${t("Your spin for this month is ready!")}</p>
+         <div class="wheelbox" data-spin="${esc(open.id)}" tabindex="0" role="button" aria-label="${esc(t("Spin the wheel"))}">${svg()}${hub()}</div>
          <p class="mute small wheelhint">👆 ${t("Swipe the wheel to spin it!")}</p><p class="msg" id="spinMsg"></p>`
-      : `<p class="mute small">${t("Your next spin comes next month.")}</p>`)
-      + (won.length ? `<h3>${t("Your prizes")}</h3><ul class="list">${won.map(x => `<li><b>${esc(t(P[x.prize].label))}</b> <span class="mute small">· ${esc(fmt(x.charge))}${x.status === "done" ? " · " + t("done ✓") : ""}</span><div class="small">${esc(t(P[x.prize].won))}</div>${shipHTML(x)}</li>`).join("")}</ul>` : "")
+      : `<p class="mute small">${nextSpin() ? t("Your next spin comes by {date} at the latest.", { date: nextSpin() }) : t("Your next spin comes next month.")}</p>`)
+      + (won.length ? `<details id="wheelWon"${showWon ? " open" : ""}><summary><h3>${t("Your prizes")} <span class="mute small">(${won.length})</span></h3></summary><ul class="list">${won.map(x => `<li><b>${esc(t(P[x.prize].label))}</b> <span class="mute small">· ${esc(fmt(x.charge))}${x.status === "done" ? " · " + t("done ✓") : ""}</span><div class="small">${esc(wonText(x, P[x.prize]))}</div>${codeHTML(x)}${shipHTML(x)}</li>`).join("")}</ul></details>` : "")
       + odds();
   };
   card.onsubmit = async e => {
+    const cf = e.target.closest("[data-claim]");
+    if (cf) { // shop voucher: order number, total, PayPal address (once)
+      e.preventDefault();
+      const v = k => (cf.elements[k]?.value || "").trim(), msg = cf.querySelector(".msg");
+      const total = Math.round(parseFloat(v("total").replace(",", ".")) * 100) / 100;
+      const claim = { order: v("order").slice(0, 40), total, paypal: v("paypal").slice(0, 120) };
+      if (!claim.order || !(total > 0 && total < 10000) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(claim.paypal)) { msg.textContent = t("Please fill in all fields."); msg.className = "msg err"; return; }
+      cf.querySelector("button").disabled = true;
+      try { await fsM.updateDoc(fsM.doc(db, "spins", cf.dataset.claim), { claim, claimAt: fsM.serverTimestamp() }); }
+      catch (err) { cf.querySelector("button").disabled = false; msg.textContent = niceError(err); msg.className = "msg err"; }
+      return;
+    }
     const f = e.target.closest("[data-ship]");
     if (!f) return;
     e.preventDefault();
@@ -104,9 +156,14 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
     };
     if (ms) requestAnimationFrame(follow);
     setTimeout(() => {
-      msg.innerHTML = `<b>🎉 ${t("You won: {prize}!", { prize: esc(t(p.label)) })}</b><br>${esc(t(p.won))}`; msg.className = "msg ok";
-      if (!reduce) confetti();
-      applause();
+      if (x.prize === "none") { // blank (Dragan 16.12.2026): no confetti, no applause
+        msg.innerHTML = `<b>${esc(t(p.label))}</b><br>${esc(t(p.won))}`; msg.className = "msg";
+      } else {
+        msg.innerHTML = `<b>🎉 ${t("You won: {prize}!", { prize: esc(t(p.label)) })}</b><br>${esc(wonText(x, p))}`; msg.className = "msg ok";
+        if (!reduce) confetti();
+        applause();
+      }
+      justWon = x.prize !== "none";
       setTimeout(() => { busy = false; draw(); }, 7000);
     }, ms + 150);
   }
@@ -126,6 +183,8 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
     rot += d; drag.last = a; drag.t = now;
     setRot(drag.box.querySelector("#wheelRot"), rot); drag.tk(rot);
   };
+  // unlock sound on any tap or key in the card, so Chrome (which needs a finished touch) has it ready for the spin
+  ["touchend", "pointerup", "keydown"].forEach(ev => card.addEventListener(ev, () => { if (card.querySelector("[data-spin]")) audio(); }, { capture: true }));
   card.onpointerup = card.onpointercancel = e => {
     if (!drag) return;
     const { box, v, t: last } = drag; drag = null;
@@ -140,14 +199,14 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
   };
   return fsM.onSnapshot(fsM.query(fsM.collection(db, "spins"), fsM.where("uid", "==", me.uid)), s => {
     list = s.docs.map(d => ({ id: d.id, ...d.data() }));
-    const bonus = {};
-    // the extra slot counts for the month it was won in; if that month has no bookable day left (bookings start on
-    // Tuesday of next week), it moves to the next month so it can always be used
-    list.filter(x => !x.test && x.spun && x.prize === "slot" && x.bonusMonth).forEach(x => {
-      const d = (x.spunAt?.toDate?.() || new Date()).toISOString().slice(0, 10), fb = addDays(mondayOf(d), 8).slice(0, 7);
-      const m = fb > x.bonusMonth ? fb : x.bonusMonth; bonus[m] = (bonus[m] || 0) + 1;
-    });
-    onBonus(bonus); draw();
+    // extra slots won (Dragan 18.12.2026: a credit that never expires): the months they were won in, resident/app.js
+    // counts what is left after bookings above the tier's limit
+    // won from 19.12.2026 on: usable from the month after the win (Dragan: all prizes but the shop vouchers)
+    onBonus(list.filter(x => !x.test && x.spun && x.prize === "slot").map(x => {
+      const at = (x.spunAt?.toDate?.() || new Date()).toISOString();
+      return at >= NEXT_MONTH_FROM ? nextMonth(at.slice(0, 7)) : (x.bonusMonth || at.slice(0, 7));
+    }));
+    draw();
   }, () => card.classList.add("hidden"));
 }
 
@@ -155,15 +214,22 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false) {
 // wheel sound (Dragan 15.12.2026): the typical clack of the pointer, one tick per field, slowing down with the wheel.
 // Made with Web Audio (no file to load). iPhones only allow sound after a touch, so audio() runs in the touch handlers.
 let AC = null, NOISE = null;
+// Dragan 16.12.2026 (no sound in Chrome): Chrome only unlocks sound when the finger is lifted (touchend / pointerup), not on
+// touch-down, so audio() also runs on every release and key press. On iPhones the ring/silent switch mutes web sound unless
+// the page asks for "playback" (iOS 17+), so the wheel does that, like a video or music player would.
 function audio() {
   try {
+    if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
+  } catch { /* older browsers */ }
+  try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === "suspended") AC.resume();
+    if (AC.state !== "running") AC.resume();
     const b = AC.createBuffer(1, 1, 22050), src = AC.createBufferSource(); src.buffer = b; src.connect(AC.destination); src.start(0);
   } catch { AC = null; }
   return AC;
 }
 function tick(vol = 0.5) {
+  if (AC && AC.state === "suspended") AC.resume();
   if (!AC || AC.state !== "running") return;
   const n = Math.floor(AC.sampleRate * 0.03);
   if (!NOISE) { NOISE = AC.createBuffer(1, n, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6); }

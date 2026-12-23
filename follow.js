@@ -13,7 +13,9 @@ const store = {
 const follows = new Set(store.get(LIST) || []);
 const save = () => store.set(LIST, [...follows]);
 const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+// In the ISR app (app-bridge.js) push is native: no service worker, no "add to home screen" guide.
+const APP = window.ISRApp && window.ISRApp.native ? window.ISRApp : null;
+const supported = !!APP || ("serviceWorker" in navigator && "PushManager" in window && "Notification" in window);
 let cfg = null, fbP = null;
 
 const toast = m => { const t = document.getElementById("toast"); if (!t) return; t.textContent = m; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 5000); };
@@ -34,9 +36,10 @@ addEventListener("isr:follow-ui", paint);
 
 function fb() {
   return fbP || (fbP = (async () => {
-    const [appM, authM, fsM, msgM] = await Promise.all(["app", "auth", "firestore", "messaging"].map(m => import(`${SDK}firebase-${m}.js`)));
+    const mods = APP ? ["app", "auth", "firestore"] : ["app", "auth", "firestore", "messaging"]; // app: native push, no web messaging
+    const [appM, authM, fsM, msgM] = await Promise.all(mods.map(m => import(`${SDK}firebase-${m}.js`)));
     const app = appM.getApps().length ? appM.getApp() : appM.initializeApp(cfg.firebase);
-    return { authM, fsM, msgM, auth: authM.getAuth(app), db: fsM.getFirestore(app), msg: msgM.getMessaging(app) };
+    return { authM, fsM, msgM, auth: authM.getAuth(app), db: fsM.getFirestore(app), msg: msgM ? msgM.getMessaging(app) : null };
   })());
 }
 
@@ -44,14 +47,18 @@ function fb() {
 async function sync() {
   const f = await fb();
   if (!f.auth.currentUser) await f.authM.signInAnonymously(f.auth);
-  const reg = await navigator.serviceWorker.register("push-sw.js");
-  await navigator.serviceWorker.ready;
-  const token = await f.msgM.getToken(f.msg, { vapidKey: cfg.vapidKey, serviceWorkerRegistration: reg });
+  const token = APP ? await APP.token() : await webToken(f);
   const ref = t => f.fsM.doc(f.db, "follows", t), old = store.get(TOKEN);
   if (old && old !== token) await f.fsM.deleteDoc(ref(old)).catch(() => {});
-  if (follows.size) await f.fsM.setDoc(ref(token), { token, slugs: [...follows], t: f.fsM.serverTimestamp() });
+  // app: true = native app token, scripts/notify_followers.py then sends a native notification
+  if (follows.size) await f.fsM.setDoc(ref(token), { token, slugs: [...follows], t: f.fsM.serverTimestamp(), ...(APP ? { app: true } : {}) });
   else await f.fsM.deleteDoc(ref(token)).catch(() => {});
   store.set(TOKEN, token); store.set(SYNCED, Date.now());
+}
+async function webToken(f) {
+  const reg = await navigator.serviceWorker.register("push-sw.js");
+  await navigator.serviceWorker.ready;
+  return f.msgM.getToken(f.msg, { vapidKey: cfg.vapidKey, serviceWorkerRegistration: reg });
 }
 
 // iPhone / iPad: push only works for websites added to the home screen (iOS 16.4 or newer).
@@ -116,7 +123,7 @@ function iosHelp(slug, name) {
 
 // first start from the home screen: one tap allows notifications and finishes the follow
 function finishPending() {
-  if (!standalone || !supported || Notification.permission === "denied") return;
+  if (APP || !standalone || !supported || Notification.permission === "denied") return;
   let p = null;
   try { const q = new URL(location.href).searchParams.get("follow"); if (q) p = { slug: q }; } catch (e) {}
   if (!p) p = store.get(PENDING);
@@ -136,8 +143,8 @@ function finishPending() {
 async function follow(slug, name, b) {
   if (b) b.disabled = true;
   try {
-    const perm = await Notification.requestPermission(); // first, while the tap still counts
-    if (perm !== "granted") return toast(perm === "denied" ? "Notifications are blocked for this site. Allow them in your browser settings, then tap Follow again." : "Please allow notifications so we can tell you when the next show is on.");
+    const perm = APP ? await APP.permission() : await Notification.requestPermission(); // first, while the tap still counts
+    if (perm !== "granted") return toast(perm === "denied" ? (APP ? "Notifications are off for the ISR app. Switch them on in your phone's settings, then tap Follow again." : "Notifications are blocked for this site. Allow them in your browser settings, then tap Follow again.") : "Please allow notifications so we can tell you when the next show is on.");
     follows.add(slug); save(); paint(); window.plausible?.("Follow", { props: { dj: slug } });
     try { localStorage.removeItem(PENDING); } catch (e) {}
     await sync();
@@ -166,6 +173,7 @@ fetch("chat-config.json", { cache: "no-store" }).then(r => r.json()).then(c => {
   cfg = c; paint();
   if (cfg.vapidKey) setTimeout(finishPending, 600); // after the page has filled in the DJ's name
   if (!cfg.vapidKey || !follows.size || !supported) return;
+  if (APP) { if (Date.now() - (store.get(SYNCED) || 0) > 864e5) sync().catch(err => console.warn("follow", err)); return; }
   if (Notification.permission === "denied") { follows.clear(); save(); paint(); return; }
   // keep the push token fresh (browsers renew it now and then)
   if (Notification.permission === "granted" && Date.now() - (store.get(SYNCED) || 0) > 864e5) sync().catch(err => console.warn("follow", err));

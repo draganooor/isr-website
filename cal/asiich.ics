@@ -13,6 +13,56 @@ DTSTAMP:20261024T140000Z
 DTSTART:20261223T140000Z
 DTEND:20261223T150000Z
 SUMMARY:aSiiCh on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/
+URL:https://ibizastardustradio.com/#dj-asiich
+LOCATION:https://ibizastardustradio.com/
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:aSiiCh starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:asiich-20261230T1200@ibizastardustradio
+DTSTAMP:20261031T110000Z
+DTSTART:20261230T110000Z
+DTEND:20261230T120000Z
+SUMMARY:aSiiCh on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-asiich
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:aSiiCh starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:asiich-20270120T1500@ibizastardustradio
+DTSTAMP:20261121T140000Z
+DTSTART:20270120T140000Z
+DTEND:20270120T150000Z
+SUMMARY:aSiiCh on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-asiich
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:aSiiCh starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:asiich-20270211T1500@ibizastardustradio
+DTSTAMP:20261213T140000Z
+DTSTART:20270211T140000Z
+DTEND:20270211T150000Z
+SUMMARY:aSiiCh on Ibiza Stardust Radio
 DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
  w is confirmed on the Monday of its week.
 URL:https://ibizastardustradio.com/#dj-asiich

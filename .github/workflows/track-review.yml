@@ -1,0 +1,43 @@
+name: Track review
+# Dragan, 19.12.2026: test whether Claude can pre-select submitted tracks for the daily rotation.
+# Read-only: measures every submitted track (scripts/track_review.py); the result is encrypted in the log (scripts/cleanup-pub.pem).
+on:
+  workflow_dispatch:
+    inputs:
+      only_new: {description: "1 = only tracks waiting for a decision", default: "1"}
+permissions:
+  contents: read
+concurrency: {group: track-review, cancel-in-progress: true}
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - run: pip install -q requests google-auth numpy scipy essentia-tensorflow
+      - name: models (Essentia, MTG UPF)
+        run: |
+          mkdir -p /tmp/models; cd /tmp/models; B=https://essentia.upf.edu/models
+          wget -q $B/feature-extractors/discogs-effnet/discogs-effnet-bs64-1.pb
+          for f in genre_discogs400/genre_discogs400-discogs-effnet-1 voice_instrumental/voice_instrumental-discogs-effnet-1 \
+                   danceability/danceability-discogs-effnet-1 mood_party/mood_party-discogs-effnet-1 mood_relaxed/mood_relaxed-discogs-effnet-1 \
+                   mood_aggressive/mood_aggressive-discogs-effnet-1 approachability/approachability_regression-discogs-effnet-1 \
+                   engagement/engagement_regression-discogs-effnet-1; do
+            wget -q $B/classification-heads/$f.pb && wget -q $B/classification-heads/$f.json || echo "missing $f"
+          done; ls -la
+      - run: python -u scripts/track_review.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          GOOGLE_OAUTH_SECRET: ${{ secrets.GOOGLE_OAUTH_SECRET }}
+          ONLY_NEW: ${{ inputs.only_new }}
+      - name: encrypt the result
+        run: |
+          gzip -9 /tmp/track_review.json
+          openssl rand -out /tmp/k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/track_review.json.gz -out r.enc -pass file:/tmp/k.bin
+          openssl pkeyutl -encrypt -pubin -inkey scripts/cleanup-pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k.bin -out r.key.enc
+          echo "REPORT-KEY $(base64 -w0 r.key.enc)"; echo "REPORT-DATA $(base64 -w0 r.enc)"
+          rm -f /tmp/track_review.json.gz /tmp/k.bin

@@ -8,22 +8,6 @@ X-WR-CALDESC:Upcoming shows of DJ BK on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:dj-bk-20261217T1800@ibizastardustradio
-DTSTAMP:20261018T170000Z
-DTSTART:20261217T170000Z
-DTEND:20261217T180000Z
-SUMMARY:DJ BK on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
-URL:https://ibizastardustradio.com/#dj-dj-bk
-LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:DJ BK starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:dj-bk-20270107T1800@ibizastardustradio
 DTSTAMP:20261108T170000Z
 DTSTART:20270107T170000Z
@@ -198,6 +182,23 @@ UID:dj-bk-20270603T1800@ibizastardustradio
 DTSTAMP:20270404T160000Z
 DTSTART:20270603T160000Z
 DTEND:20270603T170000Z
+SUMMARY:DJ BK on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dj-bk
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ BK starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-bk-20270617T1800@ibizastardustradio
+DTSTAMP:20270418T160000Z
+DTSTART:20270617T160000Z
+DTEND:20270617T170000Z
 SUMMARY:DJ BK on Ibiza Stardust Radio
 DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
  w is confirmed on the Monday of its week.

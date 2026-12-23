@@ -8,23 +8,6 @@ X-WR-CALDESC:Upcoming shows of DJ SABsonic on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:dj-sabsonic-20261222T2000@ibizastardustradio
-DTSTAMP:20261023T190000Z
-DTSTART:20261222T190000Z
-DTEND:20261222T200000Z
-SUMMARY:DJ SABsonic on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
- w is confirmed on the Monday of its week.
-URL:https://ibizastardustradio.com/#dj-dj-sabsonic
-LOCATION:https://ibizastardustradio.com/
-STATUS:TENTATIVE
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:DJ SABsonic starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:dj-sabsonic-20270112T2000@ibizastardustradio
 DTSTAMP:20261113T190000Z
 DTSTART:20270112T190000Z
@@ -199,6 +182,23 @@ UID:dj-sabsonic-20270608T2000@ibizastardustradio
 DTSTAMP:20270409T180000Z
 DTSTART:20270608T180000Z
 DTEND:20270608T190000Z
+SUMMARY:DJ SABsonic on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dj-sabsonic
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ SABsonic starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dj-sabsonic-20270622T2000@ibizastardustradio
+DTSTAMP:20270423T180000Z
+DTSTART:20270622T180000Z
+DTEND:20270622T190000Z
 SUMMARY:DJ SABsonic on Ibiza Stardust Radio
 DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
  w is confirmed on the Monday of its week.

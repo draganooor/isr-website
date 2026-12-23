@@ -9,15 +9,26 @@ const embed = link => {
   return u.href;
 };
 
+let LINK = "";
+function draw() {
+  const box = $("#statsFrame");
+  if (!LINK) { box.innerHTML = `<p class="mute">Noch kein Freigabe-Link gespeichert (siehe unten).</p>`; return; }
+  // draw only while the tab is visible: some browsers (iPhone Safari) never load an iframe created inside a hidden panel
+  if (box.closest("[data-panel]").classList.contains("hidden") || box.dataset.src === LINK) return;
+  box.dataset.src = LINK;
+  box.innerHTML = `<p class="small"><a href="${esc(LINK)}" target="_blank" rel="noopener">Dashboard im neuen Tab öffnen ↗</a></p>
+    <iframe src="${esc(embed(LINK))}" title="Website-Statistik" style="width:1px;min-width:100%;height:2400px;border:0;border-radius:12px"></iframe>`;
+}
+
 export function startStats(unsub) {
   unsub.push(fsM.onSnapshot(REF, d => {
-    const link = d.exists() ? d.data().link : "";
-    $("#statsSet").open = !link;
-    $("#statsLink").value = link || "";
-    $("#statsFrame").innerHTML = link
-      ? `<iframe src="${esc(embed(link))}" title="Website-Statistik" loading="lazy" scrolling="no" style="width:1px;min-width:100%;height:1700px;border:0;border-radius:12px"></iframe>`
-      : `<p class="mute">Noch kein Freigabe-Link gespeichert (siehe unten).</p>`;
-  }, err => setMsg($("#statsMsg"), niceError(err), "err")));
+    LINK = d.exists() ? d.data().link || "" : "";
+    $("#statsSet").open = !LINK;
+    $("#statsLink").value = LINK;
+    delete $("#statsFrame").dataset.src;
+    draw();
+  }, err => { $("#statsFrame").innerHTML = `<p class="msg err">Statistik-Link konnte nicht geladen werden: ${esc(niceError(err))}</p>`; }));
+  document.querySelector('[data-tab="stats"]').addEventListener("click", () => setTimeout(draw));
 }
 
 $("#statsForm").addEventListener("submit", async e => {

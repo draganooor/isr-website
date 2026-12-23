@@ -24,4 +24,21 @@ TRIGGER:-PT15M
 DESCRIPTION:ANTONIO RODRÍGUEZ starts in 15 minutes
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:antonio-rodriguez-20270129T1800@ibizastardustradio
+DTSTAMP:20261130T170000Z
+DTSTART:20270129T170000Z
+DTEND:20270129T180000Z
+SUMMARY:ANTONIO RODRÍGUEZ on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-antonio-rodriguez
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:ANTONIO RODRÍGUEZ starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

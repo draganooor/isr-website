@@ -8,15 +8,16 @@ X-WR-CALDESC:Upcoming shows of DJ MAPJ on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:dj-mapj-20261220T2200@ibizastardustradio
-DTSTAMP:20261021T210000Z
-DTSTART:20261220T210000Z
-DTEND:20261220T220000Z
+UID:dj-mapj-20270124T2200@ibizastardustradio
+DTSTAMP:20261125T210000Z
+DTSTART:20270124T210000Z
+DTEND:20270124T220000Z
 SUMMARY:DJ MAPJ on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
 URL:https://ibizastardustradio.com/#dj-dj-mapj
 LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
+STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M

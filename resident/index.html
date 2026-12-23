@@ -6,14 +6,44 @@
 <title>Mission Control · Ibiza Stardust Radio</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="../img/favicon-64.png">
+<!-- Mission Control as a Home Screen app: on iPhone/iPad web push only works there (community notifications) -->
+<link rel="manifest" href="manifest.webmanifest">
+<script src="../app-bridge.js?v=2"></script>
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mission Control">
+<meta name="theme-color" content="#f8f6f2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal/portal.css">
-<link rel="stylesheet" href="../portal/community.css?v=1">
+<link rel="stylesheet" href="../portal/portal.css?v=7">
+<link rel="stylesheet" href="../portal/community.css?v=17">
 <style>
+/* preview of Mission Control for former residents (Dragan 19.12.2026, resident/app.js previewMode) */
+#previewNote{background:#fbeee7}
+#previewNote h2{margin-top:0}
+#portal.preview [data-panel]:not([data-panel=book]):not([data-panel=community]):not([data-panel=residents]):not([data-panel=chat]):not([data-panel=merch]){position:relative}
+#portal.preview [data-panel]:not([data-panel=book]):not([data-panel=community]):not([data-panel=residents]):not([data-panel=chat]):not([data-panel=merch])::after{content:"";position:absolute;inset:0;cursor:not-allowed;z-index:5}
+#portal.preview [data-panel] > .pvlock{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fbeee7;font-weight:600;font-size:14px}
+#portal.preview #wheelCard,#portal.preview #pushNudge{display:none!important}
+#pvToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.2s;background:#16130f;color:#fff;padding:12px 18px;border-radius:99px;font-size:14px;z-index:1000;max-width:92vw;text-align:center}
+#pvToast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#pvToast a,#pvToast .linkbtn{color:#fbbe48}
+.pvtiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.pvtier{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.pvtier h3{margin:0;font-size:16px}
+.pvtier .pvprice{font-weight:600;font-size:18px}
+.pvtier ul{margin:0;padding-left:18px;font-size:14px}
+.pvall{margin:20px 0 6px;font-size:16px}.pvallist{margin:0 0 10px;padding-left:18px}
+.pvtier .btn{margin-top:auto;text-align:center}
+.pvtier.out{opacity:.6}
+#peBody #peTiers{margin-top:16px}
 /* symmetric tab rows (Dragan 15.12.2026): app.js evenTabs() sets --cols, every row fills the width with equal buttons */
+#portal.guest .rescredit,#portal:not(.guest) .guestonly{display:none}
+/* Fast-Track invitations are for residents only (resident/referral.js) */
+#portal.guest [data-tab=residents],#portal.guest [data-tab=invite],#portal.preview [data-tab=invite],#portal.guest [data-tab=settings],#portal.preview [data-tab=settings]{display:none!important}
 /* clearer tab borders (Dragan 15.12.2026): visible, but not thick or dark */
-#portal .tabs button{border-color:rgba(29,29,31,.3)}
+#portal .tabs button{border-color:var(--ink)}
 #portal .tabs button[aria-selected=true]{border-color:var(--ink)}
 #portal .tabs.even button.cell{flex:1 1 calc(100% / var(--cols, 2) - 10px);justify-content:center}
 #portal:not(.guest) .tabs.even .steps{flex:1 1 100%}
@@ -27,11 +57,12 @@
 #portal.guest .tabs [data-tab=book]{order:1}
 #portal.guest .tabs [data-tab=push]{order:2}
 #portal.guest .tabs [data-tab=merch]{order:3}
+#portal.guest .tabs [data-tab=tracks],#portal.guest .tabs [data-tab=archive]{order:11}
 #portal.guest .tabs::before{content:"";order:4;flex-basis:100%;height:0}
 #portal.guest .tabs .steps button{padding:0 18px;font-size:inherit}
 @media (max-width:480px){#portal.guest .tabs{gap:6px}#portal.guest .tabs button,#portal.guest .tabs .steps button{padding:0 11px;font-size:14px}}
 @media (max-width:374px){#portal.guest .tabs button,#portal.guest .tabs .steps button{padding:0 8px;font-size:13px}}
-#portal.guest .tabs button.locked{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding-top:5px;padding-bottom:5px;color:rgba(29,29,31,.5);border-style:dashed;border-color:rgba(29,29,31,.32)}
+#portal.guest .tabs button.locked{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding-top:5px;padding-bottom:5px;color:rgba(29,29,31,.5);border-color:rgba(29,29,31,.3)}
 #portal.guest .tabs button.locked::after{content:attr(data-stamp);display:block;margin-top:2px;white-space:nowrap;
   font:600 var(--lkfs,6px)/1.15 Inter,sans-serif;letter-spacing:-.02em;color:rgba(196,48,43,.85);border:1px solid rgba(196,48,43,.5);border-radius:3px;padding:1px 2px;pointer-events:none}
 #portal.guest .tabs button.locked[aria-selected=true]{background:rgba(29,29,31,.08);color:rgba(29,29,31,.6);border-color:var(--ink)}
@@ -40,12 +71,19 @@
   color:rgba(196,48,43,.55);border:3px solid rgba(196,48,43,.45);border-radius:8px;padding:8px 14px;pointer-events:none;white-space:nowrap}
 @media (max-width:560px){.stampwrap .stamp{font-size:15px;right:2%}}
 </style>
+<style>.gal{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.gal figure{margin:0;width:120px}.gal img{width:120px;aspect-ratio:4/5;object-fit:cover;border-radius:12px;display:block;background:#eee;border:3px solid transparent}.gal figure.main img{border-color:#1d1d1f}.gal figure.no img{opacity:.35}.gal figcaption{font-size:12px;line-height:1.3;margin-top:4px}.gal button{font:inherit;font-size:12px;padding:3px 8px;border-radius:8px;border:1px solid rgba(0,0,0,.2);background:#fff;cursor:pointer;margin:3px 3px 0 0}.galadd{display:inline-block;cursor:pointer;margin:4px 0 8px}.galadd[aria-disabled=true]{opacity:.4;pointer-events:none}</style>
 <style>.aired{display:flex;gap:10px;align-items:flex-start;margin:18px 0 0;font-weight:400;cursor:pointer}.aired input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#1d1d1f}.langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}</style>
 <script async src="https://plausible.io/js/pa-rRraWJuU1-Lz2gz2w1bWf.js"></script>
-<script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
+<script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({autoCapturePageviews:false});
+// count a visit only after 2 s on the visible page or the first tap/scroll/key, so 0-1 s hits (bots, link previews) stay out;
+// inside the Instagram/Facebook app browser only a real tap/scroll/key counts (opened-and-closed hits there showed 0 s, 16.12.2026)
+(function(){var sent=0,t,ev=["pointerdown","keydown","scroll","touchstart"];function pv(){if(sent)return;sent=1;clearTimeout(t);ev.forEach(function(e){removeEventListener(e,pv,true)});plausible("pageview")}
+var iab=/Instagram|FBAN|FBAV|FB_IAB/.test(navigator.userAgent);
+function arm(){if(!iab&&document.visibilityState==="visible"&&!t)t=setTimeout(pv,2000)}ev.forEach(function(e){addEventListener(e,pv,{capture:true,passive:true})});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible"){clearTimeout(t);t=0}else arm()});arm()})();</script>
 </head>
 <body>
-<header><span class="home">Ibiza Stardust Radio</span><span class="who" id="who"></span><button class="btn ghost hidden" id="logout">Log out</button></header>
+<header><a class="home" href="../" aria-label="Ibiza Stardust Radio – home page"><img src="../img/logo-128.png" alt="" width="40" height="40"><span>Ibiza Stardust Radio</span></a><span class="who" id="who"></span><button class="btn ghost hidden" id="logout">Log out</button></header>
 <main>
   <p class="mute" id="loading">Loading…</p>
 
@@ -100,6 +138,12 @@
   </section>
 
   <!-- logged in, waiting for the link to a resident page -->
+  <!-- a former resident's preview has ended (resident/app.js previewOver) -->
+  <section id="previewEnd" class="hidden">
+    <h1>Your preview has ended</h1>
+    <div class="card" id="peBody"></div>
+  </section>
+
   <section id="nolink" class="hidden">
     <h1>Almost there</h1>
     <div id="nlBody"></div>
@@ -107,20 +151,51 @@
   </section>
 
   <!-- portal -->
+  <!-- the DJ picks their language once before Mission Control opens (Dragan 19.12.2026); it is kept on their login
+       (access/{uid}.lang) and used everywhere: Mission Control, the community chat and all our messages to them -->
+  <section id="langChoice" class="hidden">
+    <h1>Choose your language</h1>
+    <form class="card" id="langForm">
+      <p class="mute">Mission Control, the community chat and all our messages to you (email and Instagram) will be in this language. You can change it anytime in the menu at the top.</p>
+      <label for="langSel">Language</label><select id="langSel" class="langbig"></select>
+      <div class="actions"><button class="btn">Continue</button></div>
+      <p class="msg" id="langMsg"></p>
+    </form>
+  </section>
+
+  <section id="djChoice" class="hidden">
+    <h1>Your DJ name</h1>
+    <form class="card" id="djForm">
+      <p class="mute">Exactly as it should appear on your posters, in Mission Control and everywhere at ISR.</p>
+      <input id="djSel" aria-label="Your DJ name" maxlength="80" required autocomplete="off">
+      <div class="actions"><button class="btn">Continue</button></div>
+      <p class="msg" id="djMsg"></p>
+    </form>
+  </section>
+
   <section id="portal" class="hidden">
     <h1 id="hello">Hi</h1>
     <p class="fans hidden" id="fans"></p>
+    <!-- former residents (resident/app.js startPreview, Dragan 19.12.2026) -->
+    <div class="card hidden" id="previewNote"></div>
+    <!-- the residencies (Patreon tiers from tiers.json) right in the preview, Dragan 19.12.2026 -->
+    <div class="card hidden" id="previewTiers"></div>
     <p class="hidden" id="guestNote">This is your Mission Control as a guest DJ. Book your slot and promote your show with a push message in our app. The other areas show what our Resident DJs can do.</p>
     <!-- the ISR app, for every resident on every tab (Dragan 15.12.2026) -->
     <div class="appline" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px"><span class="mute small">Get the ISR app:</span><a class="btn ghost" style="min-height:36px;padding:0 14px;font-size:14px" href="https://apps.apple.com/app/ibiza-stardust-radio/id6444895307" target="_blank" rel="noopener">iOS</a><a class="btn ghost" style="min-height:36px;padding:0 14px;font-size:14px" href="https://play.google.com/store/apps/details?id=com.icreo.ibizastardustradio1" target="_blank" rel="noopener">Android</a></div>
     <div class="card hidden" id="wheelCard"></div>
+    <!-- push message banner from 7 days before a show without one (resident/app.js drawPushNudge, Dragan 18.12.2026) -->
+    <div class="card hidden" id="pushNudge" style="background:#fbeee7"></div>
+    <!-- invited guests only (resident/guest.js, Dragan 16.12.2026): the way to become a Resident DJ -->
+    <div class="card hidden" id="residentInvite"></div>
     <div class="tabs" role="tablist">
       <div class="steps">
         <button role="tab" data-tab="book" aria-selected="true">Book Your Slot</button><span class="arr" aria-hidden="true">→</span>
         <button role="tab" data-tab="shows" aria-selected="false">Your Shows</button><span class="arr" aria-hidden="true">→</span>
         <button role="tab" data-tab="chat" aria-selected="false">Your Chat</button>
       </div>
-      <button role="tab" data-tab="community" aria-selected="false">Community</button>
+      <button role="tab" data-tab="community" aria-selected="false">Community / Chats</button>
+      <button role="tab" data-tab="residents" aria-selected="false">Residents</button>
       <button role="tab" data-tab="page" aria-selected="false">Your Page</button>
       <button role="tab" data-tab="tracks" aria-selected="false">Your Tracks</button>
       <button role="tab" data-tab="archive" aria-selected="false">Your Show Archive</button>
@@ -128,6 +203,8 @@
       <button role="tab" data-tab="soundcloud" aria-selected="false">SoundCloud</button>
       <button role="tab" data-tab="merch" aria-selected="false">ISR Shop</button>
       <button role="tab" data-tab="push" aria-selected="false">Push Message</button>
+      <button role="tab" data-tab="invite" aria-selected="false">Invite friends</button>
+      <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
     </div>
     <p class="mute small hidden" id="preNote">Our new website goes live soon. Until then you can get your page ready: bio, photo and links. Booking, shows, chat and tracks open on launch day.</p>
 
@@ -213,13 +290,16 @@
         <div id="archBook"><p class="mute small">Loading…</p></div>
         <p class="msg" id="archMsg"></p>
       </div>
+      <!-- the show archive paid with the Fast-Track credit (resident/referral.js drawArchive) -->
+      <div class="card hidden" id="archCredit"></div>
     </div>
 
     <div data-panel="push" class="hidden">
       <div class="card">
         <h2>Push message for your show</h2>
         <p>Send a push message to everyone who has the Ibiza Stardust Radio app on their phone (iPhone and Android), right when your show starts. With one tap, your show starts playing inside the app. A great boost for your show!</p>
-        <p>Buy credits with PayPal, one at a time or as a pack of 10. Then pick your show, write your message and book it with 1 credit. You can book up to 2 hours before your show starts.</p>
+        <p class="guestonly">Pick your show, write your message and pay once with PayPal. You can book up to 2 hours before your show starts.</p>
+        <p class="rescredit">Buy credits with PayPal, one at a time or as a pack of 10. Then pick your show, write your message and book it with 1 credit. You can book up to 2 hours before your show starts.</p>
         <div id="pushBook" style="margin-top:16px"><p class="mute small">Loading…</p></div>
         <p class="msg" id="pushMsg"></p>
       </div>
@@ -236,6 +316,8 @@
         <div class="hidden" id="gbAsk" style="margin:16px 0 0;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#fffaf0"></div>
         <div class="hidden" id="gbDone"><h3 id="gbDoneH"></h3><p id="gbWhen"></p><p class="mute small" id="gbDoneP"></p></div>
       </div>
+      <!-- caption + portrait for the Instagram post of the booked show (resident/guest.js promo()) -->
+      <div class="card hidden" id="gbPromo"></div>
     </div>
     <div data-panel="locked" class="hidden"><div class="card" id="lockedCard"></div></div>
 
@@ -248,12 +330,15 @@
         <div class="cal" id="bCal" role="grid"></div>
         <div id="bTimes"></div>
         <p class="msg" id="bMsg"></p>
+        <div class="latebox hidden" id="bPushTip" style="background:var(--bg2);color:inherit"></div>
       </div>
       <div class="card"><h2>Your booked slots</h2><ul class="list" id="bMine"><li class="mute">No slots booked yet.</li></ul></div>
     </div>
 
     <!-- community chat of the paying residents (portal/community.js, Dragan 15.12.2026) -->
     <div data-panel="community" class="hidden"><div id="community"></div></div>
+    <!-- all residents: photo and name, a tap opens the profile card (portal/community.js, Dragan 22.12.2026) -->
+    <div data-panel="residents" class="hidden"><div id="residents"></div></div>
 
     <div data-panel="chat" class="hidden">
       <div class="card">
@@ -274,6 +359,10 @@
         <input id="tFile" type="file" accept=".mp3,.wav,.aif,.aiff,.flac,.m4a,.aac,.ogg,.alac,audio/*" required>
         <label for="tArtist">Artist Name</label><input id="tArtist" maxlength="120" required placeholder="e.g. Your DJ name feat. Someone">
         <label for="tTitle">Track name</label><input id="tTitle" maxlength="120" required placeholder="e.g. Sunset Over Cala Llonga (Original Mix)">
+        <label for="tLink">Release link (Beatport, Traxsource or Juno Download)</label><input id="tLink" type="url" maxlength="500" required placeholder="https://www.beatport.com/track/…">
+        <p class="mute small hint">We only play tracks that are already released. Paste the link to your track on Beatport, Traxsource or Juno Download.</p>
+        <label for="tMaster">Mastered by (mastering studio or engineer)</label><input id="tMaster" maxlength="150" required placeholder="e.g. Calyx Mastering, Berlin">
+        <label class="aired"><input type="checkbox" id="tRights" required> I own all rights to this track, including every sample used in it. It is not a bootleg or unofficial remix.</label>
         <progress id="tBar" max="1" hidden></progress>
         <div class="actions"><button class="btn" id="tBtn">Submit track</button></div>
         <p class="msg" id="tMsg"></p>
@@ -285,8 +374,12 @@
       <form class="card" id="pageForm">
         <h2>Your resident page</h2>
         <p class="mute small">Your changes go live as soon as you save.<a id="pageLink" href="../" hidden>See your page</a></p>
-        <img class="photo" id="curPhoto" alt="">
-        <label for="eFile">New photo (optional, portrait works best)</label><input id="eFile" type="file" accept="image/*,.heic">
+        <h3>Your photos</h3>
+        <p class="mute small">Upload up to 5 photos: real portraits, sharp, with your whole head in the picture and some space above it. We check every photo right away. Pick one as your page photo, we switch between all of them for your Instagram posters.</p>
+        <div class="gal" id="gal"></div>
+        <label class="btn ghost galadd" id="galAdd" for="eFile">+ Add photos</label><input id="eFile" type="file" accept="image/*,.heic" multiple hidden>
+        <progress id="gBar" max="1" hidden></progress>
+        <p class="msg" id="gMsg"></p>
         <label for="eBio">Bio</label><textarea id="eBio" maxlength="3000" style="min-height:200px"></textarea>
         <h3 style="margin-top:22px">Your links</h3>
         <p class="mute small">Fill in only what you use: each link shows up as an icon on your page. For Instagram, TikTok, YouTube, SoundCloud, Mixcloud, Twitch and Facebook your @name is enough.</p>
@@ -303,12 +396,20 @@
         <p>Wear the station: shirts, hoodies, caps and bags with the Ibiza Stardust Radio logo. Our shop partner prints, ships and takes care of everything.</p>
         <div class="actions"><a class="btn" href="https://ibizastardustradio.myspreadshop.net/" data-shop target="_blank" rel="noopener">Open the shop →</a></div>
       </div>
+      <!-- an order paid with the Fast-Track credit (resident/referral.js drawShop) -->
+      <div class="card hidden" id="shopCredit"></div>
     </div>
+
+    <!-- Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026) -->
+    <div data-panel="invite" class="hidden"><div id="refBox"><p class="mute small">Loading…</p></div></div>
+
+    <!-- settings: all notifications of Mission Control, on by default (portal/community-push.js, Dragan 22.12.2026) -->
+    <div data-panel="settings" class="hidden"><div class="card" id="notifyBox"><p class="mute small">Loading…</p></div></div>
   </section>
 <p class="mute small" style="text-align:center;margin:32px 0"><a href="../legal/">Legal notice &amp; privacy</a></p>
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=58"></script>
+<script type="module" src="app.js?v=146"></script>
 </body>
 </html>

@@ -41,12 +41,18 @@
 
   box.className = "chat"; box.hidden = true;
   box.innerHTML = `<div class="bar"><span class="lbl">Live chat</span><button class="open" aria-expanded="false" aria-controls="chatPanel">Chat</button><div class="tk" aria-label="Latest chat messages"><div class="tr"></div></div></div>
-  <div class="pn" id="chatPanel" hidden><p class="to"></p><ul class="log" aria-live="polite"></ul><form hidden><input class="nick" maxlength="24" placeholder="Nickname" aria-label="Nickname" autocomplete="nickname"><input class="msg" maxlength="200" placeholder="Say something about the set" aria-label="Message" enterkeyhint="send"><button>Send</button></form><p class="note"></p></div>`;
+  <div class="pn" id="chatPanel" hidden><p class="to"></p><ul class="log" aria-live="polite"></ul><form hidden><p class="as" hidden></p><input class="nick" maxlength="24" placeholder="Nickname" aria-label="Nickname" autocomplete="nickname"><input class="msg" maxlength="200" placeholder="Say something about the set" aria-label="Message" enterkeyhint="send"><button>Send</button></form><p class="note"></p></div>`;
   const tr = box.querySelector(".tr"), log = box.querySelector(".log"), form = box.querySelector("form"), pn = box.querySelector(".pn"), btn = box.querySelector(".open"), note = box.querySelector(".note"), lbl = box.querySelector(".lbl"), to = box.querySelector(".to");
-  const nickIn = form.querySelector(".nick"), msgIn = form.querySelector(".msg");
+  const nickIn = form.querySelector(".nick"), msgIn = form.querySelector(".msg"), asEl = form.querySelector(".as");
   nickIn.value = store.get("isr-nick");
+  // DJs and guests logged in to Mission Control on this site chat under their DJ name, no nickname to pick (Dragan 19.12.2026)
+  let me = null;
+  const setMe = m => {
+    me = m; nickIn.hidden = !!me; asEl.hidden = !me;
+    if (me) asEl.textContent = `You're chatting as ${me.name}`;
+  };
 
-  btn.addEventListener("click", () => { const o = pn.hidden; pn.hidden = !o; btn.setAttribute("aria-expanded", o); btn.textContent = o ? "Close" : "Chat"; if (o) { log.scrollTop = log.scrollHeight; if (box.getBoundingClientRect().bottom > innerHeight - 90) box.scrollIntoView({ block: "end", behavior: "smooth" }); (canSend() ? (nickIn.value ? msgIn : nickIn) : btn).focus(); } });
+  btn.addEventListener("click", () => { const o = pn.hidden; pn.hidden = !o; btn.setAttribute("aria-expanded", o); btn.textContent = o ? "Close" : "Chat"; if (o) { log.scrollTop = log.scrollHeight; if (box.getBoundingClientRect().bottom > innerHeight - 90) box.scrollIntoView({ block: "end", behavior: "smooth" }); (canSend() ? (me || nickIn.value ? msgIn : nickIn) : btn).focus(); } });
 
   const canSend = () => !!(send && live && !live.preview);
   const inSet = t => live && (live.preview || t >= live.start - 5 * 60000 && (!live.end || t <= live.end + GRACE));
@@ -113,14 +119,14 @@
   });
   form.addEventListener("submit", async e => {
     e.preventDefault();
-    const nick = tidy(nickIn.value), msg = tidy(msgIn.value), err = check(nick, msg);
+    const nick = me ? me.name : tidy(nickIn.value), msg = tidy(msgIn.value), err = check(nick, msg);
     if (err) { note.textContent = err; return; }
     if (!canSend()) return;
     if (Date.now() - lastSent < COOLDOWN) { note.textContent = "Slow down a little, one message every few seconds."; return; }
     const b = form.querySelector("button"); b.disabled = true;
     try {
       await send(nick, msg);
-      lastSent = Date.now(); store.set("isr-nick", nick); msgIn.value = ""; setNote();
+      lastSent = Date.now(); if (!me) store.set("isr-nick", nick); msgIn.value = ""; setNote();
     } catch (e2) { note.textContent = "Couldn't send right now. Please try again in a moment."; }
     b.disabled = false; msgIn.focus();
   });
@@ -140,9 +146,21 @@
 
   // website chat over Firebase (anonymous sign-in, database rules enforce length and rate limit)
   async function startChat(cfg) {
-    const [{ initializeApp }, { getAuth, signInAnonymously }, db] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-database.js"].map(f => import(FB_SDK + f)));
+    const [{ initializeApp }, { getAuth, signInAnonymously, onAuthStateChanged }, db] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-database.js"].map(f => import(FB_SDK + f)));
     const app = initializeApp(cfg), auth = getAuth(app), base = db.getDatabase(app);
+    // same Firebase app as Mission Control (portal/fb.js), so a DJ or guest logged in there is logged in here too.
+    // Wait for the saved login before an anonymous sign-in, or the chat would log them out of Mission Control.
+    await auth.authStateReady();
     const user = async () => auth.currentUser || (await signInAnonymously(auth)).user;
+    onAuthStateChanged(auth, async u => {
+      if (!u || u.isAnonymous) { setMe(null); return; }
+      try {
+        const fs = await import(FB_SDK + "firebase-firestore.js");
+        const d = await fs.getDoc(fs.doc(fs.getFirestore(app), "access", u.uid)), a = d.exists() ? d.data() : null;
+        const name = a && !a.disabled ? tidy(a.name || "").slice(0, 24) : "";
+        if (auth.currentUser === u) setMe(name.length >= 2 ? { name, guest: a.role === "guest" } : null);
+      } catch (e) { setMe(null); }
+    });
     fb = { db, base, user };
     send = async (n, m) => {
       const u = await user(), id = live.id;

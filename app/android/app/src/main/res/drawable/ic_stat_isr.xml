@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- small white icon for the status bar (radio waves); replace with the ISR logo shape later -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,10a2,2 0,1 1,0 4a2,2 0,1 1,0 -4z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M7.76,7.76l1.42,1.42A4,4 0,0 0,8 12c0,1.1 0.45,2.1 1.17,2.83l-1.42,1.42A6,6 0,0 1,6 12c0,-1.66 0.67,-3.16 1.76,-4.24zM16.24,7.76A6,6 0,0 1,18 12c0,1.66 -0.67,3.16 -1.76,4.24l-1.42,-1.42A4,4 0,0 0,16 12c0,-1.1 -0.45,-2.1 -1.17,-2.83z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M4.93,4.93l1.41,1.41A8,8 0,0 0,4 12c0,2.21 0.9,4.21 2.34,5.66l-1.41,1.41A10,10 0,0 1,2 12c0,-2.76 1.12,-5.26 2.93,-7.07zM19.07,4.93A10,10 0,0 1,22 12c0,2.76 -1.12,5.26 -2.93,7.07l-1.41,-1.41A8,8 0,0 0,20 12c0,-2.21 -0.9,-4.21 -2.34,-5.66z"/>
+</vector>

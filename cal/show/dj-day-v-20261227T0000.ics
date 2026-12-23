@@ -9,11 +9,10 @@ DTSTAMP:20261028T000000Z
 DTSTART:20261227T000000Z
 DTEND:20261227T010000Z
 SUMMARY:DJ DAY V on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
- w is confirmed on the Monday of its week.
+DESCRIPTION:Listen live: https://ibizastardustradio.com/
 URL:https://ibizastardustradio.com/#dj-dj-day-v
 LOCATION:https://ibizastardustradio.com/
-STATUS:TENTATIVE
+STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M

@@ -1,0 +1,143 @@
+package com.ibizastardustradio.app;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.net.wifi.WifiManager;
+import android.os.Build;
+import android.os.IBinder;
+import android.os.PowerManager;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.ServiceCompat;
+
+/**
+ * The radio player of the app. The stream plays here, natively, not in the web page, so the music keeps going when
+ * the app opens another page (Mission Control, a DJ page; Dragan 21.12.2026), the screen is locked or another app is
+ * open. Shows the "Now playing" notification with a Pause / Play button. Controlled by IsrAudioPlugin.
+ */
+public class ListeningService extends Service {
+    static final String CHANNEL = "isr-playing";
+    static final String ACTION_PLAY = "play", ACTION_STOP = "stop", ACTION_TOGGLE = "toggle", ACTION_META = "meta";
+    static final int ID = 7;
+
+    static boolean playing = false;
+    static String url = null, title = "Ibiza Stardust Radio", text = "Live";
+
+    private MediaPlayer player;
+    private WifiManager.WifiLock wifi;
+    private AudioManager audio;
+    private AudioFocusRequest focus;
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        String action = intent != null && intent.getAction() != null ? intent.getAction() : ACTION_META;
+        if (intent != null) {
+            if (intent.getStringExtra("url") != null) url = intent.getStringExtra("url");
+            if (intent.getStringExtra("title") != null) title = intent.getStringExtra("title");
+            if (intent.getStringExtra("text") != null) text = intent.getStringExtra("text");
+        }
+        if (ACTION_TOGGLE.equals(action)) action = playing ? ACTION_STOP : ACTION_PLAY;
+        // a foreground service must show its notification right away
+        ServiceCompat.startForeground(this, ID, build(), Build.VERSION.SDK_INT >= 29 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK : 0);
+        if (ACTION_PLAY.equals(action)) start();
+        else if (ACTION_STOP.equals(action)) stop();
+        else refresh();
+        return START_NOT_STICKY;
+    }
+
+    private void start() {
+        release();
+        if (url == null) { stop(); return; }
+        audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        AudioAttributes attrs = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
+        if (Build.VERSION.SDK_INT >= 26) {
+            focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(attrs)
+                .setOnAudioFocusChangeListener(change -> { if (change == AudioManager.AUDIOFOCUS_LOSS) stop(); }).build();
+            audio.requestAudioFocus(focus);
+        }
+        player = new MediaPlayer();
+        player.setAudioAttributes(attrs);
+        player.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
+        wifi = ((WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE)).createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "isr:radio");
+        wifi.acquire();
+        try {
+            player.setDataSource(url + (url.contains("?") ? "&" : "?") + "t=" + System.currentTimeMillis());
+            player.setOnPreparedListener(MediaPlayer::start);
+            player.setOnErrorListener((mp, what, extra) -> { stop(); IsrAudioPlugin.sendError(); return true; });
+            player.setOnCompletionListener(mp -> stop()); // a live stream only ends on a network break
+            player.prepareAsync();
+            playing = true;
+        } catch (Exception e) {
+            stop(); IsrAudioPlugin.sendError(); return;
+        }
+        refresh();
+        IsrAudioPlugin.sendState();
+    }
+
+    private void stop() {
+        release();
+        playing = false;
+        IsrAudioPlugin.sendState();
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
+        stopSelf();
+    }
+
+    private void release() {
+        if (player != null) { try { player.release(); } catch (Exception ignored) {} player = null; }
+        if (wifi != null && wifi.isHeld()) wifi.release();
+        if (audio != null && focus != null && Build.VERSION.SDK_INT >= 26) audio.abandonAudioFocusRequest(focus);
+    }
+
+    private void refresh() {
+        getSystemService(NotificationManager.class).notify(ID, build());
+    }
+
+    private Notification build() {
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL) == null) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "Now playing", NotificationManager.IMPORTANCE_LOW);
+            ch.setShowBadge(false);
+            nm.createNotificationChannel(ch);
+        }
+        int imm = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
+        PendingIntent open = PendingIntent.getActivity(this, 0,
+            new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), imm);
+        PendingIntent toggle = PendingIntent.getService(this, 1,
+            new Intent(this, ListeningService.class).setAction(ACTION_TOGGLE), imm);
+        return new NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_isr)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setContentIntent(open)
+            .setOngoing(playing)
+            .setSilent(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
+            .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
+                playing ? "Pause" : "Play", toggle)
+            .setStyle(new androidx.media.app.NotificationCompat.MediaStyle().setShowActionsInCompactView(0))
+            .build();
+    }
+
+    @Override
+    public void onDestroy() {
+        release();
+        playing = false;
+        super.onDestroy();
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+}

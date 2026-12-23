@@ -384,7 +384,9 @@
 "slug": "chucks-rsa",
 "photo": "photos/chucks-rsa.jpg",
 "bio": "Chucks RSA is a South African DJ, music producer, radio host and entrepreneur with a passion for music, broadcasting, and artist development.\n\nOwner of Ndou Records, Chucks RSA continues to contribute to the growth of South Africa’s music scene by creating opportunities for emerging talent and championing authentic local sounds. Through his work behind the decks, in the studio, on radio, and in music business, Chucks RSA has established himself as a versatile and driven force in the entertainment industry.",
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH1.2)",
+"since": "2025-04"
 },
 {
 "name": "Juanjo Muro",
@@ -744,7 +746,10 @@
 "slug": "john-gabriel",
 "photo": "photos/john-gabriel.jpg",
 "bio": "Munich-based DJ, producer, and musical storyteller John Gabriel moves fluidly between house and techno, blending groove, energy, and emotional depth. His sets unfold as immersive journeys in which rhythm becomes connection and sound becomes storytelling, drawing the dancefloor into an experience that moves both the body and the heart.",
-"active": false
+"active": true,
+"tier": "1 weekend slot/month Fr-Su (1FR-SU1.2)",
+"since": "2026-03",
+"archive": true
 },
 {
 "name": "ESSE.",
@@ -1007,9 +1012,10 @@
 {
 "name": "DJ Jon.Viz",
 "slug": "dj-jon-viz",
+"duplicateOf": "jon-viz",
 "photo": "photos/dj-jon-viz-2.jpg",
 "bio": "Jon.Viz (Jonathan Vizcuna) is known for creating unforgettable, high-energy performances with his unique musical taste and elegant mixing technique. A Venezuelan DJ with European influences, he expertly navigates various house music styles, currently focusing on Jazz, Latin & Afro House.",
-"active": true,
+"active": false,
 "tier": "1 slot per month Mo-Th 12PM-3PM (noon)",
 "since": "2025-08"
 },
@@ -1249,7 +1255,7 @@
 "active": false
 },
 {
-"name": "DJ / IPerformer",
+"name": "DJ IPerformer",
 "slug": "dj-iperformer",
 "photo": "photos/dj-iperformer.jpg",
 "bio": "Real Name : Dimitris Born in Athens (Greece) . Studied sound engineering and worked on many productions and remixes. Since 18 years old spinning records in a large amount of Clubs in Greece , Bangkok (Thailand) and lately in Czech Republic. - House Music is a Feeling-",
@@ -1814,7 +1820,9 @@
 "slug": "messy-jordan",
 "photo": "photos/messy-jordan.jpg",
 "bio": "Introducing Messy Jordan, a resident DJ at Ibiza Stardust Radio who brings the island’s energy to life with his dynamic, genre-blending sets. Known for his expertise in house music—particularly tech house—Messy Jordan takes listeners on a journey each month, creating a soundscape that’s as versatile as it is captivating.\n\nAs the Assistant Manager of Fleet DJs’ EDM division, Messy Jordan brings years of experience and an extensive library of tracks that fuse classic and cutting-edge sounds. His sets feature seamless mixes of house, tech house, and genre-spanning remixes that keep audiences engaged and moving.\n\nWith a passion for fresh sounds and creative fusion, Messy Jordan’s monthly show is a true celebration of Ibiza’s vibrant spirit. Tune in to experience the pulse of the island and get lost in the music.",
-"active": false
+"active": true,
+"tier": "1 slot per month Mo-Th (1MO-TH)",
+"since": "2024-09"
 },
 {
 "name": "Andrea Guarino",

@@ -13,11 +13,10 @@ DTSTAMP:20261026T170000Z
 DTSTART:20261225T170000Z
 DTEND:20261225T180000Z
 SUMMARY:John Gabriel on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
- w is confirmed on the Monday of its week.
+DESCRIPTION:Listen live: https://ibizastardustradio.com/
 URL:https://ibizastardustradio.com/#dj-john-gabriel
 LOCATION:https://ibizastardustradio.com/
-STATUS:TENTATIVE
+STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M

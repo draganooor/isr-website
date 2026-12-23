@@ -9,14 +9,17 @@ Archive"). Runs in the calendar sync loop (sync_calendar.py).
    PayPal itself (plan, custom_id = slug, status) and keeps the result on the document ("status", "active").
 3. private/archivePaid lists the slugs with an active subscription; mixcloud_archive.py gives them ALL their shows
    (not only the latest 3). When the subscription ends, the archive goes back to normal (nothing is deleted).
-4. paypal_donations.py leaves the payments of these subscriptions out: they are not donations."""
-import datetime as dt, json, os
+4. The two highest residencies (Patreon tiers EMERGING TALENT and RISING STAR, Dragan 19.12.2026) include the archive:
+   every unlocked login on such a tier (access/{uid}.tier, kept by patreon_logins.py) is added to private/archivePaid.
+5. paypal_donations.py leaves the payments of these subscriptions out: they are not donations."""
+import datetime as dt, json, os, re
 import requests
 import paypal_donations as pp
 
 PRICE = "9.90"        # Dragan, 13.12.2026
 PRICE_YEAR = "99.00"  # 12 months for the price of 10
 TAX = "19"            # VAT on top of the prices, added by PayPal at checkout (Dragan, 13.12.2026)
+ARCHIVE_TIERS = re.compile(r"^(EMERGING TALENT|RISING STAR)\b", re.I)  # residencies with the archive included
 CHECK_MINUTES = 60   # an active subscription is checked again after this long; new ones right away
 
 
@@ -74,6 +77,21 @@ def plan_ids(fs):
     return set(conf.get("plans") or []) | {conf[k] for k in ("planId", "planYearId") if conf.get(k)}
 
 
+def tier_slugs(fs):
+    """Slugs of unlocked resident logins on a residency that includes the archive."""
+    out, token = [], None
+    while True:
+        r = fs.s.get(f"{fs.base}/access", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30)
+        r.raise_for_status(); j = r.json()
+        for d in j.get("documents", []):
+            a = {k: pp._val(v) for k, v in d.get("fields", {}).items()}
+            if a.get("slug") and not a.get("disabled") and not a.get("test") and a.get("role", "resident") == "resident" and ARCHIVE_TIERS.match(a.get("tier") or ""):
+                out.append(a["slug"])
+        token = j.get("nextPageToken")
+        if not token:
+            return out
+
+
 def run(s, project):
     if not os.environ.get("PAYPAL_CLIENT_ID") or not os.environ.get("PAYPAL_SECRET"):
         return "paypal archive: no PayPal access"
@@ -105,7 +123,13 @@ def run(s, project):
         checked += 1
         if ok:
             active.append(slug)
-    active.sort()
+    active += tier_slugs(fs)
+    try:  # show archive paid with the Fast-Track credit (scripts/referrals.py, walletArchive)
+        import referrals
+        active += referrals.archive_slugs(fs, now)
+    except Exception as e:
+        print("archive paid with credit not readable:", e)
+    active = sorted(set(active))
     old = fs.get("private/archivePaid") or {}
     if json.loads(old.get("data") or "[]") != active:
         fs.set("private/archivePaid", {"data": json.dumps(active), "t": now})

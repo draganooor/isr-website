@@ -8,15 +8,16 @@ X-WR-CALDESC:Upcoming shows of Deep K on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:deep-k-20261220T1900@ibizastardustradio
-DTSTAMP:20261021T180000Z
-DTSTART:20261220T180000Z
-DTEND:20261220T190000Z
+UID:deep-k-20270121T1400@ibizastardustradio
+DTSTAMP:20261122T130000Z
+DTSTART:20270121T130000Z
+DTEND:20270121T140000Z
 SUMMARY:Deep K on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
 URL:https://ibizastardustradio.com/#dj-deep-k
 LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
+STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M

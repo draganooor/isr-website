@@ -24,4 +24,21 @@ TRIGGER:-PT15M
 DESCRIPTION:Dj EvE Lin starts in 15 minutes
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:dj-eve-lin-20261231T1000@ibizastardustradio
+DTSTAMP:20261101T090000Z
+DTSTART:20261231T090000Z
+DTEND:20261231T100000Z
+SUMMARY:Dj EvE Lin on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dj-eve-lin
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Dj EvE Lin starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

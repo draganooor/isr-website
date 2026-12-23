@@ -3,7 +3,7 @@
 // then it waits in "tracks" for ISR on the admin page. Accepted tracks go to Radio King (folder "Music" = daily rotation);
 // the calendar sync emails the resident each time one is played (scripts/track_plays.py) and removes them when the residency ends.
 import { cfg, db, st, fsM, stM, $, esc, safeName, setMsg as setMsg0, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LOC } from "./i18n.js?v=17";
+import { t, tn, LOC } from "./i18n.js?v=73";
 const setMsg = (el, s, k) => setMsg0(el, t(s), k);
 const niceError = e => { const s = niceError0(e), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };
 import { mp3Info } from "../portal/audio.js?v=4";
@@ -16,6 +16,8 @@ const STATUS = {
 };
 const fmt = t => t?.toDate ? t.toDate().toLocaleString(LOC, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }) : "";
 const fmtPlay = t => t?.toDate ? t.toDate().toLocaleString(LOC, { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" }) : "";
+// only released tracks (Dragan, 19.12.2026): a link to the track on Beatport, Traxsource or Juno Download (they only take music through labels and distributors), same check as firestore.rules
+const RELEASE = /^https:\/\/([a-z0-9-]+\.)*(beatport\.com|traxsource\.com|junodownload\.com)\/\S*$/;
 let me = null, acc = null, cover = null, busy = false;
 
 // center-cropped square JPEG, so every cover looks the same in Radio King and in the emails
@@ -52,6 +54,11 @@ $("#trackForm").addEventListener("submit", async e => {
   if (!f) return setMsg(msg, "Please choose your audio file.", "err");
   if (!artist) return setMsg(msg, "Please type the artist.", "err");
   if (!title) return setMsg(msg, "Please type the track name.", "err");
+  const link = $("#tLink").value.trim();
+  if (!RELEASE.test(link)) return setMsg(msg, "Please paste the link to your released track on Beatport, Traxsource or Juno Download.", "err");
+  const master = $("#tMaster").value.trim();
+  if (master.length < 2) return setMsg(msg, "Please tell us who mastered your track (mastering studio or engineer). We only play professionally mastered tracks.", "err");
+  if (!$("#tRights").checked) return setMsg(msg, "Please confirm that you own all rights to this track, including the samples.", "err");
   if (f.size > 1.6e9) return setMsg(msg, "This file is bigger than 1.5 GB. Please send a single track.", "err");
   const isMp3 = /\.mp3$/i.test(f.name) || f.type === "audio/mpeg";
   if (!isMp3 && !/\.(wav|aiff?|flac|m4a|aac|ogg|alac)$/i.test(f.name) && !/^audio\//.test(typeOf(f))) return setMsg(msg, "Please choose an audio file (WAV, AIFF, FLAC, MP3 or M4A).", "err");
@@ -78,11 +85,11 @@ $("#trackForm").addEventListener("submit", async e => {
       onProgress: (sent, total) => { const p = 0.5 + 0.5 * (total ? sent / total : 0); show(t("Uploading… {p}% · keep this page open", { p: Math.round(p * 100) }), p); } });
     await fsM.addDoc(fsM.collection(db, "tracks"), {
       uid: u.uid, slug: acc.slug, name: acc.name, artist, title, path, fileName: out.name, size: out.size, coverPath,
-      converted: !copy, origName: f.name.slice(-200), status: "new", t: fsM.serverTimestamp()
+      converted: !copy, origName: f.name.slice(-200), releaseLink: link, masteredBy: master.slice(0, 150), rightsOk: true, status: "new", t: fsM.serverTimestamp()
     });
     bar.hidden = true;
     setMsg(msg, "Thanks! Your track arrived at ISR. You'll get an email if it goes into our daily rotation.", "ok");
-    $("#tFile").value = ""; $("#tTitle").value = ""; $("#tArtist").value = acc.name; $("#tCover").value = ""; cover = null; $("#tCoverBox").classList.add("hidden");
+    $("#tFile").value = ""; $("#tTitle").value = ""; $("#tLink").value = ""; $("#tMaster").value = ""; $("#tRights").checked = false; $("#tArtist").value = acc.name; $("#tCover").value = ""; cover = null; $("#tCoverBox").classList.add("hidden");
   } catch (err) { bar.hidden = true; setMsg(msg, /^(Sorry|This file)/.test(err.message || "") ? err.message : niceError(err), "err"); }
   busy = false; btn.disabled = false;
 });
@@ -100,7 +107,7 @@ export function watchTracks(user, access) {
       // every play with date and time (noted by the calendar sync from Radio King's "now playing"), newest first
       const log = (x.playLog || []).slice().reverse();
       const plays = log.length ? `<details${log.length <= 5 ? " open" : ""}><summary class="small">${tn(log.length, "Played {n} time on Ibiza Stardust Radio (Ibiza time)", "Played {n} times on Ibiza Stardust Radio (Ibiza time)")}</summary>
-        <ul class="mute small" style="margin:6px 0 0;padding-left:18px;max-height:220px;overflow:auto">${log.map(t => `<li>${esc(fmtPlay(t))}</li>`).join("")}</ul></details>`
+        <ul class="mute small" style="margin:6px 0 0;padding-inline-start:18px;max-height:220px;overflow:auto">${log.map(t => `<li>${esc(fmtPlay(t))}</li>`).join("")}</ul></details>`
         : x.status === "rotation" ? `<div class="mute small">${t("Not played yet. Every play will show up here with date and time.")}</div>` : "";
       return `<li style="display:flex;gap:14px;align-items:flex-start"><img data-tcover="${esc(x.coverPath || "")}" alt="" style="width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--bg2);flex:none">
         <div><b>${esc(x.artist ? x.artist + " – " : "")}${esc(x.title)}</b><span class="pill ${cls}">${esc(t(label))}</span><div class="mute small">${t("Sent {when}", { when: esc(fmt(x.t)) })}</div>${plays}</div></li>`;

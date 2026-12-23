@@ -96,4 +96,7 @@ export const G = {
 "Please check the email address.": "Controleer het e-mailadres.",
 "New: your own Mission Control. Book your slot and promote your show with a push message in our app.": "Nieuw: je eigen Mission Control. Boek je slot en promoot je show met een pushbericht in onze app.",
 "Open Mission Control": "Mission Control openen",
+"Fast-Track invitation from {name}": "Fast-Track-uitnodiging van {name}",
+"You were invited by a Resident DJ of Ibiza Stardust Radio. Send us your mix below: you get our decision about a residency within 3 days.": "Een Resident DJ van Ibiza Stardust Radio heeft je uitgenodigd. Stuur ons hieronder je mix: binnen 3 dagen krijg je ons besluit over een residency.",
+"Your Fast-Track mix is with us. You get our decision about a residency by email within 3 days. Please also check your spam folder.": "Je Fast-Track-mix is bij ons. Binnen 3 dagen krijg je ons besluit over een residency per e-mail. Kijk ook in je spammap.",
 };

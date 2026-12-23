@@ -7,7 +7,8 @@ service firebase.storage {
     function resident(uid) { return request.auth != null && request.auth.uid == uid
       && firestore.exists(/databases/(default)/documents/access/$(uid))
       && firestore.get(/databases/(default)/documents/access/$(uid)).data.get('disabled', false) != true
-      && firestore.get(/databases/(default)/documents/access/$(uid)).data.get('role', 'resident') != 'guest'; }  // guest DJs upload nothing here
+      && firestore.get(/databases/(default)/documents/access/$(uid)).data.get('role', 'resident') != 'guest'
+      && firestore.get(/databases/(default)/documents/access/$(uid)).data.get('role', 'resident') != 'preview'; }  // guest DJs and preview logins upload nothing here
 
     // shows: audio up to 1.5 GB, only the resident and the admin can get them
     match /shows/{uid}/{file} {
@@ -34,6 +35,37 @@ service firebase.storage {
       allow create: if resident(uid) && (
         (request.resource.contentType == 'audio/mpeg' && request.resource.size < 60 * 1024 * 1024)
         || (request.resource.contentType == 'image/jpeg' && request.resource.size < 15 * 1024 * 1024));
+    }
+    // photos in the community chat (Dragan 19.12.2026, portal/community.js): made smaller in the browser (JPEG, under 3 MB),
+    // residents only in Resident Chat and Collab Chat and not while muted or blocked; ISR everywhere. Read by the community.
+    function commMod(uid) { return firestore.get(/databases/(default)/documents/communityMod/$(uid)).data; }
+    function commFree(uid) { return !firestore.exists(/databases/(default)/documents/communityMod/$(uid))
+      || (commMod(uid).get('banned', false) != true
+        && (commMod(uid).get('muteUntil', null) == null || commMod(uid).muteUntil < request.time)); }
+    match /community/{ch}/{uid}/{file} {
+      allow read: if admin() || (request.auth != null && resident(request.auth.uid) && commFree(request.auth.uid));
+      allow create: if request.resource.size < 3 * 1024 * 1024 && request.resource.contentType.matches('image/(jpeg|png|webp)')
+        && ((resident(uid) && ch in ['general', 'collabs'] && commFree(uid))
+          || (admin() && request.auth.uid == uid && ch in ['announcements', 'general', 'collabs']));
+      allow delete: if admin() || resident(uid);
+    }
+    // photos in direct messages (Dragan 21.12.2026): only the two of the conversation dms/{cid} (and ISR)
+    function dmMembers(cid) { return firestore.get(/databases/(default)/documents/dms/$(cid)).data.m; }
+    match /dms/{cid}/{uid}/{file} {
+      allow read: if admin() || (request.auth != null && resident(request.auth.uid) && commFree(request.auth.uid)
+        && request.auth.uid in dmMembers(cid));
+      allow create: if request.resource.size < 3 * 1024 * 1024 && request.resource.contentType.matches('image/(jpeg|png|webp)')
+        && ((resident(uid) && commFree(uid) && uid in dmMembers(cid)) || (admin() && request.auth.uid == uid));
+      allow delete: if admin() || (resident(uid) && uid in dmMembers(cid));
+    }
+    // photos in the group chat of a blackboard offer (Dragan 22.12.2026): only the people in that chat (and ISR)
+    function boardMembers(cid) { return firestore.get(/databases/(default)/documents/board/$(cid)).data.m; }
+    match /board/{cid}/{uid}/{file} {
+      allow read: if admin() || (request.auth != null && resident(request.auth.uid) && commFree(request.auth.uid)
+        && request.auth.uid in boardMembers(cid));
+      allow create: if request.resource.size < 3 * 1024 * 1024 && request.resource.contentType.matches('image/(jpeg|png|webp)')
+        && ((resident(uid) && commFree(uid) && uid in boardMembers(cid)) || (admin() && request.auth.uid == uid));
+      allow delete: if admin() || (resident(uid) && uid in boardMembers(cid));
     }
     // profile photos are public once approved, so anyone can view them
     match /photos/{uid}/{file} {
