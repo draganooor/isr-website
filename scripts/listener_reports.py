@@ -30,7 +30,7 @@ TZ = ZoneInfo("Europe/Madrid")
 API = os.environ.get("RK_API_V2", "https://api.radioking.io")
 RADIO = os.environ.get("RK_RADIO_ID", "260965")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BACK = 6  # hours looked back for missing reports
+BACK = 72  # hours looked back for missing reports (one query finds the ones already made)
 _tok = {"t": None}
 _cur = {"key": None, "doc": None}
 
@@ -227,16 +227,28 @@ def build(fs, start):
     return rep
 
 
+def query_since(fs, coll, since, field="start"):
+    """Ids (and fields) of the documents in coll whose timestamp field is at or after since: one request, not one per hour."""
+    q = {"structuredQuery": {"from": [{"collectionId": coll}], "select": {"fields": [{"fieldPath": field}]},
+                             "where": {"fieldFilter": {"field": {"fieldPath": field}, "op": "GREATER_THAN_OR_EQUAL",
+                                                       "value": {"timestampValue": since.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}}}}}
+    r = fs.s.post(fs.base + ":runQuery", json=q, timeout=30); r.raise_for_status()
+    return [(d["document"]["name"].rsplit("/", 1)[1], d["document"].get("fields", {})) for d in r.json() if d.get("document")]
+
+
 def run(s, project, now=None):
     now = now or dt.datetime.now(dt.timezone.utc)
     fs, made = FS(s, project), []
     top = now.astimezone(TZ).replace(minute=0, second=0, microsecond=0)
+    since = top - dt.timedelta(hours=BACK)
+    done = {i for i, _ in query_since(fs, "listenerReports", since)}
+    have = {i for i, _ in query_since(fs, "listenerLive", since, field="t")}
     for h in range(BACK, 0, -1):
         start = top - dt.timedelta(hours=h)
         if now - (start + dt.timedelta(hours=1)) < dt.timedelta(minutes=5):
             continue
         key = hkey(start)
-        if fs.get(f"listenerReports/{key}") is not None or fs.get(f"listenerLive/{key}") is None:
+        if key in done or key not in have:
             continue
         rep = build(fs, start)
         made.append(f'{key} {rep["name"] or "-"}: {rep["listeningHours"]} h, {rep["uniqueListeners"]} listeners')
