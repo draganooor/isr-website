@@ -6,5 +6,5 @@
 // New or changed English texts in guest/ must be added to EVERY guest/lang/xx.js.
 import { LANGS, LANG, LOC, makeT, languageMenu } from "../portal/i18n.js?v=13";
 export { LANGS, LANG, LOC, languageMenu };
-const MAP = LANG === "en" ? {} : (await import(`./lang/${LANG}.js?v=4`).catch(() => ({ G: {} }))).G;
+const MAP = LANG === "en" ? {} : (await import(`./lang/${LANG}.js?v=6`).catch(() => ({ G: {} }))).G;
 export const { t, tn, translatePage } = makeT(MAP);

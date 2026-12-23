@@ -1,9 +1,12 @@
-// Guest DJ submission: no account. The visitor is signed in anonymously (like the live chat), the mix and the
+// Guest DJ submission: no account needed. The visitor is signed in anonymously (like the live chat), the mix and the
 // portrait go to Firebase Storage under guests/{uid}/, and one document in "guests" waits for ISR on the admin page.
+// Right after sending, the DJ can choose a password (Dragan 23.12.2026): the anonymous visitor becomes a login with the same
+// uid, and Mission Control (resident/app.js claimMix) opens as their own area with the status of the submission. Whoever is
+// logged in as a guest already sends the next mix from that login.
 import { cfg, auth, db, st, authM, fsM, stM, $, safeName, setMsg, niceError, typeOf, upload, shrink } from "../portal/fb.js?v=4";
 import { checkAudio } from "../portal/audio.js?v=4";
 import { bigUpload } from "../portal/bigupload.js?v=4";
-import { t, LOC, translatePage, languageMenu } from "./i18n.js?v=5";
+import { t, LOC, translatePage, languageMenu } from "./i18n.js?v=7";
 
 // the page in the visitor's language (guest/i18n.js); messages go through t() as well
 // option values are fixed in English first (they go to ISR), only the visible text is translated
@@ -23,7 +26,28 @@ const REGION = (() => { const m = {}; try { const en = new Intl.DisplayNames(["e
 const ALIAS = { "Bosnia & Herzegovina": "BA", "Czechia": "CZ", "DR Congo": "CD", "Republic of the Congo": "CG", "Ivory Coast": "CI", "Türkiye": "TR", "Macao": "MO", "Kosovo": "XK", "Palestine": "PS", "Myanmar": "MM", "Eswatini": "SZ", "Cape Verde": "CV", "Vatican City": "VA", "Micronesia": "FM", "Hong Kong": "HK", "Timor-Leste": "TL", "North Macedonia": "MK", "Réunion": "RE", "Curaçao": "CW", "São Tomé & Príncipe": "ST", "Åland Islands": "AX" };
 const countryName = (() => { try { const d = new Intl.DisplayNames([LOC], { type: "region" }); return n => { const c = ALIAS[n] || REGION[n]; try { return (c && d.of(c)) || n; } catch (e) { return n; } }; } catch (e) { return n => n; } })();
 $("#gCountry").append(...COUNTRIES.map(n => new Option(countryName(n), n)).sort((a, b) => a.text.localeCompare(b.text, LOC)));
-authM.signInAnonymously(auth).catch(err => setMsg($("#gMsg"), nice(err), "err"));
+// a DJ who is logged in stays logged in (signing in anonymously would throw them out of Mission Control)
+auth.authStateReady().then(() => auth.currentUser || authM.signInAnonymously(auth)).catch(err => setMsg($("#gMsg"), nice(err), "err"));
+
+// logged in: "guest" = a guest login (or one without an area yet), "resident" = anyone else with a Mission Control login
+let ROLE = "";
+const ACCEPTED = ["approved", "booked", "done"];
+const whoami = ready.then(async u => {
+  if (u.isAnonymous) return;
+  try {
+    const d = await fsM.getDoc(fsM.doc(db, "access", u.uid)), a = d.exists() ? d.data() : null;
+    ROLE = !a || a.role === "guest" ? "guest" : "resident";
+    if (ROLE !== "guest") return;
+    const mine = (await fsM.getDocs(fsM.query(fsM.collection(db, "guests"), fsM.where("uid", "==", u.uid)))).docs.map(x => ({ id: x.id, ...x.data() }));
+    if (a?.gid && !mine.some(x => x.id === a.gid)) { const g = await fsM.getDoc(fsM.doc(db, "guests", a.gid)); if (g.exists()) mine.push({ id: g.id, ...g.data() }); }
+    if (a?.bookKey || mine.some(x => ACCEPTED.includes(x.status))) { cancelJob(); $("#gForm").classList.add("hidden"); $("#gHad").classList.remove("hidden"); return; }
+    // the next mix goes in with the email of this login; what we know from the last one is filled in, never over typed text
+    $("#gEmail").value = u.email; $("#gEmail").readOnly = true;
+    const last = mine.sort((x, y) => (y.t?.seconds || 0) - (x.t?.seconds || 0))[0];
+    if (last) for (const [id, k] of [["gFirst", "firstName"], ["gLast", "lastName"], ["gName", "name"], ["gInsta", "instagram"], ["gGenre", "genre"], ["gCountry", "country"], ["gExp", "experience"]])
+      if (!$("#" + id).value && last[k]) $("#" + id).value = last[k];
+  } catch (e) { console.warn("login check", e); }
+});
 
 const countTags = s => ({ at: (s.match(/(^|\s)@[\w.]+/g) || []).length, hash: (s.match(/(^|\s)#[^\s#]+/g) || []).length });
 function updateCount() {
@@ -142,6 +166,7 @@ $("#gForm").addEventListener("submit", async e => {
   btn.disabled = true;
   const j = job;
   try {
+    await whoami;
     if (!j.done) say(msg, "Almost there… your mix is still uploading, keep this page open.");
     try { await j.promise; } catch (err) { btn.disabled = false; return say(msg, "The mix upload didn't work. Please choose the file again.", "err"); }
     if (j !== job) { btn.disabled = false; return; }
@@ -153,7 +178,7 @@ $("#gForm").addEventListener("submit", async e => {
     const photoPath = await upload(`guests/${me.uid}/${Date.now()}-${safeName(pname)}`, pic, $("#gBar"), ptype, p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
     const firstName = $("#gFirst").value.trim(), lastName = $("#gLast").value.trim();
     const name = $("#gName").value.trim(), email = $("#gEmail").value.trim().toLowerCase();
-    await fsM.addDoc(fsM.collection(db, "guests"), {
+    const ref = await fsM.addDoc(fsM.collection(db, "guests"), {
       uid: me.uid, firstName, lastName, name, email, instagram: insta, title: $("#gTitle").value.trim(), caption: $("#gCap").value.trim(), genre, country, experience,
       path: j.path, fileName: j.out.name, size: j.out.size, converted: !!j.converted, origName: j.orig,
       photoPath, photoName: pname, status: "new", t: fsM.serverTimestamp(), ...(REF ? { ref: REF, fastTrack: true } : {})
@@ -161,6 +186,54 @@ $("#gForm").addEventListener("submit", async e => {
     job = null;
     $("#gDoneName").textContent = name;
     $("#gForm").classList.add("hidden"); $("#gDone").classList.remove("hidden"); window.plausible?.("Guest submission");
+    offerArea(ref.id, email);
     scrollTo({ top: 0, behavior: "smooth" });
   } catch (err) { btn.disabled = false; setMsg(msg, nice(err), "err"); }
+});
+
+// After sending: the DJ's own area. The mix id is kept in this browser (isrMix), Mission Control adds the mix to the login.
+let MIX = "", HAS_LOGIN = false;
+function offerArea(gid, email) {
+  MIX = gid;
+  if (ROLE === "resident") return; // residents have their Mission Control, the answer comes by email
+  if (ROLE === "guest") {
+    $("#gDoneP").textContent = t("Your mix is with us. You find our decision in your area.") + " " + t("If your mix is accepted, we also send you an email.");
+    $("#gArea").classList.remove("hidden");
+    return;
+  }
+  $("#gAccEmail").value = email; $("#gAcc").classList.remove("hidden");
+}
+// this email has a login already (an earlier submission): its password instead of a new one
+function askLogin() {
+  HAS_LOGIN = true;
+  $("#gAccP").textContent = t("This email already has a login. Enter your password and we add this mix to your area.");
+  $("#gPassL").textContent = t("Password"); $("#gPass").autocomplete = "current-password"; $("#gPass").value = "";
+  $("#gPass2Box").classList.add("hidden"); $("#gReset").classList.remove("hidden"); $("#gPass").focus();
+}
+$("#gAcc").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("#gAccMsg"), btn = $("#gAccBtn"), p = $("#gPass").value, email = $("#gAccEmail").value;
+  setMsg(msg, "");
+  if (!HAS_LOGIN && p.length < 8) return say(msg, "Please use at least 8 characters.", "err");
+  if (!HAS_LOGIN && p !== $("#gPass2").value) return say(msg, "The two passwords don't match.", "err");
+  btn.disabled = true;
+  try {
+    if (HAS_LOGIN) await authM.signInWithEmailAndPassword(auth, email, p);
+    else await authM.linkWithCredential(auth.currentUser, authM.EmailAuthProvider.credential(email, p));
+    try { localStorage.setItem("isrMix", MIX); } catch (err) {}
+    window.plausible?.("Guest area");
+    location.href = "../resident/";
+  } catch (err) {
+    btn.disabled = false;
+    if (!HAS_LOGIN && /email-already-in-use|credential-already-in-use/.test(err.code || "")) return askLogin();
+    setMsg(msg, nice(err), "err");
+  }
+});
+// same way as in Mission Control: the link comes from ISR's own address (scripts/password_links.py)
+$("#gReset").addEventListener("click", async () => {
+  try {
+    await fsM.addDoc(fsM.collection(db, "pwreq"), { email: $("#gAccEmail").value, t: fsM.serverTimestamp() });
+    try { localStorage.setItem("isrMix", MIX); } catch (err) {} // logging in later in this browser still adds the mix
+    say($("#gAccMsg"), "A link to set your password arrives by email within a few minutes. Please also check your spam folder.", "ok");
+  } catch (err) { setMsg($("#gAccMsg"), nice(err), "err"); }
 });

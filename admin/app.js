@@ -2,7 +2,7 @@
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
 import { welcomeMail } from "../portal/welcome-mail.js";
 import { requestDeclineMail } from "../portal/access-mail.js";
-import { startGuests } from "./guests.js?v=14";
+import { startGuests } from "./guests.js?v=15";
 import { startTracks, endTracks } from "./tracks.js?v=7";
 import { startWheel } from "./wheel.js?v=64";
 import { startPush } from "./push.js?v=2";
@@ -11,7 +11,7 @@ import { startTranslateKey } from "./translate.js?v=1";
 import { startPhotos } from "./photos.js?v=1";
 import { startActivity, stopActivity } from "../portal/activity.js?v=2";
 import { startLog } from "./activity.js?v=3";
-import { startSignups } from "./signups.js?v=1";
+import { startSignups } from "./signups.js?v=2";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));

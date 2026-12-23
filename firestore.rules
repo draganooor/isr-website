@@ -47,6 +47,7 @@ service cloud.firestore {
     function guestKeyOk(k) { return signedIn() && k is string && k.size() >= 20 && request.auth.token.email is string
       && exists(/databases/$(db)/documents/guestBook/$(k))
       && guestKey(k).email.lower() == request.auth.token.email.lower(); }
+    function ownMix(gid) { return get(/databases/$(db)/documents/guests/$(gid)).data; }
     // which login belongs to which resident page (written by the admin page)
     match /access/{uid} {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
@@ -61,11 +62,26 @@ service cloud.firestore {
         && request.resource.data.kind == guestKey(request.resource.data.bookKey).kind
         && request.resource.data.email == request.auth.token.email.lower()
         && request.resource.data.slug == 'guest-' + request.resource.data.gid;
-      // a later key of the same guest (e.g. the Supporter slot after a donation) replaces the old one
+      // Area right after the submission (Dragan 23.12.2026, guest/app.js + resident/app.js claimMix): a DJ who has sent a mix
+      // may open a guest login for it before ISR has decided. It holds no booking key, so nothing can be booked with it.
+      allow create: if signedIn() && request.auth.uid == uid && request.auth.token.email is string
+        && request.resource.data.keys().hasOnly(['role', 'gid', 'name', 'email', 'slug', 'kind', 'via', 't'])
+        && request.resource.data.role == 'guest' && request.resource.data.kind == 'guest'
+        && request.resource.data.via == 'submission' && request.resource.data.t == request.time
+        && ownMix(request.resource.data.gid).uid == uid && request.resource.data.name == ownMix(request.resource.data.gid).name
+        && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.slug == 'guest-' + request.resource.data.gid;
+      // another mix of the same DJ was accepted: the login moves on to that one
       allow update: if signedIn() && request.auth.uid == uid && resource.data.get('role', '') == 'guest'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bookKey', 'kind'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gid', 'name'])
+        && ownMix(request.resource.data.gid).uid == uid && request.resource.data.name == ownMix(request.resource.data.gid).name
+        && ownMix(request.resource.data.gid).status in ['approved', 'booked', 'done'];
+      // a later key (the Supporter slot after a donation, or the acceptance of a later mix) replaces the old one
+      allow update: if signedIn() && request.auth.uid == uid && resource.data.get('role', '') == 'guest'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bookKey', 'kind', 'gid', 'name'])
         && guestKeyOk(request.resource.data.bookKey)
-        && guestKey(request.resource.data.bookKey).gid == resource.data.gid
+        && guestKey(request.resource.data.bookKey).gid == request.resource.data.gid
+        && (request.resource.data.name == resource.data.name || request.resource.data.name == guestKey(request.resource.data.bookKey).name)
         && request.resource.data.kind == guestKey(request.resource.data.bookKey).kind;
       // the resident clears their used invite after setting a password
       allow update: if signedIn() && request.auth.uid == uid
@@ -174,7 +190,8 @@ service cloud.firestore {
       allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new');
       allow update: if admin();
     }
-    // guest DJ submissions from /guest (visitors are signed in anonymously, no account).
+    // guest DJ submissions from /guest (visitors are signed in anonymously; after sending, a password turns that visitor
+    // into a login with the same uid, so the mixes stay theirs).
     // One document per mix; only ISR reads them all. The admin page approves, books and archives them.
     match /guests/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid) || (member() && acc().get('gid', '') == id);
@@ -198,6 +215,11 @@ service cloud.firestore {
         && request.resource.data.experience in ['under 1 year', '1 - 5 years', 'more than 5 years']
         && request.resource.data.path.matches('guests/' + request.auth.uid + '/.+')
         && request.resource.data.photoPath.matches('guests/' + request.auth.uid + '/.+');
+      // a DJ who already had a login sent the mix logged out: the login takes it over. The document id is known only to the
+      // browser that sent the mix, and the email of the mix must be the one of the login.
+      allow update: if signedIn() && request.auth.token.email is string && resource.data.status == 'new'
+        && resource.data.email.lower() == request.auth.token.email.lower()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
       allow update, delete: if admin();
     }
     // caption + portrait of a booked guest for the Instagram post of the show (Mission Control, resident/guest.js; Dragan
