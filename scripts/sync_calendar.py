@@ -234,11 +234,11 @@ def calendar_bookings(s, fs, allev, now):
     for e in allev:
         if e.get("status") == "cancelled" or "dateTime" not in e.get("start", {}):
             continue
-        if e.get("extendedProperties", {}).get("private", {}).get("isrSlot"):
-            continue  # booked in Mission Control: already a slot
         desc = e.get("description", "")
         fixed = e.get("colorId") == "8" or bool(e.get("recurringEventId"))  # fixed slots are black (graphite) in the calendar
         guest = bool(re.search(r"Event\s*•\s*(Guest|Supporters?) slot", desc, re.I))
+        if e.get("extendedProperties", {}).get("private", {}).get("isrSlot") and not guest:
+            continue  # booked in Mission Control: already a slot (a slot booked on the guest page has no resident uid, Da-Bear 23.12.2026)
         if not guest and not re.search(r"Event\s*•\s*resident", desc, re.I) and not (e.get("colorId") == "8" and "Guest slot" not in desc):
             continue  # other manual entries
         a = dt.datetime.fromisoformat(e["start"]["dateTime"]).astimezone(TZ)
@@ -675,6 +675,11 @@ def main():
                 print(out)
         except Exception as e:
             print("chat follow-up failed:", e)
+        try:  # listener report per show from the minute-by-minute Radio King live list (listener_reports.py)
+            import listener_reports
+            print(listener_reports.run(s, project))
+        except Exception as e:
+            print("listener reports failed:", e)
         i += 1
         if time.time() - t0 + 300 > limit:
             break

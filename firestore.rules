@@ -431,6 +431,16 @@ service cloud.firestore {
     }
     // resident bookings from the calendar that were not made in Mission Control (Koalendar, fixed slots), written by
     // the calendar sync (scripts/sync_calendar.py): only the resident (and ISR) can read them
+    // listener reports per show (scripts/listener_reports.py): only the resident of that show and ISR can read them;
+    // the minute-by-minute log behind them (written by ISR's server): admins only (admin tab "Hörer")
+    match /listenerLive/{id} {
+      allow read: if admin();
+      allow write: if false;
+    }
+    match /listenerReports/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
     match /calbook/{uid} {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
       allow write: if false;
