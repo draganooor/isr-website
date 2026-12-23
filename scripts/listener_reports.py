@@ -4,7 +4,7 @@ Radio King's own statistics only give unique listeners and sessions per hour, an
 listening hours per show). Its live list ("At the moment") has every listener on air right now: session, country, place
 (coordinates), how long the session has been running, the player. So:
 
-The minute-by-minute log is written on ISR's Windows server (C:/ISR-Uploader/radioking/listener_log.py, task
+The minute-by-minute log is written on ISR's server (Mac mini, isr-server listeners job; formerly Windows, task
 "ISR Hoerer-Log", using the Radio King login that is already there) to listenerLive/{YYYY-MM-DD_HH} (Ibiza hour): per session the country,
 the place, the first and last minute it was on air, the player kind and a keyed hash of the IP address (to count a
 listener with several sessions once; the address itself is never stored), plus the number of listeners each minute.
