@@ -83,6 +83,7 @@
       <button role="tab" data-tab="guests" aria-selected="false">Gäste<span class="n" id="nGuests" hidden></span></button>
       <button role="tab" data-tab="tracks" aria-selected="false">Tracks<span class="n" id="nTracks" hidden></span></button>
       <button role="tab" data-tab="stats" aria-selected="false">Statistik</button>
+      <button role="tab" data-tab="listeners" aria-selected="false">Hörer</button>
       <button role="tab" data-tab="log" aria-selected="false">Protokoll</button>
       <button role="tab" data-tab="wheel" aria-selected="false">Glücksrad<span class="n" id="nWheel" hidden></span></button>
       <button role="tab" data-tab="shows" aria-selected="false">Shows<span class="n" id="nShows" hidden></span></button>
@@ -302,6 +303,18 @@
       </div>
     </div>
 
+    <div data-panel="listeners" class="hidden">
+      <div class="card"><h2>Hörer jetzt</h2>
+        <p class="mute small">Live aus Radio King, jede Minute vom Server mitgeschrieben. Zeiten in Ibiza-Zeit.</p>
+        <div id="lsNow"><p class="mute">Lädt …</p></div>
+      </div>
+      <div class="card"><h2>Hörer pro Show</h2>
+        <p class="mute small">Ein Report pro Stunde, ein paar Minuten nach Ende der Show. Antippen für Verlauf, Länder, Städte und Player.</p>
+        <div class="search"><input id="lsSearch" type="search" placeholder="DJ oder Datum (2026-12-23) suchen"></div>
+        <ul class="list" id="lsList"><li class="mute">Lädt …</li></ul>
+      </div>
+    </div>
+
     <div data-panel="log" class="hidden">
       <div class="card"><h2>Protokoll</h2>
         <p class="mute small">Alles, was in Mission Control passiert, neueste zuerst, Zeiten in Ibiza-Zeit: Logins, Buchungen und Stornos, Show-Uploads, Page und Fotos, Tracks, Mixcloud/SoundCloud, Push, Glücksrad, Show-Archiv, Chat, Gast-Einreichungen, verschickte Mails und was im Admin getan wurde. Einträge vor dem 18.12.2026 stammen aus den gespeicherten Daten (Stornos, gelöschte Uploads und einzelne Logins von früher sind darin nicht mehr enthalten).</p>
@@ -350,6 +363,6 @@
   </section>
 </main>
 <script src="../social.js?v=3"></script>
-<script type="module" src="app.js?v=120"></script>
+<script type="module" src="app.js?v=121"></script>
 </body>
 </html>

@@ -675,6 +675,11 @@ def main():
                 print(out)
         except Exception as e:
             print("chat follow-up failed:", e)
+        try:  # listener report per show from the minute-by-minute Radio King live list (listener_reports.py)
+            import listener_reports
+            print(listener_reports.run(s, project))
+        except Exception as e:
+            print("listener reports failed:", e)
         i += 1
         if time.time() - t0 + 300 > limit:
             break
