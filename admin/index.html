@@ -35,7 +35,10 @@
   #signups .suBig{font-size:20px}
   #signups .suBar{height:6px;border-radius:999px;background:rgba(0,0,0,.08);margin:8px 0 4px;overflow:hidden}
   #signups .suBar span{display:block;height:100%;background:#1e8e3e}
-  #signups details summary{cursor:pointer}</style>
+  #signups details summary{cursor:pointer}
+  .tierBtns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .tierBtns button{padding:8px 12px;border-radius:14px;border:0;background:rgba(0,0,0,.06);color:inherit;font:inherit;font-size:14px;text-align:start;cursor:pointer}
+  .tierBtns button[aria-pressed="true"]{background:#222;color:#fff}</style>
 <script>
 // search: hides every list entry in the open tab that doesn't contain the words typed (also after the lists refresh)
 (() => {
@@ -347,6 +350,12 @@
         <p class="mute small">DJs, die sich selbst im Resident-Bereich angemeldet haben. Passt die E-Mail zu ihrer Patreon-Mitgliedschaft, werden sie automatisch freigeschaltet. Die übrigen landen hier.</p>
         <ul class="list" id="reqs"></ul>
       </div>
+      <details class="card" id="activeBox"><summary style="cursor:pointer"><h2 style="display:inline">Aktive Residents mit Stufe</h2> <span class="mute small" id="activeCount"></span> <span class="mute small">(antippen zum Aufklappen)</span></summary>
+        <p class="mute small">Alle Residents mit laufender Mitgliedschaft, direkt aus Patreon und automatisch aktuell. „Aktiv seit“ ist der Beginn der jetzigen Mitgliedschaft; wer pausiert hat, zählt ab der Rückkehr. Die Knöpfe lassen sich kombinieren, z. B. „Zahlt jährlich“ mit einer oder mehreren Stufen.</p>
+        <div class="search"><input type="search" id="activeSearch" placeholder="DJ-Name, Stufe oder E-Mail suchen" aria-label="Aktive Residents durchsuchen" autocomplete="off"></div>
+        <div class="tierBtns" id="activeTiers" role="group" aria-label="Nach Stufe und Zahlweise filtern"></div>
+        <label for="activeSort">Sortieren</label><select id="activeSort"><option value="name">Name A–Z</option><option value="new">Aktiv seit: neueste zuerst</option><option value="old">Aktiv seit: älteste zuerst</option></select>
+        <ul class="list" id="activeList"><li class="mute">Lädt…</li></ul></details>
       <form class="card" id="invForm">
         <h2>Resident einladen</h2>
         <p class="mute small">Der Resident bekommt eine E-Mail mit einem Link, um sein Passwort zu setzen. Danach meldet er sich unter <a href="../resident/">…/resident</a> an.</p>
@@ -363,6 +372,6 @@
   </section>
 </main>
 <script src="../social.js?v=3"></script>
-<script type="module" src="app.js?v=122"></script>
+<script type="module" src="app.js?v=123"></script>
 </body>
 </html>
