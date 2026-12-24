@@ -591,7 +591,8 @@ class Archive:
                 gid = d["document"]["name"].rsplit("/", 1)[1]
                 self.patch(f"guests/{gid}", {"sheetRow": int(_val(d["document"]["fields"]["sheetRow"])) - 1})
 
-    GUEST_LABEL = {"new": "Neu", "approved": "Zugesagt", "booked": "Gebucht", "done": "Programmiert", "declined": "Abgelehnt"}
+    GUEST_LABEL = {"new": "Neu", "approved": "Zugesagt", "booked": "Gebucht", "done": "Programmiert", "declined": "Abgelehnt",
+                   "replaced": "Ersetzt durch Supporter-Slot"}
 
     def guests(self, conf):
         """Accepted guest DJs from /guest: as soon as ISR taps "Annehmen", mix + portrait go into the guest folders and
@@ -683,7 +684,10 @@ class Archive:
                     continue
                 if old is None:
                     old = self.guest_promo_rows()
-                hit = self.promo_match(old, {"airDate": day, "name": g.get("name")}, {"email": g.get("email")}, set())
+                gone = str(p.get("oldRow") or "").lstrip("G")  # row with the date of a guest slot that a supporter slot replaced
+                if gone:
+                    self.promo_void(gone, g, day, hm)
+                hit = self.promo_match(old, {"airDate": day, "name": g.get("name")}, {"email": g.get("email")}, {f"G{gone}"})
                 if hit:
                     self.patch(f"guestPromo/{gid}", {"status": "exists", "sheetRow": hit[0]})
                     print(f"guest promotion {g.get('name')} {day}: row {hit[0]} of the old form already there, no second row")
@@ -704,7 +708,7 @@ class Archive:
                 self.write(f"A{n}:G{n}", [[f"{up.month}/{up.day}/{up.year} {up:%H:%M:%S}", cell(g.get("email")), cell(g.get("name")),
                                            cell(g.get("instagram")), photo, cell(p.get("caption")), f"{int(m)}/{int(d)}/{y} {hm}:00"]])
                 self.write(f"J{n}", [["Mission Control"]])
-                self.patch(f"guestPromo/{gid}", {"status": "done", "sheetRow": n, "photoLink": photo})
+                self.patch(f"guestPromo/{gid}", {"status": "done", "sheetRow": n, "photoLink": photo, "oldRow": ""})
                 from sync_patreon import nkey
                 old.append((f"G{n}", {k for k in ((g.get("email") or "").strip().lower(), nkey(g.get("name"))) if k}, dt.date.fromisoformat(day), p.get("caption")))
                 rows += 1
@@ -712,6 +716,13 @@ class Archive:
         finally:
             self.sheet, self.tab = res_sheet, res_tab
         return copied, rows
+
+    def promo_void(self, row, g, day, hm):
+        """Marks a promotion row as void (column J), so nobody posts a poster with the old date. Only if it is still this guest's row."""
+        got = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!B{row}", timeout=60); got.raise_for_status()
+        mail = str(((got.json().get("values") or [[""]])[0] or [""])[0]).strip().lower()
+        if mail and mail == (g.get("email") or "").strip().lower():
+            self.write(f"J{row}", [[f"ENTFÄLLT, ersetzt durch Supporter-Slot {'.'.join(reversed(day.split('-')))} {hm}"]])
 
     def guest_promo_rows(self):
         """Rows of "1. Guest Promotion" as old_promo_rows gives them (B e-mail, C DJ name, F caption, G day; rows as "G<row>")."""
