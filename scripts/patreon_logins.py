@@ -137,7 +137,8 @@ def active_list(ms, page_of, by_mail, by_pid):
                     "cents": m.get("tier_cents") or 0, "since": m.get("joined") or "", "email": m["email"],
                     "names": sorted({n for n in m["names"] if n}),
                     **({"yearly": True, "renews": m.get("next") or ""} if int(m.get("cadence") or 1) == 12 else {}),
-                    **({"until": expiry(m)} if m["status"] == "former_patron" else {}),
+                    **(dict(zip(("paid", "cur"), m["charged"])) if (m.get("charged") or (0,))[0] else {}),
+                    **({"until": expiry(m)} if m["status"] == "former_patron" or m.get("cancelled") else {}),
                     **({"locked": True} if a.get("disabled") and a.get("disabledBy") != "patreon" else {})})
     return sorted(out, key=lambda x: x["id"])
 

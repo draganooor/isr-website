@@ -28,6 +28,9 @@ function drawTiers() {
     + [...n].map(([t, c]) => btn(`data-tier="${esc(t)}"`, PICK.has(t), t || "Ohne Stufe", c)).join("");
 }
 
+// what the resident really paid last, in their own currency ("239,04 € pro Jahr")
+const price = r => r.paid ? `${(r.paid / 100).toLocaleString("de-DE", { style: "currency", currency: r.cur || "EUR" })} pro ${r.yearly ? "Jahr" : "Monat"}` : "";
+
 function draw() {
   const q = norm($("#activeSearch").value).split(/\s+/).filter(Boolean);
   const hits = LIST.filter(r => {
@@ -37,7 +40,7 @@ function draw() {
   $("#activeCount").textContent = hits.length === LIST.length ? `(${LIST.length})` : `(${hits.length} von ${LIST.length})`;
   $("#activeList").innerHTML = hits.sort(SORT[$("#activeSort").value]).map(r => `<li data-search="${esc([r.email, ...(r.names || [])].join(" "))}">
       <b>${esc(r.n || "DJ-Name noch unbekannt")}</b>${r.n ? "" : ` <span class="mute small">${esc(r.email)}</span>`}${r.until ? ` <span class="pill">gekündigt, läuft bis ${esc(day(r.until))}</span>` : ""}${r.locked ? ' <span class="pill">Zugang gesperrt</span>' : ""}
-      <br><span class="small">${esc(r.tier || "Ohne Stufe")}</span><br><span class="mute small">aktiv seit ${esc(day(r.since))}${r.yearly ? `<br>zahlt jährlich${r.renews && !r.until ? `, erneuert sich am ${esc(day(r.renews))}` : ""}` : ""}</span></li>`)
+      <br><span class="small">${esc(r.tier || "Ohne Stufe")}${r.paid ? ` · <b>${esc(price(r))}</b>` : ""}</span><br><span class="mute small">aktiv seit ${esc(day(r.since))}${r.yearly ? `<br>zahlt jährlich${r.renews && !r.until ? `, erneuert sich am ${esc(day(r.renews))}` : ""}` : ""}</span></li>`)
     .join("") || `<li class="mute">${LIST.length ? "Kein Treffer." : "Noch keine Daten aus Patreon."}</li>`;
 }
 
