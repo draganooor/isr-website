@@ -187,10 +187,22 @@ export function supporterMail(cfg, { name, title, site, tier }) {
   return render(fill(c.supporterSubject, { name, title }), fill(c.supporterText, { name, title }), site, { supporter: [link, c.supporterLabel, true] }, "Supporter", "Thank you for your support");
 }
 
+const REPLACED = `## Your guest slot is cancelled
+
+Your Supporter slot replaces your guest slot on {replaced} (Ibiza time). We have cancelled the guest slot, and your mix will be broadcast in your Supporter slot instead.`;
+
 // after the guest / supporter booked their hour on the booking page (sent by the calendar sync, scripts/sync_calendar.py)
-export function bookedMail(cfg, { name, title, site, date, time, mc }) {
+// replaced = the earlier guest slot this Supporter slot replaced ("Tuesday, 30 March 2027, 07:00 – 08:00"): one more section
+// right after the date (Dragan 24.12.2026), also when ISR has its own text on the admin page.
+export function bookedMail(cfg, { name, title, site, date, time, mc, replaced }) {
   const c = merged(cfg), v = { name, title, date, time };
-  return render(fill(c.bookedSubject, v), pushPart(fill(c.bookedText, v), mc), site, pushButton(mc), "Your show", "You're booked");
+  let text = c.bookedText;
+  if (replaced) {
+    const parts = text.trim().split(/\n{2,}/), at = parts.findIndex(p => p.includes("{date}"));
+    parts.splice(at < 0 ? 1 : at + 1, 0, ...REPLACED.split("\n\n"));
+    text = parts.join("\n\n"); v.replaced = replaced;
+  }
+  return render(fill(c.bookedSubject, v), pushPart(fill(text, v), mc), site, pushButton(mc), "Your show", "You're booked");
 }
 
 // one week before the show: reminder plus the push-message offer (sent by the calendar sync)
