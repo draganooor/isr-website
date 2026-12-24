@@ -1285,6 +1285,12 @@
    "end": "2027-03-18T21:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/jan-syre-20270318T1900.ics"
+  },
+  {
+   "start": "2027-03-25T19:00:00+01:00",
+   "end": "2027-03-25T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/jan-syre-20270325T1800.ics"
   }
  ],
  "john-alenca": [
