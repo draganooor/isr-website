@@ -60,7 +60,7 @@ document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click",
   document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== b.dataset.tab));
   if (COMM) b.dataset.tab === "community" ? COMM.show() : COMM.hide();
 }));
-const badge = (id, n) => { $(id).hidden = !n; $(id).textContent = n; };
+const badge = (id, n) => { $(id).hidden = !n; $(id).textContent = n || ""; };
 const docs = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
 const recent = c => fsM.query(fsM.collection(db, c), fsM.orderBy("t", "desc"), fsM.limit(150));
 
@@ -268,12 +268,26 @@ function start() {
   // self sign-ups waiting for ISR (resident/app.js, scripts/access_requests.py)
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "requests"), fsM.where("status", "==", "pending")), s => {
     const l = docs(s).sort((a, b) => (b.t?.seconds || 0) - (a.t?.seconds || 0));
-    badge("#nReqs", l.length); $("#reqCard").classList.toggle("hidden", !l.length);
-    const CHECK = { "unknown-page": "Name steht nicht als Resident auf der Website", taken: "Für diese Seite gibt es schon einen Login",
-      "no-patreon": "Patreon gerade nicht prüfbar", "no-patron": "Keine aktive Patreon-Mitgliedschaft gefunden", "other-email": "Patreon läuft über eine andere E-Mail" };
-    $("#reqs").innerHTML = l.map(x => `<li><b>${esc(x.name)}</b>${x.known ? "" : ' <span class="pill">nicht auf der Website</span>'} <span class="mute small">${esc(x.email)}</span>
-      <div class="mute small">${x.verified ? "E-Mail bestätigt ✓" : "E-Mail noch nicht bestätigt"}${x.check ? " · " + esc(CHECK[x.check] || x.check) : x.verified ? " · wird gerade mit Patreon abgeglichen" : ""} · ${esc(fmtTs(x.t))}</div>
-      <div class="actions"><button class="btn" data-reqok="${esc(x.id)}">Freischalten</button><button class="btn bad" data-reqno="${esc(x.id)}">Ablehnen</button></div></li>`).join("");
+    // Only what Dragan has to decide counts on the tab and is shown openly (Dragan 24.12.2026); everything else the server
+    // sorts out by itself (scripts/access_requests.py) and stays folded.
+    const TODO = {
+      taken: ["Hat schon einen Login unter einer anderen E-Mail. Ob die neue Adresse wirklich diesem DJ gehört, lässt sich nicht belegen.", "Ablehnen. Der DJ bekommt eine kurze Mail und meldet sich auf Instagram. Freischalten würde ein zweites Konto anlegen."],
+      "unknown-page": ["Steht nicht als Resident auf der Website, Name oder E-Mail kommt aber bei Patreon, in einem Login oder in einer Buchung vor.", "Ablehnen, außer du kennst den DJ als zahlenden Resident."],
+      "no-patron": ["Für diesen Resident gibt es gerade keine aktive Patreon-Mitgliedschaft.", "Ablehnen. Sobald er wieder zahlt, bekommt er automatisch Zugang."],
+      "other-email": ["Zahlt auf Patreon, aber unter einer anderen E-Mail.", "Ablehnen, außer du erkennst die Adresse als seine."],
+    };
+    const STUCK = ["Die automatische Prüfung klappt seit über einem Tag nicht.", "Sag Claude im Projekt Bescheid."];
+    const late = x => x.verified && !x.checkedAt && Date.now() - (x.verifiedAt?.toMillis?.() || Date.now()) > 864e5; // the check itself is stuck
+    const todo = l.filter(x => x.verified && x.checkedAt && TODO[x.check] || late(x)), rest = l.filter(x => !todo.includes(x));
+    badge("#nReqs", todo.length); $("#reqCard").classList.toggle("hidden", !l.length);
+    $("#reqTodo").classList.toggle("hidden", !todo.length); $("#reqRest").classList.toggle("hidden", !rest.length);
+    $("#reqTodoHead").textContent = `Du musst etwas tun: ${todo.length} ${todo.length === 1 ? "Anmeldung" : "Anmeldungen"}`;
+    $("#reqRestHead").textContent = `Neue Anmeldungen: nichts zu tun (${rest.length} offen)`;
+    const head = x => `<b>${esc(x.name)}</b> <span class="mute small">${esc(x.email)}</span>`;
+    $("#reqs").innerHTML = todo.map(x => `<li>${head(x)}
+      <div class="small">${esc((TODO[x.check] || STUCK)[0])}</div><div class="small"><b>Empfehlung:</b> ${esc((TODO[x.check] || STUCK)[1])}</div><div class="mute small">${esc(fmtTs(x.t))}</div>
+      <div class="actions"><button class="btn" data-reqno="${esc(x.id)}">Ablehnen</button><button class="btn ghost" data-reqok="${esc(x.id)}">Trotzdem freischalten</button></div></li>`).join("");
+    $("#reqsRest").innerHTML = rest.map(x => `<li>${head(x)}<div class="mute small">${x.verified ? "Wird gerade automatisch geprüft" : "Wartet darauf, dass der DJ seine E-Mail bestätigt"} · ${esc(fmtTs(x.t))}</div></li>`).join("");
   }, () => {}));
   fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(d => {
     DJS = d.filter(r => r.active !== false).sort((a, b) => a.name.localeCompare(b.name));
