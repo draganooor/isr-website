@@ -23,7 +23,9 @@ thanks for creating a login for Ibiza Stardust Radio Mission Control. We couldn'
 
 If you're one of our residents, just send us a short message on Instagram and we'll sort it out together.
 
-[ig-button]`,
+[ig-button]
+
+Not a resident yet? You can send us a guest mix here: https://ibizastardustradio.com/guest/`,
     site, { ig: ["https://www.instagram.com/ibizastardustradio", "Message us on Instagram", true] }, "Mission Control", "We couldn't link your login", {
       theme: "gold", noSite: true, footer: "You got this email because you created a login for ISR Mission Control." });
 }
