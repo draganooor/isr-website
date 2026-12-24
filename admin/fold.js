@@ -7,15 +7,17 @@ const TODO = ["showsNew", "guestsNew", "guestsBooked", "donations", "tracksNew",
 const css = document.createElement("style");
 css.textContent = `
   .fold:not(.open)>:not(.foldHead){display:none!important}
-  .foldHead{display:flex;align-items:center;gap:10px;cursor:pointer;-webkit-user-select:none;user-select:none}
-  .foldHead::before{content:"▸";flex:none;width:14px;font-size:16px;line-height:1}
-  .open>.foldHead::before{content:"▾"}
-  .foldHead h2{flex:1;min-width:0}
-  .fold.open>.foldHead{margin-bottom:14px}
+  /* one look for every section head, foldable cards and <details> alike: same arrow, spacing and height */
+  .foldHead,[data-panel] details.card>summary{display:flex;align-items:center;justify-content:flex-start;gap:12px!important;min-height:32px;margin:0;list-style:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+  [data-panel] details.card>summary::-webkit-details-marker{display:none}
+  .foldHead::before,[data-panel] details.card>summary::before{content:"";flex:none;width:18px;height:18px;background:currentColor;clip-path:polygon(18% 4%,92% 50%,18% 96%)}
+  .open>.foldHead::before,[data-panel] details.card[open]>summary::before{transform:rotate(90deg)}
+  .foldHead h2,[data-panel] details.card>summary h2{display:block!important;flex:1;min-width:0}
+  .fold.open>.foldHead,[data-panel] details.card[open]>summary{margin-bottom:14px}
+  .tabs .n[hidden]{display:none} /* no empty or "0" bubble on a tab with nothing to do */
   [data-panel] .card h2{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.25;margin:0}
-  [data-panel] .card.fold,[data-panel] details.card{margin:10px 0;padding:16px 18px}
+  [data-panel] .card.fold,[data-panel] details.card{margin:10px 0!important;padding:16px 18px}
   .fold:not(.open)>.foldHead .gsort{display:none}
-  [data-panel] details.card>summary{list-style-position:outside;margin-left:24px}
   .fold .fold{border-top:1px solid var(--line);padding:14px 0}
   .foldN{flex:none;background:#b3261e;color:#fff;font-size:14px;font-weight:600;border-radius:99px;padding:2px 10px}
   .foldN[hidden]{display:none}`;
