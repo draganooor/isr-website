@@ -346,10 +346,11 @@
     </div>
 
     <div data-panel="people" class="hidden">
-      <div class="card hidden" id="reqCard">
-        <h2>Neue Anmeldungen</h2>
-        <p class="mute small">DJs, die sich selbst im Resident-Bereich angemeldet haben. Passt die E-Mail zu ihrer Patreon-Mitgliedschaft, werden sie automatisch freigeschaltet. Die übrigen landen hier.</p>
-        <ul class="list" id="reqs"></ul>
+      <div class="hidden" id="reqCard">
+        <div class="card hidden" id="reqTodo" style="border:2px solid #b3261e"><h2 id="reqTodoHead" style="color:#b3261e"></h2>
+          <ul class="list" id="reqs"></ul></div>
+        <details class="card hidden" id="reqRest"><summary style="cursor:pointer"><span id="reqRestHead"></span> <span class="mute small">(antippen zum Aufklappen)</span></summary>
+          <ul class="list" id="reqsRest"></ul></details>
       </div>
       <details class="card" id="activeBox"><summary style="cursor:pointer"><h2 style="display:inline">Aktive Residents mit Stufe</h2> <span class="mute small" id="activeCount"></span> <span class="mute small">(antippen zum Aufklappen)</span></summary>
         <p class="mute small">Alle Residents mit laufender Mitgliedschaft, direkt aus Patreon und automatisch aktuell. Der Preis ist der auf Patreon festgelegte Monatspreis der Stufe in Euro. „Aktiv seit“ ist der Beginn der jetzigen Mitgliedschaft; wer pausiert hat, zählt ab der Rückkehr. Grün = auf Patreon veröffentlichte Stufen, grau = alte Stufen. „Gekündigt“ = auf Patreon gekündigt, die bezahlte Zeit läuft noch. Die Knöpfe lassen sich kombinieren, z. B. „Zahlt jährlich“ mit einer oder mehreren Stufen.</p>
@@ -373,6 +374,6 @@
   </section>
 </main>
 <script src="../social.js?v=3"></script>
-<script type="module" src="app.js?v=127"></script>
+<script type="module" src="app.js?v=128"></script>
 </body>
 </html>
