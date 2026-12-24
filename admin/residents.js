@@ -3,7 +3,7 @@
 // readable by admins only. Has its own search field; the one above the tabs filters it as well, like every list (index.html).
 import { db, fsM, $, esc } from "../portal/fb.js";
 
-let LIST = [], YEARLY = false; // YEARLY = button "Zahlt jährlich" is on
+let LIST = [], YEARLY = false, GONE = false; // buttons "Zahlt jährlich" and "Gekündigt" (still running, r.until) are on
 const PICK = new Set();        // tier buttons that are on; none = all tiers
 let OPEN = new Map();          // tiers Patreon still offers (tiers.json, nightly Patreon sync): title -> {cents, soldOut}; shown green
 const byName = (a, b) => !a.n - !b.n || a.n.localeCompare(b.n, "de", { sensitivity: "base" }); // unknown DJ names last
@@ -16,18 +16,19 @@ const day = s => s ? new Date(s + "T12:00:00").toLocaleDateString("de-DE", { day
 
 const norm = s => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-// one button per tier, the ones still on offer first (green, also with nobody in them), dearest first, plus "Zahlt jährlich". They combine: several tiers add up, "jährlich" narrows them
-// down. Each number is what the button gives together with the other kind of filter that is on.
-const inTier = r => !PICK.size || PICK.has(r.tier), inPay = r => !YEARLY || !!r.yearly;
+// one button per tier, the ones still on offer first (green, also with nobody in them), dearest first, plus "Zahlt jährlich" and "Gekündigt". They combine: several tiers add up, the other
+// two narrow them down. Each number is what the button gives together with the other filters that are on.
+const inTier = r => !PICK.size || PICK.has(r.tier), inPay = r => !YEARLY || !!r.yearly, inGone = r => !GONE || !!r.until;
 function drawTiers() {
   const cents = new Map([...OPEN].map(([t, o]) => [t, o.cents])), n = new Map();
   LIST.forEach(r => cents.has(r.tier) || cents.set(r.tier, r.cents));
   [...cents].sort(([a, x], [b, y]) => OPEN.has(b) - OPEN.has(a) || y - x || a.localeCompare(b)).forEach(([t]) => n.set(t, 0));
-  LIST.forEach(r => n.set(r.tier, n.get(r.tier) + inPay(r)));
+  LIST.forEach(r => n.set(r.tier, n.get(r.tier) + (inPay(r) && inGone(r))));
   PICK.forEach(t => n.has(t) || PICK.delete(t));
   const btn = (attr, on, label, c) => `<button type="button" ${attr} aria-pressed="${on}">${on ? "✓ " : ""}${esc(label)} <b>${c}</b></button>`;
-  $("#activeTiers").innerHTML = btn("data-all", !PICK.size && !YEARLY, "Alle", LIST.length)
-    + btn("data-yearly", YEARLY, "Zahlt jährlich", LIST.filter(r => r.yearly && inTier(r)).length)
+  $("#activeTiers").innerHTML = btn("data-all", !PICK.size && !YEARLY && !GONE, "Alle", LIST.length)
+    + btn("data-yearly", YEARLY, "Zahlt jährlich", LIST.filter(r => r.yearly && inTier(r) && inGone(r)).length)
+    + btn("data-gone", GONE, "Gekündigt", LIST.filter(r => r.until && inTier(r) && inPay(r)).length)
     + [...n].map(([t, c]) => btn(`data-tier="${esc(t)}"${OPEN.has(t) ? ' class="on"' : ""}`, PICK.has(t), (t || "Ohne Stufe") + (OPEN.get(t)?.soldOut ? " · ausgebucht" : ""), c)).join("");
 }
 
@@ -38,7 +39,7 @@ function draw() {
   const q = norm($("#activeSearch").value).split(/\s+/).filter(Boolean);
   const hits = LIST.filter(r => {
     const t = norm([r.n, r.tier, r.email, ...(r.names || [])].join(" "));
-    return inTier(r) && inPay(r) && q.every(w => t.includes(w));
+    return inTier(r) && inPay(r) && inGone(r) && q.every(w => t.includes(w));
   });
   $("#activeCount").textContent = hits.length === LIST.length ? `(${LIST.length})` : `(${hits.length} von ${LIST.length})`;
   $("#activeList").innerHTML = hits.sort(SORT[$("#activeSort").value]).map(r => `<li data-search="${esc([r.email, ...(r.names || [])].join(" "))}">
@@ -54,7 +55,8 @@ export function startResidents(unsub) {
     const t = b.dataset.tier;
     if (t !== undefined) PICK.delete(t) || PICK.add(t);
     else if ("yearly" in b.dataset) YEARLY = !YEARLY;
-    else { PICK.clear(); YEARLY = false; }
+    else if ("gone" in b.dataset) GONE = !GONE;
+    else { PICK.clear(); YEARLY = GONE = false; }
     drawTiers(); draw();
   };
   fetch("../tiers.json?" + Date.now()).then(r => r.json()).then(d => {
