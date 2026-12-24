@@ -130,4 +130,6 @@ export const G = {
 "Send me the link": "Kirimi saya tautannya",
 "Copy link": "Salin tautan",
 "Link copied ✓": "Tautan disalin ✓",
+"This file can't be used as a photo. Please choose a JPG or PNG.": "File ini tidak bisa dipakai sebagai foto. Silakan pilih JPG atau PNG.",
+"Checking \"{name}\"…": "Memeriksa \"{name}\"…",
 };

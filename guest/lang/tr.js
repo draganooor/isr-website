@@ -130,4 +130,6 @@ export const G = {
 "Send me the link": "Bağlantıyı bana gönder",
 "Copy link": "Bağlantıyı kopyala",
 "Link copied ✓": "Bağlantı kopyalandı ✓",
+"This file can't be used as a photo. Please choose a JPG or PNG.": "Bu dosya fotoğraf olarak kullanılamaz. Lütfen bir JPG veya PNG seç.",
+"Checking \"{name}\"…": "\"{name}\" kontrol ediliyor…",
 };

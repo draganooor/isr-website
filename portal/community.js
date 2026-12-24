@@ -49,6 +49,7 @@
 //   Storage board/{id}/{uid}/{file}  photos
 // Inside this file the group chat of an offer is the "channel" "bd_" + its id.
 import { db, fsM, $, esc, fbPhoto, residents, st, stM } from "./fb.js";
+import { toJpeg } from "./photojpeg.js?v=1";
 import { ruleHit } from "./rules.js?v=1";
 import { LANGS } from "./i18n.js?v=13";
 import { startBoard } from "./board.js?v=1";
@@ -582,7 +583,8 @@ export function startCommunity(opts) {
   let photo = null; // {blob, w, h, url}
   function dropPhoto() { if (photo) URL.revokeObjectURL(photo.url); photo = null; pre.classList.add("hidden"); photoIn.value = ""; }
   pre.querySelector("button").addEventListener("click", dropPhoto);
-  async function shrink(file) {
+  async function shrink(orig) {
+    const file = await toJpeg(orig); // HEIC from an iPhone becomes a JPEG first
     let src;
     try { src = await createImageBitmap(file, { imageOrientation: "from-image" }); }
     catch (e) { // older Safari: through an <img>

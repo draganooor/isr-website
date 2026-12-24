@@ -130,4 +130,6 @@ export const G = {
 "Send me the link": "Poslat mi odkaz",
 "Copy link": "Kopírovat odkaz",
 "Link copied ✓": "Odkaz zkopírován ✓",
+"This file can't be used as a photo. Please choose a JPG or PNG.": "Tento soubor nelze použít jako fotku. Vyber prosím JPG nebo PNG.",
+"Checking \"{name}\"…": "Kontroluji \"{name}\"…",
 };

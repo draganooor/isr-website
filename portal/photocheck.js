@@ -6,7 +6,7 @@
 // - the face is very blurry.
 // Everything else goes through; scripts/photo_quality.py looks at every photo again afterwards and ISR decides the unsure ones.
 // Face finder: MediaPipe BlazeFace (Apache 2.0), files in portal/facecheck/, loaded only when a photo is picked.
-// If the check can't run (old browser, a HEIC photo the browser can't open), the photo is accepted.
+// The photo comes here after portal/photojpeg.js (HEIC is a JPEG by then). If the check can't run (old browser), it is accepted.
 const BASE = new URL("./facecheck/", import.meta.url).href;
 export const MIN_SIDE = 1000; // px of the shorter side (the poster is 1080 wide)
 let det = null;

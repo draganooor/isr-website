@@ -3,6 +3,7 @@
 // then it waits in "tracks" for ISR on the admin page. Accepted tracks go to Radio King (folder "Music" = daily rotation);
 // the calendar sync emails the resident each time one is played (scripts/track_plays.py) and removes them when the residency ends.
 import { cfg, db, st, fsM, stM, $, esc, safeName, setMsg as setMsg0, niceError as niceError0, typeOf } from "../portal/fb.js";
+import { toJpeg } from "../portal/photojpeg.js?v=1";
 import { t, tn, LOC } from "./i18n.js?v=73";
 const setMsg = (el, s, k) => setMsg0(el, t(s), k);
 const niceError = e => { const s = niceError0(e), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };
@@ -23,7 +24,7 @@ let me = null, acc = null, cover = null, busy = false;
 // center-cropped square JPEG, so every cover looks the same in Radio King and in the emails
 async function squareCover(file) {
   let img;
-  try { img = await createImageBitmap(file); } catch (e) { throw new Error("This picture can't be read here. Please use a JPG or PNG."); }
+  try { img = await createImageBitmap(await toJpeg(file)); } catch (e) { throw new Error("This picture can't be read here. Please use a JPG or PNG."); }
   const side = Math.min(img.width, img.height);
   if (side < MIN) throw new Error(t("This cover is only {w} × {h} px. Please use at least {min} × {min} px.", { w: img.width, h: img.height, min: MIN }));
   const out = Math.min(SIZE, side), c = document.createElement("canvas"); c.width = c.height = out;
@@ -38,8 +39,9 @@ $("#tCover").addEventListener("change", async () => {
   cover = null; box.classList.add("hidden"); setMsg($("#tMsg"), "");
   if (!f) return;
   if (!/^image\//.test(typeOf(f))) { $("#tCover").value = ""; return setMsg($("#tMsg"), "Please choose a picture (JPG or PNG) as cover.", "err"); }
+  setMsg($("#tMsg"), t("Checking \"{name}\"…", { name: f.name }));
   try {
-    const r = await squareCover(f); cover = r.blob;
+    const r = await squareCover(f); if ($("#tCover").files[0] !== f) return; setMsg($("#tMsg"), ""); cover = r.blob;
     $("#tCoverImg").src = URL.createObjectURL(cover);
     m.textContent = r.cropped ? t("Your picture wasn't square, so we cut it to the square shown here. If that doesn't look right, choose a square cover.") : "";
     box.classList.remove("hidden");

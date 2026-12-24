@@ -130,4 +130,6 @@ export const G = {
 "Send me the link": "Στείλε μου τον σύνδεσμο",
 "Copy link": "Αντιγραφή συνδέσμου",
 "Link copied ✓": "Ο σύνδεσμος αντιγράφηκε ✓",
+"This file can't be used as a photo. Please choose a JPG or PNG.": "Αυτό το αρχείο δεν μπορεί να χρησιμοποιηθεί ως φωτογραφία. Διάλεξε ένα JPG ή PNG.",
+"Checking \"{name}\"…": "Έλεγχος \"{name}\"…",
 };
