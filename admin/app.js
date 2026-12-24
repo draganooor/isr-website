@@ -281,8 +281,9 @@ function start() {
     const todo = l.filter(x => x.verified && x.checkedAt && TODO[x.check] || late(x)), rest = l.filter(x => !todo.includes(x));
     badge("#nReqs", todo.length); $("#reqCard").classList.toggle("hidden", !l.length);
     $("#reqTodo").classList.toggle("hidden", !todo.length); $("#reqRest").classList.toggle("hidden", !rest.length);
-    $("#reqTodoHead").textContent = `Du musst etwas tun: ${todo.length} ${todo.length === 1 ? "Anmeldung" : "Anmeldungen"}`;
-    $("#reqRestHead").textContent = `Neue Anmeldungen: nichts zu tun (${rest.length} offen)`;
+    $("#reqTodoHead").textContent = `Du musst etwas tun: ${todo.length}`;
+    $("#reqRestHead").textContent = "Neue Anmeldungen";
+    $("#reqRestN").textContent = "nichts zu tun";
     const head = x => `<b>${esc(x.name)}</b> <span class="mute small">${esc(x.email)}</span>`;
     $("#reqs").innerHTML = todo.map(x => `<li>${head(x)}
       <div class="small">${esc((TODO[x.check] || STUCK)[0])}</div><div class="small"><b>Empfehlung:</b> ${esc((TODO[x.check] || STUCK)[1])}</div><div class="mute small">${esc(fmtTs(x.t))}</div>
