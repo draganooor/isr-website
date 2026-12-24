@@ -12,7 +12,7 @@ The rule (sync_patreon.paying): every paying patron has a working login, nobody 
 Logins ISR locked by hand on the admin page are never unlocked here, and logins that have nothing to do with Patreon
 (e.g. a test login, or a page marked alwaysActive) are left alone."""
 import datetime as dt, json, os, re, secrets, unicodedata
-from sync_patreon import members, nkey, paying, load_extra
+from sync_patreon import members, nkey, paying, expiry, load_extra
 from paypal_donations import FS, render, SITE
 from activity_log import log as act
 from access_requests import mail_key
@@ -122,6 +122,23 @@ def tier_push(fs, pay, uid_of, dry=False, today=None):
     if new and not dry:
         fs.set("private/tierPushIssued", {"data": json.dumps(sorted(issued))}, merge=False)
     return f"tier push credits: {len(new)} new"
+
+
+def active_list(ms, page_of, by_mail, by_pid):
+    """Every active (paying) resident with Patreon tier and start of the membership, for the list on the admin page
+    (Dragan 24.12.2026, admin/residents.js). since = start of the current membership: after a break it is the day they came
+    back. n is the DJ name (page or login), never the Patreon name; email and Patreon names are only there for the search."""
+    out = []
+    for m in ms:
+        if not paying(m):
+            continue
+        p, a = page_of(m) or {}, by_mail.get(m["email"]) or by_pid.get(m["id"]) or {}
+        out.append({"id": m["id"], "n": p.get("name") or a.get("name") or "", "tier": m.get("tier") or m.get("last_tier") or "",
+                    "cents": m.get("tier_cents") or 0, "since": m.get("joined") or "", "email": m["email"],
+                    "names": sorted({n for n in m["names"] if n}),
+                    **({"until": expiry(m)} if m["status"] == "former_patron" else {}),
+                    **({"locked": True} if a.get("disabled") and a.get("disabledBy") != "patreon" else {})})
+    return sorted(out, key=lambda x: x["id"])
 
 
 def run(s, project, ms=None, dry=False):
@@ -358,6 +375,10 @@ def run(s, project, ms=None, dry=False):
     data = json.dumps(paid, sort_keys=True, ensure_ascii=False)
     if not dry and (fs.get("private/paying") or {}).get("data") != data:
         fs.set("private/paying", {"data": data, "n": len(paid)}, merge=False)
+    # list of all active residents with their tier on the admin page. adminconfig/ is readable by admins only
+    adata = json.dumps(active_list(ms, page_of, by_mail, acc_pid), sort_keys=True, ensure_ascii=False)
+    if not dry and (fs.get("adminconfig/residents") or {}).get("data") != adata:
+        fs.set("adminconfig/residents", {"data": adata, "t": now}, merge=False)
     # 2b'. day each paying resident joined (start of their Patreon membership, also those without a page): the residents
     # list in the community chat shows the newest residents first (Dragan 16.12.2026). public/joined = {slug: "YYYY-MM-DD"}
     joined = {}
