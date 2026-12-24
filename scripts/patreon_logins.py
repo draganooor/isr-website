@@ -136,6 +136,7 @@ def active_list(ms, page_of, by_mail, by_pid):
         out.append({"id": m["id"], "n": p.get("name") or a.get("name") or "", "tier": m.get("tier") or m.get("last_tier") or "",
                     "cents": m.get("tier_cents") or 0, "since": m.get("joined") or "", "email": m["email"],
                     "names": sorted({n for n in m["names"] if n}),
+                    **({"yearly": True} if int(m.get("cadence") or 1) == 12 else {}),
                     **({"until": expiry(m)} if m["status"] == "former_patron" else {}),
                     **({"locked": True} if a.get("disabled") and a.get("disabledBy") != "patreon" else {})})
     return sorted(out, key=lambda x: x["id"])
