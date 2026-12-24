@@ -37,7 +37,7 @@ function draw() {
   $("#activeCount").textContent = hits.length === LIST.length ? `(${LIST.length})` : `(${hits.length} von ${LIST.length})`;
   $("#activeList").innerHTML = hits.sort(SORT[$("#activeSort").value]).map(r => `<li data-search="${esc([r.email, ...(r.names || [])].join(" "))}">
       <b>${esc(r.n || "DJ-Name noch unbekannt")}</b>${r.n ? "" : ` <span class="mute small">${esc(r.email)}</span>`}${r.until ? ` <span class="pill">gekündigt, läuft bis ${esc(day(r.until))}</span>` : ""}${r.locked ? ' <span class="pill">Zugang gesperrt</span>' : ""}
-      <br><span class="small">${esc(r.tier || "Ohne Stufe")}</span><br><span class="mute small">aktiv seit ${esc(day(r.since))}${r.yearly ? " · zahlt jährlich" : ""}</span></li>`)
+      <br><span class="small">${esc(r.tier || "Ohne Stufe")}</span><br><span class="mute small">aktiv seit ${esc(day(r.since))}${r.yearly ? `<br>zahlt jährlich${r.renews && !r.until ? `, erneuert sich am ${esc(day(r.renews))}` : ""}` : ""}</span></li>`)
     .join("") || `<li class="mute">${LIST.length ? "Kein Treffer." : "Noch keine Daten aus Patreon."}</li>`;
 }
 
