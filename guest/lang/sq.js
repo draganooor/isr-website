@@ -130,4 +130,6 @@ export const G = {
 "Send me the link": "Ma dërgo linkun",
 "Copy link": "Kopjo linkun",
 "Link copied ✓": "Linku u kopjua ✓",
+"This file can't be used as a photo. Please choose a JPG or PNG.": "Ky skedar nuk mund të përdoret si foto. Të lutem zgjidh një JPG ose PNG.",
+"Checking \"{name}\"…": "Po kontrollohet \"{name}\"…",
 };

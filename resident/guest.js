@@ -16,9 +16,10 @@
 // rejection is shown only here (admin/guests.js sends no mail then); an acceptance also goes out by mail. As soon as a mix is
 // accepted, the calendar opens by itself. The texts are in guest/lang/ (gt).
 import { db, fsM, $, esc, upload, shrink, typeOf, safeName, setMsg, niceError } from "../portal/fb.js";
+import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
 import { t, LOC } from "./i18n.js?v=73";
-import { t as gt } from "../guest/i18n.js?v=12";
-import { mountBooking } from "../guest/booking.js?v=4";
+import { t as gt } from "../guest/i18n.js?v=13";
+import { mountBooking } from "../guest/booking.js?v=5";
 import { GUEST_MAIL } from "../portal/guest-mail.js";
 
 // what Resident DJs get on each tab a guest can't use
@@ -239,6 +240,7 @@ function promo() {
   };
   cap.addEventListener("input", count); count();
   $("#gpSub")?.addEventListener("change", e => $("#gpPhoto").classList.toggle("hidden", e.target.checked));
+  $("#gpPhoto").addEventListener("change", e => pickPhoto(e.target, t, "This file can't be used as a photo. Please choose a JPG or PNG."));
   $("#gpBtn").addEventListener("click", () => sendPromo(count));
 }
 
@@ -248,7 +250,7 @@ async function sendPromo(count) {
   if (!caption) return say("Please add your Instagram caption, so we can promote your show.", "err");
   if (c.at > 20) return say("Please tag at most 20 artists in your caption.", "err");
   if (c.hash > 5) return say("Please use at most 5 hashtags in your caption.", "err");
-  const useSub = !!$("#gpSub")?.checked && !!(GDOC.photoPath || GDOC.photoLink), f = $("#gpPhoto").files[0];
+  const useSub = !!$("#gpSub")?.checked && !!(GDOC.photoPath || GDOC.photoLink); let f = $("#gpPhoto").files[0];
   if (!useSub && !f) return say("Please add a portrait photo for your Instagram promo.", "err");
   btn.disabled = true;
   try {
@@ -257,11 +259,11 @@ async function sendPromo(count) {
     else {
       if (!/^image\//.test(typeOf(f))) { btn.disabled = false; return say('"{name}" is not a photo. Please choose a JPG, PNG or HEIC photo.', "err", { name: f.name }); }
       say("Checking \"{name}\"…", "", { name: f.name });
-      const { checkPhoto } = await import("../portal/photocheck.js?v=1");
+      try { f = await toJpeg(f); } catch (e) { btn.disabled = false; return say("This file can't be used as a photo. Please choose a JPG or PNG.", "err"); }
+      const { checkPhoto } = await import("../portal/photocheck.js?v=2");
       const ck = await checkPhoto(f).catch(() => ({ ok: true }));
       if (!ck.ok) { btn.disabled = false; return say(WHY[ck.reason] || WHY.noface, "err", { name: f.name }); }
-      const heic = /heic|heif/i.test(typeOf(f)), pic = heic ? f : await shrink(f, 2400);
-      const name = pic === f ? f.name : f.name.replace(/\.[^.]+$/, "") + ".jpg";
+      const pic = await shrink(f, 2400), name = pic === f ? f.name : f.name.replace(/\.[^.]+$/, "") + ".jpg";
       say("Uploading your photo… {p}%", "", { p: 0 });
       doc.photoPath = await upload(`guests/${UID}/promo-${Date.now()}-${safeName(name)}`, pic, $("#gpBar"), pic === f ? typeOf(f) : "image/jpeg",
         p => say("Uploading your photo… {p}%", "", { p: Math.round(p * 100) }));

@@ -1,5 +1,6 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
+import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
 import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=73";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
@@ -350,7 +351,7 @@ async function onAuth(u) {
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
   import("../portal/chat.js?v=54").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
-  import("../portal/community.js?v=39").then(m => {
+  import("../portal/community.js?v=40").then(m => {
     const c = m.startCommunity({ root: $("#community"), residents: $("#residents"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW,
       toChat: () => document.querySelector('[data-tab="community"]').click(),
       onBell: () => { const b = document.querySelector('[data-tab="settings"]'); b.click(); b.scrollIntoView({ behavior: "smooth", block: "start" }); } });
@@ -362,7 +363,7 @@ async function onAuth(u) {
     m.languageNote({ me, acc: PREVIEW ? { ...acc, test: true } : acc, t, LANG }).then(shown => shown === false && !PREVIEW
       && import("../portal/whatsnew.js?v=1").then(w => w.whatsNew({ me, acc, t, LANG }))).catch(() => {});
   }).catch(err => console.error(err));
-  import("./tracks.js?v=63").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./tracks.js?v=64").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
   if (PREVIEW) return; // no prize wheel and no push banner in the preview
   // Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026)
   // live for all residents since Dragan's OK (21.12.2026); hidden in the sneak peeks for guests and former residents (CSS .preview/.guest)
@@ -641,7 +642,7 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=54"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=55"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
@@ -823,6 +824,11 @@ $("#sCancel").addEventListener("click", () => {
   setMsg($("#sFileMsg"), "Upload cancelled. Choose the right file above."); setMsg($("#sMsg"), "");
 });
 addEventListener("beforeunload", e => { if (job && !job.done && !job.cancelled) { e.preventDefault(); e.returnValue = ""; } });
+// photos are checked and turned into JPEG as soon as they are picked (portal/photojpeg.js)
+const BADPHOTO = "This file can't be used as a photo. Please choose a JPG or PNG.";
+$("#pFiles").addEventListener("change", e => pickPhoto(e.target, t, BADPHOTO));
+$("#pCover").addEventListener("change", e => pickPhoto(e.target, t, "This picture can't be read here. Please use a JPG or PNG."));
+$("#showList").addEventListener("change", e => { if (e.target.matches("[data-fixphoto]")) pickPhoto(e.target, t, BADPHOTO); });
 $("#showForm").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("#sMsg"), btn = $("#sBtn");
@@ -836,6 +842,8 @@ $("#showForm").addEventListener("submit", async e => {
   btn.disabled = true;
   const j = job;
   try {
+    let pic = null;
+    if (photo) try { pic = await toJpeg(photo); } catch (err) { btn.disabled = false; return setMsg(msg, BADPHOTO, "err"); }
     if (!j.done) setMsg(msg, "Almost there… your show is still uploading, keep this page open.");
     try { await j.promise; } catch (err) { return setMsg(msg, "The audio upload didn't work. Please choose the file again.", "err"); }
     if (j !== job) { btn.disabled = false; return; }
@@ -843,10 +851,10 @@ $("#showForm").addEventListener("submit", async e => {
     // the promo photo goes to ISR's promo list (with the caption), so the Instagram post can be prepared from there
     if (photo) {
       setMsg(msg, t("Uploading your photo… {p}%", { p: 0 }));
-      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(photo.name)}`, photo, $("#sBar"), typeOf(photo), p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
+      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(pic.name)}`, pic, $("#sBar"), pic.type, p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
       await fsM.addDoc(fsM.collection(db, "promo"), {
         uid: me.uid, slug: acc.slug, name: acc.name, caption, instagram: "", showDate: $("#sDate").value, ...(plan.postAt ? { postAt: plan.postAt } : {}),
-        files: [{ path: ppath, name: photo.name, type: typeOf(photo) }], status: "new", t: fsM.serverTimestamp()
+        files: [{ path: ppath, name: pic.name, type: pic.type }], status: "new", t: fsM.serverTimestamp()
       });
     }
     await fsM.addDoc(fsM.collection(db, "shows"), {
@@ -1251,11 +1259,13 @@ $("#pubForm").addEventListener("submit", async e => {
   const host = kind === "mixcloud" ? mcUser($("#pHost").value) : "";
   if (host && !/^[\w.-]{1,60}$/.test(host)) return setMsg(msg, "Please enter only your Mixcloud username, as in mixcloud.com/your-name.", "err");
   btn.disabled = true;
+  let pic;
+  try { pic = await toJpeg(cover); } catch (err) { btn.disabled = false; return setMsg(msg, "This picture can't be read here. Please use a JPG or PNG.", "err"); }
   try {
     const doc = { ...base, title, genre, description: description.slice(0, $("#pDesc").maxLength), fileName: file.name, ...(host ? { host } : {}) };
     setMsg(msg, t("Uploading your mix… {p}%", { p: 0 }));
     doc.path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(file.name)}`, file, $("#pBar"), typeOf(file), p => setMsg(msg, t("Uploading your mix… {p}%", { p: Math.round(p * 100) })));
-    doc.coverPath = await upload(`promo/${me.uid}/${Date.now()}-cover.jpg`, await shrink(cover, 3000), null, "image/jpeg");
+    doc.coverPath = await upload(`promo/${me.uid}/${Date.now()}-cover.jpg`, await shrink(pic, 3000), null, "image/jpeg");
     await fsM.addDoc(fsM.collection(db, "publish"), doc);
     setMsg(msg, t("Thanks! Your mix goes on {where} within a few hours. You'll find the link below.", { where: PUBKIND[kind] }), "ok");
     for (const id of ["pFile", "pCover", "pTitle", "pGenre", "pDesc", "pHost"]) $("#" + id).value = "";
@@ -1300,14 +1310,16 @@ async function savePromoFix(id, box) {
   if (!capEl && !photo) return setMsg(msg, "Please add a portrait photo for your Instagram promo.", "err");
   if (photo && (photo.size > 3e8 || !/^image\//.test(typeOf(photo)))) return setMsg(msg, t('"{name}" is not a photo. Please choose a JPG, PNG or HEIC photo.', { name: photo.name }), "err");
   btn.disabled = true;
+  let pic = null;
+  if (photo) try { pic = await toJpeg(photo); } catch (err) { btn.disabled = false; return setMsg(msg, BADPHOTO, "err"); }
   try {
     const d = await fsM.getDoc(fsM.doc(db, "shows", id)), sh = d.data() || {};
     if (photo) {
       setMsg(msg, t("Uploading your photo… {p}%", { p: 0 }));
-      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(photo.name)}`, photo, null, typeOf(photo), p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
+      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(pic.name)}`, pic, null, pic.type, p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
       await fsM.addDoc(fsM.collection(db, "promo"), {
         uid: me.uid, slug: acc.slug, name: acc.name, caption: caption || sh.caption || "", instagram: "", showDate: sh.airDate,
-        files: [{ path: ppath, name: photo.name, type: typeOf(photo) }], status: "new", t: fsM.serverTimestamp()
+        files: [{ path: ppath, name: pic.name, type: pic.type }], status: "new", t: fsM.serverTimestamp()
       });
     }
     await fsM.updateDoc(fsM.doc(db, "shows", id), { ...(caption ? { caption } : {}), promoDirty: true });
@@ -1373,12 +1385,13 @@ $("#eFile").addEventListener("change", async e => {
   const msg = $("#gMsg"), bad = [];
   if (!files.length) return;
   if (GAL.length + files.length > MAX_PHOTOS) bad.push(t("You can have up to 5 photos. Remove one to add another."));
-  const { checkPhoto } = await import("../portal/photocheck.js?v=1");
+  const { checkPhoto } = await import("../portal/photocheck.js?v=2");
   $("#galAdd").setAttribute("aria-disabled", true);
   let added = 0;
-  for (const f of files.slice(0, MAX_PHOTOS - GAL.length)) {
+  for (let f of files.slice(0, MAX_PHOTOS - GAL.length)) {
     if (!/^image\//.test(typeOf(f))) { bad.push(t('"{name}" is not a photo. Please choose a JPG, PNG or HEIC photo.', { name: f.name })); continue; }
     setMsg(msg, t("Checking \"{name}\"…", { name: f.name }));
+    try { f = await toJpeg(f); } catch (err) { bad.push(`"${f.name}": ${t(BADPHOTO)}`); continue; }
     const c = await checkPhoto(f).catch(() => ({ ok: true }));
     if (!c.ok) { bad.push(t(WHY[c.reason] || WHY.noface, { name: f.name })); continue; }
     try {

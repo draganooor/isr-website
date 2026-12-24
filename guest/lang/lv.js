@@ -130,4 +130,6 @@ export const G = {
 "Send me the link": "Nosūtīt man saiti",
 "Copy link": "Kopēt saiti",
 "Link copied ✓": "Saite nokopēta ✓",
+"This file can't be used as a photo. Please choose a JPG or PNG.": "Šo failu nevar izmantot kā foto. Lūdzu, izvēlies JPG vai PNG.",
+"Checking \"{name}\"…": "Pārbauda \"{name}\"…",
 };

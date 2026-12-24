@@ -130,4 +130,6 @@ export const G = {
 "Send me the link": "Pošalji mi poveznicu",
 "Copy link": "Kopiraj poveznicu",
 "Link copied ✓": "Poveznica je kopirana ✓",
+"This file can't be used as a photo. Please choose a JPG or PNG.": "Ova se datoteka ne može koristiti kao fotografija. Molimo odaberi JPG ili PNG.",
+"Checking \"{name}\"…": "Provjeravam \"{name}\"…",
 };

@@ -130,4 +130,6 @@ export const G = {
 "Send me the link": "나에게 링크 보내기",
 "Copy link": "링크 복사",
 "Link copied ✓": "링크가 복사되었습니다 ✓",
+"This file can't be used as a photo. Please choose a JPG or PNG.": "이 파일은 사진으로 사용할 수 없어요. JPG 또는 PNG를 선택해 주세요.",
+"Checking \"{name}\"…": "\"{name}\" 확인 중…",
 };

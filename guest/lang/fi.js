@@ -130,4 +130,6 @@ export const G = {
 "Send me the link": "Lähetä linkki minulle",
 "Copy link": "Kopioi linkki",
 "Link copied ✓": "Linkki kopioitu ✓",
+"This file can't be used as a photo. Please choose a JPG or PNG.": "Tätä tiedostoa ei voi käyttää kuvana. Valitse JPG- tai PNG-tiedosto.",
+"Checking \"{name}\"…": "Tarkistetaan \"{name}\"…",
 };
