@@ -721,6 +721,13 @@ def main():
                     print(out)
             except Exception as e:
                 print("messages to ISR failed:", e)
+            try:  # paid push messages of the DJs also to the new ISR app at the show start (app_show_push.py)
+                import app_show_push
+                out = app_show_push.run(s, project)
+                if "nothing new" not in out:
+                    print(out)
+            except Exception as e:
+                print("app show push failed:", e)
             try:  # announcements also by email / Instagram when ISR chose so (community_announce.py)
                 import community_announce
                 out = community_announce.run(s, project)
