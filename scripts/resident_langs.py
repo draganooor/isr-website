@@ -3,7 +3,7 @@ comes from a language area we don't have, add that language, translated by hand,
 
 Mission Control stores the languages of each resident's browser in access/{uid}.langs when they log in
 (resident/app.js saveLangs). Here, once a day in the Patreon sync, we take the first browser language of every
-active login and compare it with the languages in resident/i18n.js. A new one is written to /tmp/newlangs.txt
+active login and compare it with the languages in portal/i18n.js. A new one is written to /tmp/newlangs.txt
 ("code count" per line); the workflow then opens a GitHub issue "New resident language: xx", once per language.
 English browsers and languages we already have are ignored. No names or emails leave Firestore."""
 import os, re, sys
@@ -13,9 +13,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def supported():
-    src = open(os.path.join(ROOT, "resident", "i18n.js"), encoding="utf-8").read()
-    block = re.search(r"export const LANGS = \{(.*?)\};", src, re.S).group(1)
-    return set(re.findall(r"\b([a-z]{2}):", block))
+    """Language codes Mission Control speaks, plus the other codes browsers use for them (nb = no, iw = he ...)."""
+    src = open(os.path.join(ROOT, "portal", "i18n.js"), encoding="utf-8").read()
+    codes = set()
+    for name in ("LANGS", "ALIAS"):
+        m = re.search(rf"^(?:export )?const {name} = \{{(.*?)\}};", src, re.S | re.M)
+        if not m:
+            raise SystemExit(f"resident langs: {name} not found in portal/i18n.js")
+        codes |= set(re.findall(r"\b([a-z]{2}):", m.group(1)))
+    return codes
 
 
 def run(s=None, project=None):
