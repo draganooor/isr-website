@@ -124,21 +124,22 @@ def tier_push(fs, pay, uid_of, dry=False, today=None):
     return f"tier push credits: {len(new)} new"
 
 
-def active_list(ms, page_of, by_mail, by_pid):
+def active_list(ms, page_of, by_mail, by_pid, by_slug):
     """Every active (paying) resident with Patreon tier and start of the membership, for the list on the admin page
     (Dragan 24.12.2026, admin/residents.js). since = start of the current membership: after a break it is the day they came
-    back. n is the DJ name (page or login), never the Patreon name; email and Patreon names are only there for the search."""
+    back. n is the DJ name (page or login), never the Patreon name; email and Patreon names are only there for the search. uid = their Mission Control login (access/{uid})."""
     out = []
     for m in ms:
         if not paying(m):
             continue
-        p, a = page_of(m) or {}, by_mail.get(m["email"]) or by_pid.get(m["id"]) or {}
+        p = page_of(m) or {}
+        a = by_mail.get(m["email"]) or by_pid.get(m["id"]) or by_slug.get(p.get("slug")) or {}
         out.append({"id": m["id"], "n": p.get("name") or a.get("name") or "", "tier": m.get("tier") or m.get("last_tier") or "",
                     "cents": m.get("tier_cents") or 0, "since": m.get("joined") or "", "email": m["email"],
                     "names": sorted({n for n in m["names"] if n}),
                     **({"yearly": True, "renews": m.get("next") or ""} if int(m.get("cadence") or 1) == 12 else {}),
                     **({"until": expiry(m)} if m["status"] == "former_patron" or m.get("cancelled") else {}),
-                    **({"locked": True} if a.get("disabled") and a.get("disabledBy") != "patreon" else {})})
+                    **({"uid": a["uid"]} if a.get("uid") else {})})
     return sorted(out, key=lambda x: x["id"])
 
 
@@ -377,7 +378,7 @@ def run(s, project, ms=None, dry=False):
     if not dry and (fs.get("private/paying") or {}).get("data") != data:
         fs.set("private/paying", {"data": data, "n": len(paid)}, merge=False)
     # list of all active residents with their tier on the admin page. adminconfig/ is readable by admins only
-    adata = json.dumps(active_list(ms, page_of, by_mail, acc_pid), sort_keys=True, ensure_ascii=False)
+    adata = json.dumps(active_list(ms, page_of, by_mail, acc_pid, {a["slug"]: a for a in acc if a.get("slug")}), sort_keys=True, ensure_ascii=False)
     if not dry and (fs.get("adminconfig/residents") or {}).get("data") != adata:
         fs.set("adminconfig/residents", {"data": adata, "t": now}, merge=False)
     # 2b'. day each paying resident joined (start of their Patreon membership, also those without a page): the residents
