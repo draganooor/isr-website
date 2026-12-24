@@ -12,8 +12,8 @@ import { startTranslateKey } from "./translate.js?v=1";
 import { startPhotos } from "./photos.js?v=1";
 import { startActivity, stopActivity } from "../portal/activity.js?v=2";
 import { startLog } from "./activity.js?v=3";
-import { startSignups } from "./signups.js?v=2";
-import { startResidents } from "./residents.js?v=5";
+import { startSignups } from "./signups.js?v=3";
+import { startResidents, setLogins, setFirstLogins, drawResidents } from "./residents.js?v=6";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
@@ -77,7 +77,7 @@ function drawHours(cfg) {
   const names = profileNames();
   sel.innerHTML = `<option value="">Standard (ohne Profil)</option>` + names.map(t => `<option value="${esc(t)}">${esc(t)}${cfg.tiers?.[t] ? "" : " · noch Standard"}</option>`).join("");
   sel.value = names.includes(cur) ? cur : "";
-  drawGrid(); drawPeople();
+  drawGrid(); drawResidents();
 }
 function drawGrid() {
   const tier = $("#tierSel").value, hours = tier ? tierHours(SCFG, tier) : (SCFG.hours || DEFAULT.hours);
@@ -128,12 +128,12 @@ function drawPreviews(all) {
   box.innerHTML = `<p><b>${inv.length}</b> eingeladen · <b>${opened.length}</b> haben sich umgesehen · <b>${back.length}</b> wieder Resident</p>
     <ul class="list">${rows.map(({ a, k }) => `<li><b>${esc(a.name || "")}</b> <span class="mute small">${esc(a.email || "")}</span> ${k === 2 ? '<span class="pill done">wieder Resident ✓</span>' : `<span class="pill">zuletzt ${esc(fmtTs(a.previewSeen || a.previewStart))}</span>`}</li>`).join("") || '<li class="mute small">Noch niemand hat den Probezugang geöffnet.</li>'}</ul>`;
 }
-function drawPeople() {
-    const opts = cur => `<option value="">Automatisch (Patreon-Tier)</option>` + profileNames().map(n => `<option value="${esc(n)}"${n === cur ? " selected" : ""}>${esc(n)}</option>`).join("");
-    $("#peopleCount").textContent = `(${PEOPLE.length})`;
-    $("#people").innerHTML = PEOPLE.map(x => `<li><b>${esc(x.name)}</b> <span class="mute small">${esc(x.email)}</span>${x.disabled ? ' <span class="pill">gesperrt</span>' : ""}${x.lang ? ` <span class="pill" title="Sprache für Mission Control, Mails und Instagram">${esc(langName(x.lang))}</span>` : ""}
-      <label class="small">Buchungsprofil <select data-profile="${esc(x.id)}">${opts(x.profileBy === "admin" ? x.profile || "" : "")}</select></label>
-      <div class="actions"><button class="btn ghost" data-resend="${esc(x.id)}">${x.invite ? "Willkommensmail erneut senden" : "Passwort-Link senden"}</button>${x.invite ? `<button class="btn ghost" data-copylink="${esc(inviteLink(x.invite))}">Link kopieren</button>` : ""}<button class="btn ${x.disabled ? "ghost" : "bad"}" data-toggle="${esc(x.id)}">${x.disabled ? "Wieder freischalten" : "Zugang sperren"}</button></div></li>`).join("") || '<li class="mute">Noch niemand eingeladen.</li>';
+// what ISR can do with one login of a resident; shown per resident in the list (admin/residents.js)
+function manageLogin(x) {
+  const cur = x.profileBy === "admin" ? x.profile || "" : "";
+  return `<p class="small"><b>Login:</b> ${esc(x.email)}${x.lang ? ` <span class="pill" title="Sprache für Mission Control, Mails und Instagram">${esc(langName(x.lang))}</span>` : ""}</p>
+    <label class="small">Buchungsprofil <select data-profile="${esc(x.id)}"><option value="">Automatisch (Patreon-Tier)</option>${profileNames().map(n => `<option value="${esc(n)}"${n === cur ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+    <div class="actions"><button class="btn ghost" data-resend="${esc(x.id)}">${x.invite ? "Willkommensmail erneut senden" : "Passwort-Link senden"}</button>${x.invite ? `<button class="btn ghost" data-copylink="${esc(inviteLink(x.invite))}">Link kopieren</button>` : ""}<button class="btn ${x.disabled ? "ghost" : "bad"}" data-toggle="${esc(x.id)}">${x.disabled ? "Wieder freischalten" : "Zugang sperren"}</button></div>`;
 }
 // the language a DJ picked in Mission Control (access/{uid}.lang), in German
 const langName = c => { try { return new Intl.DisplayNames(["de"], { type: "language" }).of(c) || c; } catch (e) { return c; } };
@@ -186,14 +186,14 @@ async function startComm() {
 }
 
 function start() {
-  startSignups(unsub); // how many have signed in to Mission Control so far, live (admin/signups.js)
+  startSignups(unsub, setFirstLogins); // how many have signed in to Mission Control so far, live (admin/signups.js)
   startGuests(unsub); // guest DJ mixes (admin/guests.js)
   startTracks(unsub); // residents' tracks for the daily rotation (admin/tracks.js)
   startWheel(unsub); // prize wheel wins (admin/wheel.js)
   startPush(unsub); // push messages booked in Mission Control (admin/push.js)
   startStats(unsub); // website statistics from Plausible (admin/stats.js)
   startListeners(unsub); // Radio King listeners now and per show (admin/listeners.js)
-  startResidents(unsub); // all active residents with Patreon tier and start of the membership (admin/residents.js)
+  startResidents(unsub, manageLogin); // all residents: tier, price, start, login and what ISR can do with it (admin/residents.js)
   startTranslateKey(unsub); // Claude API key for the community chat translations (admin/translate.js)
   startPhotos(unsub); // residents' photos from "Your page" (admin/photos.js)
   startLog(unsub); // activity log of Mission Control (admin/activity.js)
@@ -263,7 +263,7 @@ function start() {
     // guest DJs have a login too (resident/guest.js), but they are no residents: not in this list
     const all = docs(s); TESTACC = all.find(a => a.test) || null; drawTest();
     const l = all.filter(a => a.role !== "guest" && a.role !== "preview" && !a.test).sort((a, b) => a.name.localeCompare(b.name));
-    PEOPLE = l; drawGrid(); drawPeople(); drawPreviews(all);
+    PEOPLE = l; drawGrid(); setLogins(l); drawPreviews(all);
   }));
   // self sign-ups waiting for ISR (resident/app.js, scripts/access_requests.py)
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "requests"), fsM.where("status", "==", "pending")), s => {
@@ -394,6 +394,10 @@ async function sendWelcome(email, name, token) {
   return link;
 }
 
+$("#invOpen").addEventListener("click", () => {
+  const on = $("#invForm").classList.toggle("hidden") === false;
+  $("#invOpen").setAttribute("aria-expanded", on); if (on) $("#iDj").focus();
+});
 // invite: create the resident's login with a second Firebase instance (so Dragan stays logged in),
 // link it to the resident page, then send the "set your password" email
 $("#invForm").addEventListener("submit", async e => {
@@ -420,7 +424,7 @@ $("#invForm").addEventListener("submit", async e => {
     msg.className = "msg";
     $("#invForm").reset(); $("#djs").innerHTML = ""; $("#djHint").textContent = "";
   } catch (err) {
-    setMsg(msg, err.code === "auth/email-already-in-use" ? "Diese E-Mail hat schon ein Konto. Unten bei „Residents mit Zugang“ kannst du den Passwort-Link erneut senden." : niceError(err, true), "err");
+    setMsg(msg, err.code === "auth/email-already-in-use" ? "Diese E-Mail hat schon ein Konto. Such den Resident unten in der Liste, dort kannst du unter „Zugang verwalten“ den Passwort-Link erneut senden." : niceError(err, true), "err");
   } finally { await authM.signOut(tAuth).catch(() => {}); await appM.deleteApp(tmp).catch(() => {}); btn.disabled = false; }
 });
 

@@ -352,29 +352,29 @@
         <details class="card hidden" id="reqRest"><summary style="cursor:pointer"><h2 style="display:inline" id="reqRestHead"></h2> <span class="mute small" id="reqRestN"></span></summary>
           <ul class="list" id="reqsRest"></ul></details>
       </div>
-      <details class="card" id="activeBox"><summary style="cursor:pointer"><h2 style="display:inline">Aktive Residents mit Stufe</h2> <span class="mute small" id="activeCount"></span></summary>
-        <p class="mute small">Alle Residents mit laufender Mitgliedschaft, direkt aus Patreon und automatisch aktuell. Der Preis ist der auf Patreon festgelegte Monatspreis der Stufe in Euro. „Aktiv seit“ ist der Beginn der jetzigen Mitgliedschaft; wer pausiert hat, zählt ab der Rückkehr. Grün = auf Patreon veröffentlichte Stufen, grau = alte Stufen. „Gekündigt“ = auf Patreon gekündigt, die bezahlte Zeit läuft noch. Die Knöpfe lassen sich kombinieren, z. B. „Zahlt jährlich“ mit einer oder mehreren Stufen.</p>
-        <div class="search"><input type="search" id="activeSearch" placeholder="DJ-Name, Stufe oder E-Mail suchen" aria-label="Aktive Residents durchsuchen" autocomplete="off"></div>
-        <div class="tierBtns" id="activeTiers" role="group" aria-label="Nach Stufe und Zahlweise filtern"></div>
+      <details class="card" id="activeBox"><summary style="cursor:pointer"><h2 style="display:inline">Residents</h2> <span class="mute small" id="activeCount"></span></summary>
+        <div class="actions" style="margin:0 0 14px"><button type="button" class="btn ghost" id="invOpen" aria-expanded="false" aria-controls="invForm">+ Resident einladen</button></div>
+        <form id="invForm" class="hidden" style="margin:0 0 22px">
+          <p class="mute small">Nur für Ausnahmen: Wer auf Patreon zahlt, bekommt seinen Zugang automatisch. Der Resident bekommt eine E-Mail mit einem Link, um sein Passwort zu setzen. Danach meldet er sich unter <a href="../resident/">…/resident</a> an.</p>
+          <label for="iDj">Resident</label><input id="iDj" placeholder="Name eintippen…" required autocomplete="off"><div class="thumbs" id="djs" style="gap:8px"></div>
+          <p class="mute small" id="djHint"></p>
+          <label for="iEmail">E-Mail des Residents</label><input id="iEmail" type="email" required>
+          <div class="actions"><button class="btn" id="iBtn">Einladen</button></div>
+          <p class="msg" id="iMsg"></p>
+        </form>
+        <div class="search"><input type="search" id="activeSearch" placeholder="DJ-Name, Stufe oder E-Mail suchen" aria-label="Residents durchsuchen" autocomplete="off"></div>
+        <div class="tierBtns" id="activeTiers" role="group" aria-label="Residents filtern"></div>
         <label for="activeSort">Sortieren</label><select id="activeSort"><option value="name">Name A–Z</option><option value="new">Aktiv seit: neueste zuerst</option><option value="old">Aktiv seit: älteste zuerst</option></select>
+        <details style="margin:12px 0 0"><summary class="small" style="cursor:pointer">Was bedeutet was?</summary>
+          <p class="mute small">Alle Residents mit laufender Patreon-Mitgliedschaft und alle, die einen Zugang zu Mission Control haben, automatisch aktuell. Der Preis ist der auf Patreon festgelegte Monatspreis der Stufe in Euro. „Aktiv seit“ ist der Beginn der jetzigen Mitgliedschaft; wer pausiert hat, zählt ab der Rückkehr. Grün = auf Patreon veröffentlichte Stufen, grau = alte Stufen. „Gekündigt“ = auf Patreon gekündigt, die bezahlte Zeit läuft noch. „Ohne Patreon“ = hat einen Zugang, aber keine laufende Mitgliedschaft. Die Knöpfe lassen sich kombinieren, z. B. „Zahlt jährlich“ mit einer oder mehreren Stufen.</p></details>
         <ul class="list" id="activeList"><li class="mute">Lädt…</li></ul></details>
-      <form class="card" id="invForm">
-        <h2>Resident einladen</h2>
-        <p class="mute small">Der Resident bekommt eine E-Mail mit einem Link, um sein Passwort zu setzen. Danach meldet er sich unter <a href="../resident/">…/resident</a> an.</p>
-        <label for="iDj">Resident</label><input id="iDj" placeholder="Name eintippen…" required autocomplete="off"><div class="thumbs" id="djs" style="gap:8px"></div>
-        <p class="mute small" id="djHint"></p>
-        <label for="iEmail">E-Mail des Residents</label><input id="iEmail" type="email" required>
-        <div class="actions"><button class="btn" id="iBtn">Einladen</button></div>
-        <p class="msg" id="iMsg"></p>
-      </form>
       <div class="card"><h2>Test-Login</h2><div id="testLogin"></div></div>
       <div class="card"><h2>Probezugänge Ex-Residents</h2><p class="mute small">14 Tage Mission Control zum Ansehen (Chat und Buchungskalender nur lesen). Wer wieder auf Patreon beitritt, bekommt automatisch den vollen Zugang.</p><div id="previews"></div></div>
-      <details class="card" id="peopleBox"><summary style="cursor:pointer"><h2 style="display:inline">Residents mit Zugang</h2> <span class="mute small" id="peopleCount"></span></summary><ul class="list" id="people"></ul></details>
     </div>
   </section>
 </main>
 <script src="../social.js?v=3"></script>
 <script type="module" src="fold.js?v=2"></script>
-<script type="module" src="app.js?v=129"></script>
+<script type="module" src="app.js?v=130"></script>
 </body>
 </html>
