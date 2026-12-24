@@ -5,6 +5,7 @@ import { db, fsM, $, esc } from "../portal/fb.js";
 
 let LIST = [], YEARLY = false; // YEARLY = button "Zahlt jährlich" is on
 const PICK = new Set();        // tier buttons that are on; none = all tiers
+let OPEN = new Map();          // tiers Patreon still offers (tiers.json, nightly Patreon sync): title -> {cents, soldOut}; shown green
 const byName = (a, b) => !a.n - !b.n || a.n.localeCompare(b.n, "de", { sensitivity: "base" }); // unknown DJ names last
 const SORT = {
   name: byName,
@@ -15,17 +16,19 @@ const day = s => s ? new Date(s + "T12:00:00").toLocaleDateString("de-DE", { day
 
 const norm = s => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-// one button per tier, dearest first, plus "Zahlt jährlich". They combine: several tiers add up, "jährlich" narrows them
+// one button per tier, the ones still on offer first (green, also with nobody in them), dearest first, plus "Zahlt jährlich". They combine: several tiers add up, "jährlich" narrows them
 // down. Each number is what the button gives together with the other kind of filter that is on.
 const inTier = r => !PICK.size || PICK.has(r.tier), inPay = r => !YEARLY || !!r.yearly;
 function drawTiers() {
-  const n = new Map();
-  [...LIST].sort((a, b) => b.cents - a.cents || a.tier.localeCompare(b.tier)).forEach(r => n.set(r.tier, (n.get(r.tier) || 0) + inPay(r)));
+  const cents = new Map([...OPEN].map(([t, o]) => [t, o.cents])), n = new Map();
+  LIST.forEach(r => cents.has(r.tier) || cents.set(r.tier, r.cents));
+  [...cents].sort(([a, x], [b, y]) => OPEN.has(b) - OPEN.has(a) || y - x || a.localeCompare(b)).forEach(([t]) => n.set(t, 0));
+  LIST.forEach(r => n.set(r.tier, n.get(r.tier) + inPay(r)));
   PICK.forEach(t => n.has(t) || PICK.delete(t));
-  const btn = (attr, on, label, c) => `<button type="button" ${attr} aria-pressed="${on}">${esc(label)} <b>${c}</b></button>`;
+  const btn = (attr, on, label, c) => `<button type="button" ${attr} aria-pressed="${on}">${on ? "✓ " : ""}${esc(label)} <b>${c}</b></button>`;
   $("#activeTiers").innerHTML = btn("data-all", !PICK.size && !YEARLY, "Alle", LIST.length)
     + btn("data-yearly", YEARLY, "Zahlt jährlich", LIST.filter(r => r.yearly && inTier(r)).length)
-    + [...n].map(([t, c]) => btn(`data-tier="${esc(t)}"`, PICK.has(t), t || "Ohne Stufe", c)).join("");
+    + [...n].map(([t, c]) => btn(`data-tier="${esc(t)}"${OPEN.has(t) ? ' class="on"' : ""}`, PICK.has(t), (t || "Ohne Stufe") + (OPEN.get(t)?.soldOut ? " · ausgebucht" : ""), c)).join("");
 }
 
 // what the resident really paid last, in their own currency ("239,04 € pro Jahr")
@@ -40,7 +43,7 @@ function draw() {
   $("#activeCount").textContent = hits.length === LIST.length ? `(${LIST.length})` : `(${hits.length} von ${LIST.length})`;
   $("#activeList").innerHTML = hits.sort(SORT[$("#activeSort").value]).map(r => `<li data-search="${esc([r.email, ...(r.names || [])].join(" "))}">
       <b>${esc(r.n || "DJ-Name noch unbekannt")}</b>${r.n ? "" : ` <span class="mute small">${esc(r.email)}</span>`}${r.until ? ` <span class="pill">gekündigt, läuft bis ${esc(day(r.until))}</span>` : ""}${r.locked ? ' <span class="pill">Zugang gesperrt</span>' : ""}
-      <br><span class="small">${esc(r.tier || "Ohne Stufe")}${r.paid ? ` · <b>${esc(price(r))}</b>` : ""}</span><br><span class="mute small">aktiv seit ${esc(day(r.since))}${r.yearly ? `<br>zahlt jährlich${r.renews && !r.until ? `, erneuert sich am ${esc(day(r.renews))}` : ""}` : ""}</span></li>`)
+      <br><span class="small"><span${OPEN.has(r.tier) ? ' class="tierOn"' : ""}>${esc(r.tier || "Ohne Stufe")}</span>${r.paid ? ` · <b>${esc(price(r))}</b>` : ""}</span><br><span class="mute small">aktiv seit ${esc(day(r.since))}${r.yearly ? `<br>zahlt jährlich${r.renews && !r.until ? `, erneuert sich am ${esc(day(r.renews))}` : ""}` : ""}</span></li>`)
     .join("") || `<li class="mute">${LIST.length ? "Kein Treffer." : "Noch keine Daten aus Patreon."}</li>`;
 }
 
@@ -54,6 +57,9 @@ export function startResidents(unsub) {
     else { PICK.clear(); YEARLY = false; }
     drawTiers(); draw();
   };
+  fetch("../tiers.json?" + Date.now()).then(r => r.json()).then(d => {
+    OPEN = new Map(d.tiers.map(t => [t.title, t])); if (LIST.length) { drawTiers(); draw(); }
+  }).catch(() => {}); // without it the list works, only nothing is green
   // typing in the search field opens the list, otherwise the hits would stay folded away
   $("#adminSearch").addEventListener("input", e => { if (e.target.value.trim()) $("#activeBox").open = true; });
   unsub.push(fsM.onSnapshot(fsM.doc(db, "adminconfig", "residents"), d => { LIST = JSON.parse(d.data()?.data || "[]"); drawTiers(); draw(); },

@@ -38,7 +38,8 @@
   #signups details summary{cursor:pointer}
   .tierBtns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
   .tierBtns button{padding:8px 12px;border-radius:14px;border:0;background:rgba(0,0,0,.06);color:inherit;font:inherit;font-size:14px;text-align:start;cursor:pointer}
-  .tierBtns button[aria-pressed="true"]{background:#222;color:#fff}</style>
+  .tierBtns button[aria-pressed="true"]{background:#222;color:#fff}
+  .tierBtns .on{background:#d9f2df;color:#1d6b33}.tierBtns .on[aria-pressed="true"]{background:#1d6b33}.tierOn{color:#1d6b33}</style>
 <script>
 // search: hides every list entry in the open tab that doesn't contain the words typed (also after the lists refresh)
 (() => {
@@ -351,7 +352,7 @@
         <ul class="list" id="reqs"></ul>
       </div>
       <details class="card" id="activeBox"><summary style="cursor:pointer"><h2 style="display:inline">Aktive Residents mit Stufe</h2> <span class="mute small" id="activeCount"></span> <span class="mute small">(antippen zum Aufklappen)</span></summary>
-        <p class="mute small">Alle Residents mit laufender Mitgliedschaft, direkt aus Patreon und automatisch aktuell. Der Preis ist der Betrag der letzten Zahlung, in der Währung des Residents. „Aktiv seit“ ist der Beginn der jetzigen Mitgliedschaft; wer pausiert hat, zählt ab der Rückkehr. Die Knöpfe lassen sich kombinieren, z. B. „Zahlt jährlich“ mit einer oder mehreren Stufen.</p>
+        <p class="mute small">Alle Residents mit laufender Mitgliedschaft, direkt aus Patreon und automatisch aktuell. Der Preis ist der Betrag der letzten Zahlung, in der Währung des Residents. „Aktiv seit“ ist der Beginn der jetzigen Mitgliedschaft; wer pausiert hat, zählt ab der Rückkehr. Grün = auf Patreon veröffentlichte Stufen, grau = alte Stufen. Die Knöpfe lassen sich kombinieren, z. B. „Zahlt jährlich“ mit einer oder mehreren Stufen.</p>
         <div class="search"><input type="search" id="activeSearch" placeholder="DJ-Name, Stufe oder E-Mail suchen" aria-label="Aktive Residents durchsuchen" autocomplete="off"></div>
         <div class="tierBtns" id="activeTiers" role="group" aria-label="Nach Stufe und Zahlweise filtern"></div>
         <label for="activeSort">Sortieren</label><select id="activeSort"><option value="name">Name A–Z</option><option value="new">Aktiv seit: neueste zuerst</option><option value="old">Aktiv seit: älteste zuerst</option></select>
