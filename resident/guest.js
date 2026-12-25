@@ -18,7 +18,7 @@
 import { db, fsM, $, esc, upload, shrink, typeOf, safeName, setMsg, niceError } from "../portal/fb.js";
 import { t, LOC } from "./i18n.js?v=75";
 import { t as gt } from "../guest/i18n.js?v=12";
-import { mountBooking } from "../guest/booking.js?v=4";
+import { mountBooking } from "../guest/booking.js?v=5";
 import { GUEST_MAIL } from "../portal/guest-mail.js?v=2";
 
 // what Resident DJs get on each tab a guest can't use
@@ -102,7 +102,7 @@ function drawSub() {
     ${l.length > 1 ? `<h3 style="margin-top:22px">${esc(gt("Earlier submissions"))}</h3><ul class="list">${l.slice(1).map(y => `<li><span dir="auto">${esc(y.title)}</span> ${pill(y)}<div class="mute small">${esc(subDate(y))}</div></li>`).join("")}</ul>` : ""}`;
 }
 
-export function startGuest({ me, acc, unsub, onShows, reload }) {
+export function startGuest({ me, acc, unsub, onShows, reload, askPush }) {
   KEY = ""; GDOC = null; BOOKED = null; CUR = null; SUBS = null; applicant(false); EMAIL = me?.email || acc.email || "";
   const root = $("#gbPanel");
   const els = { root, msg: $("#gbMsg"), pick: $("#gbPick"), days: $("#gbDays"), done: $("#gbDone"), when: $("#gbWhen"), title: $("#gbTitle") };
@@ -122,7 +122,7 @@ export function startGuest({ me, acc, unsub, onShows, reload }) {
         if (BOOKED) els.title.textContent = t("Your booked slots");
       },
       onBooked: slot => { BOOKED = slot; CUR = { ...CUR, status: "booked" }; els.title.textContent = t("Your booked slots"); donate(); tell(); },
-      beforeBook: ask,
+      beforeBook: ask, beforeDone: askPush,
     });
   };
   const isAccepted = () => !!(acc.bookKey || GDOC.bookKey || GDOC.supporterKey || ACCEPTED.includes(GDOC.status));
