@@ -5,9 +5,12 @@ name: Preview invites
 on:
   workflow_dispatch:
     inputs:
-      mode: {description: "count = nur zählen, send = Logins anlegen und Mails senden", type: choice, options: [count, send], default: count}
+      mode: {description: "count = nur zählen, send = Logins anlegen und Mails senden", type: choice, options: [count, send, test], default: count}
       only: {description: "Nur diese Patreon-Mitglieds-IDs (Komma), leer = alle", type: string, default: ""}
       limit: {description: "Höchstens so viele (0 = alle)", type: string, default: "0"}
+      test_hash: {description: "Nur bei test: sha256(Admin-Mail)[:16]", type: string, default: ""}
+      test_lang: {description: "Nur bei test: Sprachen (Komma, z. B. de,bs), leer = en", type: string, default: ""}
+      order: {description: "newest = zuletzt Ausgetretene zuerst, oldest = am längsten weg zuerst", type: choice, options: [newest, oldest], default: newest}
       mailerlite: {description: "Drive-Datei-ID des MailerLite-Exports (leer = ohne)", type: string, default: ""}
 concurrency: {group: preview-invites, cancel-in-progress: false}
 permissions:
@@ -29,4 +32,7 @@ jobs:
           ONLY: ${{ inputs.only }}
           LIMIT: ${{ inputs.limit }}
           MAILERLITE: ${{ inputs.mailerlite }}
+          TEST_HASH: ${{ inputs.test_hash }}
+          TEST_LANG: ${{ inputs.test_lang }}
+          ORDER: ${{ inputs.order }}
           GOOGLE_OAUTH_SECRET: ${{ secrets.GOOGLE_OAUTH_SECRET }}
