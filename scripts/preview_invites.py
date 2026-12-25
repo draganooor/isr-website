@@ -198,6 +198,9 @@ def main():
     n["to invite"] = len(todo)
     if limit:
         todo = todo[:limit]
+    inv = [a for a in acc.values() if a.get("previewInvitedAt") and not a.get("test")]
+    print("invited so far:", json.dumps({"invited": len(inv), "opened": sum(1 for a in inv if a.get("previewStart")),
+                                         "back as resident": sum(1 for a in inv if a.get("previewBackAt"))}))
     print("former residents:", json.dumps(n))
     if mode != "send":
         print("count only, nothing written or sent")
