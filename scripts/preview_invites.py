@@ -35,6 +35,7 @@ from sync_patreon import members, nkey, paying, load_extra
 from paypal_donations import FS, render, SITE, GUEST_FROM
 from activity_log import log as act
 
+MAIL_VERSION = 2  # 25.12.2026: rebuilt, multilingual invitation (portal/preview-mail.js)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -105,7 +106,43 @@ def mailerlite(s, project, file_id, ms):
     taken = {}
     for mid, e in found.items():
         taken[e] = taken.get(e, 0) + 1
-    return active, {mid: e for mid, e in found.items() if taken[e] == 1}
+    where = {}
+    for x in rows:
+        e = (x.get("Email") or "").strip().lower()
+        loc = next((x.get(c) for c in ("Location", "Country", "country", "location") if x.get(c)), "")
+        if e and loc:
+            where[e] = loc.strip()
+    return active, {mid: e for mid, e in found.items() if taken[e] == 1}, where
+
+
+# Language of the invitation (Dragan 25.12.2026): the language picked in Mission Control, else the country from
+# MailerLite, else the country domain of the address, else English. Any language can be picked on the web version.
+LANGS = {"en", "de", "es", "it", "fr", "pt", "nl", "da", "cs", "el", "et", "fi", "hu", "bg", "hr", "bs", "sr", "tr", "ja", "pl", "ro", "sk",
+         "sl", "mk", "sq", "sv", "no", "lt", "lv", "ru", "uk", "ca", "ar", "he", "zh", "ko", "hi", "id", "vi", "th"}
+COUNTRY = {"germany": "de", "deutschland": "de", "austria": "de", "switzerland": "de", "spain": "es", "mexico": "es", "argentina": "es",
+           "colombia": "es", "chile": "es", "peru": "es", "venezuela": "es", "uruguay": "es", "ecuador": "es", "italy": "it", "france": "fr",
+           "portugal": "pt", "brazil": "pt", "netherlands": "nl", "belgium": "nl", "denmark": "da", "czech": "cs", "czechia": "cs", "greece": "el",
+           "cyprus": "el", "estonia": "et", "finland": "fi", "hungary": "hu", "bulgaria": "bg", "croatia": "hr", "bosnia": "bs", "serbia": "sr",
+           "montenegro": "sr", "turkey": "tr", "türkiye": "tr", "japan": "ja", "poland": "pl", "romania": "ro", "moldova": "ro", "slovakia": "sk",
+           "slovenia": "sl", "macedonia": "mk", "albania": "sq", "kosovo": "sq", "sweden": "sv", "norway": "no", "lithuania": "lt", "latvia": "lv",
+           "russia": "ru", "ukraine": "uk", "israel": "he", "china": "zh", "taiwan": "zh", "hong kong": "zh", "korea": "ko", "india": "hi",
+           "indonesia": "id", "vietnam": "vi", "viet nam": "vi", "thailand": "th", "egypt": "ar", "morocco": "ar", "saudi": "ar", "emirates": "ar",
+           "lebanon": "ar", "jordan": "ar", "tunisia": "ar", "algeria": "ar"}
+TLD = {"de": "de", "at": "de", "ch": "de", "es": "es", "mx": "es", "ar": "es", "co": "es", "cl": "es", "pe": "es", "it": "it", "fr": "fr",
+       "pt": "pt", "br": "pt", "nl": "nl", "be": "nl", "dk": "da", "cz": "cs", "gr": "el", "ee": "et", "fi": "fi", "hu": "hu", "bg": "bg",
+       "hr": "hr", "ba": "bs", "rs": "sr", "me": "sr", "tr": "tr", "jp": "ja", "pl": "pl", "ro": "ro", "sk": "sk", "si": "sl", "mk": "mk",
+       "al": "sq", "se": "sv", "no": "no", "lt": "lt", "lv": "lv", "ru": "ru", "ua": "uk", "cat": "ca", "il": "he", "cn": "zh", "tw": "zh",
+       "kr": "ko", "in": "hi", "id": "id", "vn": "vi", "th": "th", "eg": "ar", "ma": "ar", "sa": "ar", "ae": "ar"}
+
+
+def mail_lang(a, mail, where):
+    if a and a.get("lang") in LANGS:
+        return a["lang"]
+    loc = (where.get(mail) or "").lower()
+    for k, v in COUNTRY.items():
+        if k in loc:
+            return v
+    return TLD.get(mail.rsplit(".", 1)[-1], "en")
 
 
 def main():
@@ -143,7 +180,7 @@ def main():
                             "message": render("preview", name="DJ Name", link=f"{SITE}resident/", site=SITE, lang=lang)})
             print("test mail queued", lang)
         return
-    ml_active, ml_mail = mailerlite(s, project, os.environ["MAILERLITE"], ms) if os.environ.get("MAILERLITE") else (None, {})
+    ml_active, ml_mail, ml_where = mailerlite(s, project, os.environ["MAILERLITE"], ms) if os.environ.get("MAILERLITE") else (None, {}, {})
     if ml_mail:
         ms = [{**m, "email": ml_mail[m["id"]], "fromMailerlite": True} if m["id"] in ml_mail else m for m in ms]
     pay_mail = {m["email"] for m in ms if paying(m) and m["email"]}
@@ -195,13 +232,26 @@ def main():
             if not a.get("disabled"):
                 n["active login"] += 1; continue
         todo.append((m, p, uid, a))
-    todo.sort(key=lambda x: x[0].get("charge") or "", reverse=True)  # the most recent former residents first
+    # ORDER=newest (default): the most recent former residents first; ORDER=oldest: those who left longest ago first (Dragan 25.12.)
+    oldest = os.environ.get("ORDER", "newest") == "oldest"
+    todo.sort(key=lambda x: x[0].get("charge") or ("9" if oldest else ""), reverse=not oldest)
     n["to invite"] = len(todo)
     if limit:
         todo = todo[:limit]
     inv = [a for a in acc.values() if a.get("previewInvitedAt") and not a.get("test")]
     print("invited so far:", json.dumps({"invited": len(inv), "opened": sum(1 for a in inv if a.get("previewStart")),
                                          "back as resident": sum(1 for a in inv if a.get("previewBackAt"))}))
+    groups = {}
+    for a in inv:  # mail 1 = first English mail (25.12., newest 50), mail 2 = rebuilt multilingual mail
+        g = groups.setdefault(f"mail {a.get('previewMail') or 1}, {a.get('previewOrder') or 'newest'}", {"invited": 0, "opened": 0, "back as resident": 0, "langs": {}})
+        g["invited"] += 1; g["opened"] += bool(a.get("previewStart")); g["back as resident"] += bool(a.get("previewBackAt"))
+        g["langs"][a.get("previewLang") or "en"] = g["langs"].get(a.get("previewLang") or "en", 0) + 1
+    print("by mail version:", json.dumps(groups))
+    if mode != "send":
+        langs = {}
+        for m, p, uid, a in todo:
+            l = mail_lang(a, m["email"], ml_where); langs[l] = langs.get(l, 0) + 1
+        print("languages of the next batch:", json.dumps(langs))
     print("former residents:", json.dumps(n))
     if mode != "send":
         print("count only, nothing written or sent")
@@ -222,6 +272,7 @@ def main():
             new = True
         used_slugs.add(slug)
         name = name or (a or {}).get("name") or mail.split("@")[0]
+        lang = mail_lang(a, mail, ml_where)
         pw = secrets.token_urlsafe(18) + "Aa1!"
         if not uid:
             u = s.post(f"{idt}/accounts:lookup", json={"email": [mail]}, timeout=30); u.raise_for_status()
@@ -236,9 +287,10 @@ def main():
         fs.set(f"invites/{token}", {"uid": uid, "email": mail, "name": name, "pw": pw, "t": now}, merge=False)
         fs.set(f"access/{uid}", {"role": "preview", "disabled": True, "disabledBy": "patreon", "email": mail, "name": name, "slug": slug,
                                  "pid": m["id"], "isNew": new, "via": (a or {}).get("via") or "preview", "invite": token,
-                                 "previewInvitedAt": now, **({} if a else {"t": now})})
+                                 "previewInvitedAt": now, "previewMail": MAIL_VERSION, "previewLang": lang, "previewOrder": "oldest" if oldest else "newest",
+                                 **({} if a else {"t": now})})
         fs.add("mail", {**GUEST_FROM, "to": mail, "kind": "preview-invite", "t": now,
-                        "message": render("preview", name=name, link=f"{SITE}resident/?invite={token}", site=SITE)})
+                        "message": render("preview", name=name, link=f"{SITE}resident/?invite={token}", site=SITE, lang=lang, token=token)})
         act(fs, "account", "Probezugang angelegt und Einladung verschickt (ehemaliger Resident)", uid=uid, slug=slug, name=name, ref=f"access/{uid}")
         n["sent"] += 1
         if i + 1 < len(todo):
