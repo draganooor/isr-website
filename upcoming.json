@@ -965,6 +965,12 @@
    "end": "2026-12-26T19:00:00+01:00",
    "fixed": true,
    "ics": "cal/show/dworak-20261226T1700.ics"
+  },
+  {
+   "start": "2027-01-01T18:00:00+01:00",
+   "end": "2027-01-01T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dworak-20270101T1700.ics"
   }
  ],
  "el-ay-kay": [
