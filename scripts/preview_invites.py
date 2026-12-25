@@ -299,7 +299,21 @@ def main():
                    if hashlib.sha256(d["name"].rsplit("/", 1)[1].lower().encode()).hexdigest()[:16] == want), None)
         if not to:
             raise SystemExit("test: no admin with that hash")
+        kind = os.environ.get("TEST_KIND") or "preview"
         for lang in [x.strip() for x in os.environ.get("TEST_LANG", "").split(",") if x.strip()] or ["en"]:
+            if kind == "accept":  # sample of the guest acceptance (made-up DJ, dead booking link), with its web version
+                msg = render("accept", cfg={**(fs.get("config/guestMail") or {}), "guestLink": f"{SITE}resident/?guest=test"}, name="DJ Name", title="Test Mix", site=SITE, lang=lang)
+                fs.add("mail", {**GUEST_FROM, "to": to, "kind": "mail-test", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
+                stored = bool(fs.get("mailweb/" + msg["web"]["id"]))
+                state = None
+                for _ in range(24):
+                    time.sleep(5)
+                    mine = [m for _, m in fs.query("mail", "kind", "mail-test") if msg["web"]["id"] in ((m.get("message") or {}).get("html") or "")]
+                    state = ((mine[0].get("delivery") or {}).get("state")) if mine else None
+                    if state in ("SUCCESS", "ERROR"):
+                        break
+                print("test mail accept", lang, "| delivery", state, "| web version stored", stored, "|", msg["web"]["id"])
+                continue
             fs.add("mail", {**GUEST_FROM, "to": to, "kind": "preview-invite-test", "t": dt.datetime.now(dt.timezone.utc),
                             "message": render("preview", name="DJ Name", link=f"{SITE}resident/", site=SITE, lang=lang)})
             print("test mail queued", lang)
