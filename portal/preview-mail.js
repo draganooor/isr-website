@@ -14,6 +14,7 @@ export function previewMail({ name, link, site }) {
     <td valign="top" style="font:400 15px/22px Helvetica,Arial,sans-serif;color:#e9e4dc"><b style="color:#ffffff;font-weight:600">${title}</b><br>${text}</td></tr></table></td></tr>`;
   const ROWS = [
     ["🎧", "Your set, your spotlight", "While your show is on air, listeners see your full bio and all your social links right next to the player."],
+    ["📅", "Your next shows, one click away", "While your show is on air, listeners also see all your upcoming booked shows and add them to their calendar with one click."],
     ["📣", "Every show promoted", "An Instagram collab poster on @ibizastardustradio before every show, and a spot on our weekly line-up poster."],
     ["💬", "Chat with your fans", "During your show you chat live with your listeners on our website."],
     ["🔔", "Your fans never miss a show", "Everyone who follows you gets a push message as soon as you go live."],
