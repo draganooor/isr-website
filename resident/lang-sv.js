@@ -709,4 +709,6 @@ export const T = [
 /*706*/ "Din show läggs upp där automatiskt när den har sänts. Genre och beskrivning är bara för Mixcloud och SoundCloud, din Instagram-text används inte där.",
 /*707*/ "Bra att veta: dina uppladdningar på Mixcloud och SoundCloud syns bara så länge din residency är aktiv. Om den upphör döljs de, de raderas inte. När du kommer tillbaka syns de igen, så du behöver aldrig ladda upp dem två gånger.",
 /*708*/ "läggs upp när din show har sänts",
+/*709*/ "Vill du ge den här showen en boost med en pushnotis?",
+/*710*/ "Nej tack",
 ];

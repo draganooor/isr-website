@@ -709,4 +709,6 @@ export const T = [
 /*706*/ "Po transliacijos tavo laida ten atsiras automatiškai. Žanras ir aprašymas skirti tik Mixcloud ir SoundCloud, tavo Instagram tekstas ten nenaudojamas.",
 /*707*/ "Verta žinoti: tavo įkėlimai Mixcloud ir SoundCloud matomi tik tol, kol tavo rezidentūra aktyvi. Jai pasibaigus, jie paslepiami, o ne ištrinami. Kai sugrįši, jie vėl bus matomi, tad niekada nereikės jų įkelti antrą kartą.",
 /*708*/ "bus paskelbta po tavo laidos transliacijos",
+/*709*/ "Ar nori suteikti šiai laidai postūmį push pranešimu?",
+/*710*/ "Ne, ačiū",
 ];

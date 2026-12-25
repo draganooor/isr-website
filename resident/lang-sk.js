@@ -709,4 +709,6 @@ export const T = [
 /*706*/ "Tvoja show sa tam po odvysielaní objaví sama. Žáner a popis sú len pre Mixcloud a SoundCloud, tvoj text pre Instagram sa tam nepoužije.",
 /*707*/ "Dobré vedieť: tvoje uploady na Mixcloude a SoundCloude sú viditeľné len počas aktívnej rezidencie. Ak sa skončí, skryjú sa, nevymažú sa. Keď sa vrátiš, znova sa zobrazia, takže ich nikdy nemusíš nahrávať dvakrát.",
 /*708*/ "bude online po odvysielaní tvojej show",
+/*709*/ "Chceš dať tejto relácii boost push notifikáciou?",
+/*710*/ "Nie, ďakujem",
 ];

@@ -709,4 +709,6 @@ export const T = [
 /*706*/ "Pēc pārraides tavs šovs tur parādās automātiski. Žanrs un apraksts ir tikai Mixcloud un SoundCloud vajadzībām, tavs Instagram teksts tur netiek izmantots.",
 /*707*/ "Labi zināt: tavas augšupielādes Mixcloud un SoundCloud ir redzamas tikai tik ilgi, kamēr tava rezidentūra ir aktīva. Ja tā beidzas, tās tiek paslēptas, nevis izdzēstas. Kad atgriezies, tās atkal ir redzamas, tāpēc tev nekad nav jāaugšupielādē divreiz.",
 /*708*/ "tiks publicēts pēc tava šova pārraides",
+/*709*/ "Vai vēlies pastiprināt šo raidījumu ar push paziņojumu?",
+/*710*/ "Nē, paldies",
 ];

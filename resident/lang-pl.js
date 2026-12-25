@@ -709,4 +709,6 @@ export const T = [
 /*706*/ "Twój show pojawi się tam sam po emisji. Gatunek i opis są tylko dla Mixcloud i SoundCloud, twój opis z Instagrama nie jest tam używany.",
 /*707*/ "Warto wiedzieć: twoje uploady na Mixcloud i SoundCloud są widoczne tylko wtedy, gdy twoja rezydentura jest aktywna. Jeśli się skończy, zostaną ukryte, a nie usunięte. Gdy wrócisz, znów będą widoczne, więc nigdy nie musisz ich wgrywać dwa razy.",
 /*708*/ "pojawi się online po emisji twojego showu",
+/*709*/ "Chcesz podkręcić tę audycję powiadomieniem push?",
+/*710*/ "Nie, dziękuję",
 ];

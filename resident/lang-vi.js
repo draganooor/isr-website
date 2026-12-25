@@ -709,4 +709,6 @@ export const T = [
 /*706*/ "Show của bạn sẽ tự động lên đó sau khi phát sóng. Thể loại và mô tả chỉ dùng cho Mixcloud và SoundCloud, caption Instagram của bạn không được dùng ở đó.",
 /*707*/ "Nên biết: các bản tải lên của bạn trên Mixcloud và SoundCloud chỉ hiển thị khi residency của bạn còn hoạt động. Nếu residency kết thúc, chúng sẽ bị ẩn chứ không bị xóa. Khi bạn quay lại, chúng sẽ hiển thị trở lại, nên bạn không bao giờ phải tải lên lần thứ hai.",
 /*708*/ "sẽ lên mạng sau khi show của bạn phát sóng",
+/*709*/ "Bạn có muốn tiếp sức cho show này bằng thông báo đẩy không?",
+/*710*/ "Không, cảm ơn",
 ];

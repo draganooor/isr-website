@@ -709,4 +709,6 @@ export const T = [
 /*706*/ "Şovun yayınlandıktan sonra orada kendiliğinden çevrimiçi olur. Tür ve açıklama yalnızca Mixcloud ve SoundCloud içindir, Instagram metnin orada kullanılmaz.",
 /*707*/ "Bilmende fayda var: Mixcloud ve SoundCloud'daki yüklemelerin yalnızca rezidansın aktif olduğu sürece görünür. Rezidansın sona ererse silinmez, gizlenir. Geri döndüğünde yeniden görünür olurlar, yani onları asla iki kez yüklemen gerekmez.",
 /*708*/ "şovun yayınlandıktan sonra çevrimiçi olur",
+/*709*/ "Bu şova bir push bildirimiyle ivme kazandırmak ister misin?",
+/*710*/ "Hayır, teşekkürler",
 ];
