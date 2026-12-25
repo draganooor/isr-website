@@ -106,20 +106,72 @@ def mailerlite(s, project, file_id, ms):
     taken = {}
     for mid, e in found.items():
         taken[e] = taken.get(e, 0) + 1
+    mcountry = sheet_countries(ar, ms, found)
     where = {}
     for x in rows:
         e = (x.get("Email") or "").strip().lower()
         loc = next((x.get(c) for c in ("Location", "Country", "country", "location") if x.get(c)), "")
         if e and loc:
             where[e] = loc.strip()
-    return active, {mid: e for mid, e in found.items() if taken[e] == 1}, where
+    return active, {mid: e for mid, e in found.items() if taken[e] == 1}, where, mcountry
+
+
+# Where else a country stands (25.12.2026): the old guest submission form ("Country you are based in") and the
+# old ISR Residents Database form ("Country you live in"). By address first, else by name / DJ name / Instagram
+# when all hits agree. Returns {Patreon member id: country}.
+SHEET_COUNTRY = [("1SER3NP1XxMiv-U-8jNdrI9graD_1BOewIuEy2Y64Fw4", "A:W", ("E-Mail-Adresse", "Email address"),
+                  ("First name", "Surname", "DJ Name (please use exact formatting, so we can copy & paste)", "Instagram (just the handle, starting with @, not the link)"),
+                  "Country you are based in"),
+                 ("1LJxu0ufjX-GVeRnAjJNsBwTS_iayhUUPEKtCZ6YHWDM", "A:Z", ("Professional Email address ",),
+                  ("First Name", "Surname", "DJ Name", "Instagram handle"), "Country you live in")]
+
+
+def sheet_countries(ar, ms, ml_found):
+    from archive_drive import SHEETS
+    by_mail, by_key = {}, {}
+    for sid, rng, mcols, ncols, ccol in SHEET_COUNTRY:
+        try:
+            r = ar.g.get(f"{SHEETS}/v4/spreadsheets/{sid}/values/{rng}", timeout=120); r.raise_for_status()
+        except Exception as e:
+            print("country sheet not readable:", type(e).__name__); continue
+        v = r.json().get("values") or []
+        if not v:
+            continue
+        h = v[0]; ix = {c: h.index(c) for c in set(mcols) | set(ncols) | {ccol} if c in h}
+        if ccol not in ix:
+            continue
+        for row in v[1:]:
+            g = lambda c: (row[ix[c]] if c in ix and ix[c] < len(row) else "").strip()
+            c = g(ccol)
+            if not c:
+                continue
+            for mc in mcols:
+                if g(mc):
+                    by_mail.setdefault(g(mc).lower(), c)
+            names = [g(ncols[0]) + g(ncols[1])] + [g(x) for x in ncols[2:]]
+            for k in _keys(names):
+                by_key.setdefault(k, set()).add(c.lower())
+    out = {}
+    for m in ms:
+        if m["status"] != "former_patron":
+            continue
+        c = by_mail.get(m["email"] or "") or by_mail.get(ml_found.get(m["id"], ""))
+        if not c:
+            hits = set().union(*[by_key.get(k, set()) for k in _keys(m["names"])] or [set()])
+            c = next(iter(hits)) if len(hits) == 1 else ""
+        if c:
+            out[m["id"]] = c
+    print("countries from the old form sheets:", len(out))
+    return out
 
 
 # Language of the invitation (Dragan 25.12.2026): the language picked in Mission Control, else the country from
 # MailerLite, else the country domain of the address, else English. Any language can be picked on the web version.
 LANGS = {"en", "de", "es", "it", "fr", "pt", "nl", "da", "cs", "el", "et", "fi", "hu", "bg", "hr", "bs", "sr", "tr", "ja", "pl", "ro", "sk",
          "sl", "mk", "sq", "sv", "no", "lt", "lv", "ru", "uk", "ca", "ar", "he", "zh", "ko", "hi", "id", "vi", "th"}
-COUNTRY = {"germany": "de", "deutschland": "de", "austria": "de", "switzerland": "de", "spain": "es", "mexico": "es", "argentina": "es",
+COUNTRY = {"italia": "it", "españa": "es", "espana": "es", "nederland": "nl", "holland": "nl", "schweiz": "de", "österreich": "de",
+           "brasil": "pt", "polska": "pl", "hrvatska": "hr", "srbija": "sr", "magyar": "hu", "sverige": "sv", "norge": "no", "danmark": "da",
+           "germany": "de", "deutschland": "de", "austria": "de", "switzerland": "de", "spain": "es", "mexico": "es", "argentina": "es",
            "colombia": "es", "chile": "es", "peru": "es", "venezuela": "es", "uruguay": "es", "ecuador": "es", "italy": "it", "france": "fr",
            "portugal": "pt", "brazil": "pt", "netherlands": "nl", "belgium": "nl", "denmark": "da", "czech": "cs", "czechia": "cs", "greece": "el",
            "cyprus": "el", "estonia": "et", "finland": "fi", "hungary": "hu", "bulgaria": "bg", "croatia": "hr", "bosnia": "bs", "serbia": "sr",
@@ -146,10 +198,10 @@ def lang_source(a, mail, where):
     loc = (where.get(mail) or "").lower()
     if loc:
         if any(k in loc for k in COUNTRY):
-            return "MailerLite country, non-English"
+            return "country known, non-English"
         if any(k in loc for k in ENGLISH):
-            return "MailerLite country, English-speaking"
-        return "MailerLite country not mapped: " + loc
+            return "country known, English-speaking"
+        return "country not mapped: " + loc
     tld = mail.rsplit(".", 1)[-1]
     if tld in TLD:
         return "no country, country domain ." + tld
@@ -250,7 +302,12 @@ def main():
                             "message": render("preview", name="DJ Name", link=f"{SITE}resident/", site=SITE, lang=lang)})
             print("test mail queued", lang)
         return
-    ml_active, ml_mail, ml_where = mailerlite(s, project, os.environ["MAILERLITE"], ms) if os.environ.get("MAILERLITE") else (None, {}, {})
+    ml_active, ml_mail, ml_where, m_country = mailerlite(s, project, os.environ["MAILERLITE"], ms) if os.environ.get("MAILERLITE") else (None, {}, {}, {})
+    for m in ms:  # country from the old form sheets, used when MailerLite has none
+        if m["id"] in m_country:
+            e = ml_mail.get(m["id"]) or m["email"]
+            if e and e not in ml_where:
+                ml_where[e] = m_country[m["id"]]
     if ml_mail:
         ms = [{**m, "email": ml_mail[m["id"]], "fromMailerlite": True} if m["id"] in ml_mail else m for m in ms]
     pay_mail = {m["email"] for m in ms if paying(m) and m["email"]}
