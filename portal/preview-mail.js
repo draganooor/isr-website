@@ -13,7 +13,7 @@ export function previewMail({ name, link, site }) {
     <td valign="top" style="width:40px;font-size:22px;line-height:28px">${icon}</td>
     <td valign="top" style="font:400 15px/22px Helvetica,Arial,sans-serif;color:#e9e4dc"><b style="color:#ffffff;font-weight:600">${title}</b><br>${text}</td></tr></table></td></tr>`;
   const ROWS = [
-    ["🎧", "Your set, your spotlight", "When your show is on air, you're the star: your photo appears big on our homepage, with your bio and all your social links right below."],
+    ["🎧", "Your set, your spotlight", "When your show is on air, you're the star: your photo appears big on our homepage, and soon in our new apps too, with your bio and all your social links right below."],
     ["📅", "Your next shows, one click away", "While your show is on air, listeners also see all your upcoming booked shows and add them to their calendar with one click."],
     ["📣", "Every show promoted", "An Instagram collab poster on @ibizastardustradio before every show, and a spot on our weekly line-up poster."],
     ["💬", "Chat with your fans", "During your show you chat live with your listeners on our website."],
