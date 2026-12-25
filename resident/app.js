@@ -172,6 +172,17 @@ if (INVITE) {
     invite = d.data();
     $("#wHello").textContent = t("Welcome, {name}", { name: invite.name }); $("#wEmail").textContent = invite.email;
     show("welcome"); $("#wPass").focus();
+    // count that the link was opened (Dragan 25.12.2026): nothing but the time, in our own database, no pixel in the mail.
+    // Mail providers' link checkers load pages without a person: only a visible page after 4 seconds, with a real tap,
+    // key or scroll, counts.
+    if (!invite.openedAt) {
+      let done = false;
+      const mark = () => {
+        if (done || document.visibilityState !== "visible") return; done = true;
+        fsM.updateDoc(fsM.doc(db, "invites", INVITE), { openedAt: fsM.serverTimestamp() }).catch(() => {});
+      };
+      setTimeout(() => ["pointerdown", "keydown", "scroll", "touchstart"].forEach(ev => addEventListener(ev, mark, { once: true, passive: true })), 4000);
+    }
   }).catch(() => {
     activating = false; history.replaceState(null, "", location.pathname);
     $("#lEmail").value = ""; setMsg($("#lMsg"), "This welcome link was already used or has expired. Log in below, or type your email and tap the link to get a new password.", "err");

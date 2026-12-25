@@ -400,6 +400,15 @@ def main():
         g = groups.setdefault(f"mail {a.get('previewMail') or 1}, {a.get('previewOrder') or 'newest'}", {"invited": 0, "opened": 0, "back as resident": 0, "langs": {}})
         g["invited"] += 1; g["opened"] += bool(a.get("previewStart")); g["back as resident"] += bool(a.get("previewBackAt"))
         g["bounced (mailbox)"] = g.get("bounced (mailbox)", 0) + bool(a.get("previewBounced"))
+        # the welcome link deletes access.invite once a password is picked; previewStart = first time in Mission Control
+        g["password set"] = g.get("password set", 0) + (not a.get("invite"))
+        if a.get("invite"):  # link opened by a person (resident/app.js invites/{token}.openedAt, from 25.12.2026 evening), no password yet
+            d = fs.get(f"invites/{a['invite']}")
+            g["link opened, no password yet"] = g.get("link opened, no password yet", 0) + bool(d and d.get("openedAt"))
+        g["password set, never in MC"] = g.get("password set, never in MC", 0) + (not a.get("invite") and not a.get("previewStart"))
+        seen = a.get("previewSeen")
+        if seen and str(seen) > g.get("last visit", ""):
+            g["last visit"] = str(seen)[:16]
         g["langs"][a.get("previewLang") or "en"] = g["langs"].get(a.get("previewLang") or "en", 0) + 1
     print("by mail version:", json.dumps(groups))
     if mode == "report":  # how the language was picked + delivery of the invitations; personal data only encrypted
