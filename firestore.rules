@@ -117,6 +117,9 @@ service cloud.firestore {
       allow get: if resource.data.t > request.time - duration.value(30, 'd');
       allow create: if admin();
       allow delete: if admin() || (signedIn() && request.auth.uid == resource.data.uid);
+      // the welcome page notes once that the link was opened (Dragan 25.12.2026): only the field openedAt, only now, only once
+      allow update: if resource.data.t > request.time - duration.value(30, 'd') && !('openedAt' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['openedAt']) && request.resource.data.openedAt == request.time;
     }
     // self sign-up (resident/app.js): a login asks to be linked to a resident page. The calendar sync emails a confirmation
     // link from ISR's own address, marks the request "verified" once the link was opened, then links the page by itself when

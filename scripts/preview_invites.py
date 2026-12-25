@@ -402,6 +402,9 @@ def main():
         g["bounced (mailbox)"] = g.get("bounced (mailbox)", 0) + bool(a.get("previewBounced"))
         # the welcome link deletes access.invite once a password is picked; previewStart = first time in Mission Control
         g["password set"] = g.get("password set", 0) + (not a.get("invite"))
+        if a.get("invite"):  # link opened by a person (resident/app.js invites/{token}.openedAt, from 25.12.2026 evening), no password yet
+            d = fs.get(f"invites/{a['invite']}")
+            g["link opened, no password yet"] = g.get("link opened, no password yet", 0) + bool(d and d.get("openedAt"))
         g["password set, never in MC"] = g.get("password set, never in MC", 0) + (not a.get("invite") and not a.get("previewStart"))
         seen = a.get("previewSeen")
         if seen and str(seen) > g.get("last visit", ""):
