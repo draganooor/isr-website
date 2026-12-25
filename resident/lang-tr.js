@@ -705,4 +705,8 @@ export const T = [
 /*702*/ "Henüz teklif yok.",
 /*703*/ "Bu teklif silinsin mi?",
 /*704*/ "{name} bu teklifle ilgileniyor",
+/*705*/ "Bu şovu şurada da yayınla (isteğe bağlı)",
+/*706*/ "Şovun yayınlandıktan sonra orada kendiliğinden çevrimiçi olur. Tür ve açıklama yalnızca Mixcloud ve SoundCloud içindir, Instagram metnin orada kullanılmaz.",
+/*707*/ "Bilmende fayda var: Mixcloud ve SoundCloud'daki yüklemelerin yalnızca rezidansın aktif olduğu sürece görünür. Rezidansın sona ererse silinmez, gizlenir. Geri döndüğünde yeniden görünür olurlar, yani onları asla iki kez yüklemen gerekmez.",
+/*708*/ "şovun yayınlandıktan sonra çevrimiçi olur",
 ];

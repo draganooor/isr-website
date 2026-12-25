@@ -705,4 +705,8 @@ export const T = [
 /*702*/ "Belum ada tawaran.",
 /*703*/ "Hapus tawaran ini?",
 /*704*/ "{name} tertarik dengan tawaran ini",
+/*705*/ "Publikasikan show ini juga di (opsional)",
+/*706*/ "Show-mu otomatis tayang di sana setelah disiarkan. Genre dan deskripsi hanya untuk Mixcloud dan SoundCloud, caption Instagram-mu tidak dipakai di sana.",
+/*707*/ "Perlu diketahui: unggahanmu di Mixcloud dan SoundCloud hanya terlihat selama residensimu aktif. Jika berakhir, unggahan disembunyikan, bukan dihapus. Saat kamu bergabung lagi, semuanya terlihat kembali, jadi kamu tidak pernah perlu mengunggahnya dua kali.",
+/*708*/ "online setelah show-mu disiarkan",
 ];

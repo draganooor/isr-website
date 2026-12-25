@@ -705,4 +705,8 @@ export const T = [
 /*702*/ "Encara no hi ha ofertes.",
 /*703*/ "Vols eliminar aquesta oferta?",
 /*704*/ "A {name} li interessa aquesta oferta",
+/*705*/ "Publica aquest show també a (opcional)",
+/*706*/ "El teu show s'hi publica automàticament després d'emetre's. El gènere i la descripció són només per a Mixcloud i SoundCloud, el teu text d'Instagram no s'hi fa servir.",
+/*707*/ "És bo saber-ho: les teves pujades a Mixcloud i SoundCloud només són visibles mentre la teva residència està activa. Si s'acaba, s'amaguen, no s'esborren. Quan tornes, es tornen a mostrar, així que mai no les has de pujar dues vegades.",
+/*708*/ "es publica després d'emetre's el teu show",
 ];

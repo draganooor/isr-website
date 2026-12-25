@@ -705,4 +705,8 @@ export const T = [
 /*702*/ "Ingen tilbud endnu.",
 /*703*/ "Slet dette tilbud?",
 /*704*/ "{name} er interesseret i dette tilbud",
+/*705*/ "Udgiv også dette show på (valgfrit)",
+/*706*/ "Dit show kommer automatisk online der, når det er blevet sendt. Genre og beskrivelse er kun til Mixcloud og SoundCloud, din Instagram-tekst bruges ikke der.",
+/*707*/ "Godt at vide: dine uploads på Mixcloud og SoundCloud er kun synlige, så længe din residency er aktiv. Slutter den, bliver de skjult, ikke slettet. Når du kommer tilbage, bliver de synlige igen, så du behøver aldrig uploade dem to gange.",
+/*708*/ "kommer online, når dit show er blevet sendt",
 ];

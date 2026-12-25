@@ -42,6 +42,7 @@ MC_API = os.environ.get("MIXCLOUD_API", "https://api.mixcloud.com")
 MC_UPLOAD = os.environ.get("MIXCLOUD_UPLOAD", "https://upload-api.mixcloud.com/")
 RESIDENTS_URL = os.environ.get("RESIDENTS_URL", "https://raw.githubusercontent.com/draganooor/isr-website/main/residents.json")
 SHOW_HOURS = 3      # an upload waits until this long after the show started
+PUBLIC_WAIT = 4     # days an archive upload waits for the public one the DJ asked for
 MAX_TRIES = 3       # failed uploads of one show before it is left alone (shown on the admin page)
 TRIES_ROUND = 3     # raise to give every show that was given up a fresh MAX_TRIES (after a fix)
 UPLOADS_PER_RUN = 1  # uploads per 5-minute run (gently: at most 12 an hour, and Mixcloud's own limit on top)
@@ -517,6 +518,10 @@ class Mixcloud(archive_drive.Archive):
                 continue
             if air + dt.timedelta(hours=SHOW_HOURS) > now:
                 continue
+            # the DJ ticked "Mixcloud" in the show upload: the public upload comes by itself (archive_drive.from_shows) and
+            # is linked here, so don't make a second, unlisted one unless that one doesn't arrive
+            if (sh.get("pub") or {}).get("mixcloud") and air + dt.timedelta(days=PUBLIC_WAIT) > now:
+                continue
             todo.append((air, sid, sh))
         # every resident's latest show first, then everyone's second latest, and so on, so all pages fill up alike
         todo.sort(key=lambda x: x[0], reverse=True)
@@ -622,7 +627,7 @@ class Mixcloud(archive_drive.Archive):
             edits += 1
             try:
                 r = requests.post(f"{MC_API}/upload/{k.strip('/')}/edit/", headers={"Authorization": "Bearer " + tok},
-                                  data={"unlisted": "1" if hide else "0"}, timeout=60)
+                                  data={"unlisted" if hide else "publish": "1"}, timeout=60)
                 body = r.text or ""
                 secs = ratelimit(body)
                 if secs is not None:
