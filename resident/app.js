@@ -652,13 +652,14 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=56"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=57"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
   document.querySelector(`[data-tab="${deep === "push" ? "push" : "book"}"]`).click();
   let booked = [];
-  guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); }, reload: () => onAuth(me) });
+  guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); }, reload: () => onAuth(me),
+    askPush: id => { const [date, hour] = id.split("_"), x = { id, date, hour: +hour }; return pushable(x) ? askPush(x) : null; } });
   // the push tab works like for residents, with the guest's booked show
   import("./push.js?v=54").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
 }
@@ -896,7 +897,7 @@ $("#showForm").addEventListener("submit", async e => {
     $("#sWhen").value = ""; $("#sPostDate").value = ""; $("#sPostTime").value = ""; drawPostInfo();
     $("#sMix").checked = $("#sSnd").checked = false; $("#sGenre").value = $("#sDesc").value = ""; drawPubBox();
     $("#sBar").hidden = true; setMsg($("#sFileMsg"), ""); $("#sCancel").classList.add("hidden");
-    if (slot) await askPush(slot);
+    if (slot) await askPush(slot, true);
     setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
     return; // stays disabled until the next file is uploaded
   } catch (err) { setMsg(msg, niceError(err), "err"); }
@@ -954,7 +955,7 @@ document.querySelector('[data-tab="push"]').addEventListener("click", () => { if
   .then(m => { pushMod = m; m.startPush(me, acc, unsub, MINE); }).catch(err => console.error(err)); });
 
 // Push message advertised inside Mission Control (Dragan 18.12.2026, instead of the two Koalendar emails: after the
-// booking and about a week before the show): 1) a box right after a booking, 2) a button at every coming show in
+// booking and about a week before the show): 1) a question right after a booking (askPush), 2) a button at every coming show in
 // "Your booked slots", 3) a banner at the top from 7 days before a show without a push message (can be closed per show).
 // 4) a question right after a show upload (askPush, Dragan 25.12.2026).
 // Every button opens the tab Push Message with that show already chosen.
@@ -986,24 +987,14 @@ function drawPushNudge() {
     <p class="mute small" style="margin:0">${t("Boost it with a push message: it goes out to everyone with the Ibiza Stardust Radio app, right when your show starts. With one tap, your show plays inside the app.")}</p>
     <div class="actions"><button type="button" class="btn" data-pushfor="${esc(x.id)}">${t("Book your push message")}</button><button type="button" class="linkbtn" data-nudgeoff="${esc(x.id)}">${t("Not now")}</button></div>`;
 }
-// right after a booking
-let TIP = "";
-function pushTip(id) {
-  const el = $("#bPushTip"); if (!el) return;
-  TIP = id = id && !PUSHED.has(pushKey(id)) ? id : "";
-  el.classList.toggle("hidden", !id);
-  el.innerHTML = id ? `<p style="margin:0 0 6px"><b>📲 ${t("Boost this show with a push message")}</b></p>
-    <p class="mute small" style="margin:0">${t("Everyone with the Ibiza Stardust Radio app gets your message right when your show starts. With one tap, your show plays inside the app.")}</p>
-    <div class="actions"><button type="button" class="btn" data-pushfor="${esc(id)}">${t("Book your push message")}</button></div>` : "";
-}
-// right after a show upload, before the confirmation (Dragan 25.12.2026): would you like a push message for this slot?
-// The show is already saved when this comes up. Only for a booked slot that can still get a push (not booked yet, 2 hours ahead).
+// right after a booking (residents and guests) and after a show upload, before the confirmation (Dragan 25.12.2026): would
+// you like a push message for this slot? The slot or show is already saved when this comes up. Only for a slot that can still get a push (not booked yet, 2 hours ahead).
 const pushSlot = (date, time) => MINE.find(x => x.date === date && +x.hour === +time.slice(0, 2) && pushable(x));
-function askPush(x) {
+function askPush(x, uploaded = false) {
   return new Promise(done => {
     const box = document.createElement("div");
     box.className = "cpop"; box.id = "sPushAsk"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "sPushAskHead");
-    box.innerHTML = `<div class="card"><p class="msg ok" style="margin:0 0 10px">${t("Upload complete ✓")}</p>
+    box.innerHTML = `<div class="card">${uploaded ? `<p class="msg ok" style="margin:0 0 10px">${t("Upload complete ✓")}</p>` : ""}
       <h3 id="sPushAskHead" style="margin:0 0 8px;line-height:1.3">📲 ${t("Would you like to boost this show with a push message?")}</h3>
       <p style="margin:0 0 8px"><b>${esc(dayLabel(x.date))} · ${esc(hourLabel(x.hour))}</b> ${t("(Ibiza time)")}</p>
       <p class="mute small" style="margin:0 0 8px">${t("Everyone with the Ibiza Stardust Radio app gets your message right when your show starts. With one tap, your show plays inside the app.")}</p>
@@ -1023,7 +1014,8 @@ function askPush(x) {
 // "Your credits: 2" when there are some left, otherwise the price of one push (same sources as resident/push.js)
 async function pushCost() {
   const get = (...p) => fsM.getDoc(fsM.doc(db, ...p)).then(d => d.data() || {}, () => ({}));
-  const [cred, shop] = await Promise.all([get("pushCredits", me.uid), get("public", "pushShop")]);
+  const [cred, shop] = await Promise.all([GUEST ? {} : get("pushCredits", me.uid), // guests pay each push once
+    get("public", "pushShop")]);
   const open = [...PUSHED.values()].filter(x => x.status === "new" && x.credit && !x.problem).length; // booked, not counted by the server yet
   const n = (+cred.paid || 0) + (+cred.free || 0) - open;
   return n > 0 ? t("Your credits: {n}", { n })
@@ -1129,7 +1121,7 @@ function showMine() {
       <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">${t("Add to Google Calendar")}</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">${t("Apple / Outlook calendar")}</a>${x.cal ? `<span class="mute small">${t(x.guest ? "Your guest slot" : x.fixed ? "Your fixed slot" : "Booked in Koalendar")}</span>` : isLate(x.date) ? `<span class="mute small">${t("Fixed, the cancel deadline has passed")}</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">${t("Cancel")}</button>`}${pushCell(x)}</div></li>`; }).join("") + AIRED.map(x => `<li class="mute"><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}<br><span class="small">${t("Already aired")}</span></li>`).join("")
       || `<li class="mute">${t("No slots booked yet.")}</li>`;
     if (MONTH && $("#bCal").childElementCount) drawCal();
-    drawPushNudge(); if (TIP) pushTip(TIP);
+    drawPushNudge();
     $("#sBooked").classList.toggle("hidden", !MINE.length);
     $("#sBookedList").innerHTML = MINE.map(x => `<button type="button" class="slot" data-use="${esc(x.id)}">${esc(shortDay(x.date))} · ${pad(x.hour)}:00</button>`).join("");
 }
@@ -1220,8 +1212,10 @@ document.addEventListener("click", async e => {
         tx.set(ref, { uid: me.uid, slug: acc.slug, name: acc.name, date, hour, t: fsM.serverTimestamp(), ...(extra ? { extra: true } : {}) });
         tx.set(cref, { n: (cnt.exists() ? +cnt.data().n || 0 : 0) + 1, last: b.dataset.book });
       });
+      const slot = { id: b.dataset.book, date, hour: +hour };
+      setMsg(msg, "");
+      if (pushable(slot)) await askPush(slot);
       setMsg(msg, t("Booked: {day}, {hour} ✓", { day: dayLabel(date), hour: hourLabel(hour) }), "ok");
-      pushTip(b.dataset.book);
     } catch (err) {
       b.disabled = false;
       setMsg(msg, err.message === "taken" || err.code === "permission-denied" ? "Sorry, someone else just booked this slot. Please pick another one." : niceError(err), "err");
