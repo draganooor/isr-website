@@ -25,7 +25,7 @@ export function previewMail({ name, link, site }) {
   const MC3 = "Everything is intuitive and in one place:";
   const LIST = ["Book your slots", "Upload your shows", "Upload to Mixcloud and SoundCloud", "Chat with residents and send a direct message to any resident",
     "See all residents and collaborate with them", "Gig offers from other residents", "Send in your own tracks for our daily rotation",
-    "Try your luck on the prize wheel once a month and win a free month of residency or many other prizes", "Send push messages to all our app users"];
+    "Try your luck every month in our Wheel of Fortune and win a free month of residency or many other prizes", "Send push messages to all our app users"];
   const li = t => `<tr><td valign="top" style="width:24px;padding:0 0 8px 0;font:600 15px/22px Helvetica,Arial,sans-serif;color:#fbbe48">✦</td><td style="padding:0 0 8px 0;font:400 15px/22px Helvetica,Arial,sans-serif;color:#e9e4dc">${t}</td></tr>`;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${esc(subject)}</title></head>
 <body style="margin:0;padding:0;background:#0c0b0a">
