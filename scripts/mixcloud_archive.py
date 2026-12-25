@@ -532,9 +532,9 @@ class Mixcloud(archive_drive.Archive):
             shows.sort(key=lambda x: (x[1]["airDate"], x[1]["airTime"], x[0]["createdTime"]), reverse=True)
             seen = set()
             for f, fresh in shows:
-                if len(seen) >= r["last"]:
-                    break
                 sh = have.get(f["id"])
+                if len(seen) >= r["last"] and not str((sh or {}).get("mixcloudKey") or "").startswith("/"):
+                    continue  # older ones only when they are on Mixcloud already: they stay listed until the newer ones are too
                 twin = self.same_show(fresh, site)
                 if twin:
                     sid, x = twin
@@ -784,16 +784,17 @@ class Mixcloud(archive_drive.Archive):
             print(f"mixcloud: cleanup of old archive uploads done ({len(gone)} deleted in this run)")
 
     def publish(self, res, ok, done):
-        """public/archive: {slug: [{k: Mixcloud key, t: title, d: air date}]} for residents with the add-on."""
+        """public/archive: {slug: [{k: Mixcloud key, t: title, d: air date}]} for residents with the add-on: their latest shows
+        that are on Mixcloud. While newer ones still wait for their upload, older ones stay in the list."""
         lists = {}
         fresh = self.site_shows()
         fresh.update({f"archiveDrive/{i}": x for i, x in self.query("archiveDrive", "status", "done")})
         for sid, sh in ((p, fresh.get(p.replace("shows/", ""), fresh.get(p, x))) for p, x in done):
             r = res.get(sh.get("slug")) or {}
-            if sid in ok and str(sh.get("mixcloudKey") or "").startswith("/") and r.get("on"):
+            if str(sh.get("mixcloudKey") or "").startswith("/") and r.get("on"):
                 lists.setdefault(sh["slug"], []).append({"k": sh["mixcloudKey"], "t": sh.get("title") or "", "d": sh.get("airDate") or ""})
-        for l in lists.values():
-            l.sort(key=lambda x: x["d"], reverse=True); del l[KEEP:]
+        for slug, l in lists.items():
+            l.sort(key=lambda x: x["d"], reverse=True); del l[res[slug]["last"]:]
         data = json.dumps(lists, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         if (self.get("public/archive") or {}).get("data") != data:
             self.patch("public/archive", {"data": data})
