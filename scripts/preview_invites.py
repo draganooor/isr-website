@@ -106,20 +106,74 @@ def mailerlite(s, project, file_id, ms):
     taken = {}
     for mid, e in found.items():
         taken[e] = taken.get(e, 0) + 1
+    mcountry = sheet_countries(ar, ms, found)
     where = {}
     for x in rows:
         e = (x.get("Email") or "").strip().lower()
         loc = next((x.get(c) for c in ("Location", "Country", "country", "location") if x.get(c)), "")
         if e and loc:
             where[e] = loc.strip()
-    return active, {mid: e for mid, e in found.items() if taken[e] == 1}, where
+    return active, {mid: e for mid, e in found.items() if taken[e] == 1}, where, mcountry
+
+
+# Where else a country stands (25.12.2026): the old guest submission form ("Country you are based in") and the
+# old ISR Residents Database form ("Country you live in"). By address first, else by name / DJ name / Instagram
+# when all hits agree. Returns {Patreon member id: country}.
+SHEET_COUNTRY = [("1SER3NP1XxMiv-U-8jNdrI9graD_1BOewIuEy2Y64Fw4", "A:W", ("E-Mail-Adresse", "Email address"),
+                  ("First name", "Surname", "DJ Name (please use exact formatting, so we can copy & paste)", "Instagram (just the handle, starting with @, not the link)"),
+                  "Country you are based in"),
+                 ("1LJxu0ufjX-GVeRnAjJNsBwTS_iayhUUPEKtCZ6YHWDM", "A:Z", ("Professional Email address ",),
+                  ("First Name", "Surname", "DJ Name", "Instagram handle"), "Country you live in")]
+
+
+def sheet_countries(ar, ms, ml_found):
+    from archive_drive import SHEETS
+    by_mail, by_key = {}, {}
+    for sid, rng, mcols, ncols, ccol in SHEET_COUNTRY:
+        try:
+            r = ar.g.get(f"{SHEETS}/v4/spreadsheets/{sid}/values/{rng}", timeout=120); r.raise_for_status()
+        except Exception as e:
+            print("country sheet not readable:", type(e).__name__); continue
+        v = r.json().get("values") or []
+        if not v:
+            continue
+        h = v[0]; ix = {c: h.index(c) for c in set(mcols) | set(ncols) | {ccol} if c in h}
+        if ccol not in ix:
+            continue
+        for row in v[1:]:
+            g = lambda c: (row[ix[c]] if c in ix and ix[c] < len(row) else "").strip()
+            c = g(ccol)
+            if not c:
+                continue
+            for mc in mcols:
+                if g(mc):
+                    by_mail.setdefault(g(mc).lower(), c)
+            names = [g(ncols[0]) + g(ncols[1])] + [g(x) for x in ncols[2:]]
+            for k in _keys(names):
+                by_key.setdefault(k, set()).add(c.lower())
+    out = {}
+    for m in ms:
+        if m["status"] != "former_patron":
+            continue
+        c = by_mail.get(m["email"] or "") or by_mail.get(ml_found.get(m["id"], ""))
+        if not c:
+            hits = set().union(*[by_key.get(k, set()) for k in _keys(m["names"])] or [set()])
+            c = next(iter(hits)) if len(hits) == 1 else ""
+        if c:
+            out[m["id"]] = c
+    print("countries from the old form sheets:", len(out))
+    return out
 
 
 # Language of the invitation (Dragan 25.12.2026): the language picked in Mission Control, else the country from
 # MailerLite, else the country domain of the address, else English. Any language can be picked on the web version.
 LANGS = {"en", "de", "es", "it", "fr", "pt", "nl", "da", "cs", "el", "et", "fi", "hu", "bg", "hr", "bs", "sr", "tr", "ja", "pl", "ro", "sk",
          "sl", "mk", "sq", "sv", "no", "lt", "lv", "ru", "uk", "ca", "ar", "he", "zh", "ko", "hi", "id", "vi", "th"}
-COUNTRY = {"germany": "de", "deutschland": "de", "austria": "de", "switzerland": "de", "spain": "es", "mexico": "es", "argentina": "es",
+COUNTRY = {"italia": "it", "españa": "es", "espana": "es", "nederland": "nl", "holland": "nl", "schweiz": "de", "österreich": "de",
+           "brasil": "pt", "polska": "pl", "hrvatska": "hr", "srbija": "sr", "magyar": "hu", "sverige": "sv", "norge": "no", "danmark": "da",
+           "méxico": "es", "bosna": "bs", "hercegovina": "bs", "albenga": "it", "verona": "it", "vienna": "de", "wien": "de", "berlin": "de",
+           "calpe": "es", "barcelona": "es", "madrid": "es", "mallorca": "es", "marseille": "fr", "senegal": "fr", "גרמניה": "he",
+           "germany": "de", "deutschland": "de", "austria": "de", "switzerland": "de", "spain": "es", "mexico": "es", "argentina": "es",
            "colombia": "es", "chile": "es", "peru": "es", "venezuela": "es", "uruguay": "es", "ecuador": "es", "italy": "it", "france": "fr",
            "portugal": "pt", "brazil": "pt", "netherlands": "nl", "belgium": "nl", "denmark": "da", "czech": "cs", "czechia": "cs", "greece": "el",
            "cyprus": "el", "estonia": "et", "finland": "fi", "hungary": "hu", "bulgaria": "bg", "croatia": "hr", "bosnia": "bs", "serbia": "sr",
@@ -133,6 +187,76 @@ TLD = {"de": "de", "at": "de", "ch": "de", "es": "es", "mx": "es", "ar": "es", "
        "hr": "hr", "ba": "bs", "rs": "sr", "me": "sr", "tr": "tr", "jp": "ja", "pl": "pl", "ro": "ro", "sk": "sk", "si": "sl", "mk": "mk",
        "al": "sq", "se": "sv", "no": "no", "lt": "lt", "lv": "lv", "ru": "ru", "ua": "uk", "cat": "ca", "il": "he", "cn": "zh", "tw": "zh",
        "kr": "ko", "in": "hi", "id": "id", "vn": "vi", "th": "th", "eg": "ar", "ma": "ar", "sa": "ar", "ae": "ar"}
+
+
+ENGLISH = ("kingodm", "dubai", "uk", "u.k", "great britain", "britain", "london", "us", "u.s", "america", "united kingdom", "england", "scotland", "wales", "ireland", "united states", "usa", "canada", "australia", "new zealand",
+           "south africa", "nigeria", "ghana", "kenya", "jamaica", "trinidad", "malta", "singapore", "philippines")
+GENERIC = {"com", "net", "org", "info", "io", "me", "co", "biz", "live", "email", "music", "uk", "us", "au", "ca", "nz", "ie", "za"}
+
+
+def lang_source(a, mail, where):
+    if a and a.get("lang") in LANGS:
+        return "Mission Control language"
+    loc = (where.get(mail) or "").lower()
+    if loc:
+        if any(k in loc for k in COUNTRY):
+            return "country known, non-English"
+        if any(k in loc for k in ENGLISH):
+            return "country known, English-speaking"
+        return "country not mapped: " + loc
+    tld = mail.rsplit(".", 1)[-1]
+    if tld in TLD:
+        return "no country, country domain ." + tld
+    return "no country, domain ." + tld
+
+
+def report(s, fs, acc, todo, ms, where):
+    import base64, subprocess, tempfile
+    cur = {m["email"]: m.get("currency") or "?" for m in ms if m["email"]}
+    sent = {str(a.get("email")).lower(): a for a in acc.values() if a.get("previewInvitedAt") and not a.get("test") and a.get("email")}
+    for grp in ("newest", "oldest"):
+        mails = [e for e, a in sent.items() if (a.get("previewOrder") or "newest") == grp]
+        src, curr = {}, {}
+        for e in mails:
+            k = lang_source(None, e, where); src[k] = src.get(k, 0) + 1
+            c = cur.get(e, "?"); curr[c] = curr.get(c, 0) + 1
+        print(f"sent ({grp}, {len(mails)}): language source", json.dumps(src, ensure_ascii=False), "currency", json.dumps(curr))
+    src = {}
+    for m, p, uid, a in todo:
+        k = lang_source(a, m["email"], where); src[k] = src.get(k, 0) + 1
+    print(f"not yet invited ({len(todo)}): language source", json.dumps(src, ensure_ascii=False))
+    docs = fs.query("mail", "kind", "preview-invite")
+    st, bad = {}, []
+    for _, d in docs:
+        dl = d.get("delivery") or {}
+        g = (sent.get(str(d.get("to")).lower()) or {}).get("previewOrder") or "newest"
+        k = dl.get("state") or "none"; st[f"{g} {k}"] = st.get(f"{g} {k}", 0) + 1
+        if k not in ("SUCCESS", "PENDING", "PROCESSING", "none"):
+            bad.append({"to": d.get("to"), "state": k, "error": dl.get("error"), "info": dl.get("info")})
+    print("invitation mails by delivery state:", json.dumps(st))
+    if bad:
+        with tempfile.TemporaryDirectory() as t:
+            open(f"{t}/r.json", "w").write(json.dumps(bad, default=str)); k = os.urandom(32).hex()
+            subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-salt", "-in", f"{t}/r.json", "-out", f"{t}/r.enc", "-pass", "pass:" + k], check=True)
+            ek = subprocess.run(["openssl", "pkeyutl", "-encrypt", "-pubin", "-inkey", os.path.join(ROOT, "scripts/cleanup-pub.pem"), "-pkeyopt",
+                                 "rsa_padding_mode:oaep"], input=k.encode(), capture_output=True, check=True).stdout
+            print("REPORT-KEY", base64.b64encode(ek).decode()); print("REPORT-DATA", base64.b64encode(open(f"{t}/r.enc", "rb").read()).decode())
+
+
+_dom = {}
+
+
+def domain_ok(mail):
+    import dns.resolver  # only a domain that no longer exists counts as dead (NXDOMAIN); timeouts and the like pass
+    d = mail.rsplit("@", 1)[-1]
+    if d not in _dom:
+        try:
+            dns.resolver.resolve(d, "MX", lifetime=10); _dom[d] = True
+        except dns.resolver.NXDOMAIN:
+            _dom[d] = False
+        except Exception:
+            _dom[d] = True
+    return _dom[d]
 
 
 def mail_lang(a, mail, where):
@@ -180,7 +304,12 @@ def main():
                             "message": render("preview", name="DJ Name", link=f"{SITE}resident/", site=SITE, lang=lang)})
             print("test mail queued", lang)
         return
-    ml_active, ml_mail, ml_where = mailerlite(s, project, os.environ["MAILERLITE"], ms) if os.environ.get("MAILERLITE") else (None, {}, {})
+    ml_active, ml_mail, ml_where, m_country = mailerlite(s, project, os.environ["MAILERLITE"], ms) if os.environ.get("MAILERLITE") else (None, {}, {}, {})
+    for m in ms:  # country from the old form sheets, used when MailerLite has none
+        if m["id"] in m_country:
+            e = ml_mail.get(m["id"]) or m["email"]
+            if e and e not in ml_where:
+                ml_where[e] = m_country[m["id"]]
     if ml_mail:
         ms = [{**m, "email": ml_mail[m["id"]], "fromMailerlite": True} if m["id"] in ml_mail else m for m in ms]
     pay_mail = {m["email"] for m in ms if paying(m) and m["email"]}
@@ -231,6 +360,8 @@ def main():
                 n["locked by ISR"] += 1; continue
             if not a.get("disabled"):
                 n["active login"] += 1; continue
+        if not domain_ok(mail):  # dead domain: the mail server rejects it ("Domain not found"), 4 of the first 100 (25.12.)
+            n["dead domain"] = n.get("dead domain", 0) + 1; continue
         todo.append((m, p, uid, a))
     # ORDER=newest (default): the most recent former residents first; ORDER=oldest: those who left longest ago first (Dragan 25.12.)
     oldest = os.environ.get("ORDER", "newest") == "oldest"
@@ -247,6 +378,9 @@ def main():
         g["invited"] += 1; g["opened"] += bool(a.get("previewStart")); g["back as resident"] += bool(a.get("previewBackAt"))
         g["langs"][a.get("previewLang") or "en"] = g["langs"].get(a.get("previewLang") or "en", 0) + 1
     print("by mail version:", json.dumps(groups))
+    if mode == "report":  # how the language was picked + delivery of the invitations; personal data only encrypted
+        report(s, fs, acc, todo, ms, ml_where)
+        return
     if mode != "send":
         langs = {}
         for m, p, uid, a in todo:

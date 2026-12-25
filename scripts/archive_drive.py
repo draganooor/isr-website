@@ -21,6 +21,8 @@ Google Form places, so everything is found where it always was:
    are written into it (Archive.promotion_more).
 4. Residents' rotation tracks (tab "Your Tracks") are copied once ISR accepts them, into the folders and the sheet of the
    old "Releases" Google Form (see Archive.tracks).
+5. Mixcloud and SoundCloud: shows ticked for them in the show upload (Archive.from_shows, after they aired), requests from
+   the tabs "Mixcloud" / "SoundCloud" (Archive.publish), and hiding them when a residency ends (Archive.visibility).
 The Firebase copy stays until the show is marked as aired (the admin page deletes it then).
 
 Google access: ISR connects its Google account once on the admin page ("Mit Google Drive
@@ -66,6 +68,8 @@ PROMO_SINCE = "2026-12-13"  # shows uploaded before this went live are not added
 SHEET_TAB = "Form Responses 1"
 MP3_FOLDER = "0B-IaqS7I8imjfjNqVGlGM1lrcnhhTjVBQjFGOEl6WHBQSmRCM0U3QW9jeHRyOS1nSG5mMm8"  # "RE MP3 File"
 COVER_FOLDER = "0B-IaqS7I8imjfmQ1RFkxUkxNNkRqNjhLclpicTBsSnhsd2I2UHNfeXNuZDVTNVNLX1FtNzQ"  # "RE Mix-Cover"
+PUBLISH_AFTER = 90  # minutes after a show was heard on air (shows run 60) until it goes on Mixcloud/SoundCloud
+VISIBILITY_EDITS = 4  # uploads hidden or shown again per run
 OPEN = "https://drive.google.com/open?id="
 CHUNK = 64 * 256 * 1024  # 16 MB, Drive wants multiples of 256 KB
 
@@ -119,6 +123,14 @@ def slug(x, n=60):
 def cell(x):
     x = str(x or "")
     return "'" + x if x[:1] and x[:1] in "=+-@" else x  # keep captions like "@artist …" as text
+
+
+def air_start(sh):
+    """The show's air time (Ibiza time) as the DJ entered it, or None."""
+    try:
+        return dt.datetime.fromisoformat(f"{sh.get('airDate')}T{sh.get('airTime') or '00:00'}").replace(tzinfo=ZoneInfo(TZ_NAME))
+    except ValueError:
+        return None
 
 
 class Archive:
@@ -337,10 +349,18 @@ class Archive:
             print("guest promotion rows failed:", e)
         t_copied, t_rows = self.tracks(conf)
         try:
+            self.from_shows()
+        except Exception as e:
+            print("Mixcloud/SoundCloud from shows failed:", e)
+        try:
             p_copied, p_rows = self.publish(conf)
             t_copied, t_rows = t_copied + p_copied, t_rows + p_rows
         except Exception as e:
             print("publish requests failed:", e)
+        try:
+            self.visibility(conf)
+        except Exception as e:
+            print("Mixcloud/SoundCloud visibility failed:", e)
         try:  # open submissions of the old guest form → admin page (guest_import.py)
             import guest_import
             print(guest_import.run(self, conf))
@@ -812,6 +832,122 @@ class Archive:
             self.patch(f"publish/{rid}", {"hostError": (str(e) + " " + body)[:300]})
             print(f"publish: host tag {user} on {key} failed: {e} {body[:200]}")
 
+    def residency(self, uid, slug):
+        """Is the residency active? True while a resident login of this page is open (patreon_logins.py locks it when the
+        membership ends or a payment is declined, and unlocks it when they are back). Looked up by page too, because a
+        login can move to a new account. Preview and guest logins are no residency."""
+        cache = self.__dict__.setdefault("_residency", {})
+        if (uid, slug) not in cache:
+            logins = [self.get(f"access/{uid}")] if uid else []
+            if slug:
+                logins += [a for _, a in self.query("access", "slug", slug)]
+            cache[uid, slug] = any(a and not a.get("disabled") and a.get("role") not in ("preview", "guest") for a in logins)
+        return cache[uid, slug]
+
+    def from_shows(self):
+        """Ticks "Mixcloud" / "SoundCloud" in the show upload (shows/{id}.pub, Dragan 25.12.2026): once the show has aired,
+        each tick becomes a publish request (publish/show-{id}-{kind}) with the show's title, the genre and description
+        written for these channels, the mix from Drive and the promo photo as cover. publish() below does the rest.
+        Aired = heard on Radio King (airedAt, scripts/show_aired.py), or marked "Programmiert" by ISR and the air time is over."""
+        now = dt.datetime.now(ZoneInfo(TZ_NAME))
+        for sid, sh in self.query("shows", "pubOpen", True):
+            pub, start = sh.get("pub") or {}, air_start(sh)
+            if sh.get("airedAt"):
+                aired = dt.datetime.fromisoformat(sh["airedAt"].replace("Z", "+00:00"))
+                ready = now > aired + dt.timedelta(minutes=PUBLISH_AFTER)
+            else:
+                aired = start
+                ready = bool(start) and sh.get("status") == "done" and now > start + dt.timedelta(hours=3)
+            if not ready or not sh.get("driveId") or not self.residency(sh.get("uid"), sh.get("slug")):
+                continue
+            for kind in ("mixcloud", "soundcloud"):
+                rid = f"show-{sid}-{kind}"
+                if not pub.get(kind) or self.get(f"publish/{rid}"):
+                    continue
+                # the DJ already sent this mix with the form in the tab after it aired: not a second time
+                same = lambda q: q.get("kind") == kind and (q.get("title") or "").strip().lower() == (sh.get("title") or "").strip().lower()
+                if any(same(q) and not q.get("show") and (q.get("t") or "") >= aired.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+                       for _, q in self.query("publish", "uid", sh.get("uid"))):
+                    print(f"publish: {sh.get('name')} already sent {sh.get('title')} for {kind}"); continue
+                self.create(f"publish/{rid}", {"uid": sh.get("uid"), "slug": sh.get("slug"), "name": sh.get("name"), "kind": kind,
+                                               "title": sh.get("title"), "genre": pub.get("genre") or "", "description": pub.get("description") or "",
+                                               "show": sid, "driveId": sh["driveId"], "airDate": sh.get("airDate") or "", "status": "new"}, {"t": now})
+                print(f"publish: {sh.get('name')} - {sh.get('title')} aired, goes on {kind}")
+            self.patch(f"shows/{sid}", {"pubOpen": False})
+
+    def copy_in_drive(self, fid, name, parent):
+        """Copies a file inside Drive (no download); returns the id of the copy."""
+        q = name.replace(chr(92), "").replace(chr(39), chr(92) + chr(39))
+        r = self.g.get(f"{DRIVE}/drive/v3/files", params={"q": f"name = '{q}' and '{parent}' in parents and trashed = false",
+                                                          "fields": "files(id)"}, timeout=30); r.raise_for_status()
+        if r.json().get("files"):  # already copied in an earlier run
+            return r.json()["files"][0]["id"]
+        r = self.g.post(f"{DRIVE}/drive/v3/files/{fid}/copy", params={"fields": "id", "supportsAllDrives": "true"},
+                        json={"name": name, "parents": [parent]}, timeout=120); r.raise_for_status()
+        return r.json()["id"]
+
+    def show_cover(self, sid, conf, name, parent):
+        """Cover of a show's Mixcloud/SoundCloud upload: its promo photo, else the best photo from "Your page", as JPEG of at
+        most 2000 px. Returns the Drive id, or "" when there is no usable photo (then it goes up without a cover)."""
+        import io
+        from PIL import Image, ImageOps
+        sh = self.get(f"shows/{sid}") or {}
+        for pick in (lambda: self.promo_photo(sh, conf), lambda: self.poster_photo(sh.get("slug") or "", conf)):
+            try:
+                link = pick()
+                if not link:
+                    continue
+                r = self.g.get(f"{DRIVE}/drive/v3/files/{link.replace(OPEN, '')}", params={"alt": "media", "supportsAllDrives": "true"}, timeout=120)
+                r.raise_for_status()
+                img = ImageOps.exif_transpose(Image.open(io.BytesIO(r.content))).convert("RGB")  # HEIC fails here: next photo
+                img.thumbnail((2000, 2000))
+                buf = io.BytesIO(); img.save(buf, "JPEG", quality=88); data = buf.getvalue()
+                up = self.g.post(f"{DRIVE}/upload/drive/v3/files", params={"uploadType": "resumable", "fields": "id"},
+                                 headers={"X-Upload-Content-Type": "image/jpeg", "X-Upload-Content-Length": str(len(data))},
+                                 json={"name": name, "parents": [parent]}, timeout=30); up.raise_for_status()
+                r = requests.put(up.headers["Location"], data=data, timeout=300); r.raise_for_status()
+                return r.json()["id"]
+            except Exception as e:
+                print(f"publish: cover of {sh.get('title')} not usable: {e}")
+        return ""
+
+    def visibility(self, conf):
+        """Uploads on Mixcloud and SoundCloud are only visible while the residency is active (Dragan 08.12. and 25.12.2026):
+        hidden when it ends, visible again when the DJ is back, never deleted. Mixcloud: set to unlisted / published here.
+        SoundCloud: the wish goes into column K of the sheet, ISR's uploader on the server switches the track and answers
+        in column L. publish/{id}.hidden notes the state. Reposts are the DJ's own tracks and stay as they are."""
+        tok, edits = os.environ.get("MIXCLOUD_TOKEN", "").strip(), 0
+        for rid, q in self.query("publish", "status", "done"):
+            kind, url = q.get("kind"), q.get("url") or ""
+            if kind not in ("mixcloud", "soundcloud") or not url or not q.get("sheetRow"):
+                continue
+            hide = not self.residency(q.get("uid"), q.get("slug"))
+            if bool(q.get("hidden")) == hide:
+                continue
+            if edits >= VISIBILITY_EDITS:
+                break
+            edits += 1
+            if kind == "mixcloud":
+                if not tok:
+                    continue
+                key = "/" + url.split("mixcloud.com/", 1)[-1].strip("/") + "/"
+                r = requests.post(f"{os.environ.get('MIXCLOUD_API', 'https://api.mixcloud.com')}/upload{key}edit/",
+                                  headers={"Authorization": "Bearer " + tok}, data={"unlisted" if hide else "publish": "1"}, timeout=60)
+                if not r.ok:  # e.g. Mixcloud's edit limit: next run
+                    print(f"publish: visibility of {key} not changed: {r.status_code} {r.text[:200]}"); continue
+            else:
+                sheet, tab = self.sheet, self.tab
+                self.sheet, self.tab = PUBLISH[kind]["sheet"], "'Form Responses 1'"
+                try:
+                    if not conf.get("publishVisCol"):
+                        self.write("K1:L1", [["Visibility (Website)", "Visibility (Bot)"]])
+                        self.patch("config/drive", {"publishVisCol": True}); conf["publishVisCol"] = True
+                    self.write(f"K{q['sheetRow']}", [["private" if hide else "public"]])
+                finally:
+                    self.sheet, self.tab = sheet, tab
+            self.patch(f"publish/{rid}", {"hidden": hide})
+            print(f"publish: {q.get('name')} - {q.get('title')} on {kind} {'hidden (residency over)' if hide else 'visible again (residency active)'}")
+
     PUBLISH_LABEL = {"mixcloud": "Mixcloud", "soundcloud": "SoundCloud", "repost": "Repost"}
 
     def publish(self, conf):
@@ -837,12 +973,17 @@ class Archive:
                     self.patch(f"publish/{rid}", {"status": "sent", "sheetRow": n}); rows += 1
                     continue
                 base = re.sub(r"[\\/:*?\"<>|]+", "", f"{q.get('title') or 'Mix'} - {q.get('name') or ''}").strip(" -")[:150]
-                if not q.get("path"):
+                if not q.get("path") and not q.get("driveId"):
                     self.patch(f"publish/{rid}", {"status": "error", "error": "no mix"}); continue
                 # the DJ's own file as uploaded (MP3, or WAV/AIFF/FLAC for the better quality), name keeps its type
                 ext = (q.get("fileName") or "").rsplit(".", 1)[-1].lower() if "." in (q.get("fileName") or "") else "mp3"
                 mime = {"mp3": "audio/mpeg", "wav": "audio/wav", "aif": "audio/aiff", "aiff": "audio/aiff", "flac": "audio/flac", "m4a": "audio/mp4"}.get(ext, "audio/mpeg")
-                mp3, cover = self.copy(q["path"], f"{base}.{ext}", place["mp3"], mime)[0], ""; copied += 1
+                if q.get("driveId"):  # from the show upload: the mix is in Drive already (from_shows)
+                    base = f"{base} ({q.get('airDate')})"  # weekly shows often keep their title
+                    mp3 = self.copy_in_drive(q["driveId"], f"{base}.mp3", place["mp3"])
+                    cover = self.show_cover(q.get("show"), conf, base + " - COVER.jpg", place["cover"]); copied += 1
+                else:
+                    mp3, cover = self.copy(q["path"], f"{base}.{ext}", place["mp3"], mime)[0], ""; copied += 1
                 if q.get("coverPath"):
                     cover = self.copy(q["coverPath"], base + " - COVER.jpg", place["cover"], "image/jpeg")[0]; copied += 1
                 n = self.next_row("A")
@@ -872,6 +1013,9 @@ class Archive:
                 url = next((w for w in bot.split() if w.startswith("https://")), "")
                 if bot.upper().startswith("OK") and url:
                     self.patch(f"publish/{rid}", {"status": "done", "url": url})
+                    if q.get("kind") == "mixcloud" and q.get("show") and "mixcloud.com/" in url:
+                        # the show archive plays this upload and doesn't make its own (mixcloud_archive.py)
+                        self.patch(f"shows/{q['show']}", {"mixcloudKey": "/" + url.split("mixcloud.com/", 1)[1].strip("/") + "/"})
                     if q.get("kind") == "mixcloud" and q.get("host"):
                         self.host(rid, url, q["host"])
                 elif q.get("bot") != bot:

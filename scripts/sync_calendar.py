@@ -733,6 +733,13 @@ def main():
                     print(out)
             except Exception as e:
                 print("track plays failed:", e)
+            try:  # shows ticked for Mixcloud/SoundCloud: note when they are on air (show_aired.py)
+                import show_aired
+                out = show_aired.poll(s, project)
+                if "nothing new" not in out:
+                    print(out)
+            except Exception as e:
+                print("show aired check failed:", e)
             try:  # self sign-up: confirmation links go out within a minute (access_requests.py)
                 import access_requests
                 out = access_requests.run(s, project)
