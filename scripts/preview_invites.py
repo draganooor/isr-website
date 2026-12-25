@@ -138,9 +138,10 @@ def main():
                    if hashlib.sha256(d["name"].rsplit("/", 1)[1].lower().encode()).hexdigest()[:16] == want), None)
         if not to:
             raise SystemExit("test: no admin with that hash")
-        fs.add("mail", {**GUEST_FROM, "to": to, "kind": "preview-invite-test", "t": dt.datetime.now(dt.timezone.utc),
-                        "message": render("preview", name="DJ Name", link=f"{SITE}resident/", site=SITE)})
-        print("test mail queued")
+        for lang in [x.strip() for x in os.environ.get("TEST_LANG", "").split(",") if x.strip()] or ["en"]:
+            fs.add("mail", {**GUEST_FROM, "to": to, "kind": "preview-invite-test", "t": dt.datetime.now(dt.timezone.utc),
+                            "message": render("preview", name="DJ Name", link=f"{SITE}resident/", site=SITE, lang=lang)})
+            print("test mail queued", lang)
         return
     ml_active, ml_mail = mailerlite(s, project, os.environ["MAILERLITE"], ms) if os.environ.get("MAILERLITE") else (None, {})
     if ml_mail:
