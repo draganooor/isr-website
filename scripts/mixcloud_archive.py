@@ -530,10 +530,21 @@ class Mixcloud(archive_drive.Archive):
                 if air and air + dt.timedelta(hours=SHOW_HOURS) <= now:  # shows still to come don't take the place of aired ones
                     shows.append((f, fresh))
             shows.sort(key=lambda x: (x[1]["airDate"], x[1]["airTime"], x[0]["createdTime"]), reverse=True)
-            seen = set()
+            # the same show sent more than once (same title less than a week apart): only one counts, the one on Mixcloud if any
+            on_mc = lambda f: str((have.get(f["id"]) or {}).get("mixcloudKey") or "").startswith("/")
+            groups = []
+            for f, fresh in shows:
+                day = dt.date.fromisoformat(fresh["airDate"])
+                g = next((g for g in groups if g[0] == key(fresh["title"]) and (g[1] - day).days < 7), None)
+                if g:
+                    g[2].append((f, fresh))
+                else:
+                    groups.append((key(fresh["title"]), day, [(f, fresh)]))
+            shows = [next((x for x in g[2] if on_mc(x[0])), g[2][0]) for g in groups]
+            n = 0
             for f, fresh in shows:
                 sh = have.get(f["id"])
-                if len(seen) >= r["last"] and not str((sh or {}).get("mixcloudKey") or "").startswith("/"):
+                if n >= r["last"] and not on_mc(f):
                     continue  # older ones only when they are on Mixcloud already: they stay listed until the newer ones are too
                 twin = self.same_show(fresh, site)
                 if twin:
@@ -542,10 +553,7 @@ class Mixcloud(archive_drive.Archive):
                         hand = {k: sh[k] for k in ("mixcloudKey", "mixcloudCover", "mixcloudName") if sh.get(k)}
                         self.patch(f"shows/{sid}", hand); x.update(hand)  # already on Mixcloud: not uploaded a second time
                     continue
-                twin = (key(fresh["title"]), fresh["airDate"])
-                if twin in seen:
-                    continue  # the same show sent twice: only one counts
-                seen.add(twin)
+                n += 1
                 if not sh:
                     sh = {"status": "done", "driveId": f["id"], **fresh}
                     self.patch(f"archiveDrive/{f['id']}", sh)
