@@ -971,6 +971,54 @@
    "end": "2027-01-01T19:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/dworak-20270101T1700.ics"
+  },
+  {
+   "start": "2027-01-09T19:00:00+01:00",
+   "end": "2027-01-09T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dworak-20270109T1800.ics"
+  },
+  {
+   "start": "2027-01-16T20:00:00+01:00",
+   "end": "2027-01-16T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dworak-20270116T1900.ics"
+  },
+  {
+   "start": "2027-01-23T20:00:00+01:00",
+   "end": "2027-01-23T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dworak-20270123T1900.ics"
+  },
+  {
+   "start": "2027-01-30T19:00:00+01:00",
+   "end": "2027-01-30T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dworak-20270130T1800.ics"
+  },
+  {
+   "start": "2027-02-06T18:00:00+01:00",
+   "end": "2027-02-06T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dworak-20270206T1700.ics"
+  },
+  {
+   "start": "2027-02-13T19:00:00+01:00",
+   "end": "2027-02-13T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dworak-20270213T1800.ics"
+  },
+  {
+   "start": "2027-02-20T18:00:00+01:00",
+   "end": "2027-02-20T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dworak-20270220T1700.ics"
+  },
+  {
+   "start": "2027-02-27T20:00:00+01:00",
+   "end": "2027-02-27T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dworak-20270227T1900.ics"
   }
  ],
  "el-ay-kay": [
