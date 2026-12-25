@@ -17,7 +17,7 @@ Then each confirmed request is checked once against Patreon:
 
 Needs the repository secret PATREON_TOKEN (already used by the Patreon sync). Without it every request goes to ISR."""
 import datetime as dt, json, os, re, secrets, time
-from paypal_donations import FS, render, SITE
+from paypal_donations import FS, render, mail_lang, SITE
 import sync_patreon
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -226,7 +226,7 @@ def run(s, project):
                                      "disabled": False, "via": "patreon", "t": now})
             fs.set(f"requests/{uid}", {"status": "approved", "check": "patreon", "checkedAt": now})
             fs.add("mail", {"to": q["email"], "kind": "welcome", "t": now,
-                            "message": render("welcome", name=r["name"], link=SITE + "resident/", site=SITE, self=True)})
+                            "message": render("welcome", name=r["name"], link=SITE + "resident/", site=SITE, self=True, lang=mail_lang(fs, q["email"]))})
             linked += 1
             continue
         if ms is not None:

@@ -41,7 +41,8 @@ WHY2 = {
     "frankie-wright": ["dark", "cut"], "cfbt": ["bright"], "pkb": ["selfie", "busy"], "dj-ronybee": ["filter", "gaze"],
     "mourad-kohail": ["small"], "nick-sancilio": ["text"], "p-la-cangri-boss-of-the-block": ["gaze"],
 }
-LANGS = {"en", "de", "es", "it", "fr", "pt", "nl", "da", "cs", "el", "et", "fi", "hu", "bg", "hr", "bs", "sr", "tr", "ja"}
+LANGS = {"en", "de", "es", "it", "fr", "pt", "nl", "da", "cs", "el", "et", "fi", "hu", "bg", "hr", "bs", "sr", "tr", "ja",
+         "ar", "he", "pl", "ro", "sk", "sl", "mk", "sq", "sv", "no", "lt", "lv", "ru", "uk", "ca", "zh", "ko", "hi", "id", "vi", "th"}
 
 
 def lang_of(accs):
@@ -52,7 +53,7 @@ def lang_of(accs):
     for a in accs:
         for l in a.get("langs") or []:
             c = str(l).lower().split("-")[0]
-            c = "sr" if c == "sh" else c
+            c = {"sh": "sr", "nb": "no", "nn": "no", "iw": "he", "in": "id"}.get(c, c)
             if c in LANGS:
                 return c
     return "en"

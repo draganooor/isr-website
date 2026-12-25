@@ -3,7 +3,9 @@
 // the Drive folder "RE Rotation Tracks" with a row in its sheet (scripts/archive_drive.py). Ablehnen = no mail, files deleted.
 // The calendar sync notes every play (shown to the resident in "Your Tracks") and takes the tracks out once the resident's access ends (scripts/track_plays.py).
 import { db, st, fsM, stM, $, esc, mb, setMsg, niceError } from "../portal/fb.js";
-import { TRACK_MAIL, trackAcceptMail } from "../portal/track-mail.js?v=3";
+import { TRACK_MAIL, trackAcceptMail } from "../portal/track-mail.js?v=4";
+import { queueMail } from "../portal/mail-queue.js?v=1";
+import { untranslated } from "../portal/mail-text.js?v=1";
 
 const SITE = new URL("../", location.href).href;
 const fmtTs = t => t?.toDate ? t.toDate().toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
@@ -96,7 +98,7 @@ document.addEventListener("click", async e => {
       if (!confirm(`„${x.title}“ von ${x.name} annehmen? Die Zusage-Mail geht an ${a.email}.`)) return;
       t.disabled = true;
       const cover = x.coverPath ? await url(x.coverPath).catch(() => "") : "";
-      await fsM.addDoc(fsM.collection(db, "mail"), { to: a.email, message: trackAcceptMail(MAILCFG, { name: x.name, title: x.title, site: SITE, cover }), kind: "track-accept", t: fsM.serverTimestamp() });
+      await queueMail(db, fsM, "trackAccept", { cfg: MAILCFG, name: x.name, title: x.title, site: SITE, cover }, { to: a.email, kind: "track-accept" });
       await fsM.updateDoc(fsM.doc(db, "tracks", id), { status: "approved", approvedAt: fsM.serverTimestamp(), coverUrl: cover, plays: 0 });
     }
     if (d.tdecline) {
@@ -126,7 +128,9 @@ document.addEventListener("click", async e => {
 $("#trackMailForm").addEventListener("submit", async e => {
   e.preventDefault();
   const next = Object.fromEntries(FIELDS.map(k => [k, $("#tm_" + k).value.trim()]));
-  try { await fsM.setDoc(fsM.doc(db, "config", "trackMail"), next); MAILCFG = next; setMsg($("#tmMsg"), "Gespeichert ✓", "ok"); }
+  try { await fsM.setDoc(fsM.doc(db, "config", "trackMail"), next); MAILCFG = next;
+    const n = FIELDS.flatMap(k => untranslated(next[k])).length;  // see admin/guests.js
+    setMsg($("#tmMsg"), "Gespeichert ✓" + (n ? ` ${n} Textstellen sind noch nicht übersetzt und erscheinen in allen Sprachen so wie hier. Sag Claude Bescheid, dann werden sie übersetzt.` : ""), "ok"); }
   catch (err) { setMsg($("#tmMsg"), niceError(err, true), "err"); }
 });
 const preview = make => () => {

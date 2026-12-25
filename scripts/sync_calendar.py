@@ -555,7 +555,7 @@ def show_reminders(s, fs, now):
         f.set(f"guests/{gid}", {"reminderFor": g["airDate"]})  # mark first: never two reminders
         hour = int(str(g.get("airTime") or "0")[:2])
         msg = pp.render("reminder", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE, date=_when(g["airDate"]),
-                        time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", slot=SLOT_LABEL.get(g.get("bookedKind"), "Guest slot"), mc=mc_link(g))
+                        time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", slot=SLOT_LABEL.get(g.get("bookedKind"), "Guest slot"), mc=mc_link(g), lang=pp.mail_lang(f, g["email"]))
         f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-reminder", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
         n += 1
     return n
@@ -576,7 +576,7 @@ def booked_mail(s, fs, g, date, hour, freed=()):
     cfg = f.get("config/guestMail") or {}
     msg = pp.render("booked", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE,
                     date=_when(date), time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", mc=mc_link(g),
-                    replaced=" and ".join(f"{_when(d)}, {h:02d}:00 – {(h + 1) % 24:02d}:00" for d, h in freed))
+                    replaced=" and ".join(f"{_when(d)}, {h:02d}:00 – {(h + 1) % 24:02d}:00" for d, h in freed), lang=pp.mail_lang(f, g["email"]))
     f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-booked", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
 
 
