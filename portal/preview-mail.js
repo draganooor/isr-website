@@ -46,7 +46,7 @@ export function previewMail({ name, link, site }) {
     </td></tr></table>
   </td></tr>
   <tr><td align="center" style="padding:8px 32px 0 32px;font:400 13px/19px Helvetica,Arial,sans-serif;color:#8d857a">Choose a password and you're in. The button stays valid for 30 days, your 14 days start when you first open Mission Control.</td></tr>
-  ${P("Want to come back? Rejoin as a resident right inside Mission Control and your login becomes your full Mission Control within a few minutes. No need to wait for the start of a month: your residency starts the moment you join and always runs for a full month from that day.", "28px 36px 36px 36px")}
+  ${P("Want to come back? Rejoin as a resident right inside Mission Control and your login becomes your full Mission Control within a few minutes. You can join anytime. Your residency starts the moment you join and always runs for a full month from that day.", "28px 36px 36px 36px")}
 </table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px"><tr><td align="center" style="padding:22px 16px;font:400 12px/18px Helvetica,Arial,sans-serif;color:#6b645b">
   Ibiza Stardust Radio · House, deep, afro and melodic from residents around the world<br>
@@ -71,7 +71,7 @@ As a former resident, you're invited to look around Mission Control for 14 days,
 Open your preview (choose a password and you're in; the link stays valid for 30 days, your 14 days start when you first open Mission Control):
 ${link}
 
-Want to come back? Rejoin as a resident right inside Mission Control and your login becomes your full Mission Control within a few minutes. No need to wait for the start of a month: your residency starts the moment you join and always runs for a full month from that day.
+Want to come back? Rejoin as a resident right inside Mission Control and your login becomes your full Mission Control within a few minutes. You can join anytime. Your residency starts the moment you join and always runs for a full month from that day.
 
 Ibiza Stardust Radio
 https://www.instagram.com/ibizastardustradio
