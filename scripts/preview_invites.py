@@ -14,6 +14,15 @@ Joining Patreon again unlocks the login and makes it a resident login by itself 
 The mail (portal/preview-mail.js) carries a one-time welcome link resident/?invite=<token> (invites/, valid 30 days):
 the DJ picks a password there, same as the welcome link from the admin page.
 
+MailerLite export (Dragan 25.12.2026, MAILERLITE=<Drive file id> of the CSV export of the active subscribers with the
+columns Email, Name, Last name, DJ Name, Insta handle; read with ISR's Google account, archive_drive.Archive.connect):
+- former residents without an email at Patreon get the address whose name, DJ name or Instagram handle matches one of
+  their Patreon names exactly (normalized), only if exactly one address matches and that address matches nobody else and
+  is no Patreon member's address,
+- former residents with an email at Patreon are only written to if that address is an active MailerLite subscriber
+  (not unsubscribed or bounced there).
+The most recent former residents go first (last charge).
+
 Run by hand (.github/workflows/preview-invites.yml):
   MODE=count  only counts, writes and sends nothing
   MODE=send   makes the logins and sends the mails, one every GAP seconds (spread out, like the launch mail)
@@ -47,6 +56,58 @@ def all_access(s, fs):
             return out
 
 
+def _n(x):
+    x = unicodedata.normalize("NFKD", x or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]", "", x)
+
+
+def _strip(k):
+    return re.sub(r"^(dj|deejay)|(dj|deejay|official|music)$", "", k)
+
+
+def _keys(names):
+    out = set()
+    for nm in names:
+        k = _n(nm)
+        for kk in (k, _strip(k)):
+            if len(kk) >= 5:
+                out.add(kk)
+    return out
+
+
+def mailerlite(s, project, file_id, ms):
+    """(active subscriber addresses, {member id: address} for former residents without an email at Patreon)."""
+    import csv, io
+    from archive_drive import Archive
+    ar = Archive(s, project)
+    if not ar.connect():
+        raise SystemExit("MailerLite export: ISR's Google account is not connected")
+    r = ar.g.get(f"https://www.googleapis.com/drive/v3/files/{file_id}", params={"alt": "media"}, timeout=120); r.raise_for_status()
+    rows = list(csv.DictReader(io.StringIO(r.content.decode("utf-8-sig"))))
+    active = {x["Email"].strip().lower() for x in rows if x.get("Email")}
+    known = {m["email"] for m in ms if m["email"]}
+    idx = {}
+    for x in rows:
+        e = (x.get("Email") or "").strip().lower()
+        if not e or e in known:
+            continue
+        ks = {_n((x.get("Name") or "") + (x.get("Last name") or ""))} | _keys([x.get("DJ Name") or "", x.get("Insta handle") or ""])
+        for k in ks:
+            if len(k) >= 5:
+                idx.setdefault(k, set()).add(e)
+    found = {}
+    for m in ms:
+        if m["status"] != "former_patron" or m["email"]:
+            continue
+        hits = set().union(*[idx.get(k, set()) for k in _keys(m["names"])] or [set()])
+        if len(hits) == 1:
+            found[m["id"]] = next(iter(hits))
+    taken = {}
+    for mid, e in found.items():
+        taken[e] = taken.get(e, 0) + 1
+    return active, {mid: e for mid, e in found.items() if taken[e] == 1}
+
+
 def main():
     mode = os.environ.get("MODE", "count")
     only = {x.strip() for x in os.environ.get("ONLY", "").split(",") if x.strip()}
@@ -69,6 +130,9 @@ def main():
     def page_of(m):
         return by_slug.get(manual.get(m["id"])) or next((by_key[nkey(n)] for n in m["names"] if n and len(nkey(n)) >= 3 and nkey(n) in by_key), None)
 
+    ml_active, ml_mail = mailerlite(s, project, os.environ["MAILERLITE"], ms) if os.environ.get("MAILERLITE") else (None, {})
+    if ml_mail:
+        ms = [{**m, "email": ml_mail[m["id"]], "fromMailerlite": True} if m["id"] in ml_mail else m for m in ms]
     pay_mail = {m["email"] for m in ms if paying(m) and m["email"]}
     pay_ids = {m["id"] for m in ms if paying(m)}
     acc = all_access(s, fs)
@@ -79,7 +143,7 @@ def main():
     acc_pid = {a.get("pid"): uid for uid, a in acc.items() if a.get("pid")}
     used_slugs = set(by_slug) | {a.get("slug") for a in acc.values() if a.get("slug")}
 
-    n = {"former": 0, "no email": 0, "pays again": 0, "excluded": 0, "always active": 0, "already invited": 0, "guest login": 0,
+    n = {"former": 0, "no email": 0, "email from MailerLite": 0, "not active in MailerLite": 0, "pays again": 0, "excluded": 0, "always active": 0, "already invited": 0, "guest login": 0,
          "locked by ISR": 0, "active login": 0, "to invite": 0, "sent": 0}
     seen = set()
     todo = []
@@ -92,6 +156,10 @@ def main():
         mail = m["email"]
         if not mail:
             n["no email"] += 1; continue
+        if m.get("fromMailerlite"):
+            n["email from MailerLite"] += 1
+        elif ml_active is not None and mail not in ml_active:
+            n["not active in MailerLite"] += 1; continue
         if mail in pay_mail:
             n["pays again"] += 1; continue
         if mail in seen:
@@ -114,6 +182,7 @@ def main():
             if not a.get("disabled"):
                 n["active login"] += 1; continue
         todo.append((m, p, uid, a))
+    todo.sort(key=lambda x: x[0].get("charge") or "", reverse=True)  # the most recent former residents first
     n["to invite"] = len(todo)
     if limit:
         todo = todo[:limit]
