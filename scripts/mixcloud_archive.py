@@ -11,14 +11,15 @@ player on the resident page plays them.
    Who has the archive: residents with the paid add-on ("archive": true in residents.json, set by the Patreon sync), and
    during the free month (FREE_MONTHS from the launch date on the admin page, config/mixcloud "launch"; already before it)
    every paying resident alike, also those without a page yet (private/paying, see patreon_logins.py), with their
-   SHOWS latest shows (the add-on too). Old shows in Drive are found by the resident's names (page, Patreon, "archiveDrive").
-2. Shows of residents with the archive, marked as aired on the admin page
-   ("Programmiert", status "done") and copied to Google Drive (archive_drive.py), are uploaded unlisted once their air time
-   is over. At most one upload per run. A show the resident already put publicly on the channel (same title and DJ) is
+   SHOWS latest shows (the add-on too). Old shows in Drive are found by the e-mail and DJ name in the sheet, see owner().
+2. Shows of residents with the archive that really aired (heard on Radio King: airedAt, show_aired.py; or marked
+   "Programmiert" on the admin page, status "done") and copied to Google Drive (archive_drive.py), are uploaded unlisted
+   once their air time is over. At most one upload per run. A show the resident already put publicly on the channel (same title and DJ) is
    only linked, not uploaded again. config/mixcloud "from" (admin page, optional): shows that aired earlier are left out.
    Shows from before the website's resident upload (ISR's old upload form) are taken straight from the Drive folder
-   "RE MP3 File": "archiveDrive": ["Name as in the file names"] on a resident in residents.json; the old form named the files
-   "<show title> - <name>.mp3". Those are kept in Firestore "archiveDrive" (one document per Drive file).
+   "RE MP3 File". The old form named the files "<file name> - <name of the Google account>.mp3", which is often not the DJ
+   name, so the sheet says whose show it is; "archiveDrive": ["Name as in the file names"] on a resident in residents.json
+   is only needed where neither e-mail nor DJ name fits. Those are kept in Firestore "archiveDrive" (one document per Drive file).
    PayPal subscribers of the show archive (private/archivePaid, see paypal_archive.py) get ALL their shows.
    "archiveLast": N on a resident in residents.json (set by hand, e.g. for a test) limits the archive to their N latest shows.
 3. public/archive (readable by everyone) lists the shows of each resident with the add-on; the resident page shows them.
@@ -58,6 +59,7 @@ LIMIT_NOTE = "Mixcloud-Upload-Limit"  # start of the admin card note while Mixcl
 _cache = {"t": None, "user": None, "shows": {}}
 _drive = {"t": None, "files": []}
 _covers = {"t": None, "map": {}}
+_mails = {"t": None, "map": {}}
 # Dragan, 10.12.2026: automatic uploads are for the show archive only and stay unlisted; a resident who wants a show
 # publicly on the channel asks for it in the resident area (archive_drive.publish → ISR's uploader), as with the old form
 AUTO_PUBLIC = False
@@ -291,9 +293,10 @@ class Mixcloud(archive_drive.Archive):
         return j["result"].get("key") or "-"  # "-": uploaded, key unknown (never uploaded again, not listed)
 
     def sheet(self):
-        """{Drive id of a show's MP3: {"dj", "title", "day", "time", "cover"}} from the sheet "4. Resident Upload", the row
+        """{Drive id of a show's MP3: {"dj", "title", "day", "time", "cover", "mail", "site"}} from the sheet "4. Resident Upload", the row
         the old form and archive_drive.py wrote for each show: B DJ name, D name of the mix, E broadcasting day (dd.mm.yyyy),
-        F broadcasting time, G MP3 link, H cover link. Read again at most every DRIVE_MINUTES."""
+        F broadcasting time, G MP3 link, H cover link, I e-mail; L/M caption and status, only filled in for uploads from
+        Mission Control ("site"). Read again at most every DRIVE_MINUTES."""
         now = dt.datetime.now(TZ)
         if _covers["t"] and now - _covers["t"] < dt.timedelta(minutes=DRIVE_MINUTES):
             return _covers["map"]
@@ -301,10 +304,10 @@ class Mixcloud(archive_drive.Archive):
         sheet, tab = conf.get("sheetId") or archive_drive.SHEET_ID, "'" + (conf.get("sheetTab") or archive_drive.SHEET_TAB) + "'"
         out = {}
         try:
-            r = self.g.get(f"{archive_drive.SHEETS}/v4/spreadsheets/{sheet}/values/{tab}!A:H", timeout=60); r.raise_for_status()
+            r = self.g.get(f"{archive_drive.SHEETS}/v4/spreadsheets/{sheet}/values/{tab}!A:M", timeout=60); r.raise_for_status()
             fid = lambda x: (re.search(r"(?:id=|/d/)([\w-]{20,})", x or "") or [None, None])[1]
             for row in r.json().get("values", []):
-                row = (row + [""] * 8)[:8]
+                row = (row + [""] * 13)[:13]
                 mp3 = fid(row[6])
                 if not mp3:
                     continue
@@ -312,7 +315,8 @@ class Mixcloud(archive_drive.Archive):
                 day = f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}" if m else ""
                 t = re.match(r"^\s*(\d{1,2}):(\d{2})", row[5])
                 out[mp3] = {"dj": row[1].strip(), "title": row[3].strip(), "day": day,
-                            "time": f"{int(t.group(1)):02d}:{t.group(2)}" if t else "", "cover": fid(row[7]) or ""}
+                            "time": f"{int(t.group(1)):02d}:{t.group(2)}" if t else "", "cover": fid(row[7]) or "",
+                            "mail": row[8].strip().lower(), "site": bool(row[11].strip() or row[12].strip())}
         except Exception as e:
             print("mixcloud: the sheet is not readable:", e)
             return _covers["map"]
@@ -417,61 +421,133 @@ class Mixcloud(archive_drive.Archive):
                 "q": f"'{folder}' in parents and trashed = false", "pageSize": 1000, "fields": "nextPageToken,files(id,name,createdTime)",
                 "supportsAllDrives": "true", "includeItemsFromAllDrives": "true", **({"pageToken": token} if token else {})}, timeout=60)
             j.raise_for_status(); j = j.json()
-            out += [f for f in j.get("files", []) if f["name"].lower().endswith(".mp3") and " - " in f["name"]]
+            out += [f for f in j.get("files", []) if f["name"].lower().endswith(".mp3")]
             token = j.get("nextPageToken")
             if not token:
                 break
         _drive.update(t=now, files=out)
         return out
 
-    def drive_shows(self, res):
-        """Shows of the old upload form in the Drive folder ("<show title> - <name>.mp3") of residents with the archive:
-        [(path, show)]. A file belongs to a resident when its name part is one of theirs: "archiveDrive" in residents.json,
-        their page name, or their names on Patreon (private/paying). A name that fits two residents is left out."""
+    def site_shows(self):
+        """Shows uploaded in Mission Control that aired: {id: show}. Aired = heard on Radio King (airedAt, show_aired.py; day
+        and time are then the real ones, not what the DJ typed) or marked "Programmiert" by ISR (status "done")."""
+        q = {"structuredQuery": {"from": [{"collectionId": "shows"}], "where": {"fieldFilter": {
+            "field": {"fieldPath": "airedAt"}, "op": "GREATER_THAN", "value": {"timestampValue": "2026-01-01T00:00:00Z"}}}}}
+        r = self.s.post(self.fs + ":runQuery", json=q, timeout=30); r.raise_for_status()
+        out = {i: x for i, x in self.query("shows", "status", "done")}
+        for d in r.json():
+            if d.get("document"):
+                out[d["document"]["name"].rsplit("/", 1)[1]] = {k: archive_drive._val(v) for k, v in d["document"].get("fields", {}).items()}
+        for sh in out.values():
+            if sh.get("airedAt"):
+                # a show starts up to a minute before or after the full hour
+                at = (dt.datetime.fromisoformat(sh["airedAt"].replace("Z", "+00:00")) + dt.timedelta(minutes=5)).astimezone(TZ)
+                sh.update(typedAt=(sh.get("airDate"), sh.get("airTime")), airDate=at.date().isoformat(), airTime=f"{at:%H}:00" if at.minute < 10 else f"{at:%H:%M}")
+        return out
+
+    def mails(self):
+        """{login e-mail: slugs} of Mission Control (access/), read again at most every DRIVE_MINUTES."""
+        now = dt.datetime.now(TZ)
+        if _mails["t"] and now - _mails["t"] < dt.timedelta(minutes=DRIVE_MINUTES):
+            return _mails["map"]
+        out, token = {}, None
+        for _ in range(100):
+            r = self.s.get(f"{self.fs}/access", params={"pageSize": 300, "mask.fieldPaths": ["email", "slug", "role"],
+                                                        **({"pageToken": token} if token else {})}, timeout=30)
+            r.raise_for_status(); j = r.json()
+            for d in j.get("documents", []):
+                a = {k: archive_drive._val(v) for k, v in d.get("fields", {}).items()}
+                if a.get("email") and a.get("slug") and a.get("role") not in ("guest", "preview"):
+                    out.setdefault(a["email"].strip().lower(), set()).add(a["slug"])
+            token = j.get("nextPageToken")
+            if not token:
+                break
+        _mails.update(t=now, map=out)
+        return out
+
+    @staticmethod
+    def owner(f, info, mails, names):
+        """The resident a file of the old upload form belongs to, or None: by the e-mail in the form, else the DJ name in the
+        form, else the name at the end of the file name (the DJ's Google account). A name that fits two residents doesn't count."""
+        tail = f["name"][:-4].rsplit(" - ", 1)[1] if " - " in f["name"] else ""
+        for slugs in (mails.get(info.get("mail") or ""), names.get(nkey(info.get("dj"))), names.get(nkey(tail))):
+            if slugs and len(slugs) == 1:
+                return next(iter(slugs))
+        return None
+
+    def same_show(self, sh, site):
+        """The aired Mission Control upload that is the same show as sh from the old form, or None: some DJs sent a show with
+        both (same title less than a week apart), or replaced the form's mix by a new one for the same air time."""
+        for sid, x in site.items():
+            if x.get("slug") != sh["slug"]:
+                continue
+            days = abs((dt.date.fromisoformat(x["airDate"]) - dt.date.fromisoformat(sh["airDate"])).days) if x.get("airDate") else 99
+            if (key(x.get("title")) == key(sh["title"]) and days < 7
+                    or (sh["airDate"], sh["airTime"]) in ((x.get("airDate"), x.get("airTime")), x.get("typedAt"))):
+                return sid, x
+        return None
+
+    def drive_shows(self, res, site):
+        """Aired shows of the old upload form in the Drive folder, of residents with the archive: [(path, show)]. Whose show
+        it is: owner(). Uploads from Mission Control lie in the same folder; they come from site_shows() instead."""
         want = {slug: r for slug, r in res.items() if r.get("on")}
         if not want:
             return []
         if not self.g.headers.get("Authorization") and not archive_drive.Archive.connect(self):
             return []
-        owner = {}
+        names = {}
         for slug, r in want.items():
             for k in set([nkey(n) for n in [r.get("name")]] + list(r.get("keys") or [])):
                 if len(k) >= 3:
-                    owner.setdefault(k, set()).add(slug)
+                    names.setdefault(k, set()).add(slug)
             for k in {nkey(n) for n in r.get("archiveDrive") or []}:  # set by hand: any length ("DJ BK")
                 if k:
-                    owner.setdefault(k, set()).add(slug)
+                    names.setdefault(k, set()).add(slug)
         have = {i: x for i, x in self.query("archiveDrive", "status", "done")}
-        by = {}
+        rows, by = self.sheet(), {}
+        if not rows:  # without it most shows have no owner, and the lists on the resident pages would shrink
+            raise RuntimeError("Sheet „4. Resident Upload“ gerade nicht lesbar, nächster Versuch in 5 Minuten")
+        mails = {m: {x for x in slugs if x in want} for m, slugs in self.mails().items()}
+        now = dt.datetime.now(TZ)
         for f in self.drive_files():
-            nm = f["name"][:-4].rsplit(" - ", 1)[1].strip()
-            slugs = owner.get(nkey(nm)) or set()
-            if len(slugs) == 1:
-                by.setdefault(next(iter(slugs)), []).append((f, nm))
-        rows = self.sheet()
+            info = rows.get(f["id"]) or {}
+            if info.get("site") or re.match(r"\d{4}-\d{2}-\d{2}_\d{4}_", f["name"]):  # Mission Control (archive_drive.py)
+                continue
+            slug = self.owner(f, info, mails, names)
+            if slug:
+                by.setdefault(slug, []).append((f, info))
         out = []
         for slug, files in by.items():
             r = want[slug]
             shows = []
-            for f, nm in files:
+            for f, info in files:
                 # title, DJ name and air date as the DJ wrote them in the form (sheet), else from the file name
-                info = rows.get(f["id"]) or {}
-                title = info.get("title") or re.sub(r"\s*\(online-audio-converter\.com\)|\s+wav\b", "", f["name"][:-len(f" - {nm}.mp3")]).strip(" -")
-                fresh = {"name": info.get("dj") or r.get("name") or nm, "title": title or "Show",
+                nm = f["name"][:-4].rsplit(" - ", 1)
+                title = info.get("title") or re.sub(r"\s*\(online-audio-converter\.com\)|\s+wav\b", "", nm[0]).strip(" -")
+                fresh = {"slug": slug, "name": info.get("dj") or r.get("name") or nm[-1].strip(), "title": title or "Show",
                          "airDate": info.get("day") or f["createdTime"][:10], "airTime": info.get("time") or "00:00"}
-                shows.append((f, fresh))
+                air = archive_drive.air_start(fresh)
+                if air and air + dt.timedelta(hours=SHOW_HOURS) <= now:  # shows still to come don't take the place of aired ones
+                    shows.append((f, fresh))
             shows.sort(key=lambda x: (x[1]["airDate"], x[1]["airTime"], x[0]["createdTime"]), reverse=True)
             seen = set()
             for f, fresh in shows:
                 if len(seen) >= r["last"]:
                     break
+                sh = have.get(f["id"])
+                twin = self.same_show(fresh, site)
+                if twin:
+                    sid, x = twin
+                    if sh and str(sh.get("mixcloudKey") or "").startswith("/") and not x.get("mixcloudKey") and key(x.get("title")) == key(fresh["title"]):
+                        hand = {k: sh[k] for k in ("mixcloudKey", "mixcloudCover", "mixcloudName") if sh.get(k)}
+                        self.patch(f"shows/{sid}", hand); x.update(hand)  # already on Mixcloud: not uploaded a second time
+                    continue
                 twin = (key(fresh["title"]), fresh["airDate"])
                 if twin in seen:
                     continue  # the same show sent twice: only one counts
                 seen.add(twin)
-                sh = have.get(f["id"])
                 if not sh:
-                    sh = {"status": "done", "slug": slug, "driveId": f["id"], **fresh}
+                    sh = {"status": "done", "driveId": f["id"], **fresh}
                     self.patch(f"archiveDrive/{f['id']}", sh)
                 elif any(sh.get(k) != v for k, v in fresh.items()):
                     self.patch(f"archiveDrive/{f['id']}", fresh); sh.update(fresh)
@@ -498,7 +574,9 @@ class Mixcloud(archive_drive.Archive):
         now = dt.datetime.now(TZ)
         start = conf.get("from") or ""
         todo, channel, uploaded, linked = [], None, 0, 0
-        done = [(f"shows/{i}", x) for i, x in self.query("shows", "status", "done")] + self.drive_shows(res)
+        site = self.site_shows()
+        old = self.drive_shows(res, site)  # first: may hand a Mixcloud upload over to site
+        done = [(f"shows/{i}", x) for i, x in site.items()] + old
         ok = self.latest(done, res)
         pub_from = conf.get("publicFrom") or conf.get("launch") or ""
         for sid, sh in done:
@@ -671,7 +749,7 @@ class Mixcloud(archive_drive.Archive):
         public = set(self.channel(conf.get("user") or "").values())
         keep = {str(sh.get("mixcloudKey")) for sid, sh in done if sid in ok}
         # all shows in Firestore, also old Drive shows that no longer count among the latest
-        every = {f"shows/{i}": x for i, x in self.query("shows", "status", "done")}
+        every = {f"shows/{i}": x for i, x in self.site_shows().items()}
         every.update({f"archiveDrive/{i}": x for i, x in self.query("archiveDrive", "status", "done")})
         old = []
         for sid, sh in every.items():
@@ -708,7 +786,7 @@ class Mixcloud(archive_drive.Archive):
     def publish(self, res, ok, done):
         """public/archive: {slug: [{k: Mixcloud key, t: title, d: air date}]} for residents with the add-on."""
         lists = {}
-        fresh = {i: x for i, x in self.query("shows", "status", "done")}
+        fresh = self.site_shows()
         fresh.update({f"archiveDrive/{i}": x for i, x in self.query("archiveDrive", "status", "done")})
         for sid, sh in ((p, fresh.get(p.replace("shows/", ""), fresh.get(p, x))) for p, x in done):
             r = res.get(sh.get("slug")) or {}
