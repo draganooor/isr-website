@@ -705,4 +705,8 @@ export const T = [
 /*702*/ "Još nema ponuda.",
 /*703*/ "Obrisati ovu ponudu?",
 /*704*/ "Za ovu ponudu se zanima {name}",
+/*705*/ "Objavi ovaj show i na (opciono)",
+/*706*/ "Tvoj show tamo izlazi sam od sebe posle emitovanja. Žanr i opis su samo za Mixcloud i SoundCloud, tvoj tekst za Instagram se tamo ne koristi.",
+/*707*/ "Dobro je znati: tvoji uploadi na Mixcloudu i SoundCloudu vidljivi su samo dok ti je rezidencija aktivna. Ako se završi, sakriju se, ne brišu se. Kad se vratiš, ponovo postaju vidljivi, tako da nikad ne moraš da ih uploaduješ dvaput.",
+/*708*/ "izlazi online posle emitovanja tvog showa",
 ];

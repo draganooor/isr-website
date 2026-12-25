@@ -238,6 +238,18 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
           <div><label for="sPostTime">Post time (Ibiza time)</label><input id="sPostTime" type="time" step="900"></div>
         </div>
         <p class="mute small hint" id="sPostInfo"></p>
+        <!-- Mixcloud / SoundCloud straight from the show upload (Dragan 25.12.2026): archive_drive.from_shows, once the show has aired -->
+        <label>Also publish this show on (optional)</label>
+        <label class="aired" style="margin-top:8px"><input type="checkbox" id="sMix"> Mixcloud</label>
+        <label class="aired" style="margin-top:8px" id="sSndBox"><input type="checkbox" id="sSnd"> SoundCloud</label>
+        <div id="sPubBox" class="hidden">
+          <p class="mute small hint" style="margin-top:12px">Your show goes online there by itself after it has aired. Genre and description are only for Mixcloud and SoundCloud, your Instagram caption is not used there.</p>
+          <label for="sGenre">Genre</label>
+          <p class="mute small hint">Used as a tag. Up to 5, separated by commas.</p>
+          <input id="sGenre" maxlength="120" list="genreList" placeholder="e.g. Afro House, Deep House">
+          <label for="sDesc">Mix description</label><textarea id="sDesc" maxlength="1000" rows="5"></textarea>
+        </div>
+        <p class="mute small hint" style="margin-top:12px">Good to know: your uploads on Mixcloud and SoundCloud are only visible while your residency is active. If it ends, they are hidden, not deleted. When you rejoin, they become visible again, so you never have to upload them twice.</p>
         <datalist id="genreList"><option value="Afro House"><option value="Deep House"><option value="Melodic House"><option value="Melodic Techno"><option value="Organic House"><option value="Progressive House"><option value="Tech House"><option value="Techno"><option value="House"><option value="Nu Disco"><option value="Indie Dance"><option value="Soulful House"><option value="Funky House"><option value="Balearic"><option value="Downtempo"><option value="Chill Out"><option value="Lounge"><option value="Electronica"></datalist>
         <div class="actions"><button class="btn" id="sBtn" disabled>Submit</button></div>
         <p class="msg" id="sMsg"></p>
@@ -264,6 +276,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
           <p class="mute small hint">Used as a tag. Up to 5, separated by commas.</p>
           <input id="pGenre" maxlength="120" list="genreList" placeholder="e.g. Afro House, Deep House">
           <label for="pDesc">Mix description</label><textarea id="pDesc" maxlength="1000" rows="5"></textarea>
+          <p class="mute small hint" style="margin-top:12px">Good to know: your uploads on Mixcloud and SoundCloud are only visible while your residency is active. If it ends, they are hidden, not deleted. When you rejoin, they become visible again, so you never have to upload them twice.</p>
           <div id="pHostBox"><label for="pHost">Tag yourself as host on Mixcloud (optional)</label>
           <p class="mute small hint">Your Mixcloud username, as in mixcloud.com/<b>your-name</b>. Mixcloud then sends you an invite: accept it and the show also appears on your own Mixcloud profile.</p>
           <input id="pHost" maxlength="100" placeholder="your-name" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
@@ -413,6 +426,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=147"></script>
+<script type="module" src="app.js?v=148"></script>
 </body>
 </html>

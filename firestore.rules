@@ -152,9 +152,18 @@ service cloud.firestore {
       allow create: if admin();
       allow read: if admin();
     }
+    // ticks "Mixcloud" / "SoundCloud" in the show upload, with their own genre and description (archive_drive.from_shows)
+    function pubOk() { return (!('pub' in request.resource.data) && !('pubOpen' in request.resource.data))
+      || (request.resource.data.pubOpen == true
+        && request.resource.data.pub.keys().hasOnly(['mixcloud', 'soundcloud', 'genre', 'description'])
+        && request.resource.data.pub.mixcloud is bool && request.resource.data.pub.soundcloud is bool
+        && request.resource.data.pub.genre is string && request.resource.data.pub.genre.size() <= 120
+        && request.resource.data.pub.description is string && request.resource.data.pub.description.size() <= 1000); }
     match /shows/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create: if ownNew();
+      // driveId, airedAt and mixcloudKey are only ever written by the calendar sync
+      allow create: if ownNew() && pubOk()
+        && !request.resource.data.keys().hasAny(['driveId', 'driveLink', 'sheetRow', 'airedAt', 'mixcloudKey', 'mixcloudPublic']);
       allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new');
       // the DJ adds a missing Instagram caption (or a new promo photo, see promo) to a show that still lies ahead:
       // only caption and the flag promoDirty, which tells archive_drive.promotion to refresh the promotion row
