@@ -1863,12 +1863,6 @@
  ],
  "renoir": [
   {
-   "start": "2026-12-25T20:00:00+01:00",
-   "end": "2026-12-25T21:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/renoir-20261225T1900.ics"
-  },
-  {
    "start": "2027-01-29T20:00:00+01:00",
    "end": "2027-01-29T21:00:00+01:00",
    "fixed": false,
@@ -2171,6 +2165,14 @@
    "end": "2027-06-19T20:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/spacemonkey-20270619T1700.ics"
+  }
+ ],
+ "spee-deejay": [
+  {
+   "start": "2027-01-23T16:00:00+01:00",
+   "end": "2027-01-23T17:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/spee-deejay-20270123T1500.ics"
   }
  ],
  "st-rm": [
