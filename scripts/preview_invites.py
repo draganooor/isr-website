@@ -187,7 +187,7 @@ TLD = {"de": "de", "at": "de", "ch": "de", "es": "es", "mx": "es", "ar": "es", "
        "kr": "ko", "in": "hi", "id": "id", "vn": "vi", "th": "th", "eg": "ar", "ma": "ar", "sa": "ar", "ae": "ar"}
 
 
-ENGLISH = ("united kingdom", "england", "scotland", "wales", "ireland", "united states", "usa", "canada", "australia", "new zealand",
+ENGLISH = ("uk", "u.k", "great britain", "britain", "london", "us", "u.s", "america", "united kingdom", "england", "scotland", "wales", "ireland", "united states", "usa", "canada", "australia", "new zealand",
            "south africa", "nigeria", "ghana", "kenya", "jamaica", "trinidad", "malta", "singapore", "philippines")
 GENERIC = {"com", "net", "org", "info", "io", "me", "co", "biz", "live", "email", "music", "uk", "us", "au", "ca", "nz", "ie", "za"}
 
@@ -221,7 +221,7 @@ def report(s, fs, acc, todo, ms, where):
         print(f"sent ({grp}, {len(mails)}): language source", json.dumps(src, ensure_ascii=False), "currency", json.dumps(curr))
     src = {}
     for m, p, uid, a in todo:
-        k = lang_source(a, m["email"], where).split(":")[0]; src[k] = src.get(k, 0) + 1
+        k = lang_source(a, m["email"], where); src[k] = src.get(k, 0) + 1
     print(f"not yet invited ({len(todo)}): language source", json.dumps(src, ensure_ascii=False))
     docs = fs.query("mail", "kind", "preview-invite")
     st, bad = {}, []
