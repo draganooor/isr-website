@@ -212,6 +212,15 @@ def lang_source(a, mail, where):
 
 def report(s, fs, acc, todo, ms, where):
     import base64, subprocess, tempfile
+    import hashlib
+    # Bounces that came back to info@ later (Dragan's mailbox, not in the send log): BOUNCED = sha256(address)[:16], comma separated.
+    # They are marked previewBounced and counted per group; nobody is mailed again anyway (one invitation per address).
+    for h in [x.strip() for x in os.environ.get("BOUNCED", "").split(",") if x.strip()]:
+        hit = [(uid, a) for uid, a in acc.items() if a.get("email") and hashlib.sha256(str(a["email"]).lower().encode()).hexdigest()[:16] == h]
+        for uid, a in hit:
+            if a.get("previewInvitedAt") and not a.get("previewBounced"):
+                fs.set(f"access/{uid}", {"previewBounced": dt.datetime.now(dt.timezone.utc)}); a["previewBounced"] = True
+        print("bounce", h, "->", [(a.get("previewOrder") or "newest") if a.get("previewInvitedAt") else "not invited" for _, a in hit] or "no login")
     cur = {m["email"]: m.get("currency") or "?" for m in ms if m["email"]}
     sent = {str(a.get("email")).lower(): a for a in acc.values() if a.get("previewInvitedAt") and not a.get("test") and a.get("email")}
     for grp in ("newest", "oldest"):
@@ -376,6 +385,7 @@ def main():
     for a in inv:  # mail 1 = first English mail (25.12., newest 50), mail 2 = rebuilt multilingual mail
         g = groups.setdefault(f"mail {a.get('previewMail') or 1}, {a.get('previewOrder') or 'newest'}", {"invited": 0, "opened": 0, "back as resident": 0, "langs": {}})
         g["invited"] += 1; g["opened"] += bool(a.get("previewStart")); g["back as resident"] += bool(a.get("previewBackAt"))
+        g["bounced (mailbox)"] = g.get("bounced (mailbox)", 0) + bool(a.get("previewBounced"))
         g["langs"][a.get("previewLang") or "en"] = g["langs"].get(a.get("previewLang") or "en", 0) + 1
     print("by mail version:", json.dumps(groups))
     if mode == "report":  # how the language was picked + delivery of the invitations; personal data only encrypted
