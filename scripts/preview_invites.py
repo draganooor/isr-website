@@ -175,7 +175,8 @@ def report(s, fs, acc, todo, ms, where):
     st, bad = {}, []
     for _, d in docs:
         dl = d.get("delivery") or {}
-        k = dl.get("state") or "none"; st[k] = st.get(k, 0) + 1
+        g = (sent.get(str(d.get("to")).lower()) or {}).get("previewOrder") or "newest"
+        k = dl.get("state") or "none"; st[f"{g} {k}"] = st.get(f"{g} {k}", 0) + 1
         if k not in ("SUCCESS", "PENDING", "PROCESSING", "none"):
             bad.append({"to": d.get("to"), "state": k, "error": dl.get("error"), "info": dl.get("info")})
     print("invitation mails by delivery state:", json.dumps(st))
