@@ -13,6 +13,7 @@ on:
       test_kind: {description: "Nur bei test: preview = Einladung, accept = Gast-Zusage", type: choice, options: [preview, accept], default: preview}
       order: {description: "newest = zuletzt Ausgetretene zuerst, oldest = am längsten weg zuerst", type: choice, options: [newest, oldest], default: newest}
       bounced: {description: "Nur bei report: Rückläufer aus dem Postfach, sha256(Mail)[:16] mit Komma", type: string, default: ""}
+      gap: {description: "Sekunden zwischen zwei Mails (60 = eine pro Minute)", type: string, default: "4"}
       mailerlite: {description: "Drive-Datei-ID des MailerLite-Exports (leer = ohne)", type: string, default: ""}
 concurrency: {group: preview-invites, cancel-in-progress: false}
 permissions:
@@ -20,7 +21,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,5 +39,6 @@ jobs:
           TEST_LANG: ${{ inputs.test_lang }}
           TEST_KIND: ${{ inputs.test_kind }}
           ORDER: ${{ inputs.order }}
+          GAP: ${{ inputs.gap }}
           BOUNCED: ${{ inputs.bounced }}
           GOOGLE_OAUTH_SECRET: ${{ secrets.GOOGLE_OAUTH_SECRET }}
