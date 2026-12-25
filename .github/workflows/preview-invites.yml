@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -q requests google-auth
+      - run: pip install -q requests google-auth dnspython
       - run: python -u scripts/preview_invites.py
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}

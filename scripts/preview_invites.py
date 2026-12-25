@@ -188,6 +188,22 @@ def report(s, fs, acc, todo, ms, where):
             print("REPORT-KEY", base64.b64encode(ek).decode()); print("REPORT-DATA", base64.b64encode(open(f"{t}/r.enc", "rb").read()).decode())
 
 
+_dom = {}
+
+
+def domain_ok(mail):
+    import dns.resolver  # only a domain that no longer exists counts as dead (NXDOMAIN); timeouts and the like pass
+    d = mail.rsplit("@", 1)[-1]
+    if d not in _dom:
+        try:
+            dns.resolver.resolve(d, "MX", lifetime=10); _dom[d] = True
+        except dns.resolver.NXDOMAIN:
+            _dom[d] = False
+        except Exception:
+            _dom[d] = True
+    return _dom[d]
+
+
 def mail_lang(a, mail, where):
     if a and a.get("lang") in LANGS:
         return a["lang"]
@@ -284,6 +300,8 @@ def main():
                 n["locked by ISR"] += 1; continue
             if not a.get("disabled"):
                 n["active login"] += 1; continue
+        if not domain_ok(mail):  # dead domain: the mail server rejects it ("Domain not found"), 4 of the first 100 (25.12.)
+            n["dead domain"] = n.get("dead domain", 0) + 1; continue
         todo.append((m, p, uid, a))
     # ORDER=newest (default): the most recent former residents first; ORDER=oldest: those who left longest ago first (Dragan 25.12.)
     oldest = os.environ.get("ORDER", "newest") == "oldest"
