@@ -70,7 +70,7 @@ export function previewMail({ name, link, site, lang = "en", web = false, token 
 <body style="margin:0;padding:0;background:#0c0b0a">
 <div style="display:none;max-height:0;overflow:hidden">${tx("pre")}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0c0b0a"><tr><td align="center" style="padding:${web ? 16 : 20}px 16px 32px 16px">
-${web ? "" : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px"><tr><td align="center" style="padding:0 0 14px 0;font:400 13px/18px Helvetica,Arial,sans-serif"><a href="${esc(other)}" style="color:#fbbe48;text-decoration:underline">🌐 ${tx("other")}</a></td></tr></table>`}
+${web ? "" : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px"><tr><td align="center" style="padding:0 0 14px 0;font:400 13px/18px Helvetica,Arial,sans-serif"><a href="${esc(other)}" dir="ltr" style="color:#fbbe48;text-decoration:underline">🌐 ${esc(EN.other)}</a></td></tr></table>`}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${dir}" style="max-width:560px;background:#16130f;border:1px solid #3a2f1c;border-radius:20px">
   <tr><td align="center" style="padding:40px 32px 8px 32px">
     <img src="${S}img/logo-512.png" width="112" height="112" alt="Ibiza Stardust Radio" style="display:block;border:0;width:112px;height:112px;border-radius:56px;box-shadow:0 0 24px rgba(251,190,72,.45)">
@@ -108,7 +108,7 @@ ${web ? "" : `<table role="presentation" width="100%" cellpadding="0" cellspacin
   ${tx("unsub")}
 </td></tr></table>
 </td></tr></table></body></html>`;
-  const text = `${T.other}: ${other}
+  const text = `${EN.other}: ${other}
 
 ${T.hello.replace("{name}", name)}!
 
