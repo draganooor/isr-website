@@ -43,6 +43,6 @@ def run(s, project):
         name = (acc[0][1].get("name") if acc else None) or users[0].get("displayName") or ""
         fs.set(key, {"t": now}, merge=False)
         fs.add("mail", {"to": email, "kind": "password", "t": now,
-                        "message": render("password", name=name, link=f"{SITE}resident/?reset={code}", site=SITE)})
+                        "message": render("password", name=name, link=f"{SITE}resident/?reset={code}", site=SITE, lang=next((a["lang"] for _, a in acc if a.get("lang")), "en"))})
         sent += 1
     return f"password links: {sent} sent"

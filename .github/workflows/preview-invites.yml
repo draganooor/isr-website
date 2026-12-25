@@ -10,6 +10,7 @@ on:
       limit: {description: "Höchstens so viele (0 = alle)", type: string, default: "0"}
       test_hash: {description: "Nur bei test: sha256(Admin-Mail)[:16]", type: string, default: ""}
       test_lang: {description: "Nur bei test: Sprachen (Komma, z. B. de,bs), leer = en", type: string, default: ""}
+      test_kind: {description: "Nur bei test: preview = Einladung, accept = Gast-Zusage", type: choice, options: [preview, accept], default: preview}
       order: {description: "newest = zuletzt Ausgetretene zuerst, oldest = am längsten weg zuerst", type: choice, options: [newest, oldest], default: newest}
       mailerlite: {description: "Drive-Datei-ID des MailerLite-Exports (leer = ohne)", type: string, default: ""}
 concurrency: {group: preview-invites, cancel-in-progress: false}
@@ -34,5 +35,6 @@ jobs:
           MAILERLITE: ${{ inputs.mailerlite }}
           TEST_HASH: ${{ inputs.test_hash }}
           TEST_LANG: ${{ inputs.test_lang }}
+          TEST_KIND: ${{ inputs.test_kind }}
           ORDER: ${{ inputs.order }}
           GOOGLE_OAUTH_SECRET: ${{ secrets.GOOGLE_OAUTH_SECRET }}

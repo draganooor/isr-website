@@ -19,7 +19,7 @@ import { db, fsM, $, esc, upload, shrink, typeOf, safeName, setMsg, niceError } 
 import { t, LOC } from "./i18n.js?v=74";
 import { t as gt } from "../guest/i18n.js?v=12";
 import { mountBooking } from "../guest/booking.js?v=4";
-import { GUEST_MAIL } from "../portal/guest-mail.js";
+import { GUEST_MAIL } from "../portal/guest-mail.js?v=2";
 
 // what Resident DJs get on each tab a guest can't use
 export const LOCKED = {

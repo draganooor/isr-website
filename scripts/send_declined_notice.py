@@ -6,7 +6,7 @@ import datetime as dt, json, os, re, sys
 from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.dirname(__file__))
 from build_dj_calendars import session, CAL
-from paypal_donations import FS, render, SITE
+from paypal_donations import FS, render, mail_lang, SITE
 import requests
 import sync_patreon
 
@@ -56,8 +56,9 @@ def main():
     if not emails:
         sys.exit("no email found in this resident's bookings")
     to = emails[-1]  # the most recent booking
-    msg = render("declined", name=first_name(res, to), slots=[slot_text(x["start"]) for x in up], deadline=deadline, site=SITE, missed=int(os.environ.get("MISSED") or 1))
-    FS(s, project).add("mail", {"to": to, "kind": "declined-notice", "t": now, "message": msg})
+    fs = FS(s, project)
+    msg = render("declined", lang=mail_lang(fs, to), name=first_name(res, to), slots=[slot_text(x["start"]) for x in up], deadline=deadline, site=SITE, missed=int(os.environ.get("MISSED") or 1))
+    fs.add("mail", {"to": to, "kind": "declined-notice", "t": now, "message": msg})
     print(f"queued declined notice for {slug}: {len(up)} slots, deadline {deadline}")
 
 

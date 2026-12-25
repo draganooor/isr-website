@@ -302,7 +302,7 @@ def run(s, project, ms=None, dry=False):
             if (not users or was_guest) and fresh(m):  # a new member: welcome mail with the way in, once (the login is made once)
                 fs.set(f"access/{uid}", {"welcomeAt": now})
                 fs.add("mail", {"to": m["email"], "kind": "welcome-patreon", "t": now,
-                                "message": render("welcome", name=name or "there", link=f"{SITE}resident/", site=SITE, patreon=True, email=m["email"])})
+                                "message": render("welcome", name=name or "there", link=f"{SITE}resident/", site=SITE, patreon=True, email=m["email"], lang=keep.get("lang") or "en")})
                 welcomed.append(slug)
         if not dry:
             act(fs, "account", "Login angelegt (zahlt auf Patreon)" + (f", DJ-Name aus {name_from}" if name_from else ", DJ-Name noch unbekannt (wird beim ersten Login abgefragt)" if not p else "")

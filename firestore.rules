@@ -147,6 +147,12 @@ service cloud.firestore {
     match /announceOut/{id} {
       allow read, write: if admin();
     }
+    // web version of a mail in any language (mail/index.html): readable for whoever has the random id from the link on top of
+    // the mail, never listed. No login or booking keys in it (portal/mails.js); the scripts write with the service account.
+    match /mailweb/{id} {
+      allow get: if resource.data.until > request.time;
+      allow create: if admin();
+    }
     // outgoing emails, sent by the "Trigger Email" extension
     match /mail/{id} {
       allow create: if admin();
