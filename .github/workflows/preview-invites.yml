@@ -38,5 +38,6 @@ jobs:
           TEST_LANG: ${{ inputs.test_lang }}
           TEST_KIND: ${{ inputs.test_kind }}
           ORDER: ${{ inputs.order }}
+          BLOCK_IP: "62.146.106.30"
           BOUNCED: ${{ inputs.bounced }}
           GOOGLE_OAUTH_SECRET: ${{ secrets.GOOGLE_OAUTH_SECRET }}

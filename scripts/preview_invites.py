@@ -234,6 +234,31 @@ def report(s, fs, acc, todo, ms, where):
     for m, p, uid, a in todo:
         k = lang_source(a, m["email"], where); src[k] = src.get(k, 0) + 1
     print(f"not yet invited ({len(todo)}): language source", json.dumps(src, ensure_ascii=False))
+    # sending server on public blocklists (25.12.2026, first rejection: cbl.mailcore.net); BLOCK_IP = the server's IP
+    ip = os.environ.get("BLOCK_IP", "").strip()
+    if ip:
+        import dns.resolver
+        rev = ".".join(reversed(ip.split(".")))
+        for bl in ("zen.spamhaus.org", "bl.spamcop.net", "b.barracudacentral.org", "dnsbl.sorbs.net", "psbl.surriel.com",
+                   "bl.mailspike.net", "dnsbl-1.uceprotect.net", "dnsbl-2.uceprotect.net", "dnsbl-3.uceprotect.net", "cbl.mailcore.net",
+                   "ix.dnsbl.manitu.net", "truncate.gbudb.net", "db.wpbl.info", "all.s5h.net"):
+            try:
+                a = [x.to_text() for x in dns.resolver.resolve(f"{rev}.{bl}", "A", lifetime=10)]
+                try:
+                    t = " ".join(x.to_text() for x in dns.resolver.resolve(f"{rev}.{bl}", "TXT", lifetime=10))[:160]
+                except Exception:
+                    t = ""
+                print("blocklist", bl, "LISTED", a, t)
+            except dns.resolver.NXDOMAIN:
+                print("blocklist", bl, "not listed")
+            except Exception as e:
+                print("blocklist", bl, "no answer", type(e).__name__)
+    doms = {}
+    for m, p, uid, a in todo:
+        d = m["email"].rsplit("@", 1)[-1]
+        if d in ("email.it", "emailsecure.it") or d.endswith(".email.it"):
+            doms[d] = doms.get(d, 0) + 1
+    print("not yet invited at email.it:", json.dumps(doms))
     docs = fs.query("mail", "kind", "preview-invite")
     st, bad = {}, []
     for _, d in docs:
