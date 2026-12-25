@@ -171,6 +171,8 @@ LANGS = {"en", "de", "es", "it", "fr", "pt", "nl", "da", "cs", "el", "et", "fi",
          "sl", "mk", "sq", "sv", "no", "lt", "lv", "ru", "uk", "ca", "ar", "he", "zh", "ko", "hi", "id", "vi", "th"}
 COUNTRY = {"italia": "it", "españa": "es", "espana": "es", "nederland": "nl", "holland": "nl", "schweiz": "de", "österreich": "de",
            "brasil": "pt", "polska": "pl", "hrvatska": "hr", "srbija": "sr", "magyar": "hu", "sverige": "sv", "norge": "no", "danmark": "da",
+           "méxico": "es", "bosna": "bs", "hercegovina": "bs", "albenga": "it", "verona": "it", "vienna": "de", "wien": "de", "berlin": "de",
+           "calpe": "es", "barcelona": "es", "madrid": "es", "mallorca": "es", "marseille": "fr", "senegal": "fr", "גרמניה": "he",
            "germany": "de", "deutschland": "de", "austria": "de", "switzerland": "de", "spain": "es", "mexico": "es", "argentina": "es",
            "colombia": "es", "chile": "es", "peru": "es", "venezuela": "es", "uruguay": "es", "ecuador": "es", "italy": "it", "france": "fr",
            "portugal": "pt", "brazil": "pt", "netherlands": "nl", "belgium": "nl", "denmark": "da", "czech": "cs", "czechia": "cs", "greece": "el",
@@ -187,7 +189,7 @@ TLD = {"de": "de", "at": "de", "ch": "de", "es": "es", "mx": "es", "ar": "es", "
        "kr": "ko", "in": "hi", "id": "id", "vn": "vi", "th": "th", "eg": "ar", "ma": "ar", "sa": "ar", "ae": "ar"}
 
 
-ENGLISH = ("uk", "u.k", "great britain", "britain", "london", "us", "u.s", "america", "united kingdom", "england", "scotland", "wales", "ireland", "united states", "usa", "canada", "australia", "new zealand",
+ENGLISH = ("kingodm", "dubai", "uk", "u.k", "great britain", "britain", "london", "us", "u.s", "america", "united kingdom", "england", "scotland", "wales", "ireland", "united states", "usa", "canada", "australia", "new zealand",
            "south africa", "nigeria", "ghana", "kenya", "jamaica", "trinidad", "malta", "singapore", "philippines")
 GENERIC = {"com", "net", "org", "info", "io", "me", "co", "biz", "live", "email", "music", "uk", "us", "au", "ca", "nz", "ie", "za"}
 
