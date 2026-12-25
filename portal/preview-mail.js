@@ -41,7 +41,7 @@ export function previewMail({ name, link, site }) {
   ${H("Try it for 14 days")}
   ${P("As a former resident, you're invited to look around Mission Control for 14 days, free and with no obligation.", "10px 36px 0 36px")}
   ${H("Want to come back?")}
-  ${P("Rejoin as a resident right inside Mission Control and your login becomes your full Mission Control within a few minutes. You can join anytime. No need to wait for the next month to begin anymore. Your residency starts the moment you join and always runs for a full month from that day.", "10px 36px 0 36px")}
+  ${P("Rejoin as a resident right inside Mission Control and your login becomes your full Mission Control within a few minutes. You can now join anytime. Your residency starts the moment you join and always runs for a full month from that day.", "10px 36px 0 36px")}
   <tr><td align="center" style="padding:26px 32px 6px 32px">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#fbbe48" style="border-radius:99px">
       <a href="${L}" style="display:inline-block;padding:15px 34px;font:600 16px/20px Helvetica,Arial,sans-serif;color:#16130f;text-decoration:none;border-radius:99px">Open my preview</a>
@@ -72,7 +72,7 @@ TRY IT FOR 14 DAYS
 As a former resident, you're invited to look around Mission Control for 14 days, free and with no obligation.
 
 WANT TO COME BACK?
-Rejoin as a resident right inside Mission Control and your login becomes your full Mission Control within a few minutes. You can join anytime. No need to wait for the next month to begin anymore. Your residency starts the moment you join and always runs for a full month from that day.
+Rejoin as a resident right inside Mission Control and your login becomes your full Mission Control within a few minutes. You can now join anytime. Your residency starts the moment you join and always runs for a full month from that day.
 
 Open your preview (choose a password and you're in; the link stays valid for 30 days, your 14 days start when you first open Mission Control):
 ${link}
