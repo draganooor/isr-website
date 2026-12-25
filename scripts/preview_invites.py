@@ -130,6 +130,18 @@ def main():
     def page_of(m):
         return by_slug.get(manual.get(m["id"])) or next((by_key[nkey(n)] for n in m["names"] if n and len(nkey(n)) >= 3 and nkey(n) in by_key), None)
 
+    if mode == "test":  # one sample of the mail to an admin, picked by sha256(email)[:16] (TEST_HASH), nothing else written
+        import hashlib
+        want = os.environ.get("TEST_HASH", "").strip()
+        r = s.get(f"{fs.base}/admins", params={"pageSize": 300}, timeout=30); r.raise_for_status()
+        to = next((d["name"].rsplit("/", 1)[1] for d in r.json().get("documents", [])
+                   if hashlib.sha256(d["name"].rsplit("/", 1)[1].lower().encode()).hexdigest()[:16] == want), None)
+        if not to:
+            raise SystemExit("test: no admin with that hash")
+        fs.add("mail", {**GUEST_FROM, "to": to, "kind": "preview-invite-test", "t": dt.datetime.now(dt.timezone.utc),
+                        "message": render("preview", name="DJ Name", link=f"{SITE}resident/", site=SITE)})
+        print("test mail queued")
+        return
     ml_active, ml_mail = mailerlite(s, project, os.environ["MAILERLITE"], ms) if os.environ.get("MAILERLITE") else (None, {})
     if ml_mail:
         ms = [{**m, "email": ml_mail[m["id"]], "fromMailerlite": True} if m["id"] in ml_mail else m for m in ms]
