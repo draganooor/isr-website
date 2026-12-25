@@ -20,7 +20,13 @@ export function previewMail({ name, link, site }) {
     ["🔔", "Your fans never miss a show", "Everyone who follows you gets a push message as soon as you go live."],
     ["💿", "All your past shows", "If you like, all your past shows play on your resident page (show archive: included in our two biggest residencies, otherwise an add-on)."],
   ];
-  const MC = "Book your slots with one tap, upload your shows with your Instagram caption and pick the time of your post yourself, the community chat with residents from all over the world (everyone reads every message in their own language), gig offers from other residents, your tracks in our daily rotation, the prize wheel and push messages in our app.";
+  const MC1 = "Mission Control speaks your language: all of it is available in 40 languages. Yours is missing? Just tell us and we'll add it right away.";
+  const MC2 = "And it's not just the menus. All chats and all communication happen in your native language, so you no longer need to speak English. You write in your own language, and everyone in the chat reads your message in theirs. As far as we know, we're the only platform that can do this.";
+  const MC3 = "Everything is intuitive and in one place:";
+  const LIST = ["Book your slots", "Upload your shows", "Upload to Mixcloud and SoundCloud", "Chat with residents and send a direct message to any resident",
+    "See all residents and collaborate with them", "Gig offers from other residents", "Send in your own tracks for our daily rotation",
+    "Spin the prize wheel every month for a chance to win a free month of residency", "Send push messages to all our app users"];
+  const li = t => `<tr><td valign="top" style="width:24px;padding:0 0 8px 0;font:600 15px/22px Helvetica,Arial,sans-serif;color:#fbbe48">✦</td><td style="padding:0 0 8px 0;font:400 15px/22px Helvetica,Arial,sans-serif;color:#e9e4dc">${t}</td></tr>`;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>${esc(subject)}</title></head>
 <body style="margin:0;padding:0;background:#0c0b0a">
 <div style="display:none;max-height:0;overflow:hidden">72,000 followers, our 5th birthday in Ibiza, and a new home for our residents. Look around for 14 days.</div>
@@ -37,7 +43,12 @@ export function previewMail({ name, link, site }) {
     ${ROWS.map(r => row(...r)).join("\n    ")}
   </table></td></tr>
   ${H("Now all in one place: Mission Control")}
-  ${P(MC, "10px 36px 0 36px")}
+  ${P(MC1, "10px 36px 0 36px")}
+  ${P(MC2)}
+  ${P(MC3)}
+  <tr><td style="padding:12px 40px 0 40px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    ${LIST.map(li).join("\n    ")}
+  </table></td></tr>
   ${H("Try it for 14 days")}
   ${P("As a former resident, you're invited to look around Mission Control for 14 days, free and with no obligation.", "10px 36px 0 36px")}
   ${H("Want to come back?")}
@@ -66,7 +77,12 @@ Our new website puts our residents in the spotlight:
 ${ROWS.map(([, t, x]) => `- ${t}: ${x}`).join("\n")}
 
 NOW ALL IN ONE PLACE: MISSION CONTROL
-${MC}
+${MC1}
+
+${MC2}
+
+${MC3}
+${LIST.map(x => `- ${x}`).join("\n")}
 
 TRY IT FOR 14 DAYS
 As a former resident, you're invited to look around Mission Control for 14 days, free and with no obligation.
