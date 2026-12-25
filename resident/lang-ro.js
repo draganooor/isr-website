@@ -709,4 +709,6 @@ export const T = [
 /*706*/ "Show-ul tău apare acolo automat după difuzare. Genul și descrierea sunt doar pentru Mixcloud și SoundCloud, textul tău de Instagram nu e folosit acolo.",
 /*707*/ "Bine de știut: upload-urile tale de pe Mixcloud și SoundCloud sunt vizibile doar cât timp rezidența ta e activă. Dacă se încheie, sunt ascunse, nu șterse. Când revii, devin din nou vizibile, așa că nu trebuie niciodată să le încarci de două ori.",
 /*708*/ "apare online după difuzarea show-ului tău",
+/*709*/ "Vrei să-i dai acestei emisiuni un impuls cu o notificare push?",
+/*710*/ "Nu, mulțumesc",
 ];

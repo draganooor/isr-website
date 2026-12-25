@@ -709,4 +709,6 @@ export const T = [
 /*706*/ "A showd az adás után magától felkerül oda. A műfaj és a leírás csak a Mixcloudhoz és a SoundCloudhoz kell, az Instagram-szövegedet ott nem használjuk.",
 /*707*/ "Jó tudni: a feltöltéseid a Mixcloudon és a SoundCloudon csak addig láthatók, amíg a rezidenciád aktív. Ha megszűnik, elrejtjük őket, nem töröljük. Ha visszatérsz, újra láthatók lesznek, így soha nem kell kétszer feltöltened őket.",
 /*708*/ "a showd adásba kerülése után lesz elérhető",
+/*709*/ "Szeretnél lendületet adni ennek a show-nak egy push üzenettel?",
+/*710*/ "Nem, köszönöm",
 ];

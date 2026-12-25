@@ -709,4 +709,6 @@ export const T = [
 /*706*/ "Sinu saade läheb seal pärast eetrisse jõudmist ise üles. Žanr ja kirjeldus on ainult Mixcloudi ja SoundCloudi jaoks, sinu Instagrami teksti seal ei kasutata.",
 /*707*/ "Hea teada: sinu üleslaadimised Mixcloudis ja SoundCloudis on nähtavad ainult seni, kuni su residentsus on aktiivne. Kui see lõpeb, need peidetakse, mitte ei kustutata. Kui tuled tagasi, muutuvad need jälle nähtavaks, nii et sa ei pea neid kunagi kaks korda üles laadima.",
 /*708*/ "läheb üles pärast sinu saate eetrisse jõudmist",
+/*709*/ "Kas soovid anda sellele saatele hoogu push-sõnumiga?",
+/*710*/ "Ei, aitäh",
 ];

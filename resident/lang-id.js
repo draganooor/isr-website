@@ -709,4 +709,6 @@ export const T = [
 /*706*/ "Show-mu otomatis tayang di sana setelah disiarkan. Genre dan deskripsi hanya untuk Mixcloud dan SoundCloud, caption Instagram-mu tidak dipakai di sana.",
 /*707*/ "Perlu diketahui: unggahanmu di Mixcloud dan SoundCloud hanya terlihat selama residensimu aktif. Jika berakhir, unggahan disembunyikan, bukan dihapus. Saat kamu bergabung lagi, semuanya terlihat kembali, jadi kamu tidak pernah perlu mengunggahnya dua kali.",
 /*708*/ "online setelah show-mu disiarkan",
+/*709*/ "Mau mendorong acara ini dengan notifikasi push?",
+/*710*/ "Tidak, terima kasih",
 ];

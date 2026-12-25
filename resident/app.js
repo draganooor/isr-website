@@ -1,6 +1,6 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=74";
+import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=75";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=2";
@@ -311,7 +311,7 @@ async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
   unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); refMod?.stopReferral(); guestMode(false); previewMode(false); d0 = false;
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
-  import("../portal/chat.js?v=55").then(m => m.stopChat()).catch(() => {});
+  import("../portal/chat.js?v=56").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) return show("login");
   show("loading");
@@ -359,7 +359,7 @@ async function onAuth(u) {
   // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
   // /resident/#community-general opens a channel of the community (link in its push notifications)
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
-  import("../portal/chat.js?v=55").then(m => m.watchChat(acc.slug)).catch(() => {});
+  import("../portal/chat.js?v=56").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
   import("../portal/community.js?v=39").then(m => {
     const c = m.startCommunity({ root: $("#community"), residents: $("#residents"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW,
@@ -373,13 +373,13 @@ async function onAuth(u) {
     m.languageNote({ me, acc: PREVIEW ? { ...acc, test: true } : acc, t, LANG }).then(shown => shown === false && !PREVIEW
       && import("../portal/whatsnew.js?v=1").then(w => w.whatsNew({ me, acc, t, LANG }))).catch(() => {});
   }).catch(err => console.error(err));
-  import("./tracks.js?v=64").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./tracks.js?v=65").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
   if (PREVIEW) return; // no prize wheel and no push banner in the preview
   // Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026)
   // live for all residents since Dragan's OK (21.12.2026); hidden in the sneak peeks for guests and former residents (CSS .preview/.guest)
-  import("./referral.js?v=19").then(m => { refMod = m; m.startReferral(me, acc, unsub);
+  import("./referral.js?v=20").then(m => { refMod = m; m.startReferral(me, acc, unsub);
     if (document.querySelector('[data-tab="invite"]').getAttribute("aria-selected") === "true") m.openReferral(); }).catch(err => console.error(err));
-  import("./wheel.js?v=83").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }))).catch(err => console.error(err));
+  import("./wheel.js?v=84").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }))).catch(err => console.error(err));
   watchPushNudge();
   // notifications: all on by default, managed under "Settings" (Dragan 22.12.2026)
   import("../portal/community-push.js?v=6").then(m => { if (me === u) unsub.push(m.startNotifications({ me: u, t, LANG, box: $("#notifyBox"),
@@ -652,7 +652,7 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=55"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=56"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
@@ -660,7 +660,7 @@ async function startGuestMode() {
   let booked = [];
   guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); }, reload: () => onAuth(me) });
   // the push tab works like for residents, with the guest's booked show
-  import("./push.js?v=53").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
+  import("./push.js?v=54").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
 }
 
 // pre-launch: until the new website is public, residents can only prepare their page; the other tabs are greyed out.
@@ -889,12 +889,15 @@ $("#showForm").addEventListener("submit", async e => {
       size: j.out.size, status: "new", t: fsM.serverTimestamp()
     });
     job = null;
-    setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
+    const slot = pushSlot($("#sDate").value, $("#sTime").value);
+    setMsg(msg, "");
     $("#sLate").classList.add("hidden"); $("#sDate").value = "";
     $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; $("#pFiles").value = ""; updateCount();
     $("#sWhen").value = ""; $("#sPostDate").value = ""; $("#sPostTime").value = ""; drawPostInfo();
     $("#sMix").checked = $("#sSnd").checked = false; $("#sGenre").value = $("#sDesc").value = ""; drawPubBox();
     $("#sBar").hidden = true; setMsg($("#sFileMsg"), ""); $("#sCancel").classList.add("hidden");
+    if (slot) await askPush(slot);
+    setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
     return; // stays disabled until the next file is uploaded
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
@@ -947,12 +950,13 @@ let refMod = null;
 document.querySelector('[data-tab="invite"]').addEventListener("click", () => { if (!GUEST && refMod) refMod.openReferral(); });
 // push message for one of the coming shows, paid with PayPal or won on the prize wheel (resident/push.js, Dragan 15.12.2026)
 let pushMod = null;
-document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=53")
+document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=54")
   .then(m => { pushMod = m; m.startPush(me, acc, unsub, MINE); }).catch(err => console.error(err)); });
 
 // Push message advertised inside Mission Control (Dragan 18.12.2026, instead of the two Koalendar emails: after the
 // booking and about a week before the show): 1) a box right after a booking, 2) a button at every coming show in
 // "Your booked slots", 3) a banner at the top from 7 days before a show without a push message (can be closed per show).
+// 4) a question right after a show upload (askPush, Dragan 25.12.2026).
 // Every button opens the tab Push Message with that show already chosen.
 let PUSHED = new Map(); // "YYYY-MM-DDTHH" → push of this resident (booked or being checked)
 const pushKey = id => id.replace("_", "T");
@@ -992,6 +996,39 @@ function pushTip(id) {
     <p class="mute small" style="margin:0">${t("Everyone with the Ibiza Stardust Radio app gets your message right when your show starts. With one tap, your show plays inside the app.")}</p>
     <div class="actions"><button type="button" class="btn" data-pushfor="${esc(id)}">${t("Book your push message")}</button></div>` : "";
 }
+// right after a show upload, before the confirmation (Dragan 25.12.2026): would you like a push message for this slot?
+// The show is already saved when this comes up. Only for a booked slot that can still get a push (not booked yet, 2 hours ahead).
+const pushSlot = (date, time) => MINE.find(x => x.date === date && +x.hour === +time.slice(0, 2) && pushable(x));
+function askPush(x) {
+  return new Promise(done => {
+    const box = document.createElement("div");
+    box.className = "cpop"; box.id = "sPushAsk"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "sPushAskHead");
+    box.innerHTML = `<div class="card"><p class="msg ok" style="margin:0 0 10px">${t("Upload complete ✓")}</p>
+      <h3 id="sPushAskHead" style="margin:0 0 8px;line-height:1.3">📲 ${t("Would you like to boost this show with a push message?")}</h3>
+      <p style="margin:0 0 8px"><b>${esc(dayLabel(x.date))} · ${esc(hourLabel(x.hour))}</b> ${t("(Ibiza time)")}</p>
+      <p class="mute small" style="margin:0 0 8px">${t("Everyone with the Ibiza Stardust Radio app gets your message right when your show starts. With one tap, your show plays inside the app.")}</p>
+      <p class="small" style="margin:0 0 14px;min-height:1.4em" data-cost></p>
+      <div class="actions"><button type="button" class="btn" data-pushfor="${esc(x.id)}">${t("Book your push message")}</button>
+      <button type="button" class="btn ghost" data-no>${t("No, thanks")}</button></div></div>`;
+    // a tap next to the box does nothing, so nobody skips the question by accident
+    const close = () => { removeEventListener("keydown", esckey); box.remove(); done(); };
+    const esckey = e => { if (e.key === "Escape") close(); };
+    box.addEventListener("click", e => { if (e.target.closest("[data-pushfor],[data-no]")) close(); }); // data-pushfor: opens the push tab (below)
+    addEventListener("keydown", esckey);
+    document.body.appendChild(box);
+    box.querySelector("[data-pushfor]").focus();
+    pushCost().then(s => { box.querySelector("[data-cost]").textContent = s; });
+  });
+}
+// "Your credits: 2" when there are some left, otherwise the price of one push (same sources as resident/push.js)
+async function pushCost() {
+  const get = (...p) => fsM.getDoc(fsM.doc(db, ...p)).then(d => d.data() || {}, () => ({}));
+  const [cred, shop] = await Promise.all([get("pushCredits", me.uid), get("public", "pushShop")]);
+  const open = [...PUSHED.values()].filter(x => x.status === "new" && x.credit && !x.problem).length; // booked, not counted by the server yet
+  const n = (+cred.paid || 0) + (+cred.free || 0) - open;
+  return n > 0 ? t("Your credits: {n}", { n })
+    : `${t("Price per push message")}: ${new Intl.NumberFormat(LOC, { style: "currency", currency: "EUR" }).format(+(shop.packs?.[1] || 11.9))}`;
+}
 const pushCell = x => PUSHED.has(pushKey(x.id)) ? (PUSHED.get(pushKey(x.id)).problem ? "" : `<span class="pill done">${t("Push message booked ✓")}</span>`)
   : pushable(x) ? `<button type="button" class="btn ghost" data-pushfor="${esc(x.id)}">📲 ${t("Add a push message")}</button>` : "";
 document.addEventListener("click", e => {
@@ -1002,7 +1039,7 @@ document.addEventListener("click", e => {
   logActivity("push nudge", key);
   window.plausible?.("Push nudge");
   document.querySelector('[data-tab="push"]').click();
-  import("./push.js?v=53").then(m => m.preselect(key)).catch(err => console.error(err));
+  import("./push.js?v=54").then(m => m.preselect(key)).catch(err => console.error(err));
   document.querySelector('[data-tab="push"]').scrollIntoView({ behavior: "smooth", block: "start" });
 });
 

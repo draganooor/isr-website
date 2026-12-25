@@ -710,4 +710,6 @@ export const KEYS = [
 /*706*/ "Your show goes online there by itself after it has aired. Genre and description are only for Mixcloud and SoundCloud, your Instagram caption is not used there.",
 /*707*/ "Good to know: your uploads on Mixcloud and SoundCloud are only visible while your residency is active. If it ends, they are hidden, not deleted. When you rejoin, they become visible again, so you never have to upload them twice.",
 /*708*/ "goes online after your show has aired",
+/*709*/ "Would you like to boost this show with a push message?",
+/*710*/ "No, thanks",
 ];
