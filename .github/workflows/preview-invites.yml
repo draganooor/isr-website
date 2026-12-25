@@ -5,7 +5,7 @@ name: Preview invites
 on:
   workflow_dispatch:
     inputs:
-      mode: {description: "count = nur zählen, send = Logins anlegen und Mails senden", type: choice, options: [count, send, test], default: count}
+      mode: {description: "count = nur zählen, send = Logins anlegen und Mails senden", type: choice, options: [count, send, test, report], default: count}
       only: {description: "Nur diese Patreon-Mitglieds-IDs (Komma), leer = alle", type: string, default: ""}
       limit: {description: "Höchstens so viele (0 = alle)", type: string, default: "0"}
       test_hash: {description: "Nur bei test: sha256(Admin-Mail)[:16]", type: string, default: ""}

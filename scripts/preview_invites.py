@@ -135,6 +135,59 @@ TLD = {"de": "de", "at": "de", "ch": "de", "es": "es", "mx": "es", "ar": "es", "
        "kr": "ko", "in": "hi", "id": "id", "vn": "vi", "th": "th", "eg": "ar", "ma": "ar", "sa": "ar", "ae": "ar"}
 
 
+ENGLISH = ("united kingdom", "england", "scotland", "wales", "ireland", "united states", "usa", "canada", "australia", "new zealand",
+           "south africa", "nigeria", "ghana", "kenya", "jamaica", "trinidad", "malta", "singapore", "philippines")
+GENERIC = {"com", "net", "org", "info", "io", "me", "co", "biz", "live", "email", "music", "uk", "us", "au", "ca", "nz", "ie", "za"}
+
+
+def lang_source(a, mail, where):
+    if a and a.get("lang") in LANGS:
+        return "Mission Control language"
+    loc = (where.get(mail) or "").lower()
+    if loc:
+        if any(k in loc for k in COUNTRY):
+            return "MailerLite country, non-English"
+        if any(k in loc for k in ENGLISH):
+            return "MailerLite country, English-speaking"
+        return "MailerLite country not mapped: " + loc
+    tld = mail.rsplit(".", 1)[-1]
+    if tld in TLD:
+        return "no country, country domain ." + tld
+    return "no country, domain ." + tld
+
+
+def report(s, fs, acc, todo, ms, where):
+    import base64, subprocess, tempfile
+    cur = {m["email"]: m.get("currency") or "?" for m in ms if m["email"]}
+    sent = {str(a.get("email")).lower(): a for a in acc.values() if a.get("previewInvitedAt") and not a.get("test") and a.get("email")}
+    for grp in ("newest", "oldest"):
+        mails = [e for e, a in sent.items() if (a.get("previewOrder") or "newest") == grp]
+        src, curr = {}, {}
+        for e in mails:
+            k = lang_source(None, e, where); src[k] = src.get(k, 0) + 1
+            c = cur.get(e, "?"); curr[c] = curr.get(c, 0) + 1
+        print(f"sent ({grp}, {len(mails)}): language source", json.dumps(src, ensure_ascii=False), "currency", json.dumps(curr))
+    src = {}
+    for m, p, uid, a in todo:
+        k = lang_source(a, m["email"], where).split(":")[0]; src[k] = src.get(k, 0) + 1
+    print(f"not yet invited ({len(todo)}): language source", json.dumps(src, ensure_ascii=False))
+    docs = fs.query("mail", "kind", "preview-invite")
+    st, bad = {}, []
+    for _, d in docs:
+        dl = d.get("delivery") or {}
+        k = dl.get("state") or "none"; st[k] = st.get(k, 0) + 1
+        if k not in ("SUCCESS", "PENDING", "PROCESSING", "none"):
+            bad.append({"to": d.get("to"), "state": k, "error": dl.get("error"), "info": dl.get("info")})
+    print("invitation mails by delivery state:", json.dumps(st))
+    if bad:
+        with tempfile.TemporaryDirectory() as t:
+            open(f"{t}/r.json", "w").write(json.dumps(bad, default=str)); k = os.urandom(32).hex()
+            subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-salt", "-in", f"{t}/r.json", "-out", f"{t}/r.enc", "-pass", "pass:" + k], check=True)
+            ek = subprocess.run(["openssl", "pkeyutl", "-encrypt", "-pubin", "-inkey", os.path.join(ROOT, "scripts/cleanup-pub.pem"), "-pkeyopt",
+                                 "rsa_padding_mode:oaep"], input=k.encode(), capture_output=True, check=True).stdout
+            print("REPORT-KEY", base64.b64encode(ek).decode()); print("REPORT-DATA", base64.b64encode(open(f"{t}/r.enc", "rb").read()).decode())
+
+
 def mail_lang(a, mail, where):
     if a and a.get("lang") in LANGS:
         return a["lang"]
@@ -247,6 +300,9 @@ def main():
         g["invited"] += 1; g["opened"] += bool(a.get("previewStart")); g["back as resident"] += bool(a.get("previewBackAt"))
         g["langs"][a.get("previewLang") or "en"] = g["langs"].get(a.get("previewLang") or "en", 0) + 1
     print("by mail version:", json.dumps(groups))
+    if mode == "report":  # how the language was picked + delivery of the invitations; personal data only encrypted
+        report(s, fs, acc, todo, ms, ml_where)
+        return
     if mode != "send":
         langs = {}
         for m, p, uid, a in todo:
