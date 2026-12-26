@@ -12,6 +12,9 @@ fs = pp.FS(s, project)
 now = dt.datetime.now(dt.timezone.utc)
 devs = all_docs(fs, "appDevices")
 print("appDevices total:", len(devs))
+for k, d in sorted(devs, key=lambda x: str(x[1].get("t"))):
+    print("device", d.get("platform"), d.get("lang"), d.get("tz"), d.get("t"), "token-end", (d.get("token") or k)[-4:])
+sys.exit(0)
 recent = []
 for k, d in devs:
     t = d.get("t")
