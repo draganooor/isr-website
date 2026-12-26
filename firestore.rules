@@ -331,6 +331,22 @@ service cloud.firestore {
         && request.resource.data.status == 'new' && request.resource.data.t == request.time;
       allow update, delete: if admin();
     }
+    // Mini shop with the resident's own DJ name (Dragan 26.12.2026, resident/merch.js). Written with the PayPal order before
+    // the payment; scripts/merch_orders.py works out the price itself, checks PayPal and orders at Printful.
+    match /merchOrders/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if resident() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'items', 'ship', 'order', 'status', 't'])
+        && request.resource.data.items is list && request.resource.data.items.size() > 0 && request.resource.data.items.size() <= 20
+        && request.resource.data.ship.keys().hasOnly(['name', 'address1', 'address2', 'city', 'state', 'zip', 'country', 'phone', 'email'])
+        && request.resource.data.ship.name is string && request.resource.data.ship.name.size() <= 100
+        && request.resource.data.ship.address1 is string && request.resource.data.ship.address1.size() <= 120
+        && request.resource.data.ship.country is string && request.resource.data.ship.country.size() == 2
+        && request.resource.data.order is string && request.resource.data.order.size() <= 64
+        && request.resource.data.status == 'new' && request.resource.data.t == request.time;
+      allow update, delete: if admin();
+    }
     // Fast-Track invitations (Dragan 20.12.2026, scripts/referrals.py, resident/referral.js): one personal code per
     // resident. Anyone may open a code (the friend's mix form shows who invited them), only its resident sees the list.
     match /refCodes/{code} {

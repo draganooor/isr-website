@@ -7,7 +7,7 @@
 // Guest DJs (Dragan, 16.12.2026): no credits, every push is a one-time PayPal payment of the 1-push price
 // (pushes/<slug>_<YYYYMMDDHH> with the PayPal order, custom_id "push:" + id, checked by scripts/paypal_push.py).
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=77";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=78";
 
 const PACKS = { 1: "11.90", 10: "99.00" }; // fallback; the real prices come from public/pushShop (scripts/paypal_push.py PACKS)
 const MAX = 140;             // Radio King: message max 140 characters

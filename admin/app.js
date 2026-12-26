@@ -10,7 +10,7 @@ import { startListeners } from "./listeners.js?v=1";
 import { startTranslateKey } from "./translate.js?v=1";
 import { startPhotos } from "./photos.js?v=2";
 import { startActivity, stopActivity } from "../portal/activity.js?v=2";
-import { startLog } from "./activity.js?v=3";
+import { startLog } from "./activity.js?v=4";
 import { startSignups } from "./signups.js?v=3";
 import { startResidents, setLogins, setFirstLogins, drawResidents } from "./residents.js?v=6";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";

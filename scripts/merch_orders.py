@@ -1,0 +1,280 @@
+"""Mini shop in Mission Control (tab "ISR Shop", resident/merch.js; Dragan 26.12.2026). Runs in the calendar sync loop.
+
+Five products with the resident's own DJ name (sticker, mug, cap, T-shirt, hoodie), printed on demand and shipped by
+Printful straight to the DJ. ISR is the seller: the DJ pays ISR with PayPal, Printful charges ISR.
+
+merchOrders/{id} is written by Mission Control with the PayPal order (custom_id "merch:" + id), before the payment. This script
+1. publishes prices, sizes and shipping in public/merchShop,
+2. works out the price of each new order itself, checks the payment with PayPal -> status "paid",
+3. renders the print files (resident/merch/print.html in headless Chrome, same artwork as the preview), stores them in
+   Firebase Storage (merch/<order>/<kind>.png) and creates the order at Printful as a draft (external_id = order id, so
+   never twice). Costs more than the DJ paid? Then it stays a draft and ISR gets a mail. Otherwise it is confirmed
+   -> status "production",
+4. follows the order at Printful -> status "shipped" with the tracking links, or "canceled".
+Anything that needs a person goes to merchOrders/{id}.problem and once by mail to ISR.
+The log of this job is public: never print names or addresses.
+
+Needs the repository secret PRINTFUL_API_KEY (Printful > Developers > Private token of the store, scopes orders and files).
+OPEN = False: only the test login sees the shop."""
+import datetime as dt, functools, html, http.server, io, math, os, secrets, shutil, subprocess, tempfile, threading
+from urllib.parse import quote, urlencode
+import requests
+import paypal_donations as pp
+
+OPEN = False
+PF = os.environ.get("PRINTFUL_API", "https://api.printful.com")
+ISR = "info@ibizastardustradio.com"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BUCKET = os.environ.get("STORAGE_BUCKET", "isr-chat.firebasestorage.app")
+GCS = os.environ.get("GCS_BASE", "https://storage.googleapis.com")
+VAT = 19  # percent on goods and shipping inside the EU; deliveries outside the EU are exports without VAT
+EU = "AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE".split()
+# no delivery: Printful does not ship there
+BLOCKED = "RU BY EC CU IR SY KP".split()
+
+# Net prices in cents. variants: size -> (Printful variant id, surcharge in cents); pack: pieces per unit;
+# file: print file of resident/merch-art.js; type: Printful's name of the print area.
+PRODUCTS = {
+    "sticker": {"price": 3490, "pack": 10, "file": "sticker", "type": "default", "variants": {"": (10164, 0)}},      # kiss-cut 4x4 in
+    "mug": {"price": 1490, "pack": 1, "file": "mug", "type": "default", "variants": {"": (9323, 0)}},                # black glossy 11 oz
+    "cap": {"price": 2790, "pack": 1, "file": "cap", "type": "embroidery_front", "variants": {"": (7854, 0)}},       # Yupoong 6245CM black
+    "shirt": {"price": 2490, "pack": 1, "file": "shirt", "type": "front", "variants": {                              # Bella + Canvas 3001 black
+        "XS": (9527, 0), "S": (4016, 0), "M": (4017, 0), "L": (4018, 0), "XL": (4019, 0), "2XL": (4020, 200), "3XL": (5295, 400), "4XL": (5310, 600)}},
+    "hoodie": {"price": 3990, "pack": 1, "file": "shirt", "type": "front", "variants": {                             # Gildan 18500 black
+        "S": (5530, 0), "M": (5531, 0), "L": (5532, 0), "XL": (5533, 0), "2XL": (5534, 200), "3XL": (5535, 400), "4XL": (5536, 600), "5XL": (5537, 800)}},
+}
+MAX_QTY = 20
+# Printful's flat rates in US cents: first piece, each further piece (printful.com/shipping, 27.10.2026)
+RATES = {
+    "eu": {"sticker": (429, 10), "mug": (539, 205), "cap": (499, 145), "shirt": (499, 145), "hoodie": (729, 240)},
+    "uk": {"sticker": (429, 10), "mug": (519, 125), "cap": (459, 150), "shirt": (479, 150), "hoodie": (729, 240)},
+    "us": {"sticker": (489, 5), "mug": (709, 350), "cap": (509, 200), "shirt": (535, 220), "hoodie": (919, 250)},  # incl. $0.40 season surcharge
+    "efta": {"sticker": (1039, 5), "mug": (1079, 175), "cap": (1039, 110), "shirt": (1039, 110), "hoodie": (1139, 220)},
+    "ca": {"sticker": (519, 10), "mug": (809, 470), "cap": (789, 195), "shirt": (859, 195), "hoodie": (1059, 235)},
+    "au": {"sticker": (589, 10), "mug": (869, 365), "cap": (809, 140), "shirt": (799, 140), "hoodie": (1249, 225)},
+    "jp": {"sticker": (299, 8), "mug": (499, 160), "cap": (489, 200), "shirt": (495, 200), "hoodie": (789, 260)},
+    "world": {"sticker": (829, 25), "mug": (1249, 650), "cap": (1249, 600), "shirt": (1249, 600), "hoodie": (1769, 800)},
+}
+ZONE = {**{c: "eu" for c in EU}, "GB": "uk", "US": "us", "CA": "ca", "AU": "au", "NZ": "au", "JP": "jp",
+        "CH": "efta", "NO": "efta", "IS": "efta", "LI": "efta"}  # every other country: "world"
+USD = 1.05  # dollars per euro, a little below the real rate so that shipping never costs ISR more than the DJ pays
+
+
+def cents(usd):
+    return math.ceil(usd / USD / 10) * 10
+
+
+SHIP = {z: {k: [cents(a), cents(b) if b >= 100 else math.ceil(b / USD)] for k, (a, b) in r.items()} for z, r in RATES.items()}
+
+
+def shop_doc(client, ready):
+    """public/merchShop, read by resident/merch.js (which works out the same total, see total())."""
+    return {"open": OPEN, "ready": bool(ready), "clientId": client, "vat": VAT, "eu": EU, "blocked": BLOCKED, "zone": ZONE, "ship": SHIP, "maxQty": MAX_QTY,
+            "products": {k: {"price": p["price"], "pack": p["pack"], "sizes": [{"s": s, "plus": v[1]} for s, v in p["variants"].items()]}
+                         for k, p in PRODUCTS.items()}}
+
+
+def total(items, country):
+    """{goods, ship, vat, total} in cents, or None when the order is not valid."""
+    if not items or not isinstance(items, list) or len(items) > 20 or country in BLOCKED or len(str(country or "")) != 2:
+        return None
+    goods, pieces = 0, []
+    for it in items:
+        p = PRODUCTS.get(it.get("p"))
+        v = p and p["variants"].get(it.get("size") or "")
+        q = it.get("qty")
+        if not v or not isinstance(q, (int, float, str)) or isinstance(q, bool) or float(q) != int(float(q)) or not 1 <= int(float(q)) <= MAX_QTY:
+            return None
+        q = int(float(q))
+        goods += (p["price"] + v[1]) * q
+        pieces.append((it["p"], q * p["pack"]))
+    rate = SHIP[ZONE.get(country, "world")]
+    # the dearest first piece, every other piece at its own rate for further pieces
+    first = max(pieces, key=lambda x: (rate[x[0]][0] - rate[x[0]][1], x[0]))[0]
+    ship = rate[first][0] - rate[first][1] + sum(rate[k][1] * n for k, n in pieces)
+    vat = (((goods + ship) * VAT + 50) // 100) if country in EU else 0
+    return {"goods": goods, "ship": ship, "vat": vat, "total": goods + ship + vat}
+
+
+class Printful:
+    def __init__(self, key):
+        self.h = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
+        if os.environ.get("PRINTFUL_STORE_ID"):
+            self.h["X-PF-Store-Id"] = os.environ["PRINTFUL_STORE_ID"]
+
+    def call(self, method, path, body=None):
+        """(result, error text). Raises on network trouble and server errors, so the next round tries again."""
+        r = requests.request(method, PF + path, headers=self.h, json=body, timeout=60)
+        if r.status_code == 429 or r.status_code >= 500 or r.status_code == 401:
+            raise RuntimeError(f"Printful answers {r.status_code}")
+        j = r.json()
+        if r.ok:
+            return j.get("result"), ""
+        return None, f"{r.status_code} {(j.get('error') or {}).get('message') or j.get('result')}"
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):  # the address holds the DJ name, this log is public
+        pass
+
+
+def render(kind, name):
+    """The print file as PNG bytes."""
+    from PIL import Image
+    import re
+    src = open(os.path.join(ROOT, "resident", "merch-art.js"), encoding="utf-8").read()
+    w, h = map(int, re.search(rf"\b{kind}: \[(\d+), (\d+)\]", src).groups())
+    chrome = os.environ.get("CHROME") or shutil.which("google-chrome") or shutil.which("chromium")
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "p.png")
+            url = f"http://127.0.0.1:{srv.server_address[1]}/resident/merch/print.html?" + urlencode({"kind": kind, "name": name}, quote_via=quote)
+            subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+                            f"--user-data-dir={tmp}/u", "--default-background-color=00000000", f"--window-size={w},{h}",
+                            "--virtual-time-budget=15000", f"--screenshot={out}", url], check=True, timeout=120,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            im = Image.open(out).convert("RGBA")
+    finally:
+        srv.shutdown(); srv.server_close()
+    if im.size != (w, h) or not im.getchannel("A").getbbox():
+        raise RuntimeError(f"print file {kind} is empty or has the wrong size")
+    b = io.BytesIO(); im.save(b, "PNG", dpi=(300, 300))
+    return b.getvalue()
+
+
+def store(s, path, data):
+    """Uploads the file to Firebase Storage and returns an address only Printful gets to know (random token)."""
+    token = secrets.token_urlsafe(24)
+    r = s.post(f"{GCS}/upload/storage/v1/b/{BUCKET}/o", params={"uploadType": "media", "name": path}, data=data,
+               headers={"Content-Type": "image/png"}, timeout=120); r.raise_for_status()
+    obj = quote(path, safe="")
+    s.patch(f"{GCS}/storage/v1/b/{BUCKET}/o/{obj}", json={"metadata": {"firebaseStorageDownloadTokens": token}}, timeout=30).raise_for_status()
+    return f"https://firebasestorage.googleapis.com/v0/b/{BUCKET}/o/{obj}?alt=media&token={token}"
+
+
+def problem(fs, oid, o, text, now, **more):
+    """Keeps the problem with the order and mails ISR once per text."""
+    if o.get("problem") == text:
+        return
+    fs.set(f"merchOrders/{oid}", {"problem": text, "checked": now, **more})
+    body = (f"Eine Bestellung im Mini-Shop braucht einen Blick.\n\nDJ: {o.get('name')}\nBestellung: {oid}\nPayPal-Order: {o.get('order')}\n"
+            f"Problem: {text}\n\nPrintful: https://www.printful.com/dashboard\n")
+    fs.add("mail", {"to": ISR, "kind": "merch-problem", "t": now, "message": {
+        "subject": f"SHOP: Bestellung von {o.get('name')} hängt", "text": body, "html": "<p>" + html.escape(body).replace("\n", "<br>") + "</p>"}})
+
+
+def printful_order(s, oid, o, pay):
+    kinds = {PRODUCTS[i["p"]]["file"] for i in o["items"]}
+    urls = {k: store(s, f"merch/{oid}/{k}.png", render(k, o["name"])) for k in kinds}
+    items = []
+    for i in o["items"]:
+        p = PRODUCTS[i["p"]]; vid, plus = p["variants"][i.get("size") or ""]
+        items.append({"variant_id": vid, "quantity": int(float(i["qty"])) * p["pack"], "retail_price": f"{(p['price'] + plus) / p['pack'] / 100:.2f}",
+                      "files": [{"type": p["type"], "url": urls[p["file"]]}]})
+    a = o["ship"]
+    to = {"name": a.get("name"), "address1": a.get("address1"), "address2": a.get("address2") or "", "city": a.get("city"),
+          "state_code": a.get("state") or "", "country_code": a.get("country"), "zip": a.get("zip"), "phone": a.get("phone") or "", "email": a.get("email") or ""}
+    return {"external_id": oid, "recipient": {k: v for k, v in to.items() if v}, "items": items,
+            "retail_costs": {"currency": "EUR", "shipping": f"{pay['ship'] / 100:.2f}", "tax": f"{pay['vat'] / 100:.2f}"}}
+
+
+def cost(j):
+    """What Printful charges without VAT, in cents (dollars count like euros, so a little too high), or None while it is being worked out."""
+    c = j.get("costs") or {}
+    if c.get("total") in (None, ""):
+        return None
+    return round((float(c["total"]) - float(c.get("tax") or 0) - float(c.get("vat") or 0)) * 100)
+
+
+def produce(fs, pf, oid, o, pay, now):
+    j, err = pf.call("GET", f"/orders/@{oid}")
+    if not j:
+        j, err = pf.call("POST", "/orders", printful_order(fs.s, oid, o, pay))
+        if not j:
+            return problem(fs, oid, o, f"Printful nimmt die Bestellung nicht an: {err}", now)
+    if j.get("status") in ("draft", "failed"):
+        c = cost(j)
+        if c is None:
+            return None  # costs not ready yet, next round
+        if c > pay["goods"] + pay["ship"]:
+            return problem(fs, oid, o, f"Printful verlangt {c / 100:.2f}, bezahlt sind netto {(pay['goods'] + pay['ship']) / 100:.2f} €. Liegt bei Printful als Entwurf.", now)
+        j, err = pf.call("POST", f"/orders/@{oid}/confirm")
+        if not j:
+            return problem(fs, oid, o, f"Printful startet den Druck nicht: {err}", now)
+    fs.set(f"merchOrders/{oid}", {"status": "production", "printful": str(j.get("id") or ""), "orderedAt": now, "checked": now, "problem": ""})
+    return True
+
+
+def follow(fs, pf, oid, o, now):
+    j, err = pf.call("GET", f"/orders/@{oid}")
+    if not j:
+        return problem(fs, oid, o, f"Bestellung bei Printful nicht gefunden: {err}", now)
+    st = j.get("status")
+    track = [{"url": x.get("tracking_url") or "", "nr": str(x.get("tracking_number") or "")} for x in j.get("shipments") or [] if x.get("tracking_url")]
+    if st in ("fulfilled", "archived"):
+        fs.set(f"merchOrders/{oid}", {"status": "shipped", "track": track, "shippedAt": now, "checked": now, "problem": ""})
+    elif st == "canceled":
+        problem(fs, oid, o, "Printful hat die Bestellung storniert. Bitte dem DJ das Geld über PayPal erstatten.", now, status="canceled")
+    elif st in ("failed", "onhold"):
+        problem(fs, oid, o, f"Printful meldet Status „{st}“. Bitte im Printful-Konto nachsehen.", now)
+    else:
+        fs.set(f"merchOrders/{oid}", {"checked": now, "problem": "", **({"track": track} if track else {})})
+
+
+def when(x):
+    return dt.datetime.fromisoformat(str(x).replace("Z", "+00:00")) if x else None
+
+
+def run(s, project):
+    client = os.environ.get("PAYPAL_CLIENT_ID", "").strip()
+    if not client or not os.environ.get("PAYPAL_SECRET"):
+        return "merch: no PayPal access"
+    from paypal_push import all_docs, check_order, token
+    fs, now, h = pp.FS(s, project), dt.datetime.now(dt.timezone.utc), None
+    key = os.environ.get("PRINTFUL_API_KEY", "").strip()
+    doc = shop_doc(client, key)
+    if (fs.get("public/merchShop") or {}).get("rev") != (rev := _rev(doc)):
+        fs.set("public/merchShop", {**doc, "rev": rev}, merge=False)
+    pf, n = Printful(key) if key else None, {"paid": 0, "ordered": 0, "failed": 0}
+    for oid, o in all_docs(fs, "merchOrders"):
+        st = o.get("status")
+        try:
+            pay = total(o.get("items"), (o.get("ship") or {}).get("country"))
+            if st == "new":
+                t = when(o.get("t")) or now
+                h = h or token()
+                res = check_order(h, o.get("order"), oid, "merch:", f"{pay['total'] / 100:.2f}") if pay else "order not valid"
+                if res == "wait" or res == "unknown order" or res.startswith("not paid"):
+                    if now - t > dt.timedelta(days=3):  # never paid: forget the address
+                        fs.s.delete(f"{fs.base}/merchOrders/{oid}", timeout=30).raise_for_status()
+                    continue
+                if res != "ok":
+                    problem(fs, oid, o, f"Zahlung passt nicht zur Bestellung: {res}", now); continue
+                fs.set(f"merchOrders/{oid}", {"status": "paid", "paidAt": now, "pay": pay, "problem": ""})
+                from activity_log import log as act
+                act(fs, "merch", f"Mini-Shop: Bestellung über {pay['total'] / 100:.2f} € bezahlt", uid=o.get("uid"), slug=o.get("slug"),
+                    name=o.get("name"), ref=f"merchOrders/{oid}")
+                o["status"] = st = "paid"; o["pay"] = pay; n["paid"] += 1
+            if st == "paid":
+                if not pf:
+                    problem(fs, oid, o, "Bezahlt, aber der Printful-Schlüssel fehlt.", now); continue
+                if produce(fs, pf, oid, o, {k: int(float(v)) for k, v in (o.get("pay") or pay).items()}, now):
+                    n["ordered"] += 1
+            elif st == "production" and pf and now - (when(o.get("checked")) or now - dt.timedelta(days=1)) > dt.timedelta(minutes=30):
+                follow(fs, pf, oid, o, now)
+        except Exception as e:  # one order must not hold up the others; type only, this log is public
+            n["failed"] += 1
+            print("merch order failed:", type(e).__name__)
+    return f"merch: {n['paid']} paid, {n['ordered']} sent to Printful" + (f", {n['failed']} to try again" if n["failed"] else "")
+
+
+def _rev(doc):
+    import hashlib, json
+    return hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()[:16]
+
+
+if __name__ == "__main__":  # python scripts/merch_orders.py shirt "DJ Name" out.png: look at a print file
+    import sys
+    open(sys.argv[3], "wb").write(render(sys.argv[1], sys.argv[2]))
