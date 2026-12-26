@@ -705,4 +705,12 @@ export const T = [
 /*702*/ "Ende nuk ka oferta.",
 /*703*/ "Ta fshij këtë ofertë?",
 /*704*/ "{name} është i/e interesuar për këtë ofertë",
+/*705*/ "Publikoje këtë show edhe në (opsionale)",
+/*706*/ "Show-i yt publikohet atje vetvetiu pasi të transmetohet. Zhanri dhe përshkrimi janë vetëm për Mixcloud dhe SoundCloud, teksti yt i Instagramit nuk përdoret atje.",
+/*707*/ "Mirë ta dish: ngarkimet e tua në Mixcloud dhe SoundCloud janë të dukshme vetëm sa kohë që rezidenca jote është aktive. Nëse ajo mbaron, ato fshihen nga pamja, por nuk hiqen përgjithmonë. Kur kthehesh, bëhen sërish të dukshme, kështu që s'ke nevojë t'i ngarkosh kurrë dy herë.",
+/*708*/ "publikohet pasi të transmetohet show-i yt",
+/*709*/ "Dëshiron t'i japësh këtij emisioni një shtysë me një njoftim push?",
+/*710*/ "Jo, faleminderit",
+/*711*/ "Fotoja jote e kopertinës për show-n (opsionale)",
+/*712*/ "Nëse nuk ngarkon një foto, do të përdorim foton kryesore nga bio-ja jote.",
 ];

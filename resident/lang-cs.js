@@ -705,4 +705,12 @@ export const T = [
 /*702*/ "Zatím žádné nabídky.",
 /*703*/ "Smazat tuto nabídku?",
 /*704*/ "{name} má zájem o tuto nabídku",
+/*705*/ "Zveřejnit tuto show také na (nepovinné)",
+/*706*/ "Tvoje show se tam po odvysílání objeví sama. Žánr a popis jsou jen pro Mixcloud a SoundCloud, tvůj text pro Instagram se tam nepoužije.",
+/*707*/ "Dobré vědět: tvoje uploady na Mixcloudu a SoundCloudu jsou vidět jen po dobu, kdy je tvoje rezidence aktivní. Když skončí, skryjí se, nesmažou se. Až se vrátíš, zase se zobrazí, takže je nikdy nemusíš nahrávat dvakrát.",
+/*708*/ "bude online po odvysílání tvé show",
+/*709*/ "Chceš tuto show podpořit push zprávou?",
+/*710*/ "Ne, díky",
+/*711*/ "Tvoje titulní fotka k show (nepovinné)",
+/*712*/ "Pokud žádnou fotku nenahraješ, použijeme hlavní fotku z tvého bia.",
 ];

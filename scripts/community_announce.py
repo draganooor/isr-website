@@ -10,7 +10,7 @@ After ISR posts in #announcements, the admin page asks "also by email / by Insta
   into the Instagram resident group chat (/bereiche/instagram-dms.md) and answers nothing else on it.
 Nothing personal is logged, only counts.
 """
-import datetime as dt, html, re
+import datetime as dt, html, json, re, secrets
 import paypal_donations as pp
 
 ISR = "info@ibizastardustradio.com"
@@ -60,7 +60,6 @@ def run(s, project, dry=False):
         ready = bool(tr) or now - (_when(a.get("t")) or now) > WAIT
         if not ready:
             out.append("waiting for translations"); continue
-        first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
 
         if a.get("ig") and not a.get("igDone"):
             en = text if src in ("en", "") else (tr.get("en") or text)
@@ -73,7 +72,10 @@ def run(s, project, dry=False):
             out.append("instagram: queued for the DM round")
 
         if a.get("email") and not a.get("emailDone"):
-            sent, seen, tok = 0, set(), None
+            sent, seen, tok, made = 0, set(), None, {}
+            wid = secrets.token_urlsafe(18)  # one web version for everybody (all translations, nothing personal)
+            if not dry:
+                fs.web_mail(wid, "announce", json.dumps({"text": text, "src": src, "tr": tr, "site": SITE}, ensure_ascii=False))
             while True:
                 q = s.get(f"{fs.base}/access", params={"pageSize": 300, **({"pageToken": tok} if tok else {})}, timeout=30); q.raise_for_status()
                 j = q.json()
@@ -84,10 +86,10 @@ def run(s, project, dry=False):
                         continue
                     seen.add(mail)
                     lang = (acc.get("lang") or "en").lower()
-                    body = text if lang == src or not tr.get(lang) else tr[lang]
-                    subj = "Ibiza Stardust Radio · " + (next((ln.strip() for ln in body.splitlines() if ln.strip()), first)[:90])
                     if not dry:
-                        fs.add("mail", {"to": mail, "kind": "announce", "t": now, "message": {"subject": subj, "text": body + "\n\nIbiza Stardust Radio", "html": _body(body)}})
+                        if lang not in made:
+                            made[lang] = pp.render("announce", text=text, src=src, tr={lang: tr[lang]} if tr.get(lang) else {}, site=SITE, lang=lang, webId=wid)
+                        fs.add("mail", {"to": mail, "kind": "announce", "t": now, "message": made[lang]})
                     sent += 1
                 tok = j.get("nextPageToken")
                 if not tok:

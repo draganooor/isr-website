@@ -1,11 +1,12 @@
 // Admin tab "Fotos": the photos residents upload under "Your page" (up to 5 each, Dragan 16.12.2026).
 // Every photo is checked on upload (portal/photocheck.js) and again by scripts/photo_quality.py (photo-quality.json):
 // "ok" = good, "check" = the machine is unsure, "no" = blocked. Here ISR decides, and its choice always wins:
-//   Top       = the best photo(s) for posters; several "Top" photos take turns on the posters
+//   Top       = the best photo(s); several "Top" photos take turns on the posters when the page photo is not good enough
 //   OK        = good enough for the page (and the posters when there is no better one)
 //   Blockieren = can't be used; if it is the page photo, the site shows the old photo and the DJ is asked for another one
 //   Automatik = drop ISR's choice, the automatic check counts again
-// Posters use only the very best photo (scripts/archive_drive.py): the "Top" photos, else the approved one with the highest score.
+// Posters (scripts/archive_drive.py poster_photo): the page photo if it is "Top" or "OK" (Dragan 26.12.2026), else the "Top" photos,
+// else the approved one with the highest score.
 import { db, fsM, $, esc, niceError } from "../portal/fb.js";
 import { photoId, photoStatus, loadQuality, pagePhotos } from "../portal/photos.js?v=1";
 
@@ -23,7 +24,8 @@ function draw() {
     const picks = (PICKS[r.slug] || {}).v || {};
     const best = r.photos.filter(u => photoStatus(u, PICKS[r.slug], QUAL) === "ok").sort((a, b) => (QUAL[b]?.score || 0) - (QUAL[a]?.score || 0))[0];
     const tops = r.photos.filter(u => photoStatus(u, PICKS[r.slug], QUAL) === "top");
-    const poster = tops.length ? tops : best ? [best] : [];
+    const main = r.p.photoUrl || r.photos[0], mainOk = ["top", "ok"].includes(photoStatus(main, PICKS[r.slug], QUAL));
+    const poster = mainOk ? [main] : tops.length ? tops : best ? [best] : [];
     return `<li><b>${esc(NAMES[r.slug] || r.p.name || r.slug)}</b>${todo(r) ? ' <span class="pill">zu prüfen</span>' : ""}
       <div class="pgal">${r.photos.map(u => {
         const st = photoStatus(u, PICKS[r.slug], QUAL), q = QUAL[u] || {}, id = photoId(u), man = picks[id];

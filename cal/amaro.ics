@@ -8,15 +8,16 @@ X-WR-CALDESC:Upcoming shows of Amaro on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:amaro-20261223T2200@ibizastardustradio
-DTSTAMP:20261024T210000Z
-DTSTART:20261223T210000Z
-DTEND:20261223T220000Z
+UID:amaro-20270107T2200@ibizastardustradio
+DTSTAMP:20261108T210000Z
+DTSTART:20270107T210000Z
+DTEND:20270107T220000Z
 SUMMARY:Amaro on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
 URL:https://ibizastardustradio.com/#dj-amaro
 LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
+STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M
@@ -24,10 +25,10 @@ DESCRIPTION:Amaro starts in 15 minutes
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:amaro-20270107T2200@ibizastardustradio
-DTSTAMP:20261108T210000Z
-DTSTART:20270107T210000Z
-DTEND:20270107T220000Z
+UID:amaro-20270204T2200@ibizastardustradio
+DTSTAMP:20261206T210000Z
+DTSTART:20270204T210000Z
+DTEND:20270204T220000Z
 SUMMARY:Amaro on Ibiza Stardust Radio
 DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
  w is confirmed on the Monday of its week.

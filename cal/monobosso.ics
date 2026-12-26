@@ -8,22 +8,6 @@ X-WR-CALDESC:Upcoming shows of Monobosso on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:monobosso-20261225T1900@ibizastardustradio
-DTSTAMP:20261026T180000Z
-DTSTART:20261225T180000Z
-DTEND:20261225T190000Z
-SUMMARY:Monobosso on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
-URL:https://ibizastardustradio.com/#dj-monobosso
-LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:Monobosso starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:monobosso-20270130T2000@ibizastardustradio
 DTSTAMP:20261201T190000Z
 DTSTART:20270130T190000Z

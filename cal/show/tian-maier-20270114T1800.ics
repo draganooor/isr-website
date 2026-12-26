@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:tian-maier-20270114T1900@ibizastardustradio
+DTSTAMP:20261115T180000Z
+DTSTART:20270114T180000Z
+DTEND:20270114T190000Z
+SUMMARY:Tian Maier on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-tian-maier
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Tian Maier starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR

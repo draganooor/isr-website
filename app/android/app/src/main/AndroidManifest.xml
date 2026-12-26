@@ -30,6 +30,13 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- after the store update from the old app: register for pushes without the app being opened (PushRegistrar.java) -->
+        <receiver android:name=".PushRegistrar" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <!-- push messages (Firebase Cloud Messaging) -->
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_isr" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/isr_accent" />

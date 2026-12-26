@@ -20,6 +20,21 @@ def get(url, tok, params=None):
     r.raise_for_status()
     return r.json()
 
+def last_charge(events):
+    """(cents, currency) of the last payment that went through, as the patron was really charged. The member's
+    currently_entitled_amount_cents is a value in the campaign's currency (EUR), whatever the patron pays in."""
+    p = [e for e in events if e.get("payment_status") == "Paid" and e.get("amount_cents")]
+    e = max(p, key=lambda e: e.get("date") or "") if p else {}
+    return e.get("amount_cents") or 0, e.get("currency_code") or ""
+
+
+def is_cancelled(events):
+    """True when the last pledge event is a cancellation. Patreon keeps such a member an "active_patron" until the paid
+    period is over; next_charge_date is then the day the membership ends, not a renewal."""
+    p = [e for e in events if (e.get("type") or "").startswith("pledge_")]
+    return bool(p) and max(p, key=lambda e: e.get("date") or "")["type"] == "pledge_delete"
+
+
 def members(tok):
     camps = get(f"{API}/campaigns", tok)["data"]
     out = []
@@ -28,7 +43,7 @@ def members(tok):
         base = {"include": "user,currently_entitled_tiers", "fields[member]": "full_name,email,patron_status,pledge_relationship_start,last_charge_date,last_charge_status,currently_entitled_amount_cents,pledge_cadence,next_charge_date",
                 "fields[user]": "full_name,vanity", "fields[tier]": "title,amount_cents", "page[count]": 500}
         # the pledge history tells the currency the patron pays in (amounts are in the patron's currency, tier prices in the campaign's)
-        hist = {**base, "include": base["include"] + ",pledge_history", "fields[pledge-event]": "currency_code,date,tier_title,type,payment_status"}
+        hist = {**base, "include": base["include"] + ",pledge_history", "fields[pledge-event]": "amount_cents,currency_code,date,tier_title,type,payment_status"}
         params = hist
         while url:
             try:
@@ -54,6 +69,7 @@ def members(tok):
                             "start": (a.get("pledge_relationship_start") or "")[:7], "joined": (a.get("pledge_relationship_start") or "")[:10],
                             "charge": (a.get("last_charge_date") or "")[:10], "charge_status": a.get("last_charge_status") or "",
                             "paid": a.get("currently_entitled_amount_cents") or 0, "tier_cents": (ent[-1].get("amount_cents") or 0) if ent else 0,
+                            "charged": last_charge(hs_all), "cancelled": is_cancelled(hs_all),
                             "currency": hs[-1]["currency_code"] if hs else "",
                             # last tier seen in the pledge history: a former patron has no entitled tier any more (resident_lookup.py)
                             "last_tier": next((e["tier_title"].strip() for e in reversed(hs) if (e.get("tier_title") or "").strip()), ""),

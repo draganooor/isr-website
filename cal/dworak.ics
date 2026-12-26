@@ -23,4 +23,157 @@ TRIGGER:-PT15M
 DESCRIPTION:DWORAK starts in 15 minutes
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:dworak-20270101T1800@ibizastardustradio
+DTSTAMP:20261102T170000Z
+DTSTART:20270101T170000Z
+DTEND:20270101T180000Z
+SUMMARY:DWORAK on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dworak
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DWORAK starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dworak-20270109T1900@ibizastardustradio
+DTSTAMP:20261110T180000Z
+DTSTART:20270109T180000Z
+DTEND:20270109T190000Z
+SUMMARY:DWORAK on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dworak
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DWORAK starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dworak-20270116T2000@ibizastardustradio
+DTSTAMP:20261117T190000Z
+DTSTART:20270116T190000Z
+DTEND:20270116T200000Z
+SUMMARY:DWORAK on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dworak
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DWORAK starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dworak-20270123T2000@ibizastardustradio
+DTSTAMP:20261124T190000Z
+DTSTART:20270123T190000Z
+DTEND:20270123T200000Z
+SUMMARY:DWORAK on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dworak
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DWORAK starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dworak-20270130T1900@ibizastardustradio
+DTSTAMP:20261201T180000Z
+DTSTART:20270130T180000Z
+DTEND:20270130T190000Z
+SUMMARY:DWORAK on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dworak
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DWORAK starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dworak-20270206T1800@ibizastardustradio
+DTSTAMP:20261208T170000Z
+DTSTART:20270206T170000Z
+DTEND:20270206T180000Z
+SUMMARY:DWORAK on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dworak
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DWORAK starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dworak-20270213T1900@ibizastardustradio
+DTSTAMP:20261215T180000Z
+DTSTART:20270213T180000Z
+DTEND:20270213T190000Z
+SUMMARY:DWORAK on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dworak
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DWORAK starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dworak-20270220T1800@ibizastardustradio
+DTSTAMP:20261222T170000Z
+DTSTART:20270220T170000Z
+DTEND:20270220T180000Z
+SUMMARY:DWORAK on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dworak
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DWORAK starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:dworak-20270227T2000@ibizastardustradio
+DTSTAMP:20261229T190000Z
+DTSTART:20270227T190000Z
+DTEND:20270227T200000Z
+SUMMARY:DWORAK on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dworak
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DWORAK starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

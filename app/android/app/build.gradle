@@ -13,7 +13,7 @@ android {
     defaultConfig {
         applicationId "com.icreo.ibizastardustradio1"  // the existing Google Play listing (built by RadioKing before)
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1000  // above the RadioKing builds on Google Play
+        versionCode 30000  // above the RadioKing builds on Google Play (highest there: 21004, checked 24.12.2026)
         versionName "2.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -24,7 +24,7 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled true
+            minifyEnabled false  // WebView app: R8 would only risk stripping plugin classes
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
@@ -37,6 +37,7 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(":capacitor-android")
     implementation "androidx.media:media:1.7.0"
+    implementation "com.google.firebase:firebase-messaging:26.0.3"  // PushRegistrar (same version as @capacitor-firebase/messaging)
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

@@ -79,7 +79,11 @@ export function upload(path, file, bar, contentType = typeOf(file), onProgress) 
 // shrink a photo in the browser so uploads stay small (max 1600 px, JPEG)
 export async function shrink(file, max = 1600) {
   try {
-    const img = await createImageBitmap(file);
+    const img = await createImageBitmap(file).catch(async () => { // some iPhones open HEIC photos only as a picture element
+      const i = new Image(), u = URL.createObjectURL(file); i.src = u;
+      try { await i.decode(); } finally { URL.revokeObjectURL(u); }
+      return i;
+    });
     const k = Math.min(1, max / Math.max(img.width, img.height));
     const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);

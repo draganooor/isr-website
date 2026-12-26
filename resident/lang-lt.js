@@ -705,4 +705,12 @@ export const T = [
 /*702*/ "Pasiūlymų dar nėra.",
 /*703*/ "Ištrinti šį pasiūlymą?",
 /*704*/ "Šiuo pasiūlymu domisi {name}",
+/*705*/ "Paskelbti šią laidą ir čia (nebūtina)",
+/*706*/ "Po transliacijos tavo laida ten atsiras automatiškai. Žanras ir aprašymas skirti tik Mixcloud ir SoundCloud, tavo Instagram tekstas ten nenaudojamas.",
+/*707*/ "Verta žinoti: tavo įkėlimai Mixcloud ir SoundCloud matomi tik tol, kol tavo rezidentūra aktyvi. Jai pasibaigus, jie paslepiami, o ne ištrinami. Kai sugrįši, jie vėl bus matomi, tad niekada nereikės jų įkelti antrą kartą.",
+/*708*/ "bus paskelbta po tavo laidos transliacijos",
+/*709*/ "Ar nori suteikti šiai laidai postūmį push pranešimu?",
+/*710*/ "Ne, ačiū",
+/*711*/ "Tavo viršelio nuotrauka laidai (neprivaloma)",
+/*712*/ "Jei neįkelsi nuotraukos, naudosime pagrindinę nuotrauką iš tavo biografijos.",
 ];

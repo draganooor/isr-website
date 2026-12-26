@@ -1,18 +1,18 @@
 // Admin page for Dragan: new shows, promo material, resident invitations. Profile changes need no approval (Dragan 08.12.2026).
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
-import { welcomeMail } from "../portal/welcome-mail.js";
-import { requestDeclineMail } from "../portal/access-mail.js";
-import { startGuests } from "./guests.js?v=15";
-import { startTracks, endTracks } from "./tracks.js?v=7";
+import { queueMail } from "../portal/mail-queue.js?v=1";
+import { startGuests } from "./guests.js?v=16";
+import { startTracks, endTracks } from "./tracks.js?v=8";
 import { startWheel } from "./wheel.js?v=64";
 import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";
 import { startListeners } from "./listeners.js?v=1";
 import { startTranslateKey } from "./translate.js?v=1";
-import { startPhotos } from "./photos.js?v=1";
+import { startPhotos } from "./photos.js?v=2";
 import { startActivity, stopActivity } from "../portal/activity.js?v=2";
 import { startLog } from "./activity.js?v=3";
-import { startSignups } from "./signups.js?v=2";
+import { startSignups } from "./signups.js?v=3";
+import { startResidents, setLogins, setFirstLogins, drawResidents } from "./residents.js?v=6";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
@@ -59,7 +59,7 @@ document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click",
   document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== b.dataset.tab));
   if (COMM) b.dataset.tab === "community" ? COMM.show() : COMM.hide();
 }));
-const badge = (id, n) => { $(id).hidden = !n; $(id).textContent = n; };
+const badge = (id, n) => { $(id).hidden = !n; $(id).textContent = n || ""; };
 const docs = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
 const recent = c => fsM.query(fsM.collection(db, c), fsM.orderBy("t", "desc"), fsM.limit(150));
 
@@ -76,7 +76,7 @@ function drawHours(cfg) {
   const names = profileNames();
   sel.innerHTML = `<option value="">Standard (ohne Profil)</option>` + names.map(t => `<option value="${esc(t)}">${esc(t)}${cfg.tiers?.[t] ? "" : " · noch Standard"}</option>`).join("");
   sel.value = names.includes(cur) ? cur : "";
-  drawGrid(); drawPeople();
+  drawGrid(); drawResidents();
 }
 function drawGrid() {
   const tier = $("#tierSel").value, hours = tier ? tierHours(SCFG, tier) : (SCFG.hours || DEFAULT.hours);
@@ -127,12 +127,12 @@ function drawPreviews(all) {
   box.innerHTML = `<p><b>${inv.length}</b> eingeladen · <b>${opened.length}</b> haben sich umgesehen · <b>${back.length}</b> wieder Resident</p>
     <ul class="list">${rows.map(({ a, k }) => `<li><b>${esc(a.name || "")}</b> <span class="mute small">${esc(a.email || "")}</span> ${k === 2 ? '<span class="pill done">wieder Resident ✓</span>' : `<span class="pill">zuletzt ${esc(fmtTs(a.previewSeen || a.previewStart))}</span>`}</li>`).join("") || '<li class="mute small">Noch niemand hat den Probezugang geöffnet.</li>'}</ul>`;
 }
-function drawPeople() {
-    const opts = cur => `<option value="">Automatisch (Patreon-Tier)</option>` + profileNames().map(n => `<option value="${esc(n)}"${n === cur ? " selected" : ""}>${esc(n)}</option>`).join("");
-    $("#peopleCount").textContent = `(${PEOPLE.length})`;
-    $("#people").innerHTML = PEOPLE.map(x => `<li><b>${esc(x.name)}</b> <span class="mute small">${esc(x.email)}</span>${x.disabled ? ' <span class="pill">gesperrt</span>' : ""}${x.lang ? ` <span class="pill" title="Sprache für Mission Control, Mails und Instagram">${esc(langName(x.lang))}</span>` : ""}
-      <label class="small">Buchungsprofil <select data-profile="${esc(x.id)}">${opts(x.profileBy === "admin" ? x.profile || "" : "")}</select></label>
-      <div class="actions"><button class="btn ghost" data-resend="${esc(x.id)}">${x.invite ? "Willkommensmail erneut senden" : "Passwort-Link senden"}</button>${x.invite ? `<button class="btn ghost" data-copylink="${esc(inviteLink(x.invite))}">Link kopieren</button>` : ""}<button class="btn ${x.disabled ? "ghost" : "bad"}" data-toggle="${esc(x.id)}">${x.disabled ? "Wieder freischalten" : "Zugang sperren"}</button></div></li>`).join("") || '<li class="mute">Noch niemand eingeladen.</li>';
+// what ISR can do with one login of a resident; shown per resident in the list (admin/residents.js)
+function manageLogin(x) {
+  const cur = x.profileBy === "admin" ? x.profile || "" : "";
+  return `<p class="small"><b>Login:</b> ${esc(x.email)}${x.lang ? ` <span class="pill" title="Sprache für Mission Control, Mails und Instagram">${esc(langName(x.lang))}</span>` : ""}</p>
+    <label class="small">Buchungsprofil <select data-profile="${esc(x.id)}"><option value="">Automatisch (Patreon-Tier)</option>${profileNames().map(n => `<option value="${esc(n)}"${n === cur ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+    <div class="actions"><button class="btn ghost" data-resend="${esc(x.id)}">${x.invite ? "Willkommensmail erneut senden" : "Passwort-Link senden"}</button>${x.invite ? `<button class="btn ghost" data-copylink="${esc(inviteLink(x.invite))}">Link kopieren</button>` : ""}<button class="btn ${x.disabled ? "ghost" : "bad"}" data-toggle="${esc(x.id)}">${x.disabled ? "Wieder freischalten" : "Zugang sperren"}</button></div>`;
 }
 // the language a DJ picked in Mission Control (access/{uid}.lang), in German
 const langName = c => { try { return new Intl.DisplayNames(["de"], { type: "language" }).of(c) || c; } catch (e) { return c; } };
@@ -185,13 +185,14 @@ async function startComm() {
 }
 
 function start() {
-  startSignups(unsub); // how many have signed in to Mission Control so far, live (admin/signups.js)
+  startSignups(unsub, setFirstLogins); // how many have signed in to Mission Control so far, live (admin/signups.js)
   startGuests(unsub); // guest DJ mixes (admin/guests.js)
   startTracks(unsub); // residents' tracks for the daily rotation (admin/tracks.js)
   startWheel(unsub); // prize wheel wins (admin/wheel.js)
   startPush(unsub); // push messages booked in Mission Control (admin/push.js)
   startStats(unsub); // website statistics from Plausible (admin/stats.js)
   startListeners(unsub); // Radio King listeners now and per show (admin/listeners.js)
+  startResidents(unsub, manageLogin); // all residents: tier, price, start, login and what ISR can do with it (admin/residents.js)
   startTranslateKey(unsub); // Claude API key for the community chat translations (admin/translate.js)
   startPhotos(unsub); // residents' photos from "Your page" (admin/photos.js)
   startLog(unsub); // activity log of Mission Control (admin/activity.js)
@@ -261,17 +262,32 @@ function start() {
     // guest DJs have a login too (resident/guest.js), but they are no residents: not in this list
     const all = docs(s); TESTACC = all.find(a => a.test) || null; drawTest();
     const l = all.filter(a => a.role !== "guest" && a.role !== "preview" && !a.test).sort((a, b) => a.name.localeCompare(b.name));
-    PEOPLE = l; drawGrid(); drawPeople(); drawPreviews(all);
+    PEOPLE = l; drawGrid(); setLogins(l); drawPreviews(all);
   }));
   // self sign-ups waiting for ISR (resident/app.js, scripts/access_requests.py)
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "requests"), fsM.where("status", "==", "pending")), s => {
     const l = docs(s).sort((a, b) => (b.t?.seconds || 0) - (a.t?.seconds || 0));
-    badge("#nReqs", l.length); $("#reqCard").classList.toggle("hidden", !l.length);
-    const CHECK = { "unknown-page": "Name steht nicht als Resident auf der Website", taken: "Für diese Seite gibt es schon einen Login",
-      "no-patreon": "Patreon gerade nicht prüfbar", "no-patron": "Keine aktive Patreon-Mitgliedschaft gefunden", "other-email": "Patreon läuft über eine andere E-Mail" };
-    $("#reqs").innerHTML = l.map(x => `<li><b>${esc(x.name)}</b>${x.known ? "" : ' <span class="pill">nicht auf der Website</span>'} <span class="mute small">${esc(x.email)}</span>
-      <div class="mute small">${x.verified ? "E-Mail bestätigt ✓" : "E-Mail noch nicht bestätigt"}${x.check ? " · " + esc(CHECK[x.check] || x.check) : x.verified ? " · wird gerade mit Patreon abgeglichen" : ""} · ${esc(fmtTs(x.t))}</div>
-      <div class="actions"><button class="btn" data-reqok="${esc(x.id)}">Freischalten</button><button class="btn bad" data-reqno="${esc(x.id)}">Ablehnen</button></div></li>`).join("");
+    // Only what Dragan has to decide counts on the tab and is shown openly (Dragan 24.12.2026); everything else the server
+    // sorts out by itself (scripts/access_requests.py) and stays folded.
+    const TODO = {
+      taken: ["Hat schon einen Login unter einer anderen E-Mail. Ob die neue Adresse wirklich diesem DJ gehört, lässt sich nicht belegen.", "Ablehnen. Der DJ bekommt eine kurze Mail und meldet sich auf Instagram. Freischalten würde ein zweites Konto anlegen."],
+      "unknown-page": ["Steht nicht als Resident auf der Website, Name oder E-Mail kommt aber bei Patreon, in einem Login oder in einer Buchung vor.", "Ablehnen, außer du kennst den DJ als zahlenden Resident."],
+      "no-patron": ["Für diesen Resident gibt es gerade keine aktive Patreon-Mitgliedschaft.", "Ablehnen. Sobald er wieder zahlt, bekommt er automatisch Zugang."],
+      "other-email": ["Zahlt auf Patreon, aber unter einer anderen E-Mail.", "Ablehnen, außer du erkennst die Adresse als seine."],
+    };
+    const STUCK = ["Die automatische Prüfung klappt seit über einem Tag nicht.", "Sag Claude im Projekt Bescheid."];
+    const late = x => x.verified && !x.checkedAt && Date.now() - (x.verifiedAt?.toMillis?.() || Date.now()) > 864e5; // the check itself is stuck
+    const todo = l.filter(x => x.verified && x.checkedAt && TODO[x.check] || late(x)), rest = l.filter(x => !todo.includes(x));
+    badge("#nReqs", todo.length); $("#reqCard").classList.toggle("hidden", !l.length);
+    $("#reqTodo").classList.toggle("hidden", !todo.length); $("#reqRest").classList.toggle("hidden", !rest.length);
+    $("#reqTodoHead").textContent = `Du musst etwas tun: ${todo.length}`;
+    $("#reqRestHead").textContent = "Neue Anmeldungen";
+    $("#reqRestN").textContent = "nichts zu tun";
+    const head = x => `<b>${esc(x.name)}</b> <span class="mute small">${esc(x.email)}</span>`;
+    $("#reqs").innerHTML = todo.map(x => `<li>${head(x)}
+      <div class="small">${esc((TODO[x.check] || STUCK)[0])}</div><div class="small"><b>Empfehlung:</b> ${esc((TODO[x.check] || STUCK)[1])}</div><div class="mute small">${esc(fmtTs(x.t))}</div>
+      <div class="actions"><button class="btn" data-reqno="${esc(x.id)}">Ablehnen</button><button class="btn ghost" data-reqok="${esc(x.id)}">Trotzdem freischalten</button></div></li>`).join("");
+    $("#reqsRest").innerHTML = rest.map(x => `<li>${head(x)}<div class="mute small">${x.verified ? "Wird gerade automatisch geprüft" : "Wartet darauf, dass der DJ seine E-Mail bestätigt"} · ${esc(fmtTs(x.t))}</div></li>`).join("");
   }, () => {}));
   fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(d => {
     DJS = d.filter(r => r.active !== false).sort((a, b) => a.name.localeCompare(b.name));
@@ -322,13 +338,13 @@ document.addEventListener("click", async e => {
     if (d.aired) {
       if (!confirm("Show ist bei Radio King? Die Datei wird dann hier gelöscht.")) return;
       const x = SHOWS[d.aired];
-      if (x.path) await stM.deleteObject(stM.ref(st, x.path)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
+      for (const p of [x.path, x.coverPath]) if (p) await stM.deleteObject(stM.ref(st, p)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
       await fsM.updateDoc(fsM.doc(db, "shows", d.aired), { status: "done", path: "", doneAt: fsM.serverTimestamp() });
     }
     if (d.delshow) {
       const x = SHOWS[d.delshow];
       if (!confirm(`„${x.name} · ${x.title}“ ganz löschen? Die Datei und der Eintrag verschwinden, es geht nichts an Radio King.`)) return;
-      if (x.path) await stM.deleteObject(stM.ref(st, x.path)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
+      for (const p of [x.path, x.coverPath]) if (p) await stM.deleteObject(stM.ref(st, p)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
       await fsM.deleteDoc(fsM.doc(db, "shows", d.delshow));
     }
     if (d.posted) await fsM.updateDoc(fsM.doc(db, "promo", d.posted), { status: "done", doneAt: fsM.serverTimestamp() });
@@ -344,12 +360,12 @@ document.addEventListener("click", async e => {
       const dj = DJS.find(r => r.slug === x.slug) || { name: x.name, slug: x.slug, isNew: true };
       await fsM.setDoc(fsM.doc(db, "access", d.reqok), { slug: dj.slug, name: dj.name, email: x.email, isNew: !!dj.isNew, disabled: false, via: "request", t: fsM.serverTimestamp() });
       await fsM.updateDoc(ref, { status: "approved", doneAt: fsM.serverTimestamp() });
-      await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: welcomeMail({ name: dj.name, link: SITE + "resident/", site: SITE, self: true }), kind: "welcome", t: fsM.serverTimestamp() });
+      await queueMail(db, fsM, "welcome", { name: dj.name, link: SITE + "resident/", site: SITE, self: true }, { to: x.email, kind: "welcome" });
     }
     if (d.reqno && confirm("Anmeldung ablehnen? Der DJ bekommt eine kurze Mail, dass er sich bei uns auf Instagram melden soll.")) {
       const ref = fsM.doc(db, "requests", d.reqno), x = (await fsM.getDoc(ref)).data();
       await fsM.updateDoc(ref, { status: "declined", doneAt: fsM.serverTimestamp() });
-      await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: requestDeclineMail({ name: x.name, site: SITE }), kind: "access-declined", t: fsM.serverTimestamp() });
+      await queueMail(db, fsM, "access-declined", { name: x.name, site: SITE }, { to: x.email, kind: "access-declined" });
     }
     if (d.copylink) { await navigator.clipboard.writeText(d.copylink); t.textContent = "Kopiert ✓"; }
     if (d.resend) {
@@ -373,10 +389,14 @@ const SITE = new URL("../", location.href).href;
 const inviteLink = token => `${SITE}resident/?invite=${token}`;
 async function sendWelcome(email, name, token) {
   const link = inviteLink(token);
-  await fsM.addDoc(fsM.collection(db, "mail"), { to: email, message: welcomeMail({ name, link, site: SITE }), kind: "welcome", t: fsM.serverTimestamp() });
+  await queueMail(db, fsM, "welcome", { name, link, site: SITE }, { to: email, kind: "welcome" });
   return link;
 }
 
+$("#invOpen").addEventListener("click", () => {
+  const on = $("#invForm").classList.toggle("hidden") === false;
+  $("#invOpen").setAttribute("aria-expanded", on); if (on) $("#iDj").focus();
+});
 // invite: create the resident's login with a second Firebase instance (so Dragan stays logged in),
 // link it to the resident page, then send the "set your password" email
 $("#invForm").addEventListener("submit", async e => {
@@ -403,7 +423,7 @@ $("#invForm").addEventListener("submit", async e => {
     msg.className = "msg";
     $("#invForm").reset(); $("#djs").innerHTML = ""; $("#djHint").textContent = "";
   } catch (err) {
-    setMsg(msg, err.code === "auth/email-already-in-use" ? "Diese E-Mail hat schon ein Konto. Unten bei „Residents mit Zugang“ kannst du den Passwort-Link erneut senden." : niceError(err, true), "err");
+    setMsg(msg, err.code === "auth/email-already-in-use" ? "Diese E-Mail hat schon ein Konto. Such den Resident unten in der Liste, dort kannst du unter „Zugang verwalten“ den Passwort-Link erneut senden." : niceError(err, true), "err");
   } finally { await authM.signOut(tAuth).catch(() => {}); await appM.deleteApp(tmp).catch(() => {}); btn.disabled = false; }
 });
 

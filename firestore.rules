@@ -117,6 +117,9 @@ service cloud.firestore {
       allow get: if resource.data.t > request.time - duration.value(30, 'd');
       allow create: if admin();
       allow delete: if admin() || (signedIn() && request.auth.uid == resource.data.uid);
+      // the welcome page notes once that the link was opened (Dragan 25.12.2026): only the field openedAt, only now, only once
+      allow update: if resource.data.t > request.time - duration.value(30, 'd') && !('openedAt' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['openedAt']) && request.resource.data.openedAt == request.time;
     }
     // self sign-up (resident/app.js): a login asks to be linked to a resident page. The calendar sync emails a confirmation
     // link from ISR's own address, marks the request "verified" once the link was opened, then links the page by itself when
@@ -147,14 +150,31 @@ service cloud.firestore {
     match /announceOut/{id} {
       allow read, write: if admin();
     }
+    // web version of a mail in any language (mail/index.html): readable for whoever has the random id from the link on top of
+    // the mail, never listed. No login or booking keys in it (portal/mails.js); the scripts write with the service account.
+    match /mailweb/{id} {
+      allow get: if resource.data.until > request.time;
+      allow create: if admin();
+    }
     // outgoing emails, sent by the "Trigger Email" extension
     match /mail/{id} {
       allow create: if admin();
       allow read: if admin();
     }
+    // ticks "Mixcloud" / "SoundCloud" in the show upload, with their own genre and description (archive_drive.from_shows)
+    function pubOk() { return (!('pub' in request.resource.data) && !('pubOpen' in request.resource.data))
+      || (request.resource.data.pubOpen == true
+        && request.resource.data.pub.keys().hasOnly(['mixcloud', 'soundcloud', 'genre', 'description'])
+        && request.resource.data.pub.mixcloud is bool && request.resource.data.pub.soundcloud is bool
+        && request.resource.data.pub.genre is string && request.resource.data.pub.genre.size() <= 120
+        && request.resource.data.pub.description is string && request.resource.data.pub.description.size() <= 1000); }
     match /shows/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create: if ownNew();
+      // driveId, airedAt and mixcloudKey are only ever written by the calendar sync
+      allow create: if ownNew() && pubOk()
+        // the optional cover (Dragan 26.12.2026): only a file this DJ uploaded; coverLink is written by archive_drive
+        && (!('coverPath' in request.resource.data) || request.resource.data.coverPath.matches('promo/' + request.auth.uid + '/[^/]+'))
+        && !request.resource.data.keys().hasAny(['coverLink', 'driveId', 'driveLink', 'sheetRow', 'airedAt', 'mixcloudKey', 'mixcloudPublic']);
       allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new');
       // the DJ adds a missing Instagram caption (or a new promo photo, see promo) to a show that still lies ahead:
       // only caption and the flag promoDirty, which tells archive_drive.promotion to refresh the promotion row

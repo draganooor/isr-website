@@ -136,7 +136,7 @@ const STATUS_DE = {
   donations: { sent: "Spende einem Gast zugeordnet (Supporter-Link)", done: "Spende als erledigt markiert" },
 };
 const CONFIG_DE = { slots: "Buchungszeiten/Profile", guestMail: "Gast-Mails", trackMail: "Track-Mail", mixcloud: "Mixcloud-Start/Launch-Datum", drive: "Google Drive", driveConnect: "Google Drive" };
-const SKIP_ADMIN = new Set(["activity", "communityMeta", "communityWins", "invites", "guestBook", "adminconfig", "photoDrive", "verify", "pwreq", "communityPush"]);
+const SKIP_ADMIN = new Set(["activity", "communityMeta", "communityWins", "invites", "guestBook", "adminconfig", "photoDrive", "verify", "pwreq", "mailweb", "communityPush"]);
 
 // a write on the admin page → entry (kind "admin"); tslug / tname name the DJ when the data says who
 function describeAdmin({ op, path, data }) {

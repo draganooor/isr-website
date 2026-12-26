@@ -28,14 +28,15 @@ function draw() {
     <p class="small mute">${never.map(a => esc(a.name || a.email || a.slug || a.id)).join(" · ") || "–"}</p></details>`;
 }
 
-export function startSignups(unsub) {
+// onFirst gets {uid: time of the first sign-in} for the residents list (admin/residents.js)
+export function startSignups(unsub, onFirst) {
   $("#signups").hidden = false;
   unsub.push(fsM.onSnapshot(fsM.collection(db, "access"), s => { ACC = s.docs.map(d => ({ id: d.id, ...d.data() })); draw(); },
     () => { $("#signups").hidden = true; }));
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "activity"), fsM.where("kind", "==", "login")), s => {
     const f = {};
     for (const d of s.docs) { const x = d.data(), t = ms(x.t); if (x.uid && t && (!f[x.uid] || t < f[x.uid])) f[x.uid] = t; }
-    FIRST = f; draw();
+    FIRST = f; draw(); onFirst?.(f);
   }, () => { $("#signups").hidden = true; }));
   // "heute neu" turns over at midnight Ibiza time even when nothing else changes
   const tick = setInterval(draw, 60e3); unsub.push(() => clearInterval(tick));
