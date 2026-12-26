@@ -623,8 +623,12 @@ def main():
     import community_translate
     community_translate.watch(session)
     while True:
-        if i % 10 == 0:
-            s, project = session()  # access tokens last an hour
+        try:  # new login every round (about 7 minutes): access tokens last an hour, the rounds got longer over time
+            s, project = session()
+        except Exception as e:
+            if not i:
+                raise
+            print("login failed, trying again next round:", e)
         try:
             run(s, project, full=(i % 12 == 0))  # profile assignment once an hour is enough
         except Exception as e:
