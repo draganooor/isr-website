@@ -1,4 +1,4 @@
-// Artwork of the mini shop, chosen by Dragan on 26.12.2026: the logo in a cloud of sparkling stars, below it the DJ name, and
+// Artwork of the mini shop, chosen by Dragan on 26.12.2026: the logo in a cloud of sparkling stars, below it the DJ name in gold, and
 // RESIDENT on the back (on stickers, caps and bucket hats below the name, they can't be printed on the back). The logo and the place of
 // every star are fixed, please don't change them. One source for the pictures in Mission Control (resident/merch.js) and
 // for the print files (resident/merch/print.html, rendered with headless Chrome by scripts/merch_orders.py).
@@ -13,8 +13,8 @@ const STARS = [[708.8,702.9,48,0,-10],[375.1,752.2,48,1,9],[101.9,614.1,48,0,0],
 const RESIDENT = "M0 0H38.4Q58.5 0 67.7 9.3Q76.8 18.6 76.8 38V48.1Q76.8 73.8 59.9 80.6V81.1Q69.3 83.9 73.2 92.6Q77.1 101.4 77.1 116V145Q77.1 152 77.6 156.4Q78 160.8 79.9 165H53.5Q52.1 161 51.6 157.5Q51.1 153.9 51.1 144.7V114.6Q51.1 103.2 47.5 98.8Q43.8 94.3 34.9 94.3H25.9V165H0ZM35.4 70.7Q43.1 70.7 47 66.7Q50.9 62.7 50.9 53.3V40.5Q50.9 31.6 47.7 27.6Q44.5 23.6 37.7 23.6H25.9V70.7ZM99.3 0H170V23.6H125.2V67.2H160.8V90.8H125.2V141.4H170V165H99.3ZM189.4 124.7V115.5H213.9V126.5Q213.9 142.1 227.3 142.1Q233.9 142.1 237.4 138.3Q240.8 134.5 240.8 126Q240.8 116 236.1 108.3Q231.3 100.6 218.6 89.8Q202.6 76.1 196.2 65Q189.9 53.9 189.9 39.9Q189.9 20.9 199.8 10.4Q209.7 0 228.5 0Q247.1 0 256.7 10.4Q266.2 20.9 266.2 40.3V47H241.7V38.7Q241.7 30.5 238.4 26.7Q235.1 22.9 228.8 22.9Q215.8 22.9 215.8 38.3Q215.8 47 220.6 54.5Q225.5 62.1 238.2 72.9Q254.4 86.6 260.6 97.9Q266.7 109.1 266.7 124.2Q266.7 143.9 256.7 154.5Q246.7 165 227.6 165Q208.7 165 199.1 154.6Q189.4 144.1 189.4 124.7ZM286.1 0H312V165H286.1ZM331.4 0H371Q390.3 0 400 10.4Q409.7 20.7 409.7 40.8V124.2Q409.7 144.3 400 154.6Q390.3 165 371 165H331.4ZM370.5 141.4Q376.9 141.4 380.3 137.7Q383.7 133.9 383.7 125.4V39.6Q383.7 31.1 380.3 27.3Q376.9 23.6 370.5 23.6H357.3V141.4ZM429 0H499.8V23.6H455V67.2H490.6V90.8H455V141.4H499.8V165H429ZM519.1 0H551.7L576.9 98.8H577.4V0H600.5V165H573.8L542.7 44.5H542.2V165H519.1ZM647 23.6H619.9V0H700V23.6H672.9V165H647Z";
 
 // gold for dark products, a deeper gold for light ones; stars: the four shades of the stars
-const DARK = { gold: "#f6c263", name: "#fff", stars: ["#fff6dc", "#ffe3a1", "#f6c263", "#c8994a"] };
-const LIGHT = { gold: "#a87316", name: "#a87316", stars: ["#8f5f12", "#b9821f", "#a87316", "#d4a340"] };
+const DARK = { gold: "#f6c263", stars: ["#fff6dc", "#ffe3a1", "#f6c263", "#c8994a"] };
+const LIGHT = { gold: "#a87316", stars: ["#8f5f12", "#b9821f", "#a87316", "#d4a340"] };
 const tone = color => ["white", "grey", "natural"].includes(color) ? LIGHT : DARK;
 // width x height of each print file in pixels, in the proportions of Printful's print areas
 export const FILES = { sticker: [1800, 1800], mug: [2700, 1108], cap: [1500, 600], shirt: [4500, 5400], hoodie: [4200, 4200], back: [3600, 4800],
@@ -38,7 +38,7 @@ function djName(name, y, k, p, withResident) {
   const words = name.trim().split(/\s+/); let lines = [words.join(" ")], s = size(lines, 165);
   if (s * cap < 102 * k) for (let i = 1; i < words.length; i++) { const l = [words.slice(0, i).join(" "), words.slice(i).join(" ")], z = size(l, 118); if (z > s * 1.15) { lines = l; s = z; } }
   const h = s * cap, step = h * 1.42, base = y + h + step * (lines.length - 1), r = Math.max(h, 90) * .6; // RESIDENT below the name: 60 % of its size
-  return { bottom: withResident ? base + h * .55 + r : base + h * .3, svg: lines.map((l, i) => `<text font-family="ISR Name, sans-serif" font-weight="900" font-size="${100 * s}" letter-spacing="${gap * s}" text-anchor="middle" x="${500 + gap * s / 2}" y="${y + h + i * step}" fill="${p.name}">${esc(l)}</text>`).join("")
+  return { bottom: withResident ? base + h * .55 + r : base + h * .3, svg: lines.map((l, i) => `<text font-family="ISR Name, sans-serif" font-weight="900" font-size="${100 * s}" letter-spacing="${gap * s}" text-anchor="middle" x="${500 + gap * s / 2}" y="${y + h + i * step}" fill="${p.gold}">${esc(l)}</text>`).join("")
     + (withResident ? resident(500 - r * 2.12, base + h * .55, r * 4.24, p) : "") };
 }
 // front, 1000 wide, placed with its upper edge at y, centred on x: scale at most max, never higher than h
