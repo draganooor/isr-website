@@ -1,20 +1,23 @@
-"""Mini shop in Mission Control (tab "ISR Shop", resident/merch.js; Dragan 26.12.2026). Runs in the calendar sync loop.
+"""Mini shop in Mission Control (tab "ISR Shop", resident/merch.js; Dragan 26.12.2026).
 
 Seven products with the resident's own DJ name (sticker, mug, cap, T-shirt, hoodie, tote bag, bucket hat) in several colours, printed on demand and shipped by
 Printful straight to the DJ. ISR is the seller: the DJ pays ISR with PayPal, Printful charges ISR.
 
-merchOrders/{id} is written by Mission Control with the PayPal order (custom_id "merch:" + id), before the payment. This script
+merchOrders/{id} is written by Mission Control with the PayPal order (custom_id "merch:" + id), before the payment. run(), in the calendar sync loop:
 1. publishes prices, sizes and shipping in public/merchShop,
-2. works out the price of each new order itself, checks the payment with PayPal -> status "paid",
+2. works out the price of each new order itself, checks the payment with PayPal -> status "paid".
+print_run(), on the Mac mini every 5 minutes (repo isr-server, merch/run_merch.py), the only place with the Printful key:
 3. renders the print files (resident/merch/print.html in headless Chrome, same artwork as the preview), stores them in
    Firebase Storage (merch/<order>/<kind>-<colour>.png) and creates the order at Printful as a draft (external_id = order id, so
    never twice). Costs more than the DJ paid? Then it stays a draft and ISR gets a mail. Otherwise it is confirmed
    -> status "production",
-4. follows the order at Printful -> status "shipped" with the tracking links, or "canceled".
+4. follows the order at Printful -> status "shipped" with the tracking links, or "canceled",
+5. leaves a sign of life in config/merchPrinter. Without one from the last three hours the shop takes no payments.
 Anything that needs a person goes to merchOrders/{id}.problem and once by mail to ISR.
-The log of this job is public: never print names or addresses.
+The log of the sync job is public: never print names or addresses.
 
-Needs the repository secret PRINTFUL_API_KEY (Printful > Developers > Private token of the store, scopes orders and files).
+The Printful key (private token of the store "ISR Mission Control", scopes orders and files, expires after two years) is in
+1Password, vault "ISR Server", never on GitHub.
 OPEN = False: only the test login sees the shop."""
 import datetime as dt, functools, html, http.server, io, math, os, secrets, shutil, subprocess, tempfile, threading
 from urllib.parse import quote, urlencode
@@ -145,7 +148,8 @@ def render(kind, color, name):
     import re
     src = open(os.path.join(ROOT, "resident", "merch-art.js"), encoding="utf-8").read()
     w, h = map(int, re.search(rf"\b{kind}: \[(\d+), (\d+)\]", src).groups())
-    chrome = os.environ.get("CHROME") or shutil.which("google-chrome") or shutil.which("chromium")
+    chrome = os.environ.get("CHROME") or shutil.which("google-chrome") or shutil.which("chromium") \
+        or "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     try:
@@ -248,47 +252,72 @@ def when(x):
     return dt.datetime.fromisoformat(str(x).replace("Z", "+00:00")) if x else None
 
 
+def printer_ready(fs, now):
+    """The Mac mini reached Printful within the last hours (heartbeat of print_run). Without it the shop takes no payments."""
+    seen = when((fs.get("config/merchPrinter") or {}).get("seen"))
+    return bool(seen and now - seen < dt.timedelta(hours=3))
+
+
 def run(s, project):
+    """Calendar sync loop: publishes the shop and checks payments with PayPal. Printing is print_run() on the Mac mini."""
     client = os.environ.get("PAYPAL_CLIENT_ID", "").strip()
     if not client or not os.environ.get("PAYPAL_SECRET"):
         return "merch: no PayPal access"
     from paypal_push import all_docs, check_order, token
     fs, now, h = pp.FS(s, project), dt.datetime.now(dt.timezone.utc), None
-    key = os.environ.get("PRINTFUL_API_KEY", "").strip()
-    doc = shop_doc(client, key)
+    doc = shop_doc(client, printer_ready(fs, now))
     if (fs.get("public/merchShop") or {}).get("rev") != (rev := _rev(doc)):
         fs.set("public/merchShop", {**doc, "rev": rev}, merge=False)
-    pf, n = Printful(key) if key else None, {"paid": 0, "ordered": 0, "failed": 0}
+    paid = failed = 0
     for oid, o in all_docs(fs, "merchOrders"):
-        st = o.get("status")
         try:
+            if o.get("status") == "paid" and now - (when(o.get("paidAt")) or now) > dt.timedelta(hours=2):
+                problem(fs, oid, o, o.get("problem") or "Seit zwei Stunden bezahlt, aber noch nicht bei Printful. Läuft der Bestell-Lauf auf dem Mac mini?", now)
+            if o.get("status") != "new":
+                continue
             pay = total(o.get("items"), (o.get("ship") or {}).get("country"))
-            if st == "new":
-                t = when(o.get("t")) or now
-                h = h or token()
-                res = check_order(h, o.get("order"), oid, "merch:", f"{pay['total'] / 100:.2f}") if pay else "order not valid"
-                if res == "wait" or res == "unknown order" or res.startswith("not paid"):
-                    if now - t > dt.timedelta(days=3):  # never paid: forget the address
-                        fs.s.delete(f"{fs.base}/merchOrders/{oid}", timeout=30).raise_for_status()
-                    continue
-                if res != "ok":
-                    problem(fs, oid, o, f"Zahlung passt nicht zur Bestellung: {res}", now); continue
-                fs.set(f"merchOrders/{oid}", {"status": "paid", "paidAt": now, "pay": pay, "problem": ""})
-                from activity_log import log as act
-                act(fs, "merch", f"Mini-Shop: Bestellung über {pay['total'] / 100:.2f} € bezahlt", uid=o.get("uid"), slug=o.get("slug"),
-                    name=o.get("name"), ref=f"merchOrders/{oid}")
-                o["status"] = st = "paid"; o["pay"] = pay; n["paid"] += 1
-            if st == "paid":
-                if not pf:
-                    problem(fs, oid, o, "Bezahlt, aber der Printful-Schlüssel fehlt.", now); continue
-                if produce(fs, pf, oid, o, {k: int(float(v)) for k, v in (o.get("pay") or pay).items()}, now):
-                    n["ordered"] += 1
-            elif st == "production" and pf and now - (when(o.get("checked")) or now - dt.timedelta(days=1)) > dt.timedelta(minutes=30):
-                follow(fs, pf, oid, o, now)
+            t = when(o.get("t")) or now
+            h = h or token()
+            res = check_order(h, o.get("order"), oid, "merch:", f"{pay['total'] / 100:.2f}") if pay else "order not valid"
+            if res == "wait" or res == "unknown order" or res.startswith("not paid"):
+                if now - t > dt.timedelta(days=3):  # never paid: forget the address
+                    fs.s.delete(f"{fs.base}/merchOrders/{oid}", timeout=30).raise_for_status()
+                continue
+            if res != "ok":
+                problem(fs, oid, o, f"Zahlung passt nicht zur Bestellung: {res}", now); continue
+            fs.set(f"merchOrders/{oid}", {"status": "paid", "paidAt": now, "pay": pay, "problem": ""})
+            from activity_log import log as act
+            act(fs, "merch", f"Mini-Shop: Bestellung über {pay['total'] / 100:.2f} € bezahlt", uid=o.get("uid"), slug=o.get("slug"),
+                name=o.get("name"), ref=f"merchOrders/{oid}")
+            paid += 1
         except Exception as e:  # one order must not hold up the others; type only, this log is public
-            n["failed"] += 1
+            failed += 1
             print("merch order failed:", type(e).__name__)
-    return f"merch: {n['paid']} paid, {n['ordered']} sent to Printful" + (f", {n['failed']} to try again" if n["failed"] else "")
+    return f"merch: {paid} paid" + (f", {failed} to try again" if failed else "")
+
+
+def print_run(s, project, key):
+    """Mac mini, every 5 minutes: orders paid items at Printful and follows them until they are shipped."""
+    from paypal_push import all_docs
+    fs, pf, now = pp.FS(s, project), Printful(key), dt.datetime.now(dt.timezone.utc)
+    seen = when((fs.get("config/merchPrinter") or {}).get("seen"))
+    if not seen or now - seen > dt.timedelta(minutes=30):
+        ok, err = pf.call("GET", "/orders?limit=1")
+        if ok is None:
+            return f"merch: Printful refuses the key: {err}"
+        fs.set("config/merchPrinter", {"seen": now})
+    sent = failed = 0
+    for oid, o in all_docs(fs, "merchOrders"):
+        try:
+            if o.get("status") == "paid":
+                if produce(fs, pf, oid, o, {k: int(float(v)) for k, v in o["pay"].items()}, now):
+                    sent += 1
+            elif o.get("status") == "production" and now - (when(o.get("checked")) or now - dt.timedelta(days=1)) > dt.timedelta(minutes=30):
+                follow(fs, pf, oid, o, now)
+        except Exception as e:
+            failed += 1
+            print("merch order failed:", type(e).__name__)
+    return f"merch: {sent} sent to Printful" + (f", {failed} to try again" if failed else "")
 
 
 def _rev(doc):
@@ -296,6 +325,14 @@ def _rev(doc):
     return hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()[:16]
 
 
-if __name__ == "__main__":  # python scripts/merch_orders.py shirt black "DJ Name" out.png: look at a print file
-    import sys
-    open(sys.argv[4], "wb").write(render(*sys.argv[1:4]))
+if __name__ == "__main__":
+    import json, sys
+    if sys.argv[1:] == ["print"]:  # Mac mini (isr-server: merch/run_merch.py), keys from 1Password
+        from google.auth.transport.requests import AuthorizedSession
+        from google.oauth2 import service_account
+        info = json.loads(os.environ["GCP_SA_KEY"])
+        cr = service_account.Credentials.from_service_account_info(info, scopes=[
+            "https://www.googleapis.com/auth/datastore", "https://www.googleapis.com/auth/devstorage.read_write"])
+        print(print_run(AuthorizedSession(cr), info["project_id"], "".join(os.environ["PRINTFUL_API_KEY"].split())))
+    else:  # python scripts/merch_orders.py shirt black "DJ Name" out.png: look at a print file
+        open(sys.argv[4], "wb").write(render(*sys.argv[1:4]))
