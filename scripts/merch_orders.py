@@ -157,6 +157,8 @@ def render(kind, color, name):
             out = os.path.join(tmp, "p.png")
             url = f"http://127.0.0.1:{srv.server_address[1]}/resident/merch/print.html?" + urlencode({"kind": kind, "color": color, "name": name}, quote_via=quote)
             subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+                            # nobody sits at the Mac mini: no window for the keychain, first start or default browser
+                            "--use-mock-keychain", "--no-first-run", "--no-default-browser-check", "--disable-background-networking",
                             f"--user-data-dir={tmp}/u", "--default-background-color=00000000", f"--window-size={w},{h}",
                             "--virtual-time-budget=15000", f"--screenshot={out}", url], check=True, timeout=120,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
