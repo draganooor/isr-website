@@ -134,3 +134,18 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 [dir=rtl] textarea,[dir=rtl] textarea::placeholder,[dir=rtl] input[type=text],[dir=rtl] .ctext,[dir=rtl] .msgs p{unicode-bidi:plaintext}
 [dir=rtl] .stampwrap .stamp{right:auto;left:4%}
 .promofix{margin:10px 0;padding:12px;border:1px solid #f0b4b4;border-radius:12px;background:#fff7f7}.promofix button{margin-top:8px}
+/* mini shop in Mission Control (resident/merch.js) */
+.mshop{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px 16px;margin-top:18px}
+@media(max-width:520px){.mshop{grid-template-columns:1fr 1fr;gap:20px 12px}}
+.mprod{display:flex;flex-direction:column;gap:8px}
+.mpic{background:var(--bg2);border-radius:14px;padding:6px}
+.mpic svg{display:block}
+.mprod h3{margin-top:4px}
+.mprice{margin:0 0 auto}
+.mline{display:grid;grid-template-columns:1fr auto 84px;gap:12px;align-items:center}
+.mline>:last-child,.msum td:last-child{text-align:end}
+.mqty{display:inline-flex;align-items:center;gap:10px}
+.mqty button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;font-size:18px}
+.msum{width:100%;border-collapse:collapse;margin:20px 0 8px}
+.msum td{padding:4px 0}
+.msum .sum td{font-weight:500;border-top:1px solid var(--line);padding-top:8px}

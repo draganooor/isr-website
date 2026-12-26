@@ -685,6 +685,11 @@ def main():
             print(paypal_push.run(s, project))
         except Exception as e:
             print("push messages failed:", e)
+        try:  # mini shop in Mission Control: check PayPal, order at Printful, follow the parcel (merch_orders.py)
+            import merch_orders
+            print(merch_orders.run(s, project))
+        except Exception as e:
+            print("merch orders failed:", type(e).__name__)
         try:  # prize wheel shop vouchers: refund the order by PayPal payout (shop_voucher.py)
             import shop_voucher
             print(shop_voucher.run(s, project))
