@@ -711,4 +711,6 @@ export const T = [
 /*708*/ "läggs upp när din show har sänts",
 /*709*/ "Vill du ge den här showen en boost med en pushnotis?",
 /*710*/ "Nej tack",
+/*711*/ "Ditt omslagsfoto till showen (valfritt)",
+/*712*/ "Om du inte laddar upp något foto använder vi huvudfotot från din bio.",
 ];

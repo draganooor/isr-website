@@ -711,4 +711,6 @@ export const T = [
 /*708*/ "publikohet pasi të transmetohet show-i yt",
 /*709*/ "Dëshiron t'i japësh këtij emisioni një shtysë me një njoftim push?",
 /*710*/ "Jo, faleminderit",
+/*711*/ "Fotoja jote e kopertinës për show-n (opsionale)",
+/*712*/ "Nëse nuk ngarkon një foto, do të përdorim foton kryesore nga bio-ja jote.",
 ];

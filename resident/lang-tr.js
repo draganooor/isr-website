@@ -711,4 +711,6 @@ export const T = [
 /*708*/ "şovun yayınlandıktan sonra çevrimiçi olur",
 /*709*/ "Bu şova bir push bildirimiyle ivme kazandırmak ister misin?",
 /*710*/ "Hayır, teşekkürler",
+/*711*/ "Show için kapak fotoğrafın (isteğe bağlı)",
+/*712*/ "Fotoğraf yüklemezsen biyografindeki ana fotoğrafı kullanırız.",
 ];

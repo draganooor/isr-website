@@ -3,7 +3,8 @@
 Runs inside the calendar sync loop (every 5 minutes, see sync_calendar.py), and keeps ISR's old
 Google Form places, so everything is found where it always was:
 1. The mix goes into the Drive folder "RE MP3 File", named by its air date and time (Ibiza time):
-   "2026-12-11_0600_DJ-Name_Show-title.mp3". The DJ's portrait photo goes into "RE Mix-Cover".
+   "2026-12-11_0600_DJ-Name_Show-title.mp3". The DJ's portrait photo goes into "RE Mix-Cover", and
+   so does the cover: the one the DJ sent (optional), else the main photo of their page (Archive.cover_of).
 2. Each show gets a row in the sheet "4. Resident Upload" with the same columns the form filled
    (time stamp, DJ name, mix name, broadcasting day and time, MP3 link, cover link, e-mail), plus
    the caption and a status in columns L and M ("Neu", then "Programmiert" once ISR marks the
@@ -35,6 +36,7 @@ from zoneinfo import ZoneInfo
 import requests
 
 TZ_NAME = "Europe/Madrid"
+SITE = os.environ.get("SITE_BASE", "https://ibizastardustradio.com")
 BUCKET = os.environ.get("STORAGE_BUCKET", "isr-chat.firebasestorage.app")
 GCS = os.environ.get("GCS_BASE", "https://storage.googleapis.com")
 DRIVE = os.environ.get("DRIVE_BASE", "https://www.googleapis.com")
@@ -319,6 +321,7 @@ class Archive:
             if uid not in promos:
                 promos[uid] = self.query("promo", "uid", uid)
             photo = next((p.get("driveLink") for _, p in promos[uid] if p.get("showDate") == day and p.get("driveLink")), "")
+            cover = self.cover_of(sh, conf, cover_dir) or photo
             ext = (sh.get("fileName") or "mix.mp3").rsplit(".", 1)[-1].lower()
             nm = f"{day}_{hm.replace(':', '')}_{slug(sh.get('name'))}_{slug(sh.get('title'))}.{ext}".replace("__", "_")
             fid, url = self.copy(sh["path"], nm, mp3_dir, "audio/mpeg"); copied += 1
@@ -328,9 +331,9 @@ class Archive:
             # same columns as the old resident form: time stamp, DJ, (C stays), mix name, day, time, MP3, cover, e-mail
             self.write(f"A{n}:B{n}", [[up.strftime("%d.%m.%Y %H:%M:%S"), cell(sh.get("name"))]])
             self.write(f"D{n}:I{n}", [[cell(sh.get("title")), ".".join(reversed(day.split("-"))) if day else "", hm + ":00" if hm else "",
-                                       OPEN + fid, photo, cell(acc.get("email"))]])
+                                       OPEN + fid, cover, cell(acc.get("email"))]])
             self.write(f"L{n}:M{n}", [[cell(sh.get("caption")), "Neu"]])
-            self.patch(f"shows/{sid_}", {"driveId": fid, "driveLink": url, "sheetRow": n, "archive": "new"}); rows += 1
+            self.patch(f"shows/{sid_}", {"driveId": fid, "driveLink": url, "sheetRow": n, "archive": "new", "coverLink": cover}); rows += 1
 
         # aired shows: status column
         for sid_, sh in self.query("shows", "archive", "new"):
@@ -401,7 +404,7 @@ class Archive:
                 if hit:  # the DJ also sent the old promotion form for this day: that row has the poster already (poster run, 20.12.2026)
                     self.patch(f"shows/{sid_}", {"promoRow": hit[0], "promoOldForm": True}); continue
                 photo = next((p.get("driveLink") or "" for _, p in self.query("promo", "uid", uid) if p.get("showDate") == day), "") if uid else ""
-                if not photo and sh.get("slug"):  # no photo with the show: the best photo from "Your page" (Dragan 16.12.2026)
+                if not photo and sh.get("slug"):  # no photo with the show: the main photo of "Your page" (Dragan 26.12.2026)
                     try:
                         photo = self.poster_photo(sh["slug"], conf)
                     except Exception as e:
@@ -478,7 +481,7 @@ class Archive:
         return None
 
     def promo_photo(self, sh, conf):
-        """Photo for a show's promotion row: the promo photo sent for that day, else the best photo from "Your page", else
+        """Photo for a show's promotion row: the promo photo sent for that day, else the main photo of "Your page" (poster_photo), else
         (shows from the old Google Form) the photo the DJ sent with the form (sheet "4. Resident Upload", column H)."""
         uid, day = sh.get("uid"), sh.get("airDate") or ""
         photo = next((p.get("driveLink") or "" for _, p in sorted(self.query("promo", "uid", uid), key=lambda x: str(x[1].get("t") or ""), reverse=True)
@@ -540,33 +543,84 @@ class Archive:
             self.patch(f"shows/{sid_}", {"promoDirty": False, "noPhoto": not photo}); n += 1
         return n
 
+    def put_image(self, data, name, parent):
+        """Uploads JPEG bytes into a Drive folder; returns the id."""
+        up = self.g.post(f"{DRIVE}/upload/drive/v3/files", params={"uploadType": "resumable", "fields": "id"},
+                         headers={"X-Upload-Content-Type": "image/jpeg", "X-Upload-Content-Length": str(len(data))},
+                         json={"name": name, "parents": [parent]}, timeout=30); up.raise_for_status()
+        r = requests.put(up.headers["Location"], data=data, timeout=300); r.raise_for_status()
+        return r.json()["id"]
+
+    def site_json(self, name):
+        """A JSON file of the website as it is live now, else the copy in this checkout. Read once per run."""
+        mem = self.__dict__.setdefault("_site_json", {})
+        if name not in mem:
+            try:
+                r = requests.get(f"{SITE}/{name}", timeout=30); r.raise_for_status()
+                mem[name] = r.json()
+            except Exception as e:
+                print(f"{name} not readable on the website:", e)
+                try:
+                    mem[name] = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", name), encoding="utf-8"))
+                except Exception:
+                    mem[name] = {}
+        return mem[name]
+
+    def photo_state(self, slug, url):
+        """"top" / "ok" / "check" / "no" / "new": ISR's own choice in the admin tab "Fotos", else the automatic check."""
+        picks = (self.get(f"photoPicks/{slug}") or {}).get("v") or {}
+        return picks.get(photo_id(url)) or (self.site_json("photo-quality.json").get(url) or {}).get("v") or "new"
+
+    def cover_of(self, sh, conf, parent):
+        """Drive link of a show's cover (Radio King player, "Coming up", archive): the cover the DJ sent with the show
+        (optional, Dragan 26.12.2026), else the main photo of their page, unless ISR blocked it, else "". Each show gets its
+        own file, because the tagger's check takes one file in several rows for a mistake."""
+        name = f"{sh.get('airDate') or ''}_{(sh.get('airTime') or '').replace(':', '')}_{slug(sh.get('name'))}_{slug(sh.get('title'))}_Cover.jpg".replace("__", "_")
+        if sh.get("coverPath"):
+            try:
+                # the name carries the upload time: the same show sent again with another cover gets that one
+                stamp = re.sub(r"\D.*", "", sh["coverPath"].rsplit("/", 1)[-1])
+                return OPEN + self.copy(sh["coverPath"], name.replace("_Cover.jpg", f"_Cover-{stamp}.jpg"), parent, "image/jpeg")[0]
+            except Exception as e:
+                print("cover failed:", sh.get("name"), sh.get("title"), e)
+        try:
+            who = sh.get("slug") or ""
+            page = (self.get(f"pages/{who}") or {}) if who else {}
+            url = page.get("photoUrl") or next((u for u in page.get("photos") or [] if u), "")
+            if url and self.photo_state(who, url) == "no":
+                url = ""
+            if url:
+                cut = (self.site_json("photo-std.json").get(url) or {}).get("b")
+                path = requests.utils.unquote(url.split("/o/")[1].split("?")[0])
+                return OPEN + (self.copy_cut(path, name, parent, cut) if cut else self.copy(path, name, parent, "image/jpeg"))[0]
+            # no photo of their own in Mission Control yet: the older photo the website shows
+            old = next((r.get("photo") for r in self.site_json("residents.json") or [] if r.get("slug") == who), "") if who else ""
+            if old and not page.get("photoUrl"):
+                old = (self.site_json("photo-std.json").get(old) or {}).get("p") or old
+                r = requests.get(f"{SITE}/{old}", timeout=60); r.raise_for_status()
+                return OPEN + self.put_image(r.content, name, parent)
+        except Exception as e:
+            print("page photo as cover failed:", sh.get("name"), e)
+        return ""
+
     def poster_photo(self, slug, conf):
         """Drive link of the poster photo from the resident's "Your page" photos (up to 5, Dragan 16.12.2026), or "".
-        Only the very best: photos ISR marked "top" in the admin tab "Fotos" take turns; without a "top" mark the approved
-        photo (ISR "ok", or the automatic check said "ok") with the highest score in photo-quality.json is used, alone.
+        The main photo of their page (Dragan 26.12.2026, Mission Control says so at the photo field), as long as it is good
+        enough for a poster (ISR "top"/"ok", or the automatic check said "ok"). Otherwise the best of the others: photos ISR
+        marked "top" in the admin tab "Fotos" take turns; without a "top" mark the approved photo with the highest score.
         Each photo is copied into "RE Mix-Cover" once (photoDrive/{slug}.drive)."""
         page = self.get(f"pages/{slug}") or {}
         photos = [u for u in (page.get("photos") or []) if u] or ([page["photoUrl"]] if page.get("photoUrl") else [])
         if not photos:
             return ""
-        if not hasattr(self, "_quality"):
-            self._quality = {}
-            for src in ("https://ibizastardustradio.com/photo-quality.json",):
-                try:
-                    self._quality = requests.get(src, timeout=30).json(); break
-                except Exception as e:
-                    print("photo-quality.json not readable:", e)
-            if not self._quality:
-                try:
-                    self._quality = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "photo-quality.json"), encoding="utf-8"))
-                except Exception:
-                    pass
+        quality = self.site_json("photo-quality.json")
         picks = (self.get(f"photoPicks/{slug}") or {}).get("v") or {}
-        st = lambda u: picks.get(photo_id(u)) or (self._quality.get(u) or {}).get("v") or "new"
-        pool = [u for u in photos if st(u) == "top"]
+        st = lambda u: picks.get(photo_id(u)) or (quality.get(u) or {}).get("v") or "new"
+        main = page.get("photoUrl") or photos[0]
+        pool = [main] if st(main) in ("top", "ok") else [u for u in photos if st(u) == "top"]
         if not pool:
             ok = [u for u in photos if st(u) == "ok"]
-            pool = [max(ok, key=lambda u: (self._quality.get(u) or {}).get("score", 0))] if ok else []
+            pool = [max(ok, key=lambda u: (quality.get(u) or {}).get("score", 0))] if ok else []
         if not pool:
             return ""
         mem = self.get(f"photoDrive/{slug}") or {}
@@ -575,16 +629,7 @@ class Archive:
         drive = mem.get("drive") or {}
         pid = photo_id(url)
         # the poster gets the photo cut to ISR's standard frame (photo-std.json, Dragan 19.12.2026), else the photo as is
-        if not hasattr(self, "_std"):
-            self._std = {}
-            try:
-                self._std = requests.get("https://ibizastardustradio.com/photo-std.json", timeout=30).json()
-            except Exception:
-                try:
-                    self._std = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "photo-std.json"), encoding="utf-8"))
-                except Exception:
-                    pass
-        cut = (self._std.get(url) or {}).get("b") if isinstance(self._std.get(url), dict) else None
+        cut = (self.site_json("photo-std.json").get(url) or {}).get("b")
         key = pid + "-std" if cut else pid
         if key not in drive:
             path = requests.utils.unquote(url.split("/o/")[1].split("?")[0])
@@ -847,7 +892,7 @@ class Archive:
     def from_shows(self):
         """Ticks "Mixcloud" / "SoundCloud" in the show upload (shows/{id}.pub, Dragan 25.12.2026): once the show has aired,
         each tick becomes a publish request (publish/show-{id}-{kind}) with the show's title, the genre and description
-        written for these channels, the mix from Drive and the promo photo as cover. publish() below does the rest.
+        written for these channels, the mix from Drive and the show's cover. publish() below does the rest.
         Aired = heard on Radio King (airedAt, scripts/show_aired.py), or marked "Programmiert" by ISR and the air time is over."""
         now = dt.datetime.now(ZoneInfo(TZ_NAME))
         for sid, sh in self.query("shows", "pubOpen", True):
@@ -887,12 +932,12 @@ class Archive:
         return r.json()["id"]
 
     def show_cover(self, sid, conf, name, parent):
-        """Cover of a show's Mixcloud/SoundCloud upload: its promo photo, else the best photo from "Your page", as JPEG of at
-        most 2000 px. Returns the Drive id, or "" when there is no usable photo (then it goes up without a cover)."""
+        """Cover of a show's Mixcloud/SoundCloud upload: the show's cover (cover_of), else its promo photo, else the photo from
+        "Your page", as JPEG of at most 2000 px. Returns the Drive id, or "" when there is no usable photo (then it goes up without a cover)."""
         import io
         from PIL import Image, ImageOps
         sh = self.get(f"shows/{sid}") or {}
-        for pick in (lambda: self.promo_photo(sh, conf), lambda: self.poster_photo(sh.get("slug") or "", conf)):
+        for pick in (lambda: sh.get("coverLink") or "", lambda: self.promo_photo(sh, conf), lambda: self.poster_photo(sh.get("slug") or "", conf)):
             try:
                 link = pick()
                 if not link:
@@ -902,11 +947,7 @@ class Archive:
                 img = ImageOps.exif_transpose(Image.open(io.BytesIO(r.content))).convert("RGB")  # HEIC fails here: next photo
                 img.thumbnail((2000, 2000))
                 buf = io.BytesIO(); img.save(buf, "JPEG", quality=88); data = buf.getvalue()
-                up = self.g.post(f"{DRIVE}/upload/drive/v3/files", params={"uploadType": "resumable", "fields": "id"},
-                                 headers={"X-Upload-Content-Type": "image/jpeg", "X-Upload-Content-Length": str(len(data))},
-                                 json={"name": name, "parents": [parent]}, timeout=30); up.raise_for_status()
-                r = requests.put(up.headers["Location"], data=data, timeout=300); r.raise_for_status()
-                return r.json()["id"]
+                return self.put_image(data, name, parent)
             except Exception as e:
                 print(f"publish: cover of {sh.get('title')} not usable: {e}")
         return ""

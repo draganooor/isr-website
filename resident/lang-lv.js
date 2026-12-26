@@ -711,4 +711,6 @@ export const T = [
 /*708*/ "tiks publicēts pēc tava šova pārraides",
 /*709*/ "Vai vēlies pastiprināt šo raidījumu ar push paziņojumu?",
 /*710*/ "Nē, paldies",
+/*711*/ "Tavs vāka foto šovam (nav obligāti)",
+/*712*/ "Ja neaugšupielādēsi foto, izmantosim galveno foto no tavas biogrāfijas.",
 ];

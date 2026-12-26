@@ -711,4 +711,6 @@ export const T = [
 /*708*/ "pojawi się online po emisji twojego showu",
 /*709*/ "Chcesz podkręcić tę audycję powiadomieniem push?",
 /*710*/ "Nie, dziękuję",
+/*711*/ "Twoje zdjęcie na okładkę show (opcjonalnie)",
+/*712*/ "Jeśli nie prześlesz zdjęcia, użyjemy głównego zdjęcia z Twojego bio.",
 ];

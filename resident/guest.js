@@ -16,7 +16,7 @@
 // rejection is shown only here (admin/guests.js sends no mail then); an acceptance also goes out by mail. As soon as a mix is
 // accepted, the calendar opens by itself. The texts are in guest/lang/ (gt).
 import { db, fsM, $, esc, upload, shrink, typeOf, safeName, setMsg, niceError } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=75";
+import { t, LOC } from "./i18n.js?v=76";
 import { t as gt } from "../guest/i18n.js?v=12";
 import { mountBooking } from "../guest/booking.js?v=5";
 import { GUEST_MAIL } from "../portal/guest-mail.js?v=2";

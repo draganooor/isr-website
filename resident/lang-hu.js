@@ -711,4 +711,6 @@ export const T = [
 /*708*/ "a showd adásba kerülése után lesz elérhető",
 /*709*/ "Szeretnél lendületet adni ennek a show-nak egy push üzenettel?",
 /*710*/ "Nem, köszönöm",
+/*711*/ "Borítófotód a show-hoz (nem kötelező)",
+/*712*/ "Ha nem töltesz fel fotót, a biódban lévő fő fotót használjuk.",
 ];

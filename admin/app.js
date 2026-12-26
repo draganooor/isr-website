@@ -8,7 +8,7 @@ import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";
 import { startListeners } from "./listeners.js?v=1";
 import { startTranslateKey } from "./translate.js?v=1";
-import { startPhotos } from "./photos.js?v=1";
+import { startPhotos } from "./photos.js?v=2";
 import { startActivity, stopActivity } from "../portal/activity.js?v=2";
 import { startLog } from "./activity.js?v=3";
 import { startSignups } from "./signups.js?v=3";
@@ -338,13 +338,13 @@ document.addEventListener("click", async e => {
     if (d.aired) {
       if (!confirm("Show ist bei Radio King? Die Datei wird dann hier gelöscht.")) return;
       const x = SHOWS[d.aired];
-      if (x.path) await stM.deleteObject(stM.ref(st, x.path)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
+      for (const p of [x.path, x.coverPath]) if (p) await stM.deleteObject(stM.ref(st, p)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
       await fsM.updateDoc(fsM.doc(db, "shows", d.aired), { status: "done", path: "", doneAt: fsM.serverTimestamp() });
     }
     if (d.delshow) {
       const x = SHOWS[d.delshow];
       if (!confirm(`„${x.name} · ${x.title}“ ganz löschen? Die Datei und der Eintrag verschwinden, es geht nichts an Radio King.`)) return;
-      if (x.path) await stM.deleteObject(stM.ref(st, x.path)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
+      for (const p of [x.path, x.coverPath]) if (p) await stM.deleteObject(stM.ref(st, p)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
       await fsM.deleteDoc(fsM.doc(db, "shows", d.delshow));
     }
     if (d.posted) await fsM.updateDoc(fsM.doc(db, "promo", d.posted), { status: "done", doneAt: fsM.serverTimestamp() });

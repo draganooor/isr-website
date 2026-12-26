@@ -711,4 +711,6 @@ export const T = [
 /*708*/ "sẽ lên mạng sau khi show của bạn phát sóng",
 /*709*/ "Bạn có muốn tiếp sức cho show này bằng thông báo đẩy không?",
 /*710*/ "Không, cảm ơn",
+/*711*/ "Ảnh bìa của bạn cho show (không bắt buộc)",
+/*712*/ "Nếu bạn không tải ảnh lên, chúng tôi sẽ dùng ảnh chính trong tiểu sử của bạn.",
 ];
