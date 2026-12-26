@@ -744,4 +744,13 @@ export const T = [
 /*741*/ "Skickad",
 /*742*/ "Avbeställd",
 /*743*/ "Spåra ditt paket",
+/*744*/ "Svart",
+/*745*/ "Vit",
+/*746*/ "Marinblå",
+/*747*/ "Mörkgrå",
+/*748*/ "Ljusgrå",
+/*749*/ "Röd",
+/*750*/ "Tygväska",
+/*751*/ "Fiskarhatt",
+/*752*/ "Natur",
 ];

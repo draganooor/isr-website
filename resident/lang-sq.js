@@ -744,4 +744,13 @@ export const T = [
 /*741*/ "Dërguar",
 /*742*/ "Anuluar",
 /*743*/ "Ndiq pakon",
+/*744*/ "E zezë",
+/*745*/ "E bardhë",
+/*746*/ "Blu e errët",
+/*747*/ "Gri e errët",
+/*748*/ "Gri e çelët",
+/*749*/ "E kuqe",
+/*750*/ "Çantë pëlhure",
+/*751*/ "Kapelë peshkatari",
+/*752*/ "Natyrale",
 ];

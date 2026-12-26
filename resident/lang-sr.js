@@ -744,4 +744,13 @@ export const T = [
 /*741*/ "Poslato",
 /*742*/ "Otkazano",
 /*743*/ "Prati paket",
+/*744*/ "Crna",
+/*745*/ "Bela",
+/*746*/ "Teget",
+/*747*/ "Tamnosiva",
+/*748*/ "Svetlosiva",
+/*749*/ "Crvena",
+/*750*/ "Platnena torba",
+/*751*/ "Ribarski šešir",
+/*752*/ "Prirodna",
 ];

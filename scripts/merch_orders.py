@@ -1,13 +1,13 @@
 """Mini shop in Mission Control (tab "ISR Shop", resident/merch.js; Dragan 26.12.2026). Runs in the calendar sync loop.
 
-Five products with the resident's own DJ name (sticker, mug, cap, T-shirt, hoodie), printed on demand and shipped by
+Seven products with the resident's own DJ name (sticker, mug, cap, T-shirt, hoodie, tote bag, bucket hat) in several colours, printed on demand and shipped by
 Printful straight to the DJ. ISR is the seller: the DJ pays ISR with PayPal, Printful charges ISR.
 
 merchOrders/{id} is written by Mission Control with the PayPal order (custom_id "merch:" + id), before the payment. This script
 1. publishes prices, sizes and shipping in public/merchShop,
 2. works out the price of each new order itself, checks the payment with PayPal -> status "paid",
 3. renders the print files (resident/merch/print.html in headless Chrome, same artwork as the preview), stores them in
-   Firebase Storage (merch/<order>/<kind>.png) and creates the order at Printful as a draft (external_id = order id, so
+   Firebase Storage (merch/<order>/<kind>-<colour>.png) and creates the order at Printful as a draft (external_id = order id, so
    never twice). Costs more than the DJ paid? Then it stays a draft and ISR gets a mail. Otherwise it is confirmed
    -> status "production",
 4. follows the order at Printful -> status "shipped" with the tracking links, or "canceled".
@@ -32,16 +32,34 @@ EU = "AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI
 # no delivery: Printful does not ship there
 BLOCKED = "RU BY EC CU IR SY KP".split()
 
-# Net prices in cents. variants: size -> (Printful variant id, surcharge in cents); pack: pieces per unit;
-# file: print file of resident/merch-art.js; type: Printful's name of the print area.
+# Net prices in cents. pack: pieces per unit; files: Printful's print area -> print file of resident/merch-art.js;
+# colors: colour -> size -> Printful variant id, only what Printful also makes in Europe. PLUS: surcharge for large sizes in cents.
+PLUS = {"2XL": 200, "3XL": 400, "4XL": 600, "5XL": 800}
 PRODUCTS = {
-    "sticker": {"price": 3490, "pack": 10, "file": "sticker", "type": "default", "variants": {"": (10164, 0)}},      # kiss-cut 4x4 in
-    "mug": {"price": 1490, "pack": 1, "file": "mug", "type": "default", "variants": {"": (9323, 0)}},                # black glossy 11 oz
-    "cap": {"price": 2790, "pack": 1, "file": "cap", "type": "embroidery_front", "variants": {"": (7854, 0)}},       # Yupoong 6245CM black
-    "shirt": {"price": 2490, "pack": 1, "file": "shirt", "type": "front", "variants": {                              # Bella + Canvas 3001 black
-        "XS": (9527, 0), "S": (4016, 0), "M": (4017, 0), "L": (4018, 0), "XL": (4019, 0), "2XL": (4020, 200), "3XL": (5295, 400), "4XL": (5310, 600)}},
-    "hoodie": {"price": 3990, "pack": 1, "file": "shirt", "type": "front", "variants": {                             # Gildan 18500 black
-        "S": (5530, 0), "M": (5531, 0), "L": (5532, 0), "XL": (5533, 0), "2XL": (5534, 200), "3XL": (5535, 400), "4XL": (5536, 600), "5XL": (5537, 800)}},
+    "sticker": {"price": 3490, "pack": 10, "files": {"default": "sticker"}, "colors": {"black": {"": 10164}, "white": {"": 10164}}},  # kiss-cut 4x4 in
+    "mug": {"price": 1490, "pack": 1, "files": {"default": "mug"}, "colors": {"black": {"": 9323}, "white": {"": 1320}}},             # glossy 11 oz
+    # Yupoong 6245CM. Printed (DTFlex), the logo is too fine for embroidery; a printed cap can't have anything on the back.
+    "cap": {"price": 2790, "pack": 1, "files": {"front_dtf_hat": "cap"}, "colors": {
+        "black": {"": 7854}, "white": {"": 7853}, "navy": {"": 7857}, "darkgrey": {"": 12736}, "red": {"": 12735}}},
+    "shirt": {"price": 2490, "pack": 1, "files": {"front": "shirt", "back": "back"}, "colors": {    # Bella + Canvas 3001
+        "black": {"XS": 9527, "S": 4016, "M": 4017, "L": 4018, "XL": 4019, "2XL": 4020, "3XL": 5295, "4XL": 5310},
+        "white": {"XS": 9526, "S": 4011, "M": 4012, "L": 4013, "XL": 4014, "2XL": 4015, "3XL": 5294, "4XL": 5309},
+        "navy": {"XS": 9546, "S": 4111, "M": 4112, "L": 4113, "XL": 4114, "2XL": 4115},
+        "darkgrey": {"XS": 9564, "S": 8460, "M": 8461, "L": 8462, "XL": 8463, "2XL": 8464},
+        "grey": {"XS": 9561, "S": 6948, "M": 6949, "L": 6950, "XL": 6951, "2XL": 6952, "3XL": 6953},
+        "red": {"XS": 9552, "S": 4141, "M": 4142, "L": 4143, "XL": 4144, "2XL": 4145},
+    }},
+    "hoodie": {"price": 3990, "pack": 1, "files": {"front": "hoodie", "back": "back"}, "colors": {  # Gildan 18500
+        "black": {"S": 5530, "M": 5531, "L": 5532, "XL": 5533, "2XL": 5534, "3XL": 5535, "4XL": 5536, "5XL": 5537},
+        "white": {"S": 5522, "M": 5523, "L": 5524, "XL": 5525, "2XL": 5526, "3XL": 5527, "4XL": 5528, "5XL": 5529},
+        "navy": {"S": 5594, "M": 5595, "L": 5596, "XL": 5597, "2XL": 5598, "3XL": 5599, "4XL": 5600, "5XL": 5601},
+        "darkgrey": {"S": 10806, "M": 10807, "L": 10808, "XL": 10809, "2XL": 10810, "3XL": 10811},
+        "grey": {"S": 5610, "M": 5611, "L": 5612, "XL": 5613, "2XL": 5614, "3XL": 5615, "4XL": 5616, "5XL": 5617},
+        "red": {"S": 5538, "M": 5539, "L": 5540, "XL": 5541, "2XL": 5542, "3XL": 5543},
+    }},
+    "tote": {"price": 2790, "pack": 1, "files": {"front": "tote", "back": "toteback"}, "colors": {"black": {"": 10457}, "natural": {"": 10458}}},  # Econscious EC8000
+    "bucket": {"price": 2790, "pack": 1, "files": {"front_dtf_hat": "bucket"}, "colors": {  # Stanley/Stella STAU893
+        "black": {"S/M": 53204, "M/L": 53207}, "grey": {"S/M": 53205, "M/L": 53208}, "natural": {"S/M": 53206, "M/L": 53209}}},
 }
 MAX_QTY = 20
 # Printful's flat rates in US cents: first piece, each further piece (printful.com/shipping, 27.10.2026)
@@ -55,6 +73,8 @@ RATES = {
     "jp": {"sticker": (299, 8), "mug": (499, 160), "cap": (489, 200), "shirt": (495, 200), "hoodie": (789, 260)},
     "world": {"sticker": (829, 25), "mug": (1249, 650), "cap": (1249, 600), "shirt": (1249, 600), "hoodie": (1769, 800)},
 }
+for r in RATES.values():  # Printful ships both at the price of a cap (27.12.2026; bags to Canada even cheaper)
+    r["tote"] = r["bucket"] = r["cap"]
 ZONE = {**{c: "eu" for c in EU}, "GB": "uk", "US": "us", "CA": "ca", "AU": "au", "NZ": "au", "JP": "jp",
         "CH": "efta", "NO": "efta", "IS": "efta", "LI": "efta"}  # every other country: "world"
 USD = 1.05  # dollars per euro, a little below the real rate so that shipping never costs ISR more than the DJ pays
@@ -70,7 +90,7 @@ SHIP = {z: {k: [cents(a), cents(b) if b >= 100 else math.ceil(b / USD)] for k, (
 def shop_doc(client, ready):
     """public/merchShop, read by resident/merch.js (which works out the same total, see total())."""
     return {"open": OPEN, "ready": bool(ready), "clientId": client, "vat": VAT, "eu": EU, "blocked": BLOCKED, "zone": ZONE, "ship": SHIP, "maxQty": MAX_QTY,
-            "products": {k: {"price": p["price"], "pack": p["pack"], "sizes": [{"s": s, "plus": v[1]} for s, v in p["variants"].items()]}
+            "products": {k: {"price": p["price"], "pack": p["pack"], "colors": [{"c": c, "sizes": [{"s": z, "plus": PLUS.get(z, 0)} for z in v]} for c, v in p["colors"].items()]}
                          for k, p in PRODUCTS.items()}}
 
 
@@ -81,12 +101,13 @@ def total(items, country):
     goods, pieces = 0, []
     for it in items:
         p = PRODUCTS.get(it.get("p"))
-        v = p and p["variants"].get(it.get("size") or "")
+        size = it.get("size") or ""
+        v = p and p["colors"].get(it.get("color"), {}).get(size)
         q = it.get("qty")
         if not v or not isinstance(q, (int, float, str)) or isinstance(q, bool) or float(q) != int(float(q)) or not 1 <= int(float(q)) <= MAX_QTY:
             return None
         q = int(float(q))
-        goods += (p["price"] + v[1]) * q
+        goods += (p["price"] + PLUS.get(size, 0)) * q
         pieces.append((it["p"], q * p["pack"]))
     rate = SHIP[ZONE.get(country, "world")]
     # the dearest first piece, every other piece at its own rate for further pieces
@@ -118,7 +139,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def render(kind, name):
+def render(kind, color, name):
     """The print file as PNG bytes."""
     from PIL import Image
     import re
@@ -130,7 +151,7 @@ def render(kind, name):
     try:
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, "p.png")
-            url = f"http://127.0.0.1:{srv.server_address[1]}/resident/merch/print.html?" + urlencode({"kind": kind, "name": name}, quote_via=quote)
+            url = f"http://127.0.0.1:{srv.server_address[1]}/resident/merch/print.html?" + urlencode({"kind": kind, "color": color, "name": name}, quote_via=quote)
             subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
                             f"--user-data-dir={tmp}/u", "--default-background-color=00000000", f"--window-size={w},{h}",
                             "--virtual-time-budget=15000", f"--screenshot={out}", url], check=True, timeout=120,
@@ -166,13 +187,13 @@ def problem(fs, oid, o, text, now, **more):
 
 
 def printful_order(s, oid, o, pay):
-    kinds = {PRODUCTS[i["p"]]["file"] for i in o["items"]}
-    urls = {k: store(s, f"merch/{oid}/{k}.png", render(k, o["name"])) for k in kinds}
+    need = {(f, i["color"]) for i in o["items"] for f in PRODUCTS[i["p"]]["files"].values()}
+    urls = {(k, c): store(s, f"merch/{oid}/{k}-{c}.png", render(k, c, o["name"])) for k, c in sorted(need)}
     items = []
     for i in o["items"]:
-        p = PRODUCTS[i["p"]]; vid, plus = p["variants"][i.get("size") or ""]
-        items.append({"variant_id": vid, "quantity": int(float(i["qty"])) * p["pack"], "retail_price": f"{(p['price'] + plus) / p['pack'] / 100:.2f}",
-                      "files": [{"type": p["type"], "url": urls[p["file"]]}]})
+        p = PRODUCTS[i["p"]]; size = i.get("size") or ""; vid = p["colors"][i["color"]][size]
+        items.append({"variant_id": vid, "quantity": int(float(i["qty"])) * p["pack"], "retail_price": f"{(p['price'] + PLUS.get(size, 0)) / p['pack'] / 100:.2f}",
+                      "files": [{"type": area, "url": urls[f, i["color"]]} for area, f in p["files"].items()]})
     a = o["ship"]
     to = {"name": a.get("name"), "address1": a.get("address1"), "address2": a.get("address2") or "", "city": a.get("city"),
           "state_code": a.get("state") or "", "country_code": a.get("country"), "zip": a.get("zip"), "phone": a.get("phone") or "", "email": a.get("email") or ""}
@@ -275,6 +296,6 @@ def _rev(doc):
     return hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()[:16]
 
 
-if __name__ == "__main__":  # python scripts/merch_orders.py shirt "DJ Name" out.png: look at a print file
+if __name__ == "__main__":  # python scripts/merch_orders.py shirt black "DJ Name" out.png: look at a print file
     import sys
-    open(sys.argv[3], "wb").write(render(sys.argv[1], sys.argv[2]))
+    open(sys.argv[4], "wb").write(render(*sys.argv[1:4]))

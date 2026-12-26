@@ -744,4 +744,13 @@ export const T = [
 /*741*/ "Saadetud",
 /*742*/ "Tühistatud",
 /*743*/ "Jälgi pakki",
+/*744*/ "Must",
+/*745*/ "Valge",
+/*746*/ "Mereväesinine",
+/*747*/ "Tumehall",
+/*748*/ "Helehall",
+/*749*/ "Punane",
+/*750*/ "Riidest kott",
+/*751*/ "Kalamehemüts",
+/*752*/ "Naturaalne",
 ];

@@ -1,14 +1,17 @@
-// Mini shop in the tab "ISR Shop" (Dragan, 26.12.2026): stickers, mug, cap, T-shirt and hoodie, already shown with the
+// Mini shop in the tab "ISR Shop" (Dragan, 26.12.2026): stickers, mug, cap, T-shirt, hoodie, tote bag and bucket hat, shown with the
 // resident's own DJ name, paid with PayPal, printed and shipped by Printful. Residents only.
 // Prices, sizes and shipping come from public/merchShop; scripts/merch_orders.py checks the payment and places the order
 // (merchOrders/{id}, PayPal custom_id "merch:" + id). total() below must work like total() there.
 // Shown to everyone when public/merchShop.open is true (OPEN in scripts/merch_orders.py), before that only to the test login.
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=78";
-import { preview, loadFont } from "./merch-art.js?v=1";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=79";
+import { preview, loadFont } from "./merch-art.js?v=2";
 
-const ORDER = ["sticker", "mug", "cap", "shirt", "hoodie"];
-const label = k => ({ sticker: t("Stickers (pack of 10)"), mug: t("Mug"), cap: t("Cap"), shirt: t("T-shirt"), hoodie: t("Hoodie") })[k] || k;
+const ORDER = ["sticker", "mug", "cap", "shirt", "hoodie", "tote", "bucket"];
+const label = k => ({ sticker: t("Stickers (pack of 10)"), mug: t("Mug"), cap: t("Cap"), shirt: t("T-shirt"), hoodie: t("Hoodie"), tote: t("Tote bag"), bucket: t("Bucket hat") })[k] || k;
+const colorName = c => ({ black: t("Black"), white: t("White"), navy: t("Navy"), darkgrey: t("Dark grey"), grey: t("Light grey"), red: t("Red"), natural: t("Natural") })[c] || c;
+const SWATCH = { black: "#111", white: "#fff", navy: "#1c2440", darkgrey: "#47474c", grey: "#c4c5c6", red: "#c8102e", natural: "#e6d3b1" };
+const sizesOf = (p, color) => SHOP.products[p].colors.find(x => x.c === color).sizes;
 const eur = c => new Intl.NumberFormat(LOC, { style: "currency", currency: "EUR" }).format(c / 100);
 const STATES = {
   US: "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA PR RI SC SD TN TX UT VT VA WA WV WI WY",
@@ -19,7 +22,7 @@ const LANDS = ("AD AE AL AM AR AT AU AZ BA BB BD BE BG BH BM BN BO BR BS BZ CA C
 let started = false, SHOP = null, CART = [], ORDERS = [], ME = null, ACC = null, pp = null, ref = null, sent = false;
 
 function total(items, country) {
-  const goods = items.reduce((a, i) => { const p = SHOP.products[i.p]; return a + (p.price + p.sizes.find(s => s.s === i.size).plus) * i.qty; }, 0);
+  const goods = items.reduce((a, i) => { const p = SHOP.products[i.p]; return a + (p.price + p.colors.find(x => x.c === i.color).sizes.find(s => s.s === i.size).plus) * i.qty; }, 0);
   if (!country) return { goods };
   const rate = SHOP.ship[SHOP.zone[country] || "world"];
   const ship = Math.max(...items.map(i => rate[i.p][0] - rate[i.p][1])) + items.reduce((a, i) => a + rate[i.p][1] * i.qty * SHOP.products[i.p].pack, 0);
@@ -32,27 +35,33 @@ export async function startMerch(me, acc, unsub) {
   const box = $("#miniShop");
   try { const d = await fsM.getDoc(fsM.doc(db, "public", "merchShop")); SHOP = d.exists() ? d.data() : null; await loadFont(); }
   catch (err) { SHOP = null; }
-  if (!started || ME !== me || !SHOP || !(SHOP.open || acc.test)) return;
+  if (!started || ME !== me || !SHOP || !(SHOP.open || acc.test) || !Object.values(SHOP.products).every(p => p.colors)) return;
   box.innerHTML = `<div class="card"><h2>${t("Your personal merch")}</h2>
       <p>${t("Made just for you with your DJ name and shipped worldwide.")}</p><div class="mshop" id="mShop"></div></div>
     <div class="card hidden" id="mCart"></div><div class="card hidden" id="mOrders"></div>`;
   box.classList.remove("hidden");
-  $("#mShop").innerHTML = ORDER.filter(k => SHOP.products[k]).map(k => { const p = SHOP.products[k], z = p.sizes;
-    return `<div class="mprod"><div class="mpic">${preview(k, acc.name)}</div><h3>${esc(label(k))}</h3><p class="mprice" data-price="${k}">${esc(eur(p.price))}</p>
-      ${z.length > 1 ? `<select data-size="${k}" aria-label="${esc(t("Size"))}">${z.map(s => `<option value="${esc(s.s)}"${s.s === "L" ? " selected" : ""}>${esc(s.s)}${s.plus ? ` (+${esc(eur(s.plus))})` : ""}</option>`).join("")}</select>` : ""}
-      <button type="button" class="btn" data-add="${k}">${t("Add to cart")}</button></div>`; }).join("");
-  $("#mShop").addEventListener("change", e => { const k = e.target.dataset.size; if (!k) return;
-    $(`[data-price="${k}"]`).textContent = eur(SHOP.products[k].price + SHOP.products[k].sizes.find(s => s.s === e.target.value).plus); });
-  $("#mShop").addEventListener("click", e => { const b = e.target.closest("[data-add]"); if (!b) return;
-    const p = b.dataset.add, size = $(`[data-size="${p}"]`)?.value || "", have = CART.find(i => i.p === p && i.size === size);
-    if (have) have.qty = Math.min(SHOP.maxQty, have.qty + 1); else CART.push({ p, size, qty: 1 });
+  const card = (k, color, size) => { const p = SHOP.products[k], z = sizesOf(k, color), cur = z.find(s => s.s === size) || z.find(s => s.s === "L") || z[0];
+    return `<div class="mpic">${preview(k, color, acc.name)}</div><h3>${esc(label(k))}</h3><p class="mprice">${esc(eur(p.price + cur.plus))}</p>
+      <div class="mcolors" role="group" aria-label="${esc(label(k))}">${p.colors.map(x => `<button type="button" data-color="${x.c}" style="--c:${SWATCH[x.c] || "#888"}" title="${esc(colorName(x.c))}" aria-label="${esc(colorName(x.c))}" aria-pressed="${x.c === color}"></button>`).join("")}</div>
+      ${z.length > 1 ? `<select data-size aria-label="${esc(t("Size"))}">${z.map(s => `<option value="${esc(s.s)}"${s === cur ? " selected" : ""}>${esc(s.s)}${s.plus ? ` (+${esc(eur(s.plus))})` : ""}</option>`).join("")}</select>` : ""}
+      <button type="button" class="btn" data-add>${t("Add to cart")}</button>`; };
+  $("#mShop").innerHTML = ORDER.filter(k => SHOP.products[k]).map(k => { const c = SHOP.products[k].colors[0].c; return `<div class="mprod" data-p="${k}" data-c="${c}">${card(k, c)}</div>`; }).join("");
+  const draw = (el, color) => { const size = el.querySelector("[data-size]")?.value; el.dataset.c = color; el.innerHTML = card(el.dataset.p, color, size); };
+  $("#mShop").addEventListener("change", e => { const el = e.target.closest(".mprod"), z = sizesOf(el.dataset.p, el.dataset.c).find(s => s.s === e.target.value);
+    el.querySelector(".mprice").textContent = eur(SHOP.products[el.dataset.p].price + z.plus); });
+  $("#mShop").addEventListener("click", e => { const el = e.target.closest(".mprod"), c = e.target.closest("[data-color]");
+    if (c) { draw(el, c.dataset.color); el.querySelector(`[data-color="${c.dataset.color}"]`).focus(); return; }
+    if (!e.target.closest("[data-add]")) return;
+    const p = el.dataset.p, color = el.dataset.c, size = el.querySelector("[data-size]")?.value || "", have = CART.find(i => i.p === p && i.color === color && i.size === size);
+    if (have) have.qty = Math.min(SHOP.maxQty, have.qty + 1); else CART.push({ p, color, size, qty: 1 });
     drawCart(); $("#mCart").scrollIntoView({ behavior: "smooth", block: "start" }); });
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "merchOrders"), fsM.where("uid", "==", me.uid)), s => {
     ORDERS = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.t?.seconds || 0) - (a.t?.seconds || 0)); drawOrders();
   }, () => {}));
 }
 
-const itemText = i => `${i.qty} × ${label(i.p)}${i.size ? ` · ${i.size}` : ""}`;
+const what = i => [label(i.p), colorName(i.color), i.size].filter(Boolean).join(" · ");
+const itemText = i => `${i.qty} × ${what(i)}`;
 
 function drawOrders() {
   // an order is saved right before the payment, so one that was never paid stays out of the list
@@ -96,7 +105,7 @@ function drawCart() {
       const i = CART[+b.dataset.i]; i.qty = Math.min(SHOP.maxQty, i.qty + +b.dataset.d); if (i.qty < 1) CART.splice(+b.dataset.i, 1); drawCart(); });
     paypal();
   }
-  $("#mItems").innerHTML = CART.map((x, i) => `<li class="mline"><span>${esc(label(x.p))}${x.size ? ` · ${esc(x.size)}` : ""}</span>
+  $("#mItems").innerHTML = CART.map((x, i) => `<li class="mline"><span>${esc(what(x))}</span>
     <span class="mqty"><button type="button" data-i="${i}" data-d="-1" aria-label="${esc(x.qty > 1 ? "−1" : t("Remove"))}">−</button><b>${x.qty}</b><button type="button" data-i="${i}" data-d="1" aria-label="+1"${x.qty >= SHOP.maxQty ? " disabled" : ""}>+</button></span>
     <span>${esc(eur(total([x]).goods))}</span></li>`).join("");
   drawSum();
