@@ -5,7 +5,7 @@
 // Shown to everyone when public/merchShop.open is true (OPEN in scripts/merch_orders.py), before that only to the test login.
 import { db, fsM, $, esc } from "../portal/fb.js";
 import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=79";
-import { preview, loadFont } from "./merch-art.js?v=3";
+import { preview, loadFont } from "./merch-art.js?v=4";
 
 const ORDER = ["sticker", "mug", "cap", "shirt", "hoodie", "tote", "bucket"];
 const label = k => ({ sticker: t("Stickers (pack of 10)"), mug: t("Mug"), cap: t("Cap"), shirt: t("T-shirt"), hoodie: t("Hoodie"), tote: t("Tote bag"), bucket: t("Bucket hat") })[k] || k;
