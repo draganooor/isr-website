@@ -712,4 +712,6 @@ export const KEYS = [
 /*708*/ "goes online after your show has aired",
 /*709*/ "Would you like to boost this show with a push message?",
 /*710*/ "No, thanks",
+/*711*/ "Your cover photo for the show (optional)",
+/*712*/ "If you don't upload a photo, we'll use the main photo from your bio.",
 ];

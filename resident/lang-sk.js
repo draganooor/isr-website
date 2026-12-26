@@ -711,4 +711,6 @@ export const T = [
 /*708*/ "bude online po odvysielaní tvojej show",
 /*709*/ "Chceš dať tejto relácii boost push notifikáciou?",
 /*710*/ "Nie, ďakujem",
+/*711*/ "Tvoja titulná fotka k show (nepovinné)",
+/*712*/ "Ak nenahráš žiadnu fotku, použijeme hlavnú fotku z tvojho bia.",
 ];

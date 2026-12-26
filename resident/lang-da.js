@@ -711,4 +711,6 @@ export const T = [
 /*708*/ "kommer online, når dit show er blevet sendt",
 /*709*/ "Vil du give dette show et boost med en push-besked?",
 /*710*/ "Nej tak",
+/*711*/ "Dit coverfoto til showet (valgfrit)",
+/*712*/ "Hvis du ikke uploader et foto, bruger vi hovedfotoet fra din bio.",
 ];

@@ -711,4 +711,6 @@ export const T = [
 /*708*/ "kommer på nett etter at showet ditt er sendt",
 /*709*/ "Vil du gi dette showet et løft med et pushvarsel?",
 /*710*/ "Nei takk",
+/*711*/ "Coverbildet ditt til showet (valgfritt)",
+/*712*/ "Hvis du ikke laster opp et bilde, bruker vi hovedbildet fra bioen din.",
 ];

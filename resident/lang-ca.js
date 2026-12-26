@@ -711,4 +711,6 @@ export const T = [
 /*708*/ "es publica després d'emetre's el teu show",
 /*709*/ "Vols donar impuls a aquest programa amb una notificació push?",
 /*710*/ "No, gràcies",
+/*711*/ "La teva foto de portada per al show (opcional)",
+/*712*/ "Si no puges cap foto, farem servir la foto principal de la teva biografia.",
 ];

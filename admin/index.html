@@ -106,7 +106,7 @@
         <ul class="list" id="showsNew"></ul></div>
       <div class="card"><h2>Erledigt</h2><ul class="list" id="showsDone"></ul></div>
       <div class="card" id="driveCard"><h2>Archiv in Google Drive</h2>
-        <p class="mute small"><b>Residents:</b> Jeder hochgeladene Mix kommt in den Drive-Ordner „RE MP3 File“ (Dateiname mit Sendetermin und Uhrzeit), das Foto in „RE Mix-Cover“, und bekommt eine Zeile im Sheet „4. Resident Upload“.<br>
+        <p class="mute small"><b>Residents:</b> Jeder hochgeladene Mix kommt in den Drive-Ordner „RE MP3 File“ (Dateiname mit Sendetermin und Uhrzeit), Cover und Foto in „RE Mix-Cover“, und bekommt eine Zeile im Sheet „4. Resident Upload“.<br>
         <b>Gäste:</b> Erst wenn du einen Gast annimmst, kommen Mix und Foto in „GS MP3“ und „GS Photo“ und er bekommt eine Zeile im Sheet „3. Guest Submissions“. Abgelehnte Gäste landen nirgends.<br>
         <b>Tracks:</b> Angenommene Tracks kommen in die Ordner des alten „Releases“-Formulars und bekommen eine Zeile im Sheet „Releases“.</p>
         <p class="small" id="driveState">Noch nicht verbunden.</p>
@@ -290,7 +290,7 @@
     <!-- community chat of the residents (portal/community.js): post as ISR, pin, delete, mute or block -->
     <div data-panel="photos" class="hidden">
       <div class="card"><h2>Resident-Fotos</h2>
-        <p class="mute small">Bis zu 5 Fotos pro Resident aus „Your page“. Jedes Foto wird beim Hochladen und danach noch einmal automatisch geprüft (Gesicht, Größe, Platz über dem Kopf, Schärfe, Licht; Wert 0–100). <b>Top</b> = bestes Foto für die Poster (mehrere Top-Fotos wechseln sich ab), <b>OK</b> = gut, <b>Blockieren</b> = nicht verwendbar (als Seitenfoto wird dann das alte Foto gezeigt und der DJ sieht in Mission Control, dass er ein anderes wählen muss). Ohne Top-Foto nehmen die Poster nur das freigegebene Foto mit dem höchsten Wert. Schwarzer Rahmen = Seitenfoto.</p>
+        <p class="mute small">Bis zu 5 Fotos pro Resident aus „Your page“. Jedes Foto wird beim Hochladen und danach noch einmal automatisch geprüft (Gesicht, Größe, Platz über dem Kopf, Schärfe, Licht; Wert 0–100). <b>Top</b> = sehr gut, <b>OK</b> = gut, <b>Blockieren</b> = nicht verwendbar (als Seitenfoto wird dann das alte Foto gezeigt und der DJ sieht in Mission Control, dass er ein anderes wählen muss). Schickt der DJ kein eigenes Foto mit, nehmen Cover und Poster das Seitenfoto. Ist das Seitenfoto für ein Poster nicht gut genug, nimmt das Poster ein Top-Foto, sonst das freigegebene Foto mit dem höchsten Wert. Schwarzer Rahmen = Seitenfoto.</p>
         <ul class="list" id="photoList"><li class="mute">Lädt…</li></ul></div>
     </div>
 
@@ -375,6 +375,6 @@
 </main>
 <script src="../social.js?v=3"></script>
 <script type="module" src="fold.js?v=2"></script>
-<script type="module" src="app.js?v=131"></script>
+<script type="module" src="app.js?v=132"></script>
 </body>
 </html>

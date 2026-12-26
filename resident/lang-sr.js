@@ -711,4 +711,6 @@ export const T = [
 /*708*/ "izlazi online posle emitovanja tvog showa",
 /*709*/ "Želiš li da ovom showu daš podsticaj push porukom?",
 /*710*/ "Ne, hvala",
+/*711*/ "Tvoja naslovna fotografija za show (neobavezno)",
+/*712*/ "Ako ne otpremiš fotografiju, koristićemo glavnu fotografiju iz tvoje biografije.",
 ];

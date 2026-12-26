@@ -216,7 +216,14 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <input id="sFile" type="file" accept=".mp3,.wav,.aif,.aiff,.flac,.m4a,.aac,.ogg,audio/*" required>
         <progress id="sBar" max="1" hidden></progress>
         <div class="upline"><p class="msg" id="sFileMsg"></p><button type="button" class="linkbtn hidden" id="sCancel">Cancel upload</button></div>
+        <!-- cover of the show (Radio King, Coming up, show archive), Dragan 26.12.2026; without one archive_drive.cover_of takes the page photo -->
+        <label for="sCover">Your cover photo for the show (optional)</label>
+        <p class="mute small hint">If you don't upload a photo, we'll use the main photo from your bio.</p>
+        <p class="mute small hint">A square picture works best.</p>
+        <input id="sCover" type="file" accept="image/*,.heic">
+        <p class="msg" id="sCoverMsg"></p>
         <label for="pFiles">Your portrait photo for the Instagram promo (optional)</label>
+        <p class="mute small hint">If you don't upload a photo, we'll use the main photo from your bio.</p>
         <p class="mute small hint">A photo of you, not a cover or artwork. Ideally a sharp, high-resolution portrait or a photo of you at the decks, with your face clearly visible.</p>
         <input id="pFiles" type="file" accept="image/*,.heic">
         <label for="sTitle">Show title</label><input id="sTitle" maxlength="120" required>
@@ -425,6 +432,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=151"></script>
+<script type="module" src="app.js?v=152"></script>
 </body>
 </html>

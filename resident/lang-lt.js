@@ -711,4 +711,6 @@ export const T = [
 /*708*/ "bus paskelbta po tavo laidos transliacijos",
 /*709*/ "Ar nori suteikti šiai laidai postūmį push pranešimu?",
 /*710*/ "Ne, ačiū",
+/*711*/ "Tavo viršelio nuotrauka laidai (neprivaloma)",
+/*712*/ "Jei neįkelsi nuotraukos, naudosime pagrindinę nuotrauką iš tavo biografijos.",
 ];

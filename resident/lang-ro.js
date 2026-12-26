@@ -711,4 +711,6 @@ export const T = [
 /*708*/ "apare online după difuzarea show-ului tău",
 /*709*/ "Vrei să-i dai acestei emisiuni un impuls cu o notificare push?",
 /*710*/ "Nu, mulțumesc",
+/*711*/ "Fotografia ta de copertă pentru show (opțional)",
+/*712*/ "Dacă nu încarci o fotografie, vom folosi fotografia principală din bio-ul tău.",
 ];

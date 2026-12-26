@@ -711,4 +711,6 @@ export const T = [
 /*708*/ "online setelah show-mu disiarkan",
 /*709*/ "Mau mendorong acara ini dengan notifikasi push?",
 /*710*/ "Tidak, terima kasih",
+/*711*/ "Foto sampulmu untuk show (opsional)",
+/*712*/ "Jika kamu tidak mengunggah foto, kami akan memakai foto utama dari biomu.",
 ];

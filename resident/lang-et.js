@@ -711,4 +711,6 @@ export const T = [
 /*708*/ "läheb üles pärast sinu saate eetrisse jõudmist",
 /*709*/ "Kas soovid anda sellele saatele hoogu push-sõnumiga?",
 /*710*/ "Ei, aitäh",
+/*711*/ "Sinu kaanefoto saate jaoks (valikuline)",
+/*712*/ "Kui sa fotot üles ei laadi, kasutame sinu bio põhifotot.",
 ];

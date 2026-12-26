@@ -711,4 +711,6 @@ export const T = [
 /*708*/ "julkaistaan, kun showsi on lähetetty radiossa",
 /*709*/ "Haluatko antaa tälle showlle vauhtia push-viestillä?",
 /*710*/ "Ei kiitos",
+/*711*/ "Kansikuvasi ohjelmaa varten (valinnainen)",
+/*712*/ "Jos et lataa kuvaa, käytämme biosi pääkuvaa.",
 ];

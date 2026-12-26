@@ -3,7 +3,7 @@
 // then it waits in "tracks" for ISR on the admin page. Accepted tracks go to Radio King (folder "Music" = daily rotation);
 // the calendar sync emails the resident each time one is played (scripts/track_plays.py) and removes them when the residency ends.
 import { cfg, db, st, fsM, stM, $, esc, safeName, setMsg as setMsg0, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LOC } from "./i18n.js?v=75";
+import { t, tn, LOC } from "./i18n.js?v=76";
 const setMsg = (el, s, k) => setMsg0(el, t(s), k);
 const niceError = e => { const s = niceError0(e), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };
 import { mp3Info } from "../portal/audio.js?v=4";
