@@ -744,4 +744,13 @@ export const T = [
 /*741*/ "Nosūtīts",
 /*742*/ "Atcelts",
 /*743*/ "Izsekot sūtījumu",
+/*744*/ "Melna",
+/*745*/ "Balta",
+/*746*/ "Tumši zila",
+/*747*/ "Tumši pelēka",
+/*748*/ "Gaiši pelēka",
+/*749*/ "Sarkana",
+/*750*/ "Auduma soma",
+/*751*/ "Panama",
+/*752*/ "Dabīga",
 ];

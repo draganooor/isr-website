@@ -744,4 +744,13 @@ export const T = [
 /*741*/ "Odoslané",
 /*742*/ "Zrušené",
 /*743*/ "Sledovať balík",
+/*744*/ "Čierna",
+/*745*/ "Biela",
+/*746*/ "Námornícka modrá",
+/*747*/ "Tmavosivá",
+/*748*/ "Svetlosivá",
+/*749*/ "Červená",
+/*750*/ "Plátená taška",
+/*751*/ "Klobúk bucket",
+/*752*/ "Prírodná",
 ];

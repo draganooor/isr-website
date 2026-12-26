@@ -744,4 +744,13 @@ export const T = [
 /*741*/ "Lähetetty",
 /*742*/ "Peruttu",
 /*743*/ "Seuraa pakettia",
+/*744*/ "Musta",
+/*745*/ "Valkoinen",
+/*746*/ "Laivastonsininen",
+/*747*/ "Tummanharmaa",
+/*748*/ "Vaaleanharmaa",
+/*749*/ "Punainen",
+/*750*/ "Kangaskassi",
+/*751*/ "Kalastajahattu",
+/*752*/ "Luonnonvalkoinen",
 ];

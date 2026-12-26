@@ -744,4 +744,13 @@ export const T = [
 /*741*/ "Elküldve",
 /*742*/ "Törölve",
 /*743*/ "Csomagkövetés",
+/*744*/ "Fekete",
+/*745*/ "Fehér",
+/*746*/ "Sötétkék",
+/*747*/ "Sötétszürke",
+/*748*/ "Világosszürke",
+/*749*/ "Piros",
+/*750*/ "Vászontáska",
+/*751*/ "Halászsapka",
+/*752*/ "Natúr",
 ];

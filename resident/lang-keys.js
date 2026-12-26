@@ -745,4 +745,13 @@ export const KEYS = [
 /*741*/ "Shipped",
 /*742*/ "Cancelled",
 /*743*/ "Track your parcel",
+/*744*/ "Black",
+/*745*/ "White",
+/*746*/ "Navy",
+/*747*/ "Dark grey",
+/*748*/ "Light grey",
+/*749*/ "Red",
+/*750*/ "Tote bag",
+/*751*/ "Bucket hat",
+/*752*/ "Natural",
 ];

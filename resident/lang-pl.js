@@ -744,4 +744,13 @@ export const T = [
 /*741*/ "Wysłane",
 /*742*/ "Anulowane",
 /*743*/ "Śledź paczkę",
+/*744*/ "Czarny",
+/*745*/ "Biały",
+/*746*/ "Granatowy",
+/*747*/ "Ciemnoszary",
+/*748*/ "Jasnoszary",
+/*749*/ "Czerwony",
+/*750*/ "Torba bawełniana",
+/*751*/ "Kapelusz bucket",
+/*752*/ "Naturalny",
 ];

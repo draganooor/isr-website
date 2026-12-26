@@ -545,4 +545,13 @@ export const S3 = {
 "Shipped": ["Verschickt", "Enviado", "Spedito", "Expédiée", "Enviado", "Verzonden"],
 "Cancelled": ["Storniert", "Cancelado", "Annullato", "Annulée", "Cancelado", "Geannuleerd"],
 "Track your parcel": ["Paket verfolgen", "Seguir tu paquete", "Traccia il pacco", "Suivre ton colis", "Seguir a encomenda", "Volg je pakket"],
+"Black": ["Schwarz", "Negro", "Nero", "Noir", "Preto", "Zwart"],
+"White": ["Weiß", "Blanco", "Bianco", "Blanc", "Branco", "Wit"],
+"Navy": ["Navy", "Azul marino", "Blu navy", "Bleu marine", "Azul-marinho", "Marineblauw"],
+"Dark grey": ["Dunkelgrau", "Gris oscuro", "Grigio scuro", "Gris foncé", "Cinza-escuro", "Donkergrijs"],
+"Light grey": ["Hellgrau", "Gris claro", "Grigio chiaro", "Gris clair", "Cinza-claro", "Lichtgrijs"],
+"Red": ["Rot", "Rojo", "Rosso", "Rouge", "Vermelho", "Rood"],
+"Tote bag": ["Stofftasche", "Bolsa de tela", "Borsa in tela", "Tote bag", "Saco de pano", "Katoenen tas"],
+"Bucket hat": ["Fischerhut", "Gorro de pescador", "Cappello da pescatore", "Bob", "Chapéu bucket", "Vissershoedje"],
+"Natural": ["Natur", "Natural", "Naturale", "Naturel", "Natural", "Naturel"],
 };

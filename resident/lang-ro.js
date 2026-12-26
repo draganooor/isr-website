@@ -744,4 +744,13 @@ export const T = [
 /*741*/ "Expediat",
 /*742*/ "Anulat",
 /*743*/ "Urmărește coletul",
+/*744*/ "Negru",
+/*745*/ "Alb",
+/*746*/ "Bleumarin",
+/*747*/ "Gri închis",
+/*748*/ "Gri deschis",
+/*749*/ "Roșu",
+/*750*/ "Sacoșă din pânză",
+/*751*/ "Pălărie bucket",
+/*752*/ "Natur",
 ];

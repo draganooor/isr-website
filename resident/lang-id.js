@@ -744,4 +744,13 @@ export const T = [
 /*741*/ "Dikirim",
 /*742*/ "Dibatalkan",
 /*743*/ "Lacak paketmu",
+/*744*/ "Hitam",
+/*745*/ "Putih",
+/*746*/ "Biru dongker",
+/*747*/ "Abu-abu tua",
+/*748*/ "Abu-abu muda",
+/*749*/ "Merah",
+/*750*/ "Tas kain",
+/*751*/ "Topi bucket",
+/*752*/ "Natural",
 ];

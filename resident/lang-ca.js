@@ -744,4 +744,13 @@ export const T = [
 /*741*/ "Enviat",
 /*742*/ "Cancel·lat",
 /*743*/ "Segueix el paquet",
+/*744*/ "Negre",
+/*745*/ "Blanc",
+/*746*/ "Blau marí",
+/*747*/ "Gris fosc",
+/*748*/ "Gris clar",
+/*749*/ "Vermell",
+/*750*/ "Bossa de tela",
+/*751*/ "Barret de pescador",
+/*752*/ "Natural",
 ];

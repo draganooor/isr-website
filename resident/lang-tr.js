@@ -744,4 +744,13 @@ export const T = [
 /*741*/ "Gönderildi",
 /*742*/ "İptal edildi",
 /*743*/ "Kargonu takip et",
+/*744*/ "Siyah",
+/*745*/ "Beyaz",
+/*746*/ "Lacivert",
+/*747*/ "Koyu gri",
+/*748*/ "Açık gri",
+/*749*/ "Kırmızı",
+/*750*/ "Bez çanta",
+/*751*/ "Balıkçı şapkası",
+/*752*/ "Naturel",
 ];
