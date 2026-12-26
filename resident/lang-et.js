@@ -713,4 +713,9 @@ export const T = [
 /*710*/ "Ei, aitäh",
 /*711*/ "Sinu kaanefoto saate jaoks (valikuline)",
 /*712*/ "Kui sa fotot üles ei laadi, kasutame sinu bio põhifotot.",
+/*713*/ "Kustuta minu konto",
+/*714*/ "Võid paluda meil oma Mission Controli konto kustutada. Siis kustutame sinu sisselogimise, e-posti aadressi, residendi lehe, vestlussõnumid ja fotod. Juba eetris olnud saated jäävad meie saatearhiivi. Patreoni liikmesus selle tõttu ei lõpe.",
+/*715*/ "Taotle kustutamist",
+/*716*/ "Kas soovid tõesti, et kustutaksime sinu konto? Seda ei saa tagasi võtta.",
+/*717*/ "Taotlus kätte saadud. Kustutame sinu konto 30 päeva jooksul ja kinnitame seda e-kirjaga.",
 ];

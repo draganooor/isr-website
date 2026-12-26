@@ -713,4 +713,9 @@ export const T = [
 /*710*/ "Ne, ačiū",
 /*711*/ "Tavo viršelio nuotrauka laidai (neprivaloma)",
 /*712*/ "Jei neįkelsi nuotraukos, naudosime pagrindinę nuotrauką iš tavo biografijos.",
+/*713*/ "Ištrinti mano paskyrą",
+/*714*/ "Gali paprašyti mūsų ištrinti tavo Mission Control paskyrą. Tada ištrinsime tavo prisijungimą, el. pašto adresą, rezidento puslapį, pokalbių žinutes ir nuotraukas. Jau transliuotos laidos lieka mūsų transliacijų archyve. Patreon narystė dėl to neatšaukiama.",
+/*715*/ "Prašyti ištrynimo",
+/*716*/ "Ar tikrai nori, kad ištrintume tavo paskyrą? To negalima atšaukti.",
+/*717*/ "Prašymas gautas. Ištrinsime tavo paskyrą per 30 dienų ir patvirtinsime el. paštu.",
 ];

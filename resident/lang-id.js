@@ -713,4 +713,9 @@ export const T = [
 /*710*/ "Tidak, terima kasih",
 /*711*/ "Foto sampulmu untuk show (opsional)",
 /*712*/ "Jika kamu tidak mengunggah foto, kami akan memakai foto utama dari biomu.",
+/*713*/ "Hapus akun saya",
+/*714*/ "Kamu bisa meminta kami menghapus akun Mission Control-mu. Kami lalu menghapus login, alamat email, halaman resident, pesan chat, dan fotomu. Show yang sudah disiarkan tetap ada di arsip siaran kami. Keanggotaan Patreon tidak dibatalkan karena ini.",
+/*715*/ "Minta penghapusan",
+/*716*/ "Yakin ingin kami menghapus akunmu? Ini tidak bisa dibatalkan.",
+/*717*/ "Permintaan diterima. Kami akan menghapus akunmu dalam 30 hari dan mengonfirmasinya lewat email.",
 ];

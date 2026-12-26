@@ -713,4 +713,9 @@ export const T = [
 /*710*/ "Nem, köszönöm",
 /*711*/ "Borítófotód a show-hoz (nem kötelező)",
 /*712*/ "Ha nem töltesz fel fotót, a biódban lévő fő fotót használjuk.",
+/*713*/ "Fiókom törlése",
+/*714*/ "Kérheted, hogy töröljük a Mission Control-fiókodat. Ekkor töröljük a belépésedet, az e-mail-címedet, a rezidens oldaladat, a chatüzeneteidet és a fotóidat. A már leadott showk megmaradnak az adásarchívumunkban. A Patreon-tagság ettől nem szűnik meg.",
+/*715*/ "Törlés kérése",
+/*716*/ "Biztosan szeretnéd, hogy töröljük a fiókodat? Ez nem vonható vissza.",
+/*717*/ "Kérés megérkezett. 30 napon belül töröljük a fiókodat, és e-mailben megerősítjük.",
 ];

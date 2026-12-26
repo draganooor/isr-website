@@ -713,4 +713,9 @@ export const T = [
 /*710*/ "Nej tack",
 /*711*/ "Ditt omslagsfoto till showen (valfritt)",
 /*712*/ "Om du inte laddar upp något foto använder vi huvudfotot från din bio.",
+/*713*/ "Radera mitt konto",
+/*714*/ "Du kan be oss radera ditt Mission Control-konto. Vi raderar då din inloggning, din e-postadress, din residentsida, dina chattmeddelanden och dina foton. Shower som redan sänts finns kvar i vårt sändningsarkiv. Ett Patreon-medlemskap sägs inte upp av detta.",
+/*715*/ "Begär radering",
+/*716*/ "Vill du verkligen att vi raderar ditt konto? Det går inte att ångra.",
+/*717*/ "Begäran mottagen. Vi raderar ditt konto inom 30 dagar och bekräftar det via e-post.",
 ];

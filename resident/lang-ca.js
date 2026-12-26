@@ -713,4 +713,9 @@ export const T = [
 /*710*/ "No, gràcies",
 /*711*/ "La teva foto de portada per al show (opcional)",
 /*712*/ "Si no puges cap foto, farem servir la foto principal de la teva biografia.",
+/*713*/ "Elimina el meu compte",
+/*714*/ "Pots demanar-nos que eliminem el teu compte de Mission Control. Aleshores eliminem el teu accés, la teva adreça de correu, la teva pàgina de resident, els teus missatges del xat i les teves fotos. Els shows ja emesos es queden al nostre arxiu d'emissions. Això no cancel·la una subscripció de Patreon.",
+/*715*/ "Sol·licita l'eliminació",
+/*716*/ "De debò vols que eliminem el teu compte? No es pot desfer.",
+/*717*/ "Sol·licitud rebuda. Eliminarem el teu compte en un termini de 30 dies i t'ho confirmarem per correu.",
 ];

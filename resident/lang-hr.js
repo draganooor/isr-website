@@ -713,4 +713,9 @@ export const T = [
 /*710*/ "Ne, hvala",
 /*711*/ "Tvoja naslovna fotografija za show (neobavezno)",
 /*712*/ "Ako ne učitaš fotografiju, koristit ćemo glavnu fotografiju iz tvoje biografije.",
+/*713*/ "Izbriši moj račun",
+/*714*/ "Možeš nas zamoliti da izbrišemo tvoj Mission Control račun. Tada brišemo tvoju prijavu, e-mail adresu, tvoju resident stranicu, poruke u chatu i fotografije. Već emitirani showovi ostaju u našoj arhivi emitiranja. Članstvo na Patreonu time se ne otkazuje.",
+/*715*/ "Zatraži brisanje",
+/*716*/ "Želiš li stvarno da izbrišemo tvoj račun? To se ne može poništiti.",
+/*717*/ "Zahtjev je primljen. Izbrisat ćemo tvoj račun u roku od 30 dana i potvrditi e-mailom.",
 ];

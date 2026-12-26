@@ -713,4 +713,9 @@ export const T = [
 /*710*/ "Hayır, teşekkürler",
 /*711*/ "Show için kapak fotoğrafın (isteğe bağlı)",
 /*712*/ "Fotoğraf yüklemezsen biyografindeki ana fotoğrafı kullanırız.",
+/*713*/ "Hesabımı sil",
+/*714*/ "Mission Control hesabını silmemizi isteyebilirsin. O zaman girişini, e-posta adresini, resident sayfanı, sohbet mesajlarını ve fotoğraflarını sileriz. Yayınlanmış şovlar yayın arşivimizde kalır. Bu, Patreon üyeliğini iptal etmez.",
+/*715*/ "Silme talep et",
+/*716*/ "Hesabını gerçekten silmemizi istiyor musun? Bu geri alınamaz.",
+/*717*/ "Talep alındı. Hesabını 30 gün içinde sileceğiz ve e-postayla onaylayacağız.",
 ];
