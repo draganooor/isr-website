@@ -68,6 +68,7 @@ def run(s, project, full=True):
         if not d:
             continue
         f = {k: val(v) for k, v in d.get("fields", {}).items()}
+        f["bookedAt"] = d.get("fields", {}).get("t", {}).get("timestampValue") or ""
         if not f.get("blocked"):
             slots[d["name"].rsplit("/", 1)[1]] = f
     # calendar events: the last 120 days (to learn which Koalendar page each DJ used) and ahead
@@ -130,7 +131,7 @@ def run(s, project, full=True):
         print(f"instagram links added: {insta_links(s, fs, ev_url, events, ours, slots, now)}")
     except Exception as e:  # never let this stop the sync
         print("instagram links failed:", e)
-    booked_guests += guest_slots(s, fs, slots)
+    booked_guests += guest_slots(s, fs, slots, events, ev_url)
     try:
         print(f"show reminders: {show_reminders(s, fs, now)} sent")
     except Exception as e:  # never let a mail problem stop the sync
@@ -411,9 +412,78 @@ def guest_book(s, fs, key):
     return _GB[key]
 
 
-def guest_slots(s, fs, slots):
+GUEST_EVENT = re.compile(r"Event\s*•\s*Guest slot", re.I)  # normal guest slots only, never supporter or resident ones
+GUEST_MAIL = re.compile(r"Guest\s*•[^(\n]*\(([^)\s]+@[^)\s]+)\)")
+
+
+def _utc(t):
+    return dt.datetime.fromisoformat(t.replace("Z", "+00:00")) if t else None
+
+
+def _before(a, b):
+    """a was booked before b (ISO times; unknown counts as before)."""
+    a, b = _utc(a), _utc(b)
+    return not a or not b or a < b
+
+
+def release_guest_slots(s, fs, slots, events, ev_url, gid, g, sup):
+    """A supporter slot replaces the same person's earlier normal guest slot (Dragan 24.12.2026): the guest slot is deleted,
+    the submission is broadcast in the supporter slot. Same person = same submission or same e-mail. Covers slots booked on
+    the guest page and Koalendar bookings in the calendar. Returns the released hours [(date, hour)]."""
+    mails = {(x or "").strip().lower() for x in (g.get("email"), guest_book(s, fs, sup["guestKey"]).get("email"))} - {""}
+    today, out = dt.datetime.now(TZ).date().isoformat(), []
+    for sid, f in list(slots.items()):
+        if not f.get("guestKey") or f.get("kind") != "guest":
+            continue
+        gb = guest_book(s, fs, f["guestKey"])
+        same_mail = (gb.get("email") or "").strip().lower() in mails
+        if gb.get("gid") != gid and not (same_mail and _before(f.get("bookedAt"), sup.get("bookedAt"))):
+            continue
+        if s.delete(f"{fs}/slots/{sid}", timeout=30).status_code != 200:
+            print("guest slot not released, next try in 5 minutes:", sid); continue
+        del slots[sid]  # run() then removes its calendar event
+        out.append((f["date"], int(f["hour"])))
+        if gb.get("gid") and gb["gid"] != gid:
+            _replaced(s, fs, gb["gid"], f["date"])
+    for e in events:
+        desc, start = e.get("description") or "", e.get("start", {}).get("dateTime")
+        if not start or e.get("status") == "cancelled" or not GUEST_EVENT.search(desc) or e.get("extendedProperties", {}).get("private", {}).get("isrSlot"):
+            continue
+        a = dt.datetime.fromisoformat(start).astimezone(TZ)
+        m = GUEST_MAIL.search(desc)
+        mine = g.get("calId") == e["id"] or (m and m.group(1).strip().lower() in mails)
+        if not mine or a <= dt.datetime.now(TZ) or not _before(e.get("created"), sup.get("bookedAt")):
+            continue
+        if s.delete(f"{ev_url}/{e['id']}", timeout=30).status_code not in (200, 204, 404, 410):
+            print("guest event not released, next try in 5 minutes:", e["id"]); continue
+        e["status"] = "cancelled"  # the hour is free again in this very run
+        out.append((a.date().isoformat(), a.hour))
+        for x in mails:
+            for other in _guests_by_mail(s, fs, x):
+                if other != gid:
+                    _replaced(s, fs, other, a.date().isoformat())
+    return sorted(out)
+
+
+def _guests_by_mail(s, fs, mail):
+    import paypal_donations as pp
+    f = pp.FS(s, "x"); f.base = fs
+    return [gid for gid, _ in f.query("guests", "email", mail)]
+
+
+def _replaced(s, fs, gid, date):
+    """Another guest entry of the same person whose guest slot is gone: no air date, reminder or poster for it any more."""
+    import paypal_donations as pp
+    f = pp.FS(s, "x"); f.base = fs
+    g = f.get(f"guests/{gid}") or {}
+    if g.get("status") == "booked" and g.get("airDate") == date and not (g.get("bookedKind") or "").startswith("supporter"):
+        f.set(f"guests/{gid}", {"status": "replaced", "airDate": "", "airTime": "", "calId": ""})
+
+
+def guest_slots(s, fs, slots, events, ev_url):
     """Hours booked on the guest page become the guest's air date on the admin page. A supporter slot replaces the
-    same guest's earlier guest slot (that hour is freed again)."""
+    same guest's earlier guest slot (that hour is freed again), and the booking confirmation says so."""
+    import paypal_donations as pp
     by = {}
     for sid, f in slots.items():
         if f.get("guestKey"):
@@ -421,30 +491,42 @@ def guest_slots(s, fs, slots):
             if gid:
                 by.setdefault(gid, []).append((sid, f))
     n = 0
-    for gid, lst in by.items():
-        sup = [x for x in lst if (x[1].get("kind") or "").startswith("supporter")]
-        keep = sorted(sup or lst)[0]
-        for sid, f in lst:
-            if sup and f.get("kind") == "guest":
-                s.delete(f"{fs}/slots/{sid}", timeout=30); del slots[sid]
+    # supporter bookings first: they may remove guest slots of the entries that follow
+    for gid, lst in sorted(by.items(), key=lambda x: not any((f.get("kind") or "").startswith("supporter") for _, f in x[1])):
+        lst = [x for x in lst if x[0] in slots]
+        if not lst:
+            continue
+        sup = sorted(x for x in lst if (x[1].get("kind") or "").startswith("supporter"))
+        sid, keep = (sup or sorted(lst))[0]
         r = s.get(f"{fs}/guests/{gid}", timeout=30)
         if not r.ok:
             continue
         g = {k: val(v) for k, v in r.json().get("fields", {}).items()}
-        date, hour = keep[1]["date"], f"{int(keep[1]['hour']):02d}:00"
-        if g.get("status") not in ("approved", "booked") or (g.get("airDate"), g.get("airTime")) == (date, hour):
+        freed = release_guest_slots(s, fs, slots, events, ev_url, gid, g, keep) if sup else []
+        date, hour = keep["date"], f"{int(keep['hour']):02d}:00"
+        moved = (g.get("airDate"), g.get("airTime")) != (date, hour)
+        if g.get("status") not in ("approved", "booked") or not (moved or freed):
             continue
-        if sup and g.get("bookedBy") == "koalendar" and g.get("calId"):
-            # donated after booking the guest slot in Koalendar: the supporter slot replaces that calendar entry
-            s.delete(f"https://www.googleapis.com/calendar/v3/calendars/{requests.utils.quote(CAL)}/events/{g['calId']}", timeout=30)
-        fields = {"status": "booked", "airDate": date, "airTime": hour, "calId": keep[1].get("calId") or "", "bookedBy": "portal",
-                  "bookedKind": keep[1].get("kind") or "guest"}
+        # sheetStatus "": the row in "3. Guest Submissions" gets the new air date too (archive_drive.py guests)
+        fields = {"status": "booked", "airDate": date, "airTime": hour, "calId": keep.get("calId") or "", "bookedBy": "portal",
+                  "bookedKind": keep.get("kind") or "guest", "sheetStatus": ""}
         s.patch(f"{fs}/guests/{gid}", params=[("updateMask.fieldPaths", k) for k in fields],
                 json={"fields": {k: {"stringValue": v} for k, v in fields.items()}}, timeout=30).raise_for_status()
         n += 1
+        if freed:
+            print(f"guest slot released, replaced by a supporter slot: {len(freed)}")
+            try:
+                f = pp.FS(s, "x"); f.base = fs
+                if g.get("bookKey") and f.get(f"guestBook/{g['bookKey']}"):
+                    f.set(f"guestBook/{g['bookKey']}", {"slot": sid})  # the old booking link shows the supporter slot
+                p = f.get(f"guestPromo/{gid}")
+                if p and moved and p.get("status") in ("done", "exists"):  # caption already in the sheet with the old date: new row
+                    f.set(f"guestPromo/{gid}", {"status": "new", "oldRow": str(p.get("sheetRow") or "")})
+            except Exception as e:  # the slot itself is done, the confirmation still goes out
+                print("guest slot follow-up failed:", e)
         if g.get("email"):
             try:
-                booked_mail(s, fs, g, date, int(keep[1]["hour"]))
+                booked_mail(s, fs, g, date, int(keep["hour"]), freed)
             except Exception as e:  # never let a mail problem stop the sync
                 print("booking confirmation failed:", e)
     return n
@@ -473,7 +555,7 @@ def show_reminders(s, fs, now):
         f.set(f"guests/{gid}", {"reminderFor": g["airDate"]})  # mark first: never two reminders
         hour = int(str(g.get("airTime") or "0")[:2])
         msg = pp.render("reminder", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE, date=_when(g["airDate"]),
-                        time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", slot=SLOT_LABEL.get(g.get("bookedKind"), "Guest slot"), mc=mc_link(g))
+                        time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", slot=SLOT_LABEL.get(g.get("bookedKind"), "Guest slot"), mc=mc_link(g), lang=pp.mail_lang(f, g["email"]))
         f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-reminder", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
         n += 1
     return n
@@ -486,13 +568,15 @@ def mc_link(g):
     return f"{pp.SITE}resident/?guest={key}#push" if key else f"{pp.SITE}resident/#push"
 
 
-def booked_mail(s, fs, g, date, hour):
-    """Booking confirmation for guests / supporters (texts on the admin page, config/guestMail), from info@."""
+def booked_mail(s, fs, g, date, hour, freed=()):
+    """Booking confirmation for guests / supporters (texts on the admin page, config/guestMail), from info@.
+    freed: guest slots this supporter slot replaced, [(date, hour)]; the mail then says that they are cancelled."""
     import paypal_donations as pp
     f = pp.FS(s, "x"); f.base = fs
     cfg = f.get("config/guestMail") or {}
     msg = pp.render("booked", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE,
-                    date=_when(date), time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", mc=mc_link(g))
+                    date=_when(date), time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", mc=mc_link(g),
+                    replaced=" and ".join(f"{_when(d)}, {h:02d}:00 – {(h + 1) % 24:02d}:00" for d, h in freed), lang=pp.mail_lang(f, g["email"]))
     f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-booked", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
 
 
@@ -527,51 +611,7 @@ def book_guests(s, fs, events, now):
         s.patch(fs.split("/projects/")[0] + "/" + name, params=[("updateMask.fieldPaths", k) for k in fields],
                 json={"fields": {k: {"stringValue": v} for k, v in fields.items()}}, timeout=30).raise_for_status()
         n += 1
-        if g.get("email"):
-            try:
-                booked_mail(s, fs, g, date, int(keep[1]["hour"]))
-            except Exception as e:  # never let a mail problem stop the sync
-                print("booking confirmation failed:", e)
     return n
-
-
-SLOT_LABEL = {"guest": "Guest slot", "supporter-low": "Supporters slot", "supporter-high": "Supporter slot"}
-
-
-def _when(date):
-    day = dt.date.fromisoformat(date)
-    return f"{day.strftime('%A')}, {day.day} {day.strftime('%B %Y')}"
-
-
-def show_reminders(s, fs, now):
-    """7 days (or less) before a show booked on the booking page: reminder with the push-message offer, once, from info@."""
-    import paypal_donations as pp
-    f = pp.FS(s, "x"); f.base = fs
-    cfg, n, today = None, 0, now.date()
-    for gid, g in f.query("guests", "status", "booked"):
-        if g.get("bookedBy") != "portal" or g.get("reminderFor") == g.get("airDate") or not g.get("email") or not g.get("airDate"):
-            continue
-        days = (dt.date.fromisoformat(g["airDate"]) - today).days
-        if not 0 < days <= 7:
-            continue
-        cfg = cfg if cfg is not None else (f.get("config/guestMail") or {})
-        f.set(f"guests/{gid}", {"reminderFor": g["airDate"]})  # mark first: never two reminders
-        hour = int(str(g.get("airTime") or "0")[:2])
-        msg = pp.render("reminder", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE, date=_when(g["airDate"]),
-                        time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", slot=SLOT_LABEL.get(g.get("bookedKind"), "Guest slot"), mc=mc_link(g))
-        f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-reminder", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
-        n += 1
-    return n
-
-
-def booked_mail(s, fs, g, date, hour):
-    """Booking confirmation for guests / supporters (texts on the admin page, config/guestMail), from info@."""
-    import paypal_donations as pp
-    f = pp.FS(s, "x"); f.base = fs
-    cfg = f.get("config/guestMail") or {}
-    msg = pp.render("booked", cfg=cfg, name=g.get("name"), title=g.get("title"), site=pp.SITE,
-                    date=_when(date), time=f"{hour:02d}:00 – {(hour + 1) % 24:02d}:00", mc=mc_link(g))
-    f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-booked", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
 
 
 def main():
@@ -693,6 +733,13 @@ def main():
                     print(out)
             except Exception as e:
                 print("track plays failed:", e)
+            try:  # shows ticked for Mixcloud/SoundCloud: note when they are on air (show_aired.py)
+                import show_aired
+                out = show_aired.poll(s, project)
+                if "nothing new" not in out:
+                    print(out)
+            except Exception as e:
+                print("show aired check failed:", e)
             try:  # self sign-up: confirmation links go out within a minute (access_requests.py)
                 import access_requests
                 out = access_requests.run(s, project)

@@ -705,4 +705,12 @@ export const T = [
 /*702*/ "Nie ma jeszcze ofert.",
 /*703*/ "Usunąć tę ofertę?",
 /*704*/ "Tą ofertą interesuje się {name}",
+/*705*/ "Opublikuj ten show także na (opcjonalnie)",
+/*706*/ "Twój show pojawi się tam sam po emisji. Gatunek i opis są tylko dla Mixcloud i SoundCloud, twój opis z Instagrama nie jest tam używany.",
+/*707*/ "Warto wiedzieć: twoje uploady na Mixcloud i SoundCloud są widoczne tylko wtedy, gdy twoja rezydentura jest aktywna. Jeśli się skończy, zostaną ukryte, a nie usunięte. Gdy wrócisz, znów będą widoczne, więc nigdy nie musisz ich wgrywać dwa razy.",
+/*708*/ "pojawi się online po emisji twojego showu",
+/*709*/ "Chcesz podkręcić tę audycję powiadomieniem push?",
+/*710*/ "Nie, dziękuję",
+/*711*/ "Twoje zdjęcie na okładkę show (opcjonalnie)",
+/*712*/ "Jeśli nie prześlesz zdjęcia, użyjemy głównego zdjęcia z Twojego bio.",
 ];

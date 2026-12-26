@@ -8,22 +8,6 @@ X-WR-CALDESC:Upcoming shows of Andreas Fischer on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:andreas-fischer-20261224T1000@ibizastardustradio
-DTSTAMP:20261025T090000Z
-DTSTART:20261224T090000Z
-DTEND:20261224T100000Z
-SUMMARY:Andreas Fischer on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
-URL:https://ibizastardustradio.com/#dj-andreas-fischer
-LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:Andreas Fischer starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:andreas-fischer-20270128T0900@ibizastardustradio
 DTSTAMP:20261129T080000Z
 DTSTART:20270128T080000Z

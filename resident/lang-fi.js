@@ -705,4 +705,12 @@ export const T = [
 /*702*/ "Ei vielä tarjouksia.",
 /*703*/ "Poistetaanko tämä tarjous?",
 /*704*/ "{name} on kiinnostunut tästä tarjouksesta",
+/*705*/ "Julkaise tämä show myös (valinnainen)",
+/*706*/ "Showsi julkaistaan siellä automaattisesti, kun se on lähetetty radiossa. Genre ja kuvaus ovat vain Mixcloudia ja SoundCloudia varten, Instagram-tekstiäsi ei käytetä siellä.",
+/*707*/ "Hyvä tietää: latauksesi Mixcloudissa ja SoundCloudissa näkyvät vain niin kauan kuin residencysi on aktiivinen. Jos se päättyy, ne piilotetaan, ei poisteta. Kun palaat, ne tulevat taas näkyviin, joten sinun ei koskaan tarvitse ladata niitä kahdesti.",
+/*708*/ "julkaistaan, kun showsi on lähetetty radiossa",
+/*709*/ "Haluatko antaa tälle showlle vauhtia push-viestillä?",
+/*710*/ "Ei kiitos",
+/*711*/ "Kansikuvasi ohjelmaa varten (valinnainen)",
+/*712*/ "Jos et lataa kuvaa, käytämme biosi pääkuvaa.",
 ];

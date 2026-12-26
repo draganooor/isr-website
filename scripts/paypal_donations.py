@@ -56,7 +56,17 @@ class FS:
         self.s.patch(f"{self.base}/{path}", params=params, json={"fields": {k: _enc(v) for k, v in data.items()}}, timeout=30).raise_for_status()
 
     def add(self, coll, data):
+        web = data["message"].get("web") if coll == "mail" and isinstance(data.get("message"), dict) else None
+        if web:  # web version of the mail in any language, opened by the link on top (portal/mails.js, mail/index.html)
+            data = {**data, "message": {k: v for k, v in data["message"].items() if k != "web"}}
+            try:
+                self.web_mail(web["id"], web["kind"], web["args"])
+            except Exception as e:  # the mail itself still goes out
+                print("web version of a mail failed:", type(e).__name__)
         self.s.post(f"{self.base}/{coll}", json={"fields": {k: _enc(v) for k, v in data.items()}}, timeout=30).raise_for_status()
+
+    def web_mail(self, wid, kind, args):
+        self.set(f"mailweb/{wid}", {"kind": kind, "args": args, "until": dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=365)}, merge=False)
 
     def query(self, coll, field, value):
         q = {"structuredQuery": {"from": [{"collectionId": coll}], "where": {"fieldFilter": {
@@ -84,8 +94,17 @@ def retry_guest_from(fs):
     return n
 
 
+def mail_lang(fs, email):
+    """The language the DJ picked in Mission Control (Dragan 19.12.2026: every mail in that language), else English."""
+    try:
+        return next((a["lang"] for _, a in fs.query("access", "email", (email or "").strip().lower()) if a.get("lang")), "en")
+    except Exception:
+        return "en"
+
+
 def render(kind, **a):
-    out = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "render_mail.mjs"), kind, json.dumps(a)],
+    """One of ISR's mails (portal/mails.js): {subject, html, text, web}; FS.add("mail", ...) stores web, the version in any language."""
+    out = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "render_mail.mjs"), kind, "-"], input=json.dumps(a),
                          capture_output=True, text=True, check=True)
     return json.loads(out.stdout)
 
@@ -219,7 +238,7 @@ def run(s, project):
             link = SITE + "resident/?guest=" + key  # the guest's Mission Control (resident/guest.js), Supporter calendar
             fs.add("mail", {**GUEST_FROM, "to": g["email"], "kind": "guest-supporter", "t": now,
                             "message": render("supporter", cfg={**cfg, "supporterLowLink": link, "supporterHighLink": link},
-                                              name=g.get("name"), title=g.get("title"), site=SITE, tier=tier)})
+                                              name=g.get("name"), title=g.get("title"), site=SITE, tier=tier, lang=mail_lang(fs, g["email"]))})
             fs.set(f"guests/{gid}", {"supporter": tier, "supporterAt": now, "supporterBy": how, "donation": amount,
                                      "supporterKey": key, "supporterKind": kind})
             rec.update(status="sent", guest=gid, tier=tier); sent += 1
