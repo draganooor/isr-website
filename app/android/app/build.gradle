@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "com.icreo.ibizastardustradio1"  // the existing Google Play listing (built by RadioKing before)
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 30001  // above the RadioKing builds on Google Play (highest there: 21004, checked 24.12.2026)
-        versionName "2.0.1"
+        versionCode 30002  // above the RadioKing builds on Google Play (highest there: 21004, checked 24.12.2026)
+        versionName "2.0.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
