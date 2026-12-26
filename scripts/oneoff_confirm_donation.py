@@ -24,6 +24,19 @@ for st in ("unmatched", "sent", "done"):
         if why: hits[i] = (d, why)
 rep["hits"] = [{"id": i, "by": why, "name": d.get("name"), "amount": d.get("amount"), "currency": d.get("currency"), "at": str(d.get("at"))[:16], "status": d.get("status"), "guest": d.get("guest")} for i, (d, why) in hits.items()]
 rep["open_since_23_12"] = opn
+try:  # PayPal itself, in case the sync has not stored the payment yet (PayPal lists payments late)
+    now0 = dt.datetime.now(dt.timezone.utc)
+    pl = []
+    for t in pp.transactions(dt.datetime(2026, 12, 23, tzinfo=dt.timezone.utc), now0):
+        ti, pi = t.get("transaction_info", {}), t.get("payer_info", {})
+        nm = pi.get("payer_name", {}); donor = nm.get("alternate_full_name") or " ".join(x for x in (nm.get("given_name"), nm.get("surname")) if x)
+        em = (pi.get("email_address") or "").lower()
+        if H(em) == GUEST_H or any(k in N(donor) for k in KEYS) or any(k in N(ti.get("transaction_note")) for k in KEYS):
+            pl.append({"tx": ti.get("transaction_id"), "name": donor, "amount": ti.get("transaction_amount", {}).get("value"), "currency": ti.get("transaction_amount", {}).get("currency_code"),
+                       "at": ti.get("transaction_initiation_date"), "status": ti.get("transaction_status"), "custom": (ti.get("custom_field") or "")[:20], "in_firestore": bool(fs.get(f"donations/{ti.get('transaction_id')}"))})
+    rep["paypal_hits"] = pl
+except Exception as e:
+    rep["paypal_error"] = str(e)[:200]
 un = [(i, d) for i, (d, _) in hits.items() if d.get("status") == "unmatched"]
 ok = [(i, g) for i, g in gs if not g.get("supporter")]
 print("guests:", len(gs), "| hits:", len(hits), "| open hits:", len(un), "| open donations since 23.12.:", len(opn))
