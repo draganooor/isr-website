@@ -3,7 +3,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Print file</title>
 <style>html,body{margin:0;background:transparent;overflow:hidden}svg{display:block}</style></head><body>
 <script type="module">
-import { art, loadFont } from "../merch-art.js?v=3";
+import { art, loadFont } from "../merch-art.js?v=4";
 const q = new URLSearchParams(location.search);
 await loadFont(); // stays empty without the font; the script refuses an empty file
 document.body.innerHTML = art(q.get("kind"), q.get("color"), q.get("name"));
