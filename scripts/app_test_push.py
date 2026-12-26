@@ -22,9 +22,11 @@ for k, d in devs:
     if now - when < dt.timedelta(minutes=90) and d.get("platform") == "android":
         recent.append(d.get("token") or k)
 print("android devices registered in the last 90 min:", len(recent))
-if len(recent) != 1:
-    print("not exactly one device: nothing sent"); sys.exit(0)
-msg = app_push.message(app_push.APP_PREFIX + recent[0], "Ibiza Stardust Radio",
-                       "Test: push after the update, app not opened yet", ttl=3600, url="/", play=True, tag="isr-test")
-r = s.post(f"https://fcm.googleapis.com/v1/projects/{project}/messages:send", json={"message": msg}, timeout=30)
-print("FCM:", r.status_code, "ok" if r.ok else r.text[:200])
+# the new app is not public yet: every entry is a test phone (Dragan's after the update, earlier test installs)
+if not recent or len(recent) > 5:
+    print("unexpected number of devices: nothing sent"); sys.exit(0)
+for tok in recent:
+    msg = app_push.message(app_push.APP_PREFIX + tok, "Ibiza Stardust Radio",
+                           "Test: push after the update, app not opened yet", ttl=3600, url="/", play=True, tag="isr-test")
+    r = s.post(f"https://fcm.googleapis.com/v1/projects/{project}/messages:send", json={"message": msg}, timeout=30)
+    print("FCM:", r.status_code, "ok" if r.ok else r.text[:200])
