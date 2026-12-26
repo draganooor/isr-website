@@ -563,15 +563,26 @@ const T = {
     help: "ถ้าติดขัด แค่ตอบกลับอีเมลนี้แล้วเราจะช่วย", btn: "เปิด Mission Control", and: " และ",
     r: { decks: "ถ่ายที่บูธ DJ", busy: "พื้นหลังรกเกินไป", text: "มีข้อความ โลโก้ กรอบ หรือกราฟิกในรูป", closeup: "ถ่ายใกล้เกินไป", selfie: "เป็นรูปเซลฟี่", small: "ตัวคุณในรูปเล็กเกินไป", dark: "รูปมืดเกินไป", bright: "รูปสว่างเกินไป", gaze: "คุณไม่ได้มองกล้อง", filter: "มีฟิลเตอร์", cut: "บางส่วนของคุณถูกตัด", face: "มองเห็นใบหน้าไม่ชัด" } }
 };
+// visible: the page stays online (Dragan 26.12.2026: "verschicke die E-Mail, aber lass die Websites online"): the first
+// paragraph ends after the reason with this request instead of "your page is hidden"
+const OPEN = {"en": "Please upload a new photo that fits soon.", "de": "Bitte lade bald ein passendes neues Foto hoch.", "es": "Por favor, sube pronto una foto nueva que encaje.", "it": "Per favore, carica presto una nuova foto adatta.", "fr": "Merci de mettre en ligne bientôt une nouvelle photo qui convient.", "pt": "Por favor, carrega em breve uma foto nova adequada.", "nl": "Upload alsjeblieft binnenkort een nieuwe foto die past.", "da": "Upload venligst snart et nyt foto, der passer.", "cs": "Nahraj prosím brzy novou vhodnou fotku.", "el": "Ανέβασε σύντομα μια νέα φωτογραφία που ταιριάζει.", "et": "Palun laadi peagi üles uus sobiv foto.", "fi": "Lataa pian uusi sopiva kuva.", "hu": "Kérjük, tölts fel hamarosan egy új, megfelelő fotót.", "bg": "Моля, качи скоро нова подходяща снимка.", "hr": "Molimo te da uskoro učitaš novu odgovarajuću fotografiju.", "bs": "Molimo te da uskoro postaviš novu odgovarajuću fotografiju.", "sr": "Molimo te da uskoro otpremiš novu odgovarajuću fotografiju.", "tr": "Lütfen yakında uygun yeni bir fotoğraf yükle.", "ja": "近いうちに、基準に合う新しい写真をアップロードしてください。", "ca": "Si us plau, puja aviat una foto nova que encaixi.", "pl": "Prześlij wkrótce nowe, odpowiednie zdjęcie.", "ro": "Te rugăm să încarci în curând o fotografie nouă potrivită.", "sk": "Nahraj prosím čoskoro novú vhodnú fotku.", "sl": "Prosimo, kmalu naloži novo ustrezno fotografijo.", "mk": "Те молиме наскоро да прикачиш нова соодветна фотографија.", "sq": "Të lutem ngarko së shpejti një foto të re që përshtatet.", "sv": "Ladda gärna snart upp ett nytt foto som passar.", "no": "Last gjerne snart opp et nytt bilde som passer.", "lt": "Prašome netrukus įkelti naują tinkamą nuotrauką.", "lv": "Lūdzu, drīzumā augšupielādē jaunu piemērotu foto.", "ru": "Пожалуйста, загрузи в ближайшее время новое подходящее фото.", "uk": "Будь ласка, найближчим часом завантаж нове відповідне фото.", "ar": "يرجى رفع صورة جديدة مناسبة قريبًا.", "he": "נא להעלות בקרוב תמונה חדשה שמתאימה.", "zh": "请尽快上传一张合适的新照片。", "ko": "곧 기준에 맞는 새 사진을 올려 주세요.", "hi": "कृपया जल्द ही एक नई उपयुक्त फ़ोटो अपलोड करें।", "id": "Silakan segera unggah foto baru yang sesuai.", "vi": "Vui lòng sớm tải lên một ảnh mới phù hợp.", "th": "กรุณาอัปโหลดรูปใหม่ที่เหมาะสมเร็ว ๆ นี้"};
+function openP1(L, lang, reason) {
+  let p = L.p1.replace("満たしていない（{why}）", "満たしていません（{why}）").replace("맞지 않아서({why})", "맞지 않아요({why})");
+  const m = p.match(/^[\s\S]*?\{why\}[)）]/);
+  let head = m ? m[0] : p;
+  head = reason ? head.replace("{why}", reason) : head.replace(/\s?[（(]\{why\}[）)]/, "");
+  const sep = lang === "zh" || lang === "ja" ? "。" : lang === "hi" ? "। " : lang === "th" ? " " : ". ";
+  return head.trimEnd() + sep + (OPEN[lang] || OPEN.en);
+}
 export const STANDARD_LANGS = Object.keys(T);
 export const REASON_KEYS = Object.keys(T.en.r);
 
 // why: list of REASON keys (at most 2 read best); examples: URLs of the 3 model photos
-export function photoStandardMail({ name, site, lang = "en", why = [], examples = [], other }) {
+export function photoStandardMail({ name, site, lang = "en", why = [], examples = [], other, visible = false }) {
   const L = T[lang] || T.en;
   const w = (why || []).map(k => L.r[k]).filter(Boolean);
   const reason = w.length > 1 ? w.slice(0, -1).join(lang === "ja" ? "、" : ", ") + L.and + w[w.length - 1] : w[0] || "";
-  const p1 = reason ? L.p1.replace("{why}", reason) : L.p1.replace(/\s?[（(]\{why\}[）)]/, "");
+  const p1 = visible ? openP1(L, T[lang] ? lang : "en", reason) : reason ? L.p1.replace("{why}", reason) : L.p1.replace(/\s?[（(]\{why\}[）)]/, "");
   return render(L.s, `${L.hi.replace("{name}", name)}
 
 ${p1}

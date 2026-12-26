@@ -8,7 +8,7 @@ import { trackAcceptMail } from "./track-mail.js?v=4";
 import { welcomeMail } from "./welcome-mail.js?v=2";
 import { verifyMail, passwordMail, requestDeclineMail } from "./access-mail.js?v=2";
 import { declinedMail } from "./notice-mail.js?v=2";
-import { photoStandardMail } from "./photo-standard-mail.js?v=2";
+import { photoStandardMail } from "./photo-standard-mail.js?v=3";
 import { loadMailLang, dirOf, MAIL_LANGS } from "./mail-text.js?v=1";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
