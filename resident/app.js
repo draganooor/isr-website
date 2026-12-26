@@ -1,6 +1,6 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=76";
+import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=77";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=2";
@@ -356,6 +356,7 @@ async function onAuth(u) {
   $("#sDate").min = ibizaDay(); checkDeadline();
   show("portal"); watchLists(); loadPage(); startSlots();
   if (window.ISRApp?.native && acc.role !== "guest" && acc.role !== "preview") appPush(u.uid);
+  deleteBox(u);
   // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
   // /resident/#community-general opens a channel of the community (link in its push notifications)
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
@@ -384,6 +385,26 @@ async function onAuth(u) {
   // notifications: all on by default, managed under "Settings" (Dragan 22.12.2026)
   import("../portal/community-push.js?v=6").then(m => { if (me === u) unsub.push(m.startNotifications({ me: u, t, LANG, box: $("#notifyBox"),
     tab: document.querySelector('[data-tab="settings"]'), chatTab: document.querySelector('[data-tab="community"]'), onState: on => $("#community .cbell")?.classList.toggle("on", on) })); }).catch(err => console.error(err));
+}
+
+// "Delete my account" under Settings (Dragan 26.12.2026, Google Play asks for it because the app has the login): the
+// resident asks, deleteRequests/{uid} is written, scripts/account_delete.py mails ISR, ISR deletes everything (login,
+// email, page, chat, photos; broadcast shows stay in the archive) and confirms by email. Public page: /delete-account/.
+async function deleteBox(u) {
+  const box = $("#deleteBox"); if (!box) return;
+  const ref = fsM.doc(db, "deleteRequests", u.uid);
+  const done = () => { box.innerHTML = `<h3>${esc(t("Delete my account"))}</h3><p class="msg ok">${esc(t("Request received. We'll delete your account within 30 days and confirm it by email."))}</p>`; };
+  try { if ((await fsM.getDoc(ref)).exists()) return done(); } catch (e) {}
+  box.innerHTML = `<h3>${esc(t("Delete my account"))}</h3><p class="mute small">${esc(t("You can ask us to delete your Mission Control account. We then delete your login, your email address, your resident page, your chat messages and your photos. Shows that were already broadcast stay in our broadcast archive. A Patreon membership is not cancelled by this."))}</p>
+    <button class="btn ghost" id="delBtn">${esc(t("Request deletion"))}</button><p class="msg" id="delMsg"></p>`;
+  $("#delBtn").onclick = async () => {
+    if (!confirm(t("Do you really want us to delete your account? This can't be undone."))) return;
+    $("#delBtn").disabled = true;
+    try {
+      await fsM.setDoc(ref, { uid: u.uid, email: (u.email || "").toLowerCase(), name: String(acc?.name || "").slice(0, 120), t: fsM.serverTimestamp() });
+      done();
+    } catch (e) { $("#delBtn").disabled = false; $("#delMsg").textContent = String(e.message || e); }
+  };
 }
 
 // Preview of Mission Control for former residents (Dragan 19.12.2026). scripts/preview_invites.py makes their login

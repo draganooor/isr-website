@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="../img/favicon-64.png">
 <!-- Mission Control as a Home Screen app: on iPhone/iPad web push only works there (community notifications) -->
 <link rel="manifest" href="manifest.webmanifest">
-<script src="../app-bridge.js?v=2"></script>
+<script src="../app-bridge.js?v=3"></script>
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -426,12 +426,14 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
     <div data-panel="invite" class="hidden"><div id="refBox"><p class="mute small">Loading…</p></div></div>
 
     <!-- settings: all notifications of Mission Control, on by default (portal/community-push.js, Dragan 22.12.2026) -->
-    <div data-panel="settings" class="hidden"><div class="card" id="notifyBox"><p class="mute small">Loading…</p></div></div>
+    <div data-panel="settings" class="hidden"><div class="card" id="notifyBox"><p class="mute small">Loading…</p></div>
+      <!-- "Delete my account" (resident/app.js deleteBox, Dragan 26.12.2026) -->
+      <div class="card" id="deleteBox"></div></div>
   </section>
-<p class="mute small" style="text-align:center;margin:32px 0"><a href="../legal/">Legal notice &amp; privacy</a></p>
+<p class="mute small" style="text-align:center;margin:32px 0"><a href="../legal/">Legal notice &amp; privacy</a> · <a href="../delete-account/">Delete my account</a></p>
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=152"></script>
+<script type="module" src="app.js?v=153"></script>
 </body>
 </html>

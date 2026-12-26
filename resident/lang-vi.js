@@ -713,4 +713,9 @@ export const T = [
 /*710*/ "Không, cảm ơn",
 /*711*/ "Ảnh bìa của bạn cho show (không bắt buộc)",
 /*712*/ "Nếu bạn không tải ảnh lên, chúng tôi sẽ dùng ảnh chính trong tiểu sử của bạn.",
+/*713*/ "Xóa tài khoản của tôi",
+/*714*/ "Bạn có thể yêu cầu chúng tôi xóa tài khoản Mission Control của bạn. Khi đó chúng tôi sẽ xóa thông tin đăng nhập, địa chỉ email, trang resident, tin nhắn trò chuyện và ảnh của bạn. Các show đã phát sóng vẫn được lưu trong kho lưu trữ phát sóng của chúng tôi. Việc này không hủy tư cách thành viên Patreon.",
+/*715*/ "Yêu cầu xóa",
+/*716*/ "Bạn thật sự muốn chúng tôi xóa tài khoản của bạn? Không thể hoàn tác.",
+/*717*/ "Đã nhận yêu cầu. Chúng tôi sẽ xóa tài khoản của bạn trong vòng 30 ngày và xác nhận qua email.",
 ];

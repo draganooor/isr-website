@@ -713,4 +713,9 @@ export const T = [
 /*710*/ "Ei kiitos",
 /*711*/ "Kansikuvasi ohjelmaa varten (valinnainen)",
 /*712*/ "Jos et lataa kuvaa, käytämme biosi pääkuvaa.",
+/*713*/ "Poista tilini",
+/*714*/ "Voit pyytää meitä poistamaan Mission Control -tilisi. Poistamme silloin kirjautumisesi, sähköpostiosoitteesi, resident-sivusi, chat-viestisi ja kuvasi. Jo lähetetyt showt jäävät lähetysarkistoomme. Tämä ei peru Patreon-jäsenyyttä.",
+/*715*/ "Pyydä poistamista",
+/*716*/ "Haluatko varmasti, että poistamme tilisi? Tätä ei voi perua.",
+/*717*/ "Pyyntö vastaanotettu. Poistamme tilisi 30 päivän kuluessa ja vahvistamme sen sähköpostitse.",
 ];

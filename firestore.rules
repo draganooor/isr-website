@@ -127,6 +127,16 @@ service cloud.firestore {
     // the admin page. Only the sync sets verified, check, checkedAt, notifiedAt and verifySentAt.
     function reqFields(r) { return r.name is string && r.name.size() > 0 && r.name.size() <= 80
       && r.slug is string && r.slug.matches('[a-z0-9-]{1,80}') && r.known is bool; }
+    // "Delete my account" in Mission Control (Dragan 26.12.2026, resident/app.js deleteBox): the login asks once,
+    // scripts/account_delete.py mails ISR, ISR deletes everything by hand and confirms by email
+    match /deleteRequests/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow create: if member() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 't'])
+        && request.resource.data.uid == uid && request.resource.data.email is string && request.resource.data.email.size() <= 200
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120 && request.resource.data.t == request.time;
+      allow update, delete: if admin();
+    }
     match /requests/{uid} {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
       allow create: if signedIn() && request.auth.uid == uid && request.auth.token.email is string

@@ -25,7 +25,13 @@
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   document.documentElement.classList.add("isr-app");
   var css = document.createElement("style");
-  css.textContent = ".isr-app #app,.isr-app [data-app-store],.isr-app .app-btns{display:none!important}";
+  css.textContent = ".isr-app #app,.isr-app [data-app-store],.isr-app .app-btns{display:none!important}"
+    // no grey tap box under buttons and links (Android WebView); keyboard focus stays visible (:focus-visible)
+    + ".isr-app *{-webkit-tap-highlight-color:transparent}"
+    // Android WebView (older phones, Dragan's test 26.12.2026): the frosted glass (backdrop-filter) over the moving
+    // header photos draws as grey/black boxes and leaves panels empty. In the app: plain tinted panels instead.
+    + (platform === "android" ? ".isr-app *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"
+      + ".isr-app .player{background:rgba(18,18,20,.74)!important}.isr-app .onpill{background:rgba(0,0,0,.6)!important}" : "");
   document.head.appendChild(css);
 
   var tokenP = null;

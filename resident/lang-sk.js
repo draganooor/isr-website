@@ -713,4 +713,9 @@ export const T = [
 /*710*/ "Nie, ďakujem",
 /*711*/ "Tvoja titulná fotka k show (nepovinné)",
 /*712*/ "Ak nenahráš žiadnu fotku, použijeme hlavnú fotku z tvojho bia.",
+/*713*/ "Vymazať môj účet",
+/*714*/ "Môžeš nás požiadať o vymazanie svojho účtu Mission Control. Vymažeme potom tvoje prihlásenie, e-mailovú adresu, stránku rezidenta, správy v chate a fotky. Už odvysielané show zostávajú v našom archíve vysielania. Členstvo na Patreone sa tým nezruší.",
+/*715*/ "Požiadať o vymazanie",
+/*716*/ "Naozaj chceš, aby sme vymazali tvoj účet? Nedá sa to vrátiť späť.",
+/*717*/ "Žiadosť prijatá. Tvoj účet vymažeme do 30 dní a potvrdíme ti to e-mailom.",
 ];

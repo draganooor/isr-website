@@ -713,4 +713,9 @@ export const T = [
 /*710*/ "Nie, dziękuję",
 /*711*/ "Twoje zdjęcie na okładkę show (opcjonalnie)",
 /*712*/ "Jeśli nie prześlesz zdjęcia, użyjemy głównego zdjęcia z Twojego bio.",
+/*713*/ "Usuń moje konto",
+/*714*/ "Możesz poprosić nas o usunięcie konta Mission Control. Usuniemy wtedy twój login, adres e-mail, stronę rezydenta, wiadomości na czacie i zdjęcia. Wyemitowane już shows zostają w naszym archiwum emisji. Nie anuluje to członkostwa na Patreonie.",
+/*715*/ "Poproś o usunięcie",
+/*716*/ "Czy na pewno chcesz, żebyśmy usunęli twoje konto? Tego nie można cofnąć.",
+/*717*/ "Prośba przyjęta. Usuniemy twoje konto w ciągu 30 dni i potwierdzimy to e-mailem.",
 ];
