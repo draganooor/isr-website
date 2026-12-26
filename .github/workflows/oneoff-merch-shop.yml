@@ -1,0 +1,33 @@
+name: One-off merch shop settings
+# Runs scripts/merch_orders.py once (publishes public/merchShop) without restarting the calendar sync. Thread branch only.
+on:
+  push:
+    branches: [claude/project-thread-c67abm]
+    paths: [.github/workflows/oneoff-merch-shop.yml]
+permissions: {contents: read}
+jobs:
+  once:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth pillow
+      - working-directory: scripts
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          PAYPAL_CLIENT_ID: ${{ secrets.PAYPAL_CLIENT_ID }}
+          PAYPAL_SECRET: ${{ secrets.PAYPAL_SECRET }}
+        run: |
+          python - <<'P'
+          import json, os
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import AuthorizedSession
+          import merch_orders, paypal_donations as pp
+          i = json.loads(os.environ["GCP_SA_KEY"])
+          s = AuthorizedSession(service_account.Credentials.from_service_account_info(i, scopes=["https://www.googleapis.com/auth/datastore"]))
+          print(merch_orders.run(s, i["project_id"]))
+          d = pp.FS(s, i["project_id"]).get("public/merchShop") or {}
+          print("open", d.get("open"), "ready", d.get("ready"), "products", sorted(d.get("products") or {}))
+          P
