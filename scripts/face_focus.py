@@ -91,6 +91,10 @@ def detect(img):
     if best is None:
         return None
     faces, w, h = best
+    # only faces about as sure as the surest one: a print on a shirt or clasped hands can pass as a big, unsure "face"
+    # and pushed the real head out of the frame (Yugothebishop, 26.12.2026)
+    top = max(f[4] for f in faces)
+    faces = [f for f in faces if f[4] >= top - 0.15]
     big = max(f[2] * f[3] for f in faces)
     keep = [f for f in faces if f[2] * f[3] >= 0.5 * big]
     x0 = min(f[0] for f in keep); y0 = min(f[1] for f in keep)

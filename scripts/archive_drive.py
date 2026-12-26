@@ -630,11 +630,12 @@ class Archive:
         pid = photo_id(url)
         # the poster gets the photo cut to ISR's standard frame (photo-std.json, Dragan 19.12.2026), else the photo as is
         cut = (self.site_json("photo-std.json").get(url) or {}).get("b")
-        key = pid + "-std" if cut else pid
+        tag = "-std" + "".join(f"{round(v * 1000):03d}" for v in cut)[:24] if cut else ""  # a new cut (better face found) = a new copy
+        key = pid + tag
         if key not in drive:
             path = requests.utils.unquote(url.split("/o/")[1].split("?")[0])
             folder = conf.get("coverFolder") or COVER_FOLDER
-            drive[key] = (self.copy_cut(path, f"{slug}_Foto-{pid}-std.jpg", folder, cut) if cut
+            drive[key] = (self.copy_cut(path, f"{slug}_Foto-{pid}{tag}.jpg", folder, cut) if cut
                           else self.copy(path, f"{slug}_Foto-{pid}.jpg", folder, "image/jpeg"))[0]
         pid = key
         self.patch(f"photoDrive/{slug}", {"next": turn + 1, "drive": drive})
