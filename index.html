@@ -75,7 +75,9 @@ nav:not(.solid) .live i{color:var(--ink)}
 /* hero */
 .hero{position:relative;min-height:min(100svh - 68px,920px);display:flex;align-items:flex-end;color:#fff;background:#2a2622;overflow:hidden}
 .slides{position:absolute;inset:0}
-.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.6s ease;transform:scale(1.14);will-change:transform,opacity;backface-visibility:hidden}
+.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.6s ease;transform:scale(1.14);backface-visibility:hidden}
+.slides img.on{will-change:transform,opacity}
+.slides img:not([src]){display:none}
 /* photos zoomed out so faces aren't cut off; a blurred copy of the photo fills the edges (Dragan, 10.12.2026) */
 .slides .bd{position:absolute;inset:-60px;background:#2a2622 center/cover no-repeat;filter:blur(30px) brightness(.75);transform:translateZ(0);will-change:transform}
 @media(max-aspect-ratio:1/1){.slides img{top:70px;height:56%;object-fit:cover;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}.slides img.on{animation:none;transform:scale(1.1)}}
@@ -660,10 +662,17 @@ getJSON("img/hero/hero.json").then(list => {
   // the landscape photos of the 2024 party join the slideshow, taking turns with the 2023 ones (Dragan, 09.12.2026)
   const p24 = [...document.querySelectorAll("#gal24 figure.w img")].map(i => localUrl(i.getAttribute("src"))).filter(Boolean);
   const mix = []; for (let i = 0; i < Math.max(imgs.length, p24.length); i++) { if (p24[i]) mix.push(p24[i]); if (imgs[i]) mix.push(imgs[i]); }
-  box.innerHTML = '<div class="bd"></div>' + mix.map((s, i) => `<img src="${esc(s)}" alt="" ${i ? 'loading="lazy"' : ""}>`).join("");
-  const bd = box.firstElementChild, els = [...box.querySelectorAll("img")]; let i = 0;
-  const show = n => { els[n].classList.add("on"); bd.style.backgroundImage = `url("${encodeURI(mix[n])}")`; }; show(0);
-  if (els.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { els[i].classList.remove("on"); i = (i + 1) % els.length; show(i); }, 7000);
+  // only two <img> in the page that take turns (cross-fade), not one per photo: every photo was its own full-screen
+  // GPU layer, and after a few minutes the ~28 decoded photos filled the graphics memory of older phones, so the
+  // header and the player went blank (Dragan's Samsung, ISR app 26.12.2026)
+  box.innerHTML = '<div class="bd"></div><img alt=""><img alt="">';
+  const bd = box.firstElementChild, els = [...box.querySelectorAll("img")]; let i = 0, k = 0;
+  const show = n => { const a = els[k], b = els[k ^ 1]; k ^= 1;
+    const go = () => { b.classList.remove("on"); void b.offsetWidth; b.classList.add("on"); a.classList.remove("on"); bd.style.backgroundImage = `url("${encodeURI(mix[n])}")`;
+      setTimeout(() => { if (!a.classList.contains("on")) a.removeAttribute("src"); }, 2000); };
+    b.onload = go; b.onerror = null; b.src = mix[n]; if (b.complete && b.naturalWidth) { b.onload = null; go(); } };
+  show(0);
+  if (mix.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { i = (i + 1) % mix.length; show(i); }, 7000);
   // party gallery: photos from the 2023 Resident Party
   $("#gal").innerHTML = imgs.slice(0, 12).map(s => `<figure><img src="${esc(s)}" alt="Resident Party Ibiza" loading="lazy"></figure>`).join("");
 }).catch(() => {});
