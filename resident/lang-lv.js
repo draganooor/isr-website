@@ -713,4 +713,9 @@ export const T = [
 /*710*/ "Nē, paldies",
 /*711*/ "Tavs vāka foto šovam (nav obligāti)",
 /*712*/ "Ja neaugšupielādēsi foto, izmantosim galveno foto no tavas biogrāfijas.",
+/*713*/ "Dzēst manu kontu",
+/*714*/ "Vari lūgt mums dzēst tavu Mission Control kontu. Tad mēs dzēšam tavu pieteikšanos, e-pasta adresi, rezidenta lapu, tērzēšanas ziņas un fotoattēlus. Jau pārraidītie šovi paliek mūsu pārraižu arhīvā. Patreon dalība ar to netiek atcelta.",
+/*715*/ "Pieprasīt dzēšanu",
+/*716*/ "Vai tiešām vēlies, lai mēs dzēšam tavu kontu? To nevar atsaukt.",
+/*717*/ "Pieprasījums saņemts. Mēs dzēsīsim tavu kontu 30 dienu laikā un apstiprināsim to e-pastā.",
 ];

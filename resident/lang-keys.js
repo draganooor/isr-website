@@ -714,4 +714,9 @@ export const KEYS = [
 /*710*/ "No, thanks",
 /*711*/ "Your cover photo for the show (optional)",
 /*712*/ "If you don't upload a photo, we'll use the main photo from your bio.",
+/*713*/ "Delete my account",
+/*714*/ "You can ask us to delete your Mission Control account. We then delete your login, your email address, your resident page, your chat messages and your photos. Shows that were already broadcast stay in our broadcast archive. A Patreon membership is not cancelled by this.",
+/*715*/ "Request deletion",
+/*716*/ "Do you really want us to delete your account? This can't be undone.",
+/*717*/ "Request received. We'll delete your account within 30 days and confirm it by email.",
 ];

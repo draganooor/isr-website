@@ -713,4 +713,9 @@ export const T = [
 /*710*/ "Nej tak",
 /*711*/ "Dit coverfoto til showet (valgfrit)",
 /*712*/ "Hvis du ikke uploader et foto, bruger vi hovedfotoet fra din bio.",
+/*713*/ "Slet min konto",
+/*714*/ "Du kan bede os om at slette din Mission Control-konto. Vi sletter så dit login, din e-mailadresse, din resident-side, dine chatbeskeder og dine fotos. Shows, der allerede er sendt, bliver i vores sendearkiv. Et Patreon-medlemskab bliver ikke opsagt af dette.",
+/*715*/ "Anmod om sletning",
+/*716*/ "Vil du virkelig have, at vi sletter din konto? Det kan ikke fortrydes.",
+/*717*/ "Anmodning modtaget. Vi sletter din konto inden for 30 dage og bekræfter det på e-mail.",
 ];

@@ -713,4 +713,9 @@ export const T = [
 /*710*/ "Nu, mulțumesc",
 /*711*/ "Fotografia ta de copertă pentru show (opțional)",
 /*712*/ "Dacă nu încarci o fotografie, vom folosi fotografia principală din bio-ul tău.",
+/*713*/ "Șterge contul meu",
+/*714*/ "Ne poți cere să-ți ștergem contul Mission Control. Atunci ștergem datele tale de autentificare, adresa de e-mail, pagina de rezident, mesajele din chat și fotografiile. Show-urile deja difuzate rămân în arhiva noastră de emisie. Un abonament Patreon nu este anulat prin aceasta.",
+/*715*/ "Solicită ștergerea",
+/*716*/ "Chiar vrei să-ți ștergem contul? Acțiunea nu poate fi anulată.",
+/*717*/ "Cerere primită. Îți vom șterge contul în cel mult 30 de zile și îți vom confirma prin e-mail.",
 ];

@@ -713,4 +713,9 @@ export const T = [
 /*710*/ "Jo, faleminderit",
 /*711*/ "Fotoja jote e kopertinës për show-n (opsionale)",
 /*712*/ "Nëse nuk ngarkon një foto, do të përdorim foton kryesore nga bio-ja jote.",
+/*713*/ "Fshi llogarinë time",
+/*714*/ "Mund të na kërkosh të fshijmë llogarinë tënde të Mission Control. Atëherë fshijmë hyrjen tënde, adresën e emailit, faqen e rezidentit, mesazhet në chat dhe fotot. Shfaqjet e transmetuara mbeten në arkivin tonë të transmetimeve. Kjo nuk anulon anëtarësimin në Patreon.",
+/*715*/ "Kërko fshirjen",
+/*716*/ "Vërtet dëshiron që ta fshijmë llogarinë tënde? Kjo nuk mund të zhbëhet.",
+/*717*/ "Kërkesa u mor. Do ta fshijmë llogarinë tënde brenda 30 ditëve dhe do ta konfirmojmë me email.",
 ];

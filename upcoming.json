@@ -607,6 +607,14 @@
    "ics": "cal/show/dj-eve-lin-20261231T0900.ics"
   }
  ],
+ "dj-g-i-o-giovanni": [
+  {
+   "start": "2027-01-14T21:00:00+01:00",
+   "end": "2027-01-14T22:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-g-i-o-giovanni-20270114T2000.ics"
+  }
+ ],
  "dj-iperformer": [
   {
    "start": "2027-01-13T21:00:00+01:00",

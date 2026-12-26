@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="img/favicon-64.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="app-bridge.js?v=2"></script>
+<script src="app-bridge.js?v=3"></script>
 <meta property="og:image" content="img/logo-512.png">
 <meta name="theme-color" content="#222222">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,7 +75,9 @@ nav:not(.solid) .live i{color:var(--ink)}
 /* hero */
 .hero{position:relative;min-height:min(100svh - 68px,920px);display:flex;align-items:flex-end;color:#fff;background:#2a2622;overflow:hidden}
 .slides{position:absolute;inset:0}
-.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.6s ease;transform:scale(1.14);will-change:transform,opacity;backface-visibility:hidden}
+.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.6s ease;transform:scale(1.14);backface-visibility:hidden}
+.slides img.on{will-change:transform,opacity}
+.slides img:not([src]){display:none}
 /* photos zoomed out so faces aren't cut off; a blurred copy of the photo fills the edges (Dragan, 10.12.2026) */
 .slides .bd{position:absolute;inset:-60px;background:#2a2622 center/cover no-repeat;filter:blur(30px) brightness(.75);transform:translateZ(0);will-change:transform}
 @media(max-aspect-ratio:1/1){.slides img{top:70px;height:56%;object-fit:cover;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}.slides img.on{animation:none;transform:scale(1.1)}}
@@ -92,7 +94,9 @@ nav:not(.solid) .live i{color:var(--ink)}
 .np .ar{opacity:.85}
 /* red "Now playing" badge (not a button) and a progress bar for the current track instead of the plain line (Dragan, 10.12.2026) */
 .npb{display:inline-flex;flex:none;white-space:nowrap;align-items:center;gap:6px;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;background:#e8604c;color:#fff;border-radius:99px;padding:3px 9px}
-.nprow{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.nprow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:6px}
+/* text column takes the space left of the play button; on narrow phones or with large fonts the time drops under the badge instead of running under the button (Dragan, Samsung 26.12.2026) */
+.np .nptx{flex:1 1 auto;min-width:0}.np .nptx b,.np .nptx .ar{overflow-wrap:break-word}
 .npt{font-size:12px;opacity:.75;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.25}
 .recent time small{display:block;font-size:10.5px;opacity:.7;letter-spacing:0;font-variant-numeric:tabular-nums}
 .recent time{text-align:right;line-height:1.3}
@@ -176,7 +180,7 @@ input[type=search]{font:400 16px Inter,sans-serif;background:var(--card);color:v
 .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block;transition:transform .4s}
 .card:hover .av img{transform:scale(1.04)}
 .card .t{padding:10px 2px 0}
-.card h3{font-size:16px;overflow-wrap:anywhere}
+.card h3{font-size:16px;overflow-wrap:break-word}
 .tag{font-size:12px;color:var(--mute);font-weight:400}
 .more{display:block;margin:32px auto 0}
 /* profile */
@@ -207,7 +211,7 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .spot .badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;background:#e8604c;border-radius:99px;padding:6px 14px}
 .spot .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
 .spot .when{font-size:15px;color:rgba(255,255,255,.75);margin-left:12px;font-variant-numeric:tabular-nums}
-.spot h2{font-size:clamp(44px,7vw,96px);margin:22px 0 6px;overflow-wrap:anywhere}
+.spot h2{font-size:clamp(44px,7vw,96px);margin:22px 0 6px;overflow-wrap:break-word}
 .spot .role{font-size:16px;color:rgba(255,255,255,.7)}
 .spot .bar{height:3px;border-radius:2px;background:rgba(255,255,255,.18);margin:22px 0 0;max-width:520px;overflow:hidden}
 .spot .bar i{display:block;height:100%;background:linear-gradient(90deg,#f2c4b0,#e8604c);border-radius:inherit;transition:width 1s}
@@ -392,7 +396,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
     <div class="player" aria-live="polite">
       <div class="np">
         <div class="cv" id="npCover"></div>
-        <div style="min-width:0">
+        <div class="nptx">
           <div class="nprow"><span class="npb">Now playing</span><span class="npt" id="npTime"></span></div>
           <b id="npTitle">Ibiza Stardust Radio</b>
           <span class="ar" id="npArtist">Live stream</span>
@@ -658,10 +662,17 @@ getJSON("img/hero/hero.json").then(list => {
   // the landscape photos of the 2024 party join the slideshow, taking turns with the 2023 ones (Dragan, 09.12.2026)
   const p24 = [...document.querySelectorAll("#gal24 figure.w img")].map(i => localUrl(i.getAttribute("src"))).filter(Boolean);
   const mix = []; for (let i = 0; i < Math.max(imgs.length, p24.length); i++) { if (p24[i]) mix.push(p24[i]); if (imgs[i]) mix.push(imgs[i]); }
-  box.innerHTML = '<div class="bd"></div>' + mix.map((s, i) => `<img src="${esc(s)}" alt="" ${i ? 'loading="lazy"' : ""}>`).join("");
-  const bd = box.firstElementChild, els = [...box.querySelectorAll("img")]; let i = 0;
-  const show = n => { els[n].classList.add("on"); bd.style.backgroundImage = `url("${encodeURI(mix[n])}")`; }; show(0);
-  if (els.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { els[i].classList.remove("on"); i = (i + 1) % els.length; show(i); }, 7000);
+  // only two <img> in the page that take turns (cross-fade), not one per photo: every photo was its own full-screen
+  // GPU layer, and after a few minutes the ~28 decoded photos filled the graphics memory of older phones, so the
+  // header and the player went blank (Dragan's Samsung, ISR app 26.12.2026)
+  box.innerHTML = '<div class="bd"></div><img alt=""><img alt="">';
+  const bd = box.firstElementChild, els = [...box.querySelectorAll("img")]; let i = 0, k = 0;
+  const show = n => { const a = els[k], b = els[k ^ 1]; k ^= 1;
+    const go = () => { b.classList.remove("on"); void b.offsetWidth; b.classList.add("on"); a.classList.remove("on"); bd.style.backgroundImage = `url("${encodeURI(mix[n])}")`;
+      setTimeout(() => { if (!a.classList.contains("on")) a.removeAttribute("src"); }, 2000); };
+    b.onload = go; b.onerror = null; b.src = mix[n]; if (b.complete && b.naturalWidth) { b.onload = null; go(); } };
+  show(0);
+  if (mix.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { i = (i + 1) % mix.length; show(i); }, 7000);
   // party gallery: photos from the 2023 Resident Party
   $("#gal").innerHTML = imgs.slice(0, 12).map(s => `<figure><img src="${esc(s)}" alt="Resident Party Ibiza" loading="lazy"></figure>`).join("");
 }).catch(() => {});
@@ -767,7 +778,7 @@ const findDJ = (name, live) => {
 // player card: only DJ shows that RadioKing already has queued, with the cover the DJ submitted. Nothing from RadioKing, nothing shown.
 const showName = a => clean(a).split(/\t|\s+-\s+(?=resident|guest)/i)[0].trim();
 let RK_NEXT = [], COVERS = {};
-// the cover each resident uploaded with the show (guests: their portrait), by Ibiza start time "YYYY-MM-DDTHH:MM"; "<time>|f" is a
+// used in "Coming up" for guests and residents without a visible page photo: the cover uploaded with the show (guests: their portrait), by Ibiza start time "YYYY-MM-DDTHH:MM"; "<time>|f" is a
 // fallback (older cover, earlier guest portrait, page photo by Instagram handle) used only without a visible resident page (scripts/show_covers.py)
 const loadCovers = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/covers?key=${c.firebase.apiKey}`))
   .then(d => { COVERS = JSON.parse(((d.fields || {}).json || {}).stringValue || "{}"); drawUpcoming(); }).catch(() => {});
@@ -784,7 +795,7 @@ function drawUpcoming() {
   // always show start and end of each set, e.g. 14:00–15:00 (Dragan, 10.12.2026): end from the calendar, else RadioKing's track end, else one hour
   const calEnd = (who, st) => { const x = SCHED && SCHED.slots.find(y => nkey(y.name) === nkey(who) && Math.round(new Date(y.start) / 3600000) === Math.round(st / 3600000)); return x && x.end ? new Date(x.end) : null; };
   const rk = RK_NEXT.filter(t => new Date(t.started_at) > now - 5 * 60000).map(t => { const start = r5(new Date(t.started_at)), who = showName(t.artist);
-    return { start, end: calEnd(who, start) || (t.end_at ? r5(new Date(t.end_at)) : new Date(+start + 3600000)), who, title: t.title, cover: safeUrl(t.cover_url) }; });
+    return { start, end: calEnd(who, start) || (t.end_at ? r5(new Date(t.end_at)) : new Date(+start + 3600000)), who, title: t.title, cover: safeUrl(t.cover_url), guest: !/resident/i.test(t.artist) }; });
   // RadioKing only looks about 2 hours ahead, so during the daily rotation the next shows come from the calendar schedule (Dragan, 09.12.2026)
   // one show per time slot: RadioKing's artist tag often differs from the calendar name (e.g. "KHAERIS" vs "KHAERIS feat. by St:rM"),
   // so a calendar show that starts within 30 minutes of a RadioKing show is the same show. The calendar is the law for name and time
@@ -793,15 +804,17 @@ function drawUpcoming() {
   const rkCover = new Map();
   rk.forEach(x => { const c = slots.find(y => Math.abs(new Date(y.start) - x.start) < 30 * 60000); if (!c) return; rkCover.set(c, x.cover); x.dup = true; });
   const cal = slots.filter(x => new Date(x.start) > now || (rkCover.has(x) && new Date(x.start) > now - 5 * 60000))
-    .map(x => { const r = findDJ(x.name), k = String(x.start).slice(0, 16); return { start: new Date(x.start), end: x.end ? new Date(x.end) : new Date(new Date(x.start).getTime() + 3600000), who: x.name, title: "", cover: fbUrl(COVERS[k]) || rkCover.get(x) || (r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : "") || fbUrl(COVERS[k + "|f"]) || localUrl(COVERS[k + "|f"]) }; });
+    .map(x => { const r = findDJ(x.name), k = String(x.start).slice(0, 16); return { start: new Date(x.start), end: x.end ? new Date(x.end) : new Date(new Date(x.start).getTime() + 3600000), who: x.name, title: "", guest: /guest/i.test(x.type || ""), cover: fbUrl(COVERS[k]) || rkCover.get(x) || (r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : "") || fbUrl(COVERS[k + "|f"]) || localUrl(COVERS[k + "|f"]) }; });
   const list = rk.filter(x => !x.dup).concat(cal).sort((a, b) => a.start - b.start).slice(0, 2); // only the next 2 shows (Dragan, 10.12.2026)
   $("#recent").hidden = !list.length;
   $("#recent").innerHTML = list.length ? '<li class="cap">Coming up</li>' + list.map(x => {
-    const s = x.start, r = findDJ(x.who), c = x.cover;
+    const s = x.start, r = findDJ(x.who);
+    // residents with a visible page: their resident photo; the show cover is only for the player (Dragan, 26.12.2026). Guests and all others: as before
+    const page = r && !x.guest ? fbUrl(r.photoUrl) || localUrl(r.photo) : "", c = page ? web(page) : x.cover;
     const day = dayKey(s) === today ? "Today" : new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(s);
     const name = r ? `<a href="#dj-${esc(r.slug)}"><b>${esc(x.who)}</b></a>` : `<b>${esc(x.who)}</b>`;
     // no resident page with a photo (e.g. paying residents without their own page) and no cover yet: the station logo (Dragan, 09.12.2026)
-    return `<li><img src="${esc(c || "img/logo-128.png")}" alt="" loading="lazy"><span>${name}${x.title ? ` · ${esc(x.title)}` : ""}</span><time>${esc(day + " " + fmtT(s) + "–" + fmtT(x.end))}${(y => y ? `<small>${esc(y)}</small>` : "")(yourRange(s, x.end))}</time></li>`;
+    return `<li><img src="${esc(c || "img/logo-128.png")}" alt="" loading="lazy"${page ? faceAttr(page) : ""}><span>${name}${x.title ? ` · ${esc(x.title)}` : ""}</span><time>${esc(day + " " + fmtT(s) + "–" + fmtT(x.end))}${(y => y ? `<small>${esc(y)}</small>` : "")(yourRange(s, x.end))}</time></li>`;
   }).join("") : "";
 }
 // on air spotlight: while a show runs (weekly schedule, or a DJ show RadioKing is playing right now) the DJ's resident page is featured

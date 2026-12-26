@@ -768,6 +768,13 @@ def main():
                     print(out)
             except Exception as e:
                 print("messages to ISR failed:", e)
+            try:  # "Delete my account" requests from Mission Control -> mail to ISR (account_delete.py)
+                import account_delete
+                out = account_delete.run(s, project)
+                if "nothing new" not in out:
+                    print(out)
+            except Exception as e:
+                print("account delete failed:", e)
             try:  # paid push messages of the DJs also to the new ISR app at the show start (app_show_push.py)
                 import app_show_push
                 out = app_show_push.run(s, project)
