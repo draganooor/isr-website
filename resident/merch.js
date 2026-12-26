@@ -5,12 +5,13 @@
 // Shown to everyone when public/merchShop.open is true (OPEN in scripts/merch_orders.py), before that only to the test login.
 import { db, fsM, $, esc } from "../portal/fb.js";
 import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=79";
-import { preview, loadFont } from "./merch-art.js?v=4";
+import { preview, loadFont, colorOf } from "./merch-art.js?v=5";
 
 const ORDER = ["sticker", "mug", "cap", "shirt", "hoodie", "tote", "bucket"];
 const label = k => ({ sticker: t("Stickers (pack of 10)"), mug: t("Mug"), cap: t("Cap"), shirt: t("T-shirt"), hoodie: t("Hoodie"), tote: t("Tote bag"), bucket: t("Bucket hat") })[k] || k;
-const colorName = c => ({ black: t("Black"), white: t("White"), navy: t("Navy"), darkgrey: t("Dark grey"), grey: t("Light grey"), red: t("Red"), natural: t("Natural") })[c] || c;
-const SWATCH = { black: "#111", white: "#fff", navy: "#1c2440", darkgrey: "#47474c", grey: "#c4c5c6", red: "#c8102e", natural: "#e6d3b1" };
+const colorName = c => ({ black: t("Black"), white: t("White"), navy: t("Navy"), darkgrey: t("Dark grey"), grey: t("Light grey"), red: t("Red"), natural: t("Natural") })[c] || colorOf(c)[0]; // Printful's own names for all other colours
+const swatch = c => { const [, a, b] = colorOf(c); return b ? `linear-gradient(135deg,${a} 50%,${b} 50%)` : a; };
+const FEW = 12; // colours shown before "+47" is pressed
 const sizesOf = (p, color) => SHOP.products[p].colors.find(x => x.c === color).sizes;
 const eur = c => new Intl.NumberFormat(LOC, { style: "currency", currency: "EUR" }).format(c / 100);
 const STATES = {
@@ -40,17 +41,25 @@ export async function startMerch(me, acc, unsub) {
       <p>${t("Made just for you with your DJ name and shipped worldwide.")}</p><div class="mshop" id="mShop"></div></div>
     <div class="card hidden" id="mCart"></div><div class="card hidden" id="mOrders"></div>`;
   box.classList.remove("hidden");
-  const card = (k, color, size) => { const p = SHOP.products[k], z = sizesOf(k, color), cur = z.find(s => s.s === size) || z.find(s => s.s === "L") || z[0];
-    return `<div class="mpic">${preview(k, color, acc.name)}</div><h3>${esc(label(k))}</h3><p class="mprice">${esc(eur(p.price + cur.plus))}</p>
-      <div class="mcolors" role="group" aria-label="${esc(label(k))}">${p.colors.map(x => `<button type="button" data-color="${x.c}" style="--c:${SWATCH[x.c] || "#888"}" title="${esc(colorName(x.c))}" aria-label="${esc(colorName(x.c))}" aria-pressed="${x.c === color}"></button>`).join("")}</div>
+  const card = (k, color, size, all) => { const p = SHOP.products[k], few = !all && p.colors.length > FEW + 1, z = sizesOf(k, color), cur = z.find(s => s.s === size) || z.find(s => s.s === "L") || z[0];
+    return `<button type="button" class="mpic" data-zoom aria-label="${esc(label(k))}">${preview(k, color, acc.name)}</button><h3>${esc(label(k))}</h3><p class="mprice">${esc(eur(p.price + cur.plus))}</p>
+      <div class="mcolors" role="group" aria-label="${esc(label(k))}">${p.colors.filter((x, i) => !few || i < FEW).map(x => `<button type="button" data-color="${x.c}" style="--c:${swatch(x.c)}" title="${esc(colorName(x.c))}" aria-label="${esc(colorName(x.c))}" aria-pressed="${x.c === color}"></button>`).join("")}${few ? `<button type="button" class="more" data-more aria-expanded="false">+${p.colors.length - FEW}</button>` : ""}</div>
+      <p class="mute small mcname">${esc(colorName(color))}</p>
       ${z.length > 1 ? `<select data-size aria-label="${esc(t("Size"))}">${z.map(s => `<option value="${esc(s.s)}"${s === cur ? " selected" : ""}>${esc(s.s)}${s.plus ? ` (+${esc(eur(s.plus))})` : ""}</option>`).join("")}</select>` : ""}
       <button type="button" class="btn" data-add>${t("Add to cart")}</button>`; };
   $("#mShop").innerHTML = ORDER.filter(k => SHOP.products[k]).map(k => { const c = SHOP.products[k].colors[0].c; return `<div class="mprod" data-p="${k}" data-c="${c}">${card(k, c)}</div>`; }).join("");
-  const draw = (el, color) => { const size = el.querySelector("[data-size]")?.value; el.dataset.c = color; el.innerHTML = card(el.dataset.p, color, size); };
+  const draw = (el, color) => { const size = el.querySelector("[data-size]")?.value; el.dataset.c = color; el.innerHTML = card(el.dataset.p, color, size, el.dataset.all); };
+  // the picture in large, closed with the button, Esc or a tap beside it
+  const zoom = el => { const d = document.createElement("dialog"); d.className = "mzoom"; d.setAttribute("aria-label", `${label(el.dataset.p)} · ${colorName(el.dataset.c)}`);
+    d.innerHTML = `<div>${preview(el.dataset.p, el.dataset.c, acc.name)}</div><button type="button" class="btn">${t("Close")}</button>`;
+    d.addEventListener("click", e => { if (!e.target.closest("svg")) d.close(); }); d.addEventListener("close", () => d.remove());
+    document.body.append(d); d.showModal(); };
   $("#mShop").addEventListener("change", e => { const el = e.target.closest(".mprod"), z = sizesOf(el.dataset.p, el.dataset.c).find(s => s.s === e.target.value);
     el.querySelector(".mprice").textContent = eur(SHOP.products[el.dataset.p].price + z.plus); });
   $("#mShop").addEventListener("click", e => { const el = e.target.closest(".mprod"), c = e.target.closest("[data-color]");
     if (c) { draw(el, c.dataset.color); el.querySelector(`[data-color="${c.dataset.color}"]`).focus(); return; }
+    if (e.target.closest("[data-zoom]")) return zoom(el);
+    if (e.target.closest("[data-more]")) { el.dataset.all = "1"; draw(el, el.dataset.c); el.querySelectorAll("[data-color]")[FEW].focus(); return; }
     if (!e.target.closest("[data-add]")) return;
     const p = el.dataset.p, color = el.dataset.c, size = el.querySelector("[data-size]")?.value || "", have = CART.find(i => i.p === p && i.color === color && i.size === size);
     if (have) have.qty = Math.min(SHOP.maxQty, have.qty + 1); else CART.push({ p, color, size, qty: 1 });
