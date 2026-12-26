@@ -16,6 +16,9 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.support.v4.media.MediaMetadataCompat;
+import android.support.v4.media.session.MediaSessionCompat;
+import android.support.v4.media.session.PlaybackStateCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.ServiceCompat;
 
@@ -23,6 +26,8 @@ import androidx.core.app.ServiceCompat;
  * The radio player of the app. The stream plays here, natively, not in the web page, so the music keeps going when
  * the app opens another page (Mission Control, a DJ page; Dragan 21.12.2026), the screen is locked or another app is
  * open. Shows the "Now playing" notification with a Pause / Play button. Controlled by IsrAudioPlugin.
+ * A media session (Dragan's test 26.12.2026: no way to stop it) puts the player into Android's media controls in the
+ * notification panel and on the lock screen. Swiping the app away stops the radio (onTaskRemoved).
  */
 public class ListeningService extends Service {
     static final String CHANNEL = "isr-playing";
@@ -36,6 +41,39 @@ public class ListeningService extends Service {
     private WifiManager.WifiLock wifi;
     private AudioManager audio;
     private AudioFocusRequest focus;
+    private MediaSessionCompat session;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        session = new MediaSessionCompat(this, "ISRRadio");
+        session.setCallback(new MediaSessionCompat.Callback() {
+            @Override public void onPlay() { start(); }
+            @Override public void onPause() { stop(); }
+            @Override public void onStop() { stop(); }
+        });
+        session.setActive(true);
+    }
+
+    // the app was swiped away in the recent apps: the radio stops with it
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        stop();
+        super.onTaskRemoved(rootIntent);
+    }
+
+    private void updateSession() {
+        if (session == null) return;
+        session.setMetadata(new MediaMetadataCompat.Builder()
+            .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
+            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, text)
+            .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, -1).build());
+        session.setPlaybackState(new PlaybackStateCompat.Builder()
+            .setActions(PlaybackStateCompat.ACTION_PLAY | PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_STOP
+                | PlaybackStateCompat.ACTION_PLAY_PAUSE)
+            .setState(playing ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED,
+                PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 1f).build());
+    }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -87,6 +125,7 @@ public class ListeningService extends Service {
     private void stop() {
         release();
         playing = false;
+        updateSession();
         IsrAudioPlugin.sendState();
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
         stopSelf();
@@ -99,6 +138,7 @@ public class ListeningService extends Service {
     }
 
     private void refresh() {
+        updateSession();
         getSystemService(NotificationManager.class).notify(ID, build());
     }
 
@@ -125,7 +165,9 @@ public class ListeningService extends Service {
             .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
             .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
                 playing ? "Pause" : "Play", toggle)
-            .setStyle(new androidx.media.app.NotificationCompat.MediaStyle().setShowActionsInCompactView(0))
+            .setDeleteIntent(PendingIntent.getService(this, 2, new Intent(this, ListeningService.class).setAction(ACTION_STOP), imm))
+            .setStyle(new androidx.media.app.NotificationCompat.MediaStyle().setShowActionsInCompactView(0)
+                .setMediaSession(session != null ? session.getSessionToken() : null))
             .build();
     }
 
@@ -133,6 +175,7 @@ public class ListeningService extends Service {
     public void onDestroy() {
         release();
         playing = false;
+        if (session != null) { session.setActive(false); session.release(); session = null; }
         super.onDestroy();
     }
 
