@@ -63,6 +63,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def main():
     hidden = json.load(open(os.path.join(ROOT, "photo-hidden.json"), encoding="utf-8"))
+    # mail only, the page stays online (Dragan 26.12.2026: "verschicke die E-Mail, aber lass die Websites online")
+    notify = json.load(open(os.path.join(ROOT, "photo-notify.json"), encoding="utf-8"))
+    page_hidden = set(hidden)
+    hidden = {**{k: "" for k in notify}, **hidden}
     names = {r["slug"]: r["name"] for r in json.load(open(os.path.join(ROOT, "residents.json"), encoding="utf-8"))}
     s, project = session()
     fs = FS(s, project)
@@ -89,7 +93,7 @@ def main():
         name = names.get(slug) or page.get("name") or accs[0].get("name") or slug
         lang = lang_of(accs)
         why = WHY2.get(slug) or ([REASONS[slug]] if slug in REASONS else [])
-        msg = render("photo2", name=name, site=SITE, lang=lang, why=why, examples=[f"{SITE}img/photo-examples/{i}.jpg" for i in (1, 2, 3)])
+        msg = render("photo2", name=name, site=SITE, lang=lang, why=why, visible=slug not in page_hidden, examples=[f"{SITE}img/photo-examples/{i}.jpg" for i in (1, 2, 3)])
         for to in dict.fromkeys(a["email"].strip().lower() for a in accs):
             fs.add("mail", {"to": to, "kind": "photo-notice", "t": now, "message": msg})
         fs.set(f"photoNotice/{slug}", {"t": now.isoformat(), "mails": len(accs), "lang": lang})
