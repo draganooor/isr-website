@@ -19,7 +19,7 @@ The log of the sync job is public: never print names or addresses.
 The Printful key (private token of the store "ISR Mission Control", scopes orders and files, expires after two years) is in
 1Password, vault "ISR Server", never on GitHub.
 OPEN = False: only the test login sees the shop."""
-import datetime as dt, functools, html, http.server, io, math, os, secrets, shutil, subprocess, tempfile, threading
+import datetime as dt, functools, html, http.server, io, json, math, os, secrets, shutil, subprocess, tempfile, threading
 from urllib.parse import quote, urlencode
 import requests
 import paypal_donations as pp
@@ -36,34 +36,21 @@ EU = "AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI
 BLOCKED = "RU BY EC CU IR SY KP".split()
 
 # Net prices in cents. pack: pieces per unit; files: Printful's print area -> print file of resident/merch-art.js;
-# colors: colour -> size -> Printful variant id, only what Printful also makes in Europe. PLUS: surcharge for large sizes in cents.
+# colors (resident/merch/catalog.json): colour -> size -> Printful variant id, only what Printful also makes in Europe. PLUS: surcharge for large sizes in cents.
 PLUS = {"2XL": 200, "3XL": 400, "4XL": 600, "5XL": 800}
 PRODUCTS = {
-    "sticker": {"price": 3490, "pack": 10, "files": {"default": "sticker"}, "colors": {"black": {"": 10164}, "white": {"": 10164}}},  # kiss-cut 4x4 in
-    "mug": {"price": 1490, "pack": 1, "files": {"default": "mug"}, "colors": {"black": {"": 9323}, "white": {"": 1320}}},             # glossy 11 oz
+    "sticker": {"price": 3490, "pack": 10, "files": {"default": "sticker"}},  # kiss-cut 4x4 in, the background is part of the print
+    "mug": {"price": 1490, "pack": 1, "files": {"default": "mug"}},           # glossy 11 oz: black, white, white with a coloured inside
     # Yupoong 6245CM. Printed (DTFlex), the logo is too fine for embroidery; a printed cap can't have anything on the back.
-    "cap": {"price": 2790, "pack": 1, "files": {"front_dtf_hat": "cap"}, "colors": {
-        "black": {"": 7854}, "white": {"": 7853}, "navy": {"": 7857}, "darkgrey": {"": 12736}, "red": {"": 12735}}},
-    "shirt": {"price": 2490, "pack": 1, "files": {"front": "shirt", "back": "back"}, "colors": {    # Bella + Canvas 3001
-        "black": {"XS": 9527, "S": 4016, "M": 4017, "L": 4018, "XL": 4019, "2XL": 4020, "3XL": 5295, "4XL": 5310},
-        "white": {"XS": 9526, "S": 4011, "M": 4012, "L": 4013, "XL": 4014, "2XL": 4015, "3XL": 5294, "4XL": 5309},
-        "navy": {"XS": 9546, "S": 4111, "M": 4112, "L": 4113, "XL": 4114, "2XL": 4115},
-        "darkgrey": {"XS": 9564, "S": 8460, "M": 8461, "L": 8462, "XL": 8463, "2XL": 8464},
-        "grey": {"XS": 9561, "S": 6948, "M": 6949, "L": 6950, "XL": 6951, "2XL": 6952, "3XL": 6953},
-        "red": {"XS": 9552, "S": 4141, "M": 4142, "L": 4143, "XL": 4144, "2XL": 4145},
-    }},
-    "hoodie": {"price": 3990, "pack": 1, "files": {"front": "hoodie", "back": "back"}, "colors": {  # Gildan 18500
-        "black": {"S": 5530, "M": 5531, "L": 5532, "XL": 5533, "2XL": 5534, "3XL": 5535, "4XL": 5536, "5XL": 5537},
-        "white": {"S": 5522, "M": 5523, "L": 5524, "XL": 5525, "2XL": 5526, "3XL": 5527, "4XL": 5528, "5XL": 5529},
-        "navy": {"S": 5594, "M": 5595, "L": 5596, "XL": 5597, "2XL": 5598, "3XL": 5599, "4XL": 5600, "5XL": 5601},
-        "darkgrey": {"S": 10806, "M": 10807, "L": 10808, "XL": 10809, "2XL": 10810, "3XL": 10811},
-        "grey": {"S": 5610, "M": 5611, "L": 5612, "XL": 5613, "2XL": 5614, "3XL": 5615, "4XL": 5616, "5XL": 5617},
-        "red": {"S": 5538, "M": 5539, "L": 5540, "XL": 5541, "2XL": 5542, "3XL": 5543},
-    }},
-    "tote": {"price": 2790, "pack": 1, "files": {"front": "tote", "back": "toteback"}, "colors": {"black": {"": 10457}, "natural": {"": 10458}}},  # Econscious EC8000
-    "bucket": {"price": 2790, "pack": 1, "files": {"front_dtf_hat": "bucket"}, "colors": {  # Stanley/Stella STAU893
-        "black": {"S/M": 53204, "M/L": 53207}, "grey": {"S/M": 53205, "M/L": 53208}, "natural": {"S/M": 53206, "M/L": 53209}}},
+    "cap": {"price": 2790, "pack": 1, "files": {"front_dtf_hat": "cap"}},
+    "shirt": {"price": 2490, "pack": 1, "files": {"front": "shirt", "back": "back"}},    # Bella + Canvas 3001
+    "hoodie": {"price": 3990, "pack": 1, "files": {"front": "hoodie", "back": "back"}},  # Gildan 18500
+    "tote": {"price": 2790, "pack": 1, "files": {"front": "tote", "back": "toteback"}},  # Econscious EC8000
+    "bucket": {"price": 2790, "pack": 1, "files": {"front_dtf_hat": "bucket"}},          # Stanley/Stella STAU893
 }
+with open(os.path.join(ROOT, "resident", "merch", "catalog.json"), encoding="utf-8") as f:
+    for k, v in json.load(f)["products"].items():
+        PRODUCTS[k]["colors"] = v
 MAX_QTY = 20
 # Printful's flat rates in US cents: first piece, each further piece (printful.com/shipping, 27.10.2026)
 RATES = {

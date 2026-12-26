@@ -137,12 +137,19 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 /* mini shop in Mission Control (resident/merch.js) */
 .mshop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:30px 22px;margin-top:18px}
 .mprod{display:flex;flex-direction:column;gap:8px}
-.mpic{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;justify-content:center}
+.mpic{width:100%;padding:0;cursor:zoom-in;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;justify-content:center}
 .mpic svg{display:block;width:50%;direction:ltr}
 .mcolors{display:flex;flex-wrap:wrap;gap:4px;margin:0 -7px}
 .mcolors button{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
 .mcolors button::before{content:"";width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px #8886}
 .mcolors [aria-pressed=true]::before{outline:2px solid currentColor;outline-offset:3px}
+.mcolors .more{width:auto;min-width:44px;padding:0 8px;color:inherit;font:inherit;font-size:14px}.mcolors .more::before{content:none}
+.mcname{margin:0}
+.mzoom{width:min(1240px,94vw);max-width:none;max-height:94dvh;padding:0;border:0;border-radius:18px;background:#fff;overflow:auto;overscroll-behavior:contain}
+.mzoom::backdrop{background:#000b}
+.mzoom>div{display:flex;flex-wrap:wrap;justify-content:center}
+.mzoom svg{display:block;flex:1 1 320px;max-width:min(100%,82dvh);direction:ltr}
+.mzoom>.btn{position:sticky;bottom:14px;display:block;margin:0 auto 14px}
 .mprod h3{margin-top:4px}
 .mprice{margin:0}
 .mprod>.btn{margin-top:auto}
