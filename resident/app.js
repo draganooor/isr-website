@@ -1491,7 +1491,7 @@ async function loadPage() {
   [QUAL, PICKS, HIDDEN, signedRule] = await Promise.all([loadQuality(), loadPicks(acc.slug), fetch("../photo-hidden.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({})),
     fsM.getDoc(fsM.doc(db, "public", "signedin")).then(d => d.exists()).catch(() => false)]);
   // while the website shows only signed-in residents, whatever the photo (Dragan 19.12.2026), this DJ's page is online
-  if (signedRule) HIDDEN = {};
+  if (signedRule) HIDDEN = Object.fromEntries(Object.entries(HIDDEN).filter(([, v]) => Date.parse(v) >= Date.parse("2026-12-26"))); // only the hiding from 26.12. on counts then
   drawGal();
   $("#pageLink").href = "../#dj-" + encodeURIComponent(acc.slug);
 }

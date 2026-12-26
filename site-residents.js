@@ -82,7 +82,10 @@ async function load(base = "") {
   // while only signed-in residents show: their page with the photo they chose, even one the photo check refused; El Figo always
   // (Dragan 19.12.2026, he is the absolute exception)
   if (signed) d.forEach(r => { if (signed.has(r.slug) && !fbUrl(r.photoUrl) && fbUrl(r.photoChosen)) r.photoUrl = r.photoChosen; });
-  const shows = r => signed ? (signed.has(r.slug) || r.slug === "el-figo") : !waitsForPhoto(r);
+  // pages hidden for the photo from 26.12.2026 on (Dragan: mail + page hidden until a good photo is in) stay hidden even when
+  // the DJ signed in; the earlier entries (19.12.) don't count while the signed-in rule is on. El Figo never.
+  const strict = r => Date.parse(photoHidden[r.slug] || 0) >= Date.parse("2026-12-26");
+  const shows = r => r.slug === "el-figo" || (signed ? signed.has(r.slug) && !(strict(r) && waitsForPhoto(r)) : !waitsForPhoto(r));
   const real = r => r.active !== false && !TEST.has(r.slug) && !noPhoto(r);
   const wait = d.filter(r => real(r) && !shows(r));
   const all = d.filter(r => real(r) && shows(r))
