@@ -853,6 +853,16 @@ service cloud.firestore {
         && request.resource.data.name == acc().name && request.resource.data.t == request.time;
       allow write: if admin();
     }
+    // Android or iPhone (Dragan 27.12.2026, portal/phone.js): each resident's own answer, read by ISR only
+    match /residentPhone/{uid} {
+      allow read: if admin() || (signedIn() && uid == request.auth.uid);
+      allow create, update: if resident() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['phone', 'told', 'app', 'slug', 'name', 't'])
+        && request.resource.data.phone in ['android', 'ios'] && request.resource.data.get('told', false) is bool
+        && request.resource.data.get('app', false) is bool && request.resource.data.slug == acc().get('slug', '')
+        && request.resource.data.name == acc().get('name', '') && request.resource.data.t == request.time;
+      allow write: if admin();
+    }
     match /communityMod/{uid} {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
       allow write: if admin();

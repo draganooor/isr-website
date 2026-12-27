@@ -371,8 +371,12 @@ async function onAuth(u) {
     if (document.querySelector('[data-tab="community"]').getAttribute("aria-selected") === "true") c.show();
     if (document.querySelector('[data-tab="residents"]').getAttribute("aria-selected") === "true") c.showResidents();
     // one-time note about the languages, right after the language choice; the "New in Mission Control" window only on a later visit
-    m.languageNote({ me, acc: PREVIEW ? { ...acc, test: true } : acc, t, LANG }).then(shown => shown === false && !PREVIEW
-      && import("../portal/whatsnew.js?v=1").then(w => w.whatsNew({ me, acc, t, LANG }))).catch(() => {});
+    // "Android or iPhone?" (Dragan 27.12.2026, portal/phone.js): asked once, also right after the language note is closed
+    m.languageNote({ me, acc: PREVIEW ? { ...acc, test: true } : acc, t, LANG }).then(async shown => {
+      if (PREVIEW) return;
+      const asked = await import("../portal/phone.js?v=1").then(p => me === u && p.askPhone({ me: u, acc, t, LANG })).catch(e => { console.warn("phone", e); return false; });
+      if (shown === false && !asked && me === u) await import("../portal/whatsnew.js?v=1").then(w => w.whatsNew({ me, acc, t, LANG }));
+    }).catch(() => {});
   }).catch(err => console.error(err));
   import("./tracks.js?v=74").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
   if (PREVIEW) return; // no prize wheel and no push banner in the preview
