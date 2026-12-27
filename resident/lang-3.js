@@ -562,4 +562,6 @@ export const S3 = {
 "Order now": ["Jetzt bestellen", "Pedir ahora", "Ordina ora", "Commander", "Encomendar agora", "Nu bestellen"],
 "To pay": ["Zu zahlen", "A pagar", "Da pagare", "À payer", "A pagar", "Te betalen"],
 "This voucher is in your credit for the ISR Shop: choose “Pay with my credit” when you order.": ["Dieser Gutschein ist in deinem Guthaben für den ISR Shop: Wähle beim Bestellen „Mit meinem Guthaben bezahlen“.", "Este vale está en tu crédito para la ISR Shop: elige «Pagar con mi crédito» al hacer el pedido.", "Questo buono è nel tuo credito per l'ISR Shop: scegli “Paga con il mio credito” quando ordini.", "Ce bon est dans ton crédit pour l'ISR Shop : choisis « Payer avec mon crédit » au moment de commander.", "Este vale está no teu crédito para a ISR Shop: escolhe “Pagar com o meu crédito” ao encomendar.", "Deze voucher zit in je tegoed voor de ISR Shop: kies “Betalen met mijn tegoed” bij het bestellen."],
+"Delivery country": ["Lieferland", "País de entrega", "Paese di consegna", "Pays de livraison", "País de entrega", "Land van levering"],
+"Please choose your delivery country first.": ["Bitte wähle zuerst dein Lieferland.", "Elige primero tu país de entrega.", "Scegli prima il paese di consegna.", "Choisis d'abord ton pays de livraison.", "Escolhe primeiro o teu país de entrega.", "Kies eerst je land van levering."],
 };

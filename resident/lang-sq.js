@@ -761,4 +761,6 @@ export const T = [
 /*758*/ "Porosit tani",
 /*759*/ "Për të paguar",
 /*760*/ "Ky kupon është në kreditin tënd për ISR Shop: zgjidh “Paguaj me kreditin tim” kur porosit.",
+/*761*/ "Vendi i dorëzimit",
+/*762*/ "Zgjidh fillimisht vendin e dorëzimit.",
 ];

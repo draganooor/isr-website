@@ -762,4 +762,6 @@ export const KEYS = [
 /*758*/ "Order now",
 /*759*/ "To pay",
 /*760*/ "This voucher is in your credit for the ISR Shop: choose “Pay with my credit” when you order.",
+/*761*/ "Delivery country",
+/*762*/ "Please choose your delivery country first.",
 ];

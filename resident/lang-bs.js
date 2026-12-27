@@ -761,4 +761,6 @@ export const T = [
 /*758*/ "Naruči sada",
 /*759*/ "Za platiti",
 /*760*/ "Ovaj bon je u tvom kreditu za ISR Shop: pri narudžbi odaberi „Plati mojim kreditom“.",
+/*761*/ "Zemlja dostave",
+/*762*/ "Prvo odaberi zemlju dostave.",
 ];

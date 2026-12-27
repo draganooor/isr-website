@@ -761,4 +761,6 @@ export const T = [
 /*758*/ "Beställ nu",
 /*759*/ "Att betala",
 /*760*/ "Presentkortet finns i din kredit för ISR Shop: välj ”Betala med min kredit” när du beställer.",
+/*761*/ "Leveransland",
+/*762*/ "Välj först ditt leveransland.",
 ];

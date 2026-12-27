@@ -159,6 +159,7 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 .mline>:last-child,.msum td:last-child{text-align:end}
 .mqty .mdel{width:auto;border:0;padding:0 4px;font-size:13px;text-decoration:underline;color:inherit}
 @media(max-width:620px){.mline{grid-template-columns:84px 1fr auto}.mthumb{grid-row:span 2}.mwhat{grid-column:2/-1}.mqty{gap:6px;flex-wrap:wrap}.mqty .mdel{flex-basis:100%;height:36px;text-align:start}}
+.mland{max-width:360px;margin:18px 0 24px}.mland p{margin:8px 0 0;min-height:1.4em}
 .mfree{margin-top:16px}.mfree p{margin:0 0 6px;font-size:14px}
 .mfree span{display:block;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.mfree i{display:block;height:100%;border-radius:9px;background:#c8901f}
 .mbar{position:sticky;bottom:12px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:16px;padding:12px 18px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 30px #0003}

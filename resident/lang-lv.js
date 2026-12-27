@@ -761,4 +761,6 @@ export const T = [
 /*758*/ "Pasūtīt tagad",
 /*759*/ "Apmaksai",
 /*760*/ "Šis kupons ir tavā ISR Shop kredītā: pasūtot izvēlies “Maksāt ar manu kredītu”.",
+/*761*/ "Piegādes valsts",
+/*762*/ "Vispirms izvēlies piegādes valsti.",
 ];
