@@ -27,14 +27,21 @@ function tone(color) {
 }
 // width x height of each print file in pixels, in the proportions of Printful's print areas
 export const FILES = { sticker: [1800, 1800], mug: [2700, 1050], cap: [1500, 600], shirt: [3600, 4800], hoodie: [4200, 4200], back: [3600, 4800],
-  tote: [2850, 2850], toteback: [2850, 2850], bucket: [1650, 750], case: [1392, 2220], cases: [1396, 2304] };
+  tote: [2850, 2850], toteback: [2850, 2850], bucket: [1650, 750], case: [1392, 2220], cases: [1396, 2304],
+  // the new articles of 27.12.2026
+  chest: [3600, 4800], chestw: [3600, 4800], crop: [3000, 3000], kids: [3600, 4800], kidshood: [3450, 2760], baby: [3150, 3600], polo: [1800, 1800], trucker: [1650, 750], apron: [3600, 3600],
+  enamel: [2400, 720], travel: [2700, 1140], travel2: [3213, 1571], bottle: [2557, 1582], tumbler: [2776, 2374], wine: [3175, 950], pint: [2874, 1512], bowl: [6496, 803],
+  plain: [3000, 3000], trunks: [7650, 4050], beanie: [3900, 3900], backpack: [2175, 3075], drawstring: [2400, 2850], fanny: [2850, 1050], duffle: [4050, 2700], laptop: [2250, 1725], laptop2: [2325, 1800],
+  coaster: [1181, 1181], poster1: [2362, 3150], poster2: [3937, 5512], poster3: [3600, 5374], framed1: [2480, 3544], framed2: [2400, 3200], framed3: [3937, 5512], canvas1: [2700, 3300], canvas2: [3600, 4500], canvas3: [4500, 6300],
+  pillow: [2850, 2850], blanket1: [6450, 4950], blanket2: [7088, 5963], towel: [6975, 3600], flag: [6863, 4275], notebook: [1725, 2625], notebookback: [1725, 2625], mousepad: [2700, 2250],
+  airpods: [1130, 1034], airpodsback: [1130, 1034], socks: [700, 1200], bandana: [4125, 4125] };
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const FACES = { latin: "U+0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2000-206F, U+20AC, U+2122", "latin-ext": "U+100-130, U+132-151, U+154-24F, U+1E00-1EFF",
   greek: "U+370-3FF", cyrillic: "U+400-45F, U+490-491, U+2116" };
 let ready = null, ctx = null;
 export function loadFont() {
-  return ready = ready || Promise.all([fetch(new URL("./merch/catalog.json?v=3", import.meta.url)).then(r => r.json()).then(j => { COLORS = j.colors; }), Promise.all(Object.entries(FACES).map(([f, unicodeRange]) => new FontFace("ISR Name", `url(${new URL(`./merch/name-${f}.woff2`, import.meta.url)})`, { weight: "900", unicodeRange }).load()))
+  return ready = ready || Promise.all([fetch(new URL("./merch/catalog.json?v=5", import.meta.url)).then(r => r.json()).then(j => { COLORS = j.colors; }), Promise.all(Object.entries(FACES).map(([f, unicodeRange]) => new FontFace("ISR Name", `url(${new URL(`./merch/name-${f}.woff2`, import.meta.url)})`, { weight: "900", unicodeRange }).load()))
     .then(l => { l.forEach(f => document.fonts.add(f)); ctx = document.createElement("canvas").getContext("2d"); })]);
 }
 
@@ -63,8 +70,9 @@ function bagBack(name, color, x, y, s) {
 // caps: the print area is only 2 in high, so the text is smaller and closer to get a larger logo (Dragan, 27.12.2026)
 const CAP = { withResident: true, k: .75, at: 865 };
 // front, 1000 wide, placed with its upper edge at y, centred on x: scale at most max, never higher than h
-function front(name, color, x, y, max, h, { k = 1, withResident = false, at = 970 } = {}) {
+function front(name, color, x, y, max, h, { k = 1, withResident = false, at = 970, mid = false } = {}) { // mid: y is the centre
   const p = tone(color), n = djName(name, at, k, p, withResident), s = Math.min(max, h / (n.bottom + 35));
+  if (mid) y -= s * (n.bottom + 35) / 2;
   return `<g transform="translate(${x - 500 * s} ${y + 20 * s}) scale(${s})"><g transform="translate(50 -50) scale(.9)">${logo(p)}</g>${n.svg}</g>`;
 }
 // colour of printed backgrounds
@@ -88,6 +96,31 @@ const inner = {
   case: (name, c) => `<rect width="1392" height="2220" fill="${ground(c)}"/>` + caseFront(name, c),
   cases: (name, c) => `<rect width="1396" height="2304" fill="${ground(c)}"/>` + caseFront(name, c, true),
 };
+// Articles of 27.12.2026: only the front is printed, with RESIDENT below the name.
+const R = { withResident: true }, MID = { withResident: true, mid: true };
+const fill = (kind, c) => `<rect width="${FILES[kind][0]}" height="${FILES[kind][1]}" fill="${ground(c)}"/>`;
+const steel = (kind, c) => c === "black" ? `<rect width="${FILES[kind][0]}" height="${FILES[kind][1]}" fill="#000"/>` : "";
+// clothes and drinkware, printed on the product as it is: x, y (upper edge), scale, height
+for (const [kind, x, y, max, h] of [["chest", 1800, 0, 3.4, 4800], ["chestw", 1800, 0, 2.9, 4800], ["crop", 1500, 0, 2.3, 3000], ["kids", 1800, 0, 2.6, 4800], ["kidshood", 1725, 0, 2.2, 2760], ["baby", 1575, 0, 2.2, 3600],
+  ["trucker", 825, 0, .7, 750], ["apron", 1800, 0, 3, 3600]]) inner[kind] = (name, c) => front(name, c, x, y, max, h, R);
+for (const [kind, x, h] of [["bottle", 1278, 800], ["tumbler", 1388, 860], ["wine", 1587, 800], ["pint", 1437, 860]]) inner[kind] = (name, c) => steel(kind, c) + front(name, c, x, FILES[kind][1] / 2, 1, h, MID);
+inner.polo = (name, c) => front(name, c, 900, 0, 1.8, 1800, CAP); // only 3 in high
+// with a handle: logo and name on one side, RESIDENT on the other, as on the mug
+for (const [kind, a, b, h, w] of [["enamel", .184, .816, 610, 440], ["travel", .217, .785, 900, 480], ["travel2", .217, .785, 1060, 570]]) inner[kind] = (name, c) => { const [W, H] = FILES[kind];
+  return front(name, c, W * a, H / 2, .72, h, { mid: true }) + resident(W * b - w / 2, H / 2 - w * .12, w, tone(c)); };
+inner.bowl = (name, c) => [1, 3, 5].map(i => front(name, c, 6496 / 6 * i, 401, 1, 690, MID)).join("");
+// printed all over in the product colour: centre of the artwork, height, widest scale; turned: the file lies on its side
+const turned = (kind, h) => (name, c) => { const [W, H] = FILES[kind]; return fill(kind, c) + `<g transform="rotate(-90 ${W / 2} ${H / 2})">${front(name, c, W / 2, H / 2, 9, h, MID)}</g>`; };
+for (const [kind, x, y, h, max] of [["trunks", 5830, 2560, 800, 9], ["beanie", 1950, 1590, 480, 9], ["drawstring", 1200, 1560, 1750, 9], ["fanny", 1425, 450, 470, 9], ["duffle", 2025, 1280, 1200, 9], ["laptop", 1125, 862, 1130, 9],
+  ["laptop2", 1162, 900, 1180, 9], ["coaster", 590, 590, 800, 9], ["poster1", 1181, 1575, 2100, 9], ["poster2", 1968, 2756, 3600, 9], ["poster3", 1800, 2687, 3350, 9], ["framed1", 1240, 1772, 2250, 9], ["framed2", 1200, 1600, 2050, 9],
+  ["framed3", 1968, 2756, 3600, 9], ["canvas1", 1350, 1650, 1600, 9], ["canvas2", 1800, 2250, 2450, 9], ["canvas3", 2250, 3150, 3300, 9], ["pillow", 1425, 1425, 1950, 9], ["flag", 3580, 2137, 3300, 9], ["notebook", 820, 1312, 1650, 9], ["mousepad", 1350, 1125, 1600, 9],
+  ["airpods", 535, 600, 300, 9], ["airpodsback", 623, 600, 300, 9], ["socks", 350, 420, 470, .43], ["bandana", 2062, 2062, 2700, 9]]) inner[kind] = (name, c) => fill(kind, c) + front(name, c, x, y, max, h, MID);
+const paper = c => c === "oak" ? "navy" : c; // framed posters come in the colour of the frame, the one in the oak frame is navy
+for (const kind of ["framed1", "framed2", "framed3"]) { const f = inner[kind]; inner[kind] = (name, c) => f(name, paper(c)); }
+inner.plain = (name, c) => fill("plain", c);
+inner.backpack = (name, c) => fill("backpack", c) + front(name, c, 1087, 800, 9, 1130, { mid: true }) + resident(537, 2230, 1100, tone(c));
+inner.notebookback = (name, c) => fill("notebookback", c) + resident(355, 1190, 1100, tone(c));
+for (const [kind, h] of [["blanket1", 4400], ["blanket2", 4800], ["towel", 4200]]) inner[kind] = turned(kind, h);
 // call loadFont() first: long names are fitted to the width with the real font
 export const art = (kind, color, name) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FILES[kind].join(" ")}" width="100%">${inner[kind](name, color)}</svg>`;
 
@@ -114,4 +147,21 @@ const looks = {
   tote: (name, c) => [photo("tote-" + c, bagFront(c, 178, 280, 241)), photo("tote-" + c, bagBack(name, c, 178, 280, 241))],
   bucket: (name, c) => [photo("bucket-" + c, front(name, c, 300, 206, .119, 127.6, { withResident: true }))],
 };
+// the articles of 27.12.2026: Printful's photo of the colour, with the artwork on it: x, y (upper edge), scale
+for (const [kind, x, y, s] of [["sweatshirt", 306, 130, .19], ["crophoodie", 292, 205, .135], ["longsleeve", 298, 150, .17], ["tank", 300, 215, .14], ["womentee", 312, 150, .165], ["croptop", 292, 150, .165], ["oversized", 314, 165, .185],
+  ["kidstee", 300, 115, .155], ["kidshoodie", 300, 120, .13], ["baby", 300, 125, .135], ["trucker", 302, 186, .132], ["apron", 268, 180, .125],
+  ["bottle", 300, 322, .105], ["tumbler", 297, 275, .125], ["wine", 303, 145, .2], ["pint", 292, 170, .19], ["bowl", 298, 228, .158]]) looks[kind] = (name, c) => [photo(`${kind}-${c}`, front(name, c, x, y, s, 999, R))];
+looks.polo = (name, c) => [photo("polo-" + c, front(name, c, 392, 175, .072, 999, CAP))];
+looks.enamel = (name, c) => [photo("enamel-" + c, front(name, c, 358, 172, .205, 999)), photo("enamel-" + c, resident(140, 270, 200, tone(c)), true)];
+looks.travel = (name, c) => [photo("travel-" + c, front(name, c, 319, 128, .15, 999)), photo("travel-" + c, resident(216, 215, 130, tone(c)), true)];
+// photos with the printed part cut out: only its shadows are left, the colour and the artwork lie below
+const dyed = (file, name, c, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" aria-hidden="true"><rect x="5" y="5" width="590" height="590" fill="${ground(c)}"/>${body}<image href="${new URL(`./merch/${file}.webp`, import.meta.url)}" width="600" height="600"/></svg>`;
+for (const [kind, x, y, h, a = 0] of [["trunks", 455, 385, 95], ["beanie", 300, 440, 170], ["drawstring", 310, 330, 270], ["fanny", 298, 300, 92], ["duffle", 288, 325, 125], ["laptop", 302, 300, 260], ["coaster", 178, 208, 195, 22], ["poster", 303, 385, 260],
+  ["canvas", 300, 300, 330], ["pillow", 302, 312, 330], ["blanket", 302, 300, 260], ["towel", 298, 300, 300], ["notebook", 302, 300, 330], ["mousepad", 300, 302, 310], ["airpods", 340, 342, 160], ["bandana", 300, 300, 330]])
+  looks[kind] = (name, c) => [dyed(kind, name, c, `<g transform="rotate(${a} ${x} ${y})">${front(name, c, x, y, 9, h, MID)}</g>`)];
+// hangs from the eyelets on its left side; the photo stands upright
+looks.flag = (name, c) => [dyed("flag", name, c, `<g transform="rotate(90 300 300)">${front(name, c, 300, 300, 9, 250, MID)}</g>`).replace(/(<svg[^>]*>)(.*)(<\/svg>)$/s, '$1<g transform="rotate(-90 300 300)">$2</g>$3')];
+looks.socks = (name, c) => [dyed("socks", name, c, [152, 349].map(x => front(name, c, x, 170, .115, 160, MID)).join(""))];
+looks.backpack = (name, c) => [dyed("backpack", name, c, front(name, c, 300, 270, 9, 200, { mid: true }) + resident(220, 470, 160, tone(c)))];
+looks.framed = (name, c) => [dyed("framed-" + c, name, paper(c), front(name, paper(c), 301, 380, 9, 270, MID))];
 export const preview = (kind, color, name, size) => looks[kind](name, color, size).join("");

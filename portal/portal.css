@@ -136,6 +136,10 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 .promofix{margin:10px 0;padding:12px;border:1px solid #f0b4b4;border-radius:12px;background:#fff7f7}.promofix button{margin-top:8px}
 /* mini shop in Mission Control (resident/merch.js) */
 .mshop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:30px 22px;margin-top:18px}
+.mshop.hidden{display:none}
+.mcats{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.mcats button{min-height:44px;border-radius:99px;border:1px solid var(--line);background:transparent;padding:0 16px;font-weight:400}
+.mcats button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .mprod{display:flex;flex-direction:column;gap:8px}
 .mpic{width:100%;padding:0;cursor:zoom-in;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;justify-content:center}
 .mpic svg{display:block;width:50%;direction:ltr}
