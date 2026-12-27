@@ -47,7 +47,7 @@ export function startReferral(me, acc, unsub) {
 }
 
 // the code is made the first time the tab is opened
-async function code() {
+export async function code() {
   if (CODE) return CODE;
   const s = await fsM.getDocs(fsM.query(fsM.collection(db, "refCodes"), fsM.where("uid", "==", ME.uid), fsM.limit(1)));
   if (!s.empty) return (CODE = s.docs[0].id);
@@ -144,7 +144,7 @@ async function drawArchive() {
 // tab "ISR Shop": pay an order with the credit (only shown when there is credit or an order paid with it)
 function drawShop() {
   const box = $("#shopCredit"); if (!box || !started) return;
-  const avail = +W.available || 0;
+  const avail = +(W.refund ?? W.available) || 0; // without shop vouchers received as a gift: those never go out as money
   box.classList.toggle("hidden", !avail && !SHOP.length);
   if (!avail && !SHOP.length) return;
   const keep = box.querySelector("form") && document.activeElement && box.contains(document.activeElement);

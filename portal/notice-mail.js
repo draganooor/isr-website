@@ -1,7 +1,7 @@
 // Notices to Resident DJs about their membership, in the gold resident look (sent from ISR's resident address
 // through the "Trigger Email" extension, like the other resident mails). Used by scripts/send_declined_notice.py.
-import { render } from "./guest-mail.js?v=2";
-import { dates } from "./mail-text.js?v=1";
+import { render } from "./guest-mail.js?v=3";
+import { dates } from "./mail-text.js?v=2";
 
 // missed: how many payments in a row failed (1 = "your last payment")
 // slots: ["Tuesday, December 15, 11 PM", …] in Ibiza time; deadline: "Saturday, December 12"
