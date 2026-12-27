@@ -46,7 +46,7 @@ PRODUCTS = {
     "cap": {"price": 3490, "pack": 1, "files": {"front_dtf_hat": "cap"}},
     "shirt": {"price": 3490, "pack": 1, "files": {"front": "shirt", "back": "back"}},    # Bella + Canvas 3001
     "hoodie": {"price": 5990, "pack": 1, "files": {"front": "hoodie", "back": "back"}},  # Gildan 18500
-    "tote": {"price": 2790, "pack": 1, "files": {"front": "tote", "back": "toteback"}},  # Econscious EC8000
+    "tote": {"price": 3490, "pack": 1, "files": {"front": "tote", "back": "toteback"}},  # Econscious EC8000
     "bucket": {"price": 3990, "pack": 1, "files": {"front_dtf_hat": "bucket"}},          # Stanley/Stella STAU893
 }
 with open(os.path.join(ROOT, "resident", "merch", "catalog.json"), encoding="utf-8") as f:
