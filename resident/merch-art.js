@@ -148,20 +148,20 @@ const looks = {
   bucket: (name, c) => [photo("bucket-" + c, front(name, c, 300, 206, .119, 127.6, { withResident: true }))],
 };
 // the articles of 27.12.2026: Printful's photo of the colour, with the artwork on it: x, y (upper edge), scale
-for (const [kind, x, y, s] of [["sweatshirt", 306, 130, .19], ["crophoodie", 292, 205, .135], ["longsleeve", 298, 150, .17], ["tank", 300, 215, .14], ["womentee", 312, 150, .165], ["croptop", 292, 150, .165], ["oversized", 314, 165, .185],
-  ["kidstee", 300, 115, .155], ["kidshoodie", 300, 120, .13], ["baby", 300, 125, .135], ["trucker", 302, 186, .132], ["apron", 268, 180, .125],
+for (const [kind, x, y, s] of [["sweatshirt", 336, 157, .19], ["crophoodie", 287, 205, .135], ["longsleeve", 277, 169, .17], ["tank", 313, 228, .14], ["womentee", 322, 169, .165], ["croptop", 288, 150, .165], ["oversized", 288, 176, .185],
+  ["kidstee", 309, 117, .155], ["kidshoodie", 300, 120, .13], ["baby", 297, 142, .135], ["trucker", 302, 186, .132], ["apron", 268, 180, .125],
   ["bottle", 300, 322, .105], ["tumbler", 297, 275, .125], ["wine", 303, 145, .2], ["pint", 292, 170, .19], ["bowl", 298, 228, .158]]) looks[kind] = (name, c) => [photo(`${kind}-${c}`, front(name, c, x, y, s, 999, R))];
-looks.polo = (name, c) => [photo("polo-" + c, front(name, c, 392, 175, .072, 999, CAP))];
+looks.polo = (name, c) => [photo("polo-" + c, front(name, c, 346, 186, .072, 999, CAP))];
 looks.enamel = (name, c) => [photo("enamel-" + c, front(name, c, 358, 172, .205, 999)), photo("enamel-" + c, resident(140, 270, 200, tone(c)), true)];
 looks.travel = (name, c) => [photo("travel-" + c, front(name, c, 319, 128, .15, 999)), photo("travel-" + c, resident(216, 215, 130, tone(c)), true)];
 // photos with the printed part cut out: only its shadows are left, the colour and the artwork lie below
-const dyed = (file, name, c, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" aria-hidden="true"><rect x="5" y="5" width="590" height="590" fill="${ground(c)}"/>${body}<image href="${new URL(`./merch/${file}.webp`, import.meta.url)}" width="600" height="600"/></svg>`;
+const dyed = (file, name, c, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" aria-hidden="true"><rect x="5" y="5" width="590" height="590" fill="${ground(c)}"/>${body}<image href="${new URL(`./merch/${file}.webp?v=2`, import.meta.url)}" width="600" height="600"/></svg>`;
 for (const [kind, x, y, h, a = 0] of [["trunks", 455, 385, 95], ["beanie", 300, 440, 170], ["drawstring", 310, 330, 270], ["fanny", 298, 300, 92], ["duffle", 288, 325, 125], ["laptop", 302, 300, 260], ["coaster", 178, 208, 195, 22], ["poster", 303, 385, 260],
   ["canvas", 300, 300, 330], ["pillow", 302, 312, 330], ["blanket", 302, 300, 260], ["towel", 298, 300, 300], ["notebook", 302, 300, 330], ["mousepad", 300, 302, 310], ["airpods", 340, 342, 160], ["bandana", 300, 300, 330]])
   looks[kind] = (name, c) => [dyed(kind, name, c, `<g transform="rotate(${a} ${x} ${y})">${front(name, c, x, y, 9, h, MID)}</g>`)];
 // hangs from the eyelets on its left side; the photo stands upright
 looks.flag = (name, c) => [dyed("flag", name, c, `<g transform="rotate(90 300 300)">${front(name, c, 300, 300, 9, 250, MID)}</g>`).replace(/(<svg[^>]*>)(.*)(<\/svg>)$/s, '$1<g transform="rotate(-90 300 300)">$2</g>$3')];
-looks.socks = (name, c) => [dyed("socks", name, c, [152, 349].map(x => front(name, c, x, 170, .115, 160, MID)).join(""))];
+looks.socks = (name, c) => [dyed("socks", name, c, [180, 355].map(x => front(name, c, x, 175, .108, 150, MID)).join(""))];
 looks.backpack = (name, c) => [dyed("backpack", name, c, front(name, c, 300, 270, 9, 200, { mid: true }) + resident(220, 470, 160, tone(c)))];
 looks.framed = (name, c) => [dyed("framed-" + c, name, paper(c), front(name, paper(c), 301, 380, 9, 270, MID))];
 export const preview = (kind, color, name, size) => looks[kind](name, color, size).join("");
