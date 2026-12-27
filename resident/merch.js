@@ -5,7 +5,7 @@
 // Shown to everyone when public/merchShop.open is true (OPEN in scripts/merch_orders.py), before that only to the test login.
 import { db, fsM, $, esc } from "../portal/fb.js";
 import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=79";
-import { preview, loadFont, colorOf } from "./merch-art.js?v=5";
+import { preview, loadFont, colorOf } from "./merch-art.js?v=6";
 
 const ORDER = ["sticker", "mug", "cap", "shirt", "hoodie", "tote", "bucket"];
 // colour shown first (Dragan, 27.12.2026), the first of the list for all others
