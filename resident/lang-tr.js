@@ -763,4 +763,5 @@ export const T = [
 /*760*/ "Bu kupon ISR Shop bakiyende: sipariş verirken “Kredimle öde” seçeneğini seç.",
 /*761*/ "Teslimat ülkesi",
 /*762*/ "Lütfen önce teslimat ülkeni seç.",
+/*763*/ "Sipariş başına yalnızca bir kupon kullanılabilir.",
 ];

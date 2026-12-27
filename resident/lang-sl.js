@@ -763,4 +763,5 @@ export const T = [
 /*760*/ "Ta bon je v tvojem dobroimetju za ISR Shop: pri naročilu izberi „Plačaj z mojim dobroimetjem“.",
 /*761*/ "Država dostave",
 /*762*/ "Najprej izberi državo dostave.",
+/*763*/ "Pri vsakem naročilu lahko uporabiš samo en bon.",
 ];

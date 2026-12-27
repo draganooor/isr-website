@@ -763,4 +763,5 @@ export const T = [
 /*760*/ "Ten bon jest w twoim saldzie do ISR Shop: przy zamówieniu wybierz „Zapłać moim kredytem”.",
 /*761*/ "Kraj dostawy",
 /*762*/ "Najpierw wybierz kraj dostawy.",
+/*763*/ "W jednym zamówieniu można użyć tylko jednego bonu.",
 ];

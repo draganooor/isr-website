@@ -763,4 +763,5 @@ export const T = [
 /*760*/ "See vautšer on sinu ISR Shopi krediidis: vali tellides „Maksa minu krediidiga“.",
 /*761*/ "Tarneriik",
 /*762*/ "Vali kõigepealt tarneriik.",
+/*763*/ "Ühe tellimuse kohta saab kasutada ainult ühte vautšerit.",
 ];

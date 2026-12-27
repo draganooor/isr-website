@@ -6,7 +6,7 @@ Printful straight to the DJ. ISR is the seller: the DJ pays ISR with PayPal, Pri
 merchOrders/{id} is written by Mission Control with the PayPal order (custom_id "merch:" + id), before the payment. run(), in the calendar sync loop:
 1. publishes prices, sizes and shipping in public/merchShop,
 2. works out the price of each new order itself, checks the payment with PayPal -> status "paid". An order can be paid with credit
-   (order.credit in cents, all or part of it): first the shop vouchers won on the prize wheel, then the Fast-Track credit (referrals.py).
+   (order.credit in cents, all or part of it): one shop voucher won on the prize wheel (order.voucher = its spins/ id, one per order, Dragan 27.12.2026), the rest from the Fast-Track credit (referrals.py).
 print_run(), on the Mac mini every 5 minutes (repo isr-server, merch/run_merch.py), the only place with the Printful key:
 3. renders the print files (resident/merch/print.html in headless Chrome, same artwork as the preview), stores them in
    Firebase Storage (merch/<order>/<kind>-<colour>.png) and creates the order at Printful as a draft (external_id = order id, so
@@ -120,12 +120,17 @@ def num(x):
     return int(float(x or 0))
 
 
+def used_vouchers(orders):
+    """Vouchers (spins/ ids) an order was paid with."""
+    return {o["voucher"] for _, o in orders if o.get("status") in SPENT and o.get("voucher") and num(o.get("creditShop"))}
+
+
 def vouchers_left(fs, uid, orders):
-    """Shop vouchers won on the prize wheel and not used yet, in cents. One refunded the old way (claim) doesn't count."""
+    """Shop vouchers won on the prize wheel and not used yet, {spins/ id: cents}. One refunded the old way (claim) doesn't count."""
     from shop_voucher import VALUE
-    won = sum(VALUE[x["prize"]] for _, x in fs.query("spins", "uid", uid) if x.get("prize") in VALUE and x.get("spun") and not x.get("test")
-              and not x.get("claim") and not x.get("payout"))
-    return round(won * 100) - sum(num(o.get("creditShop")) for _, o in orders if o.get("uid") == uid and o.get("status") in SPENT)
+    used = used_vouchers(orders)
+    return {i: round(VALUE[x["prize"]] * 100) for i, x in fs.query("spins", "uid", uid) if x.get("prize") in VALUE and x.get("spun") and not x.get("test")
+            and not x.get("claim") and not x.get("payout") and i not in used}
 
 
 def wallet_left(fs, uid, orders):
@@ -310,7 +315,7 @@ def run(s, project):
                 problem(fs, oid, o, f"Zahlung passt nicht zur Bestellung: {res}", now); continue
             used = {}
             if credit:
-                v = max(0, vouchers_left(fs, o.get("uid"), orders)); used["creditShop"] = min(credit, v); used["creditWallet"] = credit - used["creditShop"]
+                v = vouchers_left(fs, o.get("uid"), orders).get(o.get("voucher"), 0); used["creditShop"] = min(credit, v); used["creditWallet"] = credit - used["creditShop"]
                 if used["creditWallet"] and used["creditWallet"] > wallet_left(fs, o.get("uid"), orders):
                     if credit == pay["total"]:  # no money was paid
                         fs.set(f"merchOrders/{oid}", {"status": "canceled", "checked": now}); o["status"] = "canceled"

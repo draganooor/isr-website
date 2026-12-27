@@ -763,4 +763,5 @@ export const T = [
 /*760*/ "Dette gavekortet er i kreditten din for ISR Shop: velg «Betal med kreditten min» når du bestiller.",
 /*761*/ "Leveringsland",
 /*762*/ "Velg først leveringslandet ditt.",
+/*763*/ "Bare ett gavekort kan brukes per bestilling.",
 ];

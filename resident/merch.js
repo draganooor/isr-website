@@ -4,8 +4,8 @@
 // (merchOrders/{id}, PayPal custom_id "merch:" + id). total() below must work like total() there.
 // Shown to everyone when public/merchShop.open is true (OPEN in scripts/merch_orders.py), before that only to the test login.
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=81";
-import { VALUE } from "./wheel.js?v=89";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=82";
+import { VALUE } from "./wheel.js?v=90";
 import { preview, loadFont, colorOf } from "./merch-art.js?v=6";
 
 const ORDER = ["sticker", "mug", "cap", "shirt", "hoodie", "tote", "bucket"];
@@ -94,7 +94,7 @@ export async function startMerch(me, acc, unsub) {
     if (view !== "shop") drawCart();
   }, () => {}));
   const redraw = () => { if (view !== "shop") drawCart(); };
-  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "spins"), fsM.where("uid", "==", me.uid)), s => { SPINS = s.docs.map(d => d.data()); redraw(); }, () => {}));
+  unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "spins"), fsM.where("uid", "==", me.uid)), s => { SPINS = s.docs.map(d => ({ id: d.id, ...d.data() })); redraw(); }, () => {}));
   unsub.push(fsM.onSnapshot(fsM.doc(db, "wallet", me.uid), d => { WALLET = d.exists() ? +d.data().available || 0 : 0; redraw(); }, () => {}));
 }
 
@@ -114,16 +114,19 @@ function drawOrders() {
 
 const say = (s, k) => { const m = $("#mMsg"); if (m) { m.textContent = s; m.className = "msg " + (k || ""); } };
 
-// credit in cents: shop vouchers won on the prize wheel plus the Fast-Track credit, less what orders already used
-// (scripts/merch_orders.py checks it again and takes it off)
-function credit() {
-  const won = SPINS.filter(x => VALUE[x.prize] && x.spun && !x.test && !x.claim && !x.payout).reduce((a, x) => a + VALUE[x.prize] * 100, 0);
-  const used = ORDERS.filter(o => ["paid", "production", "shipped"].includes(o.status)).reduce((a, o) => a + (+o.creditShop || 0), 0);
-  const open = ORDERS.filter(o => o.status === "new" && DONE.includes(o.id)).reduce((a, o) => a + (+o.credit || 0), 0);
-  return Math.max(0, Math.max(0, won - used) + Math.round(WALLET * 100) - open);
+// credit in cents: shop vouchers won on the prize wheel, one per order (the best one first), plus the Fast-Track credit
+// (scripts/merch_orders.py checks both again and takes them off)
+const pending = () => ORDERS.filter(o => o.status === "new" && DONE.includes(o.id));
+const worth = x => VALUE[x.prize] * 100;
+function vouchers() {
+  const used = [...ORDERS.filter(o => ["paid", "production", "shipped"].includes(o.status) && +o.creditShop), ...pending()].map(o => o.voucher);
+  return SPINS.filter(x => VALUE[x.prize] && x.spun && !x.test && !x.claim && !x.payout && !used.includes(x.id)).sort((a, b) => worth(b) - worth(a));
 }
+const wallet = () => Math.max(0, Math.round(WALLET * 100) - pending().reduce((a, o) => { const v = SPINS.find(x => x.id === o.voucher); return a + Math.max(0, (+o.credit || 0) - (v ? worth(v) : 0)); }, 0));
+const credit = () => { const [v] = vouchers(); return (v ? worth(v) : 0) + wallet(); }; // for one order
 const creditFor = sum => useCredit ? Math.min(credit(), sum) : 0;
-const creditInfo = () => credit() ? `<p class="small">${t("Your credit")}: <b>${esc(eur(credit()))}</b></p>` : "";
+const oneOnly = () => vouchers().length ? `<br><span class="mute">${t("Only one voucher can be used per order.")}</span>` : "";
+const creditInfo = () => credit() ? `<p class="small">${t("Your credit")}: <b>${esc(eur(vouchers().reduce((a, x) => a + worth(x), wallet())))}</b>${oneOnly()}</p>` : "";
 
 // how much is missing for free shipping, shown in the bar, the cart and beside the address
 const freeInfo = goods => { const f = freeFrom(LAND); return !f ? "" : `<div class="mfree"><p>${goods >= f ? "✓ " + t("Your order ships for free.")
@@ -190,15 +193,15 @@ function addressForm() {
   paypal();
 }
 
-const order = (items, ship, oid) => { const c = creditFor(total(items, ship.country).total);
-  return { uid: ME.uid, slug: ACC.slug, name: ACC.name, items, ship, order: oid, status: "new", t: fsM.serverTimestamp(), ...(c ? { credit: c } : {}) }; };
+const order = (items, ship, oid) => { const c = creditFor(total(items, ship.country).total), [v] = vouchers();
+  return { uid: ME.uid, slug: ACC.slug, name: ACC.name, items, ship, order: oid, status: "new", t: fsM.serverTimestamp(), ...(c ? { credit: c, ...(v ? { voucher: v.id } : {}) } : {}) }; };
 function finished(free) {
   $("#mSent p").textContent = free ? t("Thanks!") : t("Thanks! Your order is in. It goes to print as soon as PayPal confirms the payment.");
   DONE.push(ref.id); CART = []; sent = true; $("#mAddress").innerHTML = ""; go("shop"); }
 
 function drawSum() {
   const s = total(CART, $("#m_country").value), c = s.total == null ? 0 : creditFor(s.total), free = c > 0 && c === s.total;
-  $("#mCredit").classList.toggle("hidden", !credit()); $("#mCredit span").textContent = `${t("Pay with my credit")} (${eur(credit())})`;
+  $("#mCredit").classList.toggle("hidden", !credit()); $("#mCredit span").innerHTML = `${t("Pay with my credit")} (${esc(eur(credit()))})${oneOnly()}`;
   $("#mPP").classList.toggle("hidden", free); $("#mFree").classList.toggle("hidden", !free || !SHOP.ready);
   $("#mSum").innerHTML = freeInfo(s.goods) + `<table class="msum">${row(t("Subtotal"), esc(eur(s.goods)))}${s.total == null ? "" : row(t("Shipping"), esc(eur(s.ship)))
     + (s.vat ? row(t("VAT {pct}%", { pct: SHOP.vat }), esc(eur(s.vat)), "mute") : "") + row(t("Total"), esc(eur(s.total)), "sum") + (c ? row(t("Your credit"), "−" + esc(eur(c))) + row(t("To pay"), esc(eur(s.total - c)), "sum") : "")}</table>`;

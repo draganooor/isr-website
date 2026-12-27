@@ -763,4 +763,5 @@ export const T = [
 /*760*/ "Tento poukaz máš v kredite pre ISR Shop: pri objednávke zvoľ „Zaplatiť mojím kreditom“.",
 /*761*/ "Krajina doručenia",
 /*762*/ "Najprv vyber krajinu doručenia.",
+/*763*/ "Na jednu objednávku sa dá použiť len jeden poukaz.",
 ];
