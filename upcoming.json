@@ -179,6 +179,12 @@
    "end": "2027-05-23T18:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/bixo-20270523T1500.ics"
+  },
+  {
+   "start": "2027-06-27T17:00:00+02:00",
+   "end": "2027-06-27T18:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/bixo-20270627T1500.ics"
   }
  ],
  "carlo-bacchi-dj": [
@@ -266,12 +272,6 @@
   }
  ],
  "dennis-feldmann": [
-  {
-   "start": "2026-12-27T16:00:00+01:00",
-   "end": "2026-12-27T17:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/dennis-feldmann-20261227T1500.ics"
-  },
   {
    "start": "2027-01-30T17:00:00+01:00",
    "end": "2027-01-30T18:00:00+01:00",
