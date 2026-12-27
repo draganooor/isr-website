@@ -760,8 +760,10 @@ export const T = [
 /*757*/ "Tạm tính",
 /*758*/ "Đặt hàng ngay",
 /*759*/ "Cần thanh toán",
-/*760*/ "Phiếu này nằm trong tín dụng ISR Shop của bạn: chọn “Thanh toán bằng tín dụng” khi đặt hàng.",
+/*760*/ "Bạn có thể dùng phiếu này tại ISR Shop: chọn phiếu trong giỏ hàng.",
 /*761*/ "Quốc gia giao hàng",
 /*762*/ "Vui lòng chọn quốc gia giao hàng trước.",
 /*763*/ "Mỗi đơn hàng chỉ dùng được một phiếu.",
+/*764*/ "Phiếu",
+/*765*/ "Không dùng phiếu",
 ];

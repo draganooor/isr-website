@@ -760,8 +760,10 @@ export const T = [
 /*757*/ "Mezisoučet",
 /*758*/ "Objednat",
 /*759*/ "K zaplacení",
-/*760*/ "Tento poukaz máš v kreditu pro ISR Shop: při objednávce zvol „Zaplatit kreditem“.",
+/*760*/ "Tento poukaz můžeš použít v ISR Shopu: vyber ho v košíku.",
 /*761*/ "Země doručení",
 /*762*/ "Nejdřív vyber zemi doručení.",
 /*763*/ "Na jednu objednávku lze použít jen jeden poukaz.",
+/*764*/ "Poukaz",
+/*765*/ "Bez poukazu",
 ];

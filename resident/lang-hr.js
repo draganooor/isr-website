@@ -760,8 +760,10 @@ export const T = [
 /*757*/ "Međuzbroj",
 /*758*/ "Naruči sada",
 /*759*/ "Za platiti",
-/*760*/ "Ovaj bon je u tvom kreditu za ISR Shop: pri narudžbi odaberi „Plati mojim kreditom“.",
+/*760*/ "Ovaj bon možeš iskoristiti u ISR Shopu: odaberi ga u košarici.",
 /*761*/ "Zemlja dostave",
 /*762*/ "Najprije odaberi zemlju dostave.",
 /*763*/ "Po narudžbi se može iskoristiti samo jedan bon.",
+/*764*/ "Bon",
+/*765*/ "Bez bona",
 ];

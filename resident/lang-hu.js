@@ -760,8 +760,10 @@ export const T = [
 /*757*/ "Részösszeg",
 /*758*/ "Megrendelem",
 /*759*/ "Fizetendő",
-/*760*/ "Ez az utalvány az ISR Shop egyenlegedben van: rendeléskor válaszd ezt: „Fizetés a jóváírásomból”.",
+/*760*/ "Ezt az utalványt az ISR Shopban használhatod fel: válaszd ki a kosárban.",
 /*761*/ "Szállítási ország",
 /*762*/ "Először válaszd ki a szállítási országot.",
 /*763*/ "Rendelésenként csak egy utalvány használható fel.",
+/*764*/ "Utalvány",
+/*765*/ "Utalvány nélkül",
 ];

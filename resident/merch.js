@@ -4,8 +4,8 @@
 // (merchOrders/{id}, PayPal custom_id "merch:" + id). total() below must work like total() there.
 // Shown to everyone when public/merchShop.open is true (OPEN in scripts/merch_orders.py), before that only to the test login.
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=82";
-import { VALUE } from "./wheel.js?v=90";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=83";
+import { VALUE } from "./wheel.js?v=91";
 import { preview, loadFont, colorOf } from "./merch-art.js?v=6";
 
 const ORDER = ["sticker", "mug", "cap", "shirt", "hoodie", "tote", "bucket"];
@@ -62,6 +62,7 @@ export async function startMerch(me, acc, unsub) {
   $("#mItems").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (!b) return; const { i, d } = b.dataset, x = CART[+i];
     x.qty = +d ? Math.min(SHOP.maxQty, x.qty + +d) : 0; if (x.qty < 1) CART.splice(+i, 1); drawCart();
     (CART.length ? $(`#mItems [data-i="${i}"][data-d="${d}"]`) || $("#mStepCart h2") : $("#mShopCard h2")).focus(); });
+  $("#mCartSum").addEventListener("change", e => { if (e.target.id !== "mVoucher") return; pick = e.target.value; drawCart(); $("#mVoucher").focus(); });
   box.classList.remove("hidden"); $("#oldShop").classList.add("hidden"); $("#shopCredit").classList.add("away"); // the link to the Spreadshop is only for those without this shop
   const card = (k, color, size, all) => { const p = SHOP.products[k], few = !all && p.colors.length > FEW + 1, z = sizesOf(k, color), cur = z.find(s => s.s === size) || z.find(s => s.s === "L") || z[0];
     return `<button type="button" class="mpic" data-zoom aria-label="${esc(label(k))}">${preview(k, color, acc.name)}</button><h3>${esc(label(k))}</h3><p class="mprice">${esc(eur(p.price + cur.plus))}</p>
@@ -114,7 +115,7 @@ function drawOrders() {
 
 const say = (s, k) => { const m = $("#mMsg"); if (m) { m.textContent = s; m.className = "msg " + (k || ""); } };
 
-// credit in cents: shop vouchers won on the prize wheel, one per order (the best one first), plus the Fast-Track credit
+// credit in cents: shop vouchers won on the prize wheel, one per order (chosen in the cart, the best one first), plus the Fast-Track credit
 // (scripts/merch_orders.py checks both again and takes them off)
 const pending = () => ORDERS.filter(o => o.status === "new" && DONE.includes(o.id));
 const worth = x => VALUE[x.prize] * 100;
@@ -123,10 +124,17 @@ function vouchers() {
   return SPINS.filter(x => VALUE[x.prize] && x.spun && !x.test && !x.claim && !x.payout && !used.includes(x.id)).sort((a, b) => worth(b) - worth(a));
 }
 const wallet = () => Math.max(0, Math.round(WALLET * 100) - pending().reduce((a, o) => { const v = SPINS.find(x => x.id === o.voucher); return a + Math.max(0, (+o.credit || 0) - (v ? worth(v) : 0)); }, 0));
-const credit = () => { const [v] = vouchers(); return (v ? worth(v) : 0) + wallet(); }; // for one order
-const creditFor = sum => useCredit ? Math.min(credit(), sum) : 0;
-const oneOnly = () => vouchers().length ? `<br><span class="mute">${t("Only one voucher can be used per order.")}</span>` : "";
-const creditInfo = () => credit() ? `<p class="small">${t("Your credit")}: <b>${esc(eur(vouchers().reduce((a, x) => a + worth(x), wallet())))}</b>${oneOnly()}</p>` : "";
+let pick = null; // null: not chosen yet, "": no voucher, or the id
+const voucher = () => { const l = vouchers(); return pick === "" ? null : l.find(x => x.id === pick) || l[0] || null; };
+// {v, off, credit, pay} for an order of this sum: first the voucher, then the credit
+function paid(sum) { const v = voucher(), off = v ? Math.min(worth(v), sum) : 0, c = useCredit ? Math.min(wallet(), sum - off) : 0; return { v, off, credit: c, pay: sum - off - c }; }
+const vName = v => t({ shop: "€10 shop voucher", shop15: "€15 shop voucher", shop5: "€5 shop voucher", shop10: "€10 shop voucher" }[v.prize]);
+const vDate = v => v.charge ? " · " + new Date(v.charge + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", day: "numeric", month: "short" }) : "";
+function voucherPick() {
+  const l = vouchers(), v = voucher(); if (!l.length) return "";
+  return `<div class="mland"><label for="mVoucher">${t("Voucher")}</label><select id="mVoucher">${l.map(x => `<option value="${esc(x.id)}"${x === v ? " selected" : ""}>${esc(vName(x) + vDate(x))}</option>`).join("")}<option value=""${v ? "" : " selected"}>${t("No voucher")}</option></select>
+    <p class="mute small">${t("Only one voucher can be used per order.")}</p></div>`;
+}
 
 // how much is missing for free shipping, shown in the bar, the cart and beside the address
 const freeInfo = goods => { const f = freeFrom(LAND); return !f ? "" : `<div class="mfree"><p>${goods >= f ? "✓ " + t("Your order ships for free.")
@@ -158,7 +166,7 @@ function drawCart() {
       <span class="mqty"><button type="button" data-i="${i}" data-d="-1" aria-label="${esc(x.qty > 1 ? "−1" : t("Remove"))}">−</button><b>${x.qty}</b><button type="button" data-i="${i}" data-d="1" aria-label="+1"${x.qty >= SHOP.maxQty ? " disabled" : ""}>+</button>
         <button type="button" class="mdel" data-i="${i}" data-d="0">${t("Remove")}</button></span>
       <b class="msumline">${esc(eur(total([x]).goods))}</b></li>`; }).join("");
-    $("#mCartSum").innerHTML = freeInfo(goods) + `<table class="msum">${row(t("Subtotal"), esc(eur(goods)), "sum")}</table>` + creditInfo();
+    $("#mCartSum").innerHTML = freeInfo(goods) + `<table class="msum">${row(t("Subtotal"), esc(eur(goods)), "sum")}${voucher() ? row(esc(vName(voucher())), "−" + esc(eur(worth(voucher())))) : ""}</table>` + voucherPick();
   }
   if (view === "address") { if (!$("#mForm")) addressForm(); drawSum(); }
 }
@@ -193,18 +201,18 @@ function addressForm() {
   paypal();
 }
 
-const order = (items, ship, oid) => { const c = creditFor(total(items, ship.country).total), [v] = vouchers();
-  return { uid: ME.uid, slug: ACC.slug, name: ACC.name, items, ship, order: oid, status: "new", t: fsM.serverTimestamp(), ...(c ? { credit: c, ...(v ? { voucher: v.id } : {}) } : {}) }; };
+const order = (items, ship, oid) => { const p = paid(total(items, ship.country).total), c = p.off + p.credit;
+  return { uid: ME.uid, slug: ACC.slug, name: ACC.name, items, ship, order: oid, status: "new", t: fsM.serverTimestamp(), ...(c ? { credit: c, ...(p.v ? { voucher: p.v.id } : {}) } : {}) }; };
 function finished(free) {
   $("#mSent p").textContent = free ? t("Thanks!") : t("Thanks! Your order is in. It goes to print as soon as PayPal confirms the payment.");
-  DONE.push(ref.id); CART = []; sent = true; $("#mAddress").innerHTML = ""; go("shop"); }
+  DONE.push(ref.id); CART = []; pick = null; sent = true; $("#mAddress").innerHTML = ""; go("shop"); }
 
 function drawSum() {
-  const s = total(CART, $("#m_country").value), c = s.total == null ? 0 : creditFor(s.total), free = c > 0 && c === s.total;
-  $("#mCredit").classList.toggle("hidden", !credit()); $("#mCredit span").innerHTML = `${t("Pay with my credit")} (${esc(eur(credit()))})${oneOnly()}`;
+  const s = total(CART, $("#m_country").value), p = paid(s.total || 0), free = s.total > 0 && !p.pay;
+  $("#mCredit").classList.toggle("hidden", !wallet()); $("#mCredit span").textContent = `${t("Pay with my credit")} (${eur(wallet())})`;
   $("#mPP").classList.toggle("hidden", free); $("#mFree").classList.toggle("hidden", !free || !SHOP.ready);
   $("#mSum").innerHTML = freeInfo(s.goods) + `<table class="msum">${row(t("Subtotal"), esc(eur(s.goods)))}${s.total == null ? "" : row(t("Shipping"), esc(eur(s.ship)))
-    + (s.vat ? row(t("VAT {pct}%", { pct: SHOP.vat }), esc(eur(s.vat)), "mute") : "") + row(t("Total"), esc(eur(s.total)), "sum") + (c ? row(t("Your credit"), "−" + esc(eur(c))) + row(t("To pay"), esc(eur(s.total - c)), "sum") : "")}</table>`;
+    + (s.vat ? row(t("VAT {pct}%", { pct: SHOP.vat }), esc(eur(s.vat)), "mute") : "") + row(t("Total"), esc(eur(s.total)), "sum") + (p.v ? row(esc(vName(p.v)), "−" + esc(eur(p.off))) : "") + (p.credit ? row(t("Your credit"), "−" + esc(eur(p.credit))) : "") + (p.pay < s.total ? row(t("To pay"), esc(eur(p.pay)), "sum") : "")}</table>`;
 }
 
 // the address as it goes to the printer, or null with the first empty field focused
@@ -247,4 +255,4 @@ async function paypal() {
   } catch (err) { pp = null; if ($("#mPP")) $("#mPP").innerHTML = `<p class="mute small">${t("Could not load right now. Please try again later.")}</p>`; }
 }
 
-export function stopMerch() { started = sent = false; view = "shop"; SHOP = null; CART = []; ORDERS = []; const b = $("#miniShop"); if (b) { b.innerHTML = ""; b.classList.add("hidden"); } $("#oldShop")?.classList.remove("hidden"); $("#shopCredit")?.classList.remove("away"); SPINS = []; WALLET = 0; DONE = []; useCredit = true; LAND = ""; }
+export function stopMerch() { started = sent = false; view = "shop"; SHOP = null; CART = []; ORDERS = []; const b = $("#miniShop"); if (b) { b.innerHTML = ""; b.classList.add("hidden"); } $("#oldShop")?.classList.remove("hidden"); $("#shopCredit")?.classList.remove("away"); SPINS = []; WALLET = 0; DONE = []; useCredit = true; LAND = ""; pick = null; }
