@@ -203,6 +203,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
       <button role="tab" data-tab="mixcloud" aria-selected="false">Mixcloud</button>
       <button role="tab" data-tab="soundcloud" aria-selected="false">SoundCloud</button>
       <button role="tab" data-tab="merch" aria-selected="false">ISR Shop</button>
+      <button role="tab" data-tab="gift" aria-selected="false" class="hidden">Shop voucher</button>
       <button role="tab" data-tab="push" aria-selected="false">Push Message</button>
       <button role="tab" data-tab="invite" aria-selected="false">Invite friends</button>
       <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
@@ -424,6 +425,9 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
       <div class="card hidden" id="shopCredit"></div>
     </div>
 
+    <!-- shop voucher as a gift from family and friends (resident/gift.js, Dragan 27.12.2026) -->
+    <div data-panel="gift" class="hidden"><div id="giftBox"><p class="mute small">Loading…</p></div></div>
+
     <!-- Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026) -->
     <div data-panel="invite" class="hidden"><div id="refBox"><p class="mute small">Loading…</p></div></div>
 
@@ -436,6 +440,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=165"></script>
+<script type="module" src="app.js?v=166"></script>
 </body>
 </html>

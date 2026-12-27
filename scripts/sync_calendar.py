@@ -680,6 +680,11 @@ def main():
             print(paypal_archive.run(s, project))
         except Exception as e:
             print("paypal archive failed:", e)
+        try:  # shop vouchers bought as a gift for a resident: check PayPal, add them to the wallet (gifts.py)
+            import gifts
+            print(gifts.run(s, project))
+        except Exception as e:
+            print("gifts failed:", type(e).__name__)
         try:  # push messages booked in Mission Control: check PayPal / prize ticket, mail ISR (paypal_push.py)
             import paypal_push
             print(paypal_push.run(s, project))

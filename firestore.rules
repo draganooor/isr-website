@@ -364,7 +364,22 @@ service cloud.firestore {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow write: if false;
     }
-    // credit per login {earned, pending, spent, available} in euros, written only by scripts/referrals.py
+    // Shop voucher as a gift for a resident (Dragan 27.12.2026, gift/gift.js): anyone with the resident's link writes it with
+    // the PayPal order before the payment; only scripts/gifts.py marks it paid (uid) after checking PayPal itself.
+    match /gifts/{id} {
+      allow read: if admin() || (signedIn() && resource.data.get('uid', '') == request.auth.uid);
+      allow create: if request.resource.data.keys().hasOnly(['code', 'amount', 'from', 'order', 'status', 't'])
+        && request.resource.data.code is string && request.resource.data.code.matches('[A-Za-z0-9_-]{8,40}')
+        && exists(/databases/$(db)/documents/refCodes/$(request.resource.data.code))
+        // 1 € only for the test login, to try a real payment
+        && (request.resource.data.amount in [35, 50, 75, 100, 150] || (request.resource.data.amount == 1
+            && get(/databases/$(db)/documents/refCodes/$(request.resource.data.code)).data.slug == 'isr-test'))
+        && request.resource.data.from is string && request.resource.data.from.size() <= 60
+        && request.resource.data.order is string && request.resource.data.order.size() > 0 && request.resource.data.order.size() <= 64
+        && request.resource.data.status == 'new' && request.resource.data.t == request.time;
+      allow update, delete: if admin();
+    }
+    // credit per login {earned, pending, spent, available, refund} in euros, written only by scripts/referrals.py
     match /wallet/{uid} {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
       allow write: if false;
