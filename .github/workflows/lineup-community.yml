@@ -1,0 +1,19 @@
+name: Line-up poster to Resident Chat
+on:
+  push:
+    branches: [claude/project-thread-0m9aju]
+    paths: [scripts/lineup_community.json]
+permissions:
+  contents: read
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth pillow
+      - run: cd scripts && python -u lineup_community.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
