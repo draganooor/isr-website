@@ -761,4 +761,6 @@ export const T = [
 /*758*/ "Đặt hàng ngay",
 /*759*/ "Cần thanh toán",
 /*760*/ "Phiếu này nằm trong tín dụng ISR Shop của bạn: chọn “Thanh toán bằng tín dụng” khi đặt hàng.",
+/*761*/ "Quốc gia giao hàng",
+/*762*/ "Vui lòng chọn quốc gia giao hàng trước.",
 ];

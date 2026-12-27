@@ -40,20 +40,19 @@ BLOCKED = "RU BY EC CU IR SY KP".split()
 # colors (resident/merch/catalog.json): colour -> size -> Printful variant id, only what Printful also makes in Europe. PLUS: surcharge for large sizes in cents.
 PLUS = {"2XL": 200, "3XL": 400, "4XL": 600, "5XL": 800}
 PRODUCTS = {
-    "sticker": {"price": 3490, "pack": 10, "files": {"default": "sticker"}},  # kiss-cut 4x4 in, the background is part of the print
+    "sticker": {"price": 3690, "pack": 10, "files": {"default": "sticker"}},  # kiss-cut 4x4 in, the background is part of the print
     "mug": {"price": 1990, "pack": 1, "files": {"default": "mug"}},           # glossy 11 oz: black, white, white with a coloured inside
     # Yupoong 6245CM. Printed (DTFlex), the logo is too fine for embroidery; a printed cap can't have anything on the back.
     "cap": {"price": 3490, "pack": 1, "files": {"front_dtf_hat": "cap"}},
     "shirt": {"price": 3490, "pack": 1, "files": {"front": "shirt", "back": "back"}},    # Bella + Canvas 3001
     "hoodie": {"price": 5990, "pack": 1, "files": {"front": "hoodie", "back": "back"}},  # Gildan 18500
-    "tote": {"price": 2990, "pack": 1, "files": {"front": "tote", "back": "toteback"}},  # Econscious EC8000
+    "tote": {"price": 3190, "pack": 1, "files": {"front": "tote", "back": "toteback"}},  # Econscious EC8000
     "bucket": {"price": 3990, "pack": 1, "files": {"front_dtf_hat": "bucket"}},          # Stanley/Stella STAU893
 }
 with open(os.path.join(ROOT, "resident", "merch", "catalog.json"), encoding="utf-8") as f:
     for k, v in json.load(f)["products"].items():
         PRODUCTS[k]["colors"] = v
 MAX_QTY = 20
-FREE = 10000  # no shipping costs from this value of goods on, net like all prices (Dragan, 27.12.2026)
 # Printful's flat rates in US cents: first piece, each further piece (printful.com/shipping, 27.10.2026)
 RATES = {
     "eu": {"sticker": (429, 10), "mug": (539, 205), "cap": (499, 145), "shirt": (499, 145), "hoodie": (729, 240)},
@@ -69,6 +68,9 @@ for r in RATES.values():  # Printful ships both at the price of a cap (27.12.202
     r["tote"] = r["bucket"] = r["cap"]
 ZONE = {**{c: "eu" for c in EU}, "GB": "uk", "US": "us", "CA": "ca", "AU": "au", "NZ": "au", "JP": "jp",
         "CH": "efta", "NO": "efta", "IS": "efta", "LI": "efta"}  # every other country: "world"
+# No shipping costs from this value of goods on, net like all prices (Dragan, 27.12.2026): 100 € where shipping is cheapest for
+# the DJs' usual countries (EU, UK), elsewhere as much higher as it takes for ISR to keep about the same per order.
+FREE = {"eu": 10000, "uk": 10000, "us": 11000, "jp": 11000, "efta": 12000, "ca": 12000, "au": 12000, "world": 16000}
 USD = 1.05  # dollars per euro, a little below the real rate so that shipping never costs ISR more than the DJ pays
 
 
@@ -105,7 +107,7 @@ def total(items, country):
     # the dearest first piece, every other piece at its own rate for further pieces
     first = max(pieces, key=lambda x: (rate[x[0]][0] - rate[x[0]][1], x[0]))[0]
     ship = rate[first][0] - rate[first][1] + sum(rate[k][1] * n for k, n in pieces)
-    if goods >= FREE:
+    if goods >= FREE[ZONE.get(country, "world")]:
         ship = 0
     vat = (((goods + ship) * VAT + 50) // 100) if country in EU else 0
     return {"goods": goods, "ship": ship, "vat": vat, "total": goods + ship + vat}

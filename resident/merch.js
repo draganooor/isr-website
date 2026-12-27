@@ -4,8 +4,8 @@
 // (merchOrders/{id}, PayPal custom_id "merch:" + id). total() below must work like total() there.
 // Shown to everyone when public/merchShop.open is true (OPEN in scripts/merch_orders.py), before that only to the test login.
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=80";
-import { VALUE } from "./wheel.js?v=88";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=81";
+import { VALUE } from "./wheel.js?v=89";
 import { preview, loadFont, colorOf } from "./merch-art.js?v=6";
 
 const ORDER = ["sticker", "mug", "cap", "shirt", "hoodie", "tote", "bucket"];
@@ -23,13 +23,20 @@ const STATES = {
 const LANDS = ("AD AE AL AM AR AT AU AZ BA BB BD BE BG BH BM BN BO BR BS BZ CA CH CL CN CO CR CY CZ DE DK DO DZ EE EG ES FI FJ FR GB GE GH GI GR GT HK HN HR HU ID IE IL IN IS IT JM JO JP KE KH KR KW KZ LA LB LI LK LT LU LV " +
   "MA MC MD ME MG MK MN MO MT MU MV MX MY NG NI NL NO NP NZ OM PA PE PH PK PL PT PY QA RO RS RW SA SE SG SI SK SM SN SV TH TN TR TT TW TZ UA UG US UY UZ VN XK ZA ZM ZW").split(" ");
 
-let started = false, SHOP = null, CART = [], ORDERS = [], ME = null, ACC = null, pp = null, ref = null, sent = false, SPINS = [], WALLET = 0, DONE = [], useCredit = true;
+let started = false, SHOP = null, CART = [], ORDERS = [], ME = null, ACC = null, pp = null, ref = null, sent = false, SPINS = [], WALLET = 0, DONE = [], useCredit = true, LAND = "";
+
+const zone = c => SHOP.zone[c] || "world";
+const freeFrom = c => c && SHOP.free ? SHOP.free[zone(c)] : 0; // free shipping starts later where it costs more
+const landOptions = () => { const names = new Intl.DisplayNames([LOC], { type: "region" });
+  return LANDS.filter(c => !SHOP.blocked.includes(c)).map(c => [c, names.of(c)]).sort((a, b) => a[1].localeCompare(b[1], LOC)).map(([c, n]) => `<option value="${c}"${LAND === c ? " selected" : ""}>${esc(n)}</option>`).join(""); };
+function setLand(c) { LAND = c; try { localStorage.setItem("isr-merch-land", c); } catch (e) { /* private window */ } }
+function drawLand() { const f = freeFrom(LAND); $("#mLand").value = LAND; $("#mLandFree").innerHTML = f ? t("Free shipping from {amount}.", { amount: `<b>${esc(eur(f))}</b>` }) : ""; }
 
 function total(items, country) {
   const goods = items.reduce((a, i) => { const p = SHOP.products[i.p]; return a + (p.price + p.colors.find(x => x.c === i.color).sizes.find(s => s.s === i.size).plus) * i.qty; }, 0);
   if (!country) return { goods };
-  const rate = SHOP.ship[SHOP.zone[country] || "world"];
-  const ship = SHOP.free && goods >= SHOP.free ? 0 : Math.max(...items.map(i => rate[i.p][0] - rate[i.p][1])) + items.reduce((a, i) => a + rate[i.p][1] * i.qty * SHOP.products[i.p].pack, 0);
+  const rate = SHOP.ship[zone(country)], free = freeFrom(country);
+  const ship = free && goods >= free ? 0 : Math.max(...items.map(i => rate[i.p][0] - rate[i.p][1])) + items.reduce((a, i) => a + rate[i.p][1] * i.qty * SHOP.products[i.p].pack, 0);
   const vat = SHOP.eu.includes(country) ? Math.floor(((goods + ship) * SHOP.vat + 50) / 100) : 0;
   return { goods, ship, vat, total: goods + ship + vat };
 }
@@ -40,13 +47,17 @@ export async function startMerch(me, acc, unsub) {
   try { const d = await fsM.getDoc(fsM.doc(db, "public", "merchShop")); SHOP = d.exists() ? d.data() : null; await loadFont(); }
   catch (err) { SHOP = null; }
   if (!started || ME !== me || !SHOP || !(SHOP.open || acc.test) || !Object.values(SHOP.products).every(p => p.colors)) return;
+  try { const c = localStorage.getItem("isr-merch-land"); if (LANDS.includes(c) && !SHOP.blocked.includes(c)) LAND = c; } catch (e) { /* private window */ }
   box.innerHTML = `<div class="card hidden" id="mSent"><p class="msg ok" role="status" style="margin:0">${t("Thanks! Your order is in. It goes to print as soon as PayPal confirms the payment.")}</p></div>
     <div class="card" id="mShopCard"><h2 tabindex="-1">${t("Your personal merch")}</h2>
-      <p>${t("Made just for you with your DJ name and shipped worldwide.")}${SHOP.free ? ` ${t("Free shipping from {amount}.", { amount: esc(eur(SHOP.free)) })}` : ""}</p><div class="mshop" id="mShop"></div></div>
+      <p>${t("Made just for you with your DJ name and shipped worldwide.")}</p>
+      <div class="mland"><label for="mLand">${t("Delivery country")}</label><select id="mLand"><option value=""></option>${landOptions()}</select><p id="mLandFree" class="small" role="status"></p></div><div class="mshop" id="mShop"></div></div>
     <div class="card hidden" id="mStepCart"><h2 tabindex="-1">${t("Your cart")}</h2><ul class="list" id="mItems"></ul><div id="mCartSum"></div>
       <div class="actions"><button type="button" class="btn" data-go="address">${t("Continue")} →</button><button type="button" class="btn ghost" data-go="shop">${t("Keep shopping")}</button></div></div>
     <div class="card hidden" id="mStepAddress"><button type="button" class="btn ghost" data-go="cart">← ${t("Your cart")}</button><h2 tabindex="-1" style="margin-top:18px">${t("Shipping address")}</h2><div id="mAddress"></div></div>
     <div class="card hidden" id="mOrders"></div><div class="mbar hidden" id="mBar" role="status"></div>`;
+  drawLand();
+  $("#mLand").addEventListener("change", e => { setLand(e.target.value); $("#mAddress").innerHTML = ""; drawLand(); drawCart(); });
   box.onclick = e => { const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go); };
   $("#mItems").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (!b) return; const { i, d } = b.dataset, x = CART[+i];
     x.qty = +d ? Math.min(SHOP.maxQty, x.qty + +d) : 0; if (x.qty < 1) CART.splice(+i, 1); drawCart();
@@ -72,12 +83,15 @@ export async function startMerch(me, acc, unsub) {
     if (e.target.closest("[data-zoom]")) return zoom(el);
     if (e.target.closest("[data-more]")) { el.dataset.all = "1"; draw(el, el.dataset.c); el.querySelectorAll("[data-color]")[FEW].focus(); return; }
     if (!e.target.closest("[data-add]")) return;
+    if (!LAND) { $("#mLandFree").textContent = t("Please choose your delivery country first."); $("#mLand").focus(); $("#mShopCard h2").scrollIntoView({ block: "start" }); return; }
     const p = el.dataset.p, color = el.dataset.c, size = el.querySelector("[data-size]")?.value || "", have = CART.find(i => i.p === p && i.color === color && i.size === size);
     if (have) have.qty = Math.min(SHOP.maxQty, have.qty + 1); else CART.push({ p, color, size, qty: 1 });
     sent = false; drawCart();
     const b = e.target.closest("[data-add]"); b.textContent = "✓ " + t("Your cart"); setTimeout(() => { if (b.isConnected) b.textContent = t("Add to cart"); }, 1500); });
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "merchOrders"), fsM.where("uid", "==", me.uid)), s => {
-    ORDERS = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.t?.seconds || 0) - (a.t?.seconds || 0)); drawOrders(); if (view !== "shop") drawCart();
+    ORDERS = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.t?.seconds || 0) - (a.t?.seconds || 0)); drawOrders();
+    const c = ORDERS.find(o => o.ship)?.ship.country; if (!LAND && LANDS.includes(c)) { LAND = c; drawLand(); }
+    if (view !== "shop") drawCart();
   }, () => {}));
   const redraw = () => { if (view !== "shop") drawCart(); };
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "spins"), fsM.where("uid", "==", me.uid)), s => { SPINS = s.docs.map(d => d.data()); redraw(); }, () => {}));
@@ -112,8 +126,8 @@ const creditFor = sum => useCredit ? Math.min(credit(), sum) : 0;
 const creditInfo = () => credit() ? `<p class="small">${t("Your credit")}: <b>${esc(eur(credit()))}</b></p>` : "";
 
 // how much is missing for free shipping, shown in the bar, the cart and beside the address
-const freeInfo = goods => !SHOP.free ? "" : `<div class="mfree"><p>${goods >= SHOP.free ? "✓ " + t("Your order ships for free.")
-  : t("Only {amount} to go for free shipping", { amount: `<b>${esc(eur(SHOP.free - goods))}</b>` })}</p><span><i style="width:${Math.min(100, goods / SHOP.free * 100)}%"></i></span></div>`;
+const freeInfo = goods => { const f = freeFrom(LAND); return !f ? "" : `<div class="mfree"><p>${goods >= f ? "✓ " + t("Your order ships for free.")
+  : t("Only {amount} to go for free shipping", { amount: `<b>${esc(eur(f - goods))}</b>` })}</p><span><i style="width:${Math.min(100, goods / f * 100)}%"></i></span></div>`; };
 const row = (a, b, c = "") => `<tr class="${c}"><td>${a}</td><td>${b}</td></tr>`;
 
 // "shop" with the products, "cart", or "address" with the payment
@@ -126,12 +140,12 @@ function go(v) {
 }
 
 function drawCart() {
-  if (!CART.length && view !== "shop") view = "shop";
+  if ((!CART.length || !LAND) && view !== "shop") view = "shop";
   $("#mShopCard").classList.toggle("hidden", view !== "shop");
   $("#mOrders").classList.toggle("away", view !== "shop");
   $("#mStepCart").classList.toggle("hidden", view !== "cart");
   $("#mStepAddress").classList.toggle("hidden", view !== "address");
-  $("#mSent").classList.toggle("hidden", !sent);
+  $("#mSent").classList.toggle("hidden", !sent); drawLand();
   const { goods } = total(CART), n = CART.reduce((a, i) => a + i.qty, 0), bar = $("#mBar");
   bar.classList.toggle("hidden", view !== "shop" || !n);
   bar.innerHTML = n ? `<div><button type="button" class="btn" data-go="cart">${t("Your cart")} (${n}) · ${esc(eur(goods))}</button></div>${freeInfo(goods)}` : "";
@@ -148,11 +162,10 @@ function drawCart() {
 
 // only built once, so nothing typed gets lost
 function addressForm() {
-  const names = new Intl.DisplayNames([LOC], { type: "region" }), last = ORDERS.find(o => o.ship)?.ship || {};
-  const lands = LANDS.filter(c => !SHOP.blocked.includes(c)).map(c => [c, names.of(c)]).sort((a, b) => a[1].localeCompare(b[1], LOC));
+  const old = ORDERS.find(o => o.ship)?.ship || {}, last = old.country === LAND ? old : { name: old.name, phone: old.phone }; // an old address only fits its own country
   const f = (id, text, auto, req = true, max = 100) => `<div><label for="m_${id}">${text}</label><input id="m_${id}" name="${id}" autocomplete="shipping ${auto}" maxlength="${max}"${req ? " required" : ""} value="${esc(last[id] || "")}"></div>`;
   $("#mAddress").innerHTML = `<form id="mForm" onsubmit="return false">
-      <label for="m_country">${t("Country")}</label><select id="m_country" name="country" autocomplete="shipping country" required><option value=""></option>${lands.map(([c, n]) => `<option value="${c}"${last.country === c ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
+      <label for="m_country">${t("Country")}</label><select id="m_country" name="country" autocomplete="shipping country" required><option value=""></option>${landOptions()}</select>
       ${f("name", t("First and last name"), "name")}${f("address1", t("Street and house number"), "address-line1")}${f("address2", t("Address line 2 (optional)"), "address-line2", false)}
       <div class="row">${f("zip", t("Postcode"), "postal-code", false, 20)}${f("city", t("City"), "address-level2")}</div>
       <div id="mState" class="hidden"><label for="m_state">${t("State / province")}</label><select id="m_state" name="state" autocomplete="shipping address-level1"></select></div>
@@ -166,7 +179,7 @@ function addressForm() {
     $("#m_state").innerHTML = l ? `<option value=""></option>` + l.split(" ").map(x => `<option${keep === x ? " selected" : ""}>${x}</option>`).join("") : "";
     $("#mCustoms").classList.toggle("hidden", !c || SHOP.eu.includes(c)); };
   states(last.state);
-  $("#m_country").addEventListener("change", () => { states(); drawSum(); });
+  $("#m_country").addEventListener("change", e => { setLand(e.target.value); drawLand(); states(); drawSum(); });
   $("#mCredit input").checked = useCredit; $("#mCredit input").addEventListener("change", e => { useCredit = e.target.checked; drawSum(); });
   $("#mFree").addEventListener("click", async e => { // everything paid with credit
     const to = address(), b = e.target; if (!to) return;
@@ -231,4 +244,4 @@ async function paypal() {
   } catch (err) { pp = null; if ($("#mPP")) $("#mPP").innerHTML = `<p class="mute small">${t("Could not load right now. Please try again later.")}</p>`; }
 }
 
-export function stopMerch() { started = sent = false; view = "shop"; SHOP = null; CART = []; ORDERS = []; const b = $("#miniShop"); if (b) { b.innerHTML = ""; b.classList.add("hidden"); } $("#oldShop")?.classList.remove("hidden"); $("#shopCredit")?.classList.remove("away"); SPINS = []; WALLET = 0; DONE = []; useCredit = true; }
+export function stopMerch() { started = sent = false; view = "shop"; SHOP = null; CART = []; ORDERS = []; const b = $("#miniShop"); if (b) { b.innerHTML = ""; b.classList.add("hidden"); } $("#oldShop")?.classList.remove("hidden"); $("#shopCredit")?.classList.remove("away"); SPINS = []; WALLET = 0; DONE = []; useCredit = true; LAND = ""; }

@@ -761,4 +761,6 @@ export const T = [
 /*758*/ "Demana ara",
 /*759*/ "A pagar",
 /*760*/ "Aquest val és al teu crèdit per a l'ISR Shop: tria «Paga amb el meu crèdit» quan facis la comanda.",
+/*761*/ "País de lliurament",
+/*762*/ "Tria primer el país de lliurament.",
 ];
