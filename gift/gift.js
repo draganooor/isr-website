@@ -125,12 +125,13 @@ async function start() {
     await auth.authStateReady(); // a DJ who is logged in stays logged in
     const u = auth.currentUser || (await authM.signInAnonymously(auth)).user;
     await drawCard(c, now);
-    const blob = await new Promise((ok, bad) => c.toBlob(b => b ? ok(b) : bad(new Error("no picture")), "image/jpeg", .9));
+    // not toBlob: browsers put it off for seconds while the PayPal window is in front
+    const url = c.toDataURL("image/jpeg", .9), blob = await (await fetch(url)).blob();
     const path = `gifts/${u.uid}/${id}.jpg`;
     await stM.uploadBytes(stM.ref(st, path), blob, { contentType: "image/jpeg" });
     await fsM.setDoc(fsM.doc(db, "gifts", id), { code: to, amount: now.amount, from: now.from, message: now.message, email, lang: LANG, send, card: path,
       by: u.uid, pay, order: oid, status: "new", t: fsM.serverTimestamp() });
-    return { id, name, amount: now.amount, self: !send, url: c.toDataURL("image/jpeg", .9), order: oid, from: now.from, message: now.message, email, to };
+    return { id, name, amount: now.amount, self: !send, url, order: oid, from: now.from, message: now.message, email, to };
   }
 
   const byCard = Object.keys(links).length > 0, pay = $("#gPay");

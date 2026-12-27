@@ -8,7 +8,8 @@ export const eur = x => new Intl.NumberFormat(LOC, { style: "currency", currency
 const GOLD = "#f6c263", SOFT = "#cfc6b6", F = "Inter, 'Helvetica Neue', Arial, sans-serif";
 let logo = null;
 async function ready() {
-  await Promise.all(["200", "300", "500", "600"].map(w => document.fonts.load(`${w} 40px Inter`))).catch(() => {});
+  // a slow font server must not hold up the card or the payment
+  await Promise.race([Promise.all(["200", "300", "500", "600"].map(w => document.fonts.load(`${w} 40px Inter`))).catch(() => {}), new Promise(ok => setTimeout(ok, 2000))]);
   if (!logo) { const i = new Image(); i.src = new URL("../img/logo-512.png", import.meta.url).href; await i.decode(); logo = i; }
 }
 // lines that fit the width; languages without spaces break between characters
