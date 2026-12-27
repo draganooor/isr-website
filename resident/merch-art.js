@@ -60,9 +60,11 @@ function bagBack(name, color, x, y, s) {
   const n = djName(name, 0, 1, tone(color), true), k = s / 1000;
   return `<g transform="translate(${x} ${y + (s - n.bottom * k) / 2}) scale(${k})">${n.svg}</g>`;
 }
+// caps: the print area is only 2 in high, so the text is smaller and closer to get a larger logo (Dragan, 27.12.2026)
+const CAP = { withResident: true, k: .75, at: 865 };
 // front, 1000 wide, placed with its upper edge at y, centred on x: scale at most max, never higher than h
-function front(name, color, x, y, max, h, { k = 1, withResident = false } = {}) {
-  const p = tone(color), n = djName(name, 970, k, p, withResident), s = Math.min(max, h / (n.bottom + 35));
+function front(name, color, x, y, max, h, { k = 1, withResident = false, at = 970 } = {}) {
+  const p = tone(color), n = djName(name, at, k, p, withResident), s = Math.min(max, h / (n.bottom + 35));
   return `<g transform="translate(${x - 500 * s} ${y + 20 * s}) scale(${s})"><g transform="translate(50 -50) scale(.9)">${logo(p)}</g>${n.svg}</g>`;
 }
 // sticker, 1280 x 1280
@@ -72,7 +74,7 @@ const inner = {
   sticker: (name, c) => `<g transform="scale(${1800 / 1280})">${sticker(name, c)}</g>`,
   // the print goes around the mug: front on the left (handle on the left), RESIDENT on the other side
   mug: (name, c) => (c === "black" ? `<rect width="2700" height="1050" fill="#000"/>` : "") + front(name, c, 470, 121, .66, 850) + resident(1920, 451, 620, tone(c)),
-  cap: (name, c) => front(name, c, 750, 0, .6, 600, { withResident: true }),
+  cap: (name, c) => front(name, c, 750, 0, .6, 600, CAP),
   shirt: (name, c) => front(name, c, 1800, 0, 3.6, 4800, { k: .9 }),
   hoodie: (name, c) => front(name, c, 2100, 0, 3.5, 4200),
   back: (name, c) => resident(150, 100, 3300, tone(c)),
@@ -89,7 +91,7 @@ const turn = (body, x, y, a) => `<g transform="rotate(${a} ${x} ${y})">${body}</
 const looks = {
   sticker: (name, c) => [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" aria-hidden="true"><rect x="52" y="60" width="500" height="500" rx="58" transform="rotate(-4 300 300)" opacity=".18"/><g transform="rotate(-4 300 300) translate(50 50) scale(${500 / 1280})">${sticker(name, c)}</g></svg>`],
   mug: (name, c) => [photo("mug-" + c, front(name, c, 388, 167, .228, 320)), photo("mug-" + c, resident(105, 260, 214, tone(c)), true)],
-  cap: (name, c) => [photo("cap-" + c, front(name, c, 298, 173, .153, 153, { withResident: true }))],
+  cap: (name, c) => [photo("cap-" + c, front(name, c, 298, 173, .153, 153, CAP))],
   shirt: (name, c) => [photo("shirt-" + c, front(name, c, 301, 94, .206, 330, { k: .9 })), photo(`shirt-${c}-back`, turn(resident(184, 99, 200, tone(c)), 284, 99, 2))],
   hoodie: (name, c) => [photo("hoodie-" + c, front(name, c, 298, 144, .184, 225)), photo(`hoodie-${c}-back`, turn(resident(205, 170, 178, tone(c)), 294, 170, 1.5))],
   tote: (name, c) => [photo("tote-" + c, bagFront(c, 178, 280, 241)), photo("tote-" + c, bagBack(name, c, 178, 280, 241))],
