@@ -2,7 +2,7 @@
 // payment, everyone else on the 1st; payment is never mentioned). The prize was already drawn on the server (scripts/prize_wheel.py, odds in wheel.json); the wheel only turns to it. Spinning = spun: true on the
 // own ticket (firestore.rules, spins/{id}), allowed once and only while the ticket is valid.
 import { db, fsM, $, esc, niceError } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=82";
+import { t, LOC } from "./i18n.js?v=83";
 
 // prizes won from this moment on (except the shop vouchers) can only be used from the month after the win on, with an
 // active residency (Dragan 19.12.2026); same date in scripts/booking_rules.mjs, paypal_push.py, mixcloud_archive.py
@@ -48,7 +48,7 @@ const odds = () => `<details class="small"><summary class="mute">${t("Prizes and
 // the text under a won prize; a yearly payer's free month extends the membership instead of a refund (Dragan 16.12.2026)
 // wins from before 19.12.2026 keep the rule they were won with (wonBefore)
 const before = x => x.spun && x.spunAt?.toDate && x.spunAt.toDate().toISOString() < NEXT_MONTH_FROM;
-const wonText = (x, p, credit) => credit && VALUE[x.prize] && !x.claim && !x.payout ? t("This voucher is in your credit for the ISR Shop: choose “Pay with my credit” when you order.") : x.prize === "residency" && x.yearly ? t("Your next month of residency is on us: your yearly membership is extended by one month. Nothing to do for you.") : t(before(x) && p.wonBefore || p.won);
+const wonText = (x, p, credit) => credit && VALUE[x.prize] && !x.claim && !x.payout ? t("You can use this voucher in the ISR Shop: choose it in the cart.") : x.prize === "residency" && x.yearly ? t("Your next month of residency is on us: your yearly membership is extended by one month. Nothing to do for you.") : t(before(x) && p.wonBefore || p.won);
 // €10 / €15 shop voucher: ISR enters the code in the admin tab (spins/{id}.code), the winner sees it here with a link to the shop
 export const VALUE = { shop: 10, shop15: 15, shop5: 5, shop10: 10 }; // € (wheel.json keys; shop5 / shop10 since 17.12.2026, the others for earlier wins)
 const eur = n => Number(n).toLocaleString(LOC, { style: "currency", currency: "EUR" });

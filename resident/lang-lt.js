@@ -760,8 +760,10 @@ export const T = [
 /*757*/ "Tarpinė suma",
 /*758*/ "Užsakyti dabar",
 /*759*/ "Mokėti",
-/*760*/ "Šis kuponas yra tavo ISR Shop kredite: užsakydamas (-a) pasirink „Mokėti mano kreditu“.",
+/*760*/ "Šį kuponą gali panaudoti ISR Shop: pasirink jį krepšelyje.",
 /*761*/ "Pristatymo šalis",
 /*762*/ "Pirmiausia pasirink pristatymo šalį.",
 /*763*/ "Vienam užsakymui galima panaudoti tik vieną kuponą.",
+/*764*/ "Kuponas",
+/*765*/ "Be kupono",
 ];

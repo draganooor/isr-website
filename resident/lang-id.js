@@ -760,8 +760,10 @@ export const T = [
 /*757*/ "Subtotal",
 /*758*/ "Pesan sekarang",
 /*759*/ "Yang harus dibayar",
-/*760*/ "Voucher ini ada di kreditmu untuk ISR Shop: pilih “Bayar dengan kreditku” saat memesan.",
+/*760*/ "Voucher ini bisa dipakai di ISR Shop: pilih di keranjang.",
 /*761*/ "Negara pengiriman",
 /*762*/ "Pilih negara pengiriman terlebih dahulu.",
 /*763*/ "Hanya satu voucher yang bisa dipakai per pesanan.",
+/*764*/ "Voucher",
+/*765*/ "Tanpa voucher",
 ];

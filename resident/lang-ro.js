@@ -760,8 +760,10 @@ export const T = [
 /*757*/ "Subtotal",
 /*758*/ "Comandă acum",
 /*759*/ "De plată",
-/*760*/ "Acest voucher este în creditul tău pentru ISR Shop: alege „Plătește cu creditul meu” când comanzi.",
+/*760*/ "Poți folosi acest voucher în ISR Shop: alege-l în coș.",
 /*761*/ "Țara de livrare",
 /*762*/ "Alege mai întâi țara de livrare.",
 /*763*/ "Se poate folosi un singur voucher pe comandă.",
+/*764*/ "Voucher",
+/*765*/ "Fără voucher",
 ];
