@@ -625,6 +625,7 @@ def main():
     while True:
         try:  # new login every round (about 7 minutes): access tokens last an hour, the rounds got longer over time
             s, project = session()
+            login_at = time.time()
         except Exception as e:
             if not i:
                 raise
@@ -740,6 +741,12 @@ def main():
         # between two syncs: once a minute, note when a resident's rotation track is on air (shown in "Your Tracks")
         for _ in range(5):
             time.sleep(60)
+            if time.time() - login_at > 45 * 60:  # a long round can outlast the token: the minute jobs got 401 (26.12.2026)
+                try:
+                    s, project = session()
+                    login_at = time.time()
+                except Exception as e:
+                    print("login refresh failed:", e)
             try:
                 import track_plays
                 out = track_plays.poll(s, project)
