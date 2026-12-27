@@ -40,13 +40,13 @@ BLOCKED = "RU BY EC CU IR SY KP".split()
 PLUS = {"2XL": 200, "3XL": 400, "4XL": 600, "5XL": 800}
 PRODUCTS = {
     "sticker": {"price": 3490, "pack": 10, "files": {"default": "sticker"}},  # kiss-cut 4x4 in, the background is part of the print
-    "mug": {"price": 1490, "pack": 1, "files": {"default": "mug"}},           # glossy 11 oz: black, white, white with a coloured inside
+    "mug": {"price": 1990, "pack": 1, "files": {"default": "mug"}},           # glossy 11 oz: black, white, white with a coloured inside
     # Yupoong 6245CM. Printed (DTFlex), the logo is too fine for embroidery; a printed cap can't have anything on the back.
-    "cap": {"price": 2790, "pack": 1, "files": {"front_dtf_hat": "cap"}},
-    "shirt": {"price": 2490, "pack": 1, "files": {"front": "shirt", "back": "back"}},    # Bella + Canvas 3001
-    "hoodie": {"price": 3990, "pack": 1, "files": {"front": "hoodie", "back": "back"}},  # Gildan 18500
+    "cap": {"price": 3490, "pack": 1, "files": {"front_dtf_hat": "cap"}},
+    "shirt": {"price": 3490, "pack": 1, "files": {"front": "shirt", "back": "back"}},    # Bella + Canvas 3001
+    "hoodie": {"price": 5990, "pack": 1, "files": {"front": "hoodie", "back": "back"}},  # Gildan 18500
     "tote": {"price": 2790, "pack": 1, "files": {"front": "tote", "back": "toteback"}},  # Econscious EC8000
-    "bucket": {"price": 2790, "pack": 1, "files": {"front_dtf_hat": "bucket"}},          # Stanley/Stella STAU893
+    "bucket": {"price": 3990, "pack": 1, "files": {"front_dtf_hat": "bucket"}},          # Stanley/Stella STAU893
 }
 with open(os.path.join(ROOT, "resident", "merch", "catalog.json"), encoding="utf-8") as f:
     for k, v in json.load(f)["products"].items():
