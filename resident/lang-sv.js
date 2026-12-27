@@ -753,4 +753,12 @@ export const T = [
 /*750*/ "Tygväska",
 /*751*/ "Fiskarhatt",
 /*752*/ "Natur",
+/*753*/ "Fri frakt från {amount}.",
+/*754*/ "Bara {amount} kvar till fri frakt",
+/*755*/ "Din beställning skickas fraktfritt.",
+/*756*/ "Fortsätt handla",
+/*757*/ "Delsumma",
+/*758*/ "Beställ nu",
+/*759*/ "Att betala",
+/*760*/ "Presentkortet finns i din kredit för ISR Shop: välj ”Betala med min kredit” när du beställer.",
 ];

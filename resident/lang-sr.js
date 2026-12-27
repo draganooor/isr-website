@@ -753,4 +753,12 @@ export const T = [
 /*750*/ "Platnena torba",
 /*751*/ "Ribarski šešir",
 /*752*/ "Prirodna",
+/*753*/ "Besplatna dostava od {amount}.",
+/*754*/ "Još {amount} do besplatne dostave",
+/*755*/ "Tvoja porudžbina se šalje besplatno.",
+/*756*/ "Nastavi kupovinu",
+/*757*/ "Međuzbir",
+/*758*/ "Poruči sada",
+/*759*/ "Za plaćanje",
+/*760*/ "Ovaj vaučer je u tvom kreditu za ISR Shop: pri poručivanju izaberi „Plati mojim kreditom“.",
 ];

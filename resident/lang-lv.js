@@ -753,4 +753,12 @@ export const T = [
 /*750*/ "Auduma soma",
 /*751*/ "Panama",
 /*752*/ "Dabīga",
+/*753*/ "Bezmaksas piegāde no {amount}.",
+/*754*/ "Līdz bezmaksas piegādei trūkst {amount}",
+/*755*/ "Tavs pasūtījums tiek piegādāts bez maksas.",
+/*756*/ "Turpināt iepirkties",
+/*757*/ "Starpsumma",
+/*758*/ "Pasūtīt tagad",
+/*759*/ "Apmaksai",
+/*760*/ "Šis kupons ir tavā ISR Shop kredītā: pasūtot izvēlies “Maksāt ar manu kredītu”.",
 ];

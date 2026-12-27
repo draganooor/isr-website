@@ -753,4 +753,12 @@ export const T = [
 /*750*/ "Çantë pëlhure",
 /*751*/ "Kapelë peshkatari",
 /*752*/ "Natyrale",
+/*753*/ "Dërgesë falas nga {amount}.",
+/*754*/ "Edhe {amount} deri te dërgesa falas",
+/*755*/ "Porosia jote dërgohet falas.",
+/*756*/ "Vazhdo blerjet",
+/*757*/ "Nëntotali",
+/*758*/ "Porosit tani",
+/*759*/ "Për të paguar",
+/*760*/ "Ky kupon është në kreditin tënd për ISR Shop: zgjidh “Paguaj me kreditin tim” kur porosit.",
 ];

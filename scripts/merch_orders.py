@@ -5,7 +5,8 @@ Printful straight to the DJ. ISR is the seller: the DJ pays ISR with PayPal, Pri
 
 merchOrders/{id} is written by Mission Control with the PayPal order (custom_id "merch:" + id), before the payment. run(), in the calendar sync loop:
 1. publishes prices, sizes and shipping in public/merchShop,
-2. works out the price of each new order itself, checks the payment with PayPal -> status "paid".
+2. works out the price of each new order itself, checks the payment with PayPal -> status "paid". An order can be paid with credit
+   (order.credit in cents, all or part of it): first the shop vouchers won on the prize wheel, then the Fast-Track credit (referrals.py).
 print_run(), on the Mac mini every 5 minutes (repo isr-server, merch/run_merch.py), the only place with the Printful key:
 3. renders the print files (resident/merch/print.html in headless Chrome, same artwork as the preview), stores them in
    Firebase Storage (merch/<order>/<kind>-<colour>.png) and creates the order at Printful as a draft (external_id = order id, so
@@ -45,13 +46,14 @@ PRODUCTS = {
     "cap": {"price": 3490, "pack": 1, "files": {"front_dtf_hat": "cap"}},
     "shirt": {"price": 3490, "pack": 1, "files": {"front": "shirt", "back": "back"}},    # Bella + Canvas 3001
     "hoodie": {"price": 5990, "pack": 1, "files": {"front": "hoodie", "back": "back"}},  # Gildan 18500
-    "tote": {"price": 2790, "pack": 1, "files": {"front": "tote", "back": "toteback"}},  # Econscious EC8000
+    "tote": {"price": 3490, "pack": 1, "files": {"front": "tote", "back": "toteback"}},  # Econscious EC8000
     "bucket": {"price": 3990, "pack": 1, "files": {"front_dtf_hat": "bucket"}},          # Stanley/Stella STAU893
 }
 with open(os.path.join(ROOT, "resident", "merch", "catalog.json"), encoding="utf-8") as f:
     for k, v in json.load(f)["products"].items():
         PRODUCTS[k]["colors"] = v
 MAX_QTY = 20
+FREE = 10000  # no shipping costs from this value of goods on, net like all prices (Dragan, 27.12.2026)
 # Printful's flat rates in US cents: first piece, each further piece (printful.com/shipping, 27.10.2026)
 RATES = {
     "eu": {"sticker": (429, 10), "mug": (539, 205), "cap": (499, 145), "shirt": (499, 145), "hoodie": (729, 240)},
@@ -79,7 +81,7 @@ SHIP = {z: {k: [cents(a), cents(b) if b >= 100 else math.ceil(b / USD)] for k, (
 
 def shop_doc(client, ready):
     """public/merchShop, read by resident/merch.js (which works out the same total, see total())."""
-    return {"open": OPEN, "ready": bool(ready), "clientId": client, "vat": VAT, "eu": EU, "blocked": BLOCKED, "zone": ZONE, "ship": SHIP, "maxQty": MAX_QTY,
+    return {"open": OPEN, "ready": bool(ready), "clientId": client, "vat": VAT, "eu": EU, "blocked": BLOCKED, "zone": ZONE, "ship": SHIP, "maxQty": MAX_QTY, "free": FREE,
             "products": {k: {"price": p["price"], "pack": p["pack"], "colors": [{"c": c, "sizes": [{"s": z, "plus": PLUS.get(z, 0)} for z in v]} for c, v in p["colors"].items()]}
                          for k, p in PRODUCTS.items()}}
 
@@ -103,8 +105,31 @@ def total(items, country):
     # the dearest first piece, every other piece at its own rate for further pieces
     first = max(pieces, key=lambda x: (rate[x[0]][0] - rate[x[0]][1], x[0]))[0]
     ship = rate[first][0] - rate[first][1] + sum(rate[k][1] * n for k, n in pieces)
+    if goods >= FREE:
+        ship = 0
     vat = (((goods + ship) * VAT + 50) // 100) if country in EU else 0
     return {"goods": goods, "ship": ship, "vat": vat, "total": goods + ship + vat}
+
+
+SPENT = ("paid", "production", "shipped")  # a cancelled order gives its credit back
+
+
+def num(x):
+    return int(float(x or 0))
+
+
+def vouchers_left(fs, uid, orders):
+    """Shop vouchers won on the prize wheel and not used yet, in cents. One refunded the old way (claim) doesn't count."""
+    from shop_voucher import VALUE
+    won = sum(VALUE[x["prize"]] for _, x in fs.query("spins", "uid", uid) if x.get("prize") in VALUE and x.get("spun") and not x.get("test")
+              and not x.get("claim") and not x.get("payout"))
+    return round(won * 100) - sum(num(o.get("creditShop")) for _, o in orders if o.get("uid") == uid and o.get("status") in SPENT)
+
+
+def wallet_left(fs, uid, orders):
+    import referrals
+    earned, _ = referrals.earned_of(fs)
+    return round((earned.get(uid, 0) - referrals.spent_of(fs, merch=orders).get(uid, 0)) * 100)
 
 
 class Printful:
@@ -230,7 +255,7 @@ def follow(fs, pf, oid, o, now):
     if st in ("fulfilled", "archived"):
         fs.set(f"merchOrders/{oid}", {"status": "shipped", "track": track, "shippedAt": now, "checked": now, "problem": ""})
     elif st == "canceled":
-        problem(fs, oid, o, "Printful hat die Bestellung storniert. Bitte dem DJ das Geld über PayPal erstatten.", now, status="canceled")
+        problem(fs, oid, o, "Printful hat die Bestellung storniert. Bitte dem DJ das Geld über PayPal erstatten (benutztes Guthaben kommt von selbst zurück).", now, status="canceled")
     elif st in ("failed", "onhold"):
         problem(fs, oid, o, f"Printful meldet Status „{st}“. Bitte im Printful-Konto nachsehen.", now)
     else:
@@ -258,7 +283,8 @@ def run(s, project):
     if (fs.get("public/merchShop") or {}).get("rev") != (rev := _rev(doc)):
         fs.set("public/merchShop", {**doc, "rev": rev}, merge=False)
     paid = failed = 0
-    for oid, o in all_docs(fs, "merchOrders"):
+    orders = sorted(all_docs(fs, "merchOrders"), key=lambda x: str(x[1].get("t") or ""))
+    for oid, o in orders:
         try:
             if o.get("status") == "paid" and now - (when(o.get("paidAt")) or now) > dt.timedelta(hours=2):
                 problem(fs, oid, o, o.get("problem") or "Seit zwei Stunden bezahlt, aber noch nicht bei Printful. Läuft der Bestell-Lauf auf dem Mac mini?", now)
@@ -266,15 +292,34 @@ def run(s, project):
                 continue
             pay = total(o.get("items"), (o.get("ship") or {}).get("country"))
             t = when(o.get("t")) or now
-            h = h or token()
-            res = check_order(h, o.get("order"), oid, "merch:", f"{pay['total'] / 100:.2f}") if pay else "order not valid"
+            credit = num(o.get("credit"))
+            if not pay or not 0 <= credit <= pay["total"]:
+                res = "order not valid"
+            elif credit == pay["total"]:
+                res = "ok"  # nothing left to pay
+            else:
+                h = h or token()
+                res = check_order(h, o.get("order"), oid, "merch:", f"{(pay['total'] - credit) / 100:.2f}")
             if res == "wait" or res == "unknown order" or res.startswith("not paid"):
                 if now - t > dt.timedelta(days=3):  # never paid: forget the address
                     fs.s.delete(f"{fs.base}/merchOrders/{oid}", timeout=30).raise_for_status()
                 continue
             if res != "ok":
                 problem(fs, oid, o, f"Zahlung passt nicht zur Bestellung: {res}", now); continue
-            fs.set(f"merchOrders/{oid}", {"status": "paid", "paidAt": now, "pay": pay, "problem": ""})
+            used = {}
+            if credit:
+                v = max(0, vouchers_left(fs, o.get("uid"), orders)); used["creditShop"] = min(credit, v); used["creditWallet"] = credit - used["creditShop"]
+                if used["creditWallet"] and used["creditWallet"] > wallet_left(fs, o.get("uid"), orders):
+                    if credit == pay["total"]:  # no money was paid
+                        fs.set(f"merchOrders/{oid}", {"status": "canceled", "checked": now}); o["status"] = "canceled"
+                    else:
+                        problem(fs, oid, o, f"Das Guthaben ({credit / 100:.2f} €) reicht nicht mehr, der Rest ist per PayPal bezahlt. Bitte entscheiden: trotzdem drucken oder erstatten.", now)
+                    continue
+            new = {"status": "paid", "paidAt": now, "pay": pay, "problem": "", **used}
+            fs.set(f"merchOrders/{oid}", new); o.update(new)
+            if used.get("creditWallet"):
+                import referrals
+                referrals.write_wallets(fs)
             from activity_log import log as act
             act(fs, "merch", f"Mini-Shop: Bestellung über {pay['total'] / 100:.2f} € bezahlt", uid=o.get("uid"), slug=o.get("slug"),
                 name=o.get("name"), ref=f"merchOrders/{oid}")

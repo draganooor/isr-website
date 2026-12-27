@@ -753,4 +753,12 @@ export const T = [
 /*750*/ "Túi vải",
 /*751*/ "Mũ bucket",
 /*752*/ "Màu tự nhiên",
+/*753*/ "Miễn phí vận chuyển từ {amount}.",
+/*754*/ "Còn {amount} nữa để được miễn phí vận chuyển",
+/*755*/ "Đơn hàng của bạn được miễn phí vận chuyển.",
+/*756*/ "Tiếp tục mua sắm",
+/*757*/ "Tạm tính",
+/*758*/ "Đặt hàng ngay",
+/*759*/ "Cần thanh toán",
+/*760*/ "Phiếu này nằm trong tín dụng ISR Shop của bạn: chọn “Thanh toán bằng tín dụng” khi đặt hàng.",
 ];

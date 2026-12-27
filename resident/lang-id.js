@@ -753,4 +753,12 @@ export const T = [
 /*750*/ "Tas kain",
 /*751*/ "Topi bucket",
 /*752*/ "Natural",
+/*753*/ "Gratis ongkir mulai {amount}.",
+/*754*/ "Kurang {amount} lagi untuk gratis ongkir",
+/*755*/ "Pesananmu dikirim gratis.",
+/*756*/ "Lanjut belanja",
+/*757*/ "Subtotal",
+/*758*/ "Pesan sekarang",
+/*759*/ "Yang harus dibayar",
+/*760*/ "Voucher ini ada di kreditmu untuk ISR Shop: pilih “Bayar dengan kreditku” saat memesan.",
 ];

@@ -753,4 +753,12 @@ export const T = [
 /*750*/ "Sacoșă din pânză",
 /*751*/ "Pălărie bucket",
 /*752*/ "Natur",
+/*753*/ "Livrare gratuită de la {amount}.",
+/*754*/ "Mai ai nevoie de {amount} pentru livrare gratuită",
+/*755*/ "Comanda ta se livrează gratuit.",
+/*756*/ "Continuă cumpărăturile",
+/*757*/ "Subtotal",
+/*758*/ "Comandă acum",
+/*759*/ "De plată",
+/*760*/ "Acest voucher este în creditul tău pentru ISR Shop: alege „Plătește cu creditul meu” când comanzi.",
 ];

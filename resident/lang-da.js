@@ -753,4 +753,12 @@ export const T = [
 /*750*/ "Stofpose",
 /*751*/ "Bøllehat",
 /*752*/ "Natur",
+/*753*/ "Gratis fragt fra {amount}.",
+/*754*/ "Kun {amount} mere til gratis fragt",
+/*755*/ "Din ordre sendes gratis.",
+/*756*/ "Shop videre",
+/*757*/ "Subtotal",
+/*758*/ "Bestil nu",
+/*759*/ "At betale",
+/*760*/ "Dette gavekort er i din kredit til ISR Shop: vælg “Betal med min kredit”, når du bestiller.",
 ];

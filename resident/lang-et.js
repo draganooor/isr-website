@@ -753,4 +753,12 @@ export const T = [
 /*750*/ "Riidest kott",
 /*751*/ "Kalamehemüts",
 /*752*/ "Naturaalne",
+/*753*/ "Tasuta saatmine alates {amount}.",
+/*754*/ "Tasuta saatmiseni jääb veel {amount}",
+/*755*/ "Sinu tellimus saadetakse tasuta.",
+/*756*/ "Jätka ostlemist",
+/*757*/ "Vahesumma",
+/*758*/ "Telli kohe",
+/*759*/ "Tasuda",
+/*760*/ "See vautšer on sinu ISR Shopi krediidis: vali tellides „Maksa minu krediidiga“.",
 ];

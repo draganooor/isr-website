@@ -337,7 +337,8 @@ service cloud.firestore {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if resident() && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
-        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'items', 'ship', 'order', 'status', 't'])
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'items', 'ship', 'order', 'status', 't', 'credit'])
+        && (!('credit' in request.resource.data) || (request.resource.data.credit is int && request.resource.data.credit >= 0 && request.resource.data.credit <= 200000))
         && request.resource.data.items is list && request.resource.data.items.size() > 0 && request.resource.data.items.size() <= 20
         && request.resource.data.ship.keys().hasOnly(['name', 'address1', 'address2', 'city', 'state', 'zip', 'country', 'phone', 'email'])
         && request.resource.data.ship.name is string && request.resource.data.ship.name.size() <= 100
