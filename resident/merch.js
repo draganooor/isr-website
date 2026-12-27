@@ -8,6 +8,8 @@ import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=79";
 import { preview, loadFont, colorOf } from "./merch-art.js?v=5";
 
 const ORDER = ["sticker", "mug", "cap", "shirt", "hoodie", "tote", "bucket"];
+// colour shown first (Dragan, 27.12.2026), the first of the list for all others
+const START = { sticker: "navy", mug: "white", cap: "navy", shirt: "darkgrey", hoodie: "dark-chocolate", tote: "black", bucket: "black" };
 const label = k => ({ sticker: t("Stickers (pack of 10)"), mug: t("Mug"), cap: t("Cap"), shirt: t("T-shirt"), hoodie: t("Hoodie"), tote: t("Tote bag"), bucket: t("Bucket hat") })[k] || k;
 const colorName = c => ({ black: t("Black"), white: t("White"), navy: t("Navy"), darkgrey: t("Dark grey"), grey: t("Light grey"), red: t("Red"), natural: t("Natural") })[c] || colorOf(c)[0]; // Printful's own names for all other colours
 const swatch = c => { const [, a, b] = colorOf(c); return b ? `linear-gradient(135deg,${a} 50%,${b} 50%)` : a; };
@@ -40,14 +42,14 @@ export async function startMerch(me, acc, unsub) {
   box.innerHTML = `<div class="card"><h2>${t("Your personal merch")}</h2>
       <p>${t("Made just for you with your DJ name and shipped worldwide.")}</p><div class="mshop" id="mShop"></div></div>
     <div class="card hidden" id="mCart"></div><div class="card hidden" id="mOrders"></div>`;
-  box.classList.remove("hidden");
+  box.classList.remove("hidden"); $("#oldShop").classList.add("hidden"); // the link to the Spreadshop is only for those without this shop
   const card = (k, color, size, all) => { const p = SHOP.products[k], few = !all && p.colors.length > FEW + 1, z = sizesOf(k, color), cur = z.find(s => s.s === size) || z.find(s => s.s === "L") || z[0];
     return `<button type="button" class="mpic" data-zoom aria-label="${esc(label(k))}">${preview(k, color, acc.name)}</button><h3>${esc(label(k))}</h3><p class="mprice">${esc(eur(p.price + cur.plus))}</p>
       <div class="mcolors" role="group" aria-label="${esc(label(k))}">${p.colors.filter((x, i) => !few || i < FEW).map(x => `<button type="button" data-color="${x.c}" style="--c:${swatch(x.c)}" title="${esc(colorName(x.c))}" aria-label="${esc(colorName(x.c))}" aria-pressed="${x.c === color}"></button>`).join("")}${few ? `<button type="button" class="more" data-more aria-expanded="false">+${p.colors.length - FEW}</button>` : ""}</div>
       <p class="mute small mcname">${esc(colorName(color))}</p>
       ${z.length > 1 ? `<select data-size aria-label="${esc(t("Size"))}">${z.map(s => `<option value="${esc(s.s)}"${s === cur ? " selected" : ""}>${esc(s.s)}${s.plus ? ` (+${esc(eur(s.plus))})` : ""}</option>`).join("")}</select>` : ""}
       <button type="button" class="btn" data-add>${t("Add to cart")}</button>`; };
-  $("#mShop").innerHTML = ORDER.filter(k => SHOP.products[k]).map(k => { const c = SHOP.products[k].colors[0].c; return `<div class="mprod" data-p="${k}" data-c="${c}">${card(k, c)}</div>`; }).join("");
+  $("#mShop").innerHTML = ORDER.filter(k => SHOP.products[k]).map(k => { const l = SHOP.products[k].colors, c = (l.find(x => x.c === START[k]) || l[0]).c; return `<div class="mprod" data-p="${k}" data-c="${c}">${card(k, c)}</div>`; }).join("");
   const draw = (el, color) => { const size = el.querySelector("[data-size]")?.value; el.dataset.c = color; el.innerHTML = card(el.dataset.p, color, size, el.dataset.all); };
   // the picture in large, closed with the button, Esc or a tap beside it
   const zoom = el => { const d = document.createElement("dialog"); d.className = "mzoom"; d.setAttribute("aria-label", `${label(el.dataset.p)} · ${colorName(el.dataset.c)}`);
@@ -164,4 +166,4 @@ async function paypal() {
   } catch (err) { pp = null; if ($("#mPP")) $("#mPP").innerHTML = `<p class="mute small">${t("Could not load right now. Please try again later.")}</p>`; }
 }
 
-export function stopMerch() { started = sent = false; SHOP = null; CART = []; ORDERS = []; const b = $("#miniShop"); if (b) { b.innerHTML = ""; b.classList.add("hidden"); } }
+export function stopMerch() { started = sent = false; SHOP = null; CART = []; ORDERS = []; const b = $("#miniShop"); if (b) { b.innerHTML = ""; b.classList.add("hidden"); } $("#oldShop")?.classList.remove("hidden"); }
