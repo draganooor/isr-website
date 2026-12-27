@@ -753,4 +753,12 @@ export const T = [
 /*750*/ "Torba bawełniana",
 /*751*/ "Kapelusz bucket",
 /*752*/ "Naturalny",
+/*753*/ "Darmowa wysyłka od {amount}.",
+/*754*/ "Do darmowej wysyłki brakuje {amount}",
+/*755*/ "Twoje zamówienie wyślemy za darmo.",
+/*756*/ "Kontynuuj zakupy",
+/*757*/ "Suma częściowa",
+/*758*/ "Zamów teraz",
+/*759*/ "Do zapłaty",
+/*760*/ "Ten bon jest w twoim saldzie do ISR Shop: przy zamówieniu wybierz „Zapłać moim kredytem”.",
 ];

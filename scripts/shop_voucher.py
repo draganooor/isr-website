@@ -6,7 +6,8 @@ firestore.rules). This script refunds min(voucher value, order total) with a Pay
 - sender_batch_id "isrvoucher-<spin id>": PayPal refuses a second batch with the same id, so a spin is never paid twice,
 - writes spins/{id}.payout {batch, amount, status} and status "done"; problems go to spins/{id}.problem (admin tab
   Glücksrad shows them),
-- test spins (admin) are never paid out.
+- test spins (admin) are never paid out,
+- in the mini shop the vouchers are credit (merch_orders.py): one already used there is not refunded here as well.
 Needs PayPal "Payouts" on the business account; without it PayPal answers 403 and the problem shows in the admin."""
 import datetime as dt, os
 import requests
@@ -64,6 +65,11 @@ def run(s, project):
             if x.get("test"):
                 if x.get("problem") != "Test: keine Auszahlung":
                     fs.set(f"spins/{sid}", {"problem": "Test: keine Auszahlung", "code": code})
+                continue
+            from merch_orders import vouchers_left
+            if vouchers_left(fs, x.get("uid"), fs.query("merchOrders", "uid", x.get("uid"))) < 0:
+                if x.get("problem") != "Schon als Guthaben im neuen Shop benutzt":
+                    fs.set(f"spins/{sid}", {"problem": "Schon als Guthaben im neuen Shop benutzt", "code": code, "checked": now})
                 continue
             h = h or token()
             payout, problem = pay(h, sid, x)

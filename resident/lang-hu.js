@@ -753,4 +753,12 @@ export const T = [
 /*750*/ "Vászontáska",
 /*751*/ "Halászsapka",
 /*752*/ "Natúr",
+/*753*/ "Ingyenes szállítás {amount} felett.",
+/*754*/ "Már csak {amount} hiányzik az ingyenes szállításhoz",
+/*755*/ "A rendelésedet ingyen szállítjuk.",
+/*756*/ "Vásárlás folytatása",
+/*757*/ "Részösszeg",
+/*758*/ "Megrendelem",
+/*759*/ "Fizetendő",
+/*760*/ "Ez az utalvány az ISR Shop egyenlegedben van: rendeléskor válaszd ezt: „Fizetés a jóváírásomból”.",
 ];

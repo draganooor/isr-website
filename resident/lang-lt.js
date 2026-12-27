@@ -753,4 +753,12 @@ export const T = [
 /*750*/ "Medžiaginis krepšys",
 /*751*/ "Žvejo kepurė",
 /*752*/ "Natūrali",
+/*753*/ "Nemokamas pristatymas nuo {amount}.",
+/*754*/ "Iki nemokamo pristatymo trūksta {amount}",
+/*755*/ "Tavo užsakymas pristatomas nemokamai.",
+/*756*/ "Tęsti apsipirkimą",
+/*757*/ "Tarpinė suma",
+/*758*/ "Užsakyti dabar",
+/*759*/ "Mokėti",
+/*760*/ "Šis kuponas yra tavo ISR Shop kredite: užsakydamas (-a) pasirink „Mokėti mano kreditu“.",
 ];

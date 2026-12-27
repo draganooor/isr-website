@@ -753,4 +753,12 @@ export const T = [
 /*750*/ "Bossa de tela",
 /*751*/ "Barret de pescador",
 /*752*/ "Natural",
+/*753*/ "Enviament gratuït a partir de {amount}.",
+/*754*/ "Et falten {amount} per a l'enviament gratuït",
+/*755*/ "La teva comanda s'envia gratis.",
+/*756*/ "Continua comprant",
+/*757*/ "Subtotal",
+/*758*/ "Demana ara",
+/*759*/ "A pagar",
+/*760*/ "Aquest val és al teu crèdit per a l'ISR Shop: tria «Paga amb el meu crèdit» quan facis la comanda.",
 ];

@@ -753,4 +753,12 @@ export const T = [
 /*750*/ "Kangaskassi",
 /*751*/ "Kalastajahattu",
 /*752*/ "Luonnonvalkoinen",
+/*753*/ "Ilmainen toimitus alkaen {amount}.",
+/*754*/ "Vielä {amount} ilmaiseen toimitukseen",
+/*755*/ "Tilauksesi toimitetaan ilmaiseksi.",
+/*756*/ "Jatka ostoksia",
+/*757*/ "Välisumma",
+/*758*/ "Tilaa nyt",
+/*759*/ "Maksettavaa",
+/*760*/ "Tämä lahjakortti on saldossasi ISR Shopia varten: valitse tilatessasi ”Maksa saldollani”.",
 ];

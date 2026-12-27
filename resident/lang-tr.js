@@ -753,4 +753,12 @@ export const T = [
 /*750*/ "Bez çanta",
 /*751*/ "Balıkçı şapkası",
 /*752*/ "Naturel",
+/*753*/ "{amount} ve üzeri kargo ücretsiz.",
+/*754*/ "Ücretsiz kargo için {amount} kaldı",
+/*755*/ "Siparişin ücretsiz gönderilir.",
+/*756*/ "Alışverişe devam et",
+/*757*/ "Ara toplam",
+/*758*/ "Şimdi sipariş ver",
+/*759*/ "Ödenecek tutar",
+/*760*/ "Bu kupon ISR Shop bakiyende: sipariş verirken “Kredimle öde” seçeneğini seç.",
 ];

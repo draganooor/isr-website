@@ -754,4 +754,12 @@ export const KEYS = [
 /*750*/ "Tote bag",
 /*751*/ "Bucket hat",
 /*752*/ "Natural",
+/*753*/ "Free shipping from {amount}.",
+/*754*/ "Only {amount} to go for free shipping",
+/*755*/ "Your order ships for free.",
+/*756*/ "Keep shopping",
+/*757*/ "Subtotal",
+/*758*/ "Order now",
+/*759*/ "To pay",
+/*760*/ "This voucher is in your credit for the ISR Shop: choose “Pay with my credit” when you order.",
 ];

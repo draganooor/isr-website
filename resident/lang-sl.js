@@ -753,4 +753,12 @@ export const T = [
 /*750*/ "Platnena torba",
 /*751*/ "Ribiški klobuk",
 /*752*/ "Naravna",
+/*753*/ "Brezplačna dostava od {amount}.",
+/*754*/ "Še {amount} do brezplačne dostave",
+/*755*/ "Tvoje naročilo pošljemo brezplačno.",
+/*756*/ "Nadaljuj nakup",
+/*757*/ "Vmesna vsota",
+/*758*/ "Naroči zdaj",
+/*759*/ "Za plačilo",
+/*760*/ "Ta bon je v tvojem dobroimetju za ISR Shop: pri naročilu izberi „Plačaj z mojim dobroimetjem“.",
 ];

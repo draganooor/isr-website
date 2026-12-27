@@ -753,4 +753,12 @@ export const T = [
 /*750*/ "Plátená taška",
 /*751*/ "Klobúk bucket",
 /*752*/ "Prírodná",
+/*753*/ "Doprava zadarmo od {amount}.",
+/*754*/ "Do dopravy zadarmo zostáva {amount}",
+/*755*/ "Tvoju objednávku pošleme zadarmo.",
+/*756*/ "Pokračovať v nákupe",
+/*757*/ "Medzisúčet",
+/*758*/ "Objednať",
+/*759*/ "Na zaplatenie",
+/*760*/ "Tento poukaz máš v kredite pre ISR Shop: pri objednávke zvoľ „Zaplatiť mojím kreditom“.",
 ];

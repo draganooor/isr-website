@@ -554,4 +554,12 @@ export const S3 = {
 "Tote bag": ["Stofftasche", "Bolsa de tela", "Borsa in tela", "Tote bag", "Saco de pano", "Katoenen tas"],
 "Bucket hat": ["Fischerhut", "Gorro de pescador", "Cappello da pescatore", "Bob", "Chapéu bucket", "Vissershoedje"],
 "Natural": ["Natur", "Natural", "Naturale", "Naturel", "Natural", "Naturel"],
+"Free shipping from {amount}.": ["Versandkostenfrei ab {amount}.", "Envío gratis a partir de {amount}.", "Spedizione gratuita da {amount}.", "Livraison gratuite à partir de {amount}.", "Envio grátis a partir de {amount}.", "Gratis verzending vanaf {amount}."],
+"Only {amount} to go for free shipping": ["Noch {amount} bis zum kostenlosen Versand", "Te faltan {amount} para el envío gratis", "Ti mancano {amount} per la spedizione gratuita", "Plus que {amount} pour la livraison gratuite", "Faltam {amount} para o envio grátis", "Nog {amount} tot gratis verzending"],
+"Your order ships for free.": ["Deine Bestellung wird kostenlos verschickt.", "Tu pedido se envía gratis.", "Il tuo ordine viene spedito gratis.", "Ta commande est livrée gratuitement.", "A tua encomenda tem envio grátis.", "Je bestelling wordt gratis verzonden."],
+"Keep shopping": ["Weiter einkaufen", "Seguir comprando", "Continua lo shopping", "Continuer mes achats", "Continuar a comprar", "Verder winkelen"],
+"Subtotal": ["Zwischensumme", "Subtotal", "Subtotale", "Sous-total", "Subtotal", "Subtotaal"],
+"Order now": ["Jetzt bestellen", "Pedir ahora", "Ordina ora", "Commander", "Encomendar agora", "Nu bestellen"],
+"To pay": ["Zu zahlen", "A pagar", "Da pagare", "À payer", "A pagar", "Te betalen"],
+"This voucher is in your credit for the ISR Shop: choose “Pay with my credit” when you order.": ["Dieser Gutschein ist in deinem Guthaben für den ISR Shop: Wähle beim Bestellen „Mit meinem Guthaben bezahlen“.", "Este vale está en tu crédito para la ISR Shop: elige «Pagar con mi crédito» al hacer el pedido.", "Questo buono è nel tuo credito per l'ISR Shop: scegli “Paga con il mio credito” quando ordini.", "Ce bon est dans ton crédit pour l'ISR Shop : choisis « Payer avec mon crédit » au moment de commander.", "Este vale está no teu crédito para a ISR Shop: escolhe “Pagar com o meu crédito” ao encomendar.", "Deze voucher zit in je tegoed voor de ISR Shop: kies “Betalen met mijn tegoed” bij het bestellen."],
 };

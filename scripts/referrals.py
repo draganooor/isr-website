@@ -133,8 +133,9 @@ def _ts(x):
     return dt.datetime.fromisoformat(str(x).replace("Z", "+00:00")) if x else x
 
 
-def spent_of(fs, buys=None, shop=None, arch=None):
-    """Credit used per resident: push credits bought with it and ISR Shop orders refunded from it (or on their way)."""
+def spent_of(fs, buys=None, shop=None, arch=None, merch=None):
+    """Credit used per resident: push credits bought with it, ISR Shop orders refunded from it (or on their way) and orders in
+    the mini shop (merch_orders.py, creditWallet in cents)."""
     from paypal_push import PACKS
     out = {}
     for _, b in (buys if buys is not None else fs.query("pushBuys", "wallet", True)):
@@ -146,6 +147,9 @@ def spent_of(fs, buys=None, shop=None, arch=None):
     for _, w in (arch if arch is not None else _docs(fs, "walletArchive")):
         if w.get("status") == "paid":
             out[w.get("uid")] = out.get(w.get("uid"), 0) + float(w.get("amount") or 0)
+    for _, o in (merch if merch is not None else _docs(fs, "merchOrders")):
+        if o.get("status") in ("paid", "production", "shipped") and o.get("creditWallet"):
+            out[o.get("uid")] = out.get(o.get("uid"), 0) + float(o["creditWallet"]) / 100
     return out
 
 
