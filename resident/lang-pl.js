@@ -766,4 +766,7 @@ export const T = [
 /*763*/ "W jednym zamówieniu można użyć tylko jednego bonu.",
 /*764*/ "Bon",
 /*765*/ "Bez bonu",
+/*766*/ "Etui na telefon",
+/*767*/ "Wybierz model telefonu",
+/*768*/ "Nie możemy wysłać tego artykułu do Twojego kraju dostawy.",
 ];

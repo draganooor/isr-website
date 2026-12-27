@@ -766,4 +766,7 @@ export const T = [
 /*763*/ "Po porudžbini može da se iskoristi samo jedan vaučer.",
 /*764*/ "Vaučer",
 /*765*/ "Bez vaučera",
+/*766*/ "Maska za telefon",
+/*767*/ "Izaberi model svog telefona",
+/*768*/ "Ovaj artikal ne možemo da pošaljemo u tvoju zemlju dostave.",
 ];

@@ -767,4 +767,7 @@ export const KEYS = [
 /*763*/ "Only one voucher can be used per order.",
 /*764*/ "Voucher",
 /*765*/ "No voucher",
+/*766*/ "Phone case",
+/*767*/ "Choose your phone model",
+/*768*/ "We can't ship this item to your delivery country.",
 ];

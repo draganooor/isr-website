@@ -766,4 +766,7 @@ export const T = [
 /*763*/ "Només es pot fer servir un val per comanda.",
 /*764*/ "Val",
 /*765*/ "Sense val",
+/*766*/ "Funda de mòbil",
+/*767*/ "Tria el model del teu mòbil",
+/*768*/ "No podem enviar aquest article al teu país de lliurament.",
 ];

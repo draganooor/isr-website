@@ -766,4 +766,7 @@ export const T = [
 /*763*/ "Rendelésenként csak egy utalvány használható fel.",
 /*764*/ "Utalvány",
 /*765*/ "Utalvány nélkül",
+/*766*/ "Telefontok",
+/*767*/ "Válaszd ki a telefonod típusát",
+/*768*/ "Ezt a terméket nem tudjuk a szállítási országodba küldeni.",
 ];

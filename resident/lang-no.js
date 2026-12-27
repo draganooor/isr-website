@@ -766,4 +766,7 @@ export const T = [
 /*763*/ "Bare ett gavekort kan brukes per bestilling.",
 /*764*/ "Gavekort",
 /*765*/ "Uten gavekort",
+/*766*/ "Mobildeksel",
+/*767*/ "Velg telefonmodellen din",
+/*768*/ "Vi kan ikke sende denne varen til leveringslandet ditt.",
 ];

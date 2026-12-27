@@ -766,4 +766,7 @@ export const T = [
 /*763*/ "Hanya satu voucher yang bisa dipakai per pesanan.",
 /*764*/ "Voucher",
 /*765*/ "Tanpa voucher",
+/*766*/ "Casing ponsel",
+/*767*/ "Pilih model ponselmu",
+/*768*/ "Kami tidak bisa mengirim barang ini ke negara tujuanmu.",
 ];

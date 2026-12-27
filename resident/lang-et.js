@@ -766,4 +766,7 @@ export const T = [
 /*763*/ "Ühe tellimuse kohta saab kasutada ainult ühte vautšerit.",
 /*764*/ "Vautšer",
 /*765*/ "Ilma vautšerita",
+/*766*/ "Telefoniümbris",
+/*767*/ "Vali oma telefoni mudel",
+/*768*/ "Me ei saa seda toodet sinu tarneriiki saata.",
 ];

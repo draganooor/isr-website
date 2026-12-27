@@ -766,4 +766,7 @@ export const T = [
 /*763*/ "Vienam užsakymui galima panaudoti tik vieną kuponą.",
 /*764*/ "Kuponas",
 /*765*/ "Be kupono",
+/*766*/ "Telefono dėklas",
+/*767*/ "Pasirink savo telefono modelį",
+/*768*/ "Šios prekės į tavo pristatymo šalį išsiųsti negalime.",
 ];

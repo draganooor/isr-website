@@ -210,4 +210,14 @@
   "bucket": {
     "black": {"S/M": 53204, "M/L": 53207},
     "grey": {"S/M": 53205, "M/L": 53208},
-    "natural": {"S/M": 53206, "M/L": 53209}}}}
+    "natural": {"S/M": 53206, "M/L": 53209}},
+  "case": {"": {
+    "iPhone 18 Pro Max": 52387, "iPhone 18 Pro": 52385, "iPhone 17 Pro Max": 33992, "iPhone 17 Pro": 33991, "iPhone 17 Air": 33990, "iPhone 17": 33989,
+    "iPhone 16 Pro Max": 20309, "iPhone 16 Pro": 20308, "iPhone 16 Plus": 20307, "iPhone 16": 20306, "iPhone 15 Pro Max": 17721, "iPhone 15 Pro": 17719,
+    "iPhone 15 Plus": 17717, "iPhone 15": 17715, "iPhone 14 Pro Max": 16131, "iPhone 14 Pro": 16127, "iPhone 14 Plus": 16129, "iPhone 14": 16125,
+    "iPhone 13 Pro Max": 15402, "iPhone 13 Pro": 15401, "iPhone 13": 15399, "iPhone 13 mini": 15400, "iPhone 12 Pro Max": 15398, "iPhone 12 Pro": 15397,
+    "iPhone 12": 15395, "iPhone 12 mini": 15396, "iPhone 11 Pro Max": 15394, "iPhone 11 Pro": 15393, "iPhone 11": 15392, "Samsung Galaxy S26 Ultra": 49331,
+    "Samsung Galaxy S26 Plus": 49330, "Samsung Galaxy S26": 49332, "Samsung Galaxy S25 Ultra": 21474, "Samsung Galaxy S25 Plus": 21472, "Samsung Galaxy S25": 21470, "Samsung Galaxy S24 Ultra": 18748,
+    "Samsung Galaxy S24 Plus": 18747, "Samsung Galaxy S24": 18746, "Samsung Galaxy S23 Ultra": 17000, "Samsung Galaxy S23 Plus": 16998, "Samsung Galaxy S23": 17002, "Samsung Galaxy S22 Ultra": 16994,
+    "Samsung Galaxy S22 Plus": 16992, "Samsung Galaxy S22": 16996, "Samsung Galaxy S21 Ultra": 16988, "Samsung Galaxy S21 Plus": 16986, "Samsung Galaxy S21": 16990, "Samsung Galaxy S21 FE": 16984,
+    "Samsung Galaxy S20 Ultra": 16980, "Samsung Galaxy S20 Plus": 16978, "Samsung Galaxy S20": 16982, "Samsung Galaxy S20 FE": 16976}}}}

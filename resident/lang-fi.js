@@ -766,4 +766,7 @@ export const T = [
 /*763*/ "Tilausta kohden voi käyttää vain yhden lahjakortin.",
 /*764*/ "Lahjakortti",
 /*765*/ "Ei lahjakorttia",
+/*766*/ "Puhelimen suojakuori",
+/*767*/ "Valitse puhelimesi malli",
+/*768*/ "Emme voi lähettää tätä tuotetta toimitusmaahasi.",
 ];

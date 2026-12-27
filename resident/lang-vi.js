@@ -766,4 +766,7 @@ export const T = [
 /*763*/ "Mỗi đơn hàng chỉ dùng được một phiếu.",
 /*764*/ "Phiếu",
 /*765*/ "Không dùng phiếu",
+/*766*/ "Ốp điện thoại",
+/*767*/ "Chọn mẫu điện thoại của bạn",
+/*768*/ "Chúng tôi không thể gửi sản phẩm này đến quốc gia giao hàng của bạn.",
 ];

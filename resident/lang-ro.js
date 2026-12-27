@@ -766,4 +766,7 @@ export const T = [
 /*763*/ "Se poate folosi un singur voucher pe comandă.",
 /*764*/ "Voucher",
 /*765*/ "Fără voucher",
+/*766*/ "Husă de telefon",
+/*767*/ "Alege modelul telefonului tău",
+/*768*/ "Nu putem livra acest articol în țara ta de livrare.",
 ];
