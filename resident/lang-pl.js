@@ -821,4 +821,6 @@ export const T = [
 /*818*/ "Dąb",
 /*819*/ "{n} lat",
 /*820*/ "{n} mies.",
+/*821*/ "Tylko logo, bez mojej nazwy DJ-skiej",
+/*822*/ "Tylko logo",
 ];

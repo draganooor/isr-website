@@ -821,4 +821,6 @@ export const T = [
 /*818*/ "Gỗ sồi",
 /*819*/ "{n} tuổi",
 /*820*/ "{n} tháng",
+/*821*/ "Chỉ logo, không có tên DJ của tôi",
+/*822*/ "Chỉ logo",
 ];

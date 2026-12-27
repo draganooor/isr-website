@@ -821,4 +821,6 @@ export const T = [
 /*818*/ "Ąžuolas",
 /*819*/ "{n} m.",
 /*820*/ "{n} mėn.",
+/*821*/ "Tik logotipas, be mano DJ vardo",
+/*822*/ "Tik logotipas",
 ];

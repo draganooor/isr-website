@@ -821,4 +821,6 @@ export const T = [
 /*818*/ "Ozols",
 /*819*/ "{n} gadi",
 /*820*/ "{n} mēneši",
+/*821*/ "Tikai logotips, bez mana DJ vārda",
+/*822*/ "Tikai logotips",
 ];
