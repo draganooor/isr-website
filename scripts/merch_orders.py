@@ -1,6 +1,6 @@
 """Mini shop in Mission Control (tab "ISR Shop", resident/merch.js; Dragan 26.12.2026).
 
-Seven products with the resident's own DJ name (sticker, mug, cap, T-shirt, hoodie, tote bag, bucket hat) in several colours, printed on demand and shipped by
+Articles with the resident's own DJ name (clothes, hats, bags, mugs, things for home and desk) in several colours, printed on demand and shipped by
 Printful straight to the DJ. ISR is the seller: the DJ pays ISR with PayPal, Printful charges ISR.
 
 merchOrders/{id} is written by Mission Control with the PayPal order (custom_id "merch:" + id), before the payment. run(), in the calendar sync loop:
@@ -51,16 +51,77 @@ PRODUCTS = {
     # Tough Case, matte (601 iPhone, 686 Samsung). The size is the phone model, the colour is part of the print. Printful does not deliver it everywhere.
     "case": {"price": 2990, "pack": 1, "files": {"default": "case"}, "noship": "KR HK TW JP SG".split()},
 }
+
+
+def add(k, price, area, kind, **more):
+    PRODUCTS[k] = {"price": price, "pack": 1, "files": area if isinstance(area, dict) else {area: kind}, **more}
+
+
+# Everything else at Printful that takes the logo and is made in Europe (Dragan, 27.12.2026). Clothes are printed on the front only.
+# bysize: print file by size; plus: surcharges in cents instead of PLUS; options: what Printful wants to know about sewn articles.
+SEWN = {"options": [{"id": "stitch_color", "value": "white"}]}
+add("sweatshirt", 3990, "front", "chest")        # Gildan 18000
+add("longsleeve", 3690, "front", "chest")        # Bella + Canvas 3501
+add("oversized", 3490, "front", "chest")         # Stanley/Stella SATU020
+add("polo", 3690, "chest_left_dtf", "polo")      # SOL'S 11362
+add("tank", 2990, "front", "chestw")             # Bella + Canvas 3480
+add("womentee", 2990, "front", "chestw")         # Stanley/Stella SATW002
+add("croptop", 2990, "front", "crop")            # AS Colour 4062
+add("crophoodie", 5990, "front", "crop")         # Bella + Canvas 7502
+add("trunks", 6490, {"front": "trunks", "back": "plain", "pocket": "plain"}, None, **SEWN, plus={"2XL": 200, "3XL": 400, "4XL": 600, "5XL": 800, "6XL": 1000})
+add("socks", 1690, "default", "socks", plus={})
+add("kidstee", 2490, "front", "kids")            # Stanley/Stella STTK909
+add("kidshoodie", 3690, "front", "kidshood")     # Gildan 18500B
+add("baby", 2490, "front", "baby")               # Babybugz BZ10
+add("trucker", 2990, "front_dtf_hat", "trucker")  # Yupoong 6006
+add("beanie", 2690, "default", "beanie", **SEWN)
+add("bandana", 1490, "front", "bandana", **SEWN)
+add("backpack", 5490, {"front": "backpack", "top": "plain", "bottom": "plain", "pocket": "plain"}, None, **SEWN)
+add("duffle", 9490, {"front": "duffle", "back": "duffle", "sides": "plain", "top": "plain", "bottom": "plain", "pocket": "plain"}, None, **SEWN)
+add("drawstring", 2690, "default", "drawstring", **SEWN)
+add("fanny", 3790, {"front": "fanny", "top": "plain", "back": "plain", "pocket": "plain"}, None, **SEWN)
+add("enamel", 1990, "default", "enamel")
+add("travel", 2990, "default", "travel", plus={"1.2 l": 200}, bysize={"1.2 l": {"default": "travel2"}})
+add("bottle", 2790, "default", "bottle")
+add("tumbler", 3190, "default", "tumbler")
+add("wine", 2490, "default", "wine")
+add("pint", 2190, "default", "pint")
+add("coaster", 790, "default", "coaster")
+add("poster", 1990, "default", "poster1", plus={"50 × 70 cm": 400, "61 × 91 cm": 900}, bysize={"50 × 70 cm": {"default": "poster2"}, "61 × 91 cm": {"default": "poster3"}})
+add("framed", 3390, "default", "framed1", plus={"30 × 40 cm": 1400, "50 × 70 cm": 5300}, bysize={"30 × 40 cm": {"default": "framed2"}, "50 × 70 cm": {"default": "framed3"}})
+add("canvas", 3490, "default", "canvas1", plus={"45 × 60 cm": 1300, "60 × 90 cm": 3900}, bysize={"45 × 60 cm": {"default": "canvas2"}, "60 × 90 cm": {"default": "canvas3"}})
+add("pillow", 2690, {"front": "pillow", "back": "pillow"}, None, **SEWN, plus={"55 × 55 cm": 300})
+add("blanket", 3490, "default", "blanket1", plus={"125 × 150 cm": 200}, bysize={"125 × 150 cm": {"default": "blanket2"}})
+add("towel", 3490, "default", "towel")
+add("flag", 2690, "front", "flag", **SEWN)
+add("apron", 3490, "front", "apron")             # SOL'S 03569
+add("bowl", 3690, "default", "bowl", plus={"950 ml": 600})
+add("airpods", 2490, {"front": "airpods", "back": "airpodsback"}, None)
+add("laptop", 2790, "default", "laptop", plus={"15″": 300}, bysize={"15″": {"default": "laptop2"}})
+add("mousepad", 1490, "default", "mousepad")
+add("notebook", 1890, {"front": "notebook", "back": "notebookback"}, None)
+# Bulky articles only go where shipping doesn't cost more than ISR earns with them (up to 115 dollars for a canvas to Japan).
+for names, zones in {"canvas": "eu uk us efta", "backpack duffle pillow bowl": "eu uk us efta ca", "travel": "eu uk us efta", "framed": "eu uk us", "bottle tumbler pint": "eu uk us efta ca au"}.items():
+    for k in names.split():
+        PRODUCTS[k]["zones"] = zones.split()
 with open(os.path.join(ROOT, "resident", "merch", "catalog.json"), encoding="utf-8") as f:
     for k, v in json.load(f)["products"].items():
-        PRODUCTS[k]["colors"] = v if "" not in v else {c: v[""] for c in PRODUCTS["sticker"]["colors"]}  # cases: every model in the colours of the stickers
+        PRODUCTS[k]["colors"] = v if "" not in v else {c: v[""] for c in PRODUCTS["sticker"]["colors"]}  # printed all over: every size in the colours of the stickers
+        PRODUCTS[k]["same"] = "" in v
 MAX_QTY = 20
 
 
 def files(item):
-    """Printful's print area -> print file; the cases for Samsung have their own proportions."""
-    f = PRODUCTS[item["p"]]["files"]
-    return {"default": "cases"} if item["p"] == "case" and str(item.get("size")).startswith("Samsung") else f
+    """Printful's print area -> print file; the cases for Samsung and some sizes have their own proportions."""
+    p = PRODUCTS[item["p"]]
+    if item["p"] == "case" and str(item.get("size")).startswith("Samsung"):
+        return {"default": "cases"}
+    return p.get("bysize", {}).get(item.get("size") or "", p["files"])
+
+
+def plus(k, size):
+    """Surcharge for a size in cents."""
+    return PRODUCTS[k].get("plus", PLUS).get(size, 0)
 
 
 # Printful's flat rates in US cents: first piece, each further piece (printful.com/shipping, 27.10.2026; checked with the account on 27.12.2026)
@@ -78,8 +139,50 @@ for r in RATES.values():  # Printful ships both at the price of a cap (27.12.202
     r["tote"] = r["bucket"] = r["cap"]
 for z, r in {"eu": (790, 325), "uk": (289, 110), "us": (509, 105), "efta": (790, 325), "ca": (909, 95), "au": (869, 200), "jp": (709, 300), "world": (849, 410)}.items():
     RATES[z]["case"] = r
+# The articles of 27.12.2026, asked with the account: eu, uk, us, efta, ca, au, jp, world. "|size": a size with rates of its own.
+for names, *zones in [
+    ("sweatshirt crophoodie".split(),
+     (733, 223), (690, 223), (934, 245), (1156, 223), (1101, 228), (1201, 222), (745, 244), (1736, 784)),
+    ("longsleeve tank womentee croptop oversized polo".split(),
+     (500, 138), (489, 139), (522, 234), (1034, 111), (889, 189), (756, 132), (500, 188), (1223, 591)),
+    ("trunks socks kidstee baby beanie bandana drawstring fanny enamel flag apron mousepad notebook".split(),
+     (500, 138), (433, 139), (466, 201), (1034, 111), (711, 189), (756, 132), (489, 188), (1223, 591)),
+    ("kidshoodie blanket towel laptop".split(),
+     (690, 223), (690, 223), (823, 245), (1156, 223), (945, 228), (1201, 222), (745, 244), (1736, 784)),
+    ("trucker".split(),
+     (500, 138), (433, 139), (466, 201), (1034, 111), (768, 188), (768, 132), (489, 188), (1223, 591)),
+    ("backpack pillow".split(),
+     (1324, 555), (1223, 523), (1068, 445), (1613, 668), (1223, 656), (3606, 701), (5854, 735), (5087, 1959)),
+    ("duffle".split(),
+     (1268, 501), (1758, 785), (1369, 395), (1502, 613), (1524, 633), (2559, 846), (4685, 1881), (4074, 1958)),
+    ("travel".split(),
+     (600, 210), (633, 266), (1034, 110), (756, 206), (1135, 1034), (1892, 1502), (1346, 985), (1791, 1502)),
+    ("bottle tumbler pint framed".split(),
+     (745, 473), (690, 445), (1068, 445), (1156, 445), (1135, 606), (922, 395), (2247, 818), (1624, 784)),
+    ("wine".split(),
+     (522, 194), (544, 134), (667, 345), (1034, 167), (789, 457), (844, 352), (522, 167), (1223, 641)),
+    ("coaster".split(),
+     (411, 111), (411, 83), (411, 78), (1000, 84), (678, 106), (801, 145), (711, 295), (723, 294)),
+    ("poster".split(),
+     (555, 28), (568, 28), (489, 45), (1057, 28), (555, 28), (633, 28), (645, 128), (1179, 100)),
+    ("canvas".split(),
+     (1179, 1134), (1179, 1134), (1078, 1035), (1179, 1134), (1824, 1759), (1925, 1857), (12011, 11543), (12011, 11543)),
+    ("bowl".split(),
+     (1156, 423), (778, 317), (1156, 423), (1334, 423), (1980, 1698), (778, 317), (1713, 641), (1658, 640)),
+    ("airpods".split(),
+     (801, 328), (288, 106), (511, 101), (801, 328), (922, 89), (879, 200), (711, 295), (856, 418)),
+    (["poster|61 × 91 cm"],
+     (667, 56), (618, 45), (789, 45), (1101, 44), (678, 28), (690, 27), (711, 145), (1379, 101)),
+    (["framed|50 × 70 cm"],
+     (2437, 1225), (2437, 1225), (3049, 1470), (5208, 2517), (5186, 2499), (3061, 1475), (5198, 2549), (5198, 2549)),
+    (["bowl|950 ml"],
+     (1156, 691), (778, 535), (1156, 796), (1334, 691), (1980, 1909), (934, 217), (1713, 1431), (1713, 1431)),
+]:
+    for z, r in zip(("eu", "uk", "us", "efta", "ca", "au", "jp", "world"), zones):
+        RATES[z].update(dict.fromkeys(names, r))
 # These come in parcels of their own, each with a first piece; everything else ("") shares one.
-PARCEL = {"mug": "mug", "cap": "cap", "case": "case"}
+PARCEL = {"mug": "mug", "enamel": "mug", **{k: k for k in ("cap case trucker backpack pillow duffle travel bottle tumbler pint framed wine coaster poster canvas bowl airpods "
+                                                           "laptop blanket mousepad notebook").split()}}
 ZONE = {**{c: "eu" for c in EU}, "GB": "uk", "US": "us", "CA": "ca", "AU": "au", "NZ": "au", "JP": "jp",
         "CH": "efta", "NO": "efta", "IS": "efta", "LI": "efta",
         **{c: "eu" for c in "RS BA ME MK AL UA MD AD MC GE".split()}}  # same shipping price as the EU, but no VAT; every other country: "world"
@@ -99,11 +202,14 @@ SHIP = {z: {k: [cents(a), cents(b) if b >= 100 else math.ceil(b / USD)] for k, (
 def shop_doc(client, ready):
     """public/merchShop, read by resident/merch.js (which works out the same total, see total())."""
     return {"open": OPEN, "ready": bool(ready), "clientId": client, "vat": VAT, "eu": EU, "blocked": BLOCKED, "zone": ZONE, "ship": SHIP, "parcel": PARCEL, "maxQty": MAX_QTY, "free": FREE,
-            "products": {k: {"price": p["price"], "pack": p["pack"], "colors": [{"c": c, "sizes": [{"s": z, "plus": PLUS.get(z, 0)} for z in v]} for c, v in p["colors"].items()]}
-                         for k, p in PRODUCTS.items() if k != "case"}
-            # the models are the same for every colour
-            | {"case": {"price": PRODUCTS["case"]["price"], "pack": 1, "noship": PRODUCTS["case"]["noship"], "colors": [{"c": c} for c in PRODUCTS["case"]["colors"]],
-                        "sizes": [{"s": z, "plus": 0} for z in PRODUCTS["case"]["colors"]["black"]]}}}
+            "products": {k: {"price": p["price"], "pack": p["pack"], **{x: p[x] for x in ("noship", "zones") if p.get(x)},
+                             # printed all over: the sizes are the same for every colour
+                             **({"colors": [{"c": c} for c in p["colors"]], "sizes": sizes(k, next(iter(p["colors"].values())))} if p["same"] else
+                                {"colors": [{"c": c, "sizes": sizes(k, v)} for c, v in p["colors"].items()]})} for k, p in PRODUCTS.items()}}
+
+
+def sizes(k, v):
+    return [{"s": z, "plus": plus(k, z)} for z in v]
 
 
 def total(items, country):
@@ -117,17 +223,18 @@ def total(items, country):
         v = p and p["colors"].get(it.get("color"), {}).get(size)
         q = it.get("qty")
         if not v or not isinstance(q, (int, float, str)) or isinstance(q, bool) or float(q) != int(float(q)) or not 1 <= int(float(q)) <= MAX_QTY \
-                or country in p.get("noship", ()):
+                or country in p.get("noship", ()) or ZONE.get(country, "world") not in p.get("zones", SHIP):
             return None
         q = int(float(q))
-        goods += (p["price"] + PLUS.get(size, 0)) * q
-        pieces.append((it["p"], q * p["pack"]))
+        goods += (p["price"] + plus(it["p"], size)) * q
+        pieces.append((it["p"], q * p["pack"], size))
     rate = SHIP[ZONE.get(country, "world")]
+    pieces = [(PARCEL.get(k, ""), rate.get(f"{k}|{size}") or rate[k], n) for k, n, size in pieces]
     # per parcel the dearest first piece, every other piece at its own rate for further pieces
     first = {}
-    for k, _ in pieces:
-        first[PARCEL.get(k, "")] = max(first.get(PARCEL.get(k, ""), 0), rate[k][0] - rate[k][1])
-    ship = sum(first.values()) + sum(rate[k][1] * n for k, n in pieces)
+    for box, (a, b), _ in pieces:
+        first[box] = max(first.get(box, 0), a - b)
+    ship = sum(first.values()) + sum(b * n for _, (_, b), n in pieces)
     if goods >= FREE[ZONE.get(country, "world")]:
         ship = 0
     vat = (((goods + ship) * VAT + 50) // 100) if country in EU else 0
@@ -238,8 +345,8 @@ def printful_order(s, oid, o, pay):
     items = []
     for i in o["items"]:
         p = PRODUCTS[i["p"]]; size = i.get("size") or ""; vid = p["colors"][i["color"]][size]
-        items.append({"variant_id": vid, "quantity": int(float(i["qty"])) * p["pack"], "retail_price": f"{(p['price'] + PLUS.get(size, 0)) / p['pack'] / 100:.2f}",
-                      "files": [{"type": area, "url": urls[f, i["color"]]} for area, f in files(i).items()]})
+        items.append({"variant_id": vid, "quantity": int(float(i["qty"])) * p["pack"], "retail_price": f"{(p['price'] + plus(i['p'], size)) / p['pack'] / 100:.2f}",
+                      "files": [{"type": area, "url": urls[f, i["color"]]} for area, f in files(i).items()], **({"options": p["options"]} if p.get("options") else {})})
     a = o["ship"]
     to = {"name": a.get("name"), "address1": a.get("address1"), "address2": a.get("address2") or "", "city": a.get("city"),
           "state_code": a.get("state") or "", "country_code": a.get("country"), "zip": a.get("zip"), "phone": a.get("phone") or "", "email": a.get("email") or ""}
