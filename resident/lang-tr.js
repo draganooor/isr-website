@@ -766,4 +766,7 @@ export const T = [
 /*763*/ "Sipariş başına yalnızca bir kupon kullanılabilir.",
 /*764*/ "Kupon",
 /*765*/ "Kupon yok",
+/*766*/ "Telefon kılıfı",
+/*767*/ "Telefon modelini seç",
+/*768*/ "Bu ürünü teslimat ülkene gönderemiyoruz.",
 ];

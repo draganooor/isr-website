@@ -48,15 +48,25 @@ PRODUCTS = {
     "hoodie": {"price": 5990, "pack": 1, "files": {"front": "hoodie", "back": "back"}},  # Gildan 18500
     "tote": {"price": 3190, "pack": 1, "files": {"front": "tote", "back": "toteback"}},  # Econscious EC8000
     "bucket": {"price": 3990, "pack": 1, "files": {"front_dtf_hat": "bucket"}},          # Stanley/Stella STAU893
+    # Tough Case, matte (601 iPhone, 686 Samsung). The size is the phone model, the colour is part of the print. Printful does not deliver it everywhere.
+    "case": {"price": 2990, "pack": 1, "files": {"default": "case"}, "noship": "KR HK TW JP SG".split()},
 }
 with open(os.path.join(ROOT, "resident", "merch", "catalog.json"), encoding="utf-8") as f:
     for k, v in json.load(f)["products"].items():
-        PRODUCTS[k]["colors"] = v
+        PRODUCTS[k]["colors"] = v if "" not in v else {c: v[""] for c in PRODUCTS["sticker"]["colors"]}  # cases: every model in the colours of the stickers
 MAX_QTY = 20
-# Printful's flat rates in US cents: first piece, each further piece (printful.com/shipping, 27.10.2026)
+
+
+def files(item):
+    """Printful's print area -> print file; the cases for Samsung have their own proportions."""
+    f = PRODUCTS[item["p"]]["files"]
+    return {"default": "cases"} if item["p"] == "case" and str(item.get("size")).startswith("Samsung") else f
+
+
+# Printful's flat rates in US cents: first piece, each further piece (printful.com/shipping, 27.10.2026; checked with the account on 27.12.2026)
 RATES = {
-    "eu": {"sticker": (429, 10), "mug": (539, 205), "cap": (499, 145), "shirt": (499, 145), "hoodie": (729, 240)},
-    "uk": {"sticker": (429, 10), "mug": (519, 125), "cap": (459, 150), "shirt": (479, 150), "hoodie": (729, 240)},
+    "eu": {"sticker": (449, 10), "mug": (539, 205), "cap": (499, 145), "shirt": (499, 145), "hoodie": (729, 240)},
+    "uk": {"sticker": (429, 10), "mug": (529, 125), "cap": (459, 150), "shirt": (479, 150), "hoodie": (729, 240)},
     "us": {"sticker": (489, 5), "mug": (709, 350), "cap": (509, 200), "shirt": (535, 220), "hoodie": (919, 250)},  # incl. $0.40 season surcharge
     "efta": {"sticker": (1039, 5), "mug": (1079, 175), "cap": (1039, 110), "shirt": (1039, 110), "hoodie": (1139, 220)},
     "ca": {"sticker": (519, 10), "mug": (809, 470), "cap": (789, 195), "shirt": (859, 195), "hoodie": (1059, 235)},
@@ -66,8 +76,13 @@ RATES = {
 }
 for r in RATES.values():  # Printful ships both at the price of a cap (27.12.2026; bags to Canada even cheaper)
     r["tote"] = r["bucket"] = r["cap"]
+for z, r in {"eu": (790, 325), "uk": (289, 110), "us": (509, 105), "efta": (790, 325), "ca": (909, 95), "au": (869, 200), "jp": (709, 300), "world": (849, 410)}.items():
+    RATES[z]["case"] = r
+# These come in parcels of their own, each with a first piece; everything else ("") shares one.
+PARCEL = {"mug": "mug", "cap": "cap", "case": "case"}
 ZONE = {**{c: "eu" for c in EU}, "GB": "uk", "US": "us", "CA": "ca", "AU": "au", "NZ": "au", "JP": "jp",
-        "CH": "efta", "NO": "efta", "IS": "efta", "LI": "efta"}  # every other country: "world"
+        "CH": "efta", "NO": "efta", "IS": "efta", "LI": "efta",
+        **{c: "eu" for c in "RS BA ME MK AL UA MD AD MC GE".split()}}  # same shipping price as the EU, but no VAT; every other country: "world"
 # No shipping costs from this value of goods on, net like all prices (Dragan, 27.12.2026): 100 € where shipping is cheapest for
 # the DJs' usual countries (EU, UK), elsewhere as much higher as it takes for ISR to keep about the same per order.
 FREE = {"eu": 10000, "uk": 10000, "us": 11000, "jp": 11000, "efta": 12000, "ca": 12000, "au": 12000, "world": 16000}
@@ -83,9 +98,12 @@ SHIP = {z: {k: [cents(a), cents(b) if b >= 100 else math.ceil(b / USD)] for k, (
 
 def shop_doc(client, ready):
     """public/merchShop, read by resident/merch.js (which works out the same total, see total())."""
-    return {"open": OPEN, "ready": bool(ready), "clientId": client, "vat": VAT, "eu": EU, "blocked": BLOCKED, "zone": ZONE, "ship": SHIP, "maxQty": MAX_QTY, "free": FREE,
+    return {"open": OPEN, "ready": bool(ready), "clientId": client, "vat": VAT, "eu": EU, "blocked": BLOCKED, "zone": ZONE, "ship": SHIP, "parcel": PARCEL, "maxQty": MAX_QTY, "free": FREE,
             "products": {k: {"price": p["price"], "pack": p["pack"], "colors": [{"c": c, "sizes": [{"s": z, "plus": PLUS.get(z, 0)} for z in v]} for c, v in p["colors"].items()]}
-                         for k, p in PRODUCTS.items()}}
+                         for k, p in PRODUCTS.items() if k != "case"}
+            # the models are the same for every colour
+            | {"case": {"price": PRODUCTS["case"]["price"], "pack": 1, "noship": PRODUCTS["case"]["noship"], "colors": [{"c": c} for c in PRODUCTS["case"]["colors"]],
+                        "sizes": [{"s": z, "plus": 0} for z in PRODUCTS["case"]["colors"]["black"]]}}}
 
 
 def total(items, country):
@@ -98,15 +116,18 @@ def total(items, country):
         size = it.get("size") or ""
         v = p and p["colors"].get(it.get("color"), {}).get(size)
         q = it.get("qty")
-        if not v or not isinstance(q, (int, float, str)) or isinstance(q, bool) or float(q) != int(float(q)) or not 1 <= int(float(q)) <= MAX_QTY:
+        if not v or not isinstance(q, (int, float, str)) or isinstance(q, bool) or float(q) != int(float(q)) or not 1 <= int(float(q)) <= MAX_QTY \
+                or country in p.get("noship", ()):
             return None
         q = int(float(q))
         goods += (p["price"] + PLUS.get(size, 0)) * q
         pieces.append((it["p"], q * p["pack"]))
     rate = SHIP[ZONE.get(country, "world")]
-    # the dearest first piece, every other piece at its own rate for further pieces
-    first = max(pieces, key=lambda x: (rate[x[0]][0] - rate[x[0]][1], x[0]))[0]
-    ship = rate[first][0] - rate[first][1] + sum(rate[k][1] * n for k, n in pieces)
+    # per parcel the dearest first piece, every other piece at its own rate for further pieces
+    first = {}
+    for k, _ in pieces:
+        first[PARCEL.get(k, "")] = max(first.get(PARCEL.get(k, ""), 0), rate[k][0] - rate[k][1])
+    ship = sum(first.values()) + sum(rate[k][1] * n for k, n in pieces)
     if goods >= FREE[ZONE.get(country, "world")]:
         ship = 0
     vat = (((goods + ship) * VAT + 50) // 100) if country in EU else 0
@@ -212,13 +233,13 @@ def problem(fs, oid, o, text, now, **more):
 
 
 def printful_order(s, oid, o, pay):
-    need = {(f, i["color"]) for i in o["items"] for f in PRODUCTS[i["p"]]["files"].values()}
+    need = {(f, i["color"]) for i in o["items"] for f in files(i).values()}
     urls = {(k, c): store(s, f"merch/{oid}/{k}-{c}.png", render(k, c, o["name"])) for k, c in sorted(need)}
     items = []
     for i in o["items"]:
         p = PRODUCTS[i["p"]]; size = i.get("size") or ""; vid = p["colors"][i["color"]][size]
         items.append({"variant_id": vid, "quantity": int(float(i["qty"])) * p["pack"], "retail_price": f"{(p['price'] + PLUS.get(size, 0)) / p['pack'] / 100:.2f}",
-                      "files": [{"type": area, "url": urls[f, i["color"]]} for area, f in p["files"].items()]})
+                      "files": [{"type": area, "url": urls[f, i["color"]]} for area, f in files(i).items()]})
     a = o["ship"]
     to = {"name": a.get("name"), "address1": a.get("address1"), "address2": a.get("address2") or "", "city": a.get("city"),
           "state_code": a.get("state") or "", "country_code": a.get("country"), "zip": a.get("zip"), "phone": a.get("phone") or "", "email": a.get("email") or ""}

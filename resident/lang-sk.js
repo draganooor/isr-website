@@ -766,4 +766,7 @@ export const T = [
 /*763*/ "Na jednu objednávku sa dá použiť len jeden poukaz.",
 /*764*/ "Poukaz",
 /*765*/ "Bez poukazu",
+/*766*/ "Kryt na telefón",
+/*767*/ "Vyber model svojho telefónu",
+/*768*/ "Tento tovar do tvojej krajiny doručenia poslať nemôžeme.",
 ];

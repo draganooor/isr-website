@@ -567,4 +567,7 @@ export const S3 = {
 "Only one voucher can be used per order.": ["Pro Bestellung kann nur ein Gutschein eingelöst werden.", "Solo se puede usar un vale por pedido.", "Si può usare un solo buono per ordine.", "Un seul bon peut être utilisé par commande.", "Só pode ser usado um vale por encomenda.", "Er kan maar één voucher per bestelling worden gebruikt."],
 "Voucher": ["Gutschein", "Vale", "Buono", "Bon", "Vale", "Voucher"],
 "No voucher": ["Kein Gutschein", "Sin vale", "Nessun buono", "Sans bon", "Sem vale", "Geen voucher"],
+"Phone case": ["Handyhülle", "Funda para móvil", "Cover per telefono", "Coque de téléphone", "Capa de telemóvel", "Telefoonhoesje"],
+"Choose your phone model": ["Wähle dein Handymodell", "Elige tu modelo de móvil", "Scegli il modello del tuo telefono", "Choisis ton modèle de téléphone", "Escolhe o modelo do teu telemóvel", "Kies je telefoonmodel"],
+"We can't ship this item to your delivery country.": ["Diesen Artikel können wir nicht in dein Lieferland liefern.", "No podemos enviar este artículo a tu país de entrega.", "Non possiamo spedire questo articolo nel tuo paese di consegna.", "Nous ne pouvons pas livrer cet article dans ton pays de livraison.", "Não podemos enviar este artigo para o teu país de entrega.", "We kunnen dit artikel niet naar jouw land van levering verzenden."],
 };

@@ -766,4 +766,7 @@ export const T = [
 /*763*/ "Mund të përdoret vetëm një kupon për porosi.",
 /*764*/ "Kupon",
 /*765*/ "Pa kupon",
+/*766*/ "Këllëf telefoni",
+/*767*/ "Zgjidh modelin e telefonit tënd",
+/*768*/ "Nuk mund ta dërgojmë këtë artikull në vendin tënd të dorëzimit.",
 ];

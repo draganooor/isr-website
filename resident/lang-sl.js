@@ -766,4 +766,7 @@ export const T = [
 /*763*/ "Pri vsakem naročilu lahko uporabiš samo en bon.",
 /*764*/ "Bon",
 /*765*/ "Brez bona",
+/*766*/ "Ovitek za telefon",
+/*767*/ "Izberi model svojega telefona",
+/*768*/ "Tega izdelka ne moremo poslati v tvojo državo dostave.",
 ];

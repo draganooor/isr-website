@@ -27,14 +27,14 @@ function tone(color) {
 }
 // width x height of each print file in pixels, in the proportions of Printful's print areas
 export const FILES = { sticker: [1800, 1800], mug: [2700, 1050], cap: [1500, 600], shirt: [3600, 4800], hoodie: [4200, 4200], back: [3600, 4800],
-  tote: [2850, 2850], toteback: [2850, 2850], bucket: [1650, 750] };
+  tote: [2850, 2850], toteback: [2850, 2850], bucket: [1650, 750], case: [1392, 2220], cases: [1396, 2304] };
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const FACES = { latin: "U+0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2000-206F, U+20AC, U+2122", "latin-ext": "U+100-130, U+132-151, U+154-24F, U+1E00-1EFF",
   greek: "U+370-3FF", cyrillic: "U+400-45F, U+490-491, U+2116" };
 let ready = null, ctx = null;
 export function loadFont() {
-  return ready = ready || Promise.all([fetch(new URL("./merch/catalog.json?v=1", import.meta.url)).then(r => r.json()).then(j => { COLORS = j.colors; }), Promise.all(Object.entries(FACES).map(([f, unicodeRange]) => new FontFace("ISR Name", `url(${new URL(`./merch/name-${f}.woff2`, import.meta.url)})`, { weight: "900", unicodeRange }).load()))
+  return ready = ready || Promise.all([fetch(new URL("./merch/catalog.json?v=3", import.meta.url)).then(r => r.json()).then(j => { COLORS = j.colors; }), Promise.all(Object.entries(FACES).map(([f, unicodeRange]) => new FontFace("ISR Name", `url(${new URL(`./merch/name-${f}.woff2`, import.meta.url)})`, { weight: "900", unicodeRange }).load()))
     .then(l => { l.forEach(f => document.fonts.add(f)); ctx = document.createElement("canvas").getContext("2d"); })]);
 }
 
@@ -67,9 +67,13 @@ function front(name, color, x, y, max, h, { k = 1, withResident = false, at = 97
   const p = tone(color), n = djName(name, at, k, p, withResident), s = Math.min(max, h / (n.bottom + 35));
   return `<g transform="translate(${x - 500 * s} ${y + 20 * s}) scale(${s})"><g transform="translate(50 -50) scale(.9)">${logo(p)}</g>${n.svg}</g>`;
 }
+// colour of printed backgrounds
+const ground = c => ({ white: "#f7f5f0", black: "#0e0d0c" })[c] || colorOf(c)[1];
 // sticker, 1280 x 1280
-const sticker = (name, color) => `<rect width="1280" height="1280" rx="150" fill="#fff"/><rect x="28" y="28" width="1224" height="1224" rx="126" fill="${{ white: "#f7f5f0", black: "#0e0d0c" }[color] || colorOf(color)[1]}"/>${front(name, color, 640, 95, .8, 1090, { withResident: true })}`;
+const sticker = (name, color) => `<rect width="1280" height="1280" rx="150" fill="#fff"/><rect x="28" y="28" width="1224" height="1224" rx="126" fill="${ground(color)}"/>${front(name, color, 640, 95, .8, 1090, { withResident: true })}`;
 
+// phone cases: the whole back in the product colour, everything below the camera of every model
+const caseFront = (name, c, samsung) => samsung ? front(name, c, 698, 985, .8, 935, { withResident: true }) : front(name, c, 701, 855, .8, 1080, { withResident: true });
 const inner = {
   sticker: (name, c) => `<g transform="scale(${1800 / 1280})">${sticker(name, c)}</g>`,
   // the print goes around the mug: front on the left (handle on the left), RESIDENT on the other side
@@ -81,6 +85,8 @@ const inner = {
   tote: (name, c) => bagFront(c, 0, 0, 2850),
   toteback: (name, c) => bagBack(name, c, 0, 0, 2850),
   bucket: (name, c) => front(name, c, 825, 0, .7, 750, { withResident: true }),
+  case: (name, c) => `<rect width="1392" height="2220" fill="${ground(c)}"/>` + caseFront(name, c),
+  cases: (name, c) => `<rect width="1396" height="2304" fill="${ground(c)}"/>` + caseFront(name, c, true),
 };
 // call loadFont() first: long names are fitted to the width with the real font
 export const art = (kind, color, name) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FILES[kind].join(" ")}" width="100%">${inner[kind](name, color)}</svg>`;
@@ -88,7 +94,18 @@ export const art = (kind, color, name) => `<svg xmlns="http://www.w3.org/2000/sv
 // what the product looks like: Printful's photo with the artwork on it, 600 x 600 each, on caps, hats and bags exactly in Printful's print area; one picture or front and back
 const photo = (file, body, flip) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" aria-hidden="true"><image href="${new URL(`./merch/${file}.webp`, import.meta.url)}" width="600" height="600"${flip ? ' transform="translate(600 0) scale(-1 1)"' : ""}/>${body}</svg>`;
 const turn = (body, x, y, a) => `<g transform="rotate(${a} ${x} ${y})">${body}</g>`;
+// phone case: resident/merch/case/<model>.webp is Printful's photo of the white case, with only the camera, the buttons and the shadows left;
+// the filter fills the case (faintly visible in the photo) with the product colour
+export const MODEL = "iPhone 18 Pro"; // shown until a model is chosen
+let nr = 0;
+function casePic(name, c, model) {
+  const id = "mcase" + ++nr, s = model.startsWith("Samsung"), file = model.toLowerCase().replace("samsung galaxy ", "").replace(/ /g, "-");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" aria-hidden="true"><defs><filter id="${id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+    <feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="linear" slope="32"/></feComponentTransfer><feFlood flood-color="${ground(c)}"/><feComposite in2="a" operator="in" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <image href="${new URL(`./merch/case/${file}.webp`, import.meta.url)}" width="600" height="600" filter="url(#${id})"/><g transform="${s ? "translate(110.8 -11.8) scale(.271)" : "translate(103.7 -11.8) scale(.2809)"}">${caseFront(name, c, s)}</g></svg>`;
+}
 const looks = {
+  case: (name, c, model) => [casePic(name, c, model || MODEL)],
   sticker: (name, c) => [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" aria-hidden="true"><rect x="52" y="60" width="500" height="500" rx="58" transform="rotate(-4 300 300)" opacity=".18"/><g transform="rotate(-4 300 300) translate(50 50) scale(${500 / 1280})">${sticker(name, c)}</g></svg>`],
   mug: (name, c) => [photo("mug-" + c, front(name, c, 388, 167, .228, 320)), photo("mug-" + c, resident(105, 260, 214, tone(c)), true)],
   cap: (name, c) => [photo("cap-" + c, front(name, c, 298, 173, .153, 153, CAP))],
@@ -97,4 +114,4 @@ const looks = {
   tote: (name, c) => [photo("tote-" + c, bagFront(c, 178, 280, 241)), photo("tote-" + c, bagBack(name, c, 178, 280, 241))],
   bucket: (name, c) => [photo("bucket-" + c, front(name, c, 300, 206, .119, 127.6, { withResident: true }))],
 };
-export const preview = (kind, color, name) => looks[kind](name, color).join("");
+export const preview = (kind, color, name, size) => looks[kind](name, color, size).join("");
