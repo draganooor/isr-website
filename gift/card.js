@@ -34,14 +34,25 @@ export async function drawCard(c, { name, amount, from, message, photo, code }) 
   const glow = x.createRadialGradient(mid, 420, 60, mid, 420, 900); glow.addColorStop(0, "#3a2c14"); glow.addColorStop(1, "#12100e");
   x.fillStyle = glow; x.fillRect(0, 0, W, H);
   let y;
-  if (photo) { // cut to the frame, a little above the middle so faces stay in
-    const w = W - 120, h = 700, k = Math.max(w / photo.width, h / photo.height), sw = w / k, sh = h / k;
-    x.save(); x.beginPath(); x.roundRect(60, 60, w, h, [34, 34, 0, 0]); x.clip();
-    x.drawImage(photo, (photo.width - sw) / 2, (photo.height - sh) * .3, sw, sh, 60, 60, w, h); x.restore();
+  if (photo) {
+    // The top 700 px show it clearly, cut a little above the middle so faces stay in; the rest of a tall photo goes on below,
+    // under a see-through dark block with the text (Dragan 27.12.2026)
+    const w = W - 120, h = 700, k = Math.max(w / photo.width, h / photo.height), sw = w / k, sy = (photo.height - h / k) * .3;
+    const sh = Math.min(photo.height - sy, (H - 120) / k), end = 60 + sh * k, dark = a => `rgba(18,16,14,${a})`;
+    x.save(); x.beginPath(); x.roundRect(60, 60, w, H - 120, 34); x.clip();
+    x.drawImage(photo, (photo.width - sw) / 2, sy, sw, sh, 60, 60, w, sh * k);
+    const veil = x.createLinearGradient(0, 640, 0, 800); veil.addColorStop(0, dark(0)); veil.addColorStop(1, dark(.66));
+    x.fillStyle = veil; x.fillRect(60, 640, w, H - 700);
+    if (end < H - 61) { // a shorter photo fades out instead of ending in a hard line
+      const out = x.createLinearGradient(0, Math.max(end - 420, 640), 0, end); out.addColorStop(0, dark(0)); out.addColorStop(1, dark(1));
+      x.fillStyle = out; x.fillRect(60, 640, w, H - 700);
+    }
+    x.restore();
     x.fillStyle = "#12100e"; x.beginPath(); x.arc(mid, 760, 104, 0, 7); x.fill();
     x.drawImage(logo, mid - 92, 668, 184, 184); y = 925;
   } else { x.drawImage(logo, mid - 250, 140, 500, 500); y = 760; }
   x.strokeStyle = GOLD; x.lineWidth = 3; x.beginPath(); x.roundRect(60, 60, W - 120, H - 120, 34); x.stroke();
+  if (photo) { x.shadowColor = "rgba(0,0,0,.85)"; x.shadowBlur = 14; } // text stays readable on bright photos
   x.fillStyle = SOFT; x.font = `500 32px ${F}`; x.fillText(t("Shop voucher"), mid, y);
   const n = fit(x, t("A gift for {name}", { name }), s => `300 ${s}px ${F}`, 76, 44, inner, 2);
   x.fillStyle = "#fff"; y += 28; for (const l of n.l) { y += n.size * 1.12; x.fillText(l, mid, y); }
@@ -53,7 +64,9 @@ export async function drawCard(c, { name, amount, from, message, photo, code }) 
     for (const l of m.l) { my += m.size * 1.38; x.fillText(l, mid, my); } }
   if (from) { const f = fit(x, t("Gift from {name}", { name: from }), s => `500 ${s}px ${F}`, 38, 22, inner, 1); x.fillStyle = SOFT; x.fillText(f.l[0], mid, end - 10); }
   if (code) {
-    x.fillStyle = "rgba(246,194,99,.12)"; x.beginPath(); x.roundRect(110, H - 290, W - 220, 110, 20); x.fill();
+    x.beginPath(); x.roundRect(110, H - 290, W - 220, 110, 20);
+    if (photo) { x.fillStyle = "rgba(18,16,14,.45)"; x.fill(); }
+    x.fillStyle = "rgba(246,194,99,.12)"; x.fill();
     x.fillStyle = GOLD; x.direction = "ltr"; x.font = `600 52px ${F}`; x.fillText(code, mid, H - 217); x.direction = DIR;
     const h = fit(x, t("Enter this code in Mission Control under “Shop voucher”."), s => `300 ${s}px ${F}`, 28, 16, inner, 1); x.fillStyle = SOFT; x.fillText(h.l[0], mid, H - 130);
   }

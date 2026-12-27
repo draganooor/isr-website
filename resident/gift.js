@@ -39,14 +39,15 @@ function draw() {
   const typed = $("#giftCode")?.value || "", focus = document.activeElement?.id === "giftCode"; // a redraw keeps what the DJ is typing
   box.innerHTML = `<div class="card"><h2>${esc(g("Shop voucher"))}</h2>
       <p style="font-size:18px;margin:0 0 6px"><b>${esc(t("Available: {amount}", { amount: eur(AVAIL) }))}</b></p>
-      <p class="mute small">${esc(g("The voucher can also pay for other features, such as push messages or the show archive. Whatever isn't spent stays available."))}</p>
       <p>${esc(g("Would your family or friends like to give you something? Send them your personal link. They choose an amount, pay by card or with PayPal, and you get the shop voucher."))}</p>
+      <p class="mute small">${esc(g("The voucher can also pay for other features, such as push messages or the show archive. Whatever isn't spent stays available."))}</p>
       <label for="giftLink">${esc(g("Your gift link"))}</label>
       <input id="giftLink" readonly value="${esc(LINK)}" placeholder="${esc(t("Loading…"))}" style="font-size:15px" dir="ltr">
       <div class="actions"><button type="button" class="btn" id="giftCopy"${LINK ? "" : " disabled"}>${t("Copy link")}</button>${navigator.share ? `<button type="button" class="btn ghost" id="giftShare"${LINK ? "" : " disabled"}>${t("Share")}</button>` : ""}</div>
       <p class="msg" id="giftMsg" role="status"></p></div>
     <form class="card" id="giftRedeem"><label for="giftCode" style="margin-top:0;font-size:17px">${esc(g("Do you have a gift card with a code?"))}</label>
       <input id="giftCode" placeholder="ISR-XXXX-XXXX-XXXX" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" value="${esc(typed)}">
+      <p class="mute small" style="margin:10px 0 0">${esc(g("The voucher can also pay for other features, such as push messages or the show archive. Whatever isn't spent stays available."))}</p>
       <div class="actions"><button class="btn">${esc(g("Redeem the code"))}</button></div><p class="msg" id="giftRMsg" role="status"></p></form>
     <div class="card"><h3>${esc(g("Gifts you received"))}</h3><ul class="list">${GIFTS.map(x =>
       `<li><b>${esc(eur(x.amount))}</b> · ${esc(x.from ? g("Gift from {name}", { name: x.from }) : g("Gift"))}<div class="mute small">${esc(day(x.paidAt))}</div></li>`).join("")
