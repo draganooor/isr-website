@@ -2,6 +2,13 @@
  "profile": "https://www.instagram.com/ibizastardustradio",
  "posts": [
   {
+   "url": "https://www.instagram.com/p/Dhd2aX0CeoA/",
+   "h": [
+    "angelolocos"
+   ],
+   "ts": "2026-12-27T21:05:32+00:00"
+  },
+  {
    "url": "https://www.instagram.com/p/Dhdvt8Ampmv/",
    "h": [
     "dj.chesterc"
@@ -245,13 +252,6 @@
     "gongandbeats"
    ],
    "ts": "2026-12-23T19:08:09+00:00"
-  },
-  {
-   "url": "https://www.instagram.com/p/DhTH5E4EfE2/",
-   "h": [
-    "dworak.dj"
-   ],
-   "ts": "2026-12-23T17:08:42+00:00"
   }
  ],
  "items": [
@@ -874,16 +874,6 @@
     "dj_smbeats"
    ],
    "post": "https://www.instagram.com/p/DhapHFAnB4C/"
-  },
-  {
-   "id": "18112776248261200",
-   "user": "giulibalzer.marketing",
-   "text": "🔥",
-   "ts": "2026-12-26T15:14:07+00:00",
-   "h": [
-    "dworak.dj"
-   ],
-   "post": "https://www.instagram.com/p/DhTH5E4EfE2/"
   },
   {
    "id": "18592278904074280",
@@ -1586,16 +1576,6 @@
    "post": "https://www.instagram.com/p/DhViTW2G2RI/"
   },
   {
-   "id": "18165793630502819",
-   "user": "djjansyre_official",
-   "text": "🔥🔥🔥",
-   "ts": "2026-12-24T13:55:38+00:00",
-   "h": [
-    "dworak.dj"
-   ],
-   "post": "https://www.instagram.com/p/DhTH5E4EfE2/"
-  },
-  {
    "id": "18102379040466226",
    "user": "st_rmdj",
    "text": "👏👏👏",
@@ -1624,16 +1604,6 @@
     "ibrapmusic"
    ],
    "post": "https://www.instagram.com/p/DhVKjbCkYPs/"
-  },
-  {
-   "id": "18084266678751648",
-   "user": "markbirdage",
-   "text": "🤘",
-   "ts": "2026-12-24T01:05:12+00:00",
-   "h": [
-    "dworak.dj"
-   ],
-   "post": "https://www.instagram.com/p/DhTH5E4EfE2/"
   },
   {
    "id": "17918348619568667",
@@ -1694,37 +1664,7 @@
     "gongandbeats"
    ],
    "post": "https://www.instagram.com/p/DhTVq6Wn0yf/"
-  },
-  {
-   "id": "18141888295708646",
-   "user": "st_rmdj",
-   "text": "👏👏👏",
-   "ts": "2026-12-23T18:51:10+00:00",
-   "h": [
-    "dworak.dj"
-   ],
-   "post": "https://www.instagram.com/p/DhTH5E4EfE2/"
-  },
-  {
-   "id": "18125348092752114",
-   "user": "raizedmusic",
-   "text": "🔥🙌❤️",
-   "ts": "2026-12-23T17:42:24+00:00",
-   "h": [
-    "dworak.dj"
-   ],
-   "post": "https://www.instagram.com/p/DhTH5E4EfE2/"
-  },
-  {
-   "id": "18052509989831054",
-   "user": "chrisdiperridj",
-   "text": "🙏🏼🙏🏼",
-   "ts": "2026-12-23T17:37:54+00:00",
-   "h": [
-    "dworak.dj"
-   ],
-   "post": "https://www.instagram.com/p/DhTH5E4EfE2/"
   }
  ],
- "updated": "2026-12-27T20:29:40+00:00"
+ "updated": "2026-12-27T21:06:51+00:00"
 }
