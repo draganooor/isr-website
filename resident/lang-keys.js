@@ -822,4 +822,6 @@ export const KEYS = [
 /*818*/ "Oak",
 /*819*/ "{n} years",
 /*820*/ "{n} months",
+/*821*/ "Only the logo, without my DJ name",
+/*822*/ "Logo only",
 ];

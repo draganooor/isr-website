@@ -9,7 +9,7 @@ merchOrders/{id} is written by Mission Control with the PayPal order (custom_id 
    (order.credit in cents, all or part of it): one shop voucher won on the prize wheel (order.voucher = its spins/ id, one per order, Dragan 27.12.2026), the rest from the Fast-Track credit (referrals.py).
 print_run(), on the Mac mini every 5 minutes (repo isr-server, merch/run_merch.py), the only place with the Printful key:
 3. renders the print files (resident/merch/print.html in headless Chrome, same artwork as the preview), stores them in
-   Firebase Storage (merch/<order>/<kind>-<colour>.png) and creates the order at Printful as a draft (external_id = order id, so
+   Firebase Storage (merch/<order>/<kind>-<colour>.png, "-logo" without the DJ name) and creates the order at Printful as a draft (external_id = order id, so
    never twice). Costs more than the DJ paid? Then it stays a draft and ISR gets a mail. Otherwise it is confirmed
    -> status "production",
 4. follows the order at Printful -> status "shipped" with the tracking links, or "canceled",
@@ -111,11 +111,18 @@ with open(os.path.join(ROOT, "resident", "merch", "catalog.json"), encoding="utf
 MAX_QTY = 20
 
 
+def logo_only(item):
+    """Ordered with "Only the logo": printed without DJ name and RESIDENT."""
+    return str(item.get("logo") or "").lower() == "true"
+
+
 def files(item):
     """Printful's print area -> print file; the cases for Samsung and some sizes have their own proportions."""
     p = PRODUCTS[item["p"]]
     if item["p"] == "case" and str(item.get("size")).startswith("Samsung"):
         return {"default": "cases"}
+    if logo_only(item):  # nothing on the back
+        return {a: f for a, f in p["files"].items() if f not in ("back", "toteback")} if "bysize" not in p else p["bysize"].get(item.get("size") or "", p["files"])
     return p.get("bysize", {}).get(item.get("size") or "", p["files"])
 
 
@@ -340,13 +347,13 @@ def problem(fs, oid, o, text, now, **more):
 
 
 def printful_order(s, oid, o, pay):
-    need = {(f, i["color"]) for i in o["items"] for f in files(i).values()}
-    urls = {(k, c): store(s, f"merch/{oid}/{k}-{c}.png", render(k, c, o["name"])) for k, c in sorted(need)}
+    need = {(f, i["color"], logo_only(i)) for i in o["items"] for f in files(i).values()}
+    urls = {(k, c, l): store(s, f"merch/{oid}/{k}-{c}{'-logo' if l else ''}.png", render(k, c, "" if l else o["name"])) for k, c, l in sorted(need)}
     items = []
     for i in o["items"]:
         p = PRODUCTS[i["p"]]; size = i.get("size") or ""; vid = p["colors"][i["color"]][size]
         items.append({"variant_id": vid, "quantity": int(float(i["qty"])) * p["pack"], "retail_price": f"{(p['price'] + plus(i['p'], size)) / p['pack'] / 100:.2f}",
-                      "files": [{"type": area, "url": urls[f, i["color"]]} for area, f in files(i).items()], **({"options": p["options"]} if p.get("options") else {})})
+                      "files": [{"type": area, "url": urls[f, i["color"], logo_only(i)]} for area, f in files(i).items()], **({"options": p["options"]} if p.get("options") else {})})
     a = o["ship"]
     to = {"name": a.get("name"), "address1": a.get("address1"), "address2": a.get("address2") or "", "city": a.get("city"),
           "state_code": a.get("state") or "", "country_code": a.get("country"), "zip": a.get("zip"), "phone": a.get("phone") or "", "email": a.get("email") or ""}

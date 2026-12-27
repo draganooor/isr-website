@@ -821,4 +821,6 @@ export const T = [
 /*818*/ "Tölgy",
 /*819*/ "{n} éves",
 /*820*/ "{n} hónapos",
+/*821*/ "Csak a logó, a DJ-nevem nélkül",
+/*822*/ "Csak logó",
 ];

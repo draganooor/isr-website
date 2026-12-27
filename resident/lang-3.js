@@ -622,4 +622,6 @@ export const S3 = {
 "Oak": ["Eiche", "Roble", "Rovere", "Chêne", "Carvalho", "Eiken"],
 "{n} years": ["{n} Jahre", "{n} años", "{n} anni", "{n} ans", "{n} anos", "{n} jaar"],
 "{n} months": ["{n} Monate", "{n} meses", "{n} mesi", "{n} mois", "{n} meses", "{n} maanden"],
+"Only the logo, without my DJ name": ["Nur das Logo, ohne meinen DJ-Namen", "Solo el logo, sin mi nombre de DJ", "Solo il logo, senza il mio nome da DJ", "Seulement le logo, sans mon nom de DJ", "Só o logótipo, sem o meu nome de DJ", "Alleen het logo, zonder mijn dj-naam"],
+"Logo only": ["Nur Logo", "Solo logo", "Solo logo", "Logo seul", "Só logótipo", "Alleen logo"],
 };

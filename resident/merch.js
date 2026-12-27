@@ -4,9 +4,9 @@
 // (merchOrders/{id}, PayPal custom_id "merch:" + id). total() below must work like total() there.
 // Shown to everyone when public/merchShop.open is true (OPEN in scripts/merch_orders.py), before that only to the test login.
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=85";
-import { VALUE } from "./wheel.js?v=93";
-import { preview, loadFont, colorOf } from "./merch-art.js?v=9";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=86";
+import { VALUE } from "./wheel.js?v=94";
+import { preview, loadFont, colorOf } from "./merch-art.js?v=10";
 
 const CATS = { clothes: ["shirt", "hoodie", "sweatshirt", "longsleeve", "oversized", "polo", "tank", "womentee", "croptop", "crophoodie", "trunks", "socks"], kids: ["kidstee", "kidshoodie", "baby"],
   hats: ["cap", "trucker", "bucket", "beanie", "bandana"], bags: ["tote", "backpack", "duffle", "drawstring", "fanny"], drinks: ["mug", "enamel", "travel", "bottle", "tumbler", "wine", "pint", "coaster"],
@@ -83,11 +83,12 @@ export async function startMerch(me, acc, unsub) {
   box.classList.remove("hidden"); $("#oldShop").classList.add("hidden"); $("#shopCredit").classList.add("away"); // the link to the Spreadshop is only for those without this shop
   const modelPick = (z, size) => `<select data-size aria-label="${esc(t("Choose your phone model"))}"><option value="">${esc(t("Choose your phone model"))}</option>${[["iPhone", "iPhone "], ["Samsung Galaxy", "Samsung Galaxy "]].map(([g, start]) =>
     `<optgroup label="${g}">${z.filter(s => s.s.startsWith(start)).map(s => `<option value="${esc(s.s)}"${s.s === size ? " selected" : ""}>${esc(s.s.replace("Samsung ", ""))}</option>`).join("")}</optgroup>`).join("")}</select>`;
-  const card = (k, color, size, all) => { const p = SHOP.products[k], few = !all && p.colors.length > FEW + 1, z = sizesOf(k, color), cur = z.find(s => s.s === size) || (mustPick(k) ? null : z.find(s => s.s === "L") || z[0]);
-    return `<button type="button" class="mpic" data-zoom aria-label="${esc(label(k))}">${preview(k, color, acc.name, size)}</button><h3>${esc(label(k))}</h3><p class="mprice">${esc(eur(p.price + (cur?.plus || 0)))}</p>
+  const card = (k, color, size, all, logo) => { const p = SHOP.products[k], few = !all && p.colors.length > FEW + 1, z = sizesOf(k, color), cur = z.find(s => s.s === size) || (mustPick(k) ? null : z.find(s => s.s === "L") || z[0]);
+    return `<button type="button" class="mpic" data-zoom aria-label="${esc(label(k))}">${preview(k, color, logo ? "" : acc.name, size)}</button><h3>${esc(label(k))}</h3><p class="mprice">${esc(eur(p.price + (cur?.plus || 0)))}</p>
       <div class="mcolors" role="group" aria-label="${esc(label(k))}">${p.colors.filter((x, i) => !few || i < FEW).map(x => `<button type="button" data-color="${x.c}" style="--c:${swatch(x.c)}" title="${esc(colorName(x.c))}" aria-label="${esc(colorName(x.c))}" aria-pressed="${x.c === color}"></button>`).join("")}${few ? `<button type="button" class="more" data-more aria-expanded="false">+${p.colors.length - FEW}</button>` : ""}</div>
       <p class="mute small mcname">${esc(colorName(color))}</p>
       ${k === "case" ? modelPick(z, size) : z.length > 1 ? `<select data-size aria-label="${esc(mustPick(k) || t("Size"))}">${mustPick(k) ? `<option value="">${esc(mustPick(k))}</option>` : ""}${z.map(s => `<option value="${esc(s.s)}"${s === cur ? " selected" : ""}>${esc(sizeName(k, s.s))}${s.plus ? ` (+${esc(eur(s.plus))})` : ""}</option>`).join("")}</select>` : ""}
+      <label class="mcredit"><input type="checkbox" data-logo${logo ? " checked" : ""}> <span>${t("Only the logo, without my DJ name")}</span></label>
       <button type="button" class="btn" data-add>${t("Add to cart")}</button><p class="small mnote" role="status"></p>`; };
   // one grid per category, built when it is opened for the first time, so only its pictures are loaded and every choice stays
   const cats = Object.keys(CATS).filter(c => CATS[c].some(k => SHOP.products[k]));
@@ -99,13 +100,14 @@ export async function startMerch(me, acc, unsub) {
   $("#mCats").innerHTML = cats.map(c => `<button type="button" data-cat="${c}">${esc(catName(c))}</button>`).join("");
   $("#mCats").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (b) openCat(b.dataset.cat); });
   openCat(cats[0]);
-  const draw = (el, color) => { const size = el.querySelector("[data-size]")?.value; el.dataset.c = color; el.innerHTML = card(el.dataset.p, color, size, el.dataset.all); };
+  const draw = (el, color) => { const size = el.querySelector("[data-size]")?.value; el.dataset.c = color; el.innerHTML = card(el.dataset.p, color, size, el.dataset.all, el.dataset.logo); };
   // the picture in large, closed with the button, Esc or a tap beside it
   const zoom = el => { const d = document.createElement("dialog"); d.className = "mzoom"; d.setAttribute("aria-label", `${label(el.dataset.p)} · ${colorName(el.dataset.c)}`);
-    d.innerHTML = `<div>${preview(el.dataset.p, el.dataset.c, acc.name, el.querySelector("[data-size]")?.value)}</div><button type="button" class="btn">${t("Close")}</button>`;
+    d.innerHTML = `<div>${preview(el.dataset.p, el.dataset.c, el.dataset.logo ? "" : acc.name, el.querySelector("[data-size]")?.value)}</div><button type="button" class="btn">${t("Close")}</button>`;
     d.addEventListener("click", e => { if (!e.target.closest("svg")) d.close(); }); d.addEventListener("close", () => d.remove());
     document.body.append(d); d.showModal(); };
   $("#mShop").addEventListener("change", e => { const el = e.target.closest(".mprod");
+    if (e.target.matches("[data-logo]")) { el.dataset.logo = e.target.checked ? "1" : ""; draw(el, el.dataset.c); el.querySelector("[data-logo]").focus(); return; }
     if (el.dataset.p === "case") { draw(el, el.dataset.c); el.querySelector("[data-size]").focus(); return; } // shows the case of this phone
     const z = sizesOf(el.dataset.p, el.dataset.c).find(s => s.s === e.target.value);
     el.querySelector(".mprice").textContent = eur(SHOP.products[el.dataset.p].price + (z?.plus || 0)); });
@@ -117,8 +119,8 @@ export async function startMerch(me, acc, unsub) {
     if (!LAND) { $("#mLandFree").textContent = t("Please choose your delivery country first."); $("#mLand").focus(); $("#mShopCard h2").scrollIntoView({ block: "start" }); return; }
     const p = el.dataset.p, color = el.dataset.c, size = el.querySelector("[data-size]")?.value || "", note = noShip(p) ? t("We can't ship this item to your delivery country.") : mustPick(p) && !size ? mustPick(p) : "";
     el.querySelector(".mnote").textContent = note; if (note) { el.querySelector("[data-size]")?.focus(); return; }
-    const have = CART.find(i => i.p === p && i.color === color && i.size === size);
-    if (have) have.qty = Math.min(SHOP.maxQty, have.qty + 1); else CART.push({ p, color, size, qty: 1 });
+    const logo = !!el.dataset.logo, have = CART.find(i => i.p === p && i.color === color && i.size === size && !!i.logo === logo);
+    if (have) have.qty = Math.min(SHOP.maxQty, have.qty + 1); else CART.push({ p, color, size, qty: 1, ...(logo ? { logo } : {}) });
     sent = false; drawCart();
     const b = e.target.closest("[data-add]"); b.textContent = "✓ " + t("Your cart"); setTimeout(() => { if (b.isConnected) b.textContent = t("Add to cart"); }, 1500); });
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "merchOrders"), fsM.where("uid", "==", me.uid)), s => {
@@ -131,7 +133,7 @@ export async function startMerch(me, acc, unsub) {
   unsub.push(fsM.onSnapshot(fsM.doc(db, "wallet", me.uid), d => { WALLET = d.exists() ? +d.data().available || 0 : 0; redraw(); }, () => {}));
 }
 
-const what = i => [label(i.p), colorName(i.color), i.size && sizeName(i.p, i.size)].filter(Boolean).join(" · ");
+const what = i => [label(i.p), colorName(i.color), i.size && sizeName(i.p, i.size), i.logo && t("Logo only")].filter(Boolean).join(" · ");
 const itemText = i => `${i.qty} × ${what(i)}`;
 
 function drawOrders() {
@@ -195,7 +197,7 @@ function drawCart() {
   bar.classList.toggle("hidden", view !== "shop" || !n);
   bar.innerHTML = n ? `<div><button type="button" class="btn" data-go="cart">${t("Your cart")} (${n}) · ${esc(eur(goods))}</button></div>${freeInfo(goods)}` : "";
   if (view === "cart") {
-    $("#mItems").innerHTML = CART.map((x, i) => { const pic = preview(x.p, x.color, ACC.name, x.size);
+    $("#mItems").innerHTML = CART.map((x, i) => { const pic = preview(x.p, x.color, x.logo ? "" : ACC.name, x.size);
       return `<li class="mline"><span class="mthumb">${pic.slice(0, pic.indexOf("</svg>") + 6)}</span><span class="mwhat">${esc(what(x))}<small class="mute">${esc(eur(total([{ ...x, qty: 1 }]).goods))}</small>${noShip(x.p) ? `<small class="merr">${t("We can't ship this item to your delivery country.")}</small>` : ""}</span>
       <span class="mqty"><button type="button" data-i="${i}" data-d="-1" aria-label="${esc(x.qty > 1 ? "−1" : t("Remove"))}">−</button><b>${x.qty}</b><button type="button" data-i="${i}" data-d="1" aria-label="+1"${x.qty >= SHOP.maxQty ? " disabled" : ""}>+</button>
         <button type="button" class="mdel" data-i="${i}" data-d="0">${t("Remove")}</button></span>

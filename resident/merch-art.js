@@ -45,8 +45,10 @@ export function loadFont() {
     .then(l => { l.forEach(f => document.fonts.add(f)); ctx = document.createElement("canvas").getContext("2d"); })]);
 }
 
+// "Only the logo" (Dragan, 27.12.2026): art() and preview() without a DJ name show the logo alone, without the name and RESIDENT
+let LOGO_ONLY = false;
 const star = ([x, y, r, c], p) => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" fill="${p.stars[c]}" d="M0 ${-r}Q${r * .13} ${-r * .13} ${r} 0Q${r * .13} ${r * .13} 0 ${r}Q${-r * .13} ${r * .13} ${-r} 0Q${-r * .13} ${-r * .13} 0 ${-r}Z"/>`;
-const resident = (x, y, w, p) => `<path transform="translate(${x} ${y}) scale(${w / 700})" fill="${p.gold}" stroke="${p.gold}" stroke-width="3.8" stroke-linejoin="round" d="${RESIDENT}"/>`;
+const resident = (x, y, w, p) => LOGO_ONLY ? "" : `<path transform="translate(${x} ${y}) scale(${w / 700})" fill="${p.gold}" stroke="${p.gold}" stroke-width="3.8" stroke-linejoin="round" d="${RESIDENT}"/>`;
 // the DJ name in one line, or in two when one line would get too small; y: upper edge of the capitals, k: size
 function djName(name, y, k, p, withResident) {
   ctx.font = '900 100px "ISR Name", sans-serif';
@@ -70,8 +72,14 @@ function bagBack(name, color, x, y, s) {
 // caps: the print area is only 2 in high, so the text is smaller and closer to get a larger logo (Dragan, 27.12.2026)
 const CAP = { withResident: true, k: .75, at: 865 };
 // front, 1000 wide, placed with its upper edge at y, centred on x: scale at most max, never higher than h
-function front(name, color, x, y, max, h, { k = 1, withResident = false, at = 970, mid = false } = {}) { // mid: y is the centre
-  const p = tone(color), n = djName(name, at, k, p, withResident), s = Math.min(max, h / (n.bottom + 35));
+function front(name, color, x, y, max, h, { k = 1, withResident = false, at = 970, mid = false, low = true } = {}) { // mid: y is the centre
+  const p = tone(color);
+  if (LOGO_ONLY) { // a little larger, on hats, mugs and so on in the middle of the place that logo and name take otherwise; clothes keep it at the top
+    const s = Math.min(max, h / 1100), H = Math.min(h, max * (withResident ? 1240 : 1135) * k ** .7);
+    const top = mid ? y - 440 * s : low ? y + (H - 880 * s) / 2 : y;
+    return `<g transform="translate(${x - 500 * s} ${top + 40 * s}) scale(${s})"><g transform="translate(50 -50) scale(.9)">${logo(p)}</g></g>`;
+  }
+  const n = djName(name, at, k, p, withResident), s = Math.min(max, h / (n.bottom + 35));
   if (mid) y -= s * (n.bottom + 35) / 2;
   return `<g transform="translate(${x - 500 * s} ${y + 20 * s}) scale(${s})"><g transform="translate(50 -50) scale(.9)">${logo(p)}</g>${n.svg}</g>`;
 }
@@ -87,8 +95,8 @@ const inner = {
   // the print goes around the mug: front on the left (handle on the left), RESIDENT on the other side
   mug: (name, c) => (c === "black" ? `<rect width="2700" height="1050" fill="#000"/>` : "") + front(name, c, 470, 121, .66, 850) + resident(1920, 451, 620, tone(c)),
   cap: (name, c) => front(name, c, 750, 0, .6, 600, CAP),
-  shirt: (name, c) => front(name, c, 1800, 0, 3.6, 4800, { k: .9 }),
-  hoodie: (name, c) => front(name, c, 2100, 0, 3.5, 4200),
+  shirt: (name, c) => front(name, c, 1800, 0, 3.6, 4800, { k: .9, low: false }),
+  hoodie: (name, c) => front(name, c, 2100, 0, 3.5, 4200, { low: false }),
   back: (name, c) => resident(150, 100, 3300, tone(c)),
   tote: (name, c) => bagFront(c, 0, 0, 2850),
   toteback: (name, c) => bagBack(name, c, 0, 0, 2850),
@@ -97,12 +105,12 @@ const inner = {
   cases: (name, c) => `<rect width="1396" height="2304" fill="${ground(c)}"/>` + caseFront(name, c, true),
 };
 // Articles of 27.12.2026: only the front is printed, with RESIDENT below the name.
-const R = { withResident: true }, MID = { withResident: true, mid: true };
+const R = { withResident: true }, TOP = { withResident: true, low: false }, HARD = ["trucker", "bottle", "tumbler", "wine", "pint", "bowl"], MID = { withResident: true, mid: true };
 const fill = (kind, c) => `<rect width="${FILES[kind][0]}" height="${FILES[kind][1]}" fill="${ground(c)}"/>`;
 const steel = (kind, c) => c === "black" ? `<rect width="${FILES[kind][0]}" height="${FILES[kind][1]}" fill="#000"/>` : "";
 // clothes and drinkware, printed on the product as it is: x, y (upper edge), scale, height
 for (const [kind, x, y, max, h] of [["chest", 1800, 0, 3.4, 4800], ["chestw", 1800, 0, 2.9, 4800], ["crop", 1500, 0, 2.3, 3000], ["kids", 1800, 0, 2.6, 4800], ["kidshood", 1725, 0, 2.2, 2760], ["baby", 1575, 0, 2.2, 3600],
-  ["trucker", 825, 0, .7, 750], ["apron", 1800, 0, 3, 3600]]) inner[kind] = (name, c) => front(name, c, x, y, max, h, R);
+  ["trucker", 825, 0, .7, 750], ["apron", 1800, 0, 3, 3600]]) inner[kind] = (name, c) => front(name, c, x, y, max, h, kind === "trucker" ? R : TOP);
 for (const [kind, x, h] of [["bottle", 1278, 800], ["tumbler", 1388, 860], ["wine", 1587, 800], ["pint", 1437, 860]]) inner[kind] = (name, c) => steel(kind, c) + front(name, c, x, FILES[kind][1] / 2, 1, h, MID);
 inner.polo = (name, c) => front(name, c, 900, 0, 1.8, 1800, CAP); // only 3 in high
 // with a handle: logo and name on one side, RESIDENT on the other, as on the mug
@@ -122,7 +130,7 @@ inner.backpack = (name, c) => fill("backpack", c) + front(name, c, 1087, 800, 9,
 inner.notebookback = (name, c) => fill("notebookback", c) + resident(355, 1190, 1100, tone(c));
 for (const [kind, h] of [["blanket1", 4400], ["blanket2", 4800], ["towel", 4200]]) inner[kind] = turned(kind, h);
 // call loadFont() first: long names are fitted to the width with the real font
-export const art = (kind, color, name) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FILES[kind].join(" ")}" width="100%">${inner[kind](name, color)}</svg>`;
+export const art = (kind, color, name) => { LOGO_ONLY = !name; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FILES[kind].join(" ")}" width="100%">${inner[kind](name, color)}</svg>`; };
 
 // what the product looks like: Printful's photo with the artwork on it, 600 x 600 each, on caps, hats and bags exactly in Printful's print area; one picture or front and back
 const photo = (file, body, flip) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" aria-hidden="true"><image href="${new URL(`./merch/${file}.webp`, import.meta.url)}" width="600" height="600"${flip ? ' transform="translate(600 0) scale(-1 1)"' : ""}/>${body}</svg>`;
@@ -142,15 +150,15 @@ const looks = {
   sticker: (name, c) => [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" aria-hidden="true"><rect x="52" y="60" width="500" height="500" rx="58" transform="rotate(-4 300 300)" opacity=".18"/><g transform="rotate(-4 300 300) translate(50 50) scale(${500 / 1280})">${sticker(name, c)}</g></svg>`],
   mug: (name, c) => [photo("mug-" + c, front(name, c, 388, 167, .228, 320)), photo("mug-" + c, resident(105, 260, 214, tone(c)), true)],
   cap: (name, c) => [photo("cap-" + c, front(name, c, 298, 173, .153, 153, CAP))],
-  shirt: (name, c) => [photo("shirt-" + c, front(name, c, 301, 94, .206, 330, { k: .9 })), photo(`shirt-${c}-back`, turn(resident(184, 99, 200, tone(c)), 284, 99, 2))],
-  hoodie: (name, c) => [photo("hoodie-" + c, front(name, c, 298, 144, .184, 225)), photo(`hoodie-${c}-back`, turn(resident(205, 170, 178, tone(c)), 294, 170, 1.5))],
+  shirt: (name, c) => [photo("shirt-" + c, front(name, c, 301, 94, .206, 330, { k: .9, low: false })), photo(`shirt-${c}-back`, turn(resident(184, 99, 200, tone(c)), 284, 99, 2))],
+  hoodie: (name, c) => [photo("hoodie-" + c, front(name, c, 298, 144, .184, 225, { low: false })), photo(`hoodie-${c}-back`, turn(resident(205, 170, 178, tone(c)), 294, 170, 1.5))],
   tote: (name, c) => [photo("tote-" + c, bagFront(c, 178, 280, 241)), photo("tote-" + c, bagBack(name, c, 178, 280, 241))],
   bucket: (name, c) => [photo("bucket-" + c, front(name, c, 300, 206, .119, 127.6, { withResident: true }))],
 };
 // the articles of 27.12.2026: Printful's photo of the colour, with the artwork on it: x, y (upper edge), scale
 for (const [kind, x, y, s] of [["sweatshirt", 336, 157, .19], ["crophoodie", 287, 205, .135], ["longsleeve", 277, 169, .17], ["tank", 313, 228, .14], ["womentee", 322, 169, .165], ["croptop", 288, 150, .165], ["oversized", 288, 176, .185],
   ["kidstee", 309, 117, .155], ["kidshoodie", 300, 120, .13], ["baby", 297, 142, .135], ["trucker", 302, 186, .132], ["apron", 268, 180, .125],
-  ["bottle", 300, 322, .105], ["tumbler", 297, 275, .125], ["wine", 303, 145, .2], ["pint", 292, 170, .19], ["bowl", 298, 228, .158]]) looks[kind] = (name, c) => [photo(`${kind}-${c}`, front(name, c, x, y, s, 999, R))];
+  ["bottle", 300, 322, .105], ["tumbler", 297, 275, .125], ["wine", 303, 145, .2], ["pint", 292, 170, .19], ["bowl", 298, 228, .158]]) looks[kind] = (name, c) => [photo(`${kind}-${c}`, front(name, c, x, y, s, 999, HARD.includes(kind) ? R : TOP))];
 looks.polo = (name, c) => [photo("polo-" + c, front(name, c, 346, 186, .072, 999, CAP))];
 looks.enamel = (name, c) => [photo("enamel-" + c, front(name, c, 358, 172, .205, 999)), photo("enamel-" + c, resident(140, 270, 200, tone(c)), true)];
 looks.travel = (name, c) => [photo("travel-" + c, front(name, c, 319, 128, .15, 999)), photo("travel-" + c, resident(216, 215, 130, tone(c)), true)];
@@ -164,4 +172,5 @@ looks.flag = (name, c) => [dyed("flag", name, c, `<g transform="rotate(90 300 30
 looks.socks = (name, c) => [dyed("socks", name, c, [180, 355].map(x => front(name, c, x, 175, .108, 150, MID)).join(""))];
 looks.backpack = (name, c) => [dyed("backpack", name, c, front(name, c, 300, 270, 9, 200, { mid: true }) + resident(220, 470, 160, tone(c)))];
 looks.framed = (name, c) => [dyed("framed-" + c, name, paper(c), front(name, paper(c), 301, 380, 9, 270, MID))];
-export const preview = (kind, color, name, size) => looks[kind](name, color, size).join("");
+// without a name there is nothing on the back or the other side
+export const preview = (kind, color, name, size) => { LOGO_ONLY = !name; const l = looks[kind](name, color, size); return (name ? l : l.slice(0, 1)).join(""); };
