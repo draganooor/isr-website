@@ -789,6 +789,13 @@ def main():
                     print(out)
             except Exception as e:
                 print("messages to ISR failed:", e)
+            try:  # Resident Chat and Collab Chat of the last days -> Google Sheet, for Claude to read (community_channels_sheet.py)
+                import community_channels_sheet
+                out = community_channels_sheet.run(s, project)
+                if "nothing new" not in out:
+                    print(out)
+            except Exception as e:
+                print("chat for Claude failed:", e)
             try:  # "Delete my account" requests from Mission Control -> mail to ISR (account_delete.py)
                 import account_delete
                 out = account_delete.run(s, project)
