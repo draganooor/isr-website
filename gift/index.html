@@ -24,12 +24,15 @@ fieldset{border:0;padding:0;margin:18px 0 0}legend{font-size:14px;font-weight:40
 .amts label{position:relative;margin:0;font-size:19px}
 .amts input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
 .amts span{display:grid;place-items:center;min-height:56px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.amts .wide{grid-column:span 2}.amts .wide span{font-size:16px;padding:0 10px;text-align:center}
+.way{display:flex;gap:12px;align-items:flex-start;font-size:16px;margin:10px 0}.way input{width:20px;height:20px;flex:none;margin:3px 0 0;accent-color:var(--ink)}.way small{display:block;font-size:14px}
+#gCard{display:block;width:100%;max-width:400px;height:auto;aspect-ratio:1240/1748;border-radius:14px;margin:0 0 8px;background:#12100e}
 .amts input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink)}
 .amts input:focus-visible+span{outline:2px solid var(--ink);outline-offset:3px}</style>
 </head>
 <body>
 <header><a class="home" href="../" aria-label="Ibiza Stardust Radio – home page"><img src="../img/logo-128.png" alt="" width="40" height="40"><span>Ibiza Stardust Radio</span></a><span id="lang"></span></header>
 <main id="gift"><p class="mute" id="gLoad">…</p></main>
-<script type="module" src="gift.js?v=1"></script>
+<script type="module" src="gift.js?v=2"></script>
 </body>
 </html>

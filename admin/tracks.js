@@ -3,9 +3,9 @@
 // the Drive folder "RE Rotation Tracks" with a row in its sheet (scripts/archive_drive.py). Ablehnen = no mail, files deleted.
 // The calendar sync notes every play (shown to the resident in "Your Tracks") and takes the tracks out once the resident's access ends (scripts/track_plays.py).
 import { db, st, fsM, stM, $, esc, mb, setMsg, niceError } from "../portal/fb.js";
-import { TRACK_MAIL, trackAcceptMail } from "../portal/track-mail.js?v=4";
+import { TRACK_MAIL, trackAcceptMail } from "../portal/track-mail.js?v=5";
 import { queueMail } from "../portal/mail-queue.js?v=1";
-import { untranslated } from "../portal/mail-text.js?v=1";
+import { untranslated } from "../portal/mail-text.js?v=2";
 
 const SITE = new URL("../", location.href).href;
 const fmtTs = t => t?.toDate ? t.toDate().toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";

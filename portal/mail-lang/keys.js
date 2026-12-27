@@ -168,4 +168,18 @@ export const KEYS = [
   "You got this email because you created a login for Mission Control.",
   "You got this email because ISR added you as a resident.",
   "Not you? Just ignore it.",
+  // gift voucher (portal/gift-mail.js)
+  "You've got a gift 🎁",
+  "you have received a gift: a shop voucher for {amount}.",
+  "The amount is already in Mission Control under “Shop voucher”. You can also use it for other features, such as push messages or your show archive. Whatever you don't spend stays available.",
+  "Your gift card for {name}",
+  "thank you for your gift! This is your card for {name}: a shop voucher for {amount}.",
+  "We have also sent the card to {name} by email.",
+  "{name} doesn't know about it yet. Print the card or pass it on yourself: the code on it adds the voucher in Mission Control.",
+  "Code: {code}",
+  "You got this email because you bought a gift on ibizastardustradio.com.",
+  "Shop voucher",
+  "Gift from {from}",
+  "Questions about your gift? Write to info@ibizastardustradio.com.",
+  "Thank you for your gift!",
 ];

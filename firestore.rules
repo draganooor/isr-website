@@ -364,20 +364,29 @@ service cloud.firestore {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow write: if false;
     }
-    // Shop voucher as a gift for a resident (Dragan 27.12.2026, gift/gift.js): anyone with the resident's link writes it with
-    // the PayPal order before the payment; only scripts/gifts.py marks it paid (uid) after checking PayPal itself.
+    // Shop voucher as a gift for a resident (Dragan 27.12.2026, gift/gift.js): anyone with the resident's link (code) writes it
+    // before the payment (by card through Stripe, or with the PayPal order). The id is the secret code on the card. Only scripts/gifts.py marks it paid.
     match /gifts/{id} {
+      function g() { return request.resource.data; }
       allow read: if admin() || (signedIn() && resource.data.get('uid', '') == request.auth.uid);
-      allow create: if request.resource.data.keys().hasOnly(['code', 'amount', 'from', 'order', 'status', 't'])
-        && request.resource.data.code is string && request.resource.data.code.matches('[A-Za-z0-9_-]{8,40}')
-        && exists(/databases/$(db)/documents/refCodes/$(request.resource.data.code))
-        // 1 € only for the test login, to try a real payment
-        && (request.resource.data.amount in [35, 50, 75, 100, 150] || (request.resource.data.amount == 1
-            && get(/databases/$(db)/documents/refCodes/$(request.resource.data.code)).data.slug == 'isr-test'))
-        && request.resource.data.from is string && request.resource.data.from.size() <= 60
-        && request.resource.data.order is string && request.resource.data.order.size() > 0 && request.resource.data.order.size() <= 64
-        && request.resource.data.status == 'new' && request.resource.data.t == request.time;
-      allow update, delete: if admin();
+      allow create: if signedIn() && id.matches('ISR(-[A-Z2-9]{4}){3}') && g().by == request.auth.uid
+        && g().keys().hasOnly(['code', 'amount', 'from', 'message', 'email', 'lang', 'send', 'card', 'by', 'pay', 'order', 'status', 't'])
+        && g().code is string && g().code.matches('[A-Za-z0-9_-]{8,40}') && exists(/databases/$(db)/documents/refCodes/$(g().code))
+        // whole euros; 1 € only for the test login, to try a real payment
+        && g().amount is int && ((g().amount >= 35 && g().amount <= 500)
+            || (g().amount == 1 && get(/databases/$(db)/documents/refCodes/$(g().code)).data.slug == 'isr-test'))
+        && g().from is string && g().from.size() <= 60 && g().message is string && g().message.size() <= 300
+        && g().email is string && g().email.matches('[^@ ]+@[^@ ]+[.][^@ ]+') && g().email.size() <= 120
+        && g().lang is string && g().lang.size() == 2 && g().send is bool
+        && g().card == 'gifts/' + request.auth.uid + '/' + id + '.jpg'
+        && g().order is string && g().order.size() <= 64 && ((g().pay == 'paypal' && g().order.size() > 0) || (g().pay == 'card' && g().order == ''))
+        && g().status == 'new' && g().t == request.time;
+      // a surprise nobody has got yet: the giver can still have it emailed, or the resident it is for enters the code
+      allow update: if admin() || (signedIn() && !('uid' in resource.data) && (
+        (resource.data.by == request.auth.uid && g().send == true && g().diff(resource.data).affectedKeys().hasOnly(['send']))
+        || (resident() && resource.data.status == 'paid' && resource.data.get('to', '') == request.auth.uid
+            && g().uid == request.auth.uid && g().diff(resource.data).affectedKeys().hasOnly(['uid']))));
+      allow delete: if admin();
     }
     // credit per login {earned, pending, spent, available, refund} in euros, written only by scripts/referrals.py
     match /wallet/{uid} {
