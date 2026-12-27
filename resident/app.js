@@ -381,7 +381,7 @@ async function onAuth(u) {
   import("./referral.js?v=29").then(m => { refMod = m; m.startReferral(me, acc, unsub);
     if (document.querySelector('[data-tab="invite"]').getAttribute("aria-selected") === "true") m.openReferral(); }).catch(err => console.error(err));
   // shop voucher as a gift from family and friends (resident/gift.js, Dragan 27.12.2026)
-  import("./gift.js?v=1").then(m => { if (me !== u) return; giftMod = m; return m.startGift(me, acc, unsub, evenTabs); }).catch(err => console.error(err));
+  import("./gift.js?v=2").then(m => { if (me !== u) return; giftMod = m; return m.startGift(me, acc, unsub, evenTabs); }).catch(err => console.error(err));
   import("./wheel.js?v=92").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }, undefined, false, acc.test))).catch(err => console.error(err));
   watchPushNudge();
   // notifications: all on by default, managed under "Settings" (Dragan 22.12.2026)

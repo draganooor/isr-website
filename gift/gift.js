@@ -6,7 +6,7 @@
 // emails. Limits and PayPal client come from public/giftShop, Stripe's payment link per amount from public/giftStripe.
 import { auth, authM, db, fsM, st, stM, $, esc, shrink } from "../portal/fb.js";
 import { t, LANG, PAYPAL_LOCALE, languageMenu } from "./i18n.js?v=2";
-import { drawCard, eur } from "./card.js?v=1";
+import { drawCard, eur } from "./card.js?v=2";
 
 const main = $("#gift"), to = new URLSearchParams(location.search).get("to") || "";
 languageMenu(null, $("#lang"));
@@ -56,7 +56,6 @@ async function start() {
   main.innerHTML = `<span class="mute small">Ibiza Stardust Radio · ${esc(t("Shop voucher"))}</span>
     <h1>${esc(t("A gift for {name}", { name }))}</h1>
     <p>${esc(t("Give {name}, resident DJ at Ibiza Stardust Radio, a voucher for our shop with personal merch.", { name }))}</p>
-    <p class="mute small">${esc(t("The voucher can also pay for other features, such as push messages or the show archive. Whatever isn't spent stays available."))}</p>
     <form class="card" id="gForm" novalidate>
       <fieldset style="margin:0"><legend>${esc(t("Choose an amount"))}</legend><div class="amts">${amounts.map(a =>
         `<label><input type="radio" name="amount" value="${a}"${a === 50 ? " checked" : ""}><span>${esc(eur(a))}</span></label>`).join("")}<label class="wide"><input type="radio" name="amount" value="other"><span>${esc(t("Other amount"))}</span></label></div></fieldset>
