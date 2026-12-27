@@ -13,11 +13,10 @@ DTSTAMP:20261031T010000Z
 DTSTART:20261230T010000Z
 DTEND:20261230T020000Z
 SUMMARY:Chucks RSA on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
- w is confirmed on the Monday of its week.
+DESCRIPTION:Listen live: https://ibizastardustradio.com/
 URL:https://ibizastardustradio.com/#dj-chucks-rsa
 LOCATION:https://ibizastardustradio.com/
-STATUS:TENTATIVE
+STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M
