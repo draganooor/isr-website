@@ -763,4 +763,5 @@ export const T = [
 /*760*/ "Tämä lahjakortti on saldossasi ISR Shopia varten: valitse tilatessasi ”Maksa saldollani”.",
 /*761*/ "Toimitusmaa",
 /*762*/ "Valitse ensin toimitusmaa.",
+/*763*/ "Tilausta kohden voi käyttää vain yhden lahjakortin.",
 ];

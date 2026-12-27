@@ -763,4 +763,5 @@ export const T = [
 /*760*/ "Voucher ini ada di kreditmu untuk ISR Shop: pilih “Bayar dengan kreditku” saat memesan.",
 /*761*/ "Negara pengiriman",
 /*762*/ "Pilih negara pengiriman terlebih dahulu.",
+/*763*/ "Hanya satu voucher yang bisa dipakai per pesanan.",
 ];

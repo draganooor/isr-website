@@ -66,8 +66,8 @@ def run(s, project):
                 if x.get("problem") != "Test: keine Auszahlung":
                     fs.set(f"spins/{sid}", {"problem": "Test: keine Auszahlung", "code": code})
                 continue
-            from merch_orders import vouchers_left
-            if vouchers_left(fs, x.get("uid"), fs.query("merchOrders", "uid", x.get("uid"))) < 0:
+            from merch_orders import used_vouchers
+            if sid in used_vouchers(fs.query("merchOrders", "uid", x.get("uid"))):
                 if x.get("problem") != "Schon als Guthaben im neuen Shop benutzt":
                     fs.set(f"spins/{sid}", {"problem": "Schon als Guthaben im neuen Shop benutzt", "code": code, "checked": now})
                 continue
