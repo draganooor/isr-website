@@ -12,13 +12,16 @@ from sync_calendar import session
 from paypal_donations import FS, _val, _enc
 from activity_log import log as act
 
-SKIP = {"mail", "mailweb", "activity", "access"}  # sent mails and the log stay as they are; access is handled below
+SKIP = {"mail", "mailweb", "activity", "access", "listenerLive", "listenerReports", "spins", "follows", "appDevices"}
+PARENTS = {"community", "dms", "board", "likes"}  # the only documents with subcollections that hold per-DJ data  # sent mails and the log stay as they are; access is handled below
 
 
 def docs(s, base, parent=""):
     """Every document (path, fields) of the database, subcollections included."""
     r = s.post(f"{base}{parent}:listCollectionIds", json={"pageSize": 300}, timeout=30); r.raise_for_status()
     for c in r.json().get("collectionIds", []):
+        if c in SKIP:
+            continue
         tok = None
         while True:
             r = s.get(f"{base}{parent}/{c}", params={"pageSize": 300, "showMissing": "true", **({"pageToken": tok} if tok else {})}, timeout=60)
@@ -26,7 +29,8 @@ def docs(s, base, parent=""):
             for d in j.get("documents", []):
                 path = d["name"].split("/documents/", 1)[1]
                 yield path, d.get("fields", {})
-                yield from docs(s, base, "/" + path)
+                if c in PARENTS:
+                    yield from docs(s, base, "/" + path)
             tok = j.get("nextPageToken")
             if not tok:
                 break
