@@ -130,4 +130,6 @@ export const G = {
 "Send me the link": "Испрати ми го линкот",
 "Copy link": "Копирај линк",
 "Link copied ✓": "Линкот е копиран ✓",
+"This file can't be used as a photo. Please choose a JPG or PNG.": "Оваа датотека не може да се користи како фотографија. Те молиме избери JPG или PNG.",
+"Checking \"{name}\"…": "Се проверува „{name}“…",
 };

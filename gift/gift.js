@@ -5,6 +5,7 @@
 // gifts/{id} (id = that code) is written before the payment; scripts/gifts.py checks it, credits the voucher and sends the
 // emails. Limits and PayPal client come from public/giftShop, Stripe's payment link per amount from public/giftStripe.
 import { auth, authM, db, fsM, st, stM, $, esc, shrink } from "../portal/fb.js";
+import { toJpeg } from "../portal/photojpeg.js?v=1";
 import { t, LANG, PAYPAL_LOCALE, languageMenu } from "./i18n.js?v=2";
 import { drawCard, eur } from "./card.js?v=2";
 
@@ -102,7 +103,7 @@ async function start() {
   form.addEventListener("input", changed);
   const setPhoto = p => { photo = p; $("#gNoPhoto").classList.toggle("hidden", !p); if (!p) $("#gPhoto").value = ""; show(); };
   $("#gPhoto").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return setPhoto(null);
-    const p = await createImageBitmap(await shrink(f, 1800)).catch(() => null);
+    const p = await toJpeg(f).then(j => shrink(j, 1800)).then(createImageBitmap).catch(() => null);
     if (!p) say(t("This photo can't be used. Please choose another one.")); else $("#gMsg").textContent = "";
     setPhoto(p); });
   $("#gNoPhoto").addEventListener("click", () => setPhoto(null));

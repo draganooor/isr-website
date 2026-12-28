@@ -130,4 +130,6 @@ export const G = {
 "Send me the link": "Enviar-me o link",
 "Copy link": "Copiar link",
 "Link copied ✓": "Link copiado ✓",
+"This file can't be used as a photo. Please choose a JPG or PNG.": "Este ficheiro não pode ser usado como foto. Escolhe um JPG ou PNG.",
+"Checking \"{name}\"…": "A verificar \"{name}\"…",
 };
