@@ -1,6 +1,6 @@
 // The two emails of a shop voucher bought as a gift (Dragan 27.12.2026, gift/, sent by scripts/gifts.py): the card to the
 // resident, and a copy to the person who bought it. card: address of the picture; code: only for a surprise.
-import { render } from "./guest-mail.js?v=3";
+import { render } from "./guest-mail.js?v=4";
 
 const eur = (x, lang) => new Intl.NumberFormat(Intl.NumberFormat.supportedLocalesOf(lang === "no" ? "nb" : lang).length ? lang === "no" ? "nb" : lang : "en-GB",
   { style: "currency", currency: "EUR", minimumFractionDigits: 0, numberingSystem: "latn" }).format(x);
