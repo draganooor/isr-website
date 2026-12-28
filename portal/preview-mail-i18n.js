@@ -42,7 +42,8 @@ export const TR = {
   "btn_note": "Passwort wählen und du bist drin. Der Knopf gilt 30 Tage, deine 14 Tage beginnen, wenn du Mission Control zum ersten Mal öffnest.",
   "tag": "House, Deep, Afro und Melodic von Residents aus aller Welt",
   "why": "Du bekommst diese E-Mail, weil du Resident bei Ibiza Stardust Radio warst.",
-  "unsub": "Keine solchen E-Mails mehr? Antworte einfach mit \"unsubscribe\"."
+  "unsub": "Keine solchen E-Mails mehr? Antworte einfach mit \"unsubscribe\".",
+  "unsub_link": "Abmelden"
  },
  "es": {
   "subject": "{name}, han pasado muchas cosas en Ibiza Stardust Radio ✨",
@@ -85,7 +86,8 @@ export const TR = {
   "btn_note": "Elige una contraseña y ya estás dentro. El botón es válido durante 30 días; tus 14 días empiezan cuando abras Mission Control por primera vez.",
   "tag": "House, deep, afro y melodic de residentes de todo el mundo",
   "why": "Recibes este correo porque fuiste residente en Ibiza Stardust Radio.",
-  "unsub": "¿No quieres más correos como este? Responde simplemente con \"unsubscribe\"."
+  "unsub": "¿No quieres más correos como este? Responde simplemente con \"unsubscribe\".",
+  "unsub_link": "Darme de baja"
  },
  "it": {
   "subject": "{name}, sono successe tante cose a Ibiza Stardust Radio ✨",
@@ -128,7 +130,8 @@ export const TR = {
   "btn_note": "Scegli una password e sei dentro. Il pulsante è valido per 30 giorni, i tuoi 14 giorni iniziano quando apri Mission Control per la prima volta.",
   "tag": "House, deep, afro e melodic da resident di tutto il mondo",
   "why": "Ricevi questa email perché sei stato resident su Ibiza Stardust Radio.",
-  "unsub": "Non vuoi più email come questa? Rispondi semplicemente con \"unsubscribe\"."
+  "unsub": "Non vuoi più email come questa? Rispondi semplicemente con \"unsubscribe\".",
+  "unsub_link": "Annulla l'iscrizione"
  },
  "fr": {
   "subject": "{name}, il s'en est passé des choses chez Ibiza Stardust Radio ✨",
@@ -171,7 +174,8 @@ export const TR = {
   "btn_note": "Choisis un mot de passe et c'est parti. Le bouton est valable 30 jours, tes 14 jours commencent à ta première ouverture de Mission Control.",
   "tag": "House, deep, afro et melodic par des résidents du monde entier",
   "why": "Tu reçois cet e-mail parce que tu as été résident sur Ibiza Stardust Radio.",
-  "unsub": "Tu ne veux plus recevoir ce genre d'e-mails ? Réponds simplement \"unsubscribe\"."
+  "unsub": "Tu ne veux plus recevoir ce genre d'e-mails ? Réponds simplement \"unsubscribe\".",
+  "unsub_link": "Se désabonner"
  },
  "ja": {
   "subject": "{name}さん、Ibiza Stardust Radioでたくさんのことがありました ✨",
@@ -214,7 +218,8 @@ export const TR = {
   "btn_note": "パスワードを決めればすぐに入れます。ボタンの有効期限は30日間。14日間はMission Controlを初めて開いたときから始まります。",
   "tag": "世界中のレジデントによるハウス、ディープ、アフロ、メロディック",
   "why": "このメールは、あなたがIbiza Stardust Radioのレジデントだったためお送りしています。",
-  "unsub": "このようなメールが不要な場合は、\"unsubscribe\" とご返信ください。"
+  "unsub": "このようなメールが不要な場合は、\"unsubscribe\" とご返信ください。",
+  "unsub_link": "配信停止"
  },
  "zh": {
   "subject": "{name},Ibiza Stardust Radio 发生了很多变化 ✨",
@@ -257,7 +262,8 @@ export const TR = {
   "btn_note": "设置一个密码即可进入。按钮 30 天内有效,你的 14 天从第一次打开 Mission Control 时开始计算。",
   "tag": "来自世界各地驻场 DJ 的 House、Deep、Afro 和 Melodic",
   "why": "你收到这封邮件是因为你曾是 Ibiza Stardust Radio 的驻场 DJ。",
-  "unsub": "不想再收到这类邮件?只需回复 \"unsubscribe\"。"
+  "unsub": "不想再收到这类邮件?只需回复 \"unsubscribe\"。",
+  "unsub_link": "退订"
  },
  "ko": {
   "subject": "{name}님, Ibiza Stardust Radio에 많은 일이 있었어요 ✨",
@@ -300,7 +306,8 @@ export const TR = {
   "btn_note": "비밀번호만 정하면 바로 들어갈 수 있어요. 버튼은 30일 동안 유효하며, 14일은 Mission Control을 처음 열 때부터 시작돼요.",
   "tag": "전 세계 레지던트의 하우스, 딥, 아프로, 멜로딕",
   "why": "Ibiza Stardust Radio의 레지던트였기 때문에 이 이메일을 받으셨어요.",
-  "unsub": "이런 이메일을 원하지 않으시면 \"unsubscribe\"라고 답장해 주세요."
+  "unsub": "이런 이메일을 원하지 않으시면 \"unsubscribe\"라고 답장해 주세요.",
+  "unsub_link": "수신 거부"
  },
  "hi": {
   "subject": "{name}, Ibiza Stardust Radio पर बहुत कुछ हुआ है ✨",
@@ -343,7 +350,8 @@ export const TR = {
   "btn_note": "एक पासवर्ड चुनो और तुम अंदर हो। बटन 30 दिन तक वैध है, तुम्हारे 14 दिन तब शुरू होते हैं जब तुम पहली बार Mission Control खोलते हो।",
   "tag": "दुनिया भर के रेज़िडेंट्स से हाउस, डीप, एफ़्रो और मेलोडिक",
   "why": "तुम्हें यह ईमेल इसलिए मिला क्योंकि तुम Ibiza Stardust Radio पर रेज़िडेंट थे।",
-  "unsub": "ऐसे ईमेल नहीं चाहिए? बस \"unsubscribe\" लिखकर जवाब दो।"
+  "unsub": "ऐसे ईमेल नहीं चाहिए? बस \"unsubscribe\" लिखकर जवाब दो।",
+  "unsub_link": "सदस्यता छोड़ें"
  },
  "id": {
   "subject": "{name}, banyak hal terjadi di Ibiza Stardust Radio ✨",
@@ -386,7 +394,8 @@ export const TR = {
   "btn_note": "Pilih kata sandi dan kamu langsung masuk. Tombol berlaku 30 hari, 14 harimu dimulai saat kamu pertama kali membuka Mission Control.",
   "tag": "House, deep, afro, dan melodic dari resident di seluruh dunia",
   "why": "Kamu menerima email ini karena pernah menjadi resident di Ibiza Stardust Radio.",
-  "unsub": "Tidak mau email seperti ini lagi? Cukup balas dengan \"unsubscribe\"."
+  "unsub": "Tidak mau email seperti ini lagi? Cukup balas dengan \"unsubscribe\".",
+  "unsub_link": "Berhenti berlangganan"
  },
  "vi": {
   "subject": "{name}, Ibiza Stardust Radio đã có rất nhiều thay đổi ✨",
@@ -429,7 +438,8 @@ export const TR = {
   "btn_note": "Chọn mật khẩu là bạn vào được ngay. Nút có hiệu lực 30 ngày, 14 ngày của bạn bắt đầu khi bạn mở Mission Control lần đầu.",
   "tag": "House, deep, afro và melodic từ các resident khắp thế giới",
   "why": "Bạn nhận được email này vì từng là resident tại Ibiza Stardust Radio.",
-  "unsub": "Không muốn nhận email như thế này? Chỉ cần trả lời \"unsubscribe\"."
+  "unsub": "Không muốn nhận email như thế này? Chỉ cần trả lời \"unsubscribe\".",
+  "unsub_link": "Hủy đăng ký"
  },
  "th": {
   "subject": "{name} ที่ Ibiza Stardust Radio มีเรื่องใหม่มากมาย ✨",
@@ -472,7 +482,8 @@ export const TR = {
   "btn_note": "ตั้งรหัสผ่านแล้วเข้าได้เลย ปุ่มนี้ใช้ได้ 30 วัน และ 14 วันของคุณจะเริ่มเมื่อคุณเปิด Mission Control ครั้งแรก",
   "tag": "เฮาส์ ดีพ แอฟโฟร และเมโลดิก จากเรซิเดนต์ทั่วโลก",
   "why": "คุณได้รับอีเมลนี้เพราะเคยเป็นเรซิเดนต์ของ Ibiza Stardust Radio",
-  "unsub": "ไม่ต้องการอีเมลแบบนี้? แค่ตอบกลับว่า \"unsubscribe\""
+  "unsub": "ไม่ต้องการอีเมลแบบนี้? แค่ตอบกลับว่า \"unsubscribe\"",
+  "unsub_link": "ยกเลิกการรับอีเมล"
  },
  "pt": {
   "subject": "{name}, aconteceu muita coisa na Ibiza Stardust Radio ✨",
@@ -515,7 +526,8 @@ export const TR = {
   "btn_note": "Escolhe uma palavra-passe e estás dentro. O botão é válido durante 30 dias; os teus 14 dias começam quando abrires o Mission Control pela primeira vez.",
   "tag": "House, deep, afro e melodic de residentes de todo o mundo",
   "why": "Recebes este email porque foste residente na Ibiza Stardust Radio.",
-  "unsub": "Não queres mais emails como este? Responde apenas com \"unsubscribe\"."
+  "unsub": "Não queres mais emails como este? Responde apenas com \"unsubscribe\".",
+  "unsub_link": "Cancelar subscrição"
  },
  "nl": {
   "subject": "{name}, er is veel gebeurd bij Ibiza Stardust Radio ✨",
@@ -558,7 +570,8 @@ export const TR = {
   "btn_note": "Kies een wachtwoord en je bent binnen. De knop blijft 30 dagen geldig, je 14 dagen beginnen als je Mission Control voor het eerst opent.",
   "tag": "House, deep, afro en melodic van residents van over de hele wereld",
   "why": "Je krijgt deze e-mail omdat je resident was bij Ibiza Stardust Radio.",
-  "unsub": "Geen e-mails zoals deze meer? Antwoord gewoon met \"unsubscribe\"."
+  "unsub": "Geen e-mails zoals deze meer? Antwoord gewoon met \"unsubscribe\".",
+  "unsub_link": "Afmelden"
  },
  "ca": {
   "subject": "{name}, han passat moltes coses a Ibiza Stardust Radio ✨",
@@ -601,7 +614,8 @@ export const TR = {
   "btn_note": "Tria una contrasenya i ja hi ets. El botó és vàlid durant 30 dies; els teus 14 dies comencen quan obris Mission Control per primera vegada.",
   "tag": "House, deep, afro i melodic de residents de tot el món",
   "why": "Reps aquest correu perquè vas ser resident a Ibiza Stardust Radio.",
-  "unsub": "No vols més correus com aquest? Respon simplement amb \"unsubscribe\"."
+  "unsub": "No vols més correus com aquest? Respon simplement amb \"unsubscribe\".",
+  "unsub_link": "Donar-me de baixa"
  },
  "da": {
   "subject": "{name}, der er sket meget hos Ibiza Stardust Radio ✨",
@@ -644,7 +658,8 @@ export const TR = {
   "btn_note": "Vælg en adgangskode, så er du inde. Knappen gælder i 30 dage, dine 14 dage begynder, når du åbner Mission Control første gang.",
   "tag": "House, deep, afro og melodic fra residents over hele verden",
   "why": "Du får denne e-mail, fordi du var resident på Ibiza Stardust Radio.",
-  "unsub": "Vil du ikke have flere e-mails som denne? Svar blot med \"unsubscribe\"."
+  "unsub": "Vil du ikke have flere e-mails som denne? Svar blot med \"unsubscribe\".",
+  "unsub_link": "Afmeld"
  },
  "sv": {
   "subject": "{name}, det har hänt mycket på Ibiza Stardust Radio ✨",
@@ -687,7 +702,8 @@ export const TR = {
   "btn_note": "Välj ett lösenord så är du inne. Knappen gäller i 30 dagar, dina 14 dagar börjar när du öppnar Mission Control första gången.",
   "tag": "House, deep, afro och melodic från residents över hela världen",
   "why": "Du får det här mejlet eftersom du var resident på Ibiza Stardust Radio.",
-  "unsub": "Vill du inte ha fler mejl som det här? Svara bara med \"unsubscribe\"."
+  "unsub": "Vill du inte ha fler mejl som det här? Svara bara med \"unsubscribe\".",
+  "unsub_link": "Avsluta prenumeration"
  },
  "no": {
   "subject": "{name}, det har skjedd mye hos Ibiza Stardust Radio ✨",
@@ -730,7 +746,8 @@ export const TR = {
   "btn_note": "Velg et passord, så er du inne. Knappen gjelder i 30 dager, dine 14 dager starter når du åpner Mission Control første gang.",
   "tag": "House, deep, afro og melodic fra residents over hele verden",
   "why": "Du får denne e-posten fordi du var resident på Ibiza Stardust Radio.",
-  "unsub": "Vil du ikke ha flere e-poster som denne? Bare svar med \"unsubscribe\"."
+  "unsub": "Vil du ikke ha flere e-poster som denne? Bare svar med \"unsubscribe\".",
+  "unsub_link": "Meld av"
  },
  "fi": {
   "subject": "{name}, Ibiza Stardust Radiossa on tapahtunut paljon ✨",
@@ -773,7 +790,8 @@ export const TR = {
   "btn_note": "Valitse salasana, niin olet sisällä. Painike on voimassa 30 päivää, ja 14 päiväsi alkavat, kun avaat Mission Controlin ensimmäisen kerran.",
   "tag": "House, deep, afro ja melodic residenteiltä ympäri maailmaa",
   "why": "Saat tämän sähköpostin, koska olit resident Ibiza Stardust Radiossa.",
-  "unsub": "Etkö halua enää tällaisia sähköposteja? Vastaa vain \"unsubscribe\"."
+  "unsub": "Etkö halua enää tällaisia sähköposteja? Vastaa vain \"unsubscribe\".",
+  "unsub_link": "Peru tilaus"
  },
  "et": {
   "subject": "{name}, Ibiza Stardust Radios on palju juhtunud ✨",
@@ -816,7 +834,8 @@ export const TR = {
   "btn_note": "Vali parool ja oledki sees. Nupp kehtib 30 päeva, sinu 14 päeva algavad, kui avad Mission Controli esimest korda.",
   "tag": "House, deep, afro ja melodic residentidelt üle kogu maailma",
   "why": "Said selle e-kirja, sest olid Ibiza Stardust Radio resident.",
-  "unsub": "Ei soovi rohkem selliseid e-kirju? Vasta lihtsalt \"unsubscribe\"."
+  "unsub": "Ei soovi rohkem selliseid e-kirju? Vasta lihtsalt \"unsubscribe\".",
+  "unsub_link": "Loobu tellimusest"
  },
  "bs": {
   "subject": "{name}, na Ibiza Stardust Radiju se mnogo toga desilo ✨",
@@ -859,7 +878,8 @@ export const TR = {
   "btn_note": "Izaberi lozinku i unutra si. Dugme važi 30 dana, a tvojih 14 dana počinje kad prvi put otvoriš Mission Control.",
   "tag": "House, deep, afro i melodic od rezidenata iz cijelog svijeta",
   "why": "Ovaj mail dobijaš jer si bio/la rezident na Ibiza Stardust Radiju.",
-  "unsub": "Ne želiš više ovakve mailove? Samo odgovori sa \"unsubscribe\"."
+  "unsub": "Ne želiš više ovakve mailove? Samo odgovori sa \"unsubscribe\".",
+  "unsub_link": "Odjava"
  },
  "hr": {
   "subject": "{name}, na Ibiza Stardust Radiju se mnogo toga dogodilo ✨",
@@ -902,7 +922,8 @@ export const TR = {
   "btn_note": "Odaberi lozinku i unutra si. Gumb vrijedi 30 dana, a tvojih 14 dana počinje kad prvi put otvoriš Mission Control.",
   "tag": "House, deep, afro i melodic od rezidenata iz cijelog svijeta",
   "why": "Ovaj e-mail primaš jer si bio/la rezident na Ibiza Stardust Radiju.",
-  "unsub": "Ne želiš više ovakve e-mailove? Samo odgovori s \"unsubscribe\"."
+  "unsub": "Ne želiš više ovakve e-mailove? Samo odgovori s \"unsubscribe\".",
+  "unsub_link": "Odjava"
  },
  "sr": {
   "subject": "{name}, на Ibiza Stardust Radiju се много тога десило ✨",
@@ -945,7 +966,8 @@ export const TR = {
   "btn_note": "Изабери лозинку и унутра си. Дугме важи 30 дана, а твојих 14 дана почиње кад први пут отвориш Mission Control.",
   "tag": "House, deep, afro и melodic од резидената из целог света",
   "why": "Овај мејл добијаш јер си био/ла резидент на Ibiza Stardust Radiju.",
-  "unsub": "Не желиш више овакве мејлове? Само одговори са \"unsubscribe\"."
+  "unsub": "Не желиш више овакве мејлове? Само одговори са \"unsubscribe\".",
+  "unsub_link": "Одјава"
  },
  "sl": {
   "subject": "{name}, na Ibiza Stardust Radiu se je zgodilo veliko ✨",
@@ -988,7 +1010,8 @@ export const TR = {
   "btn_note": "Izberi geslo in si notri. Gumb velja 30 dni, tvojih 14 dni se začne, ko prvič odpreš Mission Control.",
   "tag": "House, deep, afro in melodic rezidentov z vsega sveta",
   "why": "To e-pošto prejemaš, ker si bil/a rezident na Ibiza Stardust Radiu.",
-  "unsub": "Ne želiš več takšnih e-poštnih sporočil? Samo odgovori z \"unsubscribe\"."
+  "unsub": "Ne želiš več takšnih e-poštnih sporočil? Samo odgovori z \"unsubscribe\".",
+  "unsub_link": "Odjava"
  },
  "mk": {
   "subject": "{name}, на Ibiza Stardust Radio се случија многу работи ✨",
@@ -1031,7 +1054,8 @@ export const TR = {
   "btn_note": "Избери лозинка и внатре си. Копчето важи 30 дена, а твоите 14 дена почнуваат кога првпат ќе го отвориш Mission Control.",
   "tag": "House, deep, afro и melodic од резиденти од целиот свет",
   "why": "Го добиваш овој мејл бидејќи беше резидент на Ibiza Stardust Radio.",
-  "unsub": "Не сакаш повеќе вакви мејлови? Само одговори со \"unsubscribe\"."
+  "unsub": "Не сакаш повеќе вакви мејлови? Само одговори со \"unsubscribe\".",
+  "unsub_link": "Одјава"
  },
  "cs": {
   "subject": "{name}, v Ibiza Stardust Radiu se toho hodně stalo ✨",
@@ -1074,7 +1098,8 @@ export const TR = {
   "btn_note": "Zvol si heslo a jsi uvnitř. Tlačítko platí 30 dní, tvých 14 dní začne, až poprvé otevřeš Mission Control.",
   "tag": "House, deep, afro a melodic od rezidentů z celého světa",
   "why": "Tento e-mail dostáváš, protože jsi byl/a rezidentem na Ibiza Stardust Radiu.",
-  "unsub": "Nechceš už takové e-maily? Stačí odpovědět \"unsubscribe\"."
+  "unsub": "Nechceš už takové e-maily? Stačí odpovědět \"unsubscribe\".",
+  "unsub_link": "Odhlásit odběr"
  },
  "sk": {
   "subject": "{name}, v Ibiza Stardust Radiu sa toho veľa udialo ✨",
@@ -1117,7 +1142,8 @@ export const TR = {
   "btn_note": "Zvoľ si heslo a si dnu. Tlačidlo platí 30 dní, tvojich 14 dní začne, keď prvýkrát otvoríš Mission Control.",
   "tag": "House, deep, afro a melodic od rezidentov z celého sveta",
   "why": "Tento e-mail dostávaš, pretože si bol/a rezidentom na Ibiza Stardust Radiu.",
-  "unsub": "Nechceš už takéto e-maily? Stačí odpovedať \"unsubscribe\"."
+  "unsub": "Nechceš už takéto e-maily? Stačí odpovedať \"unsubscribe\".",
+  "unsub_link": "Odhlásiť odber"
  },
  "pl": {
   "subject": "{name}, w Ibiza Stardust Radio wiele się wydarzyło ✨",
@@ -1160,7 +1186,8 @@ export const TR = {
   "btn_note": "Wybierz hasło i jesteś w środku. Przycisk jest ważny 30 dni, a Twoje 14 dni zaczyna się, gdy po raz pierwszy otworzysz Mission Control.",
   "tag": "House, deep, afro i melodic od rezydentów z całego świata",
   "why": "Dostajesz tego maila, bo byłeś/aś rezydentem w Ibiza Stardust Radio.",
-  "unsub": "Nie chcesz więcej takich maili? Po prostu odpowiedz \"unsubscribe\"."
+  "unsub": "Nie chcesz więcej takich maili? Po prostu odpowiedz \"unsubscribe\".",
+  "unsub_link": "Wypisz się"
  },
  "hu": {
   "subject": "{name}, sok minden történt az Ibiza Stardust Radiónál ✨",
@@ -1203,7 +1230,8 @@ export const TR = {
   "btn_note": "Válassz jelszót, és már bent is vagy. A gomb 30 napig érvényes, a 14 napod akkor indul, amikor először megnyitod a Mission Controlt.",
   "tag": "House, deep, afro és melodic rezidensektől a világ minden tájáról",
   "why": "Azért kapod ezt az e-mailt, mert rezidens voltál az Ibiza Stardust Radiónál.",
-  "unsub": "Nem szeretnél több ilyen e-mailt? Csak válaszolj azzal, hogy \"unsubscribe\"."
+  "unsub": "Nem szeretnél több ilyen e-mailt? Csak válaszolj azzal, hogy \"unsubscribe\".",
+  "unsub_link": "Leiratkozás"
  },
  "ro": {
   "subject": "{name}, s-au întâmplat multe la Ibiza Stardust Radio ✨",
@@ -1246,7 +1274,8 @@ export const TR = {
   "btn_note": "Alege o parolă și ești înăuntru. Butonul e valabil 30 de zile, iar cele 14 zile încep când deschizi Mission Control prima dată.",
   "tag": "House, deep, afro și melodic de la rezidenți din toată lumea",
   "why": "Primești acest e-mail pentru că ai fost rezident la Ibiza Stardust Radio.",
-  "unsub": "Nu mai vrei astfel de e-mailuri? Răspunde doar cu \"unsubscribe\"."
+  "unsub": "Nu mai vrei astfel de e-mailuri? Răspunde doar cu \"unsubscribe\".",
+  "unsub_link": "Dezabonare"
  },
  "bg": {
   "subject": "{name}, в Ibiza Stardust Radio се случиха много неща ✨",
@@ -1289,7 +1318,8 @@ export const TR = {
   "btn_note": "Избери парола и си вътре. Бутонът е валиден 30 дни, а твоите 14 дни започват, когато за първи път отвориш Mission Control.",
   "tag": "House, deep, afro и melodic от резиденти от цял свят",
   "why": "Получаваш този имейл, защото беше резидент в Ibiza Stardust Radio.",
-  "unsub": "Не искаш повече такива имейли? Просто отговори с \"unsubscribe\"."
+  "unsub": "Не искаш повече такива имейли? Просто отговори с \"unsubscribe\".",
+  "unsub_link": "Отписване"
  },
  "el": {
   "subject": "{name}, πολλά έχουν συμβεί στο Ibiza Stardust Radio ✨",
@@ -1332,7 +1362,8 @@ export const TR = {
   "btn_note": "Διάλεξε κωδικό και είσαι μέσα. Το κουμπί ισχύει 30 μέρες, οι 14 μέρες σου ξεκινούν όταν ανοίξεις το Mission Control για πρώτη φορά.",
   "tag": "House, deep, afro και melodic από residents απ' όλο τον κόσμο",
   "why": "Λαμβάνεις αυτό το email επειδή ήσουν resident στο Ibiza Stardust Radio.",
-  "unsub": "Δεν θέλεις άλλα τέτοια email; Απλώς απάντησε με \"unsubscribe\"."
+  "unsub": "Δεν θέλεις άλλα τέτοια email; Απλώς απάντησε με \"unsubscribe\".",
+  "unsub_link": "Απεγγραφή"
  },
  "tr": {
   "subject": "{name}, Ibiza Stardust Radio'da çok şey değişti ✨",
@@ -1375,7 +1406,8 @@ export const TR = {
   "btn_note": "Bir şifre seç, içeridesin. Buton 30 gün geçerli, 14 günün Mission Control'ü ilk açtığında başlar.",
   "tag": "Dünyanın dört bir yanından resident'lardan house, deep, afro ve melodic",
   "why": "Bu e-postayı Ibiza Stardust Radio'da resident olduğun için alıyorsun.",
-  "unsub": "Bu tür e-postaları artık istemiyor musun? Sadece \"unsubscribe\" diye yanıtla."
+  "unsub": "Bu tür e-postaları artık istemiyor musun? Sadece \"unsubscribe\" diye yanıtla.",
+  "unsub_link": "Abonelikten çık"
  },
  "sq": {
   "subject": "{name}, shumë gjëra kanë ndodhur te Ibiza Stardust Radio ✨",
@@ -1418,7 +1450,8 @@ export const TR = {
   "btn_note": "Zgjidh një fjalëkalim dhe je brenda. Butoni vlen 30 ditë, 14 ditët e tua fillojnë kur hap Mission Control për herë të parë.",
   "tag": "House, deep, afro dhe melodic nga rezidentë nga e gjithë bota",
   "why": "E merr këtë email sepse ke qenë rezident në Ibiza Stardust Radio.",
-  "unsub": "Nuk dëshiron më email-e të tilla? Thjesht përgjigju me \"unsubscribe\"."
+  "unsub": "Nuk dëshiron më email-e të tilla? Thjesht përgjigju me \"unsubscribe\".",
+  "unsub_link": "Çabonohu"
  },
  "lt": {
   "subject": "{name}, Ibiza Stardust Radio daug kas nutiko ✨",
@@ -1461,7 +1494,8 @@ export const TR = {
   "btn_note": "Pasirink slaptažodį ir esi viduje. Mygtukas galioja 30 dienų, tavo 14 dienų prasideda, kai pirmą kartą atidarai Mission Control.",
   "tag": "House, deep, afro ir melodic iš rezidentų visame pasaulyje",
   "why": "Gauni šį laišką, nes buvai Ibiza Stardust Radio rezidentas.",
-  "unsub": "Nebenori tokių laiškų? Tiesiog atsakyk \"unsubscribe\"."
+  "unsub": "Nebenori tokių laiškų? Tiesiog atsakyk \"unsubscribe\".",
+  "unsub_link": "Atsisakyti"
  },
  "lv": {
   "subject": "{name}, Ibiza Stardust Radio ir noticis daudz kas ✨",
@@ -1504,7 +1538,8 @@ export const TR = {
   "btn_note": "Izvēlies paroli, un esi iekšā. Poga derīga 30 dienas, tavas 14 dienas sākas, kad pirmo reizi atver Mission Control.",
   "tag": "House, deep, afro un melodic no rezidentiem visā pasaulē",
   "why": "Tu saņem šo e-pastu, jo biji Ibiza Stardust Radio rezidents.",
-  "unsub": "Vairs negribi šādus e-pastus? Vienkārši atbildi ar \"unsubscribe\"."
+  "unsub": "Vairs negribi šādus e-pastus? Vienkārši atbildi ar \"unsubscribe\".",
+  "unsub_link": "Atteikties"
  },
  "ru": {
   "subject": "{name}, на Ibiza Stardust Radio многое произошло ✨",
@@ -1547,7 +1582,8 @@ export const TR = {
   "btn_note": "Выбери пароль, и ты внутри. Кнопка действует 30 дней, а твои 14 дней начинаются, когда ты впервые откроешь Mission Control.",
   "tag": "House, deep, afro и melodic от резидентов со всего мира",
   "why": "Ты получаешь это письмо, потому что был/а резидентом Ibiza Stardust Radio.",
-  "unsub": "Не хочешь больше таких писем? Просто ответь \"unsubscribe\"."
+  "unsub": "Не хочешь больше таких писем? Просто ответь \"unsubscribe\".",
+  "unsub_link": "Отписаться"
  },
  "uk": {
   "subject": "{name}, на Ibiza Stardust Radio багато що змінилося ✨",
@@ -1590,7 +1626,8 @@ export const TR = {
   "btn_note": "Обери пароль, і ти всередині. Кнопка діє 30 днів, а твої 14 днів починаються, коли ти вперше відкриєш Mission Control.",
   "tag": "House, deep, afro і melodic від резидентів з усього світу",
   "why": "Ти отримуєш цей лист, бо був/була резидентом Ibiza Stardust Radio.",
-  "unsub": "Не хочеш більше таких листів? Просто відповідай \"unsubscribe\"."
+  "unsub": "Не хочеш більше таких листів? Просто відповідай \"unsubscribe\".",
+  "unsub_link": "Відписатися"
  },
  "ar": {
   "subject": "{name}، حدث الكثير في Ibiza Stardust Radio ✨",
@@ -1633,7 +1670,8 @@ export const TR = {
   "btn_note": "اختر كلمة مرور وستكون بالداخل. الزر صالح لمدة 30 يومًا، وتبدأ أيامك الـ 14 عندما تفتح Mission Control لأول مرة.",
   "tag": "House وdeep وafro وmelodic من مقيمين حول العالم",
   "why": "تصلك هذه الرسالة لأنك كنت مقيمًا في Ibiza Stardust Radio.",
-  "unsub": "لا تريد رسائل كهذه؟ فقط ردّ بكلمة \"unsubscribe\"."
+  "unsub": "لا تريد رسائل كهذه؟ فقط ردّ بكلمة \"unsubscribe\".",
+  "unsub_link": "إلغاء الاشتراك"
  },
  "he": {
   "subject": "{name}, הרבה קרה ב-Ibiza Stardust Radio ✨",
@@ -1676,6 +1714,7 @@ export const TR = {
   "btn_note": "בחר/י סיסמה ואת/ה בפנים. הכפתור תקף ל-30 יום, ו-14 הימים שלך מתחילים כשאת/ה פותח/ת את Mission Control בפעם הראשונה.",
   "tag": "House, deep, afro ו-melodic מרזידנטים מכל העולם",
   "why": "קיבלת את המייל הזה כי היית רזידנט/ית ב-Ibiza Stardust Radio.",
-  "unsub": "לא רוצה עוד מיילים כאלה? פשוט השב/י \"unsubscribe\"."
+  "unsub": "לא רוצה עוד מיילים כאלה? פשוט השב/י \"unsubscribe\".",
+  "unsub_link": "הסרה מרשימת התפוצה"
  }
 };

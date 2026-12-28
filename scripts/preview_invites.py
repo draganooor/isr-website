@@ -243,6 +243,12 @@ def report(s, fs, acc, todo, ms, where):
         if k not in ("SUCCESS", "PENDING", "PROCESSING", "none"):
             bad.append({"to": d.get("to"), "state": k, "error": dl.get("error"), "info": dl.get("info")})
     print("invitation mails by delivery state:", json.dumps(st))
+    # who came back after an invitation: only in the encrypted part of the log
+    for uid, a in acc.items():
+        if a.get("previewInvitedAt") and a.get("previewBackAt"):
+            bad.append({"back": a.get("name"), "slug": a.get("slug"), "group": f"mail {a.get('previewMail') or 1}, {a.get('previewOrder') or 'newest'}",
+                        "invited": str(a.get("previewInvitedAt"))[:16], "first visit": str(a.get("previewStart"))[:16], "back at": str(a.get("previewBackAt"))[:16],
+                        "role": a.get("role"), "disabled": a.get("disabled")})
     if bad:
         with tempfile.TemporaryDirectory() as t:
             open(f"{t}/r.json", "w").write(json.dumps(bad, default=str)); k = os.urandom(32).hex()
@@ -250,6 +256,27 @@ def report(s, fs, acc, todo, ms, where):
             ek = subprocess.run(["openssl", "pkeyutl", "-encrypt", "-pubin", "-inkey", os.path.join(ROOT, "scripts/cleanup-pub.pem"), "-pkeyopt",
                                  "rsa_padding_mode:oaep"], input=k.encode(), capture_output=True, check=True).stdout
             print("REPORT-KEY", base64.b64encode(ek).decode()); print("REPORT-DATA", base64.b64encode(open(f"{t}/r.enc", "rb").read()).decode())
+
+
+def unsubscribed(s, fs, acc):
+    """unsub/{token} (written by mail/unsubscribe/) -> access.previewOptOut on the login invited with that token."""
+    tok = {}
+    for uid, a in acc.items():
+        for k in ("previewToken", "invite"):
+            if a.get(k):
+                tok[a[k]] = uid
+    n, token = 0, None
+    while True:
+        r = s.get(f"{fs.base}/unsub", params={"pageSize": 300, **({"pageToken": token} if token else {})}, timeout=30); r.raise_for_status()
+        j = r.json()
+        for d in j.get("documents", []):
+            t = d["name"].rsplit("/", 1)[1]; uid = tok.get(t)
+            if uid and not acc[uid].get("previewOptOut"):
+                fs.set(f"access/{uid}", {"previewOptOut": dt.datetime.now(dt.timezone.utc)}); acc[uid]["previewOptOut"] = True
+            n += bool(uid)
+        token = j.get("nextPageToken")
+        if not token:
+            return n
 
 
 _dom = {}
@@ -396,6 +423,7 @@ def main():
     n["to invite"] = len(todo)
     if limit:
         todo = todo[:limit]
+    opted = unsubscribed(s, fs, acc)
     inv = [a for a in acc.values() if a.get("previewInvitedAt") and not a.get("test")]
     print("invited so far:", json.dumps({"invited": len(inv), "opened": sum(1 for a in inv if a.get("previewStart")),
                                          "back as resident": sum(1 for a in inv if a.get("previewBackAt"))}))
@@ -404,6 +432,7 @@ def main():
         g = groups.setdefault(f"mail {a.get('previewMail') or 1}, {a.get('previewOrder') or 'newest'}", {"invited": 0, "opened": 0, "back as resident": 0, "langs": {}})
         g["invited"] += 1; g["opened"] += bool(a.get("previewStart")); g["back as resident"] += bool(a.get("previewBackAt"))
         g["bounced (mailbox)"] = g.get("bounced (mailbox)", 0) + bool(a.get("previewBounced"))
+        g["unsubscribed"] = g.get("unsubscribed", 0) + bool(a.get("previewOptOut"))
         # the welcome link deletes access.invite once a password is picked; previewStart = first time in Mission Control
         g["password set"] = g.get("password set", 0) + (not a.get("invite"))
         if a.get("invite"):  # link opened by a person (resident/app.js invites/{token}.openedAt, from 25.12.2026 evening), no password yet
@@ -429,7 +458,10 @@ def main():
         return
 
     now = dt.datetime.now(dt.timezone.utc)
+    t_auth = time.time()
     for i, (m, p, uid, a) in enumerate(todo):
+        if time.time() - t_auth > 2400:  # the access token lasts 1 hour; with one mail a minute a round runs longer (28.12.2026: 401 after 59 mails)
+            s.headers["Authorization"] = session()[0].headers["Authorization"]; t_auth = time.time()
         mail = m["email"]
         if p:
             slug, name, new = p["slug"], p["name"], False
@@ -457,11 +489,14 @@ def main():
         token = secrets.token_urlsafe(24)
         fs.set(f"invites/{token}", {"uid": uid, "email": mail, "name": name, "pw": pw, "t": now}, merge=False)
         fs.set(f"access/{uid}", {"role": "preview", "disabled": True, "disabledBy": "patreon", "email": mail, "name": name, "slug": slug,
-                                 "pid": m["id"], "isNew": new, "via": (a or {}).get("via") or "preview", "invite": token,
+                                 "pid": m["id"], "isNew": new, "via": (a or {}).get("via") or "preview", "invite": token, "previewToken": token,
                                  "previewInvitedAt": now, "previewMail": MAIL_VERSION, "previewLang": lang, "previewOrder": "oldest" if oldest else "newest",
                                  **({} if a else {"t": now})})
-        fs.add("mail", {**GUEST_FROM, "to": mail, "kind": "preview-invite", "t": now,
-                        "message": render("preview", name=name, link=f"{SITE}resident/?invite={token}", site=SITE, lang=lang, token=token)})
+        msg = render("preview", name=name, link=f"{SITE}resident/?invite={token}", site=SITE, lang=lang, token=token)
+        u = msg.pop("unsub", "")  # unsubscribe link in the mail and as List-Unsubscribe header (Dragan 28.12.2026)
+        if u:
+            msg["headers"] = {"List-Unsubscribe": f"<mailto:info@ibizastardustradio.com?subject=unsubscribe>, <{u}>"}
+        fs.add("mail", {**GUEST_FROM, "to": mail, "kind": "preview-invite", "t": now, "message": msg})
         act(fs, "account", "Probezugang angelegt und Einladung verschickt (ehemaliger Resident)", uid=uid, slug=slug, name=name, ref=f"access/{uid}")
         n["sent"] += 1
         if i + 1 < len(todo):

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ibiza Stardust Radio</title>
+<link rel="icon" type="image/png" href="../../img/favicon-64.png">
+<style>
+html,body{margin:0;background:#0c0b0a;color:#f3efe8;font:400 16px/1.5 Helvetica,Arial,sans-serif}
+main{max-width:520px;margin:12vh auto;padding:0 20px;text-align:center}
+img{width:120px;margin-bottom:24px}p{color:#cfc8bd}.mute{color:#8d857a;font-size:13px}
+</style>
+</head>
+<body>
+<!-- Unsubscribe link of the invitation mail to former residents (Dragan 28.12.2026). ?t=<invite token>&lang=xx.
+     Notes the opt-out in Firestore unsub/{token} (rules: create only, just the time); scripts/preview_invites.py then
+     marks the login (access.previewOptOut). The page says "done" in any case, also when it was noted before. -->
+<main>
+  <img src="../../img/logo-128.png" alt="Ibiza Stardust Radio" onerror="this.remove()">
+  <p id="msg">…</p>
+  <p class="mute">Ibiza Stardust Radio</p>
+</main>
+<script type="module">
+const T = {
+  en: "You're unsubscribed. You won't get any more emails like this from us.",
+  de: "Du bist abgemeldet. Du bekommst keine solchen E-Mails mehr von uns.",
+  es: "Te has dado de baja. No recibirás más correos como este de nuestra parte.",
+  it: "Iscrizione annullata. Non riceverai più email come questa da parte nostra.",
+  fr: "Tu es désabonné. Tu ne recevras plus d'e-mails comme celui-ci de notre part.",
+  pt: "Subscrição cancelada. Não vais receber mais emails como este da nossa parte.",
+  nl: "Je bent afgemeld. Je krijgt geen e-mails zoals deze meer van ons.",
+  bs: "Odjavljen/a si. Više nećeš dobijati ovakve mailove od nas.",
+  hr: "Odjavljen/a si. Više nećeš primati ovakve e-mailove od nas.",
+  sr: "Одјављен/а си. Више нећеш добијати овакве мејлове од нас.",
+  pl: "Wypisano Cię. Nie dostaniesz już od nas takich maili.",
+  tr: "Abonelikten çıktın. Bizden artık bu tür e-postalar almayacaksın.",
+};
+const q = new URLSearchParams(location.search);
+const lang = (q.get("lang") || navigator.language || "en").slice(0, 2);
+const t = (q.get("t") || "").replace(/[^A-Za-z0-9_-]/g, "");
+const msg = document.getElementById("msg");
+const done = () => { msg.textContent = T[lang] || T.en; };
+if (!t) done();
+else try {
+  const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const [appM, fsM] = await Promise.all([import(SDK + "firebase-app.js"), import(SDK + "firebase-firestore.js")]);
+  const cfg = (await fetch("../../chat-config.json", { cache: "no-store" }).then(r => r.json())).firebase;
+  const db = fsM.getFirestore(appM.initializeApp(cfg));
+  await fsM.setDoc(fsM.doc(db, "unsub", t), { t: fsM.serverTimestamp() }).catch(() => {}); // already noted: create is refused, that's fine
+  done();
+} catch (e) { msg.textContent = "Something went wrong. Just reply \"unsubscribe\" to our email and we'll take you off the list."; }
+</script>
+</body>
+</html>
