@@ -243,6 +243,12 @@ def report(s, fs, acc, todo, ms, where):
         if k not in ("SUCCESS", "PENDING", "PROCESSING", "none"):
             bad.append({"to": d.get("to"), "state": k, "error": dl.get("error"), "info": dl.get("info")})
     print("invitation mails by delivery state:", json.dumps(st))
+    # who came back after an invitation: only in the encrypted part of the log
+    for uid, a in acc.items():
+        if a.get("previewInvitedAt") and a.get("previewBackAt"):
+            bad.append({"back": a.get("name"), "slug": a.get("slug"), "group": f"mail {a.get('previewMail') or 1}, {a.get('previewOrder') or 'newest'}",
+                        "invited": str(a.get("previewInvitedAt"))[:16], "first visit": str(a.get("previewStart"))[:16], "back at": str(a.get("previewBackAt"))[:16],
+                        "role": a.get("role"), "disabled": a.get("disabled")})
     if bad:
         with tempfile.TemporaryDirectory() as t:
             open(f"{t}/r.json", "w").write(json.dumps(bad, default=str)); k = os.urandom(32).hex()
