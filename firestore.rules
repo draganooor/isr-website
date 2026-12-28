@@ -179,7 +179,9 @@ service cloud.firestore {
     // ticks "Mixcloud" / "SoundCloud" in the show upload, with their own genre and description (archive_drive.from_shows)
     function pubOk() { return (!('pub' in request.resource.data) && !('pubOpen' in request.resource.data))
       || (request.resource.data.pubOpen == true
-        && request.resource.data.pub.keys().hasOnly(['mixcloud', 'soundcloud', 'genre', 'description'])
+        && request.resource.data.pub.keys().hasOnly(['mixcloud', 'soundcloud', 'genre', 'description', 'host'])
+        && (!('host' in request.resource.data.pub) || (request.resource.data.pub.host is string
+          && request.resource.data.pub.host.matches('[A-Za-z0-9_.-]{1,60}')))
         && request.resource.data.pub.mixcloud is bool && request.resource.data.pub.soundcloud is bool
         && request.resource.data.pub.genre is string && request.resource.data.pub.genre.size() <= 120
         && request.resource.data.pub.description is string && request.resource.data.pub.description.size() <= 1000); }

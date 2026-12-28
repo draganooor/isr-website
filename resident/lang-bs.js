@@ -824,4 +824,6 @@ export const T = [
 /*821*/ "Samo logo, bez mog DJ imena",
 /*822*/ "Samo logo",
 /*823*/ "Postavlja se tek nakon emitovanja na radiju",
+/*824*/ ". Jednom prihvati našu pozivnicu za hosta na Mixcloudu i tvoji showovi će se pojavljivati i na tvom vlastitom Mixcloud profilu.",
+/*825*/ "Prihvati pozivnicu za hosta",
 ];

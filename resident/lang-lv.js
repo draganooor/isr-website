@@ -824,4 +824,6 @@ export const T = [
 /*821*/ "Tikai logotips, bez mana DJ vārda",
 /*822*/ "Tikai logotips",
 /*823*/ "Tiek augšupielādēts tikai pēc pārraides radio",
+/*824*/ ". Vienreiz pieņem mūsu raidījuma vadītāja ielūgumu Mixcloud, un tavi raidījumi parādīsies arī tavā Mixcloud profilā.",
+/*825*/ "Pieņemt vadītāja ielūgumu",
 ];

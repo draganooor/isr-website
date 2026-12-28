@@ -824,4 +824,6 @@ export const T = [
 /*821*/ "Vetëm logoja, pa emrin tim si DJ",
 /*822*/ "Vetëm logo",
 /*823*/ "Ngarkohet vetëm pas transmetimit në radio",
+/*824*/ ". Pranoje një herë ftesën tonë për host në Mixcloud dhe emisionet e tua dalin edhe në profilin tënd në Mixcloud.",
+/*825*/ "Prano ftesën për host",
 ];
