@@ -1,0 +1,28 @@
+name: Contacts
+# ISR's own contact database instead of MailerLite (Dragan 28.12.2026, scripts/contacts.py): adds new residents and accepted
+# guests, takes out who unsubscribed or can't be reached any more. Prints numbers only, nothing personal.
+on:
+  schedule: [{cron: "41 */3 * * *"}]
+  workflow_dispatch:
+    inputs:
+      mode: {description: "run = abgleichen und speichern, count = nur zählen", type: choice, options: [run, count], default: run}
+      unsub: {description: "Nummern von Mails aus „ISR Postfach“, deren Absender abgemeldet werden soll (z. B. 23655)", type: string, default: ""}
+concurrency: {group: contacts, cancel-in-progress: false}
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth dnspython
+      - run: python -u scripts/contacts.py
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          GOOGLE_OAUTH_SECRET: ${{ secrets.GOOGLE_OAUTH_SECRET }}
+          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
+          MODE: ${{ inputs.mode || 'run' }}
+          UNSUB: ${{ inputs.unsub }}

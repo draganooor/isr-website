@@ -12,6 +12,7 @@ import { startPhotos } from "./photos.js?v=2";
 import { startActivity, stopActivity } from "../portal/activity.js?v=2";
 import { startLog } from "./activity.js?v=4";
 import { startSignups } from "./signups.js?v=4";
+import { startContacts } from "./contacts.js?v=1";
 import { startResidents, setLogins, setFirstLogins, drawResidents } from "./residents.js?v=6";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
@@ -192,6 +193,7 @@ function start() {
   startPush(unsub); // push messages booked in Mission Control (admin/push.js)
   startStats(unsub); // website statistics from Plausible (admin/stats.js)
   startListeners(unsub); // Radio King listeners now and per show (admin/listeners.js)
+  startContacts(); // ISR's own contact database instead of MailerLite (admin/contacts.js)
   startResidents(unsub, manageLogin); // all residents: tier, price, start, login and what ISR can do with it (admin/residents.js)
   startTranslateKey(unsub); // Claude API key for the community chat translations (admin/translate.js)
   startPhotos(unsub); // residents' photos from "Your page" (admin/photos.js)
