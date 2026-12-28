@@ -23,4 +23,21 @@ TRIGGER:-PT15M
 DESCRIPTION:Heidi B starts in 15 minutes
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:heidi-b-20270127T2200@ibizastardustradio
+DTSTAMP:20261128T210000Z
+DTSTART:20270127T210000Z
+DTEND:20270127T220000Z
+SUMMARY:Heidi B on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-heidi-b
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Heidi B starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR
