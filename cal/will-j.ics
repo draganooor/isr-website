@@ -7,4 +7,21 @@ X-WR-CALNAME:Will J · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of Will J on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:will-j-20270131T1100@ibizastardustradio
+DTSTAMP:20261202T100000Z
+DTSTART:20270131T100000Z
+DTEND:20270131T110000Z
+SUMMARY:Will J on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-will-j
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Will J starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR
