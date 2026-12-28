@@ -2,6 +2,7 @@
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
 import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
 import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=86";
+import { markNew, clearNew } from "./new-tabs.js?v=1";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=2";
@@ -310,7 +311,7 @@ async function claimMix(u) {
 }
 async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
-  unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); refMod?.stopReferral(); giftMod?.stopGift(); merchMod?.stopMerch(); guestMode(false); previewMode(false); d0 = false;
+  unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); refMod?.stopReferral(); giftMod?.stopGift(); merchMod?.stopMerch(); clearNew(); guestMode(false); previewMode(false); d0 = false;
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
   import("../portal/chat.js?v=63").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
@@ -383,10 +384,12 @@ async function onAuth(u) {
   if (PREVIEW) return; // no prize wheel and no push banner in the preview
   // Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026)
   // live for all residents since Dragan's OK (21.12.2026); hidden in the sneak peeks for guests and former residents (CSS .preview/.guest)
+  markNew("invite");
   import("./referral.js?v=31").then(m => { refMod = m; m.startReferral(me, acc, unsub);
     if (document.querySelector('[data-tab="invite"]').getAttribute("aria-selected") === "true") m.openReferral(); }).catch(err => console.error(err));
   // shop voucher as a gift from family and friends (resident/gift.js, Dragan 27.12.2026)
-  import("./gift.js?v=4").then(m => { if (me !== u) return; giftMod = m; return m.startGift(me, acc, unsub, evenTabs); }).catch(err => console.error(err));
+  // its tab appears when the mini shop is open for this login, so that is also when the ISR Shop has something new to show
+  import("./gift.js?v=4").then(m => { if (me !== u) return; giftMod = m; return m.startGift(me, acc, unsub, () => { markNew("merch", "gift"); evenTabs(); }); }).catch(err => console.error(err));
   import("./wheel.js?v=94").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }, undefined, false, acc.test))).catch(err => console.error(err));
   watchPushNudge();
   // notifications: all on by default, managed under "Settings" (Dragan 22.12.2026)
