@@ -71,7 +71,8 @@ def main():
         if idhit or what:
             hits.setdefault(coll, []).append((path, idhit, what))
     for c, h in sorted(hits.items()):
-        print("refers to new login:", c, len(h), sorted({w for _, i, ws in h for w in ws + (["doc id"] if i else [])}))
+        print("refers to new login:", c, len(h), sorted({w for _, i, ws in h for w in ws + (["doc id"] if i else [])}),
+              [p.replace(nu, "<new uid>") for p, _, _ in h])
     if mode != "apply":
         print("dry run, nothing changed"); return
     unknown = set(hits) - {"communityMembers", "residentPush", "communityPush", "requests", "pwreq", "langs", "calbook", "bookrules"}
