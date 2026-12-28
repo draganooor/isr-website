@@ -823,4 +823,5 @@ export const T = [
 /*820*/ "{n} ay",
 /*821*/ "Sadece logo, DJ adım olmadan",
 /*822*/ "Sadece logo",
+/*823*/ "Ancak radyo yayınından sonra yüklenir",
 ];

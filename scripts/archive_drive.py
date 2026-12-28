@@ -34,6 +34,10 @@ in config/drive)."""
 import datetime as dt, json, os, re, unicodedata
 from zoneinfo import ZoneInfo
 import requests
+try:  # photos from iPhones (HEIC) as covers, here and in mixcloud_archive.py
+    import pillow_heif; pillow_heif.register_heif_opener()
+except ImportError:
+    pass
 
 TZ_NAME = "Europe/Madrid"
 SITE = os.environ.get("SITE_BASE", "https://ibizastardustradio.com")
@@ -72,6 +76,7 @@ MP3_FOLDER = "0B-IaqS7I8imjfjNqVGlGM1lrcnhhTjVBQjFGOEl6WHBQSmRCM0U3QW9jeHRyOS1nS
 COVER_FOLDER = "0B-IaqS7I8imjfmQ1RFkxUkxNNkRqNjhLclpicTBsSnhsd2I2UHNfeXNuZDVTNVNLX1FtNzQ"  # "RE Mix-Cover"
 PUBLISH_AFTER = 90  # minutes after a show was heard on air (shows run 60) until it goes on Mixcloud/SoundCloud
 VISIBILITY_EDITS = 4  # uploads hidden or shown again per run
+HOSTS_PER_RUN, HOST_HOURS, HOST_DAYS = 2, 12, 90  # host tags on Mixcloud: tries per run, pause between two tries, how long
 OPEN = "https://drive.google.com/open?id="
 CHUNK = 64 * 256 * 1024  # 16 MB, Drive wants multiples of 256 KB
 
@@ -857,26 +862,49 @@ class Archive:
             self.sheet, self.tab = res_sheet, res_tab
         return copied, rows
 
-    def host(self, rid, url, user):
-        """Tags the DJ as host on the Mixcloud upload ISR's uploader just made ("hosts-0-username", Mixcloud Pro; Mixcloud
-        sends the DJ an invite). ISR's uploader doesn't know the field, so this job sets it afterwards with an edit.
-        Mixcloud wants the show's name with every edit, so the current name is read first."""
-        tok = os.environ.get("MIXCLOUD_TOKEN", "").strip()
+    def host(self, rid, q):
+        """Tags the DJ as host on the Mixcloud upload ISR's uploader made ("hosts-0-username", Mixcloud Pro). Mixcloud only takes
+        usernames that accepted an invitation to host on ISR's profile and silently ignores all others, so publish/{id}.hostSeen
+        is only set once Mixcloud lists the DJ as host; until then it is tried again (see hosts())."""
+        tok, user, url = os.environ.get("MIXCLOUD_TOKEN", "").strip(), q["host"], q.get("url") or ""
         key = "/" + url.split("mixcloud.com/", 1)[-1].strip("/") + "/"
-        if not tok or key == "//":
-            self.patch(f"publish/{rid}", {"hostError": "no Mixcloud access"}); return
+        if not tok or "mixcloud.com/" not in url:
+            return
+        api = os.environ.get("MIXCLOUD_API", "https://api.mixcloud.com")
+
+        def listed():
+            r = requests.get(f"{api}{key}", timeout=30); r.raise_for_status()
+            j = r.json()
+            return j, user.lower() in [str(h.get("username") or "").lower() for h in j.get("hosts") or []]
         try:
-            api = os.environ.get("MIXCLOUD_API", "https://api.mixcloud.com")
-            info = requests.get(f"{api}{key}", timeout=30); info.raise_for_status()
-            r = requests.post(f"{api}/upload{key}edit/", headers={"Authorization": "Bearer " + tok},
-                              data={"name": info.json().get("name") or "", "hosts-0-username": user}, timeout=60)
-            r.raise_for_status()
-            self.patch(f"publish/{rid}", {"hostTagged": True})
-            print(f"publish: {user} tagged as host on {key}")
-        except Exception as e:
+            info, seen = listed()
+            if not seen:
+                r = requests.post(f"{api}/upload{key}edit/", headers={"Authorization": "Bearer " + tok},
+                                  data={"name": info.get("name") or "", "hosts-0-username": user}, timeout=60)
+                r.raise_for_status()
+                seen = listed()[1]
+            self.patch(f"publish/{rid}", {"hostSeen": seen, "hostTagged": seen, "hostError": "" if seen else "not accepted on Mixcloud yet"})
+            if seen:
+                print(f"publish: {user} is host on {key}")
+        except Exception as e:  # e.g. 404 while Mixcloud still works on a new upload
             body = getattr(getattr(e, "response", None), "text", "") or ""
             self.patch(f"publish/{rid}", {"hostError": (str(e) + " " + body)[:300]})
             print(f"publish: host tag {user} on {key} failed: {e} {body[:200]}")
+
+    def hosts(self):
+        """Host tags that Mixcloud doesn't show yet: every HOST_HOURS, HOSTS_PER_RUN per run, for HOST_DAYS after the request."""
+        now, n = dt.datetime.now(dt.timezone.utc), 0
+        for rid, q in self.query("publish", "status", "done"):
+            if n >= HOSTS_PER_RUN:
+                break
+            if q.get("kind") != "mixcloud" or not q.get("host") or q.get("hostSeen"):
+                continue
+            iso = lambda x: dt.datetime.fromisoformat(x.replace("Z", "+00:00")) if x else None
+            sent, last = iso(q.get("t")), iso(q.get("hostTry"))
+            if sent and now - sent > dt.timedelta(days=HOST_DAYS) or last and now - last < dt.timedelta(hours=HOST_HOURS):
+                continue
+            self.patch(f"publish/{rid}", {"hostTry": now.isoformat(timespec="seconds")}); n += 1
+            self.host(rid, q)
 
     def residency(self, uid, slug):
         """Is the residency active? True while a resident login of this page is open (patreon_logins.py locks it when the
@@ -945,7 +973,7 @@ class Archive:
                     continue
                 r = self.g.get(f"{DRIVE}/drive/v3/files/{link.replace(OPEN, '')}", params={"alt": "media", "supportsAllDrives": "true"}, timeout=120)
                 r.raise_for_status()
-                img = ImageOps.exif_transpose(Image.open(io.BytesIO(r.content))).convert("RGB")  # HEIC fails here: next photo
+                img = ImageOps.exif_transpose(Image.open(io.BytesIO(r.content))).convert("RGB")  # not readable: next photo
                 img.thumbnail((2000, 2000))
                 buf = io.BytesIO(); img.save(buf, "JPEG", quality=88); data = buf.getvalue()
                 return self.put_image(data, name, parent)
@@ -1058,10 +1086,9 @@ class Archive:
                     if q.get("kind") == "mixcloud" and q.get("show") and "mixcloud.com/" in url:
                         # the show archive plays this upload and doesn't make its own (mixcloud_archive.py)
                         self.patch(f"shows/{q['show']}", {"mixcloudKey": "/" + url.split("mixcloud.com/", 1)[1].strip("/") + "/"})
-                    if q.get("kind") == "mixcloud" and q.get("host"):
-                        self.host(rid, url, q["host"])
                 elif q.get("bot") != bot:
                     self.patch(f"publish/{rid}", {"bot": bot[:300]})  # an error: ISR sees it in the sheet (orange) and retries
+            self.hosts()
         finally:
             self.sheet, self.tab = res_sheet, res_tab
         return copied, rows

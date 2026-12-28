@@ -823,4 +823,5 @@ export const T = [
 /*820*/ "{n} mesos",
 /*821*/ "Només el logo, sense el meu nom de DJ",
 /*822*/ "Només logo",
+/*823*/ "Es puja només després de l'emissió a la ràdio",
 ];

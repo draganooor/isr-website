@@ -84,7 +84,6 @@ The residencies start at 10.- € a month, and you can of course cancel any time
 • Residents-only access to Ibiza Stardust Radio private Instagram chat, where you can connect with other Residents, promote your tracks, collaborate and so much more
 • Ongoing promotion on our fast growing social media channels
 • Weekly SoundCloud and Mixcloud-Upload
-• Weekly SoundCloud-Repost
 • All the needed support and expertise
 
 ## This is a (short) list of our broadcasting channels
@@ -240,6 +239,8 @@ const OLD = x => /patreon/i.test(String(x || ""));
 export function residentMail(cfg, { name, title, site, mc, lang, other }) {
   const c = merged(cfg);
   for (const k of ["residentText", "residentLabel", "residentLink"]) if (OLD(c[k])) c[k] = GUEST_MAIL[k];
+  // no SoundCloud reposts any more (Dragan 28.12.2026), also not in a text saved on the admin page before
+  c.residentText = c.residentText.replace(/^[ \t]*[•*-]?[ \t]*Weekly SoundCloud[- ]Repost[ \t]*\r?\n?/gim, "");
   const link = c.residentLink || mc || site + "resident/";
   return render(c.residentSubject, c.residentText, site, { resident: [link, c.residentLabel, true] }, "Residency", "Become a Resident DJ", { vars: { name, title }, lang, other });
 }

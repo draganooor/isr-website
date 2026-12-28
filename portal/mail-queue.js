@@ -1,6 +1,6 @@
 // Admin page: put a mail to a DJ into the queue ("Trigger Email" extension), in the language the DJ picked in Mission Control
 // (access/{uid}.lang), else English, together with its web version (portal/mails.js).
-import { makeMail } from "./mails.js?v=2";
+import { makeMail } from "./mails.js?v=3";
 const KEEP_DAYS = 365;
 
 export async function queueMail(db, fsM, kind, args, { to, ...head }) {

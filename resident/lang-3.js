@@ -624,4 +624,5 @@ export const S3 = {
 "{n} months": ["{n} Monate", "{n} meses", "{n} mesi", "{n} mois", "{n} meses", "{n} maanden"],
 "Only the logo, without my DJ name": ["Nur das Logo, ohne meinen DJ-Namen", "Solo el logo, sin mi nombre de DJ", "Solo il logo, senza il mio nome da DJ", "Seulement le logo, sans mon nom de DJ", "Só o logótipo, sem o meu nome de DJ", "Alleen het logo, zonder mijn dj-naam"],
 "Logo only": ["Nur Logo", "Solo logo", "Solo logo", "Logo seul", "Só logótipo", "Alleen logo"],
+"Only uploaded after the radio broadcast": ["Wird erst nach dem Radio-Broadcast hochgeladen", "Se sube solo después de la emisión en la radio", "Viene caricato solo dopo la messa in onda in radio", "Mis en ligne seulement après la diffusion à la radio", "Só é carregado depois da emissão na rádio", "Wordt pas na de radio-uitzending geüpload"],
 };

@@ -3,13 +3,13 @@
 // The web version needs what the mail was made from: mailweb/{random id} {kind, args, until}, readable only with the id
 // (firestore.rules). Personal links (login, booking, password) are NOT kept there: their keys are cut out and only
 // travel behind the # of the address in the DJ's own mail, which no browser sends to any server.
-import { guestMail, declineMail, supporterMail, residentMail, bookedMail, reminderMail, otherLink, otherText } from "./guest-mail.js?v=3";
-import { trackAcceptMail } from "./track-mail.js?v=5";
-import { welcomeMail } from "./welcome-mail.js?v=3";
-import { verifyMail, passwordMail, requestDeclineMail } from "./access-mail.js?v=3";
-import { declinedMail } from "./notice-mail.js?v=3";
-import { giftMail, giftCopyMail } from "./gift-mail.js?v=1";
-import { photoStandardMail } from "./photo-standard-mail.js?v=4";
+import { guestMail, declineMail, supporterMail, residentMail, bookedMail, reminderMail, otherLink, otherText } from "./guest-mail.js?v=4";
+import { trackAcceptMail } from "./track-mail.js?v=6";
+import { welcomeMail } from "./welcome-mail.js?v=4";
+import { verifyMail, passwordMail, requestDeclineMail } from "./access-mail.js?v=4";
+import { declinedMail } from "./notice-mail.js?v=4";
+import { giftMail, giftCopyMail } from "./gift-mail.js?v=2";
+import { photoStandardMail } from "./photo-standard-mail.js?v=5";
 import { loadMailLang, dirOf, MAIL_LANGS } from "./mail-text.js?v=2";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

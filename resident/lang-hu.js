@@ -823,4 +823,5 @@ export const T = [
 /*820*/ "{n} hónapos",
 /*821*/ "Csak a logó, a DJ-nevem nélkül",
 /*822*/ "Csak logó",
+/*823*/ "Csak a rádióadás után kerül feltöltésre",
 ];

@@ -42,6 +42,9 @@
 #portal.guest .rescredit,#portal:not(.guest) .guestonly{display:none}
 /* Fast-Track invitations are for residents only (resident/referral.js) */
 #portal.guest [data-tab=residents],#portal.guest [data-tab=invite],#portal.preview [data-tab=invite],#portal.guest [data-tab=settings],#portal.preview [data-tab=settings]{display:none!important}
+/* Mixcloud and SoundCloud go through the ticks in the show upload now (Dragan 28.12.2026). Only the buttons are hidden: with
+   /resident/#mixcloud or /resident/#soundcloud a DJ still gets the old form (older mix, repost, host tag) */
+#portal .tabs [data-tab=mixcloud],#portal .tabs [data-tab=soundcloud]{display:none!important}
 /* clearer tab borders (Dragan 15.12.2026): visible, but not thick or dark */
 #portal .tabs button{border-color:var(--ink)}
 #portal .tabs button[aria-selected=true]{border-color:var(--ink)}
@@ -254,8 +257,8 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <p class="mute small hint" id="sPostInfo"></p>
         <!-- Mixcloud / SoundCloud straight from the show upload (Dragan 25.12.2026): archive_drive.from_shows, once the show has aired -->
         <label>Also publish this show on (optional)</label>
-        <label class="aired" style="margin-top:8px"><input type="checkbox" id="sMix"> Mixcloud</label>
-        <label class="aired" style="margin-top:8px" id="sSndBox"><input type="checkbox" id="sSnd"> SoundCloud</label>
+        <label class="aired" style="margin-top:8px"><input type="checkbox" id="sMix"><span>Mixcloud <span class="mute small">Only uploaded after the radio broadcast</span></span></label>
+        <label class="aired" style="margin-top:8px" id="sSndBox"><input type="checkbox" id="sSnd"><span>SoundCloud <span class="mute small">Only uploaded after the radio broadcast</span></span></label>
         <div id="sPubBox" class="hidden">
           <p class="mute small hint" style="margin-top:12px">Your show goes online there by itself after it has aired. Genre and description are only for Mixcloud and SoundCloud, your Instagram caption is not used there.</p>
           <label for="sGenre">Genre</label>
@@ -269,6 +272,8 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <p class="msg" id="sMsg"></p>
       </form>
       <div class="card"><h2>Your uploads</h2><ul class="list" id="showList"><li class="mute">No shows uploaded yet.</li></ul></div>
+      <!-- mixes and reposts sent with the old Mixcloud / SoundCloud form, only for DJs who have some (app.js drawOldPubs) -->
+      <div class="card hidden" id="oldPubs"><h2>Mixcloud / SoundCloud</h2><ul class="list" id="oldPubList"></ul></div>
     </div>
 
     <!-- one form for both tabs: app.js moves it into the open tab (Mixcloud upload, or SoundCloud upload / repost) -->
@@ -446,6 +451,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=175"></script>
+<script type="module" src="app.js?v=176"></script>
 </body>
 </html>

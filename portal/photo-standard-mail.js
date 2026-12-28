@@ -3,7 +3,7 @@
 // (img/photo-examples/). Sent once per DJ by scripts/photo_notice.py in the DJ's Mission Control language (Dragan: "in
 // their mother tongue"; translations written by hand, the English text is the one Dragan approved).
 // {why}: what we noticed on the DJ's current photo (REASON keys below, joined with the language's "and").
-import { render } from "./guest-mail.js?v=3";
+import { render } from "./guest-mail.js?v=4";
 
 const T = {
   en: {

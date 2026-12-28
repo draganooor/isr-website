@@ -1,7 +1,7 @@
 // Emails for residents' rotation tracks (tab "Your Tracks"), in the gold look of all Resident DJ emails (render in portal/guest-mail.js).
 // "accept": ISR taps "Annehmen" on the admin page. Plays get no email: they are listed under the track in "Your Tracks".
 // ISR edits the texts on the admin page (config/trackMail); these are the defaults. {name} = DJ name, {title} = track name.
-import { render } from "./guest-mail.js?v=3";
+import { render } from "./guest-mail.js?v=4";
 
 export const TRACK_MAIL = {
   acceptSubject: "{name}, your track is in our daily rotation 🎶",

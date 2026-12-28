@@ -823,4 +823,5 @@ export const T = [
 /*820*/ "{n} månader",
 /*821*/ "Bara loggan, utan mitt DJ-namn",
 /*822*/ "Bara logga",
+/*823*/ "Laddas upp först efter radiosändningen",
 ];
