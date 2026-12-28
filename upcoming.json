@@ -1329,6 +1329,14 @@
    "ics": "cal/show/john-alenca-20270313T2100.ics"
   }
  ],
+ "jonatan-seara": [
+  {
+   "start": "2027-01-06T14:00:00+01:00",
+   "end": "2027-01-06T15:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/jonatan-seara-20270106T1300.ics"
+  }
+ ],
  "juanjo-muro": [
   {
    "start": "2026-12-31T02:00:00+01:00",
@@ -1811,6 +1819,14 @@
    "end": "2027-03-25T16:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/pm2am-20270325T1400.ics"
+  }
+ ],
+ "prels": [
+  {
+   "start": "2027-01-12T18:00:00+01:00",
+   "end": "2027-01-12T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/prels-20270112T1700.ics"
   }
  ],
  "renoir": [
