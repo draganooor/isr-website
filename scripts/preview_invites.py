@@ -454,7 +454,10 @@ def main():
         return
 
     now = dt.datetime.now(dt.timezone.utc)
+    t_auth = time.time()
     for i, (m, p, uid, a) in enumerate(todo):
+        if time.time() - t_auth > 2400:  # the access token lasts 1 hour; with one mail a minute a round runs longer (28.12.2026: 401 after 59 mails)
+            s.headers["Authorization"] = session()[0].headers["Authorization"]; t_auth = time.time()
         mail = m["email"]
         if p:
             slug, name, new = p["slug"], p["name"], False
