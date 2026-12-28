@@ -31,7 +31,7 @@ jobs:
             title="New resident language: $code"
             open=$(gh api "repos/${{ github.repository }}/issues?state=open&per_page=100" --jq "[.[] | select(.title == \"$title\")] | length")
             [ "$open" = "0" ] || continue
-            gh api "repos/${{ github.repository }}/issues" -f title="$title" -f body="$n active resident login(s) use a browser in the language \`$code\`, which Mission Control (resident/) doesn't speak yet. Rule (13.12.2026): add it, translated by hand (not by machine): a new resident/lang-$code.js in the order of resident/lang-keys.js, plus the entry in LANGS, FILES and LOCALE in resident/i18n.js." >/dev/null
+            gh api "repos/${{ github.repository }}/issues" -f title="$title" -f body="$n active resident login(s) use a browser in the language \`$code\`, which Mission Control (resident/) doesn't speak yet. Rule (13.12.2026): add it, translated by hand (not by machine): a new resident/lang-$code.js in the order of resident/lang-keys.js, plus the entry in FILES in resident/i18n.js and in LANGS and LOCALE in portal/i18n.js." >/dev/null
             echo "opened: $title"
           done < /tmp/newlangs.txt
       - name: encrypt match report

@@ -17,12 +17,15 @@ The Claude API key is entered on the admin page (tab Community, admin/translate.
 adminsecrets/anthropic (Dragan: no new secrets on GitHub). Without a key the script does nothing.
 Model: Claude Haiku 5.5, plenty for translating short chat posts, about 0.2 cent per post for all 40 languages.
 State: private/communityTranslate {t, e}: newest message time / edit time handled. The first run looks 7 days back,
-so posts that are already in the chat get their translation too."""
+so posts that are already in the chat get their translation too.
+Direct messages (Dragan 21.12.2026, community_dm.py) are translated only into the language of the other person of the
+conversation (ISR: German); state d = newest conversation activity handled. The group chats of the blackboard (Dragan
+22.12.2026) go the same way, but into all languages."""
 import datetime as dt, json, re, threading, time
 from concurrent.futures import ThreadPoolExecutor
 import paypal_donations as pp
 
-CHANNELS = ("announcements", "general", "collabs")
+CHANNELS = ("announcements", "general", "collabs", "boardpost")  # boardpost: the offers on the blackboard (portal/board.js)
 BACKFILL = dt.timedelta(days=7)
 MODEL = "claude-haiku-5-5"
 LANGS = {"en": "English", "de": "German", "es": "Spanish", "it": "Italian", "fr": "French", "pt": "Portuguese", "nl": "Dutch",
@@ -52,19 +55,29 @@ def _ts(v):
         return None
 
 
+def msgs_path(ch):
+    """Collection of a channel's messages; the offers of the blackboard are the documents of board/ themselves."""
+    return "board" if ch == "boardpost" else f"community/{ch}/msgs"
+
+
+def parent_of(path):
+    return "/" + path.rsplit("/", 1)[0] if "/" in path else ""
+
+
 def changed(fs, ch, field, since):
     """Messages of one channel whose time (t) or edit time (edited) is after `since`."""
-    q = {"structuredQuery": {"from": [{"collectionId": "msgs"}],
+    path = msgs_path(ch)
+    q = {"structuredQuery": {"from": [{"collectionId": path.rsplit("/", 1)[-1]}],
                              "where": {"fieldFilter": {"field": {"fieldPath": field}, "op": "GREATER_THAN", "value": {"timestampValue": since}}},
                              "orderBy": [{"field": {"fieldPath": field}, "direction": "ASCENDING"}], "limit": 200}}
-    r = fs.s.post(f"{fs.base}/community/{ch}:runQuery", json=q, timeout=30); r.raise_for_status()
+    r = fs.s.post(f"{fs.base}{parent_of(path)}:runQuery", json=q, timeout=30); r.raise_for_status()
     out = []
     for d in r.json():
         doc = d.get("document")
         if not doc:
             continue
         m = {k: pp._val(v) for k, v in doc.get("fields", {}).items()}
-        m["_path"] = f"community/{ch}/msgs/" + doc["name"].rsplit("/", 1)[1]
+        m["_path"] = path + "/" + doc["name"].rsplit("/", 1)[1]
         m["_raw"] = (doc["fields"].get(field) or {}).get("timestampValue")
         if isinstance(m.get("text"), str) and m["_raw"]:
             out.append(m)
@@ -84,12 +97,14 @@ def _part(client, text, codes):
     return json.loads(next(b.text for b in r.content if b.type == "text"))
 
 
-def translate(client, text):
-    """(language of the post, {language code: translation}); ("", {}) when the post has no words."""
+def translate(client, text, codes=None):
+    """(language of the post, {language code: translation}); ("", {}) when the post has no words.
+    codes: only these languages (direct messages), else all of LANGS."""
     if not re.search(r"[^\W\d_]{2,}", text):  # no words at all: emojis, numbers, punctuation
         return "", {}
-    with ThreadPoolExecutor(len(GROUPS)) as ex:
-        parts = list(ex.map(lambda codes: _part(client, text, codes), GROUPS))
+    groups = GROUPS if codes is None else [sorted(c for c in codes if c in LANGS) or ["en"]]
+    with ThreadPoolExecutor(len(groups)) as ex:
+        parts = list(ex.map(lambda codes: _part(client, text, codes), groups))
     langs = [str(p.pop("lang", "")).lower()[:2] for p in parts]
     lang = max(set(langs), key=langs.count)
     out = {k: v for p in parts for k, v in p.items()}
@@ -148,8 +163,28 @@ def run(s, project):
                     new_t = m["_raw"]
                 if field == "edited" and _ts(m["_raw"]) > _ts(new_e):
                     new_e = m["_raw"]
-    if new_t != state.get("t") or new_e != state.get("e"):
-        fs.s.patch(f"{fs.base}/private/communityTranslate", json={"fields": {"t": {"timestampValue": new_t}, "e": {"timestampValue": new_e}}},
+    # direct messages: only into the language of the one who reads it (community_dm.py)
+    import community_dm as dmx
+    since_d = state.get("d") if _ts(state.get("d")) else start
+    look, new_d, langs = dmx.back(since_d), since_d, {}
+    for c in dmx.chats(fs, look):
+        for field in ("t", "edited"):
+            for m in dmx.messages(fs, c["_id"], field, look, coll=c["_coll"]):
+                if m.get("trSrc") != m["text"] and FAILS.get((m["_path"], m["text"]), 0) < 3:
+                    try:
+                        lang, tr = translate(client, m["text"], dmx.reader_langs(fs, c, "isr" if m.get("isr") else m.get("uid"), langs))
+                    except Exception:
+                        FAILS[(m["_path"], m["text"])] = FAILS.get((m["_path"], m["text"]), 0) + 1
+                        raise
+                    save(fs, m["_path"], lang, tr, m["text"])
+                    done += 1; translated += lang not in ("", "en")
+                    if field == "t":
+                        lags.append(round((dt.datetime.now(dt.timezone.utc) - _ts(m["_raw"])).total_seconds(), 1))
+        if c["_a"] and _ts(c["_a"]) > _ts(new_d):
+            new_d = c["_a"]
+    if new_t != state.get("t") or new_e != state.get("e") or new_d != state.get("d"):
+        fs.s.patch(f"{fs.base}/private/communityTranslate", json={"fields": {"t": {"timestampValue": new_t}, "e": {"timestampValue": new_e},
+                                                                             "d": {"timestampValue": new_d}}},
                    timeout=30).raise_for_status()
     return f"community translate: {done} translated, {translated} not in English, seconds after sending: {lags}" if done else "community translate: nothing new"
 

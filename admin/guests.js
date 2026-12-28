@@ -1,7 +1,9 @@
 // Admin tab "Gäste": guest DJ mixes from /guest. Listen, accept (sends the acceptance email with the booking links)
 // or decline. The acceptance mail carries a personal booking link (guest/book.html); the calendar sync fills in the air date.
 import { db, st, fsM, stM, $, esc, mb, setMsg, niceError } from "../portal/fb.js";
-import { GUEST_MAIL, guestMail, declineMail, supporterMail, residentMail, bookedMail, reminderMail } from "../portal/guest-mail.js";
+import { GUEST_MAIL, guestMail, declineMail, supporterMail, residentMail, bookedMail, reminderMail } from "../portal/guest-mail.js?v=4";
+import { queueMail } from "../portal/mail-queue.js?v=2";
+import { untranslated } from "../portal/mail-text.js?v=2";
 
 const SITE = new URL("../", location.href).href;
 const fmtDate = s => s ? new Date(s + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "";
@@ -30,12 +32,25 @@ const GUEST_FROM = { from: "Ibiza Stardust Radio <info@ibizastardustradio.com>",
 const BOOK_PAGE = "https://guest.ibizastardustradio.com/book/";
 const MC_PAGE = SITE + "resident/";
 const newKey = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, "-").replace(/\//g, "_");
+// Does this DJ have an area in Mission Control where the status of this mix shows (password chosen right after sending it,
+// guest/app.js)? Not when an earlier mix was accepted: then the area shows the booking calendar instead of the status.
+async function hasArea(x) {
+  if (!x.uid) return false;
+  const d = await fsM.getDoc(fsM.doc(db, "access", x.uid)), a = d.exists() ? d.data() : null;
+  if (!a || a.role !== "guest" || a.disabled || a.bookKey) return false;
+  const yes = g => ["approved", "booked", "done"].includes(g.status);
+  if (a.gid && a.gid !== x.id) { const g = await fsM.getDoc(fsM.doc(db, "guests", a.gid)); if (g.exists() && yes(g.data())) return false; }
+  return !(await fsM.getDocs(fsM.query(fsM.collection(db, "guests"), fsM.where("uid", "==", x.uid)))).docs.some(g => g.id !== x.id && yes(g.data()));
+}
+// Rejections (Dragan 23.12.2026): only in the DJ's own area, so they come back to the website; whoever has no area gets the
+// mail. Set to true to mail every rejection again. Acceptances always go out by mail.
+const DECLINE_MAIL_ALWAYS = false;
 async function bookLink(x, kind) {
   const field = kind === "guest" ? "bookKey" : "supporterKey";
   let key = x[field];
   if (!key || (kind !== "guest" && x.supporterKind !== kind)) {
     key = newKey();
-    await fsM.setDoc(fsM.doc(db, "guestBook", key), { gid: x.id, name: x.name, title: x.title || "", email: x.email, kind, status: "open", t: fsM.serverTimestamp() });
+    await fsM.setDoc(fsM.doc(db, "guestBook", key), { gid: x.id, name: x.name, title: x.title || "", email: x.email, kind, status: "open", ...(await hasArea(x) ? { login: true } : {}), t: fsM.serverTimestamp() });
     await fsM.updateDoc(fsM.doc(db, "guests", x.id), { [field]: key, ...(kind !== "guest" ? { supporterKind: kind } : {}) });
     x[field] = key; if (kind !== "guest") x.supporterKind = kind;
   }
@@ -45,14 +60,14 @@ async function bookLink(x, kind) {
 }
 async function sendAccept(x) {
   const link = await bookLink(x, "guest");
-  await fsM.addDoc(fsM.collection(db, "mail"), { ...GUEST_FROM, to: x.email, message: guestMail({ ...MAILCFG, guestLink: link }, { name: x.name, title: x.title, site: SITE }), kind: "guest-accept", t: fsM.serverTimestamp() });
+  await queueMail(db, fsM, "accept", { cfg: { ...MAILCFG, guestLink: link }, name: x.name, title: x.title, site: SITE }, { ...GUEST_FROM, to: x.email, kind: "guest-accept" });
 }
 async function sendSupporter(x, tier) {
   const link = await bookLink(x, tier === "high" ? "supporter-high" : "supporter-low");
-  await fsM.addDoc(fsM.collection(db, "mail"), { ...GUEST_FROM, to: x.email, message: supporterMail({ ...MAILCFG, supporterLowLink: link, supporterHighLink: link }, { name: x.name, title: x.title, site: SITE, tier }), kind: "guest-supporter", t: fsM.serverTimestamp() });
+  await queueMail(db, fsM, "supporter", { cfg: { ...MAILCFG, supporterLowLink: link, supporterHighLink: link }, name: x.name, title: x.title, site: SITE, tier }, { ...GUEST_FROM, to: x.email, kind: "guest-supporter" });
 }
 async function sendDecline(x) {
-  await fsM.addDoc(fsM.collection(db, "mail"), { ...GUEST_FROM, to: x.email, message: declineMail(MAILCFG, { name: x.name, title: x.title, site: SITE }), kind: "guest-decline", t: fsM.serverTimestamp() });
+  await queueMail(db, fsM, "decline", { cfg: MAILCFG, name: x.name, title: x.title, site: SITE }, { ...GUEST_FROM, to: x.email, kind: "guest-decline" });
 }
 async function dropFiles(x) {
   for (const p of [x.path, x.photoPath].filter(Boolean))
@@ -198,7 +213,7 @@ document.addEventListener("click", async e => {
       t.disabled = true;
       const mc = await bookLink(x, "guest");
       await fsM.updateDoc(fsM.doc(db, "guests", id), { status: "approved", approvedAt: fsM.serverTimestamp(), residentInviteAt: fsM.serverTimestamp(), fastTrackYesAt: fsM.serverTimestamp() });
-      await fsM.addDoc(fsM.collection(db, "mail"), { ...GUEST_FROM, to: x.email, message: residentMail(MAILCFG, { name: x.name, title: x.title, site: SITE, mc }), kind: "guest-resident-invite", t: fsM.serverTimestamp() });
+      await queueMail(db, fsM, "resident", { cfg: MAILCFG, name: x.name, title: x.title, site: SITE, mc }, { ...GUEST_FROM, to: x.email, kind: "guest-resident-invite" });
     }
     if (d.gsup) {
       if (!confirm(`${x.name} hat ${d.gsup === "high" ? "20 € oder mehr" : "unter 20 €"} gespendet? Der passende Supporter-Link geht an ${x.email}.`)) return;
@@ -207,9 +222,10 @@ document.addEventListener("click", async e => {
     }
     if (d.gresend) { t.disabled = true; await sendAccept(x); t.textContent = "Gesendet ✓"; }
     if (d.gdecline) {
-      if (!confirm(x.imported ? `Mix von ${x.name} ablehnen? Die Absage-Mail geht an ${x.email}. Nur die Kopie hier wird gelöscht, Drive und Sheet bleiben, wie sie sind.`
+      const area = await hasArea(x), byMail = DECLINE_MAIL_ALWAYS || !area;
+      if (!confirm(!byMail ? `Mix von ${x.name} ablehnen? Die Absage steht dann nur im eigenen Bereich des DJs in Mission Control, es geht keine Mail raus. Mix und Foto werden gelöscht, ins Sheet kommt nichts.` : x.imported ? `Mix von ${x.name} ablehnen? Die Absage-Mail geht an ${x.email}. Nur die Kopie hier wird gelöscht, Drive und Sheet bleiben, wie sie sind.`
         : `Mix von ${x.name} ablehnen? Die Absage-Mail geht an ${x.email}. Mix und Foto werden gelöscht, ins Sheet kommt nichts.`)) return;
-      t.disabled = true; await sendDecline(x); await dropFiles(x);
+      t.disabled = true; if (byMail) await sendDecline(x); await dropFiles(x);
       await fsM.updateDoc(fsM.doc(db, "guests", id), { status: "declined", path: "", photoPath: "", doneAt: fsM.serverTimestamp() });
     }
     if (d.gsetdate) {
@@ -230,7 +246,10 @@ document.addEventListener("click", async e => {
 $("#guestMailForm").addEventListener("submit", async e => {
   e.preventDefault();
   const next = Object.fromEntries(FIELDS.map(k => [k, $("#gm_" + k).value.trim()]));
-  try { await fsM.setDoc(fsM.doc(db, "config", "guestMail"), next); MAILCFG = next; setMsg($("#gmMsg"), "Gespeichert ✓", "ok"); }
+  try { await fsM.setDoc(fsM.doc(db, "config", "guestMail"), next); MAILCFG = next;
+    // edited texts have no translation yet (portal/mail-lang/): they go out in English in every language
+    const n = FIELDS.filter(k => !/Link$/.test(k)).flatMap(k => untranslated(next[k])).length;
+    setMsg($("#gmMsg"), "Gespeichert ✓" + (n ? ` ${n} Textstellen sind noch nicht übersetzt und erscheinen in allen Sprachen so wie hier. Sag Claude Bescheid, dann werden sie übersetzt.` : ""), "ok"); }
   catch (err) { setMsg($("#gmMsg"), niceError(err, true), "err"); }
 });
 const preview = make => () => {

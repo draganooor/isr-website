@@ -1,5 +1,6 @@
 """Covers of the coming resident shows for "Coming up" on the homepage (Dragan, 09.12.2026: every resident show is
-uploaded with a cover, so Coming up should always show it).
+uploaded with a cover, so Coming up should always show it). Since 26.12.2026 the homepage shows the resident page photo
+first when the DJ has a visible page (covers are for the player); this list serves guests and everyone else.
 
 RadioKing's public "next" list only reaches about 2 hours ahead, so for the days after that the cover comes from the
 sheet "4. Resident Upload" (column H, the cover the DJ uploaded with the show; read via mixcloud_archive.Mixcloud.sheet).

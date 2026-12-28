@@ -8,22 +8,6 @@ X-WR-CALDESC:Upcoming shows of DJ Scratch on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:dj-scratch-20261224T0300@ibizastardustradio
-DTSTAMP:20261025T020000Z
-DTSTART:20261224T020000Z
-DTEND:20261224T030000Z
-SUMMARY:DJ Scratch on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
-URL:https://ibizastardustradio.com/#dj-dj-scratch
-LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:DJ Scratch starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:dj-scratch-20270126T0700@ibizastardustradio
 DTSTAMP:20261127T060000Z
 DTSTART:20270126T060000Z

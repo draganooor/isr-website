@@ -70,7 +70,7 @@ def run(s, project):
             booked.setdefault(f["uid"], set()).add(sid)
     for uid, f in _all(s, fs, "calbook"):
         for x in f.get("items") or []:
-            if (x.get("date") or "") >= since:
+            if (x.get("date") or "") >= since and not x.get("guest"):  # guest/supporter slots from before the residency don't count
                 booked.setdefault(uid, set()).add(f"{x['date']}_{int(x['hour']):02d}")
     data = {"today": today, "access": access, "cfg": cfg, "spins": spins,
             "booked": {u: sorted(v[:10] for v in ids) for u, ids in booked.items()}}

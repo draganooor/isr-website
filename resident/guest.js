@@ -11,11 +11,16 @@
 // Supporter key always wins, so the calendar switches by itself once paypal_donations.py (or ISR on the admin page) has
 // matched the donation. Before a guest books the free guest slot, we point out the donation once more (Dragan 15.12.2026);
 // the donation tiers are never named.
+// Before the acceptance (Dragan 23.12.2026): DJs get this area right after sending their mix on /guest (access.via "submission",
+// no booking key). They see the status of their submission instead of the calendar, no push tab, and the locked tabs. A
+// rejection is shown only here (admin/guests.js sends no mail then); an acceptance also goes out by mail. As soon as a mix is
+// accepted, the calendar opens by itself. The texts are in guest/lang/ (gt).
 import { db, fsM, $, esc, upload, shrink, typeOf, safeName, setMsg, niceError } from "../portal/fb.js";
-import { t } from "./i18n.js?v=67";
-import { t as gt } from "../guest/i18n.js?v=10";
-import { mountBooking } from "../guest/booking.js?v=3";
-import { GUEST_MAIL } from "../portal/guest-mail.js";
+import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
+import { t, LOC } from "./i18n.js?v=88";
+import { t as gt } from "../guest/i18n.js?v=13";
+import { mountBooking } from "../guest/booking.js?v=6";
+import { GUEST_MAIL } from "../portal/guest-mail.js?v=4";
 
 // what Resident DJs get on each tab a guest can't use
 export const LOCKED = {
@@ -65,8 +70,41 @@ function shows() {
   return l.filter(x => x.date >= today);
 }
 
-export function startGuest({ me, acc, unsub, onShows }) {
-  KEY = ""; GDOC = null; BOOKED = null; EMAIL = me?.email || acc.email || "";
+// status of the submission(s) of a DJ without an accepted mix
+const ACCEPTED = ["approved", "booked", "done"];
+let SUBS = null, NOTE = null, TAB = null;
+export function applicant(on) {
+  $("#portal").classList.toggle("applicant", on);
+  $("#gbSub").classList.toggle("hidden", !on); $("#gbCard").classList.toggle("hidden", on);
+  const note = $("#guestNote"), tab = document.querySelector('.tabs [data-tab="book"]');
+  if (NOTE === null) { NOTE = note.textContent; TAB = tab.textContent; }
+  note.textContent = on ? gt("This is your own area at Ibiza Stardust Radio. Here you see where your submission stands. The other areas show what our Resident DJs can do.") : NOTE;
+  tab.textContent = on ? gt("Your submission") : TAB;
+  if (on && document.querySelector('.tabs [data-tab="push"]').getAttribute("aria-selected") === "true") tab.click();
+}
+const subDate = x => x.t?.toDate ? x.t.toDate().toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }) : "";
+const subState = x => x.status === "declined" ? ["Not accepted", ""] : ["In review", "new"];
+const pill = x => { const [s, c] = subState(x); return `<span class="pill ${c}">${esc(gt(s))}</span>`; };
+function drawSub() {
+  const l = [...(SUBS || [])];
+  if (GDOC?.t && !l.some(x => x.id === GID)) l.push({ id: GID, ...GDOC });
+  l.sort((a, b) => (b.t?.seconds || Infinity) - (a.t?.seconds || Infinity));
+  const x = l[0], box = $("#gbSub");
+  const again = `<div class="actions"><a class="btn" href="../guest/">${esc(gt("Send another mix"))}</a></div>`;
+  if (!x) { box.innerHTML = `<h2>${esc(gt("Your submission"))}</h2>${again}`; return; }
+  // South Africa: never a hint to try again (Dragan 17.12.2026, far too many submissions from there)
+  const retry = x.country !== "South Africa";
+  const text = x.status === "declined"
+    ? `<p>${esc(gt("Thank you so much for sending us your mix. This time it isn't the right fit for our program, so we can't offer you a guest show."))}</p>${retry ? `<p>${esc(gt("Feel free to try again with another mix."))}</p>${again}` : ""}`
+    : `<p>${esc(gt(x.fastTrack ? "Your mix is with us and our team is reviewing it. You find our decision here within 3 days."
+      : "Your mix is with us and our team is reviewing it. This can take up to 4 weeks. You find our decision here, so check back from time to time."))} ${esc(gt("If your mix is accepted, we also send you an email."))}</p>`;
+  box.innerHTML = `<h2>${esc(gt("Your submission"))}</h2>
+    <h3 dir="auto">${esc(x.title)} ${pill(x)}</h3><p class="mute small">${esc(subDate(x))}</p>${text}
+    ${l.length > 1 ? `<h3 style="margin-top:22px">${esc(gt("Earlier submissions"))}</h3><ul class="list">${l.slice(1).map(y => `<li><span dir="auto">${esc(y.title)}</span> ${pill(y)}<div class="mute small">${esc(subDate(y))}</div></li>`).join("")}</ul>` : ""}`;
+}
+
+export function startGuest({ me, acc, unsub, onShows, reload, askPush }) {
+  KEY = ""; GDOC = null; BOOKED = null; CUR = null; SUBS = null; applicant(false); EMAIL = me?.email || acc.email || "";
   const root = $("#gbPanel");
   const els = { root, msg: $("#gbMsg"), pick: $("#gbPick"), days: $("#gbDays"), done: $("#gbDone"), when: $("#gbWhen"), title: $("#gbTitle") };
   $("#gbDoneH").textContent = gt("You're booked ✨"); $("#gbDoneP").textContent = gt("Your mix is already with us, there's nothing else to upload.");
@@ -85,12 +123,28 @@ export function startGuest({ me, acc, unsub, onShows }) {
         if (BOOKED) els.title.textContent = t("Your booked slots");
       },
       onBooked: slot => { BOOKED = slot; CUR = { ...CUR, status: "booked" }; els.title.textContent = t("Your booked slots"); donate(); tell(); },
-      beforeBook: ask,
+      beforeBook: ask, beforeDone: askPush,
     });
+  };
+  const isAccepted = () => !!(acc.bookKey || GDOC.bookKey || GDOC.supporterKey || ACCEPTED.includes(GDOC.status));
+  // no accepted mix yet: status card; all mixes of this login, live (the one that gets accepted may be a later one)
+  let watching = false, moving = false;
+  const waitForYes = () => {
+    applicant(true); drawSub();
+    if (watching) return; watching = true;
+    unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "guests"), fsM.where("uid", "==", me.uid)), s => {
+      SUBS = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (isAccepted()) return;
+      const yes = SUBS.find(x => x.id !== acc.gid && ACCEPTED.includes(x.status));
+      if (yes && !moving) { moving = true; fsM.updateDoc(fsM.doc(db, "access", me.uid), { gid: yes.id, name: yes.name }).then(() => reload?.()).catch(e => console.error(e)); return; }
+      drawSub();
+    }, e => console.warn("submissions", e)));
   };
   // the guest's own submission: keys and air date, live (a donation switches to the Supporter key by itself)
   if (acc.gid) unsub.push(fsM.onSnapshot(fsM.doc(db, "guests", acc.gid), d => {
     GDOC = d.exists() ? d.data() : {}; invite();
+    if (!isAccepted()) return waitForYes();
+    applicant(false);
     mount(GDOC.supporterKey || GDOC.bookKey || acc.bookKey); tell(); promo();
   }, () => mount(acc.bookKey)));
   else mount(acc.bookKey);
@@ -186,6 +240,7 @@ function promo() {
   };
   cap.addEventListener("input", count); count();
   $("#gpSub")?.addEventListener("change", e => $("#gpPhoto").classList.toggle("hidden", e.target.checked));
+  $("#gpPhoto").addEventListener("change", e => pickPhoto(e.target, t, "This file can't be used as a photo. Please choose a JPG or PNG."));
   $("#gpBtn").addEventListener("click", () => sendPromo(count));
 }
 
@@ -195,7 +250,7 @@ async function sendPromo(count) {
   if (!caption) return say("Please add your Instagram caption, so we can promote your show.", "err");
   if (c.at > 20) return say("Please tag at most 20 artists in your caption.", "err");
   if (c.hash > 5) return say("Please use at most 5 hashtags in your caption.", "err");
-  const useSub = !!$("#gpSub")?.checked && !!(GDOC.photoPath || GDOC.photoLink), f = $("#gpPhoto").files[0];
+  const useSub = !!$("#gpSub")?.checked && !!(GDOC.photoPath || GDOC.photoLink); let f = $("#gpPhoto").files[0];
   if (!useSub && !f) return say("Please add a portrait photo for your Instagram promo.", "err");
   btn.disabled = true;
   try {
@@ -204,11 +259,11 @@ async function sendPromo(count) {
     else {
       if (!/^image\//.test(typeOf(f))) { btn.disabled = false; return say('"{name}" is not a photo. Please choose a JPG, PNG or HEIC photo.', "err", { name: f.name }); }
       say("Checking \"{name}\"…", "", { name: f.name });
-      const { checkPhoto } = await import("../portal/photocheck.js?v=1");
+      try { f = await toJpeg(f); } catch (e) { btn.disabled = false; return say("This file can't be used as a photo. Please choose a JPG or PNG.", "err"); }
+      const { checkPhoto } = await import("../portal/photocheck.js?v=2");
       const ck = await checkPhoto(f).catch(() => ({ ok: true }));
       if (!ck.ok) { btn.disabled = false; return say(WHY[ck.reason] || WHY.noface, "err", { name: f.name }); }
-      const heic = /heic|heif/i.test(typeOf(f)), pic = heic ? f : await shrink(f, 2400);
-      const name = pic === f ? f.name : f.name.replace(/\.[^.]+$/, "") + ".jpg";
+      const pic = await shrink(f, 2400), name = pic === f ? f.name : f.name.replace(/\.[^.]+$/, "") + ".jpg";
       say("Uploading your photo… {p}%", "", { p: 0 });
       doc.photoPath = await upload(`guests/${UID}/promo-${Date.now()}-${safeName(name)}`, pic, $("#gpBar"), pic === f ? typeOf(f) : "image/jpeg",
         p => say("Uploading your photo… {p}%", "", { p: Math.round(p * 100) }));

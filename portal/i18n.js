@@ -80,7 +80,8 @@ export function useLang(code) {
   try { localStorage.setItem(KEY, code); kept = localStorage.getItem(KEY) === code; } catch (e) {}
   const u = new URL(location.href);
   if (kept) u.searchParams.delete("lang"); else u.searchParams.set("lang", code);
-  location.replace(u.href);
+  // with a #… in the address (tap on a notification) the same address would not load again and Mission Control hung on "Loading…"
+  if (u.href === location.href) location.reload(); else location.replace(u.href);
 }
 // the options of a language select: every language in its own name
 export const langOptions = cur => Object.entries(LANGS).map(([k, v]) => `<option value="${k}"${k === cur ? " selected" : ""}>${v}</option>`).join("");

@@ -8,6 +8,8 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
@@ -16,6 +18,9 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.support.v4.media.MediaMetadataCompat;
+import android.support.v4.media.session.MediaSessionCompat;
+import android.support.v4.media.session.PlaybackStateCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.ServiceCompat;
 
@@ -23,6 +28,8 @@ import androidx.core.app.ServiceCompat;
  * The radio player of the app. The stream plays here, natively, not in the web page, so the music keeps going when
  * the app opens another page (Mission Control, a DJ page; Dragan 21.12.2026), the screen is locked or another app is
  * open. Shows the "Now playing" notification with a Pause / Play button. Controlled by IsrAudioPlugin.
+ * A media session (Dragan's test 26.12.2026: no way to stop it) puts the player into Android's media controls in the
+ * notification panel and on the lock screen. Swiping the app away stops the radio (onTaskRemoved).
  */
 public class ListeningService extends Service {
     static final String CHANNEL = "isr-playing";
@@ -31,11 +38,74 @@ public class ListeningService extends Service {
 
     static boolean playing = false;
     static String url = null, title = "Ibiza Stardust Radio", text = "Live";
+    // cover of the current track (https URL from the page), shown in the player on the lock screen and in the panel
+    static String cover = null;
+    private static String coverLoaded = null;
+    private static Bitmap coverArt = null;
 
     private MediaPlayer player;
     private WifiManager.WifiLock wifi;
     private AudioManager audio;
     private AudioFocusRequest focus;
+    private MediaSessionCompat session;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        session = new MediaSessionCompat(this, "ISRRadio");
+        session.setCallback(new MediaSessionCompat.Callback() {
+            @Override public void onPlay() { start(); }
+            @Override public void onPause() { stop(); }
+            @Override public void onStop() { stop(); }
+        });
+        session.setActive(true);
+    }
+
+    // the app was swiped away in the recent apps: the radio stops with it
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        stop();
+        super.onTaskRemoved(rootIntent);
+    }
+
+    // loads the cover once per URL in the background (max. 512 px), then refreshes notification + lock screen
+    private void loadCover() {
+        final String want = cover;
+        if (want == null || want.equals(coverLoaded) || !want.startsWith("https://")) return;
+        coverLoaded = want;
+        new Thread(() -> {
+            Bitmap b = null;
+            try {
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(want).openConnection();
+                c.setConnectTimeout(8000); c.setReadTimeout(8000);
+                try (java.io.InputStream in = c.getInputStream()) { b = BitmapFactory.decodeStream(in); }
+                if (b != null && Math.max(b.getWidth(), b.getHeight()) > 512) {
+                    float k = 512f / Math.max(b.getWidth(), b.getHeight());
+                    b = Bitmap.createScaledBitmap(b, Math.round(b.getWidth() * k), Math.round(b.getHeight() * k), true);
+                }
+            } catch (Exception ignored) {}
+            final Bitmap art = b;
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                if (!want.equals(cover)) return;
+                coverArt = art;
+                if (playing) refresh();
+            });
+        }).start();
+    }
+
+    private void updateSession() {
+        if (session == null) return;
+        session.setMetadata(new MediaMetadataCompat.Builder()
+            .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
+            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, text)
+            .putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, coverArt)
+            .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, -1).build());
+        session.setPlaybackState(new PlaybackStateCompat.Builder()
+            .setActions(PlaybackStateCompat.ACTION_PLAY | PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_STOP
+                | PlaybackStateCompat.ACTION_PLAY_PAUSE)
+            .setState(playing ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED,
+                PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 1f).build());
+    }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -44,7 +114,9 @@ public class ListeningService extends Service {
             if (intent.getStringExtra("url") != null) url = intent.getStringExtra("url");
             if (intent.getStringExtra("title") != null) title = intent.getStringExtra("title");
             if (intent.getStringExtra("text") != null) text = intent.getStringExtra("text");
+            if (intent.getStringExtra("cover") != null) cover = intent.getStringExtra("cover");
         }
+        loadCover();
         if (ACTION_TOGGLE.equals(action)) action = playing ? ACTION_STOP : ACTION_PLAY;
         // a foreground service must show its notification right away
         ServiceCompat.startForeground(this, ID, build(), Build.VERSION.SDK_INT >= 29 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK : 0);
@@ -87,6 +159,7 @@ public class ListeningService extends Service {
     private void stop() {
         release();
         playing = false;
+        updateSession();
         IsrAudioPlugin.sendState();
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
         stopSelf();
@@ -99,6 +172,7 @@ public class ListeningService extends Service {
     }
 
     private void refresh() {
+        updateSession();
         getSystemService(NotificationManager.class).notify(ID, build());
     }
 
@@ -118,6 +192,7 @@ public class ListeningService extends Service {
             .setSmallIcon(R.drawable.ic_stat_isr)
             .setContentTitle(title)
             .setContentText(text)
+            .setLargeIcon(coverArt)
             .setContentIntent(open)
             .setOngoing(playing)
             .setSilent(true)
@@ -125,7 +200,9 @@ public class ListeningService extends Service {
             .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
             .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
                 playing ? "Pause" : "Play", toggle)
-            .setStyle(new androidx.media.app.NotificationCompat.MediaStyle().setShowActionsInCompactView(0))
+            .setDeleteIntent(PendingIntent.getService(this, 2, new Intent(this, ListeningService.class).setAction(ACTION_STOP), imm))
+            .setStyle(new androidx.media.app.NotificationCompat.MediaStyle().setShowActionsInCompactView(0)
+                .setMediaSession(session != null ? session.getSessionToken() : null))
             .build();
     }
 
@@ -133,6 +210,7 @@ public class ListeningService extends Service {
     public void onDestroy() {
         release();
         playing = false;
+        if (session != null) { session.setActive(false); session.release(); session = null; }
         super.onDestroy();
     }
 

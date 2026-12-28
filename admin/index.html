@@ -8,8 +8,8 @@
 <link rel="icon" type="image/png" href="../img/favicon-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal/portal.css?v=6">
-<link rel="stylesheet" href="../portal/community.css?v=11">
+<link rel="stylesheet" href="../portal/portal.css?v=15">
+<link rel="stylesheet" href="../portal/community.css?v=17">
 </head>
 <body>
 <style>
@@ -35,7 +35,11 @@
   #signups .suBig{font-size:20px}
   #signups .suBar{height:6px;border-radius:999px;background:rgba(0,0,0,.08);margin:8px 0 4px;overflow:hidden}
   #signups .suBar span{display:block;height:100%;background:#1e8e3e}
-  #signups details summary{cursor:pointer}</style>
+  #signups details summary{cursor:pointer}
+  .tierBtns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .tierBtns button{padding:8px 12px;border-radius:14px;border:0;background:rgba(0,0,0,.06);color:inherit;font:inherit;font-size:14px;text-align:start;cursor:pointer}
+  .tierBtns button[aria-pressed="true"]{background:#222;color:#fff}
+  .tierBtns .on{background:#d9f2df;color:#1d6b33}.tierBtns .on[aria-pressed="true"]{background:#1d6b33}.tierOn{color:#1d6b33}</style>
 <script>
 // search: hides every list entry in the open tab that doesn't contain the words typed (also after the lists refresh)
 (() => {
@@ -83,6 +87,7 @@
       <button role="tab" data-tab="guests" aria-selected="false">Gäste<span class="n" id="nGuests" hidden></span></button>
       <button role="tab" data-tab="tracks" aria-selected="false">Tracks<span class="n" id="nTracks" hidden></span></button>
       <button role="tab" data-tab="stats" aria-selected="false">Statistik</button>
+      <button role="tab" data-tab="listeners" aria-selected="false">Hörer</button>
       <button role="tab" data-tab="log" aria-selected="false">Protokoll</button>
       <button role="tab" data-tab="wheel" aria-selected="false">Glücksrad<span class="n" id="nWheel" hidden></span></button>
       <button role="tab" data-tab="shows" aria-selected="false">Shows<span class="n" id="nShows" hidden></span></button>
@@ -90,6 +95,7 @@
       <button role="tab" data-tab="slots" aria-selected="false">Slots</button>
       <button role="tab" data-tab="push" aria-selected="false">Push<span class="n" id="nPush" hidden></span></button>
       <button role="tab" data-tab="people" aria-selected="false">Residents<span class="n" id="nReqs" hidden></span></button>
+      <button role="tab" data-tab="contacts" aria-selected="false">Kontakte</button>
       <button role="tab" data-tab="photos" aria-selected="false">Fotos<span class="n" id="nPhotos" hidden></span></button>
     </div>
 
@@ -101,7 +107,7 @@
         <ul class="list" id="showsNew"></ul></div>
       <div class="card"><h2>Erledigt</h2><ul class="list" id="showsDone"></ul></div>
       <div class="card" id="driveCard"><h2>Archiv in Google Drive</h2>
-        <p class="mute small"><b>Residents:</b> Jeder hochgeladene Mix kommt in den Drive-Ordner „RE MP3 File“ (Dateiname mit Sendetermin und Uhrzeit), das Foto in „RE Mix-Cover“, und bekommt eine Zeile im Sheet „4. Resident Upload“.<br>
+        <p class="mute small"><b>Residents:</b> Jeder hochgeladene Mix kommt in den Drive-Ordner „RE MP3 File“ (Dateiname mit Sendetermin und Uhrzeit), Cover und Foto in „RE Mix-Cover“, und bekommt eine Zeile im Sheet „4. Resident Upload“.<br>
         <b>Gäste:</b> Erst wenn du einen Gast annimmst, kommen Mix und Foto in „GS MP3“ und „GS Photo“ und er bekommt eine Zeile im Sheet „3. Guest Submissions“. Abgelehnte Gäste landen nirgends.<br>
         <b>Tracks:</b> Angenommene Tracks kommen in die Ordner des alten „Releases“-Formulars und bekommen eine Zeile im Sheet „Releases“.</p>
         <p class="small" id="driveState">Noch nicht verbunden.</p>
@@ -121,6 +127,9 @@
           <label for="mcLaunch">Launch-Datum (ab hier läuft der Gratis-Monat, leer = noch kein Launch)</label><input id="mcLaunch" type="date">
           <p class="small mute" id="mcFree"></p>
           <label for="mcFrom">Nur Shows ab diesem Sendedatum (leer = alle seit Start der Website)</label><input id="mcFrom" type="date">
+          <label for="mcInvite">Host-Einladungslink von Mixcloud (ein Link für alle DJs)</label>
+          <p class="mute small hint">Auf <a href="https://www.mixcloud.com/dashboard/my-hosts/on-my-profile/" target="_blank" rel="noopener">mixcloud.com → My Hosts</a> „Invite new hosts“ antippen, den Einladungslink kopieren und hier einfügen. Erst dann sehen Residents beim Show-Upload das Host-Feld und den Link zum Annehmen.</p>
+          <input id="mcInvite" type="url" placeholder="https://www.mixcloud.com/…">
           <div class="actions"><button class="btn" id="mcSave" type="button">Speichern</button><button class="btn ghost" id="mcClear" type="button">Datum leeren</button></div>
         </div>
         <details id="mcSetup"><summary class="small">Verbindung einrichten</summary>
@@ -236,7 +245,7 @@
 
     <div data-panel="wheel" class="hidden">
       <div class="card"><h2>Gewinne zu erledigen</h2><p class="mute small" id="wheelWaiting"></p><ul class="list" id="wheelTodo"><li class="mute">Lädt…</li></ul></div>
-      <details class="card" id="wheelWins"><summary style="cursor:pointer"><h2 style="display:inline">Wer hat was gewonnen</h2> <span class="mute small">(antippen zum Aufklappen)</span></summary>
+      <details class="card" id="wheelWins"><summary style="cursor:pointer"><h2 style="display:inline">Wer hat was gewonnen</h2></summary>
         <div class="actions"><select id="wheelMonth" aria-label="Monat"></select></div>
         <p class="small" id="wheelSum"></p>
         <div style="overflow-x:auto"><table class="small" style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left"><th>Gedreht</th><th>DJ</th><th>Gewinn</th><th>Stand</th></tr></thead><tbody id="wheelLog"><tr><td colspan="4" class="mute">Lädt…</td></tr></tbody></table></div>
@@ -285,7 +294,7 @@
     <!-- community chat of the residents (portal/community.js): post as ISR, pin, delete, mute or block -->
     <div data-panel="photos" class="hidden">
       <div class="card"><h2>Resident-Fotos</h2>
-        <p class="mute small">Bis zu 5 Fotos pro Resident aus „Your page“. Jedes Foto wird beim Hochladen und danach noch einmal automatisch geprüft (Gesicht, Größe, Platz über dem Kopf, Schärfe, Licht; Wert 0–100). <b>Top</b> = bestes Foto für die Poster (mehrere Top-Fotos wechseln sich ab), <b>OK</b> = gut, <b>Blockieren</b> = nicht verwendbar (als Seitenfoto wird dann das alte Foto gezeigt und der DJ sieht in Mission Control, dass er ein anderes wählen muss). Ohne Top-Foto nehmen die Poster nur das freigegebene Foto mit dem höchsten Wert. Schwarzer Rahmen = Seitenfoto.</p>
+        <p class="mute small">Bis zu 5 Fotos pro Resident aus „Your page“. Jedes Foto wird beim Hochladen und danach noch einmal automatisch geprüft (Gesicht, Größe, Platz über dem Kopf, Schärfe, Licht; Wert 0–100). <b>Top</b> = sehr gut, <b>OK</b> = gut, <b>Blockieren</b> = nicht verwendbar (als Seitenfoto wird dann das alte Foto gezeigt und der DJ sieht in Mission Control, dass er ein anderes wählen muss). Schickt der DJ kein eigenes Foto mit, nehmen Cover und Poster das Seitenfoto. Ist das Seitenfoto für ein Poster nicht gut genug, nimmt das Poster ein Top-Foto, sonst das freigegebene Foto mit dem höchsten Wert. Schwarzer Rahmen = Seitenfoto.</p>
         <ul class="list" id="photoList"><li class="mute">Lädt…</li></ul></div>
     </div>
 
@@ -299,6 +308,18 @@
           <form id="statsForm" class="row"><input id="statsLink" type="url" placeholder="https://plausible.io/share/ibizastardustradio.com?auth=…" required style="flex:1;min-width:240px"><button type="submit">Speichern</button></form>
           <p class="small" id="statsMsg"></p>
         </details>
+      </div>
+    </div>
+
+    <div data-panel="listeners" class="hidden">
+      <div class="card"><h2>Hörer jetzt</h2>
+        <p class="mute small">Live aus Radio King, jede Minute vom Server mitgeschrieben. Zeiten in Ibiza-Zeit.</p>
+        <div id="lsNow"><p class="mute">Lädt …</p></div>
+      </div>
+      <div class="card"><h2>Hörer pro Show</h2>
+        <p class="mute small">Ein Report pro Stunde, ein paar Minuten nach Ende der Show. Antippen für Verlauf, Länder, Städte und Player.</p>
+        <div class="search"><input id="lsSearch" type="search" placeholder="DJ oder Datum (2026-12-23) suchen"></div>
+        <ul class="list" id="lsList"><li class="mute">Lädt …</li></ul>
       </div>
     </div>
 
@@ -320,7 +341,7 @@
     <div data-panel="community">
       <p class="mute small">Du schreibst hier als „Ibiza Stardust Radio“. In #announcements kann nur ISR schreiben. Bei jeder Nachricht: Anpinnen, Löschen. Auf einen Namen tippen: 24 Std. / 7 Tage stummschalten oder sperren. Nachrichten gegen die Hausregeln werden gar nicht erst gepostet und landen unten unter „Blockierte Nachrichten“.</p>
       <div id="community"></div>
-      <details id="trKeySet" class="card" style="margin-top:16px"><summary class="small">Chat-Übersetzung: Claude-API-Schlüssel</summary>
+      <details id="trKeySet" class="card" style="margin-top:16px"><summary><h2>Chat-Übersetzung: Claude-API-Schlüssel</h2></summary>
         <p class="mute small" id="trKeyState"></p>
         <p class="mute small">Schlüssel unter platform.claude.com › API Keys anlegen und hier einfügen. Er wird nur in Firestore gespeichert und kann hier nicht mehr angezeigt werden, nur der Server liest ihn.</p>
         <form id="trKeyForm" class="row"><input id="trKey" type="password" autocomplete="off" placeholder="sk-ant-…" required style="flex:1;min-width:240px"><button type="submit">Speichern</button></form>
@@ -329,27 +350,47 @@
     </div>
 
     <div data-panel="people" class="hidden">
-      <div class="card hidden" id="reqCard">
-        <h2>Neue Anmeldungen</h2>
-        <p class="mute small">DJs, die sich selbst im Resident-Bereich angemeldet haben. Passt die E-Mail zu ihrer Patreon-Mitgliedschaft, werden sie automatisch freigeschaltet. Die übrigen landen hier.</p>
-        <ul class="list" id="reqs"></ul>
+      <div class="hidden" id="reqCard">
+        <div class="card hidden" id="reqTodo" style="border:2px solid #b3261e"><h2 id="reqTodoHead" style="color:#b3261e"></h2>
+          <ul class="list" id="reqs"></ul></div>
+        <details class="card hidden" id="reqRest"><summary style="cursor:pointer"><h2 style="display:inline" id="reqRestHead"></h2> <span class="mute small" id="reqRestN"></span></summary>
+          <ul class="list" id="reqsRest"></ul></details>
       </div>
-      <form class="card" id="invForm">
-        <h2>Resident einladen</h2>
-        <p class="mute small">Der Resident bekommt eine E-Mail mit einem Link, um sein Passwort zu setzen. Danach meldet er sich unter <a href="../resident/">…/resident</a> an.</p>
-        <label for="iDj">Resident</label><input id="iDj" placeholder="Name eintippen…" required autocomplete="off"><div class="thumbs" id="djs" style="gap:8px"></div>
-        <p class="mute small" id="djHint"></p>
-        <label for="iEmail">E-Mail des Residents</label><input id="iEmail" type="email" required>
-        <div class="actions"><button class="btn" id="iBtn">Einladen</button></div>
-        <p class="msg" id="iMsg"></p>
-      </form>
+      <details class="card" id="activeBox"><summary style="cursor:pointer"><h2 style="display:inline">Residents</h2> <span class="mute small" id="activeCount"></span></summary>
+        <div class="actions" style="margin:0 0 14px"><button type="button" class="btn ghost" id="invOpen" aria-expanded="false" aria-controls="invForm">+ Resident einladen</button></div>
+        <form id="invForm" class="hidden" style="margin:0 0 22px">
+          <p class="mute small">Nur für Ausnahmen: Wer auf Patreon zahlt, bekommt seinen Zugang automatisch. Der Resident bekommt eine E-Mail mit einem Link, um sein Passwort zu setzen. Danach meldet er sich unter <a href="../resident/">…/resident</a> an.</p>
+          <label for="iDj">Resident</label><input id="iDj" placeholder="Name eintippen…" required autocomplete="off"><div class="thumbs" id="djs" style="gap:8px"></div>
+          <p class="mute small" id="djHint"></p>
+          <label for="iEmail">E-Mail des Residents</label><input id="iEmail" type="email" required>
+          <div class="actions"><button class="btn" id="iBtn">Einladen</button></div>
+          <p class="msg" id="iMsg"></p>
+        </form>
+        <div class="search"><input type="search" id="activeSearch" placeholder="DJ-Name, Stufe oder E-Mail suchen" aria-label="Residents durchsuchen" autocomplete="off"></div>
+        <div class="tierBtns" id="activeTiers" role="group" aria-label="Residents filtern"></div>
+        <label for="activeSort">Sortieren</label><select id="activeSort"><option value="name">Name A–Z</option><option value="new">Aktiv seit: neueste zuerst</option><option value="old">Aktiv seit: älteste zuerst</option></select>
+        <details style="margin:12px 0 0"><summary class="small" style="cursor:pointer">Was bedeutet was?</summary>
+          <p class="mute small">Alle Residents mit laufender Patreon-Mitgliedschaft und alle, die einen Zugang zu Mission Control haben, automatisch aktuell. Der Preis ist der auf Patreon festgelegte Monatspreis der Stufe in Euro. „Aktiv seit“ ist der Beginn der jetzigen Mitgliedschaft; wer pausiert hat, zählt ab der Rückkehr. Grün = auf Patreon veröffentlichte Stufen, grau = alte Stufen. „Gekündigt“ = auf Patreon gekündigt, die bezahlte Zeit läuft noch. „Ohne Patreon“ = hat einen Zugang, aber keine laufende Mitgliedschaft. Die Knöpfe lassen sich kombinieren, z. B. „Zahlt jährlich“ mit einer oder mehreren Stufen.</p></details>
+        <ul class="list" id="activeList"><li class="mute">Lädt…</li></ul></details>
       <div class="card"><h2>Test-Login</h2><div id="testLogin"></div></div>
       <div class="card"><h2>Probezugänge Ex-Residents</h2><p class="mute small">14 Tage Mission Control zum Ansehen (Chat und Buchungskalender nur lesen). Wer wieder auf Patreon beitritt, bekommt automatisch den vollen Zugang.</p><div id="previews"></div></div>
-      <div class="card"><h2>Residents mit Zugang</h2><ul class="list" id="people"></ul></div>
+    </div>
+    <div data-panel="contacts" class="hidden">
+      <div class="card"><h2>Kontakte <span class="mute small" id="ctCount"></span></h2>
+        <p class="mute small">Alle Adressen für Rundmails und Einladungen. Neue Residents und angenommene Gäste kommen automatisch dazu. Wer sich abmeldet oder nicht mehr erreichbar ist, wird automatisch entfernt und nie wieder aufgenommen. Zugänge, Buchungen und Patreon bleiben davon unberührt.</p>
+        <p class="small" id="ctState"></p>
+        <div class="search"><input type="search" id="ctSearch" placeholder="Name, DJ-Name, E-Mail, Instagram oder Land suchen" aria-label="Kontakte durchsuchen" autocomplete="off"></div>
+        <div class="tierBtns" id="ctGroups" role="group" aria-label="Kontakte filtern"></div>
+        <label for="ctSort">Sortieren</label><select id="ctSort"><option value="name">Name A–Z</option><option value="new">Neueste zuerst</option></select>
+        <div class="actions"><button type="button" class="btn ghost" id="ctCsv">Als CSV herunterladen</button></div>
+        <p class="msg" id="ctMsg"></p>
+        <ul class="list" id="ctList"><li class="mute">Lädt…</li></ul>
+        <div class="actions"><button type="button" class="btn ghost" id="ctMore" hidden>Mehr anzeigen</button></div></div>
     </div>
   </section>
 </main>
 <script src="../social.js?v=3"></script>
-<script type="module" src="app.js?v=110"></script>
+<script type="module" src="fold.js?v=2"></script>
+<script type="module" src="app.js?v=144"></script>
 </body>
 </html>

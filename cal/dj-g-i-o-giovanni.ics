@@ -7,4 +7,21 @@ X-WR-CALNAME:DJ G.I.O. GIOVANNI · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of DJ G.I.O. GIOVANNI on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:dj-g-i-o-giovanni-20270114T2100@ibizastardustradio
+DTSTAMP:20261115T200000Z
+DTSTART:20270114T200000Z
+DTEND:20270114T210000Z
+SUMMARY:DJ G.I.O. GIOVANNI on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dj-g-i-o-giovanni
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ G.I.O. GIOVANNI starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

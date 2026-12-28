@@ -60,7 +60,7 @@ export const setMsg = (el, text, kind = "") => { el.textContent = text; el.class
 
 // browsers sometimes leave file.type empty (e.g. .aiff, .flac): guess from the extension
 const EXT = { mp3: "audio/mpeg", wav: "audio/wav", aif: "audio/aiff", aiff: "audio/aiff", flac: "audio/flac", m4a: "audio/mp4", aac: "audio/aac", ogg: "audio/ogg",
-  jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "image/heic", gif: "image/gif", mp4: "video/mp4", mov: "video/quicktime", pdf: "application/pdf" };
+  jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "image/heic", heif: "image/heif", hif: "image/heif", avif: "image/avif", tif: "image/tiff", tiff: "image/tiff", bmp: "image/bmp", gif: "image/gif", mp4: "video/mp4", mov: "video/quicktime", pdf: "application/pdf" };
 export const typeOf = f => f.type || EXT[(f.name.split(".").pop() || "").toLowerCase()] || "application/octet-stream";
 
 // resumable upload with a progress bar; resolves with the storage path
@@ -79,7 +79,11 @@ export function upload(path, file, bar, contentType = typeOf(file), onProgress) 
 // shrink a photo in the browser so uploads stay small (max 1600 px, JPEG)
 export async function shrink(file, max = 1600) {
   try {
-    const img = await createImageBitmap(file);
+    const img = await createImageBitmap(file).catch(async () => { // some iPhones open HEIC photos only as a picture element
+      const i = new Image(), u = URL.createObjectURL(file); i.src = u;
+      try { await i.decode(); } finally { URL.revokeObjectURL(u); }
+      return i;
+    });
     const k = Math.min(1, max / Math.max(img.width, img.height));
     const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);

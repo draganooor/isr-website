@@ -1,7 +1,8 @@
 // Booking of accepted guest DJs and supporters, used by the booking page (guest/book.html, link from the mail) and by
 // the guest version of Mission Control (resident/guest.js). mountBooking(els, key, opts): els = {root, msg, pick, days, done,
 // when, title?, kind?} (elements), key = guestBook key, opts = {anon: sign in anonymously first, onLoad(book), onBooked(slot, book),
-// beforeBook(slot, when) → Promise<bool> instead of the browser's confirm()}.
+// beforeBook(slot, when) → Promise<bool> instead of the browser's confirm(), beforeDone(slot) → awaited once the slot is
+// booked, before the confirmation shows}.
 // Original note: booking page for accepted guest DJs and supporters (link with a personal key from the acceptance / supporter mail).
 // Shows the free hours of their kind (portal/slots.js GUEST_KINDS), minus everything already in the station calendar
 // (config/taken, written by the calendar sync). Booking = one slots/{date_HH} document plus guestBook/{key} marked
@@ -10,7 +11,7 @@
 // fb.js without a version: Mission Control loads it like that, and a second copy would start Firebase twice
 import { auth, db, authM, fsM, esc, setMsg, niceError } from "../portal/fb.js";
 import { GUEST_KINDS, pad, slotId, hourLabel, ibizaNow, addDays, weekday, firstBookable } from "../portal/slots.js?v=9";
-import { t, LANG, LOC } from "./i18n.js?v=4";
+import { t, LANG, LOC } from "./i18n.js?v=8";
 
 const say = (el, text, kind) => setMsg(el, t(text), kind);
 const nice = err => { const s = niceError(err), w = "Something went wrong:"; return s.startsWith(w) ? t(w) + s.slice(w.length) : t(s); };
@@ -109,6 +110,7 @@ async function onSlot(e) {
     batch.set(fsM.doc(db, "slots", slot), { date, hour, name: BOOK.name, guestKey: key, kind: BOOK.kind, t: fsM.serverTimestamp() });
     batch.update(fsM.doc(db, "guestBook", key), { status: "booked", slot, bookedAt: fsM.serverTimestamp() });
     await batch.commit();
+    await OPT.beforeDone?.(slot);
     done(slot); window.plausible?.("Guest booking"); OPT.onBooked?.(slot, BOOK);
   } catch (err) {
     for (const x of E.root.querySelectorAll("[data-slot]")) x.disabled = false;

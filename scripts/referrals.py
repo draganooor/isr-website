@@ -18,7 +18,8 @@ How it works
 This script (called by patreon_logins.run every few minutes, with the Patreon members it already has)
 1. keeps referrals/{gid} {uid (inviting resident), code, friend (DJ name), status, payments, t, ...}, read-only for
    the inviting resident; status: submitted, declined, accepted, invited, resident, ended, unlocked, before, self,
-2. keeps wallet/{uid} {earned, pending, spent, available} (euros), read-only for the resident (write_wallets).
+2. keeps wallet/{uid} {earned, pending, spent, available, refund} (euros), read-only for the resident (write_wallets). Shop
+   vouchers received as a gift (gifts.py) are in the same wallet; refund = the part an old ISR Shop order can be refunded from.
 
 spend() (called by paypal_push.run, before it counts the push credits) uses the credit:
 - pushBuys/{id} with wallet: true (1 push or a pack of 10 at the normal price): paid from the credit, or status
@@ -133,8 +134,9 @@ def _ts(x):
     return dt.datetime.fromisoformat(str(x).replace("Z", "+00:00")) if x else x
 
 
-def spent_of(fs, buys=None, shop=None, arch=None):
-    """Credit used per resident: push credits bought with it and ISR Shop orders refunded from it (or on their way)."""
+def spent_of(fs, buys=None, shop=None, arch=None, merch=None):
+    """Credit used per resident: push credits bought with it, ISR Shop orders refunded from it (or on their way) and orders in
+    the mini shop (merch_orders.py, creditWallet in cents)."""
     from paypal_push import PACKS
     out = {}
     for _, b in (buys if buys is not None else fs.query("pushBuys", "wallet", True)):
@@ -146,6 +148,9 @@ def spent_of(fs, buys=None, shop=None, arch=None):
     for _, w in (arch if arch is not None else _docs(fs, "walletArchive")):
         if w.get("status") == "paid":
             out[w.get("uid")] = out.get(w.get("uid"), 0) + float(w.get("amount") or 0)
+    for _, o in (merch if merch is not None else _docs(fs, "merchOrders")):
+        if o.get("status") in ("paid", "production", "shipped") and o.get("creditWallet"):
+            out[o.get("uid")] = out.get(o.get("uid"), 0) + float(o["creditWallet"]) / 100
     return out
 
 
@@ -162,8 +167,28 @@ def archive_slugs(fs, now=None):
     return sorted({w.get("slug") for _, w in _docs(fs, "walletArchive") if w.get("status") == "paid" and str(w.get("until") or "") > now[:10] and w.get("slug")})
 
 
-def earned_of(fs, refs=None, choices=None):
-    earned, pending = {}, {}
+def gifts_of(fs):
+    """Shop vouchers family and friends bought for a resident (gifts.py), euros per login."""
+    out = {}
+    for _, g in fs.query("gifts", "status", "paid"):
+        if g.get("uid"):
+            out[g["uid"]] = out.get(g["uid"], 0) + float(g.get("amount") or 0)
+    return out
+
+
+def refundable(earned, gifts, spent, shop):
+    """Per login, the part of the credit that may go out as money (refund of an order in the old ISR Shop, walletShop): only
+    Fast-Track credit, never a gift."""
+    out = {}
+    for u in earned:
+        sent = sum(float(w.get("amount") or 0) for _, w in shop if w.get("uid") == u and w.get("status") in ("sending", "done"))
+        out[u] = round(max(0.0, min(earned[u] - spent.get(u, 0), earned[u] - gifts.get(u, 0) - sent)), 2)
+    return out
+
+
+def earned_of(fs, refs=None, choices=None, gifts=None):
+    """(earned, pending): Fast-Track rewards taken as credit plus the vouchers received as a gift."""
+    earned, pending = dict(gifts if gifts is not None else gifts_of(fs)), {}
     choices = dict(choices if choices is not None else _docs(fs, "refChoice"))
     for gid, r in (refs if refs is not None else _docs(fs, "referrals")):
         u = r.get("uid")
@@ -179,15 +204,17 @@ def earned_of(fs, refs=None, choices=None):
 
 
 def write_wallets(fs, dry=False, spent=None):
-    earned, pending = earned_of(fs)
-    spent = spent if spent is not None else spent_of(fs)
+    gifts, shop = gifts_of(fs), _docs(fs, "walletShop")
+    earned, pending = earned_of(fs, gifts=gifts)
+    spent = spent if spent is not None else spent_of(fs, shop=shop)
+    refund = refundable(earned, gifts, spent, shop)
     old = dict(_docs(fs, "wallet"))
     n = 0
     for u in set(earned) | set(pending) | set(spent) | set(old):
         if not u:
             continue
         e, p, s = round(earned.get(u, 0), 2), round(pending.get(u, 0), 2), round(spent.get(u, 0), 2)
-        w = {"earned": e, "pending": p, "spent": s, "available": round(max(0.0, e - s), 2)}
+        w = {"earned": e, "pending": p, "spent": s, "available": round(max(0.0, e - s), 2), "refund": refund.get(u, 0.0)}
         o = old.get(u) or {}
         if any(abs(float(o.get(k) or 0) - v) > 0.001 for k, v in w.items()) or not o:
             n += 1
@@ -225,7 +252,8 @@ def spend(fs, token):
     if not buys and not shop and not arch and not choices:
         return "wallet: nothing to pay"
     refs = _docs(fs, "referrals")
-    earned, _ = earned_of(fs, refs, choices)
+    gifts = gifts_of(fs)
+    earned, _ = earned_of(fs, refs, choices, gifts)
     spent = spent_of(fs, buys, shop, arch)
     left = lambda u: round(earned.get(u, 0) - spent.get(u, 0), 2)
     now, h, paid, sent = dt.datetime.now(dt.timezone.utc), None, 0, 0
@@ -246,7 +274,7 @@ def spend(fs, token):
                 total = float(str(w.get("total") or 0).replace(",", "."))
             except ValueError:
                 total = 0.0
-            amt = round(min(total, left(u)), 2)
+            amt = round(min(total, refundable(earned, gifts, spent, shop).get(u, 0)), 2)
             if amt <= 0:
                 fs.set(f"walletShop/{wid}", {"status": "nocredit", "checked": now}); continue
             spent[u] = spent.get(u, 0) + amt

@@ -7,11 +7,11 @@
 //     mixes, community chat, pages and sent mails, each with the time stored on it (t, doneAt, approvedAt, …).
 // An entry from 2 is left out when the log already has the same document at about the same time.
 import { db, fsM, $, esc, niceError } from "../portal/fb.js";
-import { slotLabel, CH } from "../portal/activity.js?v=1";
+import { slotLabel, CH } from "../portal/activity.js?v=2";
 
 const KIND = {
   open: "Mission Control geöffnet", login: "Anmeldung", signup: "Login erstellt", account: "Zugang (Patreon)", booking: "Buchung", cancel: "Storno",
-  show: "Show-Upload / Promo", page: "Page", photo: "Fotos", track: "Tracks", publish: "Mixcloud / SoundCloud", push: "Push",
+  show: "Show-Upload / Promo", page: "Page", photo: "Fotos", track: "Tracks", publish: "Mixcloud / SoundCloud", push: "Push", merch: "Mini-Shop",
   wheel: "Glücksrad", archive: "Show-Archiv", chat: "Chat", guest: "Gast-Einreichung", mail: "Mails", admin: "Admin-Aktion",
 };
 const WHO = { resident: "Resident", guest: "Gast", admin: "Admin", system: "System" };

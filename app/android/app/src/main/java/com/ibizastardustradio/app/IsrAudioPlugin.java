@@ -45,6 +45,7 @@ public class IsrAudioPlugin extends Plugin {
         if (call.getString("url") != null) i.putExtra("url", call.getString("url"));
         if (call.getString("title") != null) i.putExtra("title", call.getString("title"));
         if (call.getString("text") != null) i.putExtra("text", call.getString("text"));
+        if (call.getString("cover") != null) i.putExtra("cover", call.getString("cover"));
         try {
             ContextCompat.startForegroundService(getContext(), i);
         } catch (Exception e) { // Android may refuse a start while the app is in the background

@@ -32,7 +32,7 @@ jobs:
           if [ -n "$GS" ]; then printf '%s' "$GS" > app/android/app/google-services.json; else echo "no GOOGLE_SERVICES_JSON secret yet, building without push"; fi
       - name: Build test APK
         working-directory: app/android
-        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug bundleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: isr-app-android-test
@@ -44,3 +44,6 @@ jobs:
           cp app/android/app/build/outputs/apk/debug/app-debug.apk ISR-App-Test.apk
           gh release view app-test >/dev/null 2>&1 || gh release create app-test --prerelease --title "ISR app (Android test)" --notes "Test build of the ISR app for Android. Uninstall the old app first (different signature)." --target "$GITHUB_SHA"
           gh release upload app-test ISR-App-Test.apk --clobber
+          # unsigned release bundle for Google Play: signed with the upload key outside GitHub (no key here, Dragan 09.12.)
+          cp app/android/app/build/outputs/bundle/release/app-release.aab ISR-App-unsigned.aab
+          gh release upload app-test ISR-App-unsigned.aab --clobber

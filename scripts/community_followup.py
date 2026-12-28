@@ -19,7 +19,8 @@ SHEETS = "https://sheets.googleapis.com/v4/spreadsheets"
 TITLE = "ISR Chat – zu klären"
 HEAD = ["Fall-ID", "Datum (Ibiza)", "DJ", "Instagram", "Sprache", "Kanal", "Grund", "Text (Deutsch)", "Original",
         "Status", "Ergebnis"]
-LABEL = {"general": "Resident Chat", "collabs": "Collab Chat", "announcements": "Announcements"}
+LABEL = {"general": "Resident Chat", "collabs": "Collab Chat", "announcements": "Announcements",
+         "boardpost": "Blackboard", "board": "Blackboard-Gruppenchat"}
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
 

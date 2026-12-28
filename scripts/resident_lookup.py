@@ -23,6 +23,8 @@ def state(m, today):
     """German one-liner of the payment state, same rule as sync_patreon.paying()."""
     if m["charge_status"] == "Declined" or m["status"] == "declined_patron":
         return "abgelehnt", f"Zahlung abgelehnt (letzte Abbuchung {m['charge'] or '?'}), Zugang gesperrt"
+    if m["status"] == "active_patron" and m.get("cancelled"):
+        return "zahlt", f"gekündigt, Mitgliedschaft ({'jährlich' if int(m.get('cadence') or 1) == 12 else 'monatlich'}) läuft noch bis {expiry(m) or '?'}"
     if m["status"] == "active_patron":
         return "zahlt", f"zahlt ({'jährlich' if int(m.get('cadence') or 1) == 12 else 'monatlich'}), nächste Abbuchung {m['next'] or '?'}"
     if m["status"] == "former_patron":
@@ -102,7 +104,7 @@ def main():
             "patreon_status": m["status"] or "", "paying": paying(m, today),
             "joined": m["joined"], "last_charge": m["charge"], "charge_status": m["charge_status"], "next_charge": m["next"],
             "until": expiry(m) if m["status"] == "former_patron" else "", "cadence": "jährlich" if int(m.get("cadence") or 1) == 12 else "monatlich",
-            "amount_cents": m["paid"], "tier_cents": m["tier_cents"], "currency": m["currency"],
+            "amount_cents": m["charged"][0] or m["paid"], "tier_cents": m["tier_cents"], "currency": m["charged"][1] or m["currency"],
             "logins": [{"email": a["email"], "slug": a["slug"], "disabled": a["disabled"]} for a in lg],
             "alias_hashes": alias_of.get(m["id"], []), "member_id": m["id"]})
     # resident pages without any Patreon member (e.g. alwaysActive, or paying under a name nobody mapped yet)

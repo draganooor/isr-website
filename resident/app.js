@@ -1,9 +1,11 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=67";
+import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
+import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=88";
+import { markNew, clearNew } from "./new-tabs.js?v=1";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
-import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=1";
+import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=2";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, addDays, mondayOf, firstBookable, weekday, isPast, hoursFor, tierMax, tierNotice, tierAhead, calendarLinks, planFor, perWeek } from "../portal/slots.js?v=9";
 
 // language from the browser (resident/i18n.js): fixed texts of the page, plus the menu to change it
@@ -172,6 +174,17 @@ if (INVITE) {
     invite = d.data();
     $("#wHello").textContent = t("Welcome, {name}", { name: invite.name }); $("#wEmail").textContent = invite.email;
     show("welcome"); $("#wPass").focus();
+    // count that the link was opened (Dragan 25.12.2026): nothing but the time, in our own database, no pixel in the mail.
+    // Mail providers' link checkers load pages without a person: only a visible page after 4 seconds, with a real tap,
+    // key or scroll, counts.
+    if (!invite.openedAt) {
+      let done = false;
+      const mark = () => {
+        if (done || document.visibilityState !== "visible") return; done = true;
+        fsM.updateDoc(fsM.doc(db, "invites", INVITE), { openedAt: fsM.serverTimestamp() }).catch(() => {});
+      };
+      setTimeout(() => ["pointerdown", "keydown", "scroll", "touchstart"].forEach(ev => addEventListener(ev, mark, { once: true, passive: true })), 4000);
+    }
   }).catch(() => {
     activating = false; history.replaceState(null, "", location.pathname);
     $("#lEmail").value = ""; setMsg($("#lMsg"), "This welcome link was already used or has expired. Log in below, or type your email and tap the link to get a new password.", "err");
@@ -243,6 +256,11 @@ if (GUESTKEY && !INVITE && !RESET) {
     const u = auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser : null;
     if (u && u.email.toLowerCase() === String(guestInvite.email).toLowerCase()) { activating = false; return onAuth(u); }
     if (u) authM.signOut(auth).catch(() => {});
+    // the DJ chose a password right after sending the mix (guest/app.js): log in, no second password
+    if (guestInvite.login) {
+      activating = false; $("#lEmail").value = guestInvite.email; show("login"); $("#lPass").focus();
+      return setMsg($("#lMsg"), "This email already has a login. Log in with your password, or tap the link below to set a new one.", "ok");
+    }
     $("#wHello").textContent = t("Welcome, {name}", { name: guestInvite.name }); $("#wEmail").textContent = guestInvite.email;
     show("welcome"); $("#wPass").focus();
   }).catch(() => {
@@ -255,24 +273,47 @@ if (GUESTKEY && !INVITE && !RESET) {
 authM.onAuthStateChanged(auth, u => { if (!activating) onAuth(u); });
 let d0 = false;
 // ISR app (../app-bridge.js): this phone gets Mission Control's own push messages (payment declined, prize wheel spin,
-// photo not approved; scripts/resident_push.py) and, the first time, the community chat notifications (Dragan 21.12.2026)
+// photo not approved; scripts/resident_push.py) and, the first time, the community chat notifications (Dragan 21.12.2026).
+// Switched off on this device under "Settings" (portal/community-push.js): it stays off
 async function appPush(uid) {
   try {
     if (await window.ISRApp.permission() !== "granted") return;
     const tok = await window.ISRApp.token();
-    await fsM.setDoc(fsM.doc(db, "residentPush", uid), { tokens: fsM.arrayUnion(tok), lang: LANG, t: fsM.serverTimestamp() }, { merge: true });
     const KEY = "isr-app-comm-auto-" + uid;
+    if (localStorage.getItem(KEY) && !localStorage.getItem("isr-comm-push-" + uid)) return;
+    await fsM.setDoc(fsM.doc(db, "residentPush", uid), { tokens: fsM.arrayUnion(tok), lang: LANG, t: fsM.serverTimestamp() }, { merge: true });
     if (localStorage.getItem(KEY)) return;
-    const m = await import("../portal/community-push.js?v=3");
+    const m = await import("../portal/community-push.js?v=6");
     await m.enableInApp({ me: { uid }, t, LANG });
     localStorage.setItem(KEY, "1");
   } catch (e) { console.warn("app push", e); }
 }
+// The area right after the submission (Dragan 23.12.2026): a DJ who sent a mix on /guest and chose a password there has a login
+// but no access document yet; their own submission makes it a guest login (firestore.rules), before ISR has decided.
+// resident/guest.js shows the status until a mix is accepted. isrMix: the mix just sent, for a login that existed before.
+async function claimMix(u) {
+  let mix = ""; try { mix = localStorage.getItem("isrMix") || ""; } catch (e) {}
+  if (mix) {
+    let ok = true;
+    try { await fsM.updateDoc(fsM.doc(db, "guests", mix), { uid: u.uid }); } catch (e) { ok = e.code === "permission-denied" || e.code === "not-found"; }
+    if (ok) try { localStorage.removeItem("isrMix"); } catch (e) {}
+  }
+  if (acc) return;
+  try {
+    const l = (await fsM.getDocs(fsM.query(fsM.collection(db, "guests"), fsM.where("uid", "==", u.uid)))).docs.map(d => ({ id: d.id, ...d.data() }));
+    const yes = x => ["approved", "booked", "done"].includes(x.status) ? 1 : 0;
+    const g = l.sort((a, b) => yes(b) - yes(a) || (b.t?.seconds || 0) - (a.t?.seconds || 0))[0];
+    if (!g) return;
+    const ref = fsM.doc(db, "access", u.uid);
+    await fsM.setDoc(ref, { role: "guest", gid: g.id, name: g.name, email: u.email.toLowerCase(), slug: "guest-" + g.id, kind: "guest", via: "submission", t: fsM.serverTimestamp() });
+    acc = (await fsM.getDoc(ref)).data(); LOGIN_HOW = "Eigener Bereich nach der Mix-Einreichung";
+  } catch (e) { console.error(e); }
+}
 async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
-  unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); refMod?.stopReferral(); guestMode(false); previewMode(false); d0 = false;
+  unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); refMod?.stopReferral(); giftMod?.stopGift(); merchMod?.stopMerch(); clearNew(); guestMode(false); previewMode(false); d0 = false;
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
-  import("../portal/chat.js?v=50").then(m => m.stopChat()).catch(() => {});
+  import("../portal/chat.js?v=65").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) return show("login");
   show("loading");
@@ -286,10 +327,11 @@ async function onAuth(u) {
   if (guestInvite && u.email.toLowerCase() === String(guestInvite.email).toLowerCase()) try {
     const ref = fsM.doc(db, "access", u.uid);
     if (!acc && !d0) { await fsM.setDoc(ref, { role: "guest", gid: guestInvite.gid, name: guestInvite.name, email: u.email.toLowerCase(), slug: "guest-" + guestInvite.gid, bookKey: GUESTKEY, kind: guestInvite.kind, t: fsM.serverTimestamp() }); window.plausible?.("Guest login"); }
-    else if (acc && acc.role === "guest" && acc.bookKey !== GUESTKEY && acc.gid === guestInvite.gid) await fsM.updateDoc(ref, { bookKey: GUESTKEY, kind: guestInvite.kind });
+    else if (acc && acc.role === "guest" && acc.bookKey !== GUESTKEY) await fsM.updateDoc(ref, { bookKey: GUESTKEY, kind: guestInvite.kind, ...(acc.gid !== guestInvite.gid ? { gid: guestInvite.gid, name: guestInvite.name } : {}) });
     const d = await fsM.getDoc(ref); acc = d.exists() && !d.data().disabled ? d.data() : null;
   } catch (e) { console.error(e); }
   if (!acc && guestInvite) { show("login"); return setMsg($("#lMsg"), "Something went wrong with your guest login. Please reply to our email and we'll sort it out.", "err"); }
+  if (acc ? acc.role === "guest" : !d0) await claimMix(u);
   if (!acc) return waiting(u);
   if (acc.role === "preview" && previewEnded()) return previewOver(u);
   saveLangs(u.uid);
@@ -316,28 +358,63 @@ async function onAuth(u) {
   $("#sDate").min = ibizaDay(); checkDeadline();
   show("portal"); watchLists(); loadPage(); startSlots();
   if (window.ISRApp?.native && acc.role !== "guest" && acc.role !== "preview") appPush(u.uid);
+  deleteBox(u);
   // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
   // /resident/#community-general opens a channel of the community (link in its push notifications)
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
-  import("../portal/chat.js?v=50").then(m => m.watchChat(acc.slug)).catch(() => {});
+  import("../portal/chat.js?v=65").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
-  import("../portal/community.js?v=32").then(m => {
-    const c = m.startCommunity({ root: $("#community"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW });
+  import("../portal/community.js?v=40").then(m => {
+    const c = m.startCommunity({ root: $("#community"), residents: $("#residents"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW,
+      toChat: () => document.querySelector('[data-tab="community"]').click(),
+      onBell: () => { const b = document.querySelector('[data-tab="settings"]'); b.click(); b.scrollIntoView({ behavior: "smooth", block: "start" }); } });
     const ch = location.hash.match(/^#community-(\w+)/); if (ch) c.go(ch[1]);
     COMM = c; unsub.push(() => { c.stop(); if (COMM === c) COMM = null; });
     if (document.querySelector('[data-tab="community"]').getAttribute("aria-selected") === "true") c.show();
+    if (document.querySelector('[data-tab="residents"]').getAttribute("aria-selected") === "true") c.showResidents();
     // one-time note about the languages, right after the language choice; the "New in Mission Control" window only on a later visit
-    m.languageNote({ me, acc: PREVIEW ? { ...acc, test: true } : acc, t, LANG }).then(shown => shown === false && !PREVIEW
-      && import("../portal/whatsnew.js?v=1").then(w => w.whatsNew({ me, acc, t, LANG }))).catch(() => {});
+    // "Android or iPhone?" (Dragan 27.12.2026, portal/phone.js): asked once, also right after the language note is closed
+    m.languageNote({ me, acc: PREVIEW ? { ...acc, test: true } : acc, t, LANG }).then(async shown => {
+      if (PREVIEW) return;
+      const asked = await import("../portal/phone.js?v=2").then(p => me === u && p.askPhone({ me: u, acc, t, LANG })).catch(e => { console.warn("phone", e); return false; });
+      if (shown === false && !asked && me === u) await import("../portal/whatsnew.js?v=1").then(w => w.whatsNew({ me, acc, t, LANG }));
+    }).catch(() => {});
   }).catch(err => console.error(err));
-  import("./tracks.js?v=59").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./tracks.js?v=78").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
   if (PREVIEW) return; // no prize wheel and no push banner in the preview
   // Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026)
   // live for all residents since Dragan's OK (21.12.2026); hidden in the sneak peeks for guests and former residents (CSS .preview/.guest)
-  import("./referral.js?v=14").then(m => { refMod = m; m.startReferral(me, acc, unsub);
+  markNew("invite");
+  import("./referral.js?v=33").then(m => { refMod = m; m.startReferral(me, acc, unsub);
     if (document.querySelector('[data-tab="invite"]').getAttribute("aria-selected") === "true") m.openReferral(); }).catch(err => console.error(err));
-  import("./wheel.js?v=77").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }))).catch(err => console.error(err));
+  // shop voucher as a gift from family and friends (resident/gift.js, Dragan 27.12.2026)
+  // its tab appears when the mini shop is open for this login, so that is also when the ISR Shop has something new to show
+  import("./gift.js?v=6").then(m => { if (me !== u) return; giftMod = m; return m.startGift(me, acc, unsub, () => { markNew("merch", "gift"); evenTabs(); }); }).catch(err => console.error(err));
+  import("./wheel.js?v=96").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }, undefined, false, acc.test))).catch(err => console.error(err));
   watchPushNudge();
+  // notifications: all on by default, managed under "Settings" (Dragan 22.12.2026)
+  import("../portal/community-push.js?v=6").then(m => { if (me === u) unsub.push(m.startNotifications({ me: u, t, LANG, box: $("#notifyBox"),
+    tab: document.querySelector('[data-tab="settings"]'), chatTab: document.querySelector('[data-tab="community"]'), onState: on => $("#community .cbell")?.classList.toggle("on", on) })); }).catch(err => console.error(err));
+}
+
+// "Delete my account" under Settings (Dragan 26.12.2026, Google Play asks for it because the app has the login): the
+// resident asks, deleteRequests/{uid} is written, scripts/account_delete.py mails ISR, ISR deletes everything (login,
+// email, page, chat, photos; broadcast shows stay in the archive) and confirms by email. Public page: /delete-account/.
+async function deleteBox(u) {
+  const box = $("#deleteBox"); if (!box) return;
+  const ref = fsM.doc(db, "deleteRequests", u.uid);
+  const done = () => { box.innerHTML = `<h3>${esc(t("Delete my account"))}</h3><p class="msg ok">${esc(t("Request received. We'll delete your account within 30 days and confirm it by email."))}</p>`; };
+  try { if ((await fsM.getDoc(ref)).exists()) return done(); } catch (e) {}
+  box.innerHTML = `<h3>${esc(t("Delete my account"))}</h3><p class="mute small">${esc(t("You can ask us to delete your Mission Control account. We then delete your login, your email address, your resident page, your chat messages and your photos. Shows that were already broadcast stay in our broadcast archive. A Patreon membership is not cancelled by this."))}</p>
+    <button class="btn ghost" id="delBtn">${esc(t("Request deletion"))}</button><p class="msg" id="delMsg"></p>`;
+  $("#delBtn").onclick = async () => {
+    if (!confirm(t("Do you really want us to delete your account? This can't be undone."))) return;
+    $("#delBtn").disabled = true;
+    try {
+      await fsM.setDoc(ref, { uid: u.uid, email: (u.email || "").toLowerCase(), name: String(acc?.name || "").slice(0, 120), t: fsM.serverTimestamp() });
+      done();
+    } catch (e) { $("#delBtn").disabled = false; $("#delMsg").textContent = String(e.message || e); }
+  };
 }
 
 // Preview of Mission Control for former residents (Dragan 19.12.2026). scripts/preview_invites.py makes their login
@@ -348,7 +425,7 @@ async function onAuth(u) {
 const PREVIEW_DAYS = 14;
 const previewStartMs = () => acc?.previewStart?.toMillis ? acc.previewStart.toMillis() : 0;
 const previewEnded = () => !acc.test && previewStartMs() > 0 && Date.now() > previewStartMs() + PREVIEW_DAYS * 864e5;
-const OPEN_PANELS = ["book", "community", "chat", "merch"]; // reading these is the preview; the rest is shown, but locked
+const OPEN_PANELS = ["book", "community", "residents", "chat", "merch"]; // reading these is the preview; the rest is shown, but locked
 function previewMode(on) {
   PREVIEW = on; if (!on) PEEK = false;
   $("#portal").classList.toggle("preview", on);
@@ -543,6 +620,7 @@ document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click",
   if (panel === "locked" && guestMod) $("#lockedCard").innerHTML = guestMod.lockedPanel(b.dataset.tab);
   document.querySelectorAll("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== panel));
   if (COMM) b.dataset.tab === "community" ? COMM.show() : COMM.hide();
+  if (COMM && b.dataset.tab === "residents") COMM.showResidents();
 }));
 
 // Guest version of Mission Control (resident/guest.js, Dragan 15.12.2026): same page, everything but booking and push
@@ -551,6 +629,7 @@ function guestMode(on) {
   GUEST = on;
   $("#portal").classList.toggle("guest", on);
   $("#guestNote").classList.toggle("hidden", !on);
+  if (!on) guestMod?.applicant(false);
   if (!on) $("#residentInvite").classList.add("hidden"); // only invited guests see it (resident/guest.js)
   document.querySelectorAll("[data-tab]").forEach(b => {
     const lock = on && !["book", "push", "merch"].includes(b.dataset.tab); // the shop is open to guests too (Dragan 15.12.2026)
@@ -604,15 +683,16 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=49"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=70"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
   document.querySelector(`[data-tab="${deep === "push" ? "push" : "book"}"]`).click();
   let booked = [];
-  guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); } });
+  guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); }, reload: () => onAuth(me),
+    askPush: id => { const [date, hour] = id.split("_"), x = { id, date, hour: +hour }; return pushable(x) ? askPush(x) : null; } });
   // the push tab works like for residents, with the guest's booked show
-  import("./push.js?v=48").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
+  import("./push.js?v=66").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
 }
 
 // pre-launch: until the new website is public, residents can only prepare their page; the other tabs are greyed out.
@@ -720,6 +800,39 @@ function drawPostInfo() {
 }
 ["#sWhen", "#sPostDate", "#sPostTime", "#sDate", "#sTime"].forEach(id => { $(id).addEventListener("change", drawPostInfo); $(id).addEventListener("input", drawPostInfo); });
 drawPostInfo();
+// Mixcloud / SoundCloud ticks (Dragan 25.12.2026): genre and description only appear, and are only needed, with a tick.
+// The Basic residency has no SoundCloud (TIER_TEXT), so it only sees Mixcloud.
+const noSound = () => /\(basic\)/i.test(acc?.tier || "");
+// ISR's Mixcloud host invitation (one link for everyone, saved on the admin page): Mixcloud only shows hosts who accepted it
+let HOSTINVITE = "";
+function setHostInvite(url) {
+  HOSTINVITE = /^https:\/\/[\w.-]*mixcloud[\w.-]*\//.test(url || "") ? url : "";
+  document.querySelectorAll("[data-hostinvite]").forEach(a => { a.href = HOSTINVITE; a.classList.toggle("hidden", !HOSTINVITE); });
+  drawPubBox(); drawShows(); drawPubs(); drawOldPubs();
+}
+const inviteLink = x => x.kind === "mixcloud" && x.host && !x.hostSeen && HOSTINVITE
+  ? `<div><a class="linkbtn" href="${esc(HOSTINVITE)}" target="_blank" rel="noopener">${t("Accept the host invitation")}</a></div>` : "";
+function drawPubBox() {
+  $("#sSndBox").classList.toggle("hidden", noSound());
+  if (noSound()) $("#sSnd").checked = false;
+  $("#sPubBox").classList.toggle("hidden", !$("#sMix").checked && !$("#sSnd").checked);
+  $("#sHostBox").classList.toggle("hidden", !$("#sMix").checked || !HOSTINVITE);
+}
+["#sMix", "#sSnd"].forEach(id => $(id).addEventListener("change", drawPubBox));
+document.querySelector('[data-tab="shows"]').addEventListener("click", drawPubBox);
+const cleanGenre = v => v.split(",").map(x => x.trim()).filter(Boolean).slice(0, 5).join(", ");
+// {} without a tick, { err } when something is missing, else the fields for the show (read by archive_drive.from_shows)
+function pubPlan() {
+  drawPubBox();
+  const mixcloud = $("#sMix").checked, soundcloud = $("#sSnd").checked;
+  if (!mixcloud && !soundcloud) return {};
+  const genre = cleanGenre($("#sGenre").value), description = $("#sDesc").value.trim();
+  if (!genre) return { err: "Please add the genre." };
+  if (!description) return { err: "Please write a description." };
+  const host = mixcloud && HOSTINVITE ? mcUser($("#sHost").value) : "";
+  if (host && !/^[\w.-]{1,60}$/.test(host)) return { err: "Please enter only your Mixcloud username, as in mixcloud.com/your-name." };
+  return { pub: { mixcloud, soundcloud, genre, description, ...(host ? { host } : {}) }, pubOpen: true };
+}
 // "" = ready MP3 192 kbps, "convert" = will be turned into one, otherwise an error text
 async function checkAudio(f) {
   if (f.size > 1.6e9) return "This file is bigger than 1.5 GB. Please upload your show of about 60 minutes.";
@@ -786,6 +899,21 @@ $("#sCancel").addEventListener("click", () => {
   setMsg($("#sFileMsg"), "Upload cancelled. Choose the right file above."); setMsg($("#sMsg"), "");
 });
 addEventListener("beforeunload", e => { if (job && !job.done && !job.cancelled) { e.preventDefault(); e.returnValue = ""; } });
+// photos are checked and turned into JPEG as soon as they are picked (portal/photojpeg.js)
+const BADPHOTO = "This file can't be used as a photo. Please choose a JPG or PNG.";
+$("#pFiles").addEventListener("change", e => pickPhoto(e.target, t, BADPHOTO));
+$("#pCover").addEventListener("change", e => pickPhoto(e.target, t, "This picture can't be read here. Please use a JPG or PNG."));
+$("#showList").addEventListener("change", e => { if (e.target.matches("[data-fixphoto]")) pickPhoto(e.target, t, BADPHOTO); });
+// optional cover of the show (Dragan 26.12.2026): checked and turned into a JPEG as soon as it is picked
+let showCover = null; // promise of the JPEG, null = no cover
+const BADCOVER = "This picture can't be read here. Please use a JPG or PNG.";
+$("#sCover").addEventListener("change", async () => {
+  const f = $("#sCover").files[0], m = $("#sCoverMsg");
+  showCover = null; setMsg(m, "");
+  if (!f) return;
+  const p = showCover = toJpeg(f).then(async j => { const b = await shrink(j, 3000); return b === j ? null : b; }).catch(() => null);
+  if (!await p) { if (showCover === p) { showCover = null; $("#sCover").value = ""; setMsg(m, BADCOVER, "err"); } }
+});
 $("#showForm").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("#sMsg"), btn = $("#sBtn");
@@ -795,34 +923,47 @@ $("#showForm").addEventListener("submit", async e => {
   if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
   const plan = postPlan();
   if (plan.err) return setMsg(msg, plan.err, "err");
+  const pub = pubPlan();
+  if (pub.err) return setMsg(msg, pub.err, "err");
   if (photo && (photo.size > 3e8 || !/^image\//.test(typeOf(photo)))) return setMsg(msg, t('"{name}" is not a photo. Please choose a JPG, PNG or HEIC photo.', { name: photo.name }), "err");
   btn.disabled = true;
   const j = job;
   try {
+    let pic = null;
+    if (photo) try { pic = await toJpeg(photo); } catch (err) { btn.disabled = false; return setMsg(msg, BADPHOTO, "err"); }
     if (!j.done) setMsg(msg, "Almost there… your show is still uploading, keep this page open.");
     try { await j.promise; } catch (err) { return setMsg(msg, "The audio upload didn't work. Please choose the file again.", "err"); }
     if (j !== job) { btn.disabled = false; return; }
-    const caption = $("#sCap").value.trim();
+    const caption = $("#sCap").value.trim(), cover = await showCover;
     // the promo photo goes to ISR's promo list (with the caption), so the Instagram post can be prepared from there
     if (photo) {
       setMsg(msg, t("Uploading your photo… {p}%", { p: 0 }));
-      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(photo.name)}`, photo, $("#sBar"), typeOf(photo), p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
+      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(pic.name)}`, pic, $("#sBar"), pic.type, p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
       await fsM.addDoc(fsM.collection(db, "promo"), {
         uid: me.uid, slug: acc.slug, name: acc.name, caption, instagram: "", showDate: $("#sDate").value, ...(plan.postAt ? { postAt: plan.postAt } : {}),
-        files: [{ path: ppath, name: photo.name, type: typeOf(photo) }], status: "new", t: fsM.serverTimestamp()
+        files: [{ path: ppath, name: pic.name, type: pic.type }], status: "new", t: fsM.serverTimestamp()
       });
     }
+    let coverPath = "";
+    if (cover) {
+      setMsg(msg, t("Uploading your photo… {p}%", { p: 0 }));
+      coverPath = await upload(`promo/${me.uid}/${Date.now()}-cover.jpg`, cover, $("#sBar"), "image/jpeg", p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
+    }
     await fsM.addDoc(fsM.collection(db, "shows"), {
-      uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), caption, airDate: $("#sDate").value, airTime: $("#sTime").value, ...(isLate($("#sDate").value) ? { late: true } : {}), ...(plan.postAt ? { postAt: plan.postAt } : {}),
+      uid: me.uid, slug: acc.slug, name: acc.name, title: $("#sTitle").value.trim(), caption, ...(coverPath ? { coverPath } : {}), airDate: $("#sDate").value, airTime: $("#sTime").value, ...(isLate($("#sDate").value) ? { late: true } : {}), ...(plan.postAt ? { postAt: plan.postAt } : {}), ...pub,
       path: j.path, fileName: j.out.name, ...(j.converted ? { converted: true, origName: j.orig } : {}),
       size: j.out.size, status: "new", t: fsM.serverTimestamp()
     });
     job = null;
-    setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
+    const slot = pushSlot($("#sDate").value, $("#sTime").value);
+    setMsg(msg, "");
     $("#sLate").classList.add("hidden"); $("#sDate").value = "";
-    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; $("#pFiles").value = ""; updateCount();
+    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; $("#pFiles").value = ""; $("#sCover").value = ""; showCover = null; updateCount();
     $("#sWhen").value = ""; $("#sPostDate").value = ""; $("#sPostTime").value = ""; drawPostInfo();
+    $("#sMix").checked = $("#sSnd").checked = false; $("#sGenre").value = $("#sDesc").value = $("#sHost").value = ""; drawPubBox();
     $("#sBar").hidden = true; setMsg($("#sFileMsg"), ""); $("#sCancel").classList.add("hidden");
+    if (slot) await askPush(slot, true);
+    setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
     return; // stays disabled until the next file is uploaded
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
@@ -871,16 +1012,22 @@ async function startArchive() {
 }
 document.querySelector('[data-tab="archive"]').addEventListener("click", () => { if (!GUEST) startArchive(); });
 // Fast-Track invitations (resident/referral.js): the link is made the first time the tab is opened
-let refMod = null;
+let refMod = null, giftMod = null;
+// mini shop with the resident's own DJ name (resident/merch.js, Dragan 26.12.2026)
+let merchMod = null;
+document.querySelector('[data-tab="merch"]').addEventListener("click", () => { if (!GUEST && !PREVIEW && acc) import("./merch.js?v=17")
+  .then(m => { merchMod = m; m.startMerch(me, acc, unsub); }).catch(err => console.error(err)); });
 document.querySelector('[data-tab="invite"]').addEventListener("click", () => { if (!GUEST && refMod) refMod.openReferral(); });
+document.querySelector('[data-tab="gift"]').addEventListener("click", () => giftMod?.openGift());
 // push message for one of the coming shows, paid with PayPal or won on the prize wheel (resident/push.js, Dragan 15.12.2026)
 let pushMod = null;
-document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=48")
+document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=66")
   .then(m => { pushMod = m; m.startPush(me, acc, unsub, MINE); }).catch(err => console.error(err)); });
 
 // Push message advertised inside Mission Control (Dragan 18.12.2026, instead of the two Koalendar emails: after the
-// booking and about a week before the show): 1) a box right after a booking, 2) a button at every coming show in
+// booking and about a week before the show): 1) a question right after a booking (askPush), 2) a button at every coming show in
 // "Your booked slots", 3) a banner at the top from 7 days before a show without a push message (can be closed per show).
+// 4) a question right after a show upload (askPush, Dragan 25.12.2026).
 // Every button opens the tab Push Message with that show already chosen.
 let PUSHED = new Map(); // "YYYY-MM-DDTHH" → push of this resident (booked or being checked)
 const pushKey = id => id.replace("_", "T");
@@ -910,15 +1057,39 @@ function drawPushNudge() {
     <p class="mute small" style="margin:0">${t("Boost it with a push message: it goes out to everyone with the Ibiza Stardust Radio app, right when your show starts. With one tap, your show plays inside the app.")}</p>
     <div class="actions"><button type="button" class="btn" data-pushfor="${esc(x.id)}">${t("Book your push message")}</button><button type="button" class="linkbtn" data-nudgeoff="${esc(x.id)}">${t("Not now")}</button></div>`;
 }
-// right after a booking
-let TIP = "";
-function pushTip(id) {
-  const el = $("#bPushTip"); if (!el) return;
-  TIP = id = id && !PUSHED.has(pushKey(id)) ? id : "";
-  el.classList.toggle("hidden", !id);
-  el.innerHTML = id ? `<p style="margin:0 0 6px"><b>📲 ${t("Boost this show with a push message")}</b></p>
-    <p class="mute small" style="margin:0">${t("Everyone with the Ibiza Stardust Radio app gets your message right when your show starts. With one tap, your show plays inside the app.")}</p>
-    <div class="actions"><button type="button" class="btn" data-pushfor="${esc(id)}">${t("Book your push message")}</button></div>` : "";
+// right after a booking (residents and guests) and after a show upload, before the confirmation (Dragan 25.12.2026): would
+// you like a push message for this slot? The slot or show is already saved when this comes up. Only for a slot that can still get a push (not booked yet, 2 hours ahead).
+const pushSlot = (date, time) => MINE.find(x => x.date === date && +x.hour === +time.slice(0, 2) && pushable(x));
+function askPush(x, uploaded = false) {
+  return new Promise(done => {
+    const box = document.createElement("div");
+    box.className = "cpop"; box.id = "sPushAsk"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "sPushAskHead");
+    box.innerHTML = `<div class="card">${uploaded ? `<p class="msg ok" style="margin:0 0 10px">${t("Upload complete ✓")}</p>` : ""}
+      <h3 id="sPushAskHead" style="margin:0 0 8px;line-height:1.3">📲 ${t("Would you like to boost this show with a push message?")}</h3>
+      <p style="margin:0 0 8px"><b>${esc(dayLabel(x.date))} · ${esc(hourLabel(x.hour))}</b> ${t("(Ibiza time)")}</p>
+      <p class="mute small" style="margin:0 0 8px">${t("Everyone with the Ibiza Stardust Radio app gets your message right when your show starts. With one tap, your show plays inside the app.")}</p>
+      <p class="small" style="margin:0 0 14px;min-height:1.4em" data-cost></p>
+      <div class="actions"><button type="button" class="btn" data-pushfor="${esc(x.id)}">${t("Book your push message")}</button>
+      <button type="button" class="btn ghost" data-no>${t("No, thanks")}</button></div></div>`;
+    // a tap next to the box does nothing, so nobody skips the question by accident
+    const close = () => { removeEventListener("keydown", esckey); box.remove(); done(); };
+    const esckey = e => { if (e.key === "Escape") close(); };
+    box.addEventListener("click", e => { if (e.target.closest("[data-pushfor],[data-no]")) close(); }); // data-pushfor: opens the push tab (below)
+    addEventListener("keydown", esckey);
+    document.body.appendChild(box);
+    box.querySelector("[data-pushfor]").focus();
+    pushCost().then(s => { box.querySelector("[data-cost]").textContent = s; });
+  });
+}
+// "Your credits: 2" when there are some left, otherwise the price of one push (same sources as resident/push.js)
+async function pushCost() {
+  const get = (...p) => fsM.getDoc(fsM.doc(db, ...p)).then(d => d.data() || {}, () => ({}));
+  const [cred, shop] = await Promise.all([GUEST ? {} : get("pushCredits", me.uid), // guests pay each push once
+    get("public", "pushShop")]);
+  const open = [...PUSHED.values()].filter(x => x.status === "new" && x.credit && !x.problem).length; // booked, not counted by the server yet
+  const n = (+cred.paid || 0) + (+cred.free || 0) - open;
+  return n > 0 ? t("Your credits: {n}", { n })
+    : `${t("Price per push message")}: ${new Intl.NumberFormat(LOC, { style: "currency", currency: "EUR" }).format(+(shop.packs?.[1] || 11.9))}`;
 }
 const pushCell = x => PUSHED.has(pushKey(x.id)) ? (PUSHED.get(pushKey(x.id)).problem ? "" : `<span class="pill done">${t("Push message booked ✓")}</span>`)
   : pushable(x) ? `<button type="button" class="btn ghost" data-pushfor="${esc(x.id)}">📲 ${t("Add a push message")}</button>` : "";
@@ -930,7 +1101,7 @@ document.addEventListener("click", e => {
   logActivity("push nudge", key);
   window.plausible?.("Push nudge");
   document.querySelector('[data-tab="push"]').click();
-  import("./push.js?v=48").then(m => m.preselect(key)).catch(err => console.error(err));
+  import("./push.js?v=66").then(m => m.preselect(key)).catch(err => console.error(err));
   document.querySelector('[data-tab="push"]').scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
@@ -947,7 +1118,7 @@ function wheelCredit() {
   const pool = [...WINS].sort(), used = {};
   if (pool.length) {
     const plan = PLAN(), w = perWeek(plan), base = tierMax(SLOTCFG, plan), by = {};
-    ALLMINE.forEach(x => { const m = x.date.slice(0, 7); if (m >= pool[0]) (by[m] ||= []).push(x.date); });
+    LIMMINE().forEach(x => { const m = x.date.slice(0, 7); if (m >= pool[0]) (by[m] ||= []).push(x.date); });
     for (const m of Object.keys(by).sort()) {
       const ds = by[m]; let over = 0;
       if (w) { const wk = {}; ds.forEach(d => { wk[mondayOf(d)] = (wk[mondayOf(d)] || 0) + 1; }); over = Object.values(wk).reduce((a, n) => a + Math.max(0, n - w), 0); }
@@ -963,9 +1134,9 @@ const maxFor = month => { if (perWeek(PLAN())) return 0; const m = tierMax(SLOTC
 // weekly profiles: is the Monday–Sunday week of this date already full? (prize-wheel extra slots still allowed)
 const weekFull = date => {
   const w = perWeek(PLAN()); if (!w) return false;
-  const inWeek = ALLMINE.filter(m => mondayOf(m.date) === mondayOf(date)).length;
+  const inWeek = LIMMINE().filter(m => mondayOf(m.date) === mondayOf(date)).length;
   if (inWeek < w) return false;
-  const month = date.slice(0, 7), mine = ALLMINE.filter(m => m.date.slice(0, 7) === month);
+  const month = date.slice(0, 7), mine = LIMMINE().filter(m => m.date.slice(0, 7) === month);
   const extra = mine.length - new Set(mine.map(m => mondayOf(m.date))).size;
   return extra >= extraFor(month);
 };
@@ -987,11 +1158,12 @@ function startSlots() {
   // the Patreon tier (from the nightly sync) decides which hours this resident can book
   fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(l => { TIER = (l.find(r => r.slug === acc.slug) || {}).tier || ""; watchWeek(); }).catch(() => {});
   // hours already taken in the station's Google Calendar (kept up to date by the calendar sync)
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "mixcloud"), d => setHostInvite(d.exists() ? d.data().hostInvite : ""), () => {}));
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "busy"), d => { BUSY = new Set(d.exists() ? d.data().hours || [] : []); if (MONTH && $("#bCal").childElementCount) drawCal(); }, () => {}));
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "slots"), d => { SLOTCFG = d.exists() ? { ...DEFAULT, ...d.data() } : DEFAULT; watchWeek(); }, () => watchWeek()));
   // bookings in the station calendar that were not made here (Koalendar, fixed slots): calbook/{uid}, from the calendar sync
   unsub.push(fsM.onSnapshot(fsM.doc(db, "calbook", me.uid), d => {
-    CALMINE = (d.exists() ? d.data().items || [] : []).map(x => ({ id: `${x.date}_${pad(x.hour)}`, date: x.date, hour: +x.hour, cal: true, fixed: !!x.fixed }));
+    CALMINE = (d.exists() ? d.data().items || [] : []).map(x => ({ id: `${x.date}_${pad(x.hour)}`, date: x.date, hour: +x.hour, cal: true, fixed: !!x.fixed, guest: !!x.guest }));
     showMine();
   }, () => {}));
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("uid", "==", me.uid)), s => {
@@ -1001,6 +1173,8 @@ function startSlots() {
   unsub.push(() => weekUnsub && weekUnsub());
 }
 let SLOTMINE = [], CALMINE = [];
+// guest or supporter slots booked before the DJ became a resident (calbook guest: true) are listed, but never count towards the limit
+const LIMMINE = () => ALLMINE.filter(x => !x.guest);
 function showMine() {
     const own = new Set(SLOTMINE.map(x => `${x.date}_${pad(x.hour)}`));
     ALLMINE = [...SLOTMINE, ...CALMINE.filter(x => !own.has(x.id))];
@@ -1015,10 +1189,10 @@ function showMine() {
     tierInfo();
     $("#bMine").innerHTML = MINE.map(x => { const c = calendarLinks(x.date, x.hour);
       return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}${ltHTML(x.date, x.hour)}
-      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">${t("Add to Google Calendar")}</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">${t("Apple / Outlook calendar")}</a>${x.cal ? `<span class="mute small">${t(x.fixed ? "Your fixed slot" : "Booked in Koalendar")}</span>` : isLate(x.date) ? `<span class="mute small">${t("Fixed, the cancel deadline has passed")}</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">${t("Cancel")}</button>`}${pushCell(x)}</div></li>`; }).join("") + AIRED.map(x => `<li class="mute"><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}<br><span class="small">${t("Already aired")}</span></li>`).join("")
+      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">${t("Add to Google Calendar")}</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">${t("Apple / Outlook calendar")}</a>${x.cal ? `<span class="mute small">${t(x.guest ? "Your guest slot" : x.fixed ? "Your fixed slot" : "Booked in Koalendar")}</span>` : isLate(x.date) ? `<span class="mute small">${t("Fixed, the cancel deadline has passed")}</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">${t("Cancel")}</button>`}${pushCell(x)}</div></li>`; }).join("") + AIRED.map(x => `<li class="mute"><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}<br><span class="small">${t("Already aired")}</span></li>`).join("")
       || `<li class="mute">${t("No slots booked yet.")}</li>`;
     if (MONTH && $("#bCal").childElementCount) drawCal();
-    drawPushNudge(); if (TIP) pushTip(TIP);
+    drawPushNudge();
     $("#sBooked").classList.toggle("hidden", !MINE.length);
     $("#sBookedList").innerHTML = MINE.map(x => `<button type="button" class="slot" data-use="${esc(x.id)}">${esc(shortDay(x.date))} · ${pad(x.hour)}:00</button>`).join("");
 }
@@ -1043,7 +1217,7 @@ function watchWeek() {
 // a day is only highlighted while the resident may still book in it: monthly limit (Patreon tier + prize-wheel extra
 // slots) and, for the weekly tiers, the week. Before, days stayed highlighted with the limit used up and only the tap said
 // no, so it looked as if one more slot was allowed (St:rM, 17.12.2026)
-const monthFull = date => { const m = date.slice(0, 7), max = maxFor(m); return !!max && ALLMINE.filter(x => x.date.slice(0, 7) === m).length >= max; };
+const monthFull = date => { const m = date.slice(0, 7), max = maxFor(m); return !!max && LIMMINE().filter(x => x.date.slice(0, 7) === m).length >= max; };
 const isOpen = date => !monthFull(date) && !weekFull(date) && freeHours(date).length > 0;
 const hasMine = date => ALLMINE.some(m => m.date === date && !isPast(m.date, m.hour));
 // weekday heads Monday to Sunday in the resident's language (1 Jan 2024 was a Monday)
@@ -1071,9 +1245,9 @@ function drawTimes() {
 }
 $("#bCal").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { SEL = b.dataset.day; drawCal(); } });
 function tierInfo() {
-  const month = ibizaNow().date.slice(0, 7), cr = wheelCredit(), max = maxFor(month) && maxFor(month) - cr.freeFor(month), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
+  const month = ibizaNow().date.slice(0, 7), cr = wheelCredit(), max = maxFor(month) && maxFor(month) - cr.freeFor(month), used = LIMMINE().filter(m => m.date.slice(0, 7) === month).length;
   const nb = cr.left ? tn(cr.left, "{n} extra slot left, book it whenever you like", "{n} extra slots left, book them whenever you like") + " 🎡" : "";
-  const pw = perWeek(PLAN()), wUsed = ALLMINE.filter(m => mondayOf(m.date) === mondayOf(ibizaNow().date)).length;
+  const pw = perWeek(PLAN()), wUsed = LIMMINE().filter(m => mondayOf(m.date) === mondayOf(ibizaNow().date)).length;
   $("#bTier").textContent = (pw ? t("You can book 1 slot per week ({used} booked this week).", { used: wUsed }) + " " : "") + (max ? tn(max, "You can book {n} slot this month ({used} booked).", "You can book {n} slots this month ({used} booked).", { used }) + " " : "") + (nb ? t("Prize wheel: {list}.", { list: nb }) + " " : "") + t("Slots can be booked from Tuesday of next week on (Mondays are reserved).");
 }
 $("#bPrev").addEventListener("click", () => { MONTH = addDays(MONTH + "-01", -1).slice(0, 7); SEL = null; watchWeek(); });
@@ -1089,13 +1263,13 @@ document.addEventListener("click", async e => {
   }
   if (b.dataset.book) {
     const [date, hour] = b.dataset.book.split("_");
-    const month = date.slice(0, 7), max = maxFor(month), used = ALLMINE.filter(m => m.date.slice(0, 7) === month).length;
+    const month = date.slice(0, 7), max = maxFor(month), used = LIMMINE().filter(m => m.date.slice(0, 7) === month).length;
     if (max && used >= max) return setMsg(msg, tn(max, "You've already booked {used} of {n} slot for {month}. Cancel one first if you'd like a different time.", "You've already booked {used} of {n} slots for {month}. Cancel one first if you'd like a different time.", { used, month: new Date(date + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", month: "long" }) }), "err");
     if (weekFull(date)) return setMsg(msg, t("You've already booked a slot in this week. Cancel it first if you'd like a different time."), "err");
     // a booking above the tier's limit uses a prize-wheel extra slot (Dragan 19.12.2026): it comes on top of the regular
     // slots of that month and needs an active residency; scripts/booking_rules.py cancels it if the login gets locked
     const pw = perWeek(PLAN()), base = tierMax(SLOTCFG, PLAN());
-    const extra = WINS.length > 0 && (pw ? ALLMINE.filter(m => mondayOf(m.date) === mondayOf(date)).length >= pw : !!base && used >= base);
+    const extra = WINS.length > 0 && (pw ? LIMMINE().filter(m => mondayOf(m.date) === mondayOf(date)).length >= pw : !!base && used >= base);
     if (!confirm(t("Book {day}, {hour} (Ibiza time)?", { day: dayLabel(date), hour: hourLabel(hour) }) + (extra ? "\n\n🎡 " + t("This is your extra slot from the prize wheel. It needs an active residency: if your residency ends before this date, the extra slot is cancelled.") : ""))) return;
     b.disabled = true;
     try {
@@ -1109,8 +1283,10 @@ document.addEventListener("click", async e => {
         tx.set(ref, { uid: me.uid, slug: acc.slug, name: acc.name, date, hour, t: fsM.serverTimestamp(), ...(extra ? { extra: true } : {}) });
         tx.set(cref, { n: (cnt.exists() ? +cnt.data().n || 0 : 0) + 1, last: b.dataset.book });
       });
+      const slot = { id: b.dataset.book, date, hour: +hour };
+      setMsg(msg, "");
+      if (pushable(slot)) await askPush(slot);
       setMsg(msg, t("Booked: {day}, {hour} ✓", { day: dayLabel(date), hour: hourLabel(hour) }), "ok");
-      pushTip(b.dataset.book);
     } catch (err) {
       b.disabled = false;
       setMsg(msg, err.message === "taken" || err.code === "permission-denied" ? "Sorry, someone else just booked this slot. Please pick another one." : niceError(err), "err");
@@ -1136,16 +1312,18 @@ document.addEventListener("click", async e => {
 function watchLists() {
   const mine = c => fsM.query(fsM.collection(db, c), fsM.where("uid", "==", me.uid));
   const sorted = s => s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.t?.seconds || 9e9) - (a.t?.seconds || 9e9));
-  unsub.push(fsM.onSnapshot(mine("shows"), s => {
-    const l = sorted(s);
-    $("#showList").innerHTML = l.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(t(STATUS[x.status]?.[0] || x.status))}</span></h3>
+  let shows = null;
+  const drawShows = () => {
+    if (shows) $("#showList").innerHTML = shows.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(t(STATUS[x.status]?.[0] || x.status))}</span></h3>
       <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(t(FREQ[x.freq] || "")) : ""}${x.origName || x.fileName ? " · " + esc(x.origName || x.fileName) : ""}</div>
       <div class="mute small">${t("Instagram promo:")} ${x.postAt && ibizaToDate(...x.postAt.split("T")) ? atHTML(ibizaToDate(...x.postAt.split("T"))) : esc(t("3 days before your show (standard)"))}</div>
+      ${showPubs(x)}
       ${promoFix(x)}
       ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">${t("Delete this upload")}</button>` : ""}</li>`).join("") || `<li class="mute">${t("No shows uploaded yet.")}</li>`;
-  }));
+  };
+  unsub.push(fsM.onSnapshot(mine("shows"), s => { shows = sorted(s); drawShows(); }));
   unsub.push(fsM.onSnapshot(mine("publish"), s => {
-    PUBS = sorted(s); drawPubs();
+    PUBS = sorted(s); drawPubs(); drawOldPubs(); drawShows();
   }));
 }
 
@@ -1160,15 +1338,30 @@ const kindNow = () => PUBTAB === "mixcloud" ? "mixcloud" : $("#pKind").value;
 const PUBTEXT = {
   mixcloud: ["Mixcloud", "Would you like a mix on our Mixcloud channel? Send it here and we'll put it online within a few hours. Your DJ name is added to the title for you.", "Your Mixcloud uploads"],
   soundcloud: ["SoundCloud", "Would you like a mix on our SoundCloud channel, or your own SoundCloud set reposted by us? Send it here and we'll take care of it within a few hours. Your DJ name is added to the title for you.", "Your SoundCloud uploads and reposts"] };
+const openOn = x => `<a class="linkbtn" href="${esc(x.url)}" target="_blank" rel="noopener">${t("Open on {where}", { where: PUBKIND[x.kind] })}</a>`;
+// under a show in "Your uploads": its Mixcloud / SoundCloud ticks, with the link once it is online
+function showPubs(x) {
+  return ["mixcloud", "soundcloud"].filter(k => x.pub?.[k]).map(k => {
+    const p = PUBS.find(q => q.show === x.id && q.kind === k);
+    if (p?.url) return `<div>${openOn(p)}</div>${inviteLink(p)}`;
+    return x.pubOpen || p ? `<div class="mute small">${PUBKIND[k]}: ${esc(p ? t("Received") : t("goes online after your show has aired"))}</div>` : "";
+  }).join("");
+}
+function drawOldPubs() {
+  const old = PUBS.filter(x => !x.show);
+  $("#oldPubs").classList.toggle("hidden", !old.length);
+  $("#oldPubList").innerHTML = old.map(pubItem).join("");
+}
 function drawPubs() {
-    $("#pubList").innerHTML = PUBS.filter(x => (x.kind === "mixcloud") === (PUBTAB === "mixcloud")).map(x => {
-      const st = x.status === "done" ? [t("Online ✓"), "done"] : x.status === "error" ? [t("Please send it again"), ""] : [t("Received"), "new"];
-      const what = x.kind === "repost" ? t("Repost on SoundCloud") : t("Upload to {where}", { where: PUBKIND[x.kind] || x.kind });
-      return `<li><h3>${esc(x.kind === "repost" ? (x.link || "").replace(/^https:\/\/(www\.|m\.)?/, "").split("?")[0] : x.title)} <span class="pill ${st[1]}">${esc(st[0])}</span></h3>
-        <div class="mute small">${esc(what)}${x.host ? ` · ${t("host")}: ${esc(x.host)}${x.hostTagged ? " " + esc(t("✓ (accept the invite on Mixcloud)")) : ""}` : ""}${x.t ? " · " + esc(new Date(x.t.seconds * 1000).toLocaleDateString(LOC, { day: "numeric", month: "short", year: "numeric" })) : ""}</div>
-        ${x.url ? `<a class="linkbtn" href="${esc(x.url)}" target="_blank" rel="noopener">${t("Open on {where}", { where: x.kind === "mixcloud" ? "Mixcloud" : "SoundCloud" })}</a>` : ""}
-        ${x.status === "new" && !x.sheetRow ? `<button class="linkbtn" data-del-pub="${esc(x.id)}">${t("Delete this request")}</button>` : ""}</li>`;
-    }).join("") || `<li class="mute">${t("Nothing sent yet.")}</li>`;
+  $("#pubList").innerHTML = PUBS.filter(x => (x.kind === "mixcloud") === (PUBTAB === "mixcloud")).map(pubItem).join("") || `<li class="mute">${t("Nothing sent yet.")}</li>`;
+}
+function pubItem(x) {
+  const st = x.status === "done" ? [t("Online ✓"), "done"] : x.status === "error" ? [t("Please send it again"), ""] : [t("Received"), "new"];
+  const what = x.kind === "repost" ? t("Repost on SoundCloud") : t("Upload to {where}", { where: PUBKIND[x.kind] || x.kind });
+  return `<li><h3>${esc(x.kind === "repost" ? (x.link || "").replace(/^https:\/\/(www\.|m\.)?/, "").split("?")[0] : x.title)} <span class="pill ${st[1]}">${esc(st[0])}</span></h3>
+    <div class="mute small">${esc(what)}${x.host ? ` · ${t("host")}: ${esc(x.host)}${x.hostSeen ? " ✓" : ""}` : ""}${x.t ? " · " + esc(new Date(x.t.seconds * 1000).toLocaleDateString(LOC, { day: "numeric", month: "short", year: "numeric" })) : ""}</div>
+    ${x.url ? openOn(x) + inviteLink(x) : ""}
+    ${x.status === "new" && !x.sheetRow ? `<button class="linkbtn" data-del-pub="${esc(x.id)}">${t("Delete this request")}</button>` : ""}</li>`;
 }
 document.querySelectorAll('[data-tab="mixcloud"], [data-tab="soundcloud"]').forEach(b => b.addEventListener("click", () => {
   PUBTAB = b.dataset.tab;
@@ -1202,7 +1395,7 @@ $("#pubForm").addEventListener("submit", async e => {
     btn.disabled = false; return;
   }
   const file = $("#pFile").files[0], cover = $("#pCover").files[0];
-  const title = $("#pTitle").value.trim(), genre = $("#pGenre").value.split(",").map(x => x.trim()).filter(Boolean).slice(0, 5).join(", "), description = $("#pDesc").value.trim();
+  const title = $("#pTitle").value.trim(), genre = cleanGenre($("#pGenre").value), description = $("#pDesc").value.trim();
   if (!file) return setMsg(msg, "Please choose the audio file of your mix.", "err");
   if (!/^audio\//.test(typeOf(file)) || file.size > 1.6e9) return setMsg(msg, t('"{name}" is not an audio file we can take. Please choose an MP3, WAV, AIFF or FLAC up to 1.5 GB.', { name: file.name }), "err");
   if (!title) return setMsg(msg, "Please give your mix a name.", "err");
@@ -1212,11 +1405,13 @@ $("#pubForm").addEventListener("submit", async e => {
   const host = kind === "mixcloud" ? mcUser($("#pHost").value) : "";
   if (host && !/^[\w.-]{1,60}$/.test(host)) return setMsg(msg, "Please enter only your Mixcloud username, as in mixcloud.com/your-name.", "err");
   btn.disabled = true;
+  let pic;
+  try { pic = await toJpeg(cover); } catch (err) { btn.disabled = false; return setMsg(msg, "This picture can't be read here. Please use a JPG or PNG.", "err"); }
   try {
     const doc = { ...base, title, genre, description: description.slice(0, $("#pDesc").maxLength), fileName: file.name, ...(host ? { host } : {}) };
     setMsg(msg, t("Uploading your mix… {p}%", { p: 0 }));
     doc.path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(file.name)}`, file, $("#pBar"), typeOf(file), p => setMsg(msg, t("Uploading your mix… {p}%", { p: Math.round(p * 100) })));
-    doc.coverPath = await upload(`promo/${me.uid}/${Date.now()}-cover.jpg`, await shrink(cover, 3000), null, "image/jpeg");
+    doc.coverPath = await upload(`promo/${me.uid}/${Date.now()}-cover.jpg`, await shrink(pic, 3000), null, "image/jpeg");
     await fsM.addDoc(fsM.collection(db, "publish"), doc);
     setMsg(msg, t("Thanks! Your mix goes on {where} within a few hours. You'll find the link below.", { where: PUBKIND[kind] }), "ok");
     for (const id of ["pFile", "pCover", "pTitle", "pGenre", "pDesc", "pHost"]) $("#" + id).value = "";
@@ -1225,14 +1420,14 @@ $("#pubForm").addEventListener("submit", async e => {
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });
-$("#pubList").addEventListener("click", async e => {
+["#pubList", "#oldPubList"].forEach(l => $(l).addEventListener("click", async e => {
   const id = e.target.dataset.delPub; if (!id || !confirm(t("Delete this request?"))) return;
   const x = PUBS.find(p => p.id === id) || {};
   try {
     for (const path of [x.path, x.coverPath]) if (path) await stM.deleteObject(stM.ref(st, path)).catch(() => {});
     await fsM.deleteDoc(fsM.doc(db, "publish", id));
   } catch (err) { alert(niceError(err)); }
-});
+}));
 // Missing promo parts (19.12.2026): shows sent with the old Google Form have no caption, and some have no usable portrait
 // (archive_drive.promotion marks them noPhoto). Their row in "2. Resident Promotion" is already there; what the DJ adds here
 // goes into it (promoDirty), so the poster run can make the Instagram post.
@@ -1261,14 +1456,16 @@ async function savePromoFix(id, box) {
   if (!capEl && !photo) return setMsg(msg, "Please add a portrait photo for your Instagram promo.", "err");
   if (photo && (photo.size > 3e8 || !/^image\//.test(typeOf(photo)))) return setMsg(msg, t('"{name}" is not a photo. Please choose a JPG, PNG or HEIC photo.', { name: photo.name }), "err");
   btn.disabled = true;
+  let pic = null;
+  if (photo) try { pic = await toJpeg(photo); } catch (err) { btn.disabled = false; return setMsg(msg, BADPHOTO, "err"); }
   try {
     const d = await fsM.getDoc(fsM.doc(db, "shows", id)), sh = d.data() || {};
     if (photo) {
       setMsg(msg, t("Uploading your photo… {p}%", { p: 0 }));
-      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(photo.name)}`, photo, null, typeOf(photo), p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
+      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(pic.name)}`, pic, null, pic.type, p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
       await fsM.addDoc(fsM.collection(db, "promo"), {
         uid: me.uid, slug: acc.slug, name: acc.name, caption: caption || sh.caption || "", instagram: "", showDate: sh.airDate,
-        files: [{ path: ppath, name: photo.name, type: typeOf(photo) }], status: "new", t: fsM.serverTimestamp()
+        files: [{ path: ppath, name: pic.name, type: pic.type }], status: "new", t: fsM.serverTimestamp()
       });
     }
     await fsM.updateDoc(fsM.doc(db, "shows", id), { ...(caption ? { caption } : {}), promoDirty: true });
@@ -1281,7 +1478,7 @@ $("#showList").addEventListener("click", async e => {
   const id = e.target.dataset.delShow; if (!id || !confirm(t("Delete this upload?"))) return;
   try {
     const d = await fsM.getDoc(fsM.doc(db, "shows", id));
-    if (d.exists() && d.data().path) await stM.deleteObject(stM.ref(st, d.data().path)).catch(() => {});
+    for (const path of [d.data()?.path, d.data()?.coverPath]) if (path) await stM.deleteObject(stM.ref(st, path)).catch(() => {});
     await fsM.deleteDoc(fsM.doc(db, "shows", id));
   } catch (err) { alert(niceError(err)); }
 });
@@ -1334,12 +1531,13 @@ $("#eFile").addEventListener("change", async e => {
   const msg = $("#gMsg"), bad = [];
   if (!files.length) return;
   if (GAL.length + files.length > MAX_PHOTOS) bad.push(t("You can have up to 5 photos. Remove one to add another."));
-  const { checkPhoto } = await import("../portal/photocheck.js?v=1");
+  const { checkPhoto } = await import("../portal/photocheck.js?v=2");
   $("#galAdd").setAttribute("aria-disabled", true);
   let added = 0;
-  for (const f of files.slice(0, MAX_PHOTOS - GAL.length)) {
+  for (let f of files.slice(0, MAX_PHOTOS - GAL.length)) {
     if (!/^image\//.test(typeOf(f))) { bad.push(t('"{name}" is not a photo. Please choose a JPG, PNG or HEIC photo.', { name: f.name })); continue; }
     setMsg(msg, t("Checking \"{name}\"…", { name: f.name }));
+    try { f = await toJpeg(f); } catch (err) { bad.push(`"${f.name}": ${t(BADPHOTO)}`); continue; }
     const c = await checkPhoto(f).catch(() => ({ ok: true }));
     if (!c.ok) { bad.push(t(WHY[c.reason] || WHY.noface, { name: f.name })); continue; }
     try {

@@ -29,6 +29,12 @@ service firebase.storage {
         (request.resource.contentType.matches('audio/.*') && request.resource.size < 1600 * 1024 * 1024)
         || (request.resource.contentType.matches('image/.*') && request.resource.size < 15 * 1024 * 1024));
     }
+    // gift cards of shop vouchers (Dragan 27.12.2026, gift/gift.js): the giver's browser (anonymous login) stores the finished card
+    match /gifts/{uid}/{file} {
+      allow read: if admin();
+      allow create: if request.auth != null && request.auth.uid == uid && resource == null
+        && request.resource.contentType == 'image/jpeg' && request.resource.size < 3 * 1024 * 1024;
+    }
     // tracks for the daily rotation: the finished MP3 (up to 60 MB) and its square cover (up to 15 MB)
     match /tracks/{uid}/{file} {
       allow read, delete: if admin() || resident(uid);
@@ -48,6 +54,24 @@ service firebase.storage {
         && ((resident(uid) && ch in ['general', 'collabs'] && commFree(uid))
           || (admin() && request.auth.uid == uid && ch in ['announcements', 'general', 'collabs']));
       allow delete: if admin() || resident(uid);
+    }
+    // photos in direct messages (Dragan 21.12.2026): only the two of the conversation dms/{cid} (and ISR)
+    function dmMembers(cid) { return firestore.get(/databases/(default)/documents/dms/$(cid)).data.m; }
+    match /dms/{cid}/{uid}/{file} {
+      allow read: if admin() || (request.auth != null && resident(request.auth.uid) && commFree(request.auth.uid)
+        && request.auth.uid in dmMembers(cid));
+      allow create: if request.resource.size < 3 * 1024 * 1024 && request.resource.contentType.matches('image/(jpeg|png|webp)')
+        && ((resident(uid) && commFree(uid) && uid in dmMembers(cid)) || (admin() && request.auth.uid == uid));
+      allow delete: if admin() || (resident(uid) && uid in dmMembers(cid));
+    }
+    // photos in the group chat of a blackboard offer (Dragan 22.12.2026): only the people in that chat (and ISR)
+    function boardMembers(cid) { return firestore.get(/databases/(default)/documents/board/$(cid)).data.m; }
+    match /board/{cid}/{uid}/{file} {
+      allow read: if admin() || (request.auth != null && resident(request.auth.uid) && commFree(request.auth.uid)
+        && request.auth.uid in boardMembers(cid));
+      allow create: if request.resource.size < 3 * 1024 * 1024 && request.resource.contentType.matches('image/(jpeg|png|webp)')
+        && ((resident(uid) && commFree(uid) && uid in boardMembers(cid)) || (admin() && request.auth.uid == uid));
+      allow delete: if admin() || (resident(uid) && uid in boardMembers(cid));
     }
     // profile photos are public once approved, so anyone can view them
     match /photos/{uid}/{file} {
