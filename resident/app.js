@@ -1,7 +1,7 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
 import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
-import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=86";
+import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=87";
 import { markNew, clearNew } from "./new-tabs.js?v=1";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
@@ -313,7 +313,7 @@ async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
   unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); refMod?.stopReferral(); giftMod?.stopGift(); merchMod?.stopMerch(); clearNew(); guestMode(false); previewMode(false); d0 = false;
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
-  import("../portal/chat.js?v=63").then(m => m.stopChat()).catch(() => {});
+  import("../portal/chat.js?v=64").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) return show("login");
   show("loading");
@@ -362,7 +362,7 @@ async function onAuth(u) {
   // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
   // /resident/#community-general opens a channel of the community (link in its push notifications)
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
-  import("../portal/chat.js?v=63").then(m => m.watchChat(acc.slug)).catch(() => {});
+  import("../portal/chat.js?v=64").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
   import("../portal/community.js?v=40").then(m => {
     const c = m.startCommunity({ root: $("#community"), residents: $("#residents"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW,
@@ -380,17 +380,17 @@ async function onAuth(u) {
       if (shown === false && !asked && me === u) await import("../portal/whatsnew.js?v=1").then(w => w.whatsNew({ me, acc, t, LANG }));
     }).catch(() => {});
   }).catch(err => console.error(err));
-  import("./tracks.js?v=76").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./tracks.js?v=77").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
   if (PREVIEW) return; // no prize wheel and no push banner in the preview
   // Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026)
   // live for all residents since Dragan's OK (21.12.2026); hidden in the sneak peeks for guests and former residents (CSS .preview/.guest)
   markNew("invite");
-  import("./referral.js?v=31").then(m => { refMod = m; m.startReferral(me, acc, unsub);
+  import("./referral.js?v=32").then(m => { refMod = m; m.startReferral(me, acc, unsub);
     if (document.querySelector('[data-tab="invite"]').getAttribute("aria-selected") === "true") m.openReferral(); }).catch(err => console.error(err));
   // shop voucher as a gift from family and friends (resident/gift.js, Dragan 27.12.2026)
   // its tab appears when the mini shop is open for this login, so that is also when the ISR Shop has something new to show
-  import("./gift.js?v=4").then(m => { if (me !== u) return; giftMod = m; return m.startGift(me, acc, unsub, () => { markNew("merch", "gift"); evenTabs(); }); }).catch(err => console.error(err));
-  import("./wheel.js?v=94").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }, undefined, false, acc.test))).catch(err => console.error(err));
+  import("./gift.js?v=5").then(m => { if (me !== u) return; giftMod = m; return m.startGift(me, acc, unsub, () => { markNew("merch", "gift"); evenTabs(); }); }).catch(err => console.error(err));
+  import("./wheel.js?v=95").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }, undefined, false, acc.test))).catch(err => console.error(err));
   watchPushNudge();
   // notifications: all on by default, managed under "Settings" (Dragan 22.12.2026)
   import("../portal/community-push.js?v=6").then(m => { if (me === u) unsub.push(m.startNotifications({ me: u, t, LANG, box: $("#notifyBox"),
@@ -683,7 +683,7 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=68"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=69"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
@@ -692,7 +692,7 @@ async function startGuestMode() {
   guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); }, reload: () => onAuth(me),
     askPush: id => { const [date, hour] = id.split("_"), x = { id, date, hour: +hour }; return pushable(x) ? askPush(x) : null; } });
   // the push tab works like for residents, with the guest's booked show
-  import("./push.js?v=64").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
+  import("./push.js?v=65").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
 }
 
 // pre-launch: until the new website is public, residents can only prepare their page; the other tabs are greyed out.
@@ -1003,13 +1003,13 @@ document.querySelector('[data-tab="archive"]').addEventListener("click", () => {
 let refMod = null, giftMod = null;
 // mini shop with the resident's own DJ name (resident/merch.js, Dragan 26.12.2026)
 let merchMod = null;
-document.querySelector('[data-tab="merch"]').addEventListener("click", () => { if (!GUEST && !PREVIEW && acc) import("./merch.js?v=15")
+document.querySelector('[data-tab="merch"]').addEventListener("click", () => { if (!GUEST && !PREVIEW && acc) import("./merch.js?v=16")
   .then(m => { merchMod = m; m.startMerch(me, acc, unsub); }).catch(err => console.error(err)); });
 document.querySelector('[data-tab="invite"]').addEventListener("click", () => { if (!GUEST && refMod) refMod.openReferral(); });
 document.querySelector('[data-tab="gift"]').addEventListener("click", () => giftMod?.openGift());
 // push message for one of the coming shows, paid with PayPal or won on the prize wheel (resident/push.js, Dragan 15.12.2026)
 let pushMod = null;
-document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=64")
+document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=65")
   .then(m => { pushMod = m; m.startPush(me, acc, unsub, MINE); }).catch(err => console.error(err)); });
 
 // Push message advertised inside Mission Control (Dragan 18.12.2026, instead of the two Koalendar emails: after the
@@ -1089,7 +1089,7 @@ document.addEventListener("click", e => {
   logActivity("push nudge", key);
   window.plausible?.("Push nudge");
   document.querySelector('[data-tab="push"]').click();
-  import("./push.js?v=64").then(m => m.preselect(key)).catch(err => console.error(err));
+  import("./push.js?v=65").then(m => m.preselect(key)).catch(err => console.error(err));
   document.querySelector('[data-tab="push"]').scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
@@ -1299,17 +1299,18 @@ document.addEventListener("click", async e => {
 function watchLists() {
   const mine = c => fsM.query(fsM.collection(db, c), fsM.where("uid", "==", me.uid));
   const sorted = s => s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.t?.seconds || 9e9) - (a.t?.seconds || 9e9));
-  unsub.push(fsM.onSnapshot(mine("shows"), s => {
-    const l = sorted(s);
-    $("#showList").innerHTML = l.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(t(STATUS[x.status]?.[0] || x.status))}</span></h3>
+  let shows = null;
+  const drawShows = () => {
+    if (shows) $("#showList").innerHTML = shows.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(t(STATUS[x.status]?.[0] || x.status))}</span></h3>
       <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(t(FREQ[x.freq] || "")) : ""}${x.origName || x.fileName ? " · " + esc(x.origName || x.fileName) : ""}</div>
       <div class="mute small">${t("Instagram promo:")} ${x.postAt && ibizaToDate(...x.postAt.split("T")) ? atHTML(ibizaToDate(...x.postAt.split("T"))) : esc(t("3 days before your show (standard)"))}</div>
-      ${x.pubOpen && x.pub ? `<div class="mute small">${["mixcloud", "soundcloud"].filter(k => x.pub[k]).map(k => PUBKIND[k]).join(" + ")}: ${esc(t("goes online after your show has aired"))}</div>` : ""}
+      ${showPubs(x)}
       ${promoFix(x)}
       ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">${t("Delete this upload")}</button>` : ""}</li>`).join("") || `<li class="mute">${t("No shows uploaded yet.")}</li>`;
-  }));
+  };
+  unsub.push(fsM.onSnapshot(mine("shows"), s => { shows = sorted(s); drawShows(); }));
   unsub.push(fsM.onSnapshot(mine("publish"), s => {
-    PUBS = sorted(s); drawPubs();
+    PUBS = sorted(s); drawPubs(); drawOldPubs(); drawShows();
   }));
 }
 
@@ -1324,15 +1325,30 @@ const kindNow = () => PUBTAB === "mixcloud" ? "mixcloud" : $("#pKind").value;
 const PUBTEXT = {
   mixcloud: ["Mixcloud", "Would you like a mix on our Mixcloud channel? Send it here and we'll put it online within a few hours. Your DJ name is added to the title for you.", "Your Mixcloud uploads"],
   soundcloud: ["SoundCloud", "Would you like a mix on our SoundCloud channel, or your own SoundCloud set reposted by us? Send it here and we'll take care of it within a few hours. Your DJ name is added to the title for you.", "Your SoundCloud uploads and reposts"] };
+const openOn = x => `<a class="linkbtn" href="${esc(x.url)}" target="_blank" rel="noopener">${t("Open on {where}", { where: PUBKIND[x.kind] })}</a>`;
+// under a show in "Your uploads": its Mixcloud / SoundCloud ticks, with the link once it is online
+function showPubs(x) {
+  return ["mixcloud", "soundcloud"].filter(k => x.pub?.[k]).map(k => {
+    const p = PUBS.find(q => q.show === x.id && q.kind === k);
+    if (p?.url) return `<div>${openOn(p)}</div>`;
+    return x.pubOpen || p ? `<div class="mute small">${PUBKIND[k]}: ${esc(p ? t("Received") : t("goes online after your show has aired"))}</div>` : "";
+  }).join("");
+}
+function drawOldPubs() {
+  const old = PUBS.filter(x => !x.show);
+  $("#oldPubs").classList.toggle("hidden", !old.length);
+  $("#oldPubList").innerHTML = old.map(pubItem).join("");
+}
 function drawPubs() {
-    $("#pubList").innerHTML = PUBS.filter(x => (x.kind === "mixcloud") === (PUBTAB === "mixcloud")).map(x => {
-      const st = x.status === "done" ? [t("Online ✓"), "done"] : x.status === "error" ? [t("Please send it again"), ""] : [t("Received"), "new"];
-      const what = x.kind === "repost" ? t("Repost on SoundCloud") : t("Upload to {where}", { where: PUBKIND[x.kind] || x.kind });
-      return `<li><h3>${esc(x.kind === "repost" ? (x.link || "").replace(/^https:\/\/(www\.|m\.)?/, "").split("?")[0] : x.title)} <span class="pill ${st[1]}">${esc(st[0])}</span></h3>
-        <div class="mute small">${esc(what)}${x.host ? ` · ${t("host")}: ${esc(x.host)}${x.hostTagged ? " " + esc(t("✓ (accept the invite on Mixcloud)")) : ""}` : ""}${x.t ? " · " + esc(new Date(x.t.seconds * 1000).toLocaleDateString(LOC, { day: "numeric", month: "short", year: "numeric" })) : ""}</div>
-        ${x.url ? `<a class="linkbtn" href="${esc(x.url)}" target="_blank" rel="noopener">${t("Open on {where}", { where: x.kind === "mixcloud" ? "Mixcloud" : "SoundCloud" })}</a>` : ""}
-        ${x.status === "new" && !x.sheetRow ? `<button class="linkbtn" data-del-pub="${esc(x.id)}">${t("Delete this request")}</button>` : ""}</li>`;
-    }).join("") || `<li class="mute">${t("Nothing sent yet.")}</li>`;
+  $("#pubList").innerHTML = PUBS.filter(x => (x.kind === "mixcloud") === (PUBTAB === "mixcloud")).map(pubItem).join("") || `<li class="mute">${t("Nothing sent yet.")}</li>`;
+}
+function pubItem(x) {
+  const st = x.status === "done" ? [t("Online ✓"), "done"] : x.status === "error" ? [t("Please send it again"), ""] : [t("Received"), "new"];
+  const what = x.kind === "repost" ? t("Repost on SoundCloud") : t("Upload to {where}", { where: PUBKIND[x.kind] || x.kind });
+  return `<li><h3>${esc(x.kind === "repost" ? (x.link || "").replace(/^https:\/\/(www\.|m\.)?/, "").split("?")[0] : x.title)} <span class="pill ${st[1]}">${esc(st[0])}</span></h3>
+    <div class="mute small">${esc(what)}${x.host ? ` · ${t("host")}: ${esc(x.host)}${x.hostTagged ? " " + esc(t("✓ (accept the invite on Mixcloud)")) : ""}` : ""}${x.t ? " · " + esc(new Date(x.t.seconds * 1000).toLocaleDateString(LOC, { day: "numeric", month: "short", year: "numeric" })) : ""}</div>
+    ${x.url ? openOn(x) : ""}
+    ${x.status === "new" && !x.sheetRow ? `<button class="linkbtn" data-del-pub="${esc(x.id)}">${t("Delete this request")}</button>` : ""}</li>`;
 }
 document.querySelectorAll('[data-tab="mixcloud"], [data-tab="soundcloud"]').forEach(b => b.addEventListener("click", () => {
   PUBTAB = b.dataset.tab;
@@ -1391,14 +1407,14 @@ $("#pubForm").addEventListener("submit", async e => {
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });
-$("#pubList").addEventListener("click", async e => {
+["#pubList", "#oldPubList"].forEach(l => $(l).addEventListener("click", async e => {
   const id = e.target.dataset.delPub; if (!id || !confirm(t("Delete this request?"))) return;
   const x = PUBS.find(p => p.id === id) || {};
   try {
     for (const path of [x.path, x.coverPath]) if (path) await stM.deleteObject(stM.ref(st, path)).catch(() => {});
     await fsM.deleteDoc(fsM.doc(db, "publish", id));
   } catch (err) { alert(niceError(err)); }
-});
+}));
 // Missing promo parts (19.12.2026): shows sent with the old Google Form have no caption, and some have no usable portrait
 // (archive_drive.promotion marks them noPhoto). Their row in "2. Resident Promotion" is already there; what the DJ adds here
 // goes into it (promoDirty), so the poster run can make the Instagram post.

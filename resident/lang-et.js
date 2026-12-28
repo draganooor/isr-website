@@ -823,4 +823,5 @@ export const T = [
 /*820*/ "{n} kuud",
 /*821*/ "Ainult logo, ilma minu DJ-nimeta",
 /*822*/ "Ainult logo",
+/*823*/ "Laaditakse üles alles pärast raadioeetrit",
 ];

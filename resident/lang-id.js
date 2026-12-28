@@ -823,4 +823,5 @@ export const T = [
 /*820*/ "{n} bulan",
 /*821*/ "Hanya logo, tanpa nama DJ-ku",
 /*822*/ "Hanya logo",
+/*823*/ "Baru diunggah setelah siaran radio",
 ];
