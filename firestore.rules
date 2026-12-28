@@ -113,6 +113,11 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly(['email', 't']) && request.resource.data.email is string
         && request.resource.data.email.size() > 4 && request.resource.data.email.size() <= 120 && request.resource.data.t == request.time;
     }
+    // unsubscribe link of the invitation mail (Dragan 28.12.2026, mail/unsubscribe/): anyone with the link notes the
+    // opt-out once, nothing but the time; nobody can read it but the server
+    match /unsub/{token} {
+      allow create: if token.size() >= 24 && token.size() <= 64 && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t == request.time;
+    }
     match /invites/{token} {
       allow get: if resource.data.t > request.time - duration.value(30, 'd');
       allow create: if admin();
