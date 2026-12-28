@@ -46,9 +46,10 @@
 #portal .tabs button{border-color:var(--ink)}
 #portal .tabs button[aria-selected=true]{border-color:var(--ink)}
 /* new tabs (Dragan 28.12.2026, resident/new-tabs.js): coloured, with a "New" label on the top edge that takes no extra width */
-#portal .tabs [data-new]{position:relative;background:#fbc94a}
-#portal .tabs [data-new][aria-selected=true]{background:var(--ink)}
-#portal .tabs [data-new]::after{content:attr(data-new);position:absolute;top:-9px;inset-inline-end:12px;padding:0 8px;border-radius:99px;background:#c9271f;color:#fff;font-size:11px;font-weight:600;line-height:18px;white-space:nowrap;pointer-events:none}
+#portal .tabs [data-new]{position:relative;background:#c3e8c8}
+#portal .tabs [data-tab=settings]{background:#dedbd6}
+#portal .tabs [data-new][aria-selected=true],#portal .tabs [data-tab=settings][aria-selected=true]{background:var(--ink)}
+#portal .tabs [data-new]::after{content:attr(data-new);position:absolute;top:-9px;inset-inline-end:12px;padding:0 8px;border-radius:99px;background:var(--ok);color:#fff;font-size:11px;font-weight:600;line-height:18px;white-space:nowrap;pointer-events:none}
 #portal .tabs.even button.cell{flex:1 1 calc(100% / var(--cols, 2) - 10px);justify-content:center}
 #portal:not(.guest) .tabs.even .steps{flex:1 1 100%}
 #portal:not(.guest) .tabs.even .steps button{flex:1 1 auto}
@@ -206,9 +207,10 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
       <button role="tab" data-tab="archive" aria-selected="false">Your Show Archive</button>
       <button role="tab" data-tab="mixcloud" aria-selected="false">Mixcloud</button>
       <button role="tab" data-tab="soundcloud" aria-selected="false">SoundCloud</button>
+      <button role="tab" data-tab="push" aria-selected="false">Push Message</button>
+      <!-- the new tabs stay together, right above Settings (Dragan 28.12.2026) -->
       <button role="tab" data-tab="merch" aria-selected="false">ISR Shop</button>
       <button role="tab" data-tab="gift" aria-selected="false" class="hidden">Shop voucher</button>
-      <button role="tab" data-tab="push" aria-selected="false">Push Message</button>
       <button role="tab" data-tab="invite" aria-selected="false">Invite friends</button>
       <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
     </div>
