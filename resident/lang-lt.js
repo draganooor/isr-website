@@ -824,4 +824,6 @@ export const T = [
 /*821*/ "Tik logotipas, be mano DJ vardo",
 /*822*/ "Tik logotipas",
 /*823*/ "Įkeliama tik po transliacijos per radiją",
+/*824*/ ". Vieną kartą priimk mūsų laidos vedėjo kvietimą „Mixcloud“ ir tavo laidos atsiras ir tavo Mixcloud profilyje.",
+/*825*/ "Priimti laidos vedėjo kvietimą",
 ];

@@ -825,4 +825,6 @@ export const KEYS = [
 /*821*/ "Only the logo, without my DJ name",
 /*822*/ "Logo only",
 /*823*/ "Only uploaded after the radio broadcast",
+/*824*/ ". Accept our host invitation on Mixcloud once, and your shows also appear on your own Mixcloud profile.",
+/*825*/ "Accept the host invitation",
 ];

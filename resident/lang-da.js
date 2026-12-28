@@ -824,4 +824,6 @@ export const T = [
 /*821*/ "Kun logoet, uden mit DJ-navn",
 /*822*/ "Kun logo",
 /*823*/ "Uploades først efter radioudsendelsen",
+/*824*/ ". Accepter vores host-invitation på Mixcloud én gang, så vises dine shows også på din egen Mixcloud-profil.",
+/*825*/ "Accepter host-invitationen",
 ];

@@ -824,4 +824,6 @@ export const T = [
 /*821*/ "Csak a logó, a DJ-nevem nélkül",
 /*822*/ "Csak logó",
 /*823*/ "Csak a rádióadás után kerül feltöltésre",
+/*824*/ ". Fogadd el egyszer a host-meghívónkat a Mixcloudon, és a show-id a saját Mixcloud-profilodon is megjelennek.",
+/*825*/ "Host-meghívó elfogadása",
 ];

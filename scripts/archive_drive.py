@@ -945,7 +945,8 @@ class Archive:
                     print(f"publish: {sh.get('name')} already sent {sh.get('title')} for {kind}"); continue
                 self.create(f"publish/{rid}", {"uid": sh.get("uid"), "slug": sh.get("slug"), "name": sh.get("name"), "kind": kind,
                                                "title": sh.get("title"), "genre": pub.get("genre") or "", "description": pub.get("description") or "",
-                                               "show": sid, "driveId": sh["driveId"], "airDate": sh.get("airDate") or "", "status": "new"}, {"t": now})
+                                               "show": sid, "driveId": sh["driveId"], "airDate": sh.get("airDate") or "", "status": "new",
+                                               **({"host": pub["host"]} if kind == "mixcloud" and pub.get("host") else {})}, {"t": now})
                 print(f"publish: {sh.get('name')} - {sh.get('title')} aired, goes on {kind}")
             self.patch(f"shows/{sid}", {"pubOpen": False})
 

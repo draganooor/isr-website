@@ -824,4 +824,6 @@ export const T = [
 /*821*/ "Ainult logo, ilma minu DJ-nimeta",
 /*822*/ "Ainult logo",
 /*823*/ "Laaditakse üles alles pärast raadioeetrit",
+/*824*/ ". Võta meie saatejuhi kutse Mixcloudis üks kord vastu ja sinu saated ilmuvad ka sinu enda Mixcloudi profiilile.",
+/*825*/ "Võta saatejuhi kutse vastu",
 ];

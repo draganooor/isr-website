@@ -824,4 +824,6 @@ export const T = [
 /*821*/ "Només el logo, sense el meu nom de DJ",
 /*822*/ "Només logo",
 /*823*/ "Es puja només després de l'emissió a la ràdio",
+/*824*/ ". Accepta una vegada la nostra invitació de host a Mixcloud i els teus programes també apareixeran al teu perfil de Mixcloud.",
+/*825*/ "Accepta la invitació de host",
 ];

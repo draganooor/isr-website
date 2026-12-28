@@ -824,4 +824,6 @@ export const T = [
 /*821*/ "Chỉ logo, không có tên DJ của tôi",
 /*822*/ "Chỉ logo",
 /*823*/ "Chỉ được tải lên sau khi phát sóng trên radio",
+/*824*/ ". Chỉ cần chấp nhận lời mời làm host của chúng tôi trên Mixcloud một lần, các show của bạn cũng sẽ xuất hiện trên hồ sơ Mixcloud của bạn.",
+/*825*/ "Chấp nhận lời mời làm host",
 ];

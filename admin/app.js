@@ -3,7 +3,7 @@ import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, 
 import { queueMail } from "../portal/mail-queue.js?v=2";
 import { startGuests } from "./guests.js?v=17";
 import { startTracks, endTracks } from "./tracks.js?v=9";
-import { startWheel } from "./wheel.js?v=72";
+import { startWheel } from "./wheel.js?v=73";
 import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";
 import { startListeners } from "./listeners.js?v=1";
@@ -177,7 +177,7 @@ $("#blockForm").addEventListener("submit", async e => {
 // community chat: same view as the residents, plus moderation; ISR's fixed texts in German (resident/lang-3.js, column 0)
 let COMM = null;
 async function startComm() {
-  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=40"), import("../resident/lang-3.js?v=85")]);
+  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=40"), import("../resident/lang-3.js?v=86")]);
   const t = (s, v) => { let o = (S3[s] || [])[0] || s; if (v) o = o.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m); return o; };
   const tab = document.querySelector('[data-tab="community"]');
   COMM = startCommunity({ root: $("#community"), tab, me: auth.currentUser, acc: null, admin: true, t, tn: (n, a, b) => t(n === 1 ? a : b, { n }), LOC: "de-DE", LANG: "de" });
@@ -226,6 +226,7 @@ function start() {
     $("#mcOpts").classList.toggle("hidden", !on);
     if (on && document.activeElement !== $("#mcFrom")) $("#mcFrom").value = c.from || "";
     if (on && document.activeElement !== $("#mcLaunch")) $("#mcLaunch").value = c.launch || "";
+    if (on && document.activeElement !== $("#mcInvite")) $("#mcInvite").value = c.hostInvite || "";
     $("#mcFree").textContent = mcFreeText(c.launch);
     $("#mcSetup").open = !on;
   }));
@@ -460,8 +461,9 @@ function mcFreeText(launch) {
   return (today > endIso ? "Gratis-Monat vorbei seit " : "Gratis-Monat läuft bis einschließlich ") + fmtDate(endIso) + ".";
 }
 $("#mcSave").addEventListener("click", async () => {
-  const from = $("#mcFrom").value, launch = $("#mcLaunch").value, msg = $("#mcMsg");
-  try { await fsM.setDoc(fsM.doc(db, "config", "mixcloud"), { from, launch }, { merge: true }); setMsg(msg, "Gespeichert ✓", "ok"); }
+  const from = $("#mcFrom").value, launch = $("#mcLaunch").value, hostInvite = $("#mcInvite").value.trim(), msg = $("#mcMsg");
+  if (hostInvite && !/^https:\/\/[\w.-]*mixcloud[\w.-]*\//.test(hostInvite)) return setMsg(msg, "Bitte den Einladungslink von Mixcloud einfügen (https://www.mixcloud.com/…).", "err");
+  try { await fsM.setDoc(fsM.doc(db, "config", "mixcloud"), { from, launch, hostInvite }, { merge: true }); setMsg(msg, "Gespeichert ✓", "ok"); }
   catch (err) { setMsg(msg, niceError(err, true), "err"); }
 });
 $("#mcClear").addEventListener("click", async () => {
