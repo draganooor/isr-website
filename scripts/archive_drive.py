@@ -34,6 +34,10 @@ in config/drive)."""
 import datetime as dt, json, os, re, unicodedata
 from zoneinfo import ZoneInfo
 import requests
+try:  # photos from iPhones (HEIC) as covers, here and in mixcloud_archive.py
+    import pillow_heif; pillow_heif.register_heif_opener()
+except ImportError:
+    pass
 
 TZ_NAME = "Europe/Madrid"
 SITE = os.environ.get("SITE_BASE", "https://ibizastardustradio.com")
@@ -945,7 +949,7 @@ class Archive:
                     continue
                 r = self.g.get(f"{DRIVE}/drive/v3/files/{link.replace(OPEN, '')}", params={"alt": "media", "supportsAllDrives": "true"}, timeout=120)
                 r.raise_for_status()
-                img = ImageOps.exif_transpose(Image.open(io.BytesIO(r.content))).convert("RGB")  # HEIC fails here: next photo
+                img = ImageOps.exif_transpose(Image.open(io.BytesIO(r.content))).convert("RGB")  # not readable: next photo
                 img.thumbnail((2000, 2000))
                 buf = io.BytesIO(); img.save(buf, "JPEG", quality=88); data = buf.getvalue()
                 return self.put_image(data, name, parent)
