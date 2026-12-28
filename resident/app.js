@@ -680,7 +680,7 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=68"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=69"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
@@ -1000,7 +1000,7 @@ document.querySelector('[data-tab="archive"]').addEventListener("click", () => {
 let refMod = null, giftMod = null;
 // mini shop with the resident's own DJ name (resident/merch.js, Dragan 26.12.2026)
 let merchMod = null;
-document.querySelector('[data-tab="merch"]').addEventListener("click", () => { if (!GUEST && !PREVIEW && acc) import("./merch.js?v=15")
+document.querySelector('[data-tab="merch"]').addEventListener("click", () => { if (!GUEST && !PREVIEW && acc) import("./merch.js?v=16")
   .then(m => { merchMod = m; m.startMerch(me, acc, unsub); }).catch(err => console.error(err)); });
 document.querySelector('[data-tab="invite"]').addEventListener("click", () => { if (!GUEST && refMod) refMod.openReferral(); });
 document.querySelector('[data-tab="gift"]').addEventListener("click", () => giftMod?.openGift());

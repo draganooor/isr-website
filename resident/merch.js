@@ -7,6 +7,7 @@ import { db, fsM, $, esc } from "../portal/fb.js";
 import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=86";
 import { VALUE } from "./wheel.js?v=94";
 import { preview, loadFont, colorOf } from "./merch-art.js?v=10";
+import { names } from "./merch-names.js?v=2";
 
 const CATS = { clothes: ["shirt", "hoodie", "sweatshirt", "longsleeve", "oversized", "polo", "tank", "womentee", "croptop", "crophoodie", "trunks", "socks"], kids: ["kidstee", "kidshoodie", "baby"],
   hats: ["cap", "trucker", "bucket", "beanie", "bandana"], bags: ["tote", "backpack", "duffle", "drawstring", "fanny"], drinks: ["mug", "enamel", "travel", "bottle", "tumbler", "wine", "pint", "coaster"],
@@ -17,19 +18,12 @@ const START = { sticker: "navy", mug: "white", cap: "navy", shirt: "darkgrey", h
   sweatshirt: "black", longsleeve: "navy", oversized: "black", polo: "navy", tank: "black", womentee: "white", croptop: "black", crophoodie: "black", trunks: "navy", socks: "black", kidstee: "white", kidshoodie: "navy", baby: "white",
   trucker: "black", beanie: "black", bandana: "navy", backpack: "black", duffle: "black", drawstring: "navy", fanny: "black", bottle: "black", tumbler: "black", coaster: "navy", poster: "navy", framed: "oak", canvas: "black",
   pillow: "navy", blanket: "black", towel: "navy", flag: "navy", apron: "black", airpods: "black", laptop: "navy", mousepad: "black", notebook: "navy" };
-const label = k => ({ sticker: t("Stickers (pack of 10)"), mug: t("Mug"), cap: t("Cap"), shirt: t("T-shirt"), hoodie: t("Hoodie"), tote: t("Tote bag"), bucket: t("Bucket hat"), case: t("Phone case"),
-  sweatshirt: t("Sweatshirt"), longsleeve: t("Long-sleeve shirt"), oversized: t("Oversized T-shirt"), polo: t("Polo shirt"), tank: t("Tank top"), womentee: t("Women's T-shirt"), croptop: t("Crop top"), crophoodie: t("Cropped hoodie"),
-  trunks: t("Swim shorts"), socks: t("Socks"), kidstee: t("Kids' T-shirt"), kidshoodie: t("Kids' hoodie"), baby: t("Baby bodysuit"), trucker: t("Trucker cap"), beanie: t("Beanie"), bandana: t("Bandana"),
-  backpack: t("Backpack"), duffle: t("Duffle bag"), drawstring: t("Drawstring bag"), fanny: t("Belt bag"), enamel: t("Enamel mug"), travel: t("Travel mug"), bottle: t("Water bottle"), tumbler: t("Tumbler"),
-  wine: t("Wine tumbler"), pint: t("Beer glass"), coaster: t("Coaster"), poster: t("Poster"), framed: t("Framed poster"), canvas: t("Canvas print"), pillow: t("Cushion"), blanket: t("Blanket"), towel: t("Beach towel"),
-  flag: t("Flag"), apron: t("Apron"), bowl: t("Pet bowl"), airpods: t("AirPods case"), laptop: t("Laptop sleeve"), mousepad: t("Mouse pad"), notebook: t("Notebook") })[k] || k;
-const colorName = c => ({ black: t("Black"), white: t("White"), navy: t("Navy"), darkgrey: t("Dark grey"), grey: t("Light grey"), red: t("Red"), natural: t("Natural"), oak: t("Oak") })[c] || colorOf(c)[0]; // Printful's own names for all other colours
+const { label, colorName, sizeName, what } = names(t);
 const swatch = c => { const [, a, b] = colorOf(c); return b ? `linear-gradient(135deg,${a} 50%,${b} 50%)` : a; };
 const FEW = 12; // colours shown before "+47" is pressed
 const sizesOf = (p, color) => SHOP.products[p].sizes || SHOP.products[p].colors.find(x => x.c === color).sizes; // cases: the phone models, the same for all colours
 // phone cases and AirPods cases only fit one model, so it has to be chosen
 const mustPick = k => ({ case: t("Choose your phone model"), airpods: t("Choose your AirPods model") })[k];
-const sizeName = (k, s) => k === "kidstee" ? t("{n} years", { n: s }) : k === "baby" ? t("{n} months", { n: s }) : s.replace("Samsung ", "");
 const eur = c => new Intl.NumberFormat(LOC, { style: "currency", currency: "EUR" }).format(c / 100);
 const STATES = {
   US: "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA PR RI SC SD TN TX UT VT VA WA WV WI WY",
@@ -133,7 +127,6 @@ export async function startMerch(me, acc, unsub) {
   unsub.push(fsM.onSnapshot(fsM.doc(db, "wallet", me.uid), d => { WALLET = d.exists() ? +d.data().available || 0 : 0; redraw(); }, () => {}));
 }
 
-const what = i => [label(i.p), colorName(i.color), i.size && sizeName(i.p, i.size), i.logo && t("Logo only")].filter(Boolean).join(" · ");
 const itemText = i => `${i.qty} × ${what(i)}`;
 
 function drawOrders() {

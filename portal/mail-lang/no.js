@@ -156,4 +156,12 @@ export const M = [
   "Gave fra {from}",
   "Spørsmål om gaven din? Skriv til info@ibizastardustradio.com.",
   "Takk for gaven!",
+  "Bestillingen din {nr} er bekreftet",
+  "Takk for bestillingen!",
+  "takk for bestillingen din {nr}. Den er betalt og går nå i trykk. Vi sender deg sporingslenken på e-post så snart pakken din er på vei.",
+  "Bestillingen din {nr} er på vei",
+  "Pakken din er på vei",
+  "gode nyheter: bestillingen din {nr} er sendt.",
+  "gode nyheter: den første delen av bestillingen din {nr} er sendt. Resten kommer i en annen pakke, og du får en ny e-post når den er på vei.",
+  "Du får denne e-posten fordi du har bestilt i ISR Shop.",
 ];

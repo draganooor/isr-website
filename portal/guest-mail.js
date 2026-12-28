@@ -1,6 +1,6 @@
 // "Your mix is accepted" email for guest DJs (sent by the "Trigger Email" Firebase extension from the `mail` collection).
 // ISR edits subject, text and links on the admin page (config/guestMail); these are the defaults.
-import { tr, dates, dirOf, OTHER } from "./mail-text.js?v=2";
+import { tr, dates, dirOf, OTHER } from "./mail-text.js?v=3";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // In the texts: a paragraph "## Heading" becomes a heading, [guest-button] / [donate-button] on their own line put the
@@ -276,6 +276,8 @@ export function render(subject, body, site, buttons, kicker = "Guest show", head
     if (m) { used.add(m[1]); return buttons[m[1]] ? button(...buttons[m[1]]) : ""; }
     // a row of example pictures (opts.examples: image URLs), e.g. the model photos in the photo-standard mail
     if (p.trim() === "[examples]") return (opts.examples || []).length ? `<tr><td align="center" style="padding:4px 34px 18px 34px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${opts.examples.map(u => `<td style="padding:0 4px"><img src="${esc(u)}" width="150" height="188" alt="" style="display:block;border:0;width:150px;max-width:100%;height:auto;border-radius:8px"></td>`).join("")}</tr></table></td></tr>` : "";
+    // a table (opts.rows: [left, right, bold], null = a line), e.g. the articles and sums of an order
+    if (p.trim() === "[rows]") return `<tr><td style="padding:4px 40px 22px 40px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${(opts.rows || []).map(r => r ? `<tr><td style="padding:5px 0;font:${r[2] ? 700 : 400} 15px/22px ${F};color:${T.text};text-align:${al}">${esc(r[0])}</td><td style="padding:5px 0 5px 12px;font:${r[2] ? 700 : 400} 15px/22px ${F};color:${T.text};text-align:${rtl ? "left" : "right"};white-space:nowrap;vertical-align:top">${esc(r[1])}</td></tr>` : `<tr><td colspan="2" style="padding:8px 0"><div style="height:1px;line-height:1px;background:${T.line}">&nbsp;</div></td></tr>`).join("")}</table></td></tr>`;
     if (/^##\s/.test(p)) return `<tr><td style="padding:14px 40px 8px 40px;font:700 18px/25px ${F};color:${ACCENT};text-align:${al}">${esc(p.replace(/^##\s*/, ""))}</td></tr>`;
     return `<tr><td style="padding:0 40px 14px 40px;font:400 16px/25px ${F};color:${T.text};text-align:${al}">${link(esc(p)).replace(/\n/g, "<br>")}</td></tr>`;
   }).join("") + Object.entries(buttons).filter(([k]) => !used.has(k)).map(([, b]) => button(...b)).join("");
@@ -301,7 +303,7 @@ ${otherLink(opts.other, ACCENT, 600)}<table role="presentation" width="100%" cel
 </td></tr></table>
 </td></tr></table></body></html>`;
   const btext = ([href, label]) => href ? `${label}:\n${href}` : "";
-  const text = otherText(opts.other) + body.trim().replace(/^\[examples\]$/m, (opts.examples || []).join("\n")).replace(/^\[(\w+)-button\]$/gm, (m, k) => buttons[k] ? btext(buttons[k]) : "").replace(/^##\s*/gm, "").replace(/\n{3,}/g, "\n\n")
+  const text = otherText(opts.other) + body.trim().replace(/^\[examples\]$/m, (opts.examples || []).join("\n")).replace(/^\[rows\]$/m, () => (opts.rows || []).map(r => r ? r[0] + (r[1] ? ": " + r[1] : "") : "").join("\n")).replace(/^\[(\w+)-button\]$/gm, (m, k) => buttons[k] ? btext(buttons[k]) : "").replace(/^##\s*/gm, "").replace(/\n{3,}/g, "\n\n")
     + Object.entries(buttons).filter(([k, b]) => b[0] && !new RegExp(`^\\[${k}-button\\]$`, "m").test(body)).map(([, b]) => "\n\n" + btext(b)).join("")
     + `\n\nIbiza Stardust Radio · Cala Llonga s.n., 07849 Ibiza\nhttps://www.instagram.com/ibizastardustradio`;
   return { subject, html, text };

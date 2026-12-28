@@ -156,4 +156,12 @@ export const M = [
   "Regalo de {from}",
   "¿Preguntas sobre tu regalo? Escribe a info@ibizastardustradio.com.",
   "¡Gracias por tu regalo!",
+  "Tu pedido {nr} está confirmado",
+  "¡Gracias por tu pedido!",
+  "gracias por tu pedido {nr}. Ya está pagado y ahora pasa a impresión. Te enviaremos por correo el enlace de seguimiento en cuanto tu paquete esté en camino.",
+  "Tu pedido {nr} está en camino",
+  "Tu paquete está en camino",
+  "buenas noticias: tu pedido {nr} ha sido enviado.",
+  "buenas noticias: la primera parte de tu pedido {nr} ha sido enviada. El resto llega en otro paquete y recibirás otro correo cuando esté en camino.",
+  "Recibes este correo porque hiciste un pedido en la ISR Shop.",
 ];

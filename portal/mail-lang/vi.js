@@ -156,4 +156,12 @@ export const M = [
   "Quà từ {from}",
   "Có câu hỏi về món quà? Hãy viết đến info@ibizastardustradio.com.",
   "Cảm ơn món quà của bạn!",
+  "Đơn hàng {nr} của bạn đã được xác nhận",
+  "Cảm ơn bạn đã đặt hàng!",
+  "cảm ơn bạn đã đặt đơn hàng {nr}. Đơn đã được thanh toán và giờ sẽ được đem in. Chúng tôi sẽ gửi liên kết theo dõi qua email ngay khi kiện hàng lên đường.",
+  "Đơn hàng {nr} của bạn đang trên đường",
+  "Kiện hàng của bạn đang trên đường",
+  "tin vui: đơn hàng {nr} của bạn đã được gửi đi.",
+  "tin vui: phần đầu của đơn hàng {nr} đã được gửi đi. Phần còn lại sẽ đến trong một kiện khác, và bạn sẽ nhận thêm một email khi kiện đó lên đường.",
+  "Bạn nhận được email này vì bạn đã đặt hàng tại ISR Shop.",
 ];

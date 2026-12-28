@@ -156,4 +156,12 @@ export const M = [
   "Hadiah dari {from}",
   "Ada pertanyaan tentang hadiahmu? Tulis ke info@ibizastardustradio.com.",
   "Terima kasih atas hadiahmu!",
+  "Pesananmu {nr} sudah dikonfirmasi",
+  "Terima kasih atas pesananmu!",
+  "terima kasih atas pesananmu {nr}. Pesanan sudah dibayar dan sekarang masuk ke proses cetak. Kami akan mengirimkan tautan pelacakan lewat email begitu paketmu dalam perjalanan.",
+  "Pesananmu {nr} sedang dalam perjalanan",
+  "Paketmu sedang dalam perjalanan",
+  "kabar baik: pesananmu {nr} sudah dikirim.",
+  "kabar baik: bagian pertama dari pesananmu {nr} sudah dikirim. Sisanya datang dalam paket lain, dan kamu akan menerima email lagi saat paket itu dikirim.",
+  "Kamu menerima email ini karena kamu memesan di ISR Shop.",
 ];

@@ -156,4 +156,12 @@ export const M = [
   "Darilo od {from}",
   "Imaš vprašanja o darilu? Piši na info@ibizastardustradio.com.",
   "Hvala za tvoje darilo!",
+  "Tvoje naročilo {nr} je potrjeno",
+  "Hvala za naročilo!",
+  "hvala za tvoje naročilo {nr}. Plačano je in gre zdaj v tisk. Takoj ko bo tvoj paket na poti, ti po e-pošti pošljemo povezavo za sledenje.",
+  "Tvoje naročilo {nr} je na poti",
+  "Tvoj paket je na poti",
+  "dobra novica: tvoje naročilo {nr} je odposlano.",
+  "dobra novica: prvi del tvojega naročila {nr} je odposlan. Preostanek pride v drugem paketu, in ko bo na poti, dobiš še eno e-pošto.",
+  "To e-pošto prejemaš, ker imaš naročilo v ISR Shopu.",
 ];
