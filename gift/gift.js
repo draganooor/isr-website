@@ -8,6 +8,11 @@ import { auth, authM, db, fsM, st, stM, $, esc, shrink } from "../portal/fb.js";
 import { t, LANG, PAYPAL_LOCALE, languageMenu } from "./i18n.js?v=2";
 import { drawCard, eur } from "./card.js?v=2";
 
+// Stripe shows Apple Pay only in Safari / on iOS and Google Pay only in Chromium browsers, so only show the one that can work here.
+const wallet = window.ApplePaySession ? "apple-pay" : /Chrome\//.test(navigator.userAgent) ? "google-pay" : "";
+const payIcons = () => [wallet, "visa", "mastercard", "amex", "diners", "discover", "jcb", "unionpay"].filter(Boolean)
+  .map((n) => `<img src="../img/pay/${n}.svg" alt=""${n === wallet ? ' class="wal"' : ""}>`).join("");
+
 const main = $("#gift"), to = new URLSearchParams(location.search).get("to") || "";
 languageMenu(null, $("#lang"));
 document.title = `${t("Shop voucher")} · Ibiza Stardust Radio`;
@@ -71,7 +76,7 @@ async function start() {
       <h2 style="margin-top:30px">${esc(t("Your gift card"))}</h2><canvas id="gCard" role="img" aria-label="${esc(t("Your gift card"))}"></canvas>
       <label for="gMail">${esc(t("Your email"))}</label><p class="mute small hint">${esc(t("We send the gift card to you as well."))}</p>
       <input id="gMail" type="email" maxlength="120" autocomplete="email" required>
-      <div style="max-width:360px;margin-top:22px"><button type="button" class="btn hidden" id="gPay" style="width:100%;margin:0 0 14px">${esc(t("Pay by card"))}</button><div id="gPP"></div></div>
+      <div style="max-width:360px;margin-top:22px"><button type="button" class="btn hidden" id="gPay" aria-label="${esc(t("Pay by card"))}">${payIcons()}</button><div id="gPP"></div></div>
       <p class="msg" id="gMsg" role="status"></p>
     </form>
     <p class="mute small">${esc(t("Questions about your gift? Write to info@ibizastardustradio.com."))} <a href="../legal/">${esc(t("Legal notice and privacy"))}</a></p>`;
