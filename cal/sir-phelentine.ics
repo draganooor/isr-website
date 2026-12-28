@@ -7,20 +7,4 @@ X-WR-CALNAME:Sir Phelentine · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of Sir Phelentine on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
-BEGIN:VEVENT
-UID:sir-phelentine-20261224T1700@ibizastardustradio
-DTSTAMP:20261025T160000Z
-DTSTART:20261224T160000Z
-DTEND:20261224T170000Z
-SUMMARY:Sir Phelentine on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
-URL:https://ibizastardustradio.com/#dj-sir-phelentine
-LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:Sir Phelentine starts in 15 minutes
-END:VALARM
-END:VEVENT
 END:VCALENDAR

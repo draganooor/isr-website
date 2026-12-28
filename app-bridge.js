@@ -25,7 +25,13 @@
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   document.documentElement.classList.add("isr-app");
   var css = document.createElement("style");
-  css.textContent = ".isr-app #app,.isr-app [data-app-store],.isr-app .app-btns{display:none!important}";
+  css.textContent = ".isr-app #app,.isr-app [data-app-store],.isr-app .app-btns{display:none!important}"
+    // no grey tap box under buttons and links (Android WebView); keyboard focus stays visible (:focus-visible)
+    + ".isr-app *{-webkit-tap-highlight-color:transparent}"
+    // Android WebView (older phones, Dragan's test 26.12.2026): the frosted glass (backdrop-filter) over the moving
+    // header photos draws as grey/black boxes and leaves panels empty. In the app: plain tinted panels instead.
+    + (platform === "android" ? ".isr-app *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"
+      + ".isr-app .player{background:rgba(18,18,20,.74)!important}.isr-app .onpill{background:rgba(0,0,0,.6)!important}" : "");
   document.head.appendChild(css);
 
   var tokenP = null;
@@ -105,7 +111,9 @@
   if (AUDIO) document.addEventListener("DOMContentLoaded", function () {
     var a = document.getElementById("audio");
     var txt = function (id) { var x = document.getElementById(id); return x ? x.textContent.trim() : ""; };
-    var info = function () { return { title: txt("npTitle") || "Ibiza Stardust Radio", text: txt("npArtist") || "Live" }; };
+    // cover of the current track for the player on the lock screen (app 2.0.2+; older versions ignore it)
+    var cover = function () { var c = document.getElementById("npCover"), m = c && /url\(["']?([^"')]+)/.exec(c.style.backgroundImage || ""); try { return m ? new URL(m[1], location.href).href : ""; } catch (e) { return ""; } };
+    var info = function () { var o = { title: txt("npTitle") || "Ibiza Stardust Radio", text: txt("npArtist") || "Live" }, c = cover(); if (c) o.cover = c; return o; };
     var playBtn = function () { var b = document.querySelector("[data-play]"); if (b) b.click(); };
     var site = false, adopt = false; // site: the page shows "playing"; adopt: next play() only syncs the page
     var ended = function () { if (site) playBtn(); }; // stopped from the notification, or the stream broke
@@ -127,6 +135,8 @@
     a.load = function () {};
     var np = document.getElementById("npTitle");
     if (np) new MutationObserver(function () { if (site) AUDIO.update(info()).catch(function () {}); }).observe(np, { childList: true, characterData: true, subtree: true });
+    var nc = document.getElementById("npCover");
+    if (nc) new MutationObserver(function () { if (site) AUDIO.update(info()).catch(function () {}); }).observe(nc, { attributes: true, attributeFilter: ["style"] });
     }
   });
 })();

@@ -7,4 +7,21 @@ X-WR-CALNAME:Spee Deejay · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of Spee Deejay on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:spee-deejay-20270123T1600@ibizastardustradio
+DTSTAMP:20261124T150000Z
+DTSTART:20270123T150000Z
+DTEND:20270123T160000Z
+SUMMARY:Spee Deejay on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-spee-deejay
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Spee Deejay starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

@@ -1,18 +1,17 @@
 // Admin page for Dragan: new shows, promo material, resident invitations. Profile changes need no approval (Dragan 08.12.2026).
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
-import { welcomeMail } from "../portal/welcome-mail.js";
-import { requestDeclineMail } from "../portal/access-mail.js";
-import { startGuests } from "./guests.js?v=15";
-import { startTracks, endTracks } from "./tracks.js?v=7";
-import { startWheel } from "./wheel.js?v=64";
+import { queueMail } from "../portal/mail-queue.js?v=1";
+import { startGuests } from "./guests.js?v=16";
+import { startTracks, endTracks } from "./tracks.js?v=8";
+import { startWheel } from "./wheel.js?v=71";
 import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";
 import { startListeners } from "./listeners.js?v=1";
 import { startTranslateKey } from "./translate.js?v=1";
-import { startPhotos } from "./photos.js?v=1";
+import { startPhotos } from "./photos.js?v=2";
 import { startActivity, stopActivity } from "../portal/activity.js?v=2";
-import { startLog } from "./activity.js?v=3";
-import { startSignups } from "./signups.js?v=3";
+import { startLog } from "./activity.js?v=4";
+import { startSignups } from "./signups.js?v=4";
 import { startResidents, setLogins, setFirstLogins, drawResidents } from "./residents.js?v=6";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
@@ -177,7 +176,7 @@ $("#blockForm").addEventListener("submit", async e => {
 // community chat: same view as the residents, plus moderation; ISR's fixed texts in German (resident/lang-3.js, column 0)
 let COMM = null;
 async function startComm() {
-  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=40"), import("../resident/lang-3.js?v=71")]);
+  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=40"), import("../resident/lang-3.js?v=78")]);
   const t = (s, v) => { let o = (S3[s] || [])[0] || s; if (v) o = o.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m); return o; };
   const tab = document.querySelector('[data-tab="community"]');
   COMM = startCommunity({ root: $("#community"), tab, me: auth.currentUser, acc: null, admin: true, t, tn: (n, a, b) => t(n === 1 ? a : b, { n }), LOC: "de-DE", LANG: "de" });
@@ -339,13 +338,13 @@ document.addEventListener("click", async e => {
     if (d.aired) {
       if (!confirm("Show ist bei Radio King? Die Datei wird dann hier gelöscht.")) return;
       const x = SHOWS[d.aired];
-      if (x.path) await stM.deleteObject(stM.ref(st, x.path)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
+      for (const p of [x.path, x.coverPath]) if (p) await stM.deleteObject(stM.ref(st, p)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
       await fsM.updateDoc(fsM.doc(db, "shows", d.aired), { status: "done", path: "", doneAt: fsM.serverTimestamp() });
     }
     if (d.delshow) {
       const x = SHOWS[d.delshow];
       if (!confirm(`„${x.name} · ${x.title}“ ganz löschen? Die Datei und der Eintrag verschwinden, es geht nichts an Radio King.`)) return;
-      if (x.path) await stM.deleteObject(stM.ref(st, x.path)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
+      for (const p of [x.path, x.coverPath]) if (p) await stM.deleteObject(stM.ref(st, p)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
       await fsM.deleteDoc(fsM.doc(db, "shows", d.delshow));
     }
     if (d.posted) await fsM.updateDoc(fsM.doc(db, "promo", d.posted), { status: "done", doneAt: fsM.serverTimestamp() });
@@ -361,12 +360,12 @@ document.addEventListener("click", async e => {
       const dj = DJS.find(r => r.slug === x.slug) || { name: x.name, slug: x.slug, isNew: true };
       await fsM.setDoc(fsM.doc(db, "access", d.reqok), { slug: dj.slug, name: dj.name, email: x.email, isNew: !!dj.isNew, disabled: false, via: "request", t: fsM.serverTimestamp() });
       await fsM.updateDoc(ref, { status: "approved", doneAt: fsM.serverTimestamp() });
-      await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: welcomeMail({ name: dj.name, link: SITE + "resident/", site: SITE, self: true }), kind: "welcome", t: fsM.serverTimestamp() });
+      await queueMail(db, fsM, "welcome", { name: dj.name, link: SITE + "resident/", site: SITE, self: true }, { to: x.email, kind: "welcome" });
     }
     if (d.reqno && confirm("Anmeldung ablehnen? Der DJ bekommt eine kurze Mail, dass er sich bei uns auf Instagram melden soll.")) {
       const ref = fsM.doc(db, "requests", d.reqno), x = (await fsM.getDoc(ref)).data();
       await fsM.updateDoc(ref, { status: "declined", doneAt: fsM.serverTimestamp() });
-      await fsM.addDoc(fsM.collection(db, "mail"), { to: x.email, message: requestDeclineMail({ name: x.name, site: SITE }), kind: "access-declined", t: fsM.serverTimestamp() });
+      await queueMail(db, fsM, "access-declined", { name: x.name, site: SITE }, { to: x.email, kind: "access-declined" });
     }
     if (d.copylink) { await navigator.clipboard.writeText(d.copylink); t.textContent = "Kopiert ✓"; }
     if (d.resend) {
@@ -390,7 +389,7 @@ const SITE = new URL("../", location.href).href;
 const inviteLink = token => `${SITE}resident/?invite=${token}`;
 async function sendWelcome(email, name, token) {
   const link = inviteLink(token);
-  await fsM.addDoc(fsM.collection(db, "mail"), { to: email, message: welcomeMail({ name, link, site: SITE }), kind: "welcome", t: fsM.serverTimestamp() });
+  await queueMail(db, fsM, "welcome", { name, link, site: SITE }, { to: email, kind: "welcome" });
   return link;
 }
 

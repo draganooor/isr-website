@@ -117,6 +117,9 @@ service cloud.firestore {
       allow get: if resource.data.t > request.time - duration.value(30, 'd');
       allow create: if admin();
       allow delete: if admin() || (signedIn() && request.auth.uid == resource.data.uid);
+      // the welcome page notes once that the link was opened (Dragan 25.12.2026): only the field openedAt, only now, only once
+      allow update: if resource.data.t > request.time - duration.value(30, 'd') && !('openedAt' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['openedAt']) && request.resource.data.openedAt == request.time;
     }
     // self sign-up (resident/app.js): a login asks to be linked to a resident page. The calendar sync emails a confirmation
     // link from ISR's own address, marks the request "verified" once the link was opened, then links the page by itself when
@@ -124,6 +127,16 @@ service cloud.firestore {
     // the admin page. Only the sync sets verified, check, checkedAt, notifiedAt and verifySentAt.
     function reqFields(r) { return r.name is string && r.name.size() > 0 && r.name.size() <= 80
       && r.slug is string && r.slug.matches('[a-z0-9-]{1,80}') && r.known is bool; }
+    // "Delete my account" in Mission Control (Dragan 26.12.2026, resident/app.js deleteBox): the login asks once,
+    // scripts/account_delete.py mails ISR, ISR deletes everything by hand and confirms by email
+    match /deleteRequests/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow create: if member() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 't'])
+        && request.resource.data.uid == uid && request.resource.data.email is string && request.resource.data.email.size() <= 200
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120 && request.resource.data.t == request.time;
+      allow update, delete: if admin();
+    }
     match /requests/{uid} {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
       allow create: if signedIn() && request.auth.uid == uid && request.auth.token.email is string
@@ -147,14 +160,31 @@ service cloud.firestore {
     match /announceOut/{id} {
       allow read, write: if admin();
     }
+    // web version of a mail in any language (mail/index.html): readable for whoever has the random id from the link on top of
+    // the mail, never listed. No login or booking keys in it (portal/mails.js); the scripts write with the service account.
+    match /mailweb/{id} {
+      allow get: if resource.data.until > request.time;
+      allow create: if admin();
+    }
     // outgoing emails, sent by the "Trigger Email" extension
     match /mail/{id} {
       allow create: if admin();
       allow read: if admin();
     }
+    // ticks "Mixcloud" / "SoundCloud" in the show upload, with their own genre and description (archive_drive.from_shows)
+    function pubOk() { return (!('pub' in request.resource.data) && !('pubOpen' in request.resource.data))
+      || (request.resource.data.pubOpen == true
+        && request.resource.data.pub.keys().hasOnly(['mixcloud', 'soundcloud', 'genre', 'description'])
+        && request.resource.data.pub.mixcloud is bool && request.resource.data.pub.soundcloud is bool
+        && request.resource.data.pub.genre is string && request.resource.data.pub.genre.size() <= 120
+        && request.resource.data.pub.description is string && request.resource.data.pub.description.size() <= 1000); }
     match /shows/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create: if ownNew();
+      // driveId, airedAt and mixcloudKey are only ever written by the calendar sync
+      allow create: if ownNew() && pubOk()
+        // the optional cover (Dragan 26.12.2026): only a file this DJ uploaded; coverLink is written by archive_drive
+        && (!('coverPath' in request.resource.data) || request.resource.data.coverPath.matches('promo/' + request.auth.uid + '/[^/]+'))
+        && !request.resource.data.keys().hasAny(['coverLink', 'driveId', 'driveLink', 'sheetRow', 'airedAt', 'mixcloudKey', 'mixcloudPublic']);
       allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new');
       // the DJ adds a missing Instagram caption (or a new promo photo, see promo) to a show that still lies ahead:
       // only caption and the flag promoDirty, which tells archive_drive.promotion to refresh the promotion row
@@ -301,6 +331,24 @@ service cloud.firestore {
         && request.resource.data.status == 'new' && request.resource.data.t == request.time;
       allow update, delete: if admin();
     }
+    // Mini shop with the resident's own DJ name (Dragan 26.12.2026, resident/merch.js). Written with the PayPal order before
+    // the payment; scripts/merch_orders.py works out the price itself, checks PayPal and orders at Printful.
+    match /merchOrders/{id} {
+      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if resident() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'items', 'ship', 'order', 'status', 't', 'credit', 'voucher'])
+        && (!('voucher' in request.resource.data) || (request.resource.data.voucher is string && request.resource.data.voucher.size() <= 80))
+        && (!('credit' in request.resource.data) || (request.resource.data.credit is int && request.resource.data.credit >= 0 && request.resource.data.credit <= 200000))
+        && request.resource.data.items is list && request.resource.data.items.size() > 0 && request.resource.data.items.size() <= 20
+        && request.resource.data.ship.keys().hasOnly(['name', 'address1', 'address2', 'city', 'state', 'zip', 'country', 'phone', 'email'])
+        && request.resource.data.ship.name is string && request.resource.data.ship.name.size() <= 100
+        && request.resource.data.ship.address1 is string && request.resource.data.ship.address1.size() <= 120
+        && request.resource.data.ship.country is string && request.resource.data.ship.country.size() == 2
+        && request.resource.data.order is string && request.resource.data.order.size() <= 64
+        && request.resource.data.status == 'new' && request.resource.data.t == request.time;
+      allow update, delete: if admin();
+    }
     // Fast-Track invitations (Dragan 20.12.2026, scripts/referrals.py, resident/referral.js): one personal code per
     // resident. Anyone may open a code (the friend's mix form shows who invited them), only its resident sees the list.
     match /refCodes/{code} {
@@ -316,7 +364,31 @@ service cloud.firestore {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow write: if false;
     }
-    // credit per login {earned, pending, spent, available} in euros, written only by scripts/referrals.py
+    // Shop voucher as a gift for a resident (Dragan 27.12.2026, gift/gift.js): anyone with the resident's link (code) writes it
+    // before the payment (by card through Stripe, or with the PayPal order). The id is the secret code on the card. Only scripts/gifts.py marks it paid.
+    match /gifts/{id} {
+      function g() { return request.resource.data; }
+      allow read: if admin() || (signedIn() && resource.data.get('uid', '') == request.auth.uid);
+      allow create: if signedIn() && id.matches('ISR(-[A-Z2-9]{4}){3}') && g().by == request.auth.uid
+        && g().keys().hasOnly(['code', 'amount', 'from', 'message', 'email', 'lang', 'send', 'card', 'by', 'pay', 'order', 'status', 't'])
+        && g().code is string && g().code.matches('[A-Za-z0-9_-]{8,40}') && exists(/databases/$(db)/documents/refCodes/$(g().code))
+        // whole euros; 1 € only for the test login, to try a real payment
+        && g().amount is int && ((g().amount >= 35 && g().amount <= 500)
+            || (g().amount == 1 && get(/databases/$(db)/documents/refCodes/$(g().code)).data.slug == 'isr-test'))
+        && g().from is string && g().from.size() <= 60 && g().message is string && g().message.size() <= 300
+        && g().email is string && g().email.matches('[^@ ]+@[^@ ]+[.][^@ ]+') && g().email.size() <= 120
+        && g().lang is string && g().lang.size() == 2 && g().send is bool
+        && g().card == 'gifts/' + request.auth.uid + '/' + id + '.jpg'
+        && g().order is string && g().order.size() <= 64 && ((g().pay == 'paypal' && g().order.size() > 0) || (g().pay == 'card' && g().order == ''))
+        && g().status == 'new' && g().t == request.time;
+      // a surprise nobody has got yet: the giver can still have it emailed, or the resident it is for enters the code
+      allow update: if admin() || (signedIn() && !('uid' in resource.data) && (
+        (resource.data.by == request.auth.uid && g().send == true && g().diff(resource.data).affectedKeys().hasOnly(['send']))
+        || (resident() && resource.data.status == 'paid' && resource.data.get('to', '') == request.auth.uid
+            && g().uid == request.auth.uid && g().diff(resource.data).affectedKeys().hasOnly(['uid']))));
+      allow delete: if admin();
+    }
+    // credit per login {earned, pending, spent, available, refund} in euros, written only by scripts/referrals.py
     match /wallet/{uid} {
       allow read: if admin() || (signedIn() && request.auth.uid == uid);
       allow write: if false;
@@ -779,6 +851,16 @@ service cloud.firestore {
       allow create, update: if commIn() && uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['slug', 'name', 't', 'langNote', 'chatTip', 'news']) && request.resource.data.slug == acc().slug
         && request.resource.data.name == acc().name && request.resource.data.t == request.time;
+      allow write: if admin();
+    }
+    // Android or iPhone (Dragan 27.12.2026, portal/phone.js): each resident's own answer, read by ISR only
+    match /residentPhone/{uid} {
+      allow read: if admin() || (signedIn() && uid == request.auth.uid);
+      allow create, update: if resident() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['phone', 'told', 'app', 'slug', 'name', 't'])
+        && request.resource.data.phone in ['android', 'ios'] && request.resource.data.get('told', false) is bool
+        && request.resource.data.get('app', false) is bool && request.resource.data.slug == acc().get('slug', '')
+        && request.resource.data.name == acc().get('name', '') && request.resource.data.t == request.time;
       allow write: if admin();
     }
     match /communityMod/{uid} {
