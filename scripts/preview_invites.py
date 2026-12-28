@@ -347,6 +347,8 @@ def main():
 
     n = {"former": 0, "no email": 0, "email from MailerLite": 0, "not active in MailerLite": 0, "pays again": 0, "excluded": 0, "always active": 0, "already invited": 0, "guest login": 0,
          "locked by ISR": 0, "active login": 0, "to invite": 0, "sent": 0}
+    from contacts import blocked, key as contact_key
+    gone = blocked(fs)
     seen = set()
     todo = []
     for m in ms:
@@ -383,6 +385,8 @@ def main():
                 n["locked by ISR"] += 1; continue
             if not a.get("disabled"):
                 n["active login"] += 1; continue
+        if contact_key(mail) in gone:  # unsubscribed or undeliverable (contact database, scripts/contacts.py)
+            n["unsubscribed or undeliverable"] = n.get("unsubscribed or undeliverable", 0) + 1; continue
         if not domain_ok(mail):  # dead domain: the mail server rejects it ("Domain not found"), 4 of the first 100 (25.12.)
             n["dead domain"] = n.get("dead domain", 0) + 1; continue
         todo.append((m, p, uid, a))
