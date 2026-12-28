@@ -12,7 +12,7 @@ from sync_calendar import session
 from paypal_donations import FS, _val, _enc
 from activity_log import log as act
 
-SKIP = {"mail", "mailweb", "activity", "access", "listenerLive", "listenerReports", "spins", "follows", "appDevices"}
+SKIP = {"mail", "mailweb", "activity", "access", "listenerLive", "listenerReports", "follows", "appDevices"}
 PARENTS = {"community", "dms", "board", "likes"}  # the only documents with subcollections that hold per-DJ data  # sent mails and the log stay as they are; access is handled below
 
 
@@ -75,18 +75,34 @@ def main():
               [p.replace(nu, "<new uid>") for p, _, _ in h])
     if mode != "apply":
         print("dry run, nothing changed"); return
-    unknown = set(hits) - {"communityMembers", "residentPush", "communityPush", "requests", "pwreq", "langs", "calbook", "bookrules"}
-    if unknown:
-        sys.exit(f"stopped: data in {sorted(unknown)} needs a look first")
-    for c, h in hits.items():  # only small per-login docs: keyed by uid, copied onto the old uid unless it already has one
+    # derived lists the sync jobs rebuild every few minutes from the logins (resident list, visibility, archive matches)
+    derived = {"adminconfig", "archiveDrive", "public", "private", "bookrules"}
+    def swap(v):
+        if isinstance(v, str): return v.replace(nu, ou)
+        if isinstance(v, dict): return {k: swap(x) for k, x in v.items()}
+        if isinstance(v, list): return [swap(x) for x in v]
+        return v
+    for c, h in hits.items():
         for path, idhit, _ in h:
-            if idhit and path.endswith("/" + nu):
-                tgt = path[: -len(nu)] + ou
-                if fs.get(tgt) is None:
+            last = path.rsplit("/", 1)[-1]
+            if c in derived:
+                if path == "private/spinIssued":  # this month's spin ticket moves with the login (below)
                     r = s.get(f"{base}/{path}", timeout=30); r.raise_for_status()
-                    s.patch(f"{base}/{tgt}", json={"fields": r.json().get("fields", {})}, timeout=30).raise_for_status()
+                    s.patch(f"{base}/{path}", json={"fields": swap(r.json().get("fields", {}))}, timeout=30).raise_for_status()
+                elif c == "bookrules":
+                    s.delete(f"{base}/{path}", timeout=30).raise_for_status()  # booking_rules.py writes it for the old uid
+                continue
+            if last == nu or last.startswith(nu + "_"):  # per-login docs (spins, bookcount, communityMembers, ...)
+                tgt = path.rsplit("/", 1)[0] + "/" + last.replace(nu, ou)
+                r = s.get(f"{base}/{path}", timeout=30); r.raise_for_status()
+                if fs.get(tgt) is None:
+                    s.patch(f"{base}/{tgt}", json={"fields": swap(r.json().get("fields", {}))}, timeout=30).raise_for_status()
                 s.delete(f"{base}/{path}", timeout=30).raise_for_status()
-            print("moved", c)
+                print("moved", c)
+            else:  # a document that mentions the new login: point it at the old one
+                r = s.get(f"{base}/{path}", timeout=30); r.raise_for_status()
+                s.patch(f"{base}/{path}", json={"fields": swap(r.json().get("fields", {}))}, timeout=30).raise_for_status()
+                print("repointed", c)
     mail = na["email"].strip().lower()
     d = s.post(f"{idt}/accounts:delete", json={"localId": nu}, timeout=30)
     if not d.ok and "USER_NOT_FOUND" not in d.text:
@@ -94,7 +110,9 @@ def main():
     s.post(f"{idt}/accounts:update", json={"localId": ou, "email": mail, "emailVerified": True, "disableUser": False}, timeout=30).raise_for_status()
     now = dt.datetime.now(dt.timezone.utc)
     back = {"role": "resident", "previewBackAt": now} if oa.get("role") == "preview" else {}
-    fs.set(f"access/{ou}", {"email": mail, "emailBy": "admin", "pid": new_pid, "disabled": False, "disabledBy": "", **back})
+    # the new login carries the DJ name and slug from Patreon (the old one was made from the email); the archive uses that slug
+    named = {k: na[k] for k in ("name", "slug") if na.get(k)}
+    fs.set(f"access/{ou}", {"email": mail, "emailBy": "admin", "pid": new_pid, "disabled": False, "disabledBy": "", **named, **back})
     s.delete(f"{base}/access/{nu}", timeout=30).raise_for_status()
     act(fs, "account", "Rückkehrer mit neuem Patreon-Konto: alter Login auf neue E-Mail und Mitgliedschaft umgestellt, leerer neuer Login entfernt",
         uid=ou, slug=oa.get("slug"), name=oa.get("name"), ref=f"access/{ou}")
