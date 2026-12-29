@@ -1,0 +1,19 @@
+name: Story to Resident Chat (once)
+on:
+  push:
+    branches: [claude/project-thread-v6qs8h]
+    paths: [.github/workflows/story-once.yml]
+permissions:
+  contents: read
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth
+      - run: cd scripts && python -u story_community.py marco-carola-music-on-pacha-ibiza-new-years-eve-2026
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
