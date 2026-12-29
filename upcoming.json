@@ -545,6 +545,14 @@
    "ics": "cal/show/dj-du-jour-20270218T1400.ics"
   }
  ],
+ "dj-ellis-dee": [
+  {
+   "start": "2027-01-13T18:00:00+01:00",
+   "end": "2027-01-13T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-ellis-dee-20270113T1700.ics"
+  }
+ ],
  "dj-erikk-raphael": [
   {
    "start": "2027-01-02T20:00:00+01:00",
