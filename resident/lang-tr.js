@@ -826,5 +826,7 @@ export const T = [
 /*823*/ "Ancak radyo yayınından sonra yüklenir",
 /*824*/ ". Mixcloud'daki host davetimizi bir kez kabul et, şovların kendi Mixcloud profilinde de görünsün.",
 /*825*/ "Host davetini kabul et",
-/*826*/ "Bu ses dosyası bozuk veya eksik (yalnızca {min} dk müzik). Lütfen mix'ini yeniden dışa aktar ve yeni dosyayı seç.",
+/*826*/ "Etrafa bak ve her şeyi dene. Henüz sipariş verilemiyor: mağaza yakında açılıyor, sana burada, Mission Control'de haber vereceğiz.",
+/*827*/ "Siparişler yakında",
+/*828*/ "Bu ses dosyası bozuk veya eksik (yalnızca {min} dk müzik). Lütfen mix'ini yeniden dışa aktar ve yeni dosyayı seç.",
 ];

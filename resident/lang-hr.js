@@ -826,5 +826,7 @@ export const T = [
 /*823*/ "Učitava se tek nakon emitiranja na radiju",
 /*824*/ ". Jednom prihvati našu pozivnicu za hosta na Mixcloudu i tvoji će se showovi pojavljivati i na tvom vlastitom Mixcloud profilu.",
 /*825*/ "Prihvati pozivnicu za hosta",
-/*826*/ "Ova audiodatoteka je oštećena ili nepotpuna (samo {min} min glazbe). Ponovno izvezi svoj mix i odaberi novu datoteku.",
+/*826*/ "Razgledaj i isprobaj sve. Naručiti još nije moguće: trgovina se uskoro otvara, a javit ćemo ti ovdje u Mission Controlu.",
+/*827*/ "Narudžbe uskoro",
+/*828*/ "Ova audiodatoteka je oštećena ili nepotpuna (samo {min} min glazbe). Ponovno izvezi svoj mix i odaberi novu datoteku.",
 ];

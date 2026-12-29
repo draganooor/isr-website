@@ -353,7 +353,9 @@ service cloud.firestore {
     // the payment; scripts/merch_orders.py works out the price itself, checks PayPal and orders at Printful.
     match /merchOrders/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create: if resident() && request.resource.data.uid == request.auth.uid
+      // before the opening (public/merchShop.open) only the test login can order, everybody else just looks around (Dragan 29.12.2026)
+      allow create: if resident() && (acc().get('test', false) == true || get(/databases/$(db)/documents/public/merchShop).data.open == true)
+        && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
         && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'items', 'ship', 'order', 'status', 't', 'credit', 'voucher'])
         && (!('voucher' in request.resource.data) || (request.resource.data.voucher is string && request.resource.data.voucher.size() <= 80))

@@ -17,11 +17,11 @@
 // accepted, the calendar opens by itself. The texts are in guest/lang/ (gt).
 import { db, fsM, $, esc, upload, shrink, typeOf, safeName, setMsg, niceError } from "../portal/fb.js";
 import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
-import { t, LOC } from "./i18n.js?v=90";
+import { t, LOC } from "./i18n.js?v=91";
 import { t as gt } from "../guest/i18n.js?v=14";
 import { DAMAGED } from "../portal/mp3scan.js?v=1";
 import { mountBooking } from "../guest/booking.js?v=6";
-import { GUEST_MAIL } from "../portal/guest-mail.js?v=4";
+import { GUEST_MAIL } from "../portal/guest-mail.js?v=5";
 
 // what Resident DJs get on each tab a guest can't use
 export const LOCKED = {
