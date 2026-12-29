@@ -355,7 +355,7 @@ async function onAuth(u) {
   if (acc.role === "guest") startPeek(u);
   else if (acc.role === "preview") startPreview(u);
   $("#hello").textContent = t("Hi {name}", { name: acc.name }); watchFans();
-  $("#sDate").min = ibizaDay(); checkDeadline();
+  checkDeadline();
   show("portal"); watchLists(); loadPage(); startSlots();
   if (window.ISRApp?.native && acc.role !== "guest" && acc.role !== "preview") appPush(u.uid);
   deleteBox(u);
@@ -546,7 +546,7 @@ function previewBlocked(e) {
   if (!PREVIEW) return;
   const el = e.target;
   const locked = el.closest?.("[data-panel]") && !OPEN_PANELS.includes(el.closest("[data-panel]").dataset.panel);
-  if (!locked && !el.closest?.("[data-book],[data-unbook],[data-use],#wheelCard,#pushNudge,#portal form")) return;
+  if (!locked && !el.closest?.("[data-book],[data-unbook],#wheelCard,#pushNudge,#portal form")) return;
   if (!locked && el.closest?.("[data-panel=community]")) return; // the chat handles its own reading-only mode
   e.preventDefault(); e.stopImmediatePropagation();
   previewToast();
@@ -755,7 +755,25 @@ function checkDeadline() {
   box.innerHTML = `<b>${t("The deadline for this show has passed.")}</b> ${t("Shows are due by Sunday midnight (Ibiza time) in the week before they air, so for this date the deadline was {date}. You can still submit it and we'll try to get it scheduled, but we can't promise. If it doesn't fit in, we'll play your last submission instead.", { date: esc(deadlineFor(air).sunday) })}`;
   box.classList.remove("hidden");
 }
-$("#sDate").addEventListener("change", checkDeadline);
+// the air date is always one of the DJ's own booked slots (Dragan 29.12.2026: a show was sent for another DJ's slot).
+// Own slots = booked here, Koalendar, fixed slots and guest slots from the station calendar (MINE, showMine).
+let SLOTS_IN = false, CAL_IN = false; // both lists have arrived
+function pickSlot(id) {
+  const x = MINE.find(m => m.id === id);
+  $("#sSlot").value = x ? id : "";
+  $("#sDate").value = x ? x.date : ""; $("#sTime").value = x ? `${pad(x.hour)}:00` : "";
+  checkDeadline(); drawPostInfo();
+}
+function drawSlotPick() {
+  const sel = $("#sSlot"), cur = sel.value, ready = SLOTS_IN && CAL_IN;
+  sel.innerHTML = MINE.length ? `<option value="">${esc(t("Choose the hour…"))}</option>` + MINE.map(x => `<option value="${esc(x.id)}">${esc(shortDay(x.date))} · ${esc(hourLabel(x.hour))}</option>`).join("")
+    : `<option value="">${esc(t(ready ? "No slots booked yet." : "Loading…"))}</option>`;
+  sel.disabled = !MINE.length;
+  $("#sNoSlot").classList.toggle("hidden", !ready || !!MINE.length);
+  pickSlot(cur);
+}
+$("#sSlot").addEventListener("change", () => pickSlot($("#sSlot").value));
+$("#sGoBook").addEventListener("click", () => document.querySelector('[data-tab="book"]').click());
 const ibizaClock = () => { const el = $("#sIbiza"); if (el) el.textContent = t("Right now it's {time} in Ibiza.", { time: new Date().toLocaleTimeString(LOC, { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }) }); };
 ibizaClock(); setInterval(ibizaClock, 30000);
 // Instagram promo time (Dragan, 13.12.2026): residents choose day and time of their Instagram post themselves (Ibiza time).
@@ -798,7 +816,7 @@ function drawPostInfo() {
   const std = new Date(show.getTime() - 3 * 864e5);
   el.innerHTML = std.getTime() > Date.now() + POST_LEAD ? t("Standard: your promo goes out on {when}.", { when: atHTML(std) }) : esc(t("Standard: 3 days before is already past, so your promo goes out as soon as possible."));
 }
-["#sWhen", "#sPostDate", "#sPostTime", "#sDate", "#sTime"].forEach(id => { $(id).addEventListener("change", drawPostInfo); $(id).addEventListener("input", drawPostInfo); });
+["#sWhen", "#sPostDate", "#sPostTime"].forEach(id => { $(id).addEventListener("change", drawPostInfo); $(id).addEventListener("input", drawPostInfo); });
 drawPostInfo();
 // Mixcloud / SoundCloud ticks (Dragan 25.12.2026): genre and description only appear, and are only needed, with a tick.
 // The Basic residency has no SoundCloud (TIER_TEXT), so it only sees Mixcloud.
@@ -918,6 +936,7 @@ $("#showForm").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("#sMsg"), btn = $("#sBtn");
   if (!job) return setMsg(msg, "Please choose your audio file.", "err");
+  if (!$("#sDate").value) { setMsg(msg, MINE.length ? "Choose the hour…" : "No slots booked yet.", "err"); return $("#sSlot").focus(); }
   const c = updateCount(), photo = $("#pFiles").files[0];
   if (c.at > 20) return setMsg(msg, "Please tag at most 20 artists in your caption.", "err");
   if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
@@ -957,8 +976,8 @@ $("#showForm").addEventListener("submit", async e => {
     job = null;
     const slot = pushSlot($("#sDate").value, $("#sTime").value);
     setMsg(msg, "");
-    $("#sLate").classList.add("hidden"); $("#sDate").value = "";
-    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; $("#pFiles").value = ""; $("#sCover").value = ""; showCover = null; updateCount();
+    pickSlot("");
+    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sCap").value = ""; $("#pFiles").value = ""; $("#sCover").value = ""; showCover = null; updateCount();
     $("#sWhen").value = ""; $("#sPostDate").value = ""; $("#sPostTime").value = ""; drawPostInfo();
     $("#sMix").checked = $("#sSnd").checked = false; $("#sGenre").value = $("#sDesc").value = $("#sHost").value = ""; drawPubBox();
     $("#sBar").hidden = true; setMsg($("#sFileMsg"), ""); $("#sCancel").classList.add("hidden");
@@ -1142,8 +1161,8 @@ const weekFull = date => {
 };
 // a slot must be at least "notice" days away
 const tooSoon = (date, h) => { const n = ibizaNow(), d = tierNotice(SLOTCFG, PLAN()); return `${date}_${pad(h)}` <= `${addDays(n.date, d)}_${pad(n.hour)}`; };
-const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
 const shortDay = d => new Date(d + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
 // the resident's own clock time for an Ibiza hour, only as a hint for DJs abroad (Dragan, 09.12.2026: bold times stay Ibiza time)
 function localTime(date, hour) {
   const guess = new Date(`${date}T${pad(hour)}:00:00Z`);
@@ -1164,10 +1183,10 @@ function startSlots() {
   // bookings in the station calendar that were not made here (Koalendar, fixed slots): calbook/{uid}, from the calendar sync
   unsub.push(fsM.onSnapshot(fsM.doc(db, "calbook", me.uid), d => {
     CALMINE = (d.exists() ? d.data().items || [] : []).map(x => ({ id: `${x.date}_${pad(x.hour)}`, date: x.date, hour: +x.hour, cal: true, fixed: !!x.fixed, guest: !!x.guest }));
-    showMine();
-  }, () => {}));
+    CAL_IN = true; showMine();
+  }, () => { CAL_IN = true; showMine(); }));
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("uid", "==", me.uid)), s => {
-    SLOTMINE = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    SLOTMINE = s.docs.map(d => ({ id: d.id, ...d.data() })); SLOTS_IN = true;
     showMine();
   }));
   unsub.push(() => weekUnsub && weekUnsub());
@@ -1193,8 +1212,7 @@ function showMine() {
       || `<li class="mute">${t("No slots booked yet.")}</li>`;
     if (MONTH && $("#bCal").childElementCount) drawCal();
     drawPushNudge();
-    $("#sBooked").classList.toggle("hidden", !MINE.length);
-    $("#sBookedList").innerHTML = MINE.map(x => `<button type="button" class="slot" data-use="${esc(x.id)}">${esc(shortDay(x.date))} · ${pad(x.hour)}:00</button>`).join("");
+    drawSlotPick();
 }
 // month calendar like Koalendar: bookable days highlighted, everything else greyed out
 const monthEnd = m => addDays(addDays(m + "-01", 31).slice(0, 7) + "-01", -1);
@@ -1253,14 +1271,9 @@ function tierInfo() {
 $("#bPrev").addEventListener("click", () => { MONTH = addDays(MONTH + "-01", -1).slice(0, 7); SEL = null; watchWeek(); });
 $("#bNext").addEventListener("click", () => { MONTH = addDays(monthEnd(MONTH), 1).slice(0, 7); SEL = null; watchWeek(); });
 document.addEventListener("click", async e => {
-  const b = e.target.closest("[data-book],[data-unbook],[data-use]");
+  const b = e.target.closest("[data-book],[data-unbook]");
   if (!b) return;
   const msg = $("#bMsg");
-  if (b.dataset.use) {
-    const x = MINE.find(m => m.id === b.dataset.use);
-    if (x) { $("#sDate").value = x.date; $("#sTime").value = `${pad(x.hour)}:00`; checkDeadline(); drawPostInfo(); }
-    return;
-  }
   if (b.dataset.book) {
     const [date, hour] = b.dataset.book.split("_");
     const month = date.slice(0, 7), max = maxFor(month), used = LIMMINE().filter(m => m.date.slice(0, 7) === month).length;
