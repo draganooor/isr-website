@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Slotet e tua të rezervuara, prek një për ta përdorur:",
 /*44*/ "Data e transmetimit",
 /*45*/ "Ora e transmetimit (ora e Ibizës)",
-/*46*/ "Zgjidh orën…",
+/*46*/ "Zgjidh slotin…",
 /*47*/ "Përshkrimi për Instagram",
 /*48*/ "Shkruaj diçka personale për miksin dhe përshëndet fansat e tu. Etiketo deri në 20 artistë muzikën e të cilëve luan: kur mësojnë se kënga e tyre është në setin tënd, shpesh dëgjojnë dhe komentojnë në Instagram, gjë që është e shkëlqyer për algoritmin, dhe ndonjëherë të ndjekin edhe ty. Përdor deri në 5 hashtag-ë.",
 /*49*/ "Kur të dalë promovimi yt në Instagram?",

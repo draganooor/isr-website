@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Sinu broneeritud slotid, puuduta ühte, et seda kasutada:",
 /*44*/ "Eetrikuupäev",
 /*45*/ "Eetriaeg (Ibiza aeg)",
-/*46*/ "Vali tund…",
+/*46*/ "Vali slot…",
 /*47*/ "Instagrami tekst",
 /*48*/ "Kirjuta miksi kohta midagi isiklikku ja tervita oma fänne. Märgi kuni 20 artisti, kelle muusikat mängid: kui nad saavad teada, et nende lugu on sinu setis, kuulavad nad sageli kaasa ja kommenteerivad Instagramis, mis on algoritmile väga hea, ja vahel hakkavad nad ka sind jälgima. Kasuta kuni 5 hashtagi.",
 /*49*/ "Millal peaks sinu promo Instagrami minema?",

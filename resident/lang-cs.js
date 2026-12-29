@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Tvé rezervované sloty, klepnutím jeden použiješ:",
 /*44*/ "Datum vysílání",
 /*45*/ "Čas vysílání (ibizský čas)",
-/*46*/ "Vyber hodinu…",
+/*46*/ "Vyber slot…",
 /*47*/ "Popisek na Instagram",
 /*48*/ "Napiš něco osobního o mixu a pozdrav své fanoušky. Označ až 20 umělců, jejichž hudbu hraješ: když zjistí, že je jejich track v tvém setu, často se naladí a komentují na Instagramu, což skvěle pomáhá algoritmu, a někdy tě začnou sledovat. Použij maximálně 5 hashtagů.",
 /*49*/ "Kdy má tvoje promo vyjít na Instagramu?",

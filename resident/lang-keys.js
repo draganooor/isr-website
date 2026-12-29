@@ -47,7 +47,7 @@ export const KEYS = [
 /*43*/ "Your booked slots, tap one to use it:",
 /*44*/ "Air date",
 /*45*/ "Air time (Ibiza time)",
-/*46*/ "Choose the hour…",
+/*46*/ "Choose your slot…",
 /*47*/ "Instagram caption",
 /*48*/ "Write something personal about the mix and say hi to your fans. Tag up to 20 artists whose music you play: when they find out their track is in your set, they often tune in and comment on Instagram, which is great for the algorithm, and sometimes they follow you back. Use up to 5 hashtags.",
 /*49*/ "When should your promo go out on Instagram?",

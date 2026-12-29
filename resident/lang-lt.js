@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Tavo rezervuoti laikai, paliesk vieną, kad jį panaudotum:",
 /*44*/ "Transliacijos data",
 /*45*/ "Transliacijos laikas (Ibisos laiku)",
-/*46*/ "Pasirink valandą…",
+/*46*/ "Pasirink laiką…",
 /*47*/ "Instagram aprašymas",
 /*48*/ "Parašyk ką nors asmeniško apie miksą ir pasveikink savo gerbėjus. Pažymėk iki 20 atlikėjų, kurių muziką groji: sužinoję, kad jų kūrinys yra tavo sete, jie dažnai paklauso ir komentuoja Instagram, o tai puiku algoritmui, kartais jie tave ir seka. Naudok iki 5 grotažymių.",
 /*49*/ "Kada tavo reklama turi pasirodyti Instagram?",

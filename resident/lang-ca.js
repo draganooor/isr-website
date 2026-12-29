@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Els teus slots reservats, toca'n un per fer-lo servir:",
 /*44*/ "Data d'emissió",
 /*45*/ "Hora d'emissió (hora d'Eivissa)",
-/*46*/ "Tria una hora…",
+/*46*/ "Tria un slot…",
 /*47*/ "Descripció d'Instagram",
 /*48*/ "Escriu alguna cosa personal sobre la sessió i saluda els teus fans. Etiqueta fins a 20 artistes la música dels quals punxes: quan veuen que el seu tema és al teu set, sovint escolten i comenten a Instagram, cosa genial per a l'algoritme, i de vegades també et segueixen. Fes servir fins a 5 hashtags.",
 /*49*/ "Quan ha de sortir la teva promo a Instagram?",

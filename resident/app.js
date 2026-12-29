@@ -1,7 +1,7 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
 import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
-import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=88";
+import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=89";
 import { markNew, clearNew } from "./new-tabs.js?v=1";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
@@ -766,7 +766,7 @@ function pickSlot(id) {
 }
 function drawSlotPick() {
   const sel = $("#sSlot"), cur = sel.value, ready = SLOTS_IN && CAL_IN;
-  sel.innerHTML = MINE.length ? `<option value="">${esc(t("Choose the hour…"))}</option>` + MINE.map(x => `<option value="${esc(x.id)}">${esc(shortDay(x.date))} · ${esc(hourLabel(x.hour))}</option>`).join("")
+  sel.innerHTML = MINE.length ? `<option value="">${esc(t("Choose your slot…"))}</option>` + MINE.map(x => `<option value="${esc(x.id)}">${esc(shortDay(x.date))} · ${esc(hourLabel(x.hour))}</option>`).join("")
     : `<option value="">${esc(t(ready ? "No slots booked yet." : "Loading…"))}</option>`;
   sel.disabled = !MINE.length;
   $("#sNoSlot").classList.toggle("hidden", !ready || !!MINE.length);
@@ -936,7 +936,7 @@ $("#showForm").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("#sMsg"), btn = $("#sBtn");
   if (!job) return setMsg(msg, "Please choose your audio file.", "err");
-  if (!$("#sDate").value) { setMsg(msg, MINE.length ? "Choose the hour…" : "No slots booked yet.", "err"); return $("#sSlot").focus(); }
+  if (!$("#sDate").value) { setMsg(msg, MINE.length ? "Choose your slot…" : "No slots booked yet.", "err"); return $("#sSlot").focus(); }
   const c = updateCount(), photo = $("#pFiles").files[0];
   if (c.at > 20) return setMsg(msg, "Please tag at most 20 artists in your caption.", "err");
   if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
