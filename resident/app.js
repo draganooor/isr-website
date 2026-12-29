@@ -1322,11 +1322,12 @@ document.addEventListener("click", async e => {
   }
 });
 
+let drawShows = () => {}; // set in watchLists, also called by setHostInvite
 function watchLists() {
   const mine = c => fsM.query(fsM.collection(db, c), fsM.where("uid", "==", me.uid));
   const sorted = s => s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.t?.seconds || 9e9) - (a.t?.seconds || 9e9));
   let shows = null;
-  const drawShows = () => {
+  drawShows = () => {
     if (shows) $("#showList").innerHTML = shows.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(t(STATUS[x.status]?.[0] || x.status))}</span></h3>
       <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(t(FREQ[x.freq] || "")) : ""}${x.origName || x.fileName ? " · " + esc(x.origName || x.fileName) : ""}</div>
       <div class="mute small">${t("Instagram promo:")} ${x.postAt && ibizaToDate(...x.postAt.split("T")) ? atHTML(ibizaToDate(...x.postAt.split("T"))) : esc(t("3 days before your show (standard)"))}</div>
