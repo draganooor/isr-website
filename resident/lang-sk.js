@@ -826,4 +826,5 @@ export const T = [
 /*823*/ "Nahrá sa až po odvysielaní v rádiu",
 /*824*/ ". Prijmi raz našu pozvánku pre hostiteľov na Mixcloude a tvoje relácie sa objavia aj na tvojom vlastnom profile na Mixcloude.",
 /*825*/ "Prijať pozvánku pre hostiteľa",
+/*826*/ "Tento zvukový súbor je poškodený alebo neúplný (iba {min} min hudby). Exportuj svoj mix znova a vyber nový súbor.",
 ];

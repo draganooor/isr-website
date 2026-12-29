@@ -826,4 +826,5 @@ export const T = [
 /*823*/ "Uploades først efter radioudsendelsen",
 /*824*/ ". Accepter vores host-invitation på Mixcloud én gang, så vises dine shows også på din egen Mixcloud-profil.",
 /*825*/ "Accepter host-invitationen",
+/*826*/ "Denne lydfil er beskadiget eller ufuldstændig (kun {min} min. musik). Eksportér dit mix igen, og vælg den nye fil.",
 ];

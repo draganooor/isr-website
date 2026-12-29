@@ -63,6 +63,7 @@ _mails = {"t": None, "map": {}}
 # Dragan, 10.12.2026: automatic uploads are for the show archive only and stay unlisted; a resident who wants a show
 # publicly on the channel asks for it in the resident area (archive_drive.publish → ISR's uploader), as with the old form
 AUTO_PUBLIC = False
+MIN_BYTES = 5_000_000  # smaller MP3s in the Drive folder are no shows (10 minutes at 128 kbps are 9.6 MB)
 VIS_EDITS_PER_RUN = 4  # public/unlisted switches per run (membership ended or back), gently because of Mixcloud's limits
 MIN_PAYING = 50       # safety: with fewer paying residents in private/paying the list is taken as broken, nothing is hidden
 COVER_EDITS_PER_RUN = 3  # uploads that get their show cover afterwards (shows uploaded before covers were sent)
@@ -430,10 +431,11 @@ class Mixcloud(archive_drive.Archive):
         out, token = [], None
         for _ in range(100):
             j = self.g.get(f"{archive_drive.DRIVE}/drive/v3/files", params={
-                "q": f"'{folder}' in parents and trashed = false", "pageSize": 1000, "fields": "nextPageToken,files(id,name,createdTime)",
+                "q": f"'{folder}' in parents and trashed = false", "pageSize": 1000, "fields": "nextPageToken,files(id,name,createdTime,size)",
                 "supportsAllDrives": "true", "includeItemsFromAllDrives": "true", **({"pageToken": token} if token else {})}, timeout=60)
             j.raise_for_status(); j = j.json()
-            out += [f for f in j.get("files", []) if f["name"].lower().endswith(".mp3")]
+            # a file of a few KB is a broken upload: never listed, and never in the place of the good file the DJ sent later
+            out += [f for f in j.get("files", []) if f["name"].lower().endswith(".mp3") and int(f.get("size") or MIN_BYTES) >= MIN_BYTES]
             token = j.get("nextPageToken")
             if not token:
                 break

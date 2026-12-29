@@ -132,4 +132,5 @@ export const G = {
 "Link copied ✓": "Enllaç copiat ✓",
 "This file can't be used as a photo. Please choose a JPG or PNG.": "Aquest fitxer no es pot fer servir com a foto. Tria un JPG o PNG.",
 "Checking \"{name}\"…": "Comprovant «{name}»…",
+"This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.": "Aquest fitxer d'àudio està malmès o incomplet (només {min} min de música). Torna a exportar el teu mix i tria el fitxer nou.",
 };

@@ -826,4 +826,5 @@ export const T = [
 /*823*/ "Tiek augšupielādēts tikai pēc pārraides radio",
 /*824*/ ". Vienreiz pieņem mūsu raidījuma vadītāja ielūgumu Mixcloud, un tavi raidījumi parādīsies arī tavā Mixcloud profilā.",
 /*825*/ "Pieņemt vadītāja ielūgumu",
+/*826*/ "Šis audio fails ir bojāts vai nepilnīgs (tikai {min} min mūzikas). Lūdzu, eksportē savu miksu vēlreiz un izvēlies jauno failu.",
 ];

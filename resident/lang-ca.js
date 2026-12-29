@@ -826,4 +826,5 @@ export const T = [
 /*823*/ "Es puja només després de l'emissió a la ràdio",
 /*824*/ ". Accepta una vegada la nostra invitació de host a Mixcloud i els teus programes també apareixeran al teu perfil de Mixcloud.",
 /*825*/ "Accepta la invitació de host",
+/*826*/ "Aquest fitxer d'àudio està malmès o incomplet (només {min} min de música). Torna a exportar el teu mix i tria el fitxer nou.",
 ];

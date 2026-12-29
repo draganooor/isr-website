@@ -826,4 +826,5 @@ export const T = [
 /*823*/ "Csak a rádióadás után kerül feltöltésre",
 /*824*/ ". Fogadd el egyszer a host-meghívónkat a Mixcloudon, és a show-id a saját Mixcloud-profilodon is megjelennek.",
 /*825*/ "Host-meghívó elfogadása",
+/*826*/ "Ez a hangfájl sérült vagy hiányos (csak {min} perc zene). Kérjük, exportáld újra a mixedet, és válaszd ki az új fájlt.",
 ];

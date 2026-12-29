@@ -826,4 +826,5 @@ export const T = [
 /*823*/ "Se încarcă abia după difuzarea la radio",
 /*824*/ ". Acceptă o singură dată invitația noastră de host pe Mixcloud, iar emisiunile tale apar și pe profilul tău Mixcloud.",
 /*825*/ "Acceptă invitația de host",
+/*826*/ "Acest fișier audio este deteriorat sau incomplet (doar {min} min de muzică). Exportă din nou mixul și alege fișierul nou.",
 ];

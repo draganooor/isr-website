@@ -827,4 +827,5 @@ export const KEYS = [
 /*823*/ "Only uploaded after the radio broadcast",
 /*824*/ ". Accept our host invitation on Mixcloud once, and your shows also appear on your own Mixcloud profile.",
 /*825*/ "Accept the host invitation",
+/*826*/ "This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.",
 ];

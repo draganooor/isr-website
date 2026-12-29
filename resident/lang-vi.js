@@ -826,4 +826,5 @@ export const T = [
 /*823*/ "Chỉ được tải lên sau khi phát sóng trên radio",
 /*824*/ ". Chỉ cần chấp nhận lời mời làm host của chúng tôi trên Mixcloud một lần, các show của bạn cũng sẽ xuất hiện trên hồ sơ Mixcloud của bạn.",
 /*825*/ "Chấp nhận lời mời làm host",
+/*826*/ "File âm thanh này bị hỏng hoặc không đầy đủ (chỉ có {min} phút nhạc). Hãy xuất lại bản mix của bạn và chọn file mới.",
 ];

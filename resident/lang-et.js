@@ -826,4 +826,5 @@ export const T = [
 /*823*/ "Laaditakse üles alles pärast raadioeetrit",
 /*824*/ ". Võta meie saatejuhi kutse Mixcloudis üks kord vastu ja sinu saated ilmuvad ka sinu enda Mixcloudi profiilile.",
 /*825*/ "Võta saatejuhi kutse vastu",
+/*826*/ "See helifail on rikutud või poolik (ainult {min} min muusikat). Palun ekspordi oma miks uuesti ja vali uus fail.",
 ];

@@ -826,4 +826,5 @@ export const T = [
 /*823*/ "Naloži se šele po predvajanju na radiu",
 /*824*/ ". Enkrat sprejmi naše povabilo za voditelja na Mixcloudu in tvoje oddaje se bodo prikazale tudi na tvojem profilu Mixcloud.",
 /*825*/ "Sprejmi povabilo za voditelja",
+/*826*/ "Ta zvočna datoteka je poškodovana ali nepopolna (samo {min} min glasbe). Znova izvozi svoj mix in izberi novo datoteko.",
 ];

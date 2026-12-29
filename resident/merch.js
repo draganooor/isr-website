@@ -4,7 +4,7 @@
 // (merchOrders/{id}, PayPal custom_id "merch:" + id). total() below must work like total() there.
 // Shown to everyone when public/merchShop.open is true (OPEN in scripts/merch_orders.py), before that only to the test login.
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=89";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=90";
 import { VALUE } from "./wheel.js?v=96";
 import { preview, loadFont, colorOf } from "./merch-art.js?v=10";
 

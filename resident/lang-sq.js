@@ -826,4 +826,5 @@ export const T = [
 /*823*/ "Ngarkohet vetëm pas transmetimit në radio",
 /*824*/ ". Pranoje një herë ftesën tonë për host në Mixcloud dhe emisionet e tua dalin edhe në profilin tënd në Mixcloud.",
 /*825*/ "Prano ftesën për host",
+/*826*/ "Ky skedar audio është i dëmtuar ose i paplotë (vetëm {min} min muzikë). Eksportoje përsëri miksin dhe zgjidh skedarin e ri.",
 ];

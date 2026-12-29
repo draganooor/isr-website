@@ -132,4 +132,5 @@ export const G = {
 "Link copied ✓": "Nuoroda nukopijuota ✓",
 "This file can't be used as a photo. Please choose a JPG or PNG.": "Šio failo negalima naudoti kaip nuotraukos. Pasirink JPG arba PNG.",
 "Checking \"{name}\"…": "Tikrinama „{name}“…",
+"This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.": "Šis garso failas sugadintas arba nepilnas (tik {min} min. muzikos). Eksportuok savo miksą iš naujo ir pasirink naują failą.",
 };
