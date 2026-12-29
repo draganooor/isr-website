@@ -176,6 +176,17 @@ service cloud.firestore {
       allow create: if admin();
       allow read: if admin();
     }
+    // a show can only be uploaded for one of the DJ's own slots (Dragan 29.12.2026: a show was sent for another DJ's slot):
+    // booked in Mission Control (slots), or in the station calendar (calbook: fixed slots, Koalendar, guest slots, sync_calendar.py)
+    function airsOnOwnSlot(d) { return d.airDate is string && d.airDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+      && d.airTime is string && d.airTime.matches('[0-2][0-9]:00')
+      && (bookedSlot(d.airDate + '_' + d.airTime[0:2]) || calendarSlot(d.airDate, int(d.airTime[0:2]))); }
+    function bookedSlot(id) { return exists(/databases/$(db)/documents/slots/$(id))
+      && get(/databases/$(db)/documents/slots/$(id)).data.get('uid', '') == request.auth.uid; }
+    function calendarSlot(day, h) { return exists(/databases/$(db)/documents/calbook/$(request.auth.uid))
+      && get(/databases/$(db)/documents/calbook/$(request.auth.uid)).data.get('items', []).hasAny([
+        {'date': day, 'hour': h, 'fixed': true}, {'date': day, 'hour': h, 'fixed': false},
+        {'date': day, 'hour': h, 'fixed': false, 'guest': true}]); }
     // ticks "Mixcloud" / "SoundCloud" in the show upload, with their own genre and description (archive_drive.from_shows)
     function pubOk() { return (!('pub' in request.resource.data) && !('pubOpen' in request.resource.data))
       || (request.resource.data.pubOpen == true
@@ -188,7 +199,7 @@ service cloud.firestore {
     match /shows/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
       // driveId, airedAt and mixcloudKey are only ever written by the calendar sync
-      allow create: if ownNew() && pubOk()
+      allow create: if ownNew() && pubOk() && airsOnOwnSlot(request.resource.data)
         // the optional cover (Dragan 26.12.2026): only a file this DJ uploaded; coverLink is written by archive_drive
         && (!('coverPath' in request.resource.data) || request.resource.data.coverPath.matches('promo/' + request.auth.uid + '/[^/]+'))
         && !request.resource.data.keys().hasAny(['coverLink', 'driveId', 'driveLink', 'sheetRow', 'airedAt', 'mixcloudKey', 'mixcloudPublic']);
