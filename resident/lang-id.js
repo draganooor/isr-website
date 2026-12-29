@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Slot yang sudah kamu pesan, ketuk salah satu untuk menggunakannya:",
 /*44*/ "Tanggal siaran",
 /*45*/ "Jam siaran (waktu Ibiza)",
-/*46*/ "Pilih jam…",
+/*46*/ "Pilih slot…",
 /*47*/ "Caption Instagram",
 /*48*/ "Tulis sesuatu yang personal tentang mix ini dan sapa para fanmu. Tandai hingga 20 artis yang musiknya kamu putar: saat mereka tahu trek mereka ada di set-mu, mereka sering mendengarkan dan berkomentar di Instagram, yang bagus untuk algoritma, dan kadang juga mengikutimu. Gunakan hingga 5 hashtag.",
 /*49*/ "Kapan promo Instagram-mu sebaiknya tayang?",
@@ -823,4 +823,7 @@ export const T = [
 /*820*/ "{n} bulan",
 /*821*/ "Hanya logo, tanpa nama DJ-ku",
 /*822*/ "Hanya logo",
+/*823*/ "Baru diunggah setelah siaran radio",
+/*824*/ ". Terima undangan host dari kami di Mixcloud satu kali, dan acaramu juga akan muncul di profil Mixcloud-mu.",
+/*825*/ "Terima undangan host",
 ];

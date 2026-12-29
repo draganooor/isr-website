@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Varatut slottisi, napauta yhtä käyttääksesi sitä:",
 /*44*/ "Lähetyspäivä",
 /*45*/ "Lähetysaika (Ibizan aikaa)",
-/*46*/ "Valitse tunti…",
+/*46*/ "Valitse slotti…",
 /*47*/ "Instagram-teksti",
 /*48*/ "Kirjoita jotain henkilökohtaista miksistä ja tervehdi faneja. Merkitse enintään 20 artistia, joiden musiikkia soitat: kun he huomaavat biisinsä olevan setissäsi, he usein kuuntelevat ja kommentoivat Instagramissa, mikä on loistavaa algoritmille, ja joskus he alkavat seurata sinua. Käytä enintään 5 hashtagia.",
 /*49*/ "Milloin promosi julkaistaan Instagramissa?",
@@ -823,4 +823,7 @@ export const T = [
 /*820*/ "{n} kuukautta",
 /*821*/ "Vain logo, ilman DJ-nimeäni",
 /*822*/ "Vain logo",
+/*823*/ "Ladataan vasta radiolähetyksen jälkeen",
+/*824*/ ". Hyväksy host-kutsumme Mixcloudissa kerran, niin showsi näkyvät myös omassa Mixcloud-profiilissasi.",
+/*825*/ "Hyväksy host-kutsu",
 ];

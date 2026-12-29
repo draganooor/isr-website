@@ -226,7 +226,8 @@ def _logins(s, fs, now):
 def calendar_bookings(s, fs, allev, now):
     """Resident bookings in the calendar that are not Mission Control slots (Koalendar pages "Event • resident-…", also
     recurring fixed slots): matched to the login by the booking e-mail, else by the DJ name / event title.
-    ISR's fixed slots are black (graphite, colorId 8) in the calendar, also when entered by hand (Dragan 15.12.2026).
+    ISR's fixed slots are black (graphite, colorId 8) in the calendar, also when entered by hand (Dragan 15.12.2026), until
+    they are programmed in Radio King; then they are coloured like every show (green), so recurring "resident" entries count too.
     Guest and supporter slots of a DJ who is a resident now come along with guest: true (not counted towards the limit).
     Written to calbook/{uid} = {items: [{date, hour, fixed, guest}]}, from the first of this month on (the monthly limit counts them)."""
     acc = _logins(s, fs, now)
@@ -240,8 +241,11 @@ def calendar_bookings(s, fs, allev, now):
         guest = bool(re.search(r"Event\s*•\s*(Guest|Supporters?) slot", desc, re.I))
         if e.get("extendedProperties", {}).get("private", {}).get("isrSlot") and not guest:
             continue  # booked in Mission Control: already a slot (a slot booked on the guest page has no resident uid, Da-Bear 23.12.2026)
-        if not guest and not re.search(r"Event\s*•\s*resident", desc, re.I) and not (e.get("colorId") == "8" and "Guest slot" not in desc):
+        hand_fixed = "Guest slot" not in desc and (e.get("colorId") == "8" or (fixed and re.search(r"\bresident\b", desc, re.I)))
+        if not guest and not re.search(r"Event\s*•\s*resident", desc, re.I) and not hand_fixed:
             continue  # other manual entries
+        # a fixed slot is black until it is programmed, then it gets the normal colour like every show (Dragan 28.12.2026):
+        # a recurring "resident" entry stays a fixed slot after that
         a = dt.datetime.fromisoformat(e["start"]["dateTime"]).astimezone(TZ)
         if a.isoformat() < month0:
             continue

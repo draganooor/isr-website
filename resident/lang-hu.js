@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Lefoglalt slotjaid, koppints egyre a használatához:",
 /*44*/ "Adás dátuma",
 /*45*/ "Adás időpontja (ibizai idő)",
-/*46*/ "Válassz órát…",
+/*46*/ "Válassz slotot…",
 /*47*/ "Instagram-szöveg",
 /*48*/ "Írj valami személyeset a mixről, és köszönj a rajongóidnak. Jelölj meg legfeljebb 20 előadót, akiknek a zenéjét játszod: amikor rájönnek, hogy a trackjük benne van a szettedben, gyakran belehallgatnak és kommentelnek az Instagramon, ami remek az algoritmusnak, és néha vissza is követnek. Legfeljebb 5 hashtaget használj.",
 /*49*/ "Mikor jelenjen meg a promód az Instagramon?",
@@ -823,4 +823,7 @@ export const T = [
 /*820*/ "{n} hónapos",
 /*821*/ "Csak a logó, a DJ-nevem nélkül",
 /*822*/ "Csak logó",
+/*823*/ "Csak a rádióadás után kerül feltöltésre",
+/*824*/ ". Fogadd el egyszer a host-meghívónkat a Mixcloudon, és a show-id a saját Mixcloud-profilodon is megjelennek.",
+/*825*/ "Host-meghívó elfogadása",
 ];

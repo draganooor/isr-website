@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Rezerve ettiğin slotlar, kullanmak için birine dokun:",
 /*44*/ "Yayın tarihi",
 /*45*/ "Yayın saati (İbiza saati)",
-/*46*/ "Saati seç…",
+/*46*/ "Slot seç…",
 /*47*/ "Instagram açıklaması",
 /*48*/ "Mix hakkında kişisel bir şeyler yaz ve hayranlarına selam ver. Müziğini çaldığın en fazla 20 sanatçıyı etiketle: parçalarının setinde olduğunu öğrendiklerinde genellikle dinlerler ve Instagram’da yorum yaparlar, bu algoritma için harikadır ve bazen seni takip ederler. En fazla 5 hashtag kullan.",
 /*49*/ "Tanıtımın Instagram’da ne zaman paylaşılsın?",
@@ -823,4 +823,7 @@ export const T = [
 /*820*/ "{n} ay",
 /*821*/ "Sadece logo, DJ adım olmadan",
 /*822*/ "Sadece logo",
+/*823*/ "Ancak radyo yayınından sonra yüklenir",
+/*824*/ ". Mixcloud'daki host davetimizi bir kez kabul et, şovların kendi Mixcloud profilinde de görünsün.",
+/*825*/ "Host davetini kabul et",
 ];

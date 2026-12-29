@@ -545,6 +545,14 @@
    "ics": "cal/show/dj-du-jour-20270218T1400.ics"
   }
  ],
+ "dj-ellis-dee": [
+  {
+   "start": "2027-01-13T18:00:00+01:00",
+   "end": "2027-01-13T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dj-ellis-dee-20270113T1700.ics"
+  }
+ ],
  "dj-erikk-raphael": [
   {
    "start": "2027-01-02T20:00:00+01:00",
@@ -1107,6 +1115,12 @@
    "end": "2026-12-31T00:00:00+01:00",
    "fixed": true,
    "ics": "cal/show/heidi-b-20261230T2200.ics"
+  },
+  {
+   "start": "2027-01-27T22:00:00+01:00",
+   "end": "2027-01-27T23:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/heidi-b-20270127T2100.ics"
   }
  ],
  "hellaehill": [
@@ -1323,6 +1337,14 @@
    "ics": "cal/show/john-alenca-20270313T2100.ics"
   }
  ],
+ "jonatan-seara": [
+  {
+   "start": "2027-01-06T14:00:00+01:00",
+   "end": "2027-01-06T15:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/jonatan-seara-20270106T1300.ics"
+  }
+ ],
  "juanjo-muro": [
   {
    "start": "2026-12-31T02:00:00+01:00",
@@ -1357,6 +1379,14 @@
    "end": "2026-12-31T14:00:00+01:00",
    "fixed": true,
    "ics": "cal/show/klass-20261231T1200.ics"
+  }
+ ],
+ "lenardj": [
+  {
+   "start": "2027-01-26T19:00:00+01:00",
+   "end": "2027-01-26T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/lenardj-20270126T1800.ics"
   }
  ],
  "lp-remix": [
@@ -1571,6 +1601,14 @@
    "ics": "cal/show/nick-sancilio-20270117T1600.ics"
   }
  ],
+ "nolimit-dj": [
+  {
+   "start": "2027-01-14T17:00:00+01:00",
+   "end": "2027-01-14T18:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/nolimit-dj-20270114T1600.ics"
+  }
+ ],
  "nyc-og-dj-bonds": [
   {
    "start": "2027-01-02T21:00:00+01:00",
@@ -1751,6 +1789,12 @@
    "end": "2026-12-30T16:00:00+01:00",
    "fixed": true,
    "ics": "cal/show/paul-scenic-20261230T1400.ics"
+  },
+  {
+   "start": "2027-01-28T12:00:00+01:00",
+   "end": "2027-01-28T13:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/paul-scenic-20270128T1100.ics"
   }
  ],
  "phonomoon": [
@@ -1791,6 +1835,14 @@
    "end": "2027-03-25T16:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/pm2am-20270325T1400.ics"
+  }
+ ],
+ "prels": [
+  {
+   "start": "2027-01-12T18:00:00+01:00",
+   "end": "2027-01-12T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/prels-20270112T1700.ics"
   }
  ],
  "renoir": [

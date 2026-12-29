@@ -3,7 +3,7 @@
 // "-" instead of the JSON reads it from standard input. "webId": the web version is stored already (announcements).
 import { readFileSync } from "node:fs";
 import { makeMail } from "../portal/mails.js?v=3";
-import { photoMail } from "../portal/notice-mail.js?v=3";
+import { photoMail } from "../portal/notice-mail.js?v=4";
 import { previewMail } from "../portal/preview-mail.js";
 const [kind, json] = process.argv.slice(2);
 const { webId, ...a } = JSON.parse(json === "-" ? readFileSync(0, "utf8") : json);

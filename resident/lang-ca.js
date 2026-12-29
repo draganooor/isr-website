@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Els teus slots reservats, toca'n un per fer-lo servir:",
 /*44*/ "Data d'emissió",
 /*45*/ "Hora d'emissió (hora d'Eivissa)",
-/*46*/ "Tria una hora…",
+/*46*/ "Tria un slot…",
 /*47*/ "Descripció d'Instagram",
 /*48*/ "Escriu alguna cosa personal sobre la sessió i saluda els teus fans. Etiqueta fins a 20 artistes la música dels quals punxes: quan veuen que el seu tema és al teu set, sovint escolten i comenten a Instagram, cosa genial per a l'algoritme, i de vegades també et segueixen. Fes servir fins a 5 hashtags.",
 /*49*/ "Quan ha de sortir la teva promo a Instagram?",
@@ -823,4 +823,7 @@ export const T = [
 /*820*/ "{n} mesos",
 /*821*/ "Només el logo, sense el meu nom de DJ",
 /*822*/ "Només logo",
+/*823*/ "Es puja només després de l'emissió a la ràdio",
+/*824*/ ". Accepta una vegada la nostra invitació de host a Mixcloud i els teus programes també apareixeran al teu perfil de Mixcloud.",
+/*825*/ "Accepta la invitació de host",
 ];

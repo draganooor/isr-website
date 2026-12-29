@@ -45,7 +45,7 @@ RESIDENTS_URL = os.environ.get("RESIDENTS_URL", "https://raw.githubusercontent.c
 SHOW_HOURS = 3      # an upload waits until this long after the show started
 PUBLIC_WAIT = 4     # days an archive upload waits for the public one the DJ asked for
 MAX_TRIES = 3       # failed uploads of one show before it is left alone (shown on the admin page)
-TRIES_ROUND = 3     # raise to give every show that was given up a fresh MAX_TRIES (after a fix)
+TRIES_ROUND = 4     # raise to give every show that was given up a fresh MAX_TRIES (after a fix)
 UPLOADS_PER_RUN = 1  # uploads per 5-minute run (gently: at most 12 an hour, and Mixcloud's own limit on top)
 SHOWS = 3           # latest shows per resident, for everyone alike (free month and add-on; "archiveLast" can only lower it)
 CLEANUP_ROUND = 1   # one-time cleanup (Dragan, 07.12.): unlisted archive uploads older than each resident's SHOWS latest are
@@ -327,6 +327,18 @@ class Mixcloud(archive_drive.Archive):
         """{Drive id of a show's MP3: Drive id of its cover} (from sheet())."""
         return {k: v["cover"] for k, v in self.sheet().items() if v.get("cover")}
 
+    @staticmethod
+    def usable(name, data, mime):
+        """A cover as Mixcloud takes it: JPEG and PNG stay as they are, others (HEIC from iPhones, WebP) become a JPEG.
+        Raises when the file is no readable picture; then the photo of the resident page is taken."""
+        import io
+        from PIL import Image, ImageOps
+        img = Image.open(io.BytesIO(data)); img.load()
+        if img.format in ("JPEG", "PNG"):
+            return name, data, "image/" + img.format.lower()
+        buf = io.BytesIO(); ImageOps.exif_transpose(img).convert("RGB").save(buf, "JPEG", quality=92)
+        return os.path.splitext(name)[0] + ".jpg", buf.getvalue(), "image/jpeg"
+
     def picture(self, sh, res):
         """The show's own cover (the image uploaded with it, see covers()), else the photo of the resident page:
         (file name, bytes, type) for Mixcloud's "picture", or None."""
@@ -338,7 +350,7 @@ class Mixcloud(archive_drive.Archive):
                 if m.get("mimeType", "").startswith("image/") and int(m.get("size") or 0) <= 10 * 1024 * 1024:
                     b = self.g.get(f"{archive_drive.DRIVE}/drive/v3/files/{cid}", params={"alt": "media", "supportsAllDrives": "true"}, timeout=60)
                     b.raise_for_status()
-                    return (m.get("name") or "cover.jpg", b.content, m["mimeType"])
+                    return self.usable(m.get("name") or "cover.jpg", b.content, m["mimeType"])
             except Exception as e:
                 print(f"mixcloud: cover of {sh.get('title')} not readable: {e}")
         r = res.get(sh.get("slug")) or {}
@@ -470,7 +482,8 @@ class Mixcloud(archive_drive.Archive):
         """The resident a file of the old upload form belongs to, or None: by the e-mail in the form, else the DJ name in the
         form, else the name at the end of the file name (the DJ's Google account). A name that fits two residents doesn't count."""
         tail = f["name"][:-4].rsplit(" - ", 1)[1] if " - " in f["name"] else ""
-        for slugs in (mails.get(info.get("mail") or ""), names.get(nkey(info.get("dj"))), names.get(nkey(tail))):
+        for slugs in (mails.get(info.get("mail") or ""), names.get(nkey(info.get("dj"))), names.get(nkey(tail)),
+                      names.get(re.sub(r"dj$", "", nkey(info.get("dj"))))):  # "Sabsonic DJ" is DJ SABsonic
             if slugs and len(slugs) == 1:
                 return next(iter(slugs))
         return None

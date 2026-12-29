@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Tvoji rezervisani termini, dodirni jedan da ga iskoristiš:",
 /*44*/ "Datum emitovanja",
 /*45*/ "Vrijeme emitovanja (vrijeme na Ibizi)",
-/*46*/ "Odaberi sat…",
+/*46*/ "Odaberi termin…",
 /*47*/ "Opis za Instagram",
 /*48*/ "Napiši nešto osobno o mixu i pozdravi svoje fanove. Označi do 20 izvođača čiju muziku puštaš: kad saznaju da je njihov track u tvom setu, često slušaju i komentiraju na Instagramu, što je odlično za algoritam, a ponekad te i zaprate. Koristi do 5 hashtagova.",
 /*49*/ "Kada da tvoj promo izađe na Instagramu?",
@@ -823,4 +823,7 @@ export const T = [
 /*820*/ "{n} mj.",
 /*821*/ "Samo logo, bez mog DJ imena",
 /*822*/ "Samo logo",
+/*823*/ "Postavlja se tek nakon emitovanja na radiju",
+/*824*/ ". Jednom prihvati našu pozivnicu za hosta na Mixcloudu i tvoji showovi će se pojavljivati i na tvom vlastitom Mixcloud profilu.",
+/*825*/ "Prihvati pozivnicu za hosta",
 ];
