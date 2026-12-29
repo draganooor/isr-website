@@ -2,8 +2,8 @@
 // usage: node scripts/render_mail.mjs supporter '{"cfg":{...},"name":"…","title":"…","site":"…","tier":"high","lang":"de"}'
 // "-" instead of the JSON reads it from standard input. "webId": the web version is stored already (announcements).
 import { readFileSync } from "node:fs";
-import { makeMail } from "../portal/mails.js?v=4";
-import { photoMail } from "../portal/notice-mail.js?v=4";
+import { makeMail } from "../portal/mails.js?v=5";
+import { photoMail } from "../portal/notice-mail.js?v=5";
 import { previewMail } from "../portal/preview-mail.js";
 const [kind, json] = process.argv.slice(2);
 const { webId, ...a } = JSON.parse(json === "-" ? readFileSync(0, "utf8") : json);

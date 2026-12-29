@@ -826,4 +826,6 @@ export const T = [
 /*823*/ "Tiek augšupielādēts tikai pēc pārraides radio",
 /*824*/ ". Vienreiz pieņem mūsu raidījuma vadītāja ielūgumu Mixcloud, un tavi raidījumi parādīsies arī tavā Mixcloud profilā.",
 /*825*/ "Pieņemt vadītāja ielūgumu",
+/*826*/ "Apskaties un izmēģini visu. Pasūtīt vēl nevar: veikals drīz tiks atvērts, un mēs tev paziņosim tepat, Mission Control.",
+/*827*/ "Pasūtījumi drīzumā",
 ];

@@ -7,25 +7,28 @@ merchOrders/{id} is written by Mission Control with the PayPal order (custom_id 
 1. publishes prices, sizes and shipping in public/merchShop,
 2. works out the price of each new order itself, checks the payment with PayPal -> status "paid". An order can be paid with credit
    (order.credit in cents, all or part of it): one shop voucher won on the prize wheel (order.voucher = its spins/ id, one per order, Dragan 27.12.2026), the rest from the Fast-Track credit (referrals.py).
+3. emails the DJ in their language (portal/merch-mail.js): the confirmation once the order is paid, the tracking links once
+   Printful has shipped, each once (order.mailed, order.mailedTrack).
 print_run(), on the Mac mini every 5 minutes (repo isr-server, merch/run_merch.py), the only place with the Printful key:
-3. renders the print files (resident/merch/print.html in headless Chrome, same artwork as the preview), stores them in
+4. renders the print files (resident/merch/print.html in headless Chrome, same artwork as the preview), stores them in
    Firebase Storage (merch/<order>/<kind>-<colour>.png, "-logo" without the DJ name) and creates the order at Printful as a draft (external_id = order id, so
    never twice). Costs more than the DJ paid? Then it stays a draft and ISR gets a mail. Otherwise it is confirmed
    -> status "production",
-4. follows the order at Printful -> status "shipped" with the tracking links, or "canceled",
-5. leaves a sign of life in config/merchPrinter. Without one from the last three hours the shop takes no payments.
+5. follows the order at Printful -> status "shipped" with the tracking links, or "canceled",
+6. leaves a sign of life in config/merchPrinter. Without one from the last three hours the shop takes no payments.
 Anything that needs a person goes to merchOrders/{id}.problem and once by mail to ISR.
 The log of the sync job is public: never print names or addresses.
 
 The Printful key (private token of the store "ISR Mission Control", scopes orders and files, expires after two years) is in
 1Password, vault "ISR Server", never on GitHub.
-OPEN = False: only the test login sees the shop."""
+OPEN = False: only the test login can order, and only at resident/?shop=test (Dragan 29.12.2026); otherwise it sees what residents see. PREVIEW = True: all residents already see the shop and can try everything, without ordering (Dragan 29.12.2026)."""
 import datetime as dt, functools, html, http.server, io, json, math, os, secrets, shutil, subprocess, tempfile, threading
 from urllib.parse import quote, urlencode
 import requests
 import paypal_donations as pp
 
 OPEN = False
+PREVIEW = True
 PF = os.environ.get("PRINTFUL_API", "https://api.printful.com")
 ISR = "info@ibizastardustradio.com"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -208,7 +211,7 @@ SHIP = {z: {k: [cents(a), cents(b) if b >= 100 else math.ceil(b / USD)] for k, (
 
 def shop_doc(client, ready):
     """public/merchShop, read by resident/merch.js (which works out the same total, see total())."""
-    return {"open": OPEN, "ready": bool(ready), "clientId": client, "vat": VAT, "eu": EU, "blocked": BLOCKED, "zone": ZONE, "ship": SHIP, "parcel": PARCEL, "maxQty": MAX_QTY, "free": FREE,
+    return {"open": OPEN, "preview": PREVIEW, "ready": bool(ready), "clientId": client, "vat": VAT, "eu": EU, "blocked": BLOCKED, "zone": ZONE, "ship": SHIP, "parcel": PARCEL, "maxQty": MAX_QTY, "free": FREE,
             "products": {k: {"price": p["price"], "pack": p["pack"], **{x: p[x] for x in ("noship", "zones") if p.get(x)},
                              # printed all over: the sizes are the same for every colour
                              **({"colors": [{"c": c} for c in p["colors"]], "sizes": sizes(k, next(iter(p["colors"].values())))} if p["same"] else
@@ -404,6 +407,33 @@ def follow(fs, pf, oid, o, now):
         fs.set(f"merchOrders/{oid}", {"checked": now, "problem": "", **({"track": track} if track else {})})
 
 
+def mails(fs, oid, o, now):
+    """The DJ's emails about an order, each once. Returns how many went out."""
+    links = [x["url"] for x in o.get("track") or [] if str(x.get("url")).startswith("https://")]
+    done, shipped = num(o.get("mailedTrack")), o.get("status") == "shipped"
+    todo = [] if o.get("mailed") else ["merch-paid"]
+    if len(links) > done or (shipped and not done):
+        todo.append("merch-sent")
+    if not todo:
+        return 0
+    acc = fs.get(f"access/{o['uid']}") or {}
+    to = acc.get("email") or o["ship"].get("email")
+    if not to:
+        return 0
+    a = {"name": o.get("name"), "nr": oid[:8].upper(), "lang": acc.get("lang") or "en", "site": pp.SITE,
+         "items": [{"p": i["p"], "color": i["color"], "size": i.get("size") or "", "qty": num(i["qty"]), "logo": logo_only(i),
+                    "sum": (PRODUCTS[i["p"]]["price"] + plus(i["p"], i.get("size") or "")) * num(i["qty"])} for i in o["items"]]}
+    for kind in todo:
+        if kind == "merch-paid":
+            m = pp.render(kind, **a, pay={k: num(v) for k, v in o["pay"].items()}, pct=VAT, credit=num(o.get("credit")), ship=o["ship"])
+            mark = {"mailed": True}
+        else:
+            m, mark = pp.render(kind, **a, track=links[done:], more=not shipped), {"mailedTrack": max(1, len(links))}
+        fs.set(f"merchOrders/{oid}", mark); o.update(mark)  # mark first: never two
+        fs.add("mail", {"to": to, "kind": kind, "t": now, "message": m})
+    return len(todo)
+
+
 def when(x):
     return dt.datetime.fromisoformat(str(x).replace("Z", "+00:00")) if x else None
 
@@ -432,6 +462,8 @@ def run(s, project):
                 problem(fs, oid, o, o.get("problem") or "Seit zwei Stunden bezahlt, aber noch nicht bei Printful. Läuft der Bestell-Lauf auf dem Mac mini?", now)
             if o.get("status") != "new":
                 continue
+            if not OPEN and not (fs.get(f"access/{o.get('uid')}") or {}).get("test"):  # firestore.rules refuses these already
+                problem(fs, oid, o, "Bestellung, obwohl der Shop noch nicht offen ist. Bitte prüfen, ob etwas bezahlt wurde.", now); continue
             pay = total(o.get("items"), (o.get("ship") or {}).get("country"))
             t = when(o.get("t")) or now
             credit = num(o.get("credit"))
@@ -469,7 +501,15 @@ def run(s, project):
         except Exception as e:  # one order must not hold up the others; type only, this log is public
             failed += 1
             print("merch order failed:", type(e).__name__)
-    return f"merch: {paid} paid" + (f", {failed} to try again" if failed else "")
+    sent = 0
+    for oid, o in orders:
+        try:
+            if o.get("status") in SPENT:
+                sent += mails(fs, oid, o, now)
+        except Exception as e:
+            failed += 1
+            print("merch mail failed:", type(e).__name__)
+    return f"merch: {paid} paid, {sent} mails" + (f", {failed} to try again" if failed else "")
 
 
 def print_run(s, project, key):

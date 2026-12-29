@@ -826,4 +826,6 @@ export const T = [
 /*823*/ "Nahrá sa až po odvysielaní v rádiu",
 /*824*/ ". Prijmi raz našu pozvánku pre hostiteľov na Mixcloude a tvoje relácie sa objavia aj na tvojom vlastnom profile na Mixcloude.",
 /*825*/ "Prijať pozvánku pre hostiteľa",
+/*826*/ "Poobzeraj sa a všetko si vyskúšaj. Objednať sa zatiaľ nedá: obchod otvoríme čoskoro a dáme ti vedieť tu v Mission Control.",
+/*827*/ "Objednávky už čoskoro",
 ];

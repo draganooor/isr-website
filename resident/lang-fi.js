@@ -826,4 +826,6 @@ export const T = [
 /*823*/ "Ladataan vasta radiolähetyksen jälkeen",
 /*824*/ ". Hyväksy host-kutsumme Mixcloudissa kerran, niin showsi näkyvät myös omassa Mixcloud-profiilissasi.",
 /*825*/ "Hyväksy host-kutsu",
+/*826*/ "Katsele ympärillesi ja kokeile kaikkea. Et voi vielä tilata: kauppa avataan pian, ja kerromme siitä täällä Mission Controlissa.",
+/*827*/ "Tilaaminen avautuu pian",
 ];

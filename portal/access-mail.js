@@ -1,6 +1,6 @@
 // Emails of the resident self sign-up (resident/app.js, scripts/access_requests.py), gold resident design.
 // Sent through the "Trigger Email" extension, so they come from ISR's own address, not from Firebase.
-import { render } from "./guest-mail.js?v=4";
+import { render } from "./guest-mail.js?v=5";
 
 export function verifyMail({ name, link, site, lang, other }) {
   return render(`Confirm your email for Ibiza Stardust Radio`,

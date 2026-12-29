@@ -827,4 +827,6 @@ export const KEYS = [
 /*823*/ "Only uploaded after the radio broadcast",
 /*824*/ ". Accept our host invitation on Mixcloud once, and your shows also appear on your own Mixcloud profile.",
 /*825*/ "Accept the host invitation",
+/*826*/ "Have a look around and try everything out. You can't order yet: the shop opens soon, and we'll tell you right here in Mission Control.",
+/*827*/ "Orders open soon",
 ];
