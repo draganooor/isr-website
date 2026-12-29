@@ -1,4 +1,5 @@
-"""New ISR Story into the Mission Control Resident Chat (#general) as ISR: a few words and the link (Dragan 29.12.2026).
+"""New ISR Story into the Mission Control Resident Chat (#general) as ISR: a few words, the link, that it is our own
+story, and where to read all of them (Dragan 29.12.2026).
 
 Usage: python story_community.py SLUG    (a story in articles.json; runs in the action "Publish article")
 Waits until the page is live. The message id comes from the slug, so a story is never posted twice.
@@ -13,7 +14,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def text(a, site):
-    return f"📰 New ISR Story: {a['title']}\n\n{site}/news/{a['slug']}/"
+    return (f"📰 New ISR Story, written by us: {a['title']}\n\n{site}/news/{a['slug']}/\n\n"
+            f"You can read all our own stories any time under \"ISR Stories\" in the news section of our website: {site}/news/")
 
 
 def main(slug):
