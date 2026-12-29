@@ -24,16 +24,16 @@
   "added": 1795730399
  },
  {
-  "title": "Pacha adds Madrid flamenco-electronic party and Manchester club night to first indoor season at old Brooklyn Mirage site",
-  "teaser": "Brooklyn Pacha has announced Mason Collective's MVSON New York on March 5 and MËSTIZA's Sacro on March 27 at the East Williamsburg venue at 140 Stewart Avenue.",
-  "url": "https://bushwickdaily.com/news/pacha-adds-madrid-flamenco-electronic-party-and-manchester-club-night-to-first-indoor-season-at-old-brooklyn-mirage-site/",
-  "source": "Bushwick Daily",
-  "image": "https://cdn.bushwickdaily.com/m/a630ba009760a8c4d4e976849d2b12c95699ab41eff3578c8189650cc0e9c4cd/bd-cover-sin__newtown_creek.jpg",
-  "ts": 1797955260,
+  "title": "Pacha Wins BKMAG’s 2026 Readers’ Choice Award for Best Nightlife",
+  "teaser": "After a relatively smooth inaugural season, it appears fans are embracing Pacha as the new tenant at 140 Stewart Avenue.",
+  "url": "https://www.bkmag.com/2026/12/29/pacha-readers-choice-award-best-nightlife-brooklyn/",
+  "source": "Brooklyn Magazine",
+  "image": "https://www.bkmag.com/wp-content/uploads/2026/12/PHOTO-1-Black-Coffee-10.17-Pacha-New-York-1.jpg",
+  "ts": 1798538340,
   "lang": "en",
-  "ihash": "111111111111111111111111111111111111111111111111111111100100000000000000000000000000000000001110000000000000000000000000000000000000000000000000",
+  "ihash": "000001110000010000001111110000010110111000000000111111110010000011111111100000001111111111111011011110000000000000111100000000000011111100000000",
   "img_ok": true,
-  "added": 1798061335
+  "added": 1798578038
  },
  {
   "title": "Solomun +1 At Pacha Ibiza 2026: Another Season Of Dancefloor Magic",
@@ -46,6 +46,18 @@
   "ihash": "000000000100010000000000111001000000000011100000000000111100000000000011100000100000000000000011000000000000001100000000000000010000000000000000",
   "img_ok": true,
   "added": 1783348798
+ },
+ {
+  "title": "Ibiza Yacht Party: 22 Luxury Yachts Create a Floating Summer Spectacle",
+  "teaser": "Ibiza has never needed much help establishing its reputation as one of Europe’s capitals of luxury nightlife. But one Ibiza yacht party managed to take the island’s legendary summer scene to an ...",
+  "url": "https://airguide.info/ibiza-yacht-party/",
+  "source": "airguide",
+  "image": "https://airguide.info/wp-content/uploads/2026/09/luxurious-yacht-on-the-ocean-at-sunset-2026-01-05-23-59-48-utc-860x449.jpg",
+  "ts": 1788840480,
+  "lang": "en",
+  "ihash": "000001100111111100000111111111111111110111111111111100011111111111110000111111110000001111111111000000000000111100000000000000110000000000000001",
+  "img_ok": true,
+  "added": 1798578038
  },
  {
   "title": "History of Dance Ibiza Orchestra show heading to Southend",
@@ -241,17 +253,5 @@
   "ihash": "111111111111111111111111111111110000111110000011110010011001111100000000111100000000011111010000000000000000000000000000000000000000000000000000",
   "img_ok": true,
   "added": 1797316184
- },
- {
-  "title": "A Man Called Adam reflect on spawning Balearic house with their 1991 club classic",
-  "teaser": "A Man Called Adam tell us how they formed, how their approach to music-making has evolved and how the landscape of Teesside continues to inspire them ...",
-  "url": "https://www.yahoo.com/entertainment/music/new-albums/articles/man-called-adam-reflect-spawning-120000175.html",
-  "source": "Yahoo",
-  "image": "https://s.yimg.com/lo/mysterio/api/4d9534cb3f0a7f5b23cce28af3d1b796c1a143ed05ddc5c6cbf1d2ec29aa66ee/lightyear_networkapi/resizefill_w1200%3Bquality_80%3Bformat_jpg/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fmusicradar_907%2Fcab536cdaa85efcb133f3fed0b3440ef.png",
-  "ts": 1797048000,
-  "lang": "en",
-  "ihash": "111111111111011111111111110000111111111110000011111111010000001111110001101001111111000111110111110000011000011111001001100001111111001100000011",
-  "img_ok": true,
-  "added": 1797145023
  }
 ]
