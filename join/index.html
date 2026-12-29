@@ -112,7 +112,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 // Patreon tier descriptions are HTML: read them as plain lines (paragraphs, list items, line breaks), never insert their HTML
 function lines(html) {
   const doc = new DOMParser().parseFromString(String(html || "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|li|div|h\d)>/gi, "\n"), "text/html");
-  return (doc.body.textContent || "").split("\n").map(l => l.replace(/^[\s•\-–*✓✔]+/, "").trim()).filter(Boolean);
+  return (doc.body.textContent || "").split("\n").map(l => l.replace(/^[\s•\-–*✓✔]+/, "").replace(/upload or repost on our soundcloud/i, "Upload to our SoundCloud") /* no reposts any more, Dragan 28.12.2026 */.trim()).filter(Boolean);
 }
 function price(cents, cur) {
   try { return new Intl.NumberFormat("en", { style: "currency", currency: cur || "EUR", minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100); }

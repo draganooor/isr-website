@@ -3,13 +3,14 @@
 // The web version needs what the mail was made from: mailweb/{random id} {kind, args, until}, readable only with the id
 // (firestore.rules). Personal links (login, booking, password) are NOT kept there: their keys are cut out and only
 // travel behind the # of the address in the DJ's own mail, which no browser sends to any server.
-import { guestMail, declineMail, supporterMail, residentMail, bookedMail, reminderMail, otherLink, otherText } from "./guest-mail.js?v=2";
-import { trackAcceptMail } from "./track-mail.js?v=4";
-import { welcomeMail } from "./welcome-mail.js?v=2";
-import { verifyMail, passwordMail, requestDeclineMail } from "./access-mail.js?v=2";
-import { declinedMail } from "./notice-mail.js?v=2";
-import { photoStandardMail } from "./photo-standard-mail.js?v=3";
-import { loadMailLang, dirOf, MAIL_LANGS } from "./mail-text.js?v=1";
+import { guestMail, declineMail, supporterMail, residentMail, bookedMail, reminderMail, otherLink, otherText } from "./guest-mail.js?v=4";
+import { trackAcceptMail } from "./track-mail.js?v=6";
+import { welcomeMail } from "./welcome-mail.js?v=4";
+import { verifyMail, passwordMail, requestDeclineMail } from "./access-mail.js?v=4";
+import { declinedMail } from "./notice-mail.js?v=4";
+import { giftMail, giftCopyMail } from "./gift-mail.js?v=2";
+import { photoStandardMail } from "./photo-standard-mail.js?v=5";
+import { loadMailLang, dirOf, MAIL_LANGS } from "./mail-text.js?v=2";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // announcement of the residents' chat by mail (scripts/community_announce.py); tr: {language: text}, made by the chat's translation
@@ -26,7 +27,7 @@ function announceMail({ text, src, tr = {}, site, lang = "en", other = "" }) {
 const cfgMail = f => a => f(a.cfg, a);
 const MAKE = { accept: cfgMail(guestMail), decline: cfgMail(declineMail), supporter: cfgMail(supporterMail), resident: cfgMail(residentMail),
   booked: cfgMail(bookedMail), reminder: cfgMail(reminderMail), trackAccept: cfgMail(trackAcceptMail), welcome: welcomeMail, verify: verifyMail,
-  password: passwordMail, "access-declined": requestDeclineMail, declined: declinedMail, photo2: photoStandardMail, announce: announceMail };
+  password: passwordMail, "access-declined": requestDeclineMail, declined: declinedMail, photo2: photoStandardMail, announce: announceMail, gift: giftMail, "gift-copy": giftCopyMail };
 // only the admin texts this mail uses go into its web version
 const CFG = { accept: /^(subject|text|guest|donate)/, decline: /^decline/, supporter: /^supporter/, resident: /^resident/, booked: /^booked/, reminder: /^reminder/, trackAccept: /^accept/ };
 
@@ -45,6 +46,7 @@ function webArgs(kind, args) {
     const link = a.tier === "high" ? a.cfg.supporterHighLink : a.cfg.supporterLowLink;
     delete a.cfg.supporterLowLink; if (link) a.cfg.supporterHighLink = link; a.tier = "high";
   }
+  if (kind === "gift-copy" && a.code) { delete a.code; delete a.card; }  // the code is worth money: only in the mail itself
   return a;
 }
 const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, "-").replace(/\//g, "_");

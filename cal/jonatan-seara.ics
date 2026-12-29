@@ -7,4 +7,21 @@ X-WR-CALNAME:Jonatan Seara · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of Jonatan Seara on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:jonatan-seara-20270106T1400@ibizastardustradio
+DTSTAMP:20261107T130000Z
+DTSTART:20270106T130000Z
+DTEND:20270106T140000Z
+SUMMARY:Jonatan Seara on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-jonatan-seara
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Jonatan Seara starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

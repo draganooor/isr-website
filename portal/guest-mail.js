@@ -1,6 +1,6 @@
 // "Your mix is accepted" email for guest DJs (sent by the "Trigger Email" Firebase extension from the `mail` collection).
 // ISR edits subject, text and links on the admin page (config/guestMail); these are the defaults.
-import { tr, dates, dirOf, OTHER } from "./mail-text.js?v=1";
+import { tr, dates, dirOf, OTHER } from "./mail-text.js?v=2";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // In the texts: a paragraph "## Heading" becomes a heading, [guest-button] / [donate-button] on their own line put the
@@ -84,7 +84,6 @@ The residencies start at 10.- € a month, and you can of course cancel any time
 • Residents-only access to Ibiza Stardust Radio private Instagram chat, where you can connect with other Residents, promote your tracks, collaborate and so much more
 • Ongoing promotion on our fast growing social media channels
 • Weekly SoundCloud and Mixcloud-Upload
-• Weekly SoundCloud-Repost
 • All the needed support and expertise
 
 ## This is a (short) list of our broadcasting channels
@@ -240,6 +239,8 @@ const OLD = x => /patreon/i.test(String(x || ""));
 export function residentMail(cfg, { name, title, site, mc, lang, other }) {
   const c = merged(cfg);
   for (const k of ["residentText", "residentLabel", "residentLink"]) if (OLD(c[k])) c[k] = GUEST_MAIL[k];
+  // no SoundCloud reposts any more (Dragan 28.12.2026), also not in a text saved on the admin page before
+  c.residentText = c.residentText.replace(/^[ \t]*[•*-]?[ \t]*Weekly SoundCloud[- ]Repost[ \t]*\r?\n?/gim, "");
   const link = c.residentLink || mc || site + "resident/";
   return render(c.residentSubject, c.residentText, site, { resident: [link, c.residentLabel, true] }, "Residency", "Become a Resident DJ", { vars: { name, title }, lang, other });
 }
@@ -289,6 +290,7 @@ ${otherLink(opts.other, ACCENT, 600)}<table role="presentation" width="100%" cel
   ${gold && kicker ? `<tr><td align="center" style="padding:20px 32px 0 32px;font:600 12px/16px ${F};letter-spacing:${rtl ? 0 : 3}px;text-transform:uppercase;color:${ACCENT}">${esc(kicker)}</td></tr>` : ""}
   ${headline ? `<tr><td align="center" style="padding:18px 40px 6px 40px;${gold ? `font:300 28px/34px ${F};color:#ffffff` : `font:700 24px/31px ${F};color:${ACCENT}`}">${esc(headline)}</td></tr>` : ""}
   ${opts.image ? `<tr><td align="center" style="padding:18px 40px 0 40px"><img src="${esc(opts.image)}" width="240" height="240" alt="" style="display:block;border:0;width:240px;height:240px;border-radius:8px;object-fit:cover"></td></tr>` : ""}
+  ${opts.card ? `<tr><td align="center" style="padding:18px 24px 0 24px"><img src="${esc(opts.card)}" width="420" alt="" style="display:block;border:0;width:420px;max-width:100%;height:auto;border-radius:14px"></td></tr>` : ""}
   <tr><td style="padding:18px 40px 26px 40px"><div style="height:1px;line-height:1px;background:${T.line}">&nbsp;</div></td></tr>
   ${paras}
   <tr><td style="padding:0 0 18px 0">&nbsp;</td></tr>

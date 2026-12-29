@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="../img/favicon-64.png">
 <!-- Mission Control as a Home Screen app: on iPhone/iPad web push only works there (community notifications) -->
 <link rel="manifest" href="manifest.webmanifest">
-<script src="../app-bridge.js?v=3"></script>
+<script src="../app-bridge.js?v=4"></script>
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#f8f6f2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal/portal.css?v=7">
+<link rel="stylesheet" href="../portal/portal.css?v=15">
 <link rel="stylesheet" href="../portal/community.css?v=17">
 <style>
 /* preview of Mission Control for former residents (Dragan 19.12.2026, resident/app.js previewMode) */
@@ -42,9 +42,17 @@
 #portal.guest .rescredit,#portal:not(.guest) .guestonly{display:none}
 /* Fast-Track invitations are for residents only (resident/referral.js) */
 #portal.guest [data-tab=residents],#portal.guest [data-tab=invite],#portal.preview [data-tab=invite],#portal.guest [data-tab=settings],#portal.preview [data-tab=settings]{display:none!important}
+/* Mixcloud and SoundCloud go through the ticks in the show upload now (Dragan 28.12.2026). Only the buttons are hidden: with
+   /resident/#mixcloud or /resident/#soundcloud a DJ still gets the old form (older mix, repost, host tag) */
+#portal .tabs [data-tab=mixcloud],#portal .tabs [data-tab=soundcloud]{display:none!important}
 /* clearer tab borders (Dragan 15.12.2026): visible, but not thick or dark */
 #portal .tabs button{border-color:var(--ink)}
 #portal .tabs button[aria-selected=true]{border-color:var(--ink)}
+/* new tabs (Dragan 28.12.2026, resident/new-tabs.js): coloured, with a "New" label on the top edge that takes no extra width */
+#portal .tabs [data-new]{position:relative;background:#c3e8c8}
+#portal .tabs [data-tab=settings]{background:#dedbd6}
+#portal .tabs [data-new][aria-selected=true],#portal .tabs [data-tab=settings][aria-selected=true]{background:var(--ink)}
+#portal .tabs [data-new]::after{content:attr(data-new);position:absolute;top:-9px;inset-inline-end:12px;padding:0 8px;border-radius:99px;background:#c9271f;color:#fff;font-size:11px;font-weight:600;line-height:18px;white-space:nowrap;pointer-events:none}
 #portal .tabs.even button.cell{flex:1 1 calc(100% / var(--cols, 2) - 10px);justify-content:center}
 #portal:not(.guest) .tabs.even .steps{flex:1 1 100%}
 #portal:not(.guest) .tabs.even .steps button{flex:1 1 auto}
@@ -183,7 +191,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
     <div class="card hidden" id="previewTiers"></div>
     <p class="hidden" id="guestNote">This is your Mission Control as a guest DJ. Book your slot and promote your show with a push message in our app. The other areas show what our Resident DJs can do.</p>
     <!-- the ISR app, for every resident on every tab (Dragan 15.12.2026) -->
-    <div class="appline" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px"><span class="mute small">Get the ISR app:</span><a class="btn ghost" style="min-height:36px;padding:0 14px;font-size:14px" href="https://apps.apple.com/app/ibiza-stardust-radio/id6444895307" target="_blank" rel="noopener">iOS</a><a class="btn ghost" style="min-height:36px;padding:0 14px;font-size:14px" href="https://play.google.com/store/apps/details?id=com.icreo.ibizastardustradio1" target="_blank" rel="noopener">Android</a></div>
+    <div class="appline" data-app-store style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px"><span class="mute small">Get the ISR app:</span><a class="btn ghost" style="min-height:36px;padding:0 14px;font-size:14px" href="https://apps.apple.com/app/ibiza-stardust-radio/id6444895307" target="_blank" rel="noopener">iOS</a><a class="btn ghost" style="min-height:36px;padding:0 14px;font-size:14px" href="https://play.google.com/store/apps/details?id=com.icreo.ibizastardustradio1" target="_blank" rel="noopener">Android</a></div>
     <div class="card hidden" id="wheelCard"></div>
     <!-- push message banner from 7 days before a show without one (resident/app.js drawPushNudge, Dragan 18.12.2026) -->
     <div class="card hidden" id="pushNudge" style="background:#fbeee7"></div>
@@ -202,8 +210,10 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
       <button role="tab" data-tab="archive" aria-selected="false">Your Show Archive</button>
       <button role="tab" data-tab="mixcloud" aria-selected="false">Mixcloud</button>
       <button role="tab" data-tab="soundcloud" aria-selected="false">SoundCloud</button>
-      <button role="tab" data-tab="merch" aria-selected="false">ISR Shop</button>
       <button role="tab" data-tab="push" aria-selected="false">Push Message</button>
+      <!-- the new tabs stay together, right above Settings (Dragan 28.12.2026) -->
+      <button role="tab" data-tab="merch" aria-selected="false">ISR Shop</button>
+      <button role="tab" data-tab="gift" aria-selected="false" class="hidden">Shop voucher</button>
       <button role="tab" data-tab="invite" aria-selected="false">Invite friends</button>
       <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
     </div>
@@ -227,11 +237,12 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <p class="mute small hint">A photo of you, not a cover or artwork. Ideally a sharp, high-resolution portrait or a photo of you at the decks, with your face clearly visible.</p>
         <input id="pFiles" type="file" accept="image/*,.heic">
         <label for="sTitle">Show title</label><input id="sTitle" maxlength="120" required>
-        <div id="sBooked" class="hidden"><p class="mute small hint">Your booked slots, tap one to use it:</p><div class="slotpick" id="sBookedList"></div></div>
-        <div class="row">
-          <div><label for="sDate">Air date</label><input id="sDate" type="date" required></div>
-          <div><label for="sTime">Air time (Ibiza time)</label><select id="sTime" required><option value="">Choose the hour…</option><option value="00:00">00:00 – 01:00</option><option value="01:00">01:00 – 02:00</option><option value="02:00">02:00 – 03:00</option><option value="03:00">03:00 – 04:00</option><option value="04:00">04:00 – 05:00</option><option value="05:00">05:00 – 06:00</option><option value="06:00">06:00 – 07:00</option><option value="07:00">07:00 – 08:00</option><option value="08:00">08:00 – 09:00</option><option value="09:00">09:00 – 10:00</option><option value="10:00">10:00 – 11:00</option><option value="11:00">11:00 – 12:00</option><option value="12:00">12:00 – 13:00</option><option value="13:00">13:00 – 14:00</option><option value="14:00">14:00 – 15:00</option><option value="15:00">15:00 – 16:00</option><option value="16:00">16:00 – 17:00</option><option value="17:00">17:00 – 18:00</option><option value="18:00">18:00 – 19:00</option><option value="19:00">19:00 – 20:00</option><option value="20:00">20:00 – 21:00</option><option value="21:00">21:00 – 22:00</option><option value="22:00">22:00 – 23:00</option><option value="23:00">23:00 – 00:00</option></select><p class="mute small hint" id="sIbiza"></p></div>
-        </div>
+        <!-- only the DJ's own slots (Dragan 29.12.2026), no free date and time; filled in app.js drawSlotPick, checked again by firestore.rules airsOnOwnSlot -->
+        <label for="sSlot"><span>Your booked slots</span> <span>(Ibiza time)</span></label>
+        <select id="sSlot" required disabled><option value="">Loading…</option></select>
+        <input type="hidden" id="sDate"><input type="hidden" id="sTime">
+        <div class="actions hidden" id="sNoSlot"><button type="button" class="btn ghost" id="sGoBook">Book your slot</button></div>
+        <p class="mute small hint" id="sIbiza" style="margin-top:8px"></p>
         <p class="latebox hidden" id="sLate"></p>
         <label for="sCap">Instagram caption</label>
         <p class="mute small hint">Write something personal about the mix and say hi to your fans. Tag up to 20 artists whose music you play: when they find out their track is in your set, they often tune in and comment on Instagram, which is great for the algorithm, and sometimes they follow you back. Use up to 5 hashtags.</p>
@@ -247,14 +258,19 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <p class="mute small hint" id="sPostInfo"></p>
         <!-- Mixcloud / SoundCloud straight from the show upload (Dragan 25.12.2026): archive_drive.from_shows, once the show has aired -->
         <label>Also publish this show on (optional)</label>
-        <label class="aired" style="margin-top:8px"><input type="checkbox" id="sMix"> Mixcloud</label>
-        <label class="aired" style="margin-top:8px" id="sSndBox"><input type="checkbox" id="sSnd"> SoundCloud</label>
+        <label class="aired" style="margin-top:8px"><input type="checkbox" id="sMix"><span>Mixcloud <span class="mute small">Only uploaded after the radio broadcast</span></span></label>
+        <label class="aired" style="margin-top:8px" id="sSndBox"><input type="checkbox" id="sSnd"><span>SoundCloud <span class="mute small">Only uploaded after the radio broadcast</span></span></label>
         <div id="sPubBox" class="hidden">
           <p class="mute small hint" style="margin-top:12px">Your show goes online there by itself after it has aired. Genre and description are only for Mixcloud and SoundCloud, your Instagram caption is not used there.</p>
           <label for="sGenre">Genre</label>
           <p class="mute small hint">Used as a tag. Up to 5, separated by commas.</p>
           <input id="sGenre" maxlength="120" list="genreList" placeholder="e.g. Afro House, Deep House">
           <label for="sDesc">Mix description</label><textarea id="sDesc" maxlength="1000" rows="5"></textarea>
+          <!-- only with the Mixcloud tick, and once ISR's host invite link is saved on the admin page (config/mixcloud.hostInvite) -->
+          <div id="sHostBox" class="hidden"><label for="sHost">Tag yourself as host on Mixcloud (optional)</label>
+          <p class="mute small hint">Your Mixcloud username, as in mixcloud.com/<b>your-name</b>. Accept our host invitation on Mixcloud once, and your shows also appear on your own Mixcloud profile.</p>
+          <p style="margin:0 0 12px"><a class="linkbtn hidden" data-hostinvite target="_blank" rel="noopener">Accept the host invitation</a></p>
+          <input id="sHost" maxlength="100" placeholder="your-name" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
         </div>
         <p class="mute small hint" style="margin-top:12px">Good to know: your uploads on Mixcloud and SoundCloud are only visible while your residency is active. If it ends, they are hidden, not deleted. When you rejoin, they become visible again, so you never have to upload them twice.</p>
         <datalist id="genreList"><option value="Afro House"><option value="Deep House"><option value="Melodic House"><option value="Melodic Techno"><option value="Organic House"><option value="Progressive House"><option value="Tech House"><option value="Techno"><option value="House"><option value="Nu Disco"><option value="Indie Dance"><option value="Soulful House"><option value="Funky House"><option value="Balearic"><option value="Downtempo"><option value="Chill Out"><option value="Lounge"><option value="Electronica"></datalist>
@@ -262,6 +278,8 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
         <p class="msg" id="sMsg"></p>
       </form>
       <div class="card"><h2>Your uploads</h2><ul class="list" id="showList"><li class="mute">No shows uploaded yet.</li></ul></div>
+      <!-- mixes and reposts sent with the old Mixcloud / SoundCloud form, only for DJs who have some (app.js drawOldPubs) -->
+      <div class="card hidden" id="oldPubs"><h2>Mixcloud / SoundCloud</h2><ul class="list" id="oldPubList"></ul></div>
     </div>
 
     <!-- one form for both tabs: app.js moves it into the open tab (Mixcloud upload, or SoundCloud upload / repost) -->
@@ -285,7 +303,8 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
           <label for="pDesc">Mix description</label><textarea id="pDesc" maxlength="1000" rows="5"></textarea>
           <p class="mute small hint" style="margin-top:12px">Good to know: your uploads on Mixcloud and SoundCloud are only visible while your residency is active. If it ends, they are hidden, not deleted. When you rejoin, they become visible again, so you never have to upload them twice.</p>
           <div id="pHostBox"><label for="pHost">Tag yourself as host on Mixcloud (optional)</label>
-          <p class="mute small hint">Your Mixcloud username, as in mixcloud.com/<b>your-name</b>. Mixcloud then sends you an invite: accept it and the show also appears on your own Mixcloud profile.</p>
+          <p class="mute small hint">Your Mixcloud username, as in mixcloud.com/<b>your-name</b>. Accept our host invitation on Mixcloud once, and your shows also appear on your own Mixcloud profile.</p>
+          <p style="margin:0 0 12px"><a class="linkbtn hidden" data-hostinvite target="_blank" rel="noopener">Accept the host invitation</a></p>
           <input id="pHost" maxlength="100" placeholder="your-name" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
         </div>
         <div id="pRe" class="hidden">
@@ -413,7 +432,9 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
     </div>
 
     <div data-panel="merch" class="hidden">
-      <div class="card">
+      <!-- products with the resident's own DJ name (resident/merch.js, Dragan 26.12.2026) -->
+      <div id="miniShop" class="hidden"></div>
+      <div class="card" id="oldShop">
         <h2>ISR Shop</h2>
         <p>Wear the station: shirts, hoodies, caps and bags with the Ibiza Stardust Radio logo. Our shop partner prints, ships and takes care of everything.</p>
         <div class="actions"><a class="btn" href="https://ibizastardustradio.myspreadshop.net/" data-shop target="_blank" rel="noopener">Open the shop →</a></div>
@@ -421,6 +442,9 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
       <!-- an order paid with the Fast-Track credit (resident/referral.js drawShop) -->
       <div class="card hidden" id="shopCredit"></div>
     </div>
+
+    <!-- shop voucher as a gift from family and friends (resident/gift.js, Dragan 27.12.2026) -->
+    <div data-panel="gift" class="hidden"><div id="giftBox"><p class="mute small">Loading…</p></div></div>
 
     <!-- Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026) -->
     <div data-panel="invite" class="hidden"><div id="refBox"><p class="mute small">Loading…</p></div></div>
@@ -434,6 +458,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=153"></script>
+<script type="module" src="app.js?v=178"></script>
 </body>
 </html>

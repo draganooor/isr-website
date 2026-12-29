@@ -111,7 +111,9 @@
   if (AUDIO) document.addEventListener("DOMContentLoaded", function () {
     var a = document.getElementById("audio");
     var txt = function (id) { var x = document.getElementById(id); return x ? x.textContent.trim() : ""; };
-    var info = function () { return { title: txt("npTitle") || "Ibiza Stardust Radio", text: txt("npArtist") || "Live" }; };
+    // cover of the current track for the player on the lock screen (app 2.0.2+; older versions ignore it)
+    var cover = function () { var c = document.getElementById("npCover"), m = c && /url\(["']?([^"')]+)/.exec(c.style.backgroundImage || ""); try { return m ? new URL(m[1], location.href).href : ""; } catch (e) { return ""; } };
+    var info = function () { var o = { title: txt("npTitle") || "Ibiza Stardust Radio", text: txt("npArtist") || "Live" }, c = cover(); if (c) o.cover = c; return o; };
     var playBtn = function () { var b = document.querySelector("[data-play]"); if (b) b.click(); };
     var site = false, adopt = false; // site: the page shows "playing"; adopt: next play() only syncs the page
     var ended = function () { if (site) playBtn(); }; // stopped from the notification, or the stream broke
@@ -133,6 +135,8 @@
     a.load = function () {};
     var np = document.getElementById("npTitle");
     if (np) new MutationObserver(function () { if (site) AUDIO.update(info()).catch(function () {}); }).observe(np, { childList: true, characterData: true, subtree: true });
+    var nc = document.getElementById("npCover");
+    if (nc) new MutationObserver(function () { if (site) AUDIO.update(info()).catch(function () {}); }).observe(nc, { attributes: true, attributeFilter: ["style"] });
     }
   });
 })();

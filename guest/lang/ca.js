@@ -130,4 +130,6 @@ export const G = {
 "Send me the link": "Envia'm l'enllaç",
 "Copy link": "Copia l'enllaç",
 "Link copied ✓": "Enllaç copiat ✓",
+"This file can't be used as a photo. Please choose a JPG or PNG.": "Aquest fitxer no es pot fer servir com a foto. Tria un JPG o PNG.",
+"Checking \"{name}\"…": "Comprovant «{name}»…",
 };

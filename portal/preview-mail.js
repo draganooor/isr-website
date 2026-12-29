@@ -47,7 +47,8 @@ export const EN = {
  "btn_note": "Choose a password and you're in. The button stays valid for 30 days, your 14 days start when you first open Mission Control.",
  "tag": "House, deep, afro and melodic from residents around the world",
  "why": "You got this email because you were a resident on Ibiza Stardust Radio.",
- "unsub": "Don't want emails like this? Just reply with \"unsubscribe\"."
+ "unsub": "Don't want emails like this? Just reply with \"unsubscribe\".",
+ "unsub_link": "Unsubscribe"
 };
 const RTL = ["ar", "he"];
 
@@ -57,6 +58,8 @@ export function previewMail({ name, link, site, lang = "en", web = false, token 
   const tx = k => esc(T[k]);
   const n = esc(name), L = esc(link), S = esc(site), dir = RTL.includes(lang) ? "rtl" : "ltr", al = dir === "rtl" ? "right" : "left";
   const subject = T.subject.replace("{name}", name);
+  // one-click unsubscribe (Dragan 28.12.2026): mail/unsubscribe/?t=<invite token> notes the opt-out (Firestore unsub/{token})
+  const unsub = token ? `${site}mail/unsubscribe/?t=${encodeURIComponent(token)}&lang=${encodeURIComponent(lang)}` : "";
   const other = `${site}mail/invite/?lang=${encodeURIComponent(lang)}&n=${encodeURIComponent(name)}${token ? "&t=" + encodeURIComponent(token) : ""}`;
   const P = (t, pad = "16px 36px 0 36px") => `<tr><td style="padding:${pad};font:400 16px/25px Helvetica,Arial,sans-serif;color:#cfc8bd;text-align:${al}">${t}</td></tr>`;
   const H = t => `<tr><td style="padding:30px 36px 0 36px;font:600 12px/16px Helvetica,Arial,sans-serif;letter-spacing:${dir === "rtl" ? 0 : 3}px;text-transform:uppercase;color:#fbbe48;text-align:${al}">${t}</td></tr>`;
@@ -105,7 +108,7 @@ ${web ? "" : `<table role="presentation" width="100%" cellpadding="0" cellspacin
   Ibiza Stardust Radio · ${tx("tag")}<br>
   <a href="https://www.instagram.com/ibizastardustradio" style="color:#8d857a">Instagram</a><br><br>
   ${tx("why")}<br>
-  ${tx("unsub")}
+  ${tx("unsub")}${unsub ? ` <a href="${esc(unsub)}" style="color:#8d857a;text-decoration:underline">${tx("unsub_link")}</a>` : ""}
 </td></tr></table>
 </td></tr></table></body></html>`;
   const text = `${EN.other}: ${other}
@@ -139,6 +142,6 @@ Ibiza Stardust Radio
 https://www.instagram.com/ibizastardustradio
 
 ${T.why}
-${T.unsub}`;
-  return { subject, html, text };
+${T.unsub}${unsub ? "\n" + T.unsub_link + ": " + unsub : ""}`;
+  return { subject, html, text, ...(unsub ? { unsub } : {}) };
 }

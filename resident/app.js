@@ -1,6 +1,8 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
-import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=77";
+import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
+import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=88";
+import { markNew, clearNew } from "./new-tabs.js?v=1";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=2";
@@ -309,9 +311,9 @@ async function claimMix(u) {
 }
 async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
-  unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); refMod?.stopReferral(); guestMode(false); previewMode(false); d0 = false;
+  unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); refMod?.stopReferral(); giftMod?.stopGift(); merchMod?.stopMerch(); clearNew(); guestMode(false); previewMode(false); d0 = false;
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
-  import("../portal/chat.js?v=56").then(m => m.stopChat()).catch(() => {});
+  import("../portal/chat.js?v=65").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) return show("login");
   show("loading");
@@ -353,16 +355,16 @@ async function onAuth(u) {
   if (acc.role === "guest") startPeek(u);
   else if (acc.role === "preview") startPreview(u);
   $("#hello").textContent = t("Hi {name}", { name: acc.name }); watchFans();
-  $("#sDate").min = ibizaDay(); checkDeadline();
+  checkDeadline();
   show("portal"); watchLists(); loadPage(); startSlots();
   if (window.ISRApp?.native && acc.role !== "guest" && acc.role !== "preview") appPush(u.uid);
   deleteBox(u);
   // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
   // /resident/#community-general opens a channel of the community (link in its push notifications)
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
-  import("../portal/chat.js?v=56").then(m => m.watchChat(acc.slug)).catch(() => {});
+  import("../portal/chat.js?v=65").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
-  import("../portal/community.js?v=39").then(m => {
+  import("../portal/community.js?v=40").then(m => {
     const c = m.startCommunity({ root: $("#community"), residents: $("#residents"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW,
       toChat: () => document.querySelector('[data-tab="community"]').click(),
       onBell: () => { const b = document.querySelector('[data-tab="settings"]'); b.click(); b.scrollIntoView({ behavior: "smooth", block: "start" }); } });
@@ -371,16 +373,24 @@ async function onAuth(u) {
     if (document.querySelector('[data-tab="community"]').getAttribute("aria-selected") === "true") c.show();
     if (document.querySelector('[data-tab="residents"]').getAttribute("aria-selected") === "true") c.showResidents();
     // one-time note about the languages, right after the language choice; the "New in Mission Control" window only on a later visit
-    m.languageNote({ me, acc: PREVIEW ? { ...acc, test: true } : acc, t, LANG }).then(shown => shown === false && !PREVIEW
-      && import("../portal/whatsnew.js?v=1").then(w => w.whatsNew({ me, acc, t, LANG }))).catch(() => {});
+    // "Android or iPhone?" (Dragan 27.12.2026, portal/phone.js): asked once, also right after the language note is closed
+    m.languageNote({ me, acc: PREVIEW ? { ...acc, test: true } : acc, t, LANG }).then(async shown => {
+      if (PREVIEW) return;
+      const asked = await import("../portal/phone.js?v=2").then(p => me === u && p.askPhone({ me: u, acc, t, LANG })).catch(e => { console.warn("phone", e); return false; });
+      if (shown === false && !asked && me === u) await import("../portal/whatsnew.js?v=1").then(w => w.whatsNew({ me, acc, t, LANG }));
+    }).catch(() => {});
   }).catch(err => console.error(err));
-  import("./tracks.js?v=66").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./tracks.js?v=78").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
   if (PREVIEW) return; // no prize wheel and no push banner in the preview
   // Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026)
   // live for all residents since Dragan's OK (21.12.2026); hidden in the sneak peeks for guests and former residents (CSS .preview/.guest)
-  import("./referral.js?v=21").then(m => { refMod = m; m.startReferral(me, acc, unsub);
+  markNew("invite");
+  import("./referral.js?v=33").then(m => { refMod = m; m.startReferral(me, acc, unsub);
     if (document.querySelector('[data-tab="invite"]').getAttribute("aria-selected") === "true") m.openReferral(); }).catch(err => console.error(err));
-  import("./wheel.js?v=85").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }))).catch(err => console.error(err));
+  // shop voucher as a gift from family and friends (resident/gift.js, Dragan 27.12.2026)
+  // its tab appears when the mini shop is open for this login, so that is also when the ISR Shop has something new to show
+  import("./gift.js?v=6").then(m => { if (me !== u) return; giftMod = m; return m.startGift(me, acc, unsub, () => { markNew("merch", "gift"); evenTabs(); }); }).catch(err => console.error(err));
+  import("./wheel.js?v=96").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }, undefined, false, acc.test))).catch(err => console.error(err));
   watchPushNudge();
   // notifications: all on by default, managed under "Settings" (Dragan 22.12.2026)
   import("../portal/community-push.js?v=6").then(m => { if (me === u) unsub.push(m.startNotifications({ me: u, t, LANG, box: $("#notifyBox"),
@@ -536,7 +546,7 @@ function previewBlocked(e) {
   if (!PREVIEW) return;
   const el = e.target;
   const locked = el.closest?.("[data-panel]") && !OPEN_PANELS.includes(el.closest("[data-panel]").dataset.panel);
-  if (!locked && !el.closest?.("[data-book],[data-unbook],[data-use],#wheelCard,#pushNudge,#portal form")) return;
+  if (!locked && !el.closest?.("[data-book],[data-unbook],#wheelCard,#pushNudge,#portal form")) return;
   if (!locked && el.closest?.("[data-panel=community]")) return; // the chat handles its own reading-only mode
   e.preventDefault(); e.stopImmediatePropagation();
   previewToast();
@@ -673,7 +683,7 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=58"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=70"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
@@ -682,7 +692,7 @@ async function startGuestMode() {
   guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); }, reload: () => onAuth(me),
     askPush: id => { const [date, hour] = id.split("_"), x = { id, date, hour: +hour }; return pushable(x) ? askPush(x) : null; } });
   // the push tab works like for residents, with the guest's booked show
-  import("./push.js?v=55").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
+  import("./push.js?v=66").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
 }
 
 // pre-launch: until the new website is public, residents can only prepare their page; the other tabs are greyed out.
@@ -745,7 +755,25 @@ function checkDeadline() {
   box.innerHTML = `<b>${t("The deadline for this show has passed.")}</b> ${t("Shows are due by Sunday midnight (Ibiza time) in the week before they air, so for this date the deadline was {date}. You can still submit it and we'll try to get it scheduled, but we can't promise. If it doesn't fit in, we'll play your last submission instead.", { date: esc(deadlineFor(air).sunday) })}`;
   box.classList.remove("hidden");
 }
-$("#sDate").addEventListener("change", checkDeadline);
+// the air date is always one of the DJ's own booked slots (Dragan 29.12.2026: a show was sent for another DJ's slot).
+// Own slots = booked here, Koalendar, fixed slots and guest slots from the station calendar (MINE, showMine).
+let SLOTS_IN = false, CAL_IN = false; // both lists have arrived
+function pickSlot(id) {
+  const x = MINE.find(m => m.id === id);
+  $("#sSlot").value = x ? id : "";
+  $("#sDate").value = x ? x.date : ""; $("#sTime").value = x ? `${pad(x.hour)}:00` : "";
+  checkDeadline(); drawPostInfo();
+}
+function drawSlotPick() {
+  const sel = $("#sSlot"), cur = sel.value, ready = SLOTS_IN && CAL_IN;
+  sel.innerHTML = MINE.length ? `<option value="">${esc(t("Choose the hour…"))}</option>` + MINE.map(x => `<option value="${esc(x.id)}">${esc(shortDay(x.date))} · ${esc(hourLabel(x.hour))}</option>`).join("")
+    : `<option value="">${esc(t(ready ? "No slots booked yet." : "Loading…"))}</option>`;
+  sel.disabled = !MINE.length;
+  $("#sNoSlot").classList.toggle("hidden", !ready || !!MINE.length);
+  pickSlot(cur);
+}
+$("#sSlot").addEventListener("change", () => pickSlot($("#sSlot").value));
+$("#sGoBook").addEventListener("click", () => document.querySelector('[data-tab="book"]').click());
 const ibizaClock = () => { const el = $("#sIbiza"); if (el) el.textContent = t("Right now it's {time} in Ibiza.", { time: new Date().toLocaleTimeString(LOC, { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }) }); };
 ibizaClock(); setInterval(ibizaClock, 30000);
 // Instagram promo time (Dragan, 13.12.2026): residents choose day and time of their Instagram post themselves (Ibiza time).
@@ -788,15 +816,25 @@ function drawPostInfo() {
   const std = new Date(show.getTime() - 3 * 864e5);
   el.innerHTML = std.getTime() > Date.now() + POST_LEAD ? t("Standard: your promo goes out on {when}.", { when: atHTML(std) }) : esc(t("Standard: 3 days before is already past, so your promo goes out as soon as possible."));
 }
-["#sWhen", "#sPostDate", "#sPostTime", "#sDate", "#sTime"].forEach(id => { $(id).addEventListener("change", drawPostInfo); $(id).addEventListener("input", drawPostInfo); });
+["#sWhen", "#sPostDate", "#sPostTime"].forEach(id => { $(id).addEventListener("change", drawPostInfo); $(id).addEventListener("input", drawPostInfo); });
 drawPostInfo();
 // Mixcloud / SoundCloud ticks (Dragan 25.12.2026): genre and description only appear, and are only needed, with a tick.
 // The Basic residency has no SoundCloud (TIER_TEXT), so it only sees Mixcloud.
 const noSound = () => /\(basic\)/i.test(acc?.tier || "");
+// ISR's Mixcloud host invitation (one link for everyone, saved on the admin page): Mixcloud only shows hosts who accepted it
+let HOSTINVITE = "";
+function setHostInvite(url) {
+  HOSTINVITE = /^https:\/\/[\w.-]*mixcloud[\w.-]*\//.test(url || "") ? url : "";
+  document.querySelectorAll("[data-hostinvite]").forEach(a => { a.href = HOSTINVITE; a.classList.toggle("hidden", !HOSTINVITE); });
+  drawPubBox(); drawShows(); drawPubs(); drawOldPubs();
+}
+const inviteLink = x => x.kind === "mixcloud" && x.host && !x.hostSeen && HOSTINVITE
+  ? `<div><a class="linkbtn" href="${esc(HOSTINVITE)}" target="_blank" rel="noopener">${t("Accept the host invitation")}</a></div>` : "";
 function drawPubBox() {
   $("#sSndBox").classList.toggle("hidden", noSound());
   if (noSound()) $("#sSnd").checked = false;
   $("#sPubBox").classList.toggle("hidden", !$("#sMix").checked && !$("#sSnd").checked);
+  $("#sHostBox").classList.toggle("hidden", !$("#sMix").checked || !HOSTINVITE);
 }
 ["#sMix", "#sSnd"].forEach(id => $(id).addEventListener("change", drawPubBox));
 document.querySelector('[data-tab="shows"]').addEventListener("click", drawPubBox);
@@ -809,7 +847,9 @@ function pubPlan() {
   const genre = cleanGenre($("#sGenre").value), description = $("#sDesc").value.trim();
   if (!genre) return { err: "Please add the genre." };
   if (!description) return { err: "Please write a description." };
-  return { pub: { mixcloud, soundcloud, genre, description }, pubOpen: true };
+  const host = mixcloud && HOSTINVITE ? mcUser($("#sHost").value) : "";
+  if (host && !/^[\w.-]{1,60}$/.test(host)) return { err: "Please enter only your Mixcloud username, as in mixcloud.com/your-name." };
+  return { pub: { mixcloud, soundcloud, genre, description, ...(host ? { host } : {}) }, pubOpen: true };
 }
 // "" = ready MP3 192 kbps, "convert" = will be turned into one, otherwise an error text
 async function checkAudio(f) {
@@ -877,6 +917,11 @@ $("#sCancel").addEventListener("click", () => {
   setMsg($("#sFileMsg"), "Upload cancelled. Choose the right file above."); setMsg($("#sMsg"), "");
 });
 addEventListener("beforeunload", e => { if (job && !job.done && !job.cancelled) { e.preventDefault(); e.returnValue = ""; } });
+// photos are checked and turned into JPEG as soon as they are picked (portal/photojpeg.js)
+const BADPHOTO = "This file can't be used as a photo. Please choose a JPG or PNG.";
+$("#pFiles").addEventListener("change", e => pickPhoto(e.target, t, BADPHOTO));
+$("#pCover").addEventListener("change", e => pickPhoto(e.target, t, "This picture can't be read here. Please use a JPG or PNG."));
+$("#showList").addEventListener("change", e => { if (e.target.matches("[data-fixphoto]")) pickPhoto(e.target, t, BADPHOTO); });
 // optional cover of the show (Dragan 26.12.2026): checked and turned into a JPEG as soon as it is picked
 let showCover = null; // promise of the JPEG, null = no cover
 const BADCOVER = "This picture can't be read here. Please use a JPG or PNG.";
@@ -884,13 +929,14 @@ $("#sCover").addEventListener("change", async () => {
   const f = $("#sCover").files[0], m = $("#sCoverMsg");
   showCover = null; setMsg(m, "");
   if (!f) return;
-  const p = showCover = shrink(f, 3000).then(b => b === f ? null : b);
-  if (!/^image\//.test(typeOf(f)) || !await p) { if (showCover === p) { showCover = null; $("#sCover").value = ""; setMsg(m, BADCOVER, "err"); } }
+  const p = showCover = toJpeg(f).then(async j => { const b = await shrink(j, 3000); return b === j ? null : b; }).catch(() => null);
+  if (!await p) { if (showCover === p) { showCover = null; $("#sCover").value = ""; setMsg(m, BADCOVER, "err"); } }
 });
 $("#showForm").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("#sMsg"), btn = $("#sBtn");
   if (!job) return setMsg(msg, "Please choose your audio file.", "err");
+  if (!$("#sDate").value) { setMsg(msg, MINE.length ? "Choose the hour…" : "No slots booked yet.", "err"); return $("#sSlot").focus(); }
   const c = updateCount(), photo = $("#pFiles").files[0];
   if (c.at > 20) return setMsg(msg, "Please tag at most 20 artists in your caption.", "err");
   if (c.hash > 5) return setMsg(msg, "Please use at most 5 hashtags in your caption.", "err");
@@ -902,6 +948,8 @@ $("#showForm").addEventListener("submit", async e => {
   btn.disabled = true;
   const j = job;
   try {
+    let pic = null;
+    if (photo) try { pic = await toJpeg(photo); } catch (err) { btn.disabled = false; return setMsg(msg, BADPHOTO, "err"); }
     if (!j.done) setMsg(msg, "Almost there… your show is still uploading, keep this page open.");
     try { await j.promise; } catch (err) { return setMsg(msg, "The audio upload didn't work. Please choose the file again.", "err"); }
     if (j !== job) { btn.disabled = false; return; }
@@ -909,10 +957,10 @@ $("#showForm").addEventListener("submit", async e => {
     // the promo photo goes to ISR's promo list (with the caption), so the Instagram post can be prepared from there
     if (photo) {
       setMsg(msg, t("Uploading your photo… {p}%", { p: 0 }));
-      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(photo.name)}`, photo, $("#sBar"), typeOf(photo), p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
+      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(pic.name)}`, pic, $("#sBar"), pic.type, p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
       await fsM.addDoc(fsM.collection(db, "promo"), {
         uid: me.uid, slug: acc.slug, name: acc.name, caption, instagram: "", showDate: $("#sDate").value, ...(plan.postAt ? { postAt: plan.postAt } : {}),
-        files: [{ path: ppath, name: photo.name, type: typeOf(photo) }], status: "new", t: fsM.serverTimestamp()
+        files: [{ path: ppath, name: pic.name, type: pic.type }], status: "new", t: fsM.serverTimestamp()
       });
     }
     let coverPath = "";
@@ -928,10 +976,10 @@ $("#showForm").addEventListener("submit", async e => {
     job = null;
     const slot = pushSlot($("#sDate").value, $("#sTime").value);
     setMsg(msg, "");
-    $("#sLate").classList.add("hidden"); $("#sDate").value = "";
-    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sTime").value = ""; $("#sCap").value = ""; $("#pFiles").value = ""; $("#sCover").value = ""; showCover = null; updateCount();
+    pickSlot("");
+    $("#sFile").value = ""; $("#sTitle").value = ""; $("#sCap").value = ""; $("#pFiles").value = ""; $("#sCover").value = ""; showCover = null; updateCount();
     $("#sWhen").value = ""; $("#sPostDate").value = ""; $("#sPostTime").value = ""; drawPostInfo();
-    $("#sMix").checked = $("#sSnd").checked = false; $("#sGenre").value = $("#sDesc").value = ""; drawPubBox();
+    $("#sMix").checked = $("#sSnd").checked = false; $("#sGenre").value = $("#sDesc").value = $("#sHost").value = ""; drawPubBox();
     $("#sBar").hidden = true; setMsg($("#sFileMsg"), ""); $("#sCancel").classList.add("hidden");
     if (slot) await askPush(slot, true);
     setMsg(msg, "Thanks! Your show arrived at ISR.", "ok");
@@ -983,11 +1031,16 @@ async function startArchive() {
 }
 document.querySelector('[data-tab="archive"]').addEventListener("click", () => { if (!GUEST) startArchive(); });
 // Fast-Track invitations (resident/referral.js): the link is made the first time the tab is opened
-let refMod = null;
+let refMod = null, giftMod = null;
+// mini shop with the resident's own DJ name (resident/merch.js, Dragan 26.12.2026)
+let merchMod = null;
+document.querySelector('[data-tab="merch"]').addEventListener("click", () => { if (!GUEST && !PREVIEW && acc) import("./merch.js?v=17")
+  .then(m => { merchMod = m; m.startMerch(me, acc, unsub); }).catch(err => console.error(err)); });
 document.querySelector('[data-tab="invite"]').addEventListener("click", () => { if (!GUEST && refMod) refMod.openReferral(); });
+document.querySelector('[data-tab="gift"]').addEventListener("click", () => giftMod?.openGift());
 // push message for one of the coming shows, paid with PayPal or won on the prize wheel (resident/push.js, Dragan 15.12.2026)
 let pushMod = null;
-document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=55")
+document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=66")
   .then(m => { pushMod = m; m.startPush(me, acc, unsub, MINE); }).catch(err => console.error(err)); });
 
 // Push message advertised inside Mission Control (Dragan 18.12.2026, instead of the two Koalendar emails: after the
@@ -1067,7 +1120,7 @@ document.addEventListener("click", e => {
   logActivity("push nudge", key);
   window.plausible?.("Push nudge");
   document.querySelector('[data-tab="push"]').click();
-  import("./push.js?v=55").then(m => m.preselect(key)).catch(err => console.error(err));
+  import("./push.js?v=66").then(m => m.preselect(key)).catch(err => console.error(err));
   document.querySelector('[data-tab="push"]').scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
@@ -1108,8 +1161,8 @@ const weekFull = date => {
 };
 // a slot must be at least "notice" days away
 const tooSoon = (date, h) => { const n = ibizaNow(), d = tierNotice(SLOTCFG, PLAN()); return `${date}_${pad(h)}` <= `${addDays(n.date, d)}_${pad(n.hour)}`; };
-const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
 const shortDay = d => new Date(d + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+const dayLabel = d => new Date(d + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
 // the resident's own clock time for an Ibiza hour, only as a hint for DJs abroad (Dragan, 09.12.2026: bold times stay Ibiza time)
 function localTime(date, hour) {
   const guess = new Date(`${date}T${pad(hour)}:00:00Z`);
@@ -1124,15 +1177,16 @@ function startSlots() {
   // the Patreon tier (from the nightly sync) decides which hours this resident can book
   fetch("../residents.json", { cache: "no-store" }).then(r => r.json()).then(l => { TIER = (l.find(r => r.slug === acc.slug) || {}).tier || ""; watchWeek(); }).catch(() => {});
   // hours already taken in the station's Google Calendar (kept up to date by the calendar sync)
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "mixcloud"), d => setHostInvite(d.exists() ? d.data().hostInvite : ""), () => {}));
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "busy"), d => { BUSY = new Set(d.exists() ? d.data().hours || [] : []); if (MONTH && $("#bCal").childElementCount) drawCal(); }, () => {}));
   unsub.push(fsM.onSnapshot(fsM.doc(db, "config", "slots"), d => { SLOTCFG = d.exists() ? { ...DEFAULT, ...d.data() } : DEFAULT; watchWeek(); }, () => watchWeek()));
   // bookings in the station calendar that were not made here (Koalendar, fixed slots): calbook/{uid}, from the calendar sync
   unsub.push(fsM.onSnapshot(fsM.doc(db, "calbook", me.uid), d => {
     CALMINE = (d.exists() ? d.data().items || [] : []).map(x => ({ id: `${x.date}_${pad(x.hour)}`, date: x.date, hour: +x.hour, cal: true, fixed: !!x.fixed, guest: !!x.guest }));
-    showMine();
-  }, () => {}));
+    CAL_IN = true; showMine();
+  }, () => { CAL_IN = true; showMine(); }));
   unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "slots"), fsM.where("uid", "==", me.uid)), s => {
-    SLOTMINE = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    SLOTMINE = s.docs.map(d => ({ id: d.id, ...d.data() })); SLOTS_IN = true;
     showMine();
   }));
   unsub.push(() => weekUnsub && weekUnsub());
@@ -1158,8 +1212,7 @@ function showMine() {
       || `<li class="mute">${t("No slots booked yet.")}</li>`;
     if (MONTH && $("#bCal").childElementCount) drawCal();
     drawPushNudge();
-    $("#sBooked").classList.toggle("hidden", !MINE.length);
-    $("#sBookedList").innerHTML = MINE.map(x => `<button type="button" class="slot" data-use="${esc(x.id)}">${esc(shortDay(x.date))} · ${pad(x.hour)}:00</button>`).join("");
+    drawSlotPick();
 }
 // month calendar like Koalendar: bookable days highlighted, everything else greyed out
 const monthEnd = m => addDays(addDays(m + "-01", 31).slice(0, 7) + "-01", -1);
@@ -1218,14 +1271,9 @@ function tierInfo() {
 $("#bPrev").addEventListener("click", () => { MONTH = addDays(MONTH + "-01", -1).slice(0, 7); SEL = null; watchWeek(); });
 $("#bNext").addEventListener("click", () => { MONTH = addDays(monthEnd(MONTH), 1).slice(0, 7); SEL = null; watchWeek(); });
 document.addEventListener("click", async e => {
-  const b = e.target.closest("[data-book],[data-unbook],[data-use]");
+  const b = e.target.closest("[data-book],[data-unbook]");
   if (!b) return;
   const msg = $("#bMsg");
-  if (b.dataset.use) {
-    const x = MINE.find(m => m.id === b.dataset.use);
-    if (x) { $("#sDate").value = x.date; $("#sTime").value = `${pad(x.hour)}:00`; checkDeadline(); drawPostInfo(); }
-    return;
-  }
   if (b.dataset.book) {
     const [date, hour] = b.dataset.book.split("_");
     const month = date.slice(0, 7), max = maxFor(month), used = LIMMINE().filter(m => m.date.slice(0, 7) === month).length;
@@ -1277,17 +1325,18 @@ document.addEventListener("click", async e => {
 function watchLists() {
   const mine = c => fsM.query(fsM.collection(db, c), fsM.where("uid", "==", me.uid));
   const sorted = s => s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.t?.seconds || 9e9) - (a.t?.seconds || 9e9));
-  unsub.push(fsM.onSnapshot(mine("shows"), s => {
-    const l = sorted(s);
-    $("#showList").innerHTML = l.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(t(STATUS[x.status]?.[0] || x.status))}</span></h3>
+  let shows = null;
+  const drawShows = () => {
+    if (shows) $("#showList").innerHTML = shows.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(t(STATUS[x.status]?.[0] || x.status))}</span></h3>
       <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(t(FREQ[x.freq] || "")) : ""}${x.origName || x.fileName ? " · " + esc(x.origName || x.fileName) : ""}</div>
       <div class="mute small">${t("Instagram promo:")} ${x.postAt && ibizaToDate(...x.postAt.split("T")) ? atHTML(ibizaToDate(...x.postAt.split("T"))) : esc(t("3 days before your show (standard)"))}</div>
-      ${x.pubOpen && x.pub ? `<div class="mute small">${["mixcloud", "soundcloud"].filter(k => x.pub[k]).map(k => PUBKIND[k]).join(" + ")}: ${esc(t("goes online after your show has aired"))}</div>` : ""}
+      ${showPubs(x)}
       ${promoFix(x)}
       ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">${t("Delete this upload")}</button>` : ""}</li>`).join("") || `<li class="mute">${t("No shows uploaded yet.")}</li>`;
-  }));
+  };
+  unsub.push(fsM.onSnapshot(mine("shows"), s => { shows = sorted(s); drawShows(); }));
   unsub.push(fsM.onSnapshot(mine("publish"), s => {
-    PUBS = sorted(s); drawPubs();
+    PUBS = sorted(s); drawPubs(); drawOldPubs(); drawShows();
   }));
 }
 
@@ -1302,15 +1351,30 @@ const kindNow = () => PUBTAB === "mixcloud" ? "mixcloud" : $("#pKind").value;
 const PUBTEXT = {
   mixcloud: ["Mixcloud", "Would you like a mix on our Mixcloud channel? Send it here and we'll put it online within a few hours. Your DJ name is added to the title for you.", "Your Mixcloud uploads"],
   soundcloud: ["SoundCloud", "Would you like a mix on our SoundCloud channel, or your own SoundCloud set reposted by us? Send it here and we'll take care of it within a few hours. Your DJ name is added to the title for you.", "Your SoundCloud uploads and reposts"] };
+const openOn = x => `<a class="linkbtn" href="${esc(x.url)}" target="_blank" rel="noopener">${t("Open on {where}", { where: PUBKIND[x.kind] })}</a>`;
+// under a show in "Your uploads": its Mixcloud / SoundCloud ticks, with the link once it is online
+function showPubs(x) {
+  return ["mixcloud", "soundcloud"].filter(k => x.pub?.[k]).map(k => {
+    const p = PUBS.find(q => q.show === x.id && q.kind === k);
+    if (p?.url) return `<div>${openOn(p)}</div>${inviteLink(p)}`;
+    return x.pubOpen || p ? `<div class="mute small">${PUBKIND[k]}: ${esc(p ? t("Received") : t("goes online after your show has aired"))}</div>` : "";
+  }).join("");
+}
+function drawOldPubs() {
+  const old = PUBS.filter(x => !x.show);
+  $("#oldPubs").classList.toggle("hidden", !old.length);
+  $("#oldPubList").innerHTML = old.map(pubItem).join("");
+}
 function drawPubs() {
-    $("#pubList").innerHTML = PUBS.filter(x => (x.kind === "mixcloud") === (PUBTAB === "mixcloud")).map(x => {
-      const st = x.status === "done" ? [t("Online ✓"), "done"] : x.status === "error" ? [t("Please send it again"), ""] : [t("Received"), "new"];
-      const what = x.kind === "repost" ? t("Repost on SoundCloud") : t("Upload to {where}", { where: PUBKIND[x.kind] || x.kind });
-      return `<li><h3>${esc(x.kind === "repost" ? (x.link || "").replace(/^https:\/\/(www\.|m\.)?/, "").split("?")[0] : x.title)} <span class="pill ${st[1]}">${esc(st[0])}</span></h3>
-        <div class="mute small">${esc(what)}${x.host ? ` · ${t("host")}: ${esc(x.host)}${x.hostTagged ? " " + esc(t("✓ (accept the invite on Mixcloud)")) : ""}` : ""}${x.t ? " · " + esc(new Date(x.t.seconds * 1000).toLocaleDateString(LOC, { day: "numeric", month: "short", year: "numeric" })) : ""}</div>
-        ${x.url ? `<a class="linkbtn" href="${esc(x.url)}" target="_blank" rel="noopener">${t("Open on {where}", { where: x.kind === "mixcloud" ? "Mixcloud" : "SoundCloud" })}</a>` : ""}
-        ${x.status === "new" && !x.sheetRow ? `<button class="linkbtn" data-del-pub="${esc(x.id)}">${t("Delete this request")}</button>` : ""}</li>`;
-    }).join("") || `<li class="mute">${t("Nothing sent yet.")}</li>`;
+  $("#pubList").innerHTML = PUBS.filter(x => (x.kind === "mixcloud") === (PUBTAB === "mixcloud")).map(pubItem).join("") || `<li class="mute">${t("Nothing sent yet.")}</li>`;
+}
+function pubItem(x) {
+  const st = x.status === "done" ? [t("Online ✓"), "done"] : x.status === "error" ? [t("Please send it again"), ""] : [t("Received"), "new"];
+  const what = x.kind === "repost" ? t("Repost on SoundCloud") : t("Upload to {where}", { where: PUBKIND[x.kind] || x.kind });
+  return `<li><h3>${esc(x.kind === "repost" ? (x.link || "").replace(/^https:\/\/(www\.|m\.)?/, "").split("?")[0] : x.title)} <span class="pill ${st[1]}">${esc(st[0])}</span></h3>
+    <div class="mute small">${esc(what)}${x.host ? ` · ${t("host")}: ${esc(x.host)}${x.hostSeen ? " ✓" : ""}` : ""}${x.t ? " · " + esc(new Date(x.t.seconds * 1000).toLocaleDateString(LOC, { day: "numeric", month: "short", year: "numeric" })) : ""}</div>
+    ${x.url ? openOn(x) + inviteLink(x) : ""}
+    ${x.status === "new" && !x.sheetRow ? `<button class="linkbtn" data-del-pub="${esc(x.id)}">${t("Delete this request")}</button>` : ""}</li>`;
 }
 document.querySelectorAll('[data-tab="mixcloud"], [data-tab="soundcloud"]').forEach(b => b.addEventListener("click", () => {
   PUBTAB = b.dataset.tab;
@@ -1354,11 +1418,13 @@ $("#pubForm").addEventListener("submit", async e => {
   const host = kind === "mixcloud" ? mcUser($("#pHost").value) : "";
   if (host && !/^[\w.-]{1,60}$/.test(host)) return setMsg(msg, "Please enter only your Mixcloud username, as in mixcloud.com/your-name.", "err");
   btn.disabled = true;
+  let pic;
+  try { pic = await toJpeg(cover); } catch (err) { btn.disabled = false; return setMsg(msg, "This picture can't be read here. Please use a JPG or PNG.", "err"); }
   try {
     const doc = { ...base, title, genre, description: description.slice(0, $("#pDesc").maxLength), fileName: file.name, ...(host ? { host } : {}) };
     setMsg(msg, t("Uploading your mix… {p}%", { p: 0 }));
     doc.path = await upload(`shows/${me.uid}/${Date.now()}-${safeName(file.name)}`, file, $("#pBar"), typeOf(file), p => setMsg(msg, t("Uploading your mix… {p}%", { p: Math.round(p * 100) })));
-    doc.coverPath = await upload(`promo/${me.uid}/${Date.now()}-cover.jpg`, await shrink(cover, 3000), null, "image/jpeg");
+    doc.coverPath = await upload(`promo/${me.uid}/${Date.now()}-cover.jpg`, await shrink(pic, 3000), null, "image/jpeg");
     await fsM.addDoc(fsM.collection(db, "publish"), doc);
     setMsg(msg, t("Thanks! Your mix goes on {where} within a few hours. You'll find the link below.", { where: PUBKIND[kind] }), "ok");
     for (const id of ["pFile", "pCover", "pTitle", "pGenre", "pDesc", "pHost"]) $("#" + id).value = "";
@@ -1367,14 +1433,14 @@ $("#pubForm").addEventListener("submit", async e => {
   } catch (err) { setMsg(msg, niceError(err), "err"); }
   btn.disabled = false;
 });
-$("#pubList").addEventListener("click", async e => {
+["#pubList", "#oldPubList"].forEach(l => $(l).addEventListener("click", async e => {
   const id = e.target.dataset.delPub; if (!id || !confirm(t("Delete this request?"))) return;
   const x = PUBS.find(p => p.id === id) || {};
   try {
     for (const path of [x.path, x.coverPath]) if (path) await stM.deleteObject(stM.ref(st, path)).catch(() => {});
     await fsM.deleteDoc(fsM.doc(db, "publish", id));
   } catch (err) { alert(niceError(err)); }
-});
+}));
 // Missing promo parts (19.12.2026): shows sent with the old Google Form have no caption, and some have no usable portrait
 // (archive_drive.promotion marks them noPhoto). Their row in "2. Resident Promotion" is already there; what the DJ adds here
 // goes into it (promoDirty), so the poster run can make the Instagram post.
@@ -1403,14 +1469,16 @@ async function savePromoFix(id, box) {
   if (!capEl && !photo) return setMsg(msg, "Please add a portrait photo for your Instagram promo.", "err");
   if (photo && (photo.size > 3e8 || !/^image\//.test(typeOf(photo)))) return setMsg(msg, t('"{name}" is not a photo. Please choose a JPG, PNG or HEIC photo.', { name: photo.name }), "err");
   btn.disabled = true;
+  let pic = null;
+  if (photo) try { pic = await toJpeg(photo); } catch (err) { btn.disabled = false; return setMsg(msg, BADPHOTO, "err"); }
   try {
     const d = await fsM.getDoc(fsM.doc(db, "shows", id)), sh = d.data() || {};
     if (photo) {
       setMsg(msg, t("Uploading your photo… {p}%", { p: 0 }));
-      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(photo.name)}`, photo, null, typeOf(photo), p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
+      const ppath = await upload(`promo/${me.uid}/${Date.now()}-${safeName(pic.name)}`, pic, null, pic.type, p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
       await fsM.addDoc(fsM.collection(db, "promo"), {
         uid: me.uid, slug: acc.slug, name: acc.name, caption: caption || sh.caption || "", instagram: "", showDate: sh.airDate,
-        files: [{ path: ppath, name: photo.name, type: typeOf(photo) }], status: "new", t: fsM.serverTimestamp()
+        files: [{ path: ppath, name: pic.name, type: pic.type }], status: "new", t: fsM.serverTimestamp()
       });
     }
     await fsM.updateDoc(fsM.doc(db, "shows", id), { ...(caption ? { caption } : {}), promoDirty: true });
@@ -1476,12 +1544,13 @@ $("#eFile").addEventListener("change", async e => {
   const msg = $("#gMsg"), bad = [];
   if (!files.length) return;
   if (GAL.length + files.length > MAX_PHOTOS) bad.push(t("You can have up to 5 photos. Remove one to add another."));
-  const { checkPhoto } = await import("../portal/photocheck.js?v=1");
+  const { checkPhoto } = await import("../portal/photocheck.js?v=2");
   $("#galAdd").setAttribute("aria-disabled", true);
   let added = 0;
-  for (const f of files.slice(0, MAX_PHOTOS - GAL.length)) {
+  for (let f of files.slice(0, MAX_PHOTOS - GAL.length)) {
     if (!/^image\//.test(typeOf(f))) { bad.push(t('"{name}" is not a photo. Please choose a JPG, PNG or HEIC photo.', { name: f.name })); continue; }
     setMsg(msg, t("Checking \"{name}\"…", { name: f.name }));
+    try { f = await toJpeg(f); } catch (err) { bad.push(`"${f.name}": ${t(BADPHOTO)}`); continue; }
     const c = await checkPhoto(f).catch(() => ({ ok: true }));
     if (!c.ok) { bad.push(t(WHY[c.reason] || WHY.noface, { name: f.name })); continue; }
     try {

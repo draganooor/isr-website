@@ -130,4 +130,6 @@ export const G = {
 "Send me the link": "Siųsti nuorodą man",
 "Copy link": "Kopijuoti nuorodą",
 "Link copied ✓": "Nuoroda nukopijuota ✓",
+"This file can't be used as a photo. Please choose a JPG or PNG.": "Šio failo negalima naudoti kaip nuotraukos. Pasirink JPG arba PNG.",
+"Checking \"{name}\"…": "Tikrinama „{name}“…",
 };

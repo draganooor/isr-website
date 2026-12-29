@@ -1,7 +1,7 @@
 // The language of ISR's mails (Dragan 25.12.2026): every mail has the link "Read this email in another language" on top
 // (always in English, Dragan), which opens the web version (mail/index.html) in any of the 40 languages.
 // Texts: portal/mail-lang/keys.js (English) and portal/mail-lang/xx.js (same order).
-import { KEYS } from "./mail-lang/keys.js?v=1";
+import { KEYS } from "./mail-lang/keys.js?v=2";
 
 export const MAIL_LANGS = ["en", "de", "es", "it", "fr", "pt", "nl", "da", "cs", "el", "et", "fi", "hu", "bg", "hr", "bs", "sr", "tr", "ja", "pl",
   "ro", "sk", "sl", "mk", "sq", "sv", "no", "lt", "lv", "ru", "uk", "ca", "ar", "he", "zh", "ko", "hi", "id", "vi", "th"];
@@ -13,7 +13,7 @@ const INDEX = new Map(KEYS.map((k, i) => [k, i])), LOADED = {};
 // before a mail is made in another language (mail makers themselves are synchronous)
 export async function loadMailLang(lang) {
   if (lang === "en" || LOADED[lang] || !MAIL_LANGS.includes(lang)) return;
-  try { LOADED[lang] = (await import(`./mail-lang/${lang}.js?v=1`)).M; } catch (e) { console.error("mail language", lang, "not loaded, English instead"); }
+  try { LOADED[lang] = (await import(`./mail-lang/${lang}.js?v=2`)).M; } catch (e) { console.error("mail language", lang, "not loaded, English instead"); }
 }
 const norm = s => s.replace(/[ \t\u00a0]+/g, " ").trim();
 const one = (s, L) => { const i = INDEX.get(norm(s)); return i === undefined ? null : L[i] || null; };

@@ -7,7 +7,7 @@
 //   archive (walletArchive, tab "Your Show Archive"), push credits (resident/push.js, pushBuys wallet: true) and ISR Shop orders (walletShop/{id},
 //   refunded by PayPal payout up to the credit left; card in the tab "ISR Shop")
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=77";
+import { t, LOC } from "./i18n.js?v=88";
 
 const LINK = code => new URL("../guest/?ref=" + code, location.href).href;
 const eur = x => new Intl.NumberFormat(LOC, { style: "currency", currency: "EUR" }).format(+x || 0);
@@ -47,7 +47,7 @@ export function startReferral(me, acc, unsub) {
 }
 
 // the code is made the first time the tab is opened
-async function code() {
+export async function code() {
   if (CODE) return CODE;
   const s = await fsM.getDocs(fsM.query(fsM.collection(db, "refCodes"), fsM.where("uid", "==", ME.uid), fsM.limit(1)));
   if (!s.empty) return (CODE = s.docs[0].id);
@@ -144,7 +144,7 @@ async function drawArchive() {
 // tab "ISR Shop": pay an order with the credit (only shown when there is credit or an order paid with it)
 function drawShop() {
   const box = $("#shopCredit"); if (!box || !started) return;
-  const avail = +W.available || 0;
+  const avail = +(W.refund ?? W.available) || 0; // without shop vouchers received as a gift: those never go out as money
   box.classList.toggle("hidden", !avail && !SHOP.length);
   if (!avail && !SHOP.length) return;
   const keep = box.querySelector("form") && document.activeElement && box.contains(document.activeElement);

@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="../img/favicon-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal/portal.css?v=7">
+<link rel="stylesheet" href="../portal/portal.css?v=15">
 <link rel="stylesheet" href="../portal/community.css?v=17">
 </head>
 <body>
@@ -95,6 +95,7 @@
       <button role="tab" data-tab="slots" aria-selected="false">Slots</button>
       <button role="tab" data-tab="push" aria-selected="false">Push<span class="n" id="nPush" hidden></span></button>
       <button role="tab" data-tab="people" aria-selected="false">Residents<span class="n" id="nReqs" hidden></span></button>
+      <button role="tab" data-tab="contacts" aria-selected="false">Kontakte</button>
       <button role="tab" data-tab="photos" aria-selected="false">Fotos<span class="n" id="nPhotos" hidden></span></button>
     </div>
 
@@ -126,6 +127,9 @@
           <label for="mcLaunch">Launch-Datum (ab hier läuft der Gratis-Monat, leer = noch kein Launch)</label><input id="mcLaunch" type="date">
           <p class="small mute" id="mcFree"></p>
           <label for="mcFrom">Nur Shows ab diesem Sendedatum (leer = alle seit Start der Website)</label><input id="mcFrom" type="date">
+          <label for="mcInvite">Host-Einladungslink von Mixcloud (ein Link für alle DJs)</label>
+          <p class="mute small hint">Auf <a href="https://www.mixcloud.com/dashboard/my-hosts/on-my-profile/" target="_blank" rel="noopener">mixcloud.com → My Hosts</a> „Invite new hosts“ antippen, den Einladungslink kopieren und hier einfügen. Erst dann sehen Residents beim Show-Upload das Host-Feld und den Link zum Annehmen.</p>
+          <input id="mcInvite" type="url" placeholder="https://www.mixcloud.com/…">
           <div class="actions"><button class="btn" id="mcSave" type="button">Speichern</button><button class="btn ghost" id="mcClear" type="button">Datum leeren</button></div>
         </div>
         <details id="mcSetup"><summary class="small">Verbindung einrichten</summary>
@@ -371,10 +375,22 @@
       <div class="card"><h2>Test-Login</h2><div id="testLogin"></div></div>
       <div class="card"><h2>Probezugänge Ex-Residents</h2><p class="mute small">14 Tage Mission Control zum Ansehen (Chat und Buchungskalender nur lesen). Wer wieder auf Patreon beitritt, bekommt automatisch den vollen Zugang.</p><div id="previews"></div></div>
     </div>
+    <div data-panel="contacts" class="hidden">
+      <div class="card"><h2>Kontakte <span class="mute small" id="ctCount"></span></h2>
+        <p class="mute small">Alle Adressen für Rundmails und Einladungen. Neue Residents und angenommene Gäste kommen automatisch dazu. Wer sich abmeldet oder nicht mehr erreichbar ist, wird automatisch entfernt und nie wieder aufgenommen. Zugänge, Buchungen und Patreon bleiben davon unberührt.</p>
+        <p class="small" id="ctState"></p>
+        <div class="search"><input type="search" id="ctSearch" placeholder="Name, DJ-Name, E-Mail, Instagram oder Land suchen" aria-label="Kontakte durchsuchen" autocomplete="off"></div>
+        <div class="tierBtns" id="ctGroups" role="group" aria-label="Kontakte filtern"></div>
+        <label for="ctSort">Sortieren</label><select id="ctSort"><option value="name">Name A–Z</option><option value="new">Neueste zuerst</option></select>
+        <div class="actions"><button type="button" class="btn ghost" id="ctCsv">Als CSV herunterladen</button></div>
+        <p class="msg" id="ctMsg"></p>
+        <ul class="list" id="ctList"><li class="mute">Lädt…</li></ul>
+        <div class="actions"><button type="button" class="btn ghost" id="ctMore" hidden>Mehr anzeigen</button></div></div>
+    </div>
   </section>
 </main>
 <script src="../social.js?v=3"></script>
 <script type="module" src="fold.js?v=2"></script>
-<script type="module" src="app.js?v=132"></script>
+<script type="module" src="app.js?v=144"></script>
 </body>
 </html>

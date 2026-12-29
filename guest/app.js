@@ -4,9 +4,10 @@
 // uid, and Mission Control (resident/app.js claimMix) opens as their own area with the status of the submission. Whoever is
 // logged in as a guest already sends the next mix from that login.
 import { cfg, auth, db, st, authM, fsM, stM, $, safeName, setMsg, niceError, typeOf, upload, shrink } from "../portal/fb.js?v=4";
+import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
 import { checkAudio } from "../portal/audio.js?v=4";
 import { bigUpload } from "../portal/bigupload.js?v=4";
-import { t, LOC, translatePage, languageMenu } from "./i18n.js?v=7";
+import { t, LOC, translatePage, languageMenu } from "./i18n.js?v=8";
 
 // the page in the visitor's language (guest/i18n.js); messages go through t() as well
 // option values are fixed in English first (they go to ISR), only the visible text is translated
@@ -171,6 +172,9 @@ if (matchMedia("(pointer: coarse) and (max-width: 820px)").matches) {
 
 const handle = s => { s = s.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[/?].*$/, "").replace(/^@+/, ""); return s ? "@" + s : ""; };
 
+// checked and turned into JPEG as soon as it is picked (portal/photojpeg.js)
+const BADPHOTO = "This file can't be used as a photo. Please choose a JPG or PNG.";
+$("#gPhoto").addEventListener("change", e => pickPhoto(e.target, t, BADPHOTO));
 $("#gForm").addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("#gMsg"), btn = $("#gBtn");
@@ -185,15 +189,16 @@ $("#gForm").addEventListener("submit", async e => {
   if (!genre || !country || !experience) return say(msg, "Please fill in genre, country and your experience as a DJ.", "err");
   btn.disabled = true;
   const j = job;
+  let pic0;
+  try { pic0 = await toJpeg(photo); } catch (err) { btn.disabled = false; return say(msg, BADPHOTO, "err"); }
   try {
     await whoami;
     if (!j.done) say(msg, "Almost there… your mix is still uploading, keep this page open.");
     try { await j.promise; } catch (err) { btn.disabled = false; return say(msg, "The mix upload didn't work. Please choose the file again.", "err"); }
     if (j !== job) { btn.disabled = false; return; }
-    // HEIC can't be shown in most browsers, so photos are turned into JPEG here when the browser can read them
-    const pic = /heic/i.test(typeOf(photo)) ? photo : await shrink(photo, 2400);
-    const ptype = pic === photo ? typeOf(photo) : "image/jpeg";
-    const pname = pic === photo ? photo.name : photo.name.replace(/\.[^.]+$/, "") + ".jpg";
+    const pic = await shrink(pic0, 2400);
+    const ptype = pic === pic0 ? pic0.type : "image/jpeg";
+    const pname = pic === pic0 ? pic0.name : pic0.name.replace(/\.[^.]+$/, "") + ".jpg";
     setMsg(msg, t("Uploading your photo… {p}%", { p: 0 }));
     const photoPath = await upload(`guests/${me.uid}/${Date.now()}-${safeName(pname)}`, pic, $("#gBar"), ptype, p => setMsg(msg, t("Uploading your photo… {p}%", { p: Math.round(p * 100) })));
     const firstName = $("#gFirst").value.trim(), lastName = $("#gLast").value.trim();

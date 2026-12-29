@@ -226,7 +226,8 @@ def _logins(s, fs, now):
 def calendar_bookings(s, fs, allev, now):
     """Resident bookings in the calendar that are not Mission Control slots (Koalendar pages "Event • resident-…", also
     recurring fixed slots): matched to the login by the booking e-mail, else by the DJ name / event title.
-    ISR's fixed slots are black (graphite, colorId 8) in the calendar, also when entered by hand (Dragan 15.12.2026).
+    ISR's fixed slots are black (graphite, colorId 8) in the calendar, also when entered by hand (Dragan 15.12.2026), until
+    they are programmed in Radio King; then they are coloured like every show (green), so recurring "resident" entries count too.
     Guest and supporter slots of a DJ who is a resident now come along with guest: true (not counted towards the limit).
     Written to calbook/{uid} = {items: [{date, hour, fixed, guest}]}, from the first of this month on (the monthly limit counts them)."""
     acc = _logins(s, fs, now)
@@ -240,8 +241,11 @@ def calendar_bookings(s, fs, allev, now):
         guest = bool(re.search(r"Event\s*•\s*(Guest|Supporters?) slot", desc, re.I))
         if e.get("extendedProperties", {}).get("private", {}).get("isrSlot") and not guest:
             continue  # booked in Mission Control: already a slot (a slot booked on the guest page has no resident uid, Da-Bear 23.12.2026)
-        if not guest and not re.search(r"Event\s*•\s*resident", desc, re.I) and not (e.get("colorId") == "8" and "Guest slot" not in desc):
+        hand_fixed = "Guest slot" not in desc and (e.get("colorId") == "8" or (fixed and re.search(r"\bresident\b", desc, re.I)))
+        if not guest and not re.search(r"Event\s*•\s*resident", desc, re.I) and not hand_fixed:
             continue  # other manual entries
+        # a fixed slot is black until it is programmed, then it gets the normal colour like every show (Dragan 28.12.2026):
+        # a recurring "resident" entry stays a fixed slot after that
         a = dt.datetime.fromisoformat(e["start"]["dateTime"]).astimezone(TZ)
         if a.isoformat() < month0:
             continue
@@ -623,8 +627,13 @@ def main():
     import community_translate
     community_translate.watch(session)
     while True:
-        if i % 10 == 0:
-            s, project = session()  # access tokens last an hour
+        try:  # new login every round (about 7 minutes): access tokens last an hour, the rounds got longer over time
+            s, project = session()
+            login_at = time.time()
+        except Exception as e:
+            if not i:
+                raise
+            print("login failed, trying again next round:", e)
         try:
             run(s, project, full=(i % 12 == 0))  # profile assignment once an hour is enough
         except Exception as e:
@@ -676,11 +685,21 @@ def main():
             print(paypal_archive.run(s, project))
         except Exception as e:
             print("paypal archive failed:", e)
+        try:  # shop vouchers bought as a gift for a resident: check PayPal, add them to the wallet (gifts.py)
+            import gifts
+            print(gifts.run(s, project))
+        except Exception as e:
+            print("gifts failed:", type(e).__name__)
         try:  # push messages booked in Mission Control: check PayPal / prize ticket, mail ISR (paypal_push.py)
             import paypal_push
             print(paypal_push.run(s, project))
         except Exception as e:
             print("push messages failed:", e)
+        try:  # mini shop in Mission Control: check payments with PayPal (merch_orders.py; the Mac mini prints)
+            import merch_orders
+            print(merch_orders.run(s, project))
+        except Exception as e:
+            print("merch orders failed:", type(e).__name__)
         try:  # prize wheel shop vouchers: refund the order by PayPal payout (shop_voucher.py)
             import shop_voucher
             print(shop_voucher.run(s, project))
@@ -726,6 +745,12 @@ def main():
         # between two syncs: once a minute, note when a resident's rotation track is on air (shown in "Your Tracks")
         for _ in range(5):
             time.sleep(60)
+            if time.time() - login_at > 45 * 60:  # a long round can outlast the token: the minute jobs got 401 (26.12.2026)
+                try:
+                    s, project = session()
+                    login_at = time.time()
+                except Exception as e:
+                    print("login refresh failed:", e)
             try:
                 import track_plays
                 out = track_plays.poll(s, project)
@@ -768,6 +793,13 @@ def main():
                     print(out)
             except Exception as e:
                 print("messages to ISR failed:", e)
+            try:  # Resident Chat and Collab Chat of the last days -> Google Sheet, for Claude to read (community_channels_sheet.py)
+                import community_channels_sheet
+                out = community_channels_sheet.run(s, project)
+                if "nothing new" not in out:
+                    print(out)
+            except Exception as e:
+                print("chat for Claude failed:", e)
             try:  # "Delete my account" requests from Mission Control -> mail to ISR (account_delete.py)
                 import account_delete
                 out = account_delete.run(s, project)

@@ -1,17 +1,18 @@
 // Admin page for Dragan: new shows, promo material, resident invitations. Profile changes need no approval (Dragan 08.12.2026).
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
-import { queueMail } from "../portal/mail-queue.js?v=1";
-import { startGuests } from "./guests.js?v=16";
-import { startTracks, endTracks } from "./tracks.js?v=8";
-import { startWheel } from "./wheel.js?v=64";
+import { queueMail } from "../portal/mail-queue.js?v=2";
+import { startGuests } from "./guests.js?v=17";
+import { startTracks, endTracks } from "./tracks.js?v=9";
+import { startWheel } from "./wheel.js?v=73";
 import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";
 import { startListeners } from "./listeners.js?v=1";
 import { startTranslateKey } from "./translate.js?v=1";
 import { startPhotos } from "./photos.js?v=2";
 import { startActivity, stopActivity } from "../portal/activity.js?v=2";
-import { startLog } from "./activity.js?v=3";
-import { startSignups } from "./signups.js?v=3";
+import { startLog } from "./activity.js?v=4";
+import { startSignups } from "./signups.js?v=4";
+import { startContacts } from "./contacts.js?v=1";
 import { startResidents, setLogins, setFirstLogins, drawResidents } from "./residents.js?v=6";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
@@ -176,7 +177,7 @@ $("#blockForm").addEventListener("submit", async e => {
 // community chat: same view as the residents, plus moderation; ISR's fixed texts in German (resident/lang-3.js, column 0)
 let COMM = null;
 async function startComm() {
-  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=39"), import("../resident/lang-3.js?v=71")]);
+  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=40"), import("../resident/lang-3.js?v=86")]);
   const t = (s, v) => { let o = (S3[s] || [])[0] || s; if (v) o = o.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m); return o; };
   const tab = document.querySelector('[data-tab="community"]');
   COMM = startCommunity({ root: $("#community"), tab, me: auth.currentUser, acc: null, admin: true, t, tn: (n, a, b) => t(n === 1 ? a : b, { n }), LOC: "de-DE", LANG: "de" });
@@ -192,6 +193,7 @@ function start() {
   startPush(unsub); // push messages booked in Mission Control (admin/push.js)
   startStats(unsub); // website statistics from Plausible (admin/stats.js)
   startListeners(unsub); // Radio King listeners now and per show (admin/listeners.js)
+  startContacts(); // ISR's own contact database instead of MailerLite (admin/contacts.js)
   startResidents(unsub, manageLogin); // all residents: tier, price, start, login and what ISR can do with it (admin/residents.js)
   startTranslateKey(unsub); // Claude API key for the community chat translations (admin/translate.js)
   startPhotos(unsub); // residents' photos from "Your page" (admin/photos.js)
@@ -224,6 +226,7 @@ function start() {
     $("#mcOpts").classList.toggle("hidden", !on);
     if (on && document.activeElement !== $("#mcFrom")) $("#mcFrom").value = c.from || "";
     if (on && document.activeElement !== $("#mcLaunch")) $("#mcLaunch").value = c.launch || "";
+    if (on && document.activeElement !== $("#mcInvite")) $("#mcInvite").value = c.hostInvite || "";
     $("#mcFree").textContent = mcFreeText(c.launch);
     $("#mcSetup").open = !on;
   }));
@@ -458,8 +461,9 @@ function mcFreeText(launch) {
   return (today > endIso ? "Gratis-Monat vorbei seit " : "Gratis-Monat läuft bis einschließlich ") + fmtDate(endIso) + ".";
 }
 $("#mcSave").addEventListener("click", async () => {
-  const from = $("#mcFrom").value, launch = $("#mcLaunch").value, msg = $("#mcMsg");
-  try { await fsM.setDoc(fsM.doc(db, "config", "mixcloud"), { from, launch }, { merge: true }); setMsg(msg, "Gespeichert ✓", "ok"); }
+  const from = $("#mcFrom").value, launch = $("#mcLaunch").value, hostInvite = $("#mcInvite").value.trim(), msg = $("#mcMsg");
+  if (hostInvite && !/^https:\/\/[\w.-]*mixcloud[\w.-]*\//.test(hostInvite)) return setMsg(msg, "Bitte den Einladungslink von Mixcloud einfügen (https://www.mixcloud.com/…).", "err");
+  try { await fsM.setDoc(fsM.doc(db, "config", "mixcloud"), { from, launch, hostInvite }, { merge: true }); setMsg(msg, "Gespeichert ✓", "ok"); }
   catch (err) { setMsg(msg, niceError(err, true), "err"); }
 });
 $("#mcClear").addEventListener("click", async () => {

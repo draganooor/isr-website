@@ -130,4 +130,6 @@ export const G = {
 "Send me the link": "Link küldése magamnak",
 "Copy link": "Link másolása",
 "Link copied ✓": "Link másolva ✓",
+"This file can't be used as a photo. Please choose a JPG or PNG.": "Ez a fájl nem használható fotóként. Kérlek, válassz JPG vagy PNG fájlt.",
+"Checking \"{name}\"…": "\"{name}\" ellenőrzése…",
 };
