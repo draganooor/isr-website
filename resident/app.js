@@ -365,7 +365,7 @@ async function onAuth(u) {
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
   import("../portal/chat.js?v=66").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
-  import("../portal/community.js?v=40").then(m => {
+  import("../portal/community.js?v=41").then(m => {
     const c = m.startCommunity({ root: $("#community"), residents: $("#residents"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW,
       toChat: () => document.querySelector('[data-tab="community"]').click(),
       onBell: () => { const b = document.querySelector('[data-tab="settings"]'); b.click(); b.scrollIntoView({ behavior: "smooth", block: "start" }); } });

@@ -147,3 +147,58 @@
 .boffer .actions{margin-top:12px;flex-wrap:wrap}
 .boffer .cdot{display:inline-block;margin-inline-start:8px}
 @media(max-width:480px){.brow{grid-template-columns:1fr}}
+/* new look of the chat with shared Instagram posts (Dragan 29.12.2026, portal/ig-chat.js), so far only in the test channel */
+.cphoto.hidden,.igask.hidden{display:none}
+.cneu .cm{padding:5px 6px}
+.cneu .cm:hover,.cneu .cm.open{background:none}
+.cneu .cmain{max-width:84%}
+.cneu .cbub{background:#fff;border-radius:5px 17px 17px 17px;padding:9px 13px;margin-top:3px;width:fit-content;max-width:100%;box-shadow:0 1px 2px rgba(28,28,30,.09)}
+.cneu .cbub .cquote{margin:0 0 5px}
+.cneu .cm.isr .ctext{background:none;border:0;padding:0;margin:0}
+.cneu .cm.mine{justify-content:flex-end}
+.cneu .cm.mine .cav,.cneu .cm.mine .cavb,.cneu .cm.mine .cname,.cneu .cm.mine .chead b,.cneu .cm.mine .chead .pill{display:none}
+.cneu .cm.mine .cmain{flex:0 1 auto;display:flex;flex-direction:column;align-items:flex-end}
+.cneu .cm.mine .cbub{background:var(--peach);border-radius:17px 5px 17px 17px}
+.cneu .creact{margin:-5px 0 0 10px;position:relative}
+.igi{width:15px;height:15px;flex:none}
+.cig .igi{width:21px;height:21px}
+.cneu .igrow{align-items:center;flex-wrap:wrap;gap:6px;margin:5px 4px 5px 46px;padding:6px 0;border-radius:0;border-block:1px solid var(--line)}
+.igrow+.igrow{border-top:0;margin-top:-5px}
+.igset .igrow{margin-inline-start:0}
+.igrow a{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.igrow img,.igrow .igno{width:46px;height:46px;border-radius:9px;object-fit:cover;flex:none}
+.igno{display:grid;place-items:center;background:var(--bg2);color:var(--mute)}
+.igtx{min-width:0;display:grid;gap:1px}
+.igwho{display:flex;align-items:center;gap:5px;font-size:13.5px;min-width:0}
+.igwho b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.igwho .igi,.igwho time,.igrow .igcap{color:var(--mute)}
+.igwho time{font-size:12px}
+.igrow .igcap{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.igfire,.igdel{border:0;background:none;color:var(--mute);font-size:13px;min-width:36px;min-height:36px;border-radius:99px}
+.igfire.on{background:#fbefe9;color:var(--ink)}
+.igrow .small{flex-basis:100%;margin:0}
+.igset{border-block:1px solid var(--line);padding:6px 0 8px;margin:8px 0}
+.igsh{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);padding:0 6px 4px}
+.igsh .linkbtn{margin-inline-start:auto;font-size:13px;min-height:32px}
+.igsr{display:flex;scroll-padding:0 6px;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:0 6px;scrollbar-width:none}
+.igsr::-webkit-scrollbar{display:none}
+.cneu .igs{flex:none;width:96px;display:block;padding:0;scroll-snap-align:start}
+.igs a{text-decoration:none;color:inherit}
+.igs img,.igs .igno{display:block;width:96px;height:96px;border-radius:12px;object-fit:cover}
+.igs .igno{display:grid}
+.igs b{display:block;font-weight:400;font-size:12.5px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.igs .igfire{position:absolute;top:5px;inset-inline-end:5px;min-width:28px;min-height:28px;padding:0 6px;background:rgba(255,255,255,.88);color:var(--ink);font-size:12px}
+.igask{border:1.5px solid var(--ink);border-radius:18px;padding:12px 14px;margin-top:10px;background:#fbefe9}
+.igat{display:flex;align-items:center;gap:7px}
+.igab{display:flex;gap:12px;margin:10px 0 12px}
+.igab img{width:76px;height:76px;border-radius:12px;object-fit:cover;flex:none}
+.igab p{margin:0 0 6px;font-size:15px}
+.igab .igcap{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.igbt{display:flex;gap:8px}
+.igbt .btn:first-child{flex:1}
+.igbt .ghost{background:#fff}
+.iggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.iggrid button{border:0;padding:0;background:none}
+.iggrid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.iglink{display:flex;gap:8px}
+.iglink input{min-width:0;flex:1}

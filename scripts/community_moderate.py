@@ -28,7 +28,7 @@ import paypal_donations as pp
 import community_translate as ct
 import community_dm as dmx
 
-CHANNELS = ("general", "collabs", "boardpost")  # announcements: ISR only; boardpost: the offers on the blackboard
+CHANNELS = ("general", "collabs", "test", "boardpost")  # test: only ISR and the test login (no LABEL: stays out of the sheet for Claude); announcements: ISR only; boardpost: the offers on the blackboard
 MODEL = "claude-haiku-5-5"
 BUCKET = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "chat-config.json")))["firebase"]["storageBucket"]
 BACKFILL = dt.timedelta(days=1)
@@ -106,13 +106,16 @@ def judge(client, s, fs, ch, m, conv=None):
         where = f"Group chat of the DJs interested in this gig offer: \"{str(conv.get('text') or '')[:300]}\" (the same chat rules apply)"
     else:
         where = (f"Direct message between {dmx.name_of(conv, conv['m'][0])} and {dmx.name_of(conv, conv['m'][1])} "
-                 "(private, but the same chat rules apply)") if conv else f"Channel: #{LABEL[ch]}"
+                 "(private, but the same chat rules apply)") if conv else f"Channel: #{LABEL.get(ch, 'Resident Chat')}"
     txt = (f"{where}\n\nEarlier messages (context only, already checked):\n<context>\n" + ("\n".join(lines) or "(none)")
            + "\n</context>\n\n" + (f"The new message answers {rp.get('name', '?')}: \"{str(rp.get('text', ''))[:200]}\"\n\n" if rp else "")
            + f"New message by {m.get('name') or '?'}" + (" (with the photo above)" if m.get("img") else "")
            + f":\n<message>\n{m.get('text') or '(no text, only the photo)'}\n</message>")
     content = []
-    ph = photo(s, m.get("img"))
+    ig = m.get("ig") if isinstance(m.get("ig"), dict) else None  # a shared Instagram post of the DJ (scripts/ig_suggest.py): picture and caption
+    if ig:
+        txt += f"\n\nThe message shares the DJ's own Instagram post (picture above) with this caption:\n<caption>\n{str(ig.get('cap') or '')[:2200]}\n</caption>"
+    ph = photo(s, {"path": f"community-ig/{ig['id']}.jpg"} if ig else m.get("img"))
     if ph:
         content.append({"type": "image", "source": {"type": "base64", "media_type": ph[0], "data": ph[1]}})
     content.append({"type": "text", "text": txt})
