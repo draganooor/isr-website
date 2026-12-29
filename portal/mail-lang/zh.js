@@ -156,4 +156,5 @@ export const M = [
   "来自 {from} 的礼物",
   "对礼物有疑问？请写信至 info@ibizastardustradio.com。",
   "感谢你的礼物！",
+  "我们的新商店即将开业。",
 ];

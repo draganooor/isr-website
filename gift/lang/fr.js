@@ -45,4 +45,5 @@ export const T = [
 /*43*/ "Utiliser le code",
 /*44*/ "Ce code n'est pas valable ou a déjà été utilisé.",
 /*45*/ "Le bon est à toi ! Le montant apparaît dans ton crédit dans quelques minutes.",
+/*46*/ "Notre nouvelle boutique ouvre bientôt.",
 ];

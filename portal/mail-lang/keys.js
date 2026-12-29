@@ -182,4 +182,5 @@ export const KEYS = [
   "Gift from {from}",
   "Questions about your gift? Write to info@ibizastardustradio.com.",
   "Thank you for your gift!",
+  "Our new shop opens soon.",
 ];

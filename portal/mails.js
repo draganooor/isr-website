@@ -8,7 +8,7 @@ import { trackAcceptMail } from "./track-mail.js?v=6";
 import { welcomeMail } from "./welcome-mail.js?v=4";
 import { verifyMail, passwordMail, requestDeclineMail } from "./access-mail.js?v=4";
 import { declinedMail } from "./notice-mail.js?v=4";
-import { giftMail, giftCopyMail } from "./gift-mail.js?v=2";
+import { giftMail, giftCopyMail } from "./gift-mail.js?v=3";
 import { photoStandardMail } from "./photo-standard-mail.js?v=5";
 import { loadMailLang, dirOf, MAIL_LANGS } from "./mail-text.js?v=2";
 

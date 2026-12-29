@@ -156,4 +156,5 @@ export const M = [
   "Cadeau de {from}",
   "Des questions sur ton cadeau ? Écris à info@ibizastardustradio.com.",
   "Merci pour ton cadeau !",
+  "Notre nouvelle boutique ouvre bientôt.",
 ];

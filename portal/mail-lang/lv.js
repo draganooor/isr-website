@@ -156,4 +156,5 @@ export const M = [
   "Dāvina: {from}",
   "Jautājumi par dāvanu? Raksti uz info@ibizastardustradio.com.",
   "Paldies par dāvanu!",
+  "Mūsu jaunais veikals drīz tiks atvērts.",
 ];
