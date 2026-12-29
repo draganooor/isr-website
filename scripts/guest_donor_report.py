@@ -25,7 +25,8 @@ GF = ("name", "firstName", "lastName", "email", "status", "airDate", "airTime", 
 rep = {"guestBook": coll("guestBook"),
        "slots": {k: v for k, v in coll("slots").items() if v.get("guestKey")},
        "guests": {k: {f: v[f] for f in GF if f in v} for k, v in coll("guests").items()},
-       "donations": coll("donations")}
+       "donations": coll("donations"),
+       "access": coll("access")}
 now = dt.datetime.now(dt.timezone.utc)
 rows, start = [], now - dt.timedelta(days=180)
 while start < now:
