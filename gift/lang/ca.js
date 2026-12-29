@@ -45,4 +45,5 @@ export const T = [
 /*43*/ "Bescanvia el codi",
 /*44*/ "Aquest codi no és vàlid o ja s'ha fet servir.",
 /*45*/ "El val és teu! L'import apareixerà al teu saldo en uns minuts.",
+/*46*/ "La nostra botiga nova obre aviat.",
 ];

@@ -45,4 +45,5 @@ export const T = [
 /*43*/ "Kód beváltása",
 /*44*/ "Ez a kód érvénytelen, vagy már felhasználták.",
 /*45*/ "Az utalvány a tiéd! Az összeg néhány percen belül megjelenik az egyenlegeden.",
+/*46*/ "Hamarosan megnyílik az új shopunk.",
 ];

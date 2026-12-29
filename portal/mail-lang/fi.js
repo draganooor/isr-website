@@ -156,4 +156,5 @@ export const M = [
   "Lahjan antaja: {from}",
   "Kysyttävää lahjastasi? Kirjoita osoitteeseen info@ibizastardustradio.com.",
   "Kiitos lahjastasi!",
+  "Uusi kauppamme avautuu pian.",
 ];

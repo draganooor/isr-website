@@ -156,4 +156,5 @@ export const M = [
   "Quà từ {from}",
   "Có câu hỏi về món quà? Hãy viết đến info@ibizastardustradio.com.",
   "Cảm ơn món quà của bạn!",
+  "Cửa hàng mới của chúng tôi sắp mở cửa.",
 ];

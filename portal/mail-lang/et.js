@@ -156,4 +156,5 @@ export const M = [
   "Kinkija: {from}",
   "Küsimusi kingituse kohta? Kirjuta info@ibizastardustradio.com.",
   "Aitäh kingituse eest!",
+  "Meie uus pood avatakse peagi.",
 ];
