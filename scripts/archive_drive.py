@@ -290,8 +290,27 @@ class Archive:
         return len(r.json().get("values", [])) + 1  # the first row after the last DJ name (column C is pre-filled further down)
 
     def write(self, rng, values):
-        self.g.put(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!{rng}", params={"valueInputOption": "USER_ENTERED"},
-                   json={"values": values}, timeout=30).raise_for_status()
+        put = lambda: self.g.put(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!{rng}", params={"valueInputOption": "USER_ENTERED"},
+                                 json={"values": values}, timeout=30)
+        r = put()
+        if r.status_code == 400 and self.add_rows(int(re.search(r"\d+", rng).group())):
+            r = put()
+        r.raise_for_status()
+
+    def add_rows(self, row):
+        """Adds empty rows at the end when the tab is full (Google Forms did that itself until the forms were closed; on
+        29.12.2026 the full uploads tab stopped every upload). False if the tab already has this row."""
+        meta = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}", params={"fields": "sheets.properties(sheetId,title,gridProperties)"}, timeout=30)
+        meta.raise_for_status()
+        pr = next(x["properties"] for x in meta.json()["sheets"] if x["properties"]["title"] == self.tab.strip("'"))
+        have = pr.get("gridProperties", {}).get("rowCount", 0)
+        if row <= have:
+            return False
+        more = row - have + 499
+        self.g.post(f"{SHEETS}/v4/spreadsheets/{self.sheet}:batchUpdate", json={"requests": [{"appendDimension": {
+            "sheetId": pr["sheetId"], "dimension": "ROWS", "length": more}}]}, timeout=30).raise_for_status()
+        print(f"sheet {pr['title']}: was full, added {more} rows")
+        return True
 
     def run(self):
         priv = self.connect()
@@ -451,30 +470,34 @@ class Archive:
     def old_promo_rows(self):
         """Rows of the promotion tab: [(row, {e-mail, DJ name key}, day, caption)]. See promo_match."""
         from sync_patreon import nkey
-        out = []
+        out, exact = [], set()  # exact: rows written by Mission Control, their day is the booked day
         # own tab: B e-mail, C caption, E DJ name, F day; "1. Guest Promotion" (residents who once sent it as guest or
         # supporter, e.g. DJ Scratch 24.12.2026): B e-mail, C DJ name, F caption, G day, rows as "G<row>"
         for sheet, tab, cols, pre in ((self.sheet, self.tab, (1, 4, 2, 5), ""), (GUEST_PROMO_SHEET_ID, "'Form Responses 1'", (1, 2, 5, 6), "G")):
-            got = self.g.get(f"{SHEETS}/v4/spreadsheets/{sheet}/values/{tab}!A:G", timeout=60)
+            got = self.g.get(f"{SHEETS}/v4/spreadsheets/{sheet}/values/{tab}!A:L", timeout=60)
             if not got.ok:
                 print("promotion rows: sheet not readable", pre or "resident", got.status_code); continue
             mail, name, cap, day = cols
             for r, row in enumerate(got.json().get("values", [])[1:], start=2):
-                row = (row + [""] * 7)[:7]
+                row = (row + [""] * 12)[:12]
                 m = re.match(r"^\s*(\d{1,2})/(\d{1,2})/(\d{4})", row[day])
                 if m:
                     try:
                         d = dt.date(int(m.group(3)), int(m.group(1)), int(m.group(2)))
                     except ValueError:
                         continue
+                    if not pre and row[11].strip() == "Mission Control":
+                        exact.add(r)
                     out.append((f"{pre}{r}" if pre else r, {k for k in (row[mail].strip().lower(), nkey(row[name])) if k}, d, row[cap]))
+        self.exact_rows = exact
         return out
 
     def promo_match(self, old, sh, acc, used):
         """The row a show already has in the promotion tab, or None. Same DJ (login e-mail, DJ name, login name or page) and a
         day at most 3 days off: DJs often typed another day in the old promotion form than they booked (Simone P: form 21.12.,
         show 24.12.; L III V, SMBeats), and the poster run makes the poster for the booked show from that row (20.12.2026).
-        The nearest row wins; a row already linked to another show is not used twice."""
+        A row written by Mission Control has the booked day, so it only fits a show on that very day: DJ Erikk Raphael had two
+        shows on 02. and 03.01.2027, and the second one got no row (29.12.2026). The nearest row wins; a row already linked to another show is not used twice."""
         from sync_patreon import nkey
         keys = {k for k in ((acc.get("email") or "").strip().lower(), nkey(sh.get("name")), nkey(acc.get("name")), nkey(sh.get("slug"))) if k}
         try:
@@ -482,8 +505,11 @@ class Archive:
         except ValueError:
             return None
         best = None
+        exact = getattr(self, "exact_rows", set())
         for r, ks, d, cap in old:
             off = abs((d - day).days)
+            if off and r in exact:
+                continue
             if off <= 3 and ks & keys and str(r) not in used and (best is None or off < best[0]):
                 best = (off, r, cap)
         if best:
