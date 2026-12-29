@@ -182,6 +182,7 @@ export const KEYS = [
   "Gift from {from}",
   "Questions about your gift? Write to info@ibizastardustradio.com.",
   "Thank you for your gift!",
+  "Our new shop opens soon.",
   "Your order {nr} is confirmed",
   "Thanks for your order!",
   "thank you for your order {nr}. It is paid and now goes to print. We will email you the tracking link as soon as your parcel is on its way.",

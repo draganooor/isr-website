@@ -156,6 +156,7 @@ export const M = [
   "Poklon od {from}",
   "Imaš pitanja o poklonu? Piši na info@ibizastardustradio.com.",
   "Hvala na poklonu!",
+  "Naš novi shop uskoro se otvara.",
   "Tvoja narudžba {nr} je potvrđena",
   "Hvala na narudžbi!",
   "hvala na tvojoj narudžbi {nr}. Plaćena je i sada ide u tisak. Poslat ćemo ti e-mailom poveznicu za praćenje čim tvoj paket krene.",

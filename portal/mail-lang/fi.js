@@ -156,6 +156,7 @@ export const M = [
   "Lahjan antaja: {from}",
   "Kysyttävää lahjastasi? Kirjoita osoitteeseen info@ibizastardustradio.com.",
   "Kiitos lahjastasi!",
+  "Uusi kauppamme avautuu pian.",
   "Tilauksesi {nr} on vahvistettu",
   "Kiitos tilauksestasi!",
   "kiitos tilauksestasi {nr}. Se on maksettu ja menee nyt painoon. Lähetämme sinulle seurantalinkin sähköpostitse heti, kun pakettisi on matkalla.",

@@ -45,4 +45,5 @@ export const T = [
 /*43*/ "Iskoristi kod",
 /*44*/ "Ovaj kod nije važeći ili je već iskorišćen.",
 /*45*/ "Vaučer je tvoj! Iznos će se pojaviti u tvom kreditu za nekoliko minuta.",
+/*46*/ "Naš novi šop se uskoro otvara.",
 ];

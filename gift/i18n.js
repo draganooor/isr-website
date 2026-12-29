@@ -50,6 +50,7 @@ export const KEYS = [
 /*43*/ "Redeem the code",
 /*44*/ "This code isn't valid, or it has already been used.",
 /*45*/ "The voucher is yours! The amount appears in your credit within a few minutes.",
+/*46*/ "Our new shop opens soon.",
 ];
-const { T } = LANG === "en" ? { T: [] } : await import(`./lang/${LANG}.js?v=2`).catch(() => ({ T: [] }));
+const { T } = LANG === "en" ? { T: [] } : await import(`./lang/${LANG}.js?v=3`).catch(() => ({ T: [] }));
 export const { t } = makeT(Object.fromEntries(KEYS.map((k, i) => [k, T[i]]).filter(x => x[1])));

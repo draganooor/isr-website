@@ -156,6 +156,7 @@ export const M = [
   "Dhuratë nga {from}",
   "Pyetje për dhuratën tënde? Shkruaj te info@ibizastardustradio.com.",
   "Faleminderit për dhuratën!",
+  "Dyqani ynë i ri hapet së shpejti.",
   "Porosia jote {nr} është konfirmuar",
   "Faleminderit për porosinë!",
   "faleminderit për porosinë tënde {nr}. Është paguar dhe tani shkon për shtyp. Do të të dërgojmë me email lidhjen e gjurmimit sapo pakoja jote të niset.",

@@ -19,7 +19,7 @@ const col = ORDER.indexOf(LANG);
 const MAP = {};
 if (col >= 0) for (const [k, row] of Object.entries(STR)) { if (row[col]) MAP[k] = row[col]; }
 else if (FILES.includes(LANG)) {
-  const { T } = await import(`./lang-${LANG}.js?v=86`).catch(() => ({ T: [] }));
+  const { T } = await import(`./lang-${LANG}.js?v=87`).catch(() => ({ T: [] }));
   KEYS.forEach((k, i) => { if (T[i]) MAP[k] = T[i]; });
 }
 export const { t, tn, translatePage } = makeT(MAP);

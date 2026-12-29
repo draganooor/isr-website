@@ -156,6 +156,7 @@ export const M = [
   "Quà từ {from}",
   "Có câu hỏi về món quà? Hãy viết đến info@ibizastardustradio.com.",
   "Cảm ơn món quà của bạn!",
+  "Cửa hàng mới của chúng tôi sắp mở cửa.",
   "Đơn hàng {nr} của bạn đã được xác nhận",
   "Cảm ơn bạn đã đặt hàng!",
   "cảm ơn bạn đã đặt đơn hàng {nr}. Đơn đã được thanh toán và giờ sẽ được đem in. Chúng tôi sẽ gửi liên kết theo dõi qua email ngay khi kiện hàng lên đường.",

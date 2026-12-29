@@ -156,6 +156,7 @@ export const M = [
   "Geschenk von {from}",
   "Fragen zu deinem Geschenk? Schreib an info@ibizastardustradio.com.",
   "Danke für dein Geschenk!",
+  "Unser neuer Shop öffnet bald.",
   "Deine Bestellung {nr} ist bestätigt",
   "Danke für deine Bestellung!",
   "danke für deine Bestellung {nr}. Sie ist bezahlt und geht jetzt in den Druck. Sobald dein Paket unterwegs ist, schicken wir dir den Link zur Sendungsverfolgung per E-Mail.",

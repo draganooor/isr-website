@@ -45,4 +45,5 @@ export const T = [
 /*43*/ "Kasuta koodi",
 /*44*/ "See kood ei kehti või on juba kasutatud.",
 /*45*/ "Kinkekaart on sinu! Summa ilmub sinu saldole mõne minuti jooksul.",
+/*46*/ "Meie uus pood avatakse peagi.",
 ];
