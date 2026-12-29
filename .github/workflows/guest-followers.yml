@@ -20,8 +20,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q requests google-auth pillow
-      - run: python scripts/ig_suggest.py
+      - run: pip install -q requests google-auth
+      - run: python scripts/guest_followers.py ${{ inputs.all == 'yes' && 'all' || '' }}
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
