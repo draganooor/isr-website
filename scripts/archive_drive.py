@@ -290,8 +290,27 @@ class Archive:
         return len(r.json().get("values", [])) + 1  # the first row after the last DJ name (column C is pre-filled further down)
 
     def write(self, rng, values):
-        self.g.put(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!{rng}", params={"valueInputOption": "USER_ENTERED"},
-                   json={"values": values}, timeout=30).raise_for_status()
+        put = lambda: self.g.put(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!{rng}", params={"valueInputOption": "USER_ENTERED"},
+                                 json={"values": values}, timeout=30)
+        r = put()
+        if r.status_code == 400 and self.add_rows(int(re.search(r"\d+", rng).group())):
+            r = put()
+        r.raise_for_status()
+
+    def add_rows(self, row):
+        """Adds empty rows at the end when the tab is full (Google Forms did that itself until the forms were closed; on
+        29.12.2026 the full uploads tab stopped every upload). False if the tab already has this row."""
+        meta = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}", params={"fields": "sheets.properties(sheetId,title,gridProperties)"}, timeout=30)
+        meta.raise_for_status()
+        pr = next(x["properties"] for x in meta.json()["sheets"] if x["properties"]["title"] == self.tab.strip("'"))
+        have = pr.get("gridProperties", {}).get("rowCount", 0)
+        if row <= have:
+            return False
+        more = row - have + 499
+        self.g.post(f"{SHEETS}/v4/spreadsheets/{self.sheet}:batchUpdate", json={"requests": [{"appendDimension": {
+            "sheetId": pr["sheetId"], "dimension": "ROWS", "length": more}}]}, timeout=30).raise_for_status()
+        print(f"sheet {pr['title']}: was full, added {more} rows")
+        return True
 
     def run(self):
         priv = self.connect()
