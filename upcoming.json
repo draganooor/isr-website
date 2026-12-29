@@ -1507,6 +1507,12 @@
    "end": "2027-01-22T00:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/messy-jordan-20270121T2200.ics"
+  },
+  {
+   "start": "2027-02-18T23:00:00+01:00",
+   "end": "2027-02-19T00:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/messy-jordan-20270218T2200.ics"
   }
  ],
  "michele-carrea": [
