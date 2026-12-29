@@ -1373,6 +1373,14 @@
    "ics": "cal/show/klass-20261231T1200.ics"
   }
  ],
+ "lenardj": [
+  {
+   "start": "2027-01-26T19:00:00+01:00",
+   "end": "2027-01-26T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/lenardj-20270126T1800.ics"
+  }
+ ],
  "lp-remix": [
   {
    "start": "2027-01-08T21:00:00+01:00",
