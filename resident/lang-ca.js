@@ -826,4 +826,6 @@ export const T = [
 /*823*/ "Es puja només després de l'emissió a la ràdio",
 /*824*/ ". Accepta una vegada la nostra invitació de host a Mixcloud i els teus programes també apareixeran al teu perfil de Mixcloud.",
 /*825*/ "Accepta la invitació de host",
+/*826*/ "Fes-hi una ullada i prova-ho tot. Encara no es pot demanar: la botiga obre aviat i t'avisarem aquí mateix, a Mission Control.",
+/*827*/ "Comandes disponibles aviat",
 ];

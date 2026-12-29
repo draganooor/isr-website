@@ -826,4 +826,6 @@ export const T = [
 /*823*/ "Baru diunggah setelah siaran radio",
 /*824*/ ". Terima undangan host dari kami di Mixcloud satu kali, dan acaramu juga akan muncul di profil Mixcloud-mu.",
 /*825*/ "Terima undangan host",
+/*826*/ "Lihat-lihat dan coba semuanya. Kamu belum bisa memesan: toko segera dibuka dan kami akan memberi tahu kamu di sini, di Mission Control.",
+/*827*/ "Pemesanan segera dibuka",
 ];

@@ -21,13 +21,14 @@ The log of the sync job is public: never print names or addresses.
 
 The Printful key (private token of the store "ISR Mission Control", scopes orders and files, expires after two years) is in
 1Password, vault "ISR Server", never on GitHub.
-OPEN = False: only the test login sees the shop."""
+OPEN = False: only the test login can order. PREVIEW = True: all residents already see the shop and can try everything, without ordering (Dragan 29.12.2026)."""
 import datetime as dt, functools, html, http.server, io, json, math, os, secrets, shutil, subprocess, tempfile, threading
 from urllib.parse import quote, urlencode
 import requests
 import paypal_donations as pp
 
 OPEN = False
+PREVIEW = True
 PF = os.environ.get("PRINTFUL_API", "https://api.printful.com")
 ISR = "info@ibizastardustradio.com"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -210,7 +211,7 @@ SHIP = {z: {k: [cents(a), cents(b) if b >= 100 else math.ceil(b / USD)] for k, (
 
 def shop_doc(client, ready):
     """public/merchShop, read by resident/merch.js (which works out the same total, see total())."""
-    return {"open": OPEN, "ready": bool(ready), "clientId": client, "vat": VAT, "eu": EU, "blocked": BLOCKED, "zone": ZONE, "ship": SHIP, "parcel": PARCEL, "maxQty": MAX_QTY, "free": FREE,
+    return {"open": OPEN, "preview": PREVIEW, "ready": bool(ready), "clientId": client, "vat": VAT, "eu": EU, "blocked": BLOCKED, "zone": ZONE, "ship": SHIP, "parcel": PARCEL, "maxQty": MAX_QTY, "free": FREE,
             "products": {k: {"price": p["price"], "pack": p["pack"], **{x: p[x] for x in ("noship", "zones") if p.get(x)},
                              # printed all over: the sizes are the same for every colour
                              **({"colors": [{"c": c} for c in p["colors"]], "sizes": sizes(k, next(iter(p["colors"].values())))} if p["same"] else
@@ -461,6 +462,8 @@ def run(s, project):
                 problem(fs, oid, o, o.get("problem") or "Seit zwei Stunden bezahlt, aber noch nicht bei Printful. Läuft der Bestell-Lauf auf dem Mac mini?", now)
             if o.get("status") != "new":
                 continue
+            if not OPEN and not (fs.get(f"access/{o.get('uid')}") or {}).get("test"):  # firestore.rules refuses these already
+                problem(fs, oid, o, "Bestellung, obwohl der Shop noch nicht offen ist. Bitte prüfen, ob etwas bezahlt wurde.", now); continue
             pay = total(o.get("items"), (o.get("ship") or {}).get("country"))
             t = when(o.get("t")) or now
             credit = num(o.get("credit"))

@@ -1,8 +1,8 @@
 // Admin tab "Gäste": guest DJ mixes from /guest. Listen, accept (sends the acceptance email with the booking links)
 // or decline. The acceptance mail carries a personal booking link (guest/book.html); the calendar sync fills in the air date.
 import { db, st, fsM, stM, $, esc, mb, setMsg, niceError } from "../portal/fb.js";
-import { GUEST_MAIL, guestMail, declineMail, supporterMail, residentMail, bookedMail, reminderMail } from "../portal/guest-mail.js?v=4";
-import { queueMail } from "../portal/mail-queue.js?v=2";
+import { GUEST_MAIL, guestMail, declineMail, supporterMail, residentMail, bookedMail, reminderMail } from "../portal/guest-mail.js?v=5";
+import { queueMail } from "../portal/mail-queue.js?v=3";
 import { untranslated } from "../portal/mail-text.js?v=3";
 
 const SITE = new URL("../", location.href).href;

@@ -4,9 +4,9 @@
 // A surprise comes as a card with a code, which the DJ enters here.
 // Shown to everyone when public/giftShop.open is true (together with the mini shop), before that only to the test login.
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=89";
+import { t, LOC } from "./i18n.js?v=90";
 import { t as g } from "../gift/i18n.js?v=2";
-import { code } from "./referral.js?v=33";
+import { code } from "./referral.js?v=34";
 
 const eur = x => new Intl.NumberFormat(LOC, { style: "currency", currency: "EUR" }).format(+x || 0);
 const day = x => x ? new Date(x.seconds * 1000).toLocaleDateString(LOC, { timeZone: "Europe/Madrid", day: "numeric", month: "long", year: "numeric" }) : "";

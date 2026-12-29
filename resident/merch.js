@@ -2,12 +2,13 @@
 // resident's own DJ name, paid with PayPal, printed and shipped by Printful. Residents only.
 // Prices, sizes and shipping come from public/merchShop; scripts/merch_orders.py checks the payment and places the order
 // (merchOrders/{id}, PayPal custom_id "merch:" + id). total() below must work like total() there.
-// Shown to everyone when public/merchShop.open is true (OPEN in scripts/merch_orders.py), before that only to the test login.
+// public/merchShop.open (OPEN in scripts/merch_orders.py): everybody can order. preview (PREVIEW): residents see the shop and can try
+// everything up to the cart, but not order (LOOK, firestore.rules refuses it as well); only the test login can.
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=89";
-import { VALUE } from "./wheel.js?v=96";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=90";
+import { VALUE } from "./wheel.js?v=97";
 import { preview, loadFont, colorOf } from "./merch-art.js?v=10";
-import { names } from "./merch-names.js?v=2";
+import { names } from "./merch-names.js?v=1";
 
 const CATS = { clothes: ["shirt", "hoodie", "sweatshirt", "longsleeve", "oversized", "polo", "tank", "womentee", "croptop", "crophoodie", "trunks", "socks"], kids: ["kidstee", "kidshoodie", "baby"],
   hats: ["cap", "trucker", "bucket", "beanie", "bandana"], bags: ["tote", "backpack", "duffle", "drawstring", "fanny"], drinks: ["mug", "enamel", "travel", "bottle", "tumbler", "wine", "pint", "coaster"],
@@ -31,7 +32,7 @@ const STATES = {
 const LANDS = ("AD AE AL AM AR AT AU AZ BA BB BD BE BG BH BM BN BO BR BS BZ CA CH CL CN CO CR CY CZ DE DK DO DZ EE EG ES FI FJ FR GB GE GH GI GR GT HK HN HR HU ID IE IL IN IS IT JM JO JP KE KH KR KW KZ LA LB LI LK LT LU LV " +
   "MA MC MD ME MG MK MN MO MT MU MV MX MY NG NI NL NO NP NZ OM PA PE PH PK PL PT PY QA RO RS RW SA SE SG SI SK SM SN SV TH TN TR TT TW TZ UA UG US UY UZ VN XK ZA ZM ZW").split(" ");
 
-let started = false, SHOP = null, CART = [], ORDERS = [], ME = null, ACC = null, pp = null, ref = null, sent = false, SPINS = [], WALLET = 0, DONE = [], useCredit = true, LAND = "";
+let started = false, SHOP = null, CART = [], ORDERS = [], ME = null, ACC = null, pp = null, ref = null, sent = false, SPINS = [], WALLET = 0, DONE = [], useCredit = true, LAND = "", LOOK = false;
 
 const zone = c => SHOP.zone[c] || "world";
 const freeFrom = c => c && SHOP.free ? SHOP.free[zone(c)] : 0; // free shipping starts later where it costs more
@@ -57,14 +58,15 @@ export async function startMerch(me, acc, unsub) {
   const box = $("#miniShop");
   try { const d = await fsM.getDoc(fsM.doc(db, "public", "merchShop")); SHOP = d.exists() ? d.data() : null; await loadFont(); }
   catch (err) { SHOP = null; }
-  if (!started || ME !== me || !SHOP || !(SHOP.open || acc.test) || !Object.values(SHOP.products).every(p => p.colors)) return;
+  if (!started || ME !== me || !SHOP || !(SHOP.open || SHOP.preview || acc.test) || !Object.values(SHOP.products).every(p => p.colors)) return;
+  LOOK = !SHOP.open && !acc.test;
   try { const c = localStorage.getItem("isr-merch-land"); if (LANDS.includes(c) && !SHOP.blocked.includes(c)) LAND = c; } catch (e) { /* private window */ }
   box.innerHTML = `<div class="card hidden" id="mSent"><p class="msg ok" role="status" style="margin:0">${t("Thanks! Your order is in. It goes to print as soon as PayPal confirms the payment.")}</p></div>
     <div class="card" id="mShopCard"><h2 tabindex="-1">${t("Your personal merch")}</h2>
-      <p>${t("Made just for you with your DJ name and shipped worldwide.")}</p>
+      <p>${t("Made just for you with your DJ name and shipped worldwide.")}</p>${LOOK ? `<p class="mlook">${t("Have a look around and try everything out. You can't order yet: the shop opens soon, and we'll tell you right here in Mission Control.")}</p>` : ""}
       <div class="mland"><label for="mLand">${t("Delivery country")}</label><select id="mLand"><option value=""></option>${landOptions()}</select><p id="mLandFree" class="small" role="status"></p></div><div class="mcats" id="mCats" role="group" aria-label="${esc(t("Categories"))}"></div><div id="mShop"></div></div>
     <div class="card hidden" id="mStepCart"><h2 tabindex="-1">${t("Your cart")}</h2><ul class="list" id="mItems"></ul><div id="mCartSum"></div>
-      <div class="actions"><button type="button" class="btn" data-go="address">${t("Continue")} →</button><button type="button" class="btn ghost" data-go="shop">${t("Keep shopping")}</button></div></div>
+      <div class="actions"><button type="button" class="btn" data-go="address"${LOOK ? " disabled" : ""}>${LOOK ? t("Orders open soon") : t("Continue") + " →"}</button><button type="button" class="btn ghost" data-go="shop">${t("Keep shopping")}</button></div></div>
     <div class="card hidden" id="mStepAddress"><button type="button" class="btn ghost" data-go="cart">← ${t("Your cart")}</button><h2 tabindex="-1" style="margin-top:18px">${t("Shipping address")}</h2><div id="mAddress"></div></div>
     <div class="card hidden" id="mOrders"></div><div class="mbar hidden" id="mBar" role="status"></div>`;
   drawLand();
@@ -74,7 +76,8 @@ export async function startMerch(me, acc, unsub) {
     x.qty = +d ? Math.min(SHOP.maxQty, x.qty + +d) : 0; if (x.qty < 1) CART.splice(+i, 1); drawCart();
     (CART.length ? $(`#mItems [data-i="${i}"][data-d="${d}"]`) || $("#mStepCart h2") : $("#mShopCard h2")).focus(); });
   $("#mCartSum").addEventListener("change", e => { if (e.target.id !== "mVoucher") return; pick = e.target.value; drawCart(); $("#mVoucher").focus(); });
-  box.classList.remove("hidden"); $("#oldShop").classList.add("hidden"); $("#shopCredit").classList.add("away"); // the link to the Spreadshop is only for those without this shop
+  box.classList.remove("hidden"); // the link to the Spreadshop is only for those without this shop; in the preview it stays for those with credit to spend there (portal.css)
+  $("#oldShop").classList.add(LOOK ? "mold" : "hidden"); if (!LOOK) $("#shopCredit").classList.add("away");
   const modelPick = (z, size) => `<select data-size aria-label="${esc(t("Choose your phone model"))}"><option value="">${esc(t("Choose your phone model"))}</option>${[["iPhone", "iPhone "], ["Samsung Galaxy", "Samsung Galaxy "]].map(([g, start]) =>
     `<optgroup label="${g}">${z.filter(s => s.s.startsWith(start)).map(s => `<option value="${esc(s.s)}"${s.s === size ? " selected" : ""}>${esc(s.s.replace("Samsung ", ""))}</option>`).join("")}</optgroup>`).join("")}</select>`;
   const card = (k, color, size, all, logo) => { const p = SHOP.products[k], few = !all && p.colors.length > FEW + 1, z = sizesOf(k, color), cur = z.find(s => s.s === size) || (mustPick(k) ? null : z.find(s => s.s === "L") || z[0]);
@@ -147,6 +150,7 @@ const say = (s, k) => { const m = $("#mMsg"); if (m) { m.textContent = s; m.clas
 const pending = () => ORDERS.filter(o => o.status === "new" && DONE.includes(o.id));
 const worth = x => VALUE[x.prize] * 100;
 function vouchers() {
+  if (LOOK) return []; // nothing to pay with before the opening
   const used = [...ORDERS.filter(o => ["paid", "production", "shipped"].includes(o.status) && +o.creditShop), ...pending()].map(o => o.voucher);
   return SPINS.filter(x => VALUE[x.prize] && x.spun && !x.test && !x.claim && !x.payout && !used.includes(x.id)).sort((a, b) => worth(b) - worth(a));
 }
@@ -171,6 +175,7 @@ const row = (a, b, c = "") => `<tr class="${c}"><td>${a}</td><td>${b}</td></tr>`
 // "shop" with the products, "cart", or "address" with the payment
 let view = "shop";
 function go(v) {
+  if (LOOK && v === "address") return;
   view = v; drawCart();
   const box = $("#miniShop"), top = v === "shop" && !sent ? $("#mShop") : box;
   if (box.getBoundingClientRect().top < 0 || v !== "shop") top.scrollIntoView({ block: "start" });
@@ -180,7 +185,7 @@ function go(v) {
 function drawCart() {
   if ((!CART.length || !LAND) && view !== "shop") view = "shop";
   const bad = CART.some(i => noShip(i.p)); if (bad && view === "address") view = "cart"; // has to be removed first
-  $('#mStepCart [data-go="address"]').disabled = bad;
+  $('#mStepCart [data-go="address"]').disabled = bad || LOOK;
   $("#mShopCard").classList.toggle("hidden", view !== "shop");
   $("#mOrders").classList.toggle("away", view !== "shop");
   $("#mStepCart").classList.toggle("hidden", view !== "cart");
@@ -284,4 +289,4 @@ async function paypal() {
   } catch (err) { pp = null; if ($("#mPP")) $("#mPP").innerHTML = `<p class="mute small">${t("Could not load right now. Please try again later.")}</p>`; }
 }
 
-export function stopMerch() { started = sent = false; view = "shop"; SHOP = null; CART = []; ORDERS = []; const b = $("#miniShop"); if (b) { b.innerHTML = ""; b.classList.add("hidden"); } $("#oldShop")?.classList.remove("hidden"); $("#shopCredit")?.classList.remove("away"); SPINS = []; WALLET = 0; DONE = []; useCredit = true; LAND = ""; pick = null; }
+export function stopMerch() { started = sent = false; view = "shop"; SHOP = null; CART = []; ORDERS = []; const b = $("#miniShop"); if (b) { b.innerHTML = ""; b.classList.add("hidden"); } $("#oldShop")?.classList.remove("hidden", "mold"); LOOK = false; $("#shopCredit")?.classList.remove("away"); SPINS = []; WALLET = 0; DONE = []; useCredit = true; LAND = ""; pick = null; }
