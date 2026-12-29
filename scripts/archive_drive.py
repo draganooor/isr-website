@@ -34,6 +34,7 @@ in config/drive)."""
 import datetime as dt, json, os, re, unicodedata
 from zoneinfo import ZoneInfo
 import requests
+import audio_check
 try:  # photos from iPhones (HEIC) as covers, here and in mixcloud_archive.py
     import pillow_heif; pillow_heif.register_heif_opener()
 except ImportError:
@@ -305,6 +306,11 @@ class Archive:
                                         "folderUrl": f"https://drive.google.com/drive/folders/{mp3_dir}"})
         copied = rows = 0
 
+        try:  # damaged or incomplete mixes are held back and reported (audio_check.py)
+            print(audio_check.run(self))
+        except Exception as e:
+            print("audio check failed:", e)
+
         # portrait photos first: the photo is uploaded just before its show, so the show row can link it
         for pid, p in self.query("promo", "status", "new"):
             if p.get("archived"):
@@ -320,7 +326,7 @@ class Archive:
 
         promos = {}
         for sid_, sh in self.query("shows", "status", "new"):
-            if sh.get("driveId") or not sh.get("path"):
+            if sh.get("driveId") or not sh.get("path") or audio_check.held(sh):
                 continue
             uid, day, hm = sh.get("uid"), sh.get("airDate") or "", sh.get("airTime") or ""
             if uid not in promos:
@@ -385,7 +391,7 @@ class Archive:
         self.sheet, self.tab = conf.get("promoSheetId") or PROMO_SHEET_ID, "'" + (conf.get("promoSheetTab") or SHEET_TAB) + "'"
         try:
             todo = [(i, sh) for i, sh in self.query("shows", "status", "new")
-                    if sh.get("caption") and not sh.get("promoRow") and sh.get("airDate", "") >= dt.date.today().isoformat()
+                    if sh.get("caption") and not sh.get("promoRow") and not audio_check.held(sh) and sh.get("airDate", "") >= dt.date.today().isoformat()
                     and (sh.get("t") or "")[:10] >= PROMO_SINCE]
             self.promo_cols()
             more = self.promotion_more(conf)
@@ -679,7 +685,7 @@ class Archive:
                 self.patch("config/drive", {"guestSheetInit": True})
             fresh = [x for st in ("approved", "booked") for x in self.query("guests", "status", st)]
             for gid, g in sorted(fresh, key=lambda x: x[1].get("t") or ""):
-                if g.get("driveId") or not g.get("path"):
+                if g.get("driveId") or not g.get("path") or audio_check.held(g):
                     continue
                 up = dt.datetime.fromisoformat((g.get("t") or dt.datetime.utcnow().isoformat() + "Z").replace("Z", "+00:00")).astimezone(ZoneInfo(TZ_NAME))
                 base = f"{up.date().isoformat()}_{slug(g.get('name'))}"

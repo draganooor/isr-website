@@ -828,4 +828,5 @@ export const T = [
 /*825*/ "Přijmout pozvánku pro hosta",
 /*826*/ "Porozhlédni se a všechno si vyzkoušej. Objednat zatím nejde: obchod otevíráme brzy a dáme ti vědět tady v Mission Control.",
 /*827*/ "Objednávky již brzy",
+/*828*/ "Tento zvukový soubor je poškozený nebo neúplný (jen {min} min hudby). Exportuj prosím svůj mix znovu a vyber nový soubor.",
 ];

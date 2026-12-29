@@ -828,4 +828,5 @@ export const T = [
 /*825*/ "Prano ftesën për host",
 /*826*/ "Hidhi një sy dhe provo gjithçka. Ende nuk mund të porosisësh: dyqani hapet së shpejti dhe do të të njoftojmë këtu në Mission Control.",
 /*827*/ "Porositë hapen së shpejti",
+/*828*/ "Ky skedar audio është i dëmtuar ose i paplotë (vetëm {min} min muzikë). Eksportoje përsëri miksin dhe zgjidh skedarin e ri.",
 ];

@@ -828,4 +828,5 @@ export const T = [
 /*825*/ "Godta host-invitasjonen",
 /*826*/ "Ta en titt og prøv alt. Du kan ikke bestille ennå: Butikken åpner snart, og vi gir deg beskjed her i Mission Control.",
 /*827*/ "Bestilling åpner snart",
+/*828*/ "Denne lydfilen er skadet eller ufullstendig (bare {min} min musikk). Eksporter miksen din på nytt og velg den nye filen.",
 ];

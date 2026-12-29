@@ -828,4 +828,5 @@ export const T = [
 /*825*/ "Hyväksy host-kutsu",
 /*826*/ "Katsele ympärillesi ja kokeile kaikkea. Et voi vielä tilata: kauppa avataan pian, ja kerromme siitä täällä Mission Controlissa.",
 /*827*/ "Tilaaminen avautuu pian",
+/*828*/ "Tämä äänitiedosto on vioittunut tai epätäydellinen (vain {min} min musiikkia). Vie miksisi uudelleen ja valitse uusi tiedosto.",
 ];

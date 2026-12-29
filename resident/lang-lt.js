@@ -828,4 +828,5 @@ export const T = [
 /*825*/ "Priimti laidos vedėjo kvietimą",
 /*826*/ "Apsižvalgyk ir viską išbandyk. Užsisakyti dar negalima: parduotuvė atsidarys netrukus, pranešime tau čia, Mission Control.",
 /*827*/ "Užsakymai netrukus",
+/*828*/ "Šis garso failas sugadintas arba nepilnas (tik {min} min. muzikos). Eksportuok savo miksą iš naujo ir pasirink naują failą.",
 ];

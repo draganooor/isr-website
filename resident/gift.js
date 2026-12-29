@@ -5,7 +5,7 @@
 // Open for everyone since 29.12.2026 (OPEN in scripts/gifts.py). Until the ISR Shop takes orders (public/giftShop.shop) the credit pays for
 // push messages and the show archive, and the texts say that the shop opens soon.
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=90";
+import { t, LOC } from "./i18n.js?v=91";
 import { t as g } from "../gift/i18n.js?v=3";
 import { code } from "./referral.js?v=34";
 

@@ -828,4 +828,5 @@ export const T = [
 /*825*/ "Host-meghívó elfogadása",
 /*826*/ "Nézz körül, és próbálj ki mindent. Rendelni még nem lehet: a bolt hamarosan nyit, és itt, a Mission Controlban szólunk.",
 /*827*/ "Rendelés hamarosan",
+/*828*/ "Ez a hangfájl sérült vagy hiányos (csak {min} perc zene). Kérjük, exportáld újra a mixedet, és válaszd ki az új fájlt.",
 ];

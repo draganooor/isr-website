@@ -1,8 +1,9 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
 import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
-import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=90";
+import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=91";
 import { markNew, markSoon, clearNew } from "./new-tabs.js?v=2";
+import { mp3Scan, present, damaged, DAMAGED } from "../portal/mp3scan.js?v=1";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=2";
@@ -685,7 +686,7 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=71"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=72"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
@@ -861,6 +862,11 @@ async function checkAudio(f) {
   if (info || /\.(wav|aiff?|flac|m4a|aac|ogg|alac)$/i.test(f.name) || /^audio\//.test(f.type)) return "convert";
   return "Please choose an audio file (MP3, WAV, AIFF, FLAC or M4A).";
 }
+// what is in the storage must be as big as the file that was sent
+async function arrived(path, file) {
+  const m = await stM.getMetadata(stM.ref(st, path)).catch(() => null);
+  if (m && m.size !== file.size) { stM.deleteObject(stM.ref(st, path)).catch(() => {}); throw Object.assign(new Error("size"), { say: t("The audio upload didn't work. Please choose the file again.") }); }
+}
 // The show starts uploading as soon as the file is picked, so it is done by the time the form is filled in.
 let job = null;
 function cancelJob() {
@@ -869,7 +875,7 @@ function cancelJob() {
   j.cancelled = true; j.abort.abort(); try { j.task?.cancel(); } catch {}
   if (j.path) stM.deleteObject(stM.ref(st, j.path)).catch(() => {});
 }
-function startJob(f, convert) {
+function startJob(f, convert, heard0) { // heard0: minutes found in an MP3 that looks damaged
   const fmsg = $("#sFileMsg"), bar = $("#sBar");
   const j = { orig: f.name, converted: convert, cancelled: false, abort: new AbortController(), done: false };
   $("#sBtn").disabled = true;
@@ -880,28 +886,33 @@ function startJob(f, convert) {
     if (convert) {
       show(t("Uploading… {p}%", { p: 0 }), 0);
       try {
-        const { toMp3 } = await import("../portal/convert.js");
+        const { toMp3 } = await import("../portal/convert.js?v=3");
         out = await toMp3(f, { signal: j.abort.signal, onProgress: p => show(t("Uploading… {p}%", { p: Math.round(p * 50) }), p / 2) });
       } catch (err) {
         if (j.cancelled) throw err;
         console.error(err);
+        if (heard0 != null) throw Object.assign(new Error("damaged"), { say: t(DAMAGED, { min: Math.floor(heard0) }) });
         throw new Error("Sorry, this file couldn't be read. Please try an MP3 or WAV file, or use Chrome on a computer.");
       }
       if (j.cancelled) throw new Error("cancelled");
       if (out.size > 3e8) throw new Error("This show is too long. Please upload about 60 minutes.");
     }
+    const heard = await mp3Scan(out), sound = { min: heard.min, claim: Math.max(heard.claim, out.claim || 0, heard.min / (convert ? await present(f).catch(() => 1) || 1 : 1)) };
+    if (j.cancelled) throw new Error("cancelled");
+    if (damaged(sound)) throw Object.assign(new Error("damaged"), { say: t(DAMAGED, { min: Math.floor(sound.min) }) });
     const path = `shows/${me.uid}/${Date.now()}-${safeName(out.name)}`;
     const base = convert ? 0.5 : 0, part = convert ? 0.5 : 1;
     show(t("Uploading… {p}%", { p: Math.round(base * 100) }), base);
     j.task = stM.uploadBytesResumable(stM.ref(st, path), out, { contentType: "audio/mpeg" });
     await new Promise((ok, fail) => j.task.on("state_changed",
       s => { const p = base + part * (s.totalBytes ? s.bytesTransferred / s.totalBytes : 0); show(t("Uploading… {p}%", { p: Math.round(p * 100) }), p); }, fail, ok));
+    await arrived(path, out);
     j.path = path; j.out = out; j.done = true;
     show("Upload complete ✓", 1, "ok");
     if (job === j) { $("#sBtn").disabled = false; $("#sCancel").textContent = t("Remove this file"); }
     return j;
   })();
-  j.promise.catch(err => { if (!j.cancelled) { $("#sCancel").classList.add("hidden"); setMsg(fmsg, err.message?.startsWith("Sorry") || err.message?.startsWith("This show") ? err.message : niceError(err), "err"); bar.hidden = true; } });
+  j.promise.catch(err => { if (!j.cancelled) { $("#sCancel").classList.add("hidden"); setMsg(fmsg, err.say || err.message?.startsWith("Sorry") || err.message?.startsWith("This show") ? err.say || err.message : niceError(err), "err"); bar.hidden = true; } });
   return j;
 }
 $("#sFile").addEventListener("change", async () => {
@@ -911,7 +922,10 @@ $("#sFile").addEventListener("change", async () => {
   if (!f) return;
   const r = await checkAudio(f);
   if (r && r !== "convert") { setMsg(fmsg, r, "err"); $("#sFile").value = ""; return; }
-  job = startJob(f, r === "convert");
+  // an MP3 that looks damaged goes through the converter: it can read more than mp3scan.js, and decides what is really in it
+  const mp3 = /\.mp3$/i.test(f.name) ? await mp3Scan(f).catch(() => ({ min: 0 })) : null, bad = !!mp3 && damaged(mp3);
+  if (f !== $("#sFile").files[0]) return; // another file was picked meanwhile
+  job = startJob(f, bad || r === "convert", bad ? mp3.min : null);
 });
 $("#sCancel").addEventListener("click", () => {
   cancelJob();
@@ -1333,6 +1347,7 @@ function watchLists() {
     if (shows) $("#showList").innerHTML = shows.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(t(STATUS[x.status]?.[0] || x.status))}</span></h3>
       <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(t(FREQ[x.freq] || "")) : ""}${x.origName || x.fileName ? " · " + esc(x.origName || x.fileName) : ""}</div>
       <div class="mute small">${t("Instagram promo:")} ${x.postAt && ibizaToDate(...x.postAt.split("T")) ? atHTML(ibizaToDate(...x.postAt.split("T"))) : esc(t("3 days before your show (standard)"))}</div>
+      ${x.audioState === "bad" ? `<p class="msg err">${esc(t(DAMAGED, { min: x.audioMin || 0 }))}</p>` : ""}
       ${showPubs(x)}
       ${promoFix(x)}
       ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">${t("Delete this upload")}</button>` : ""}</li>`).join("") || `<li class="mute">${t("No shows uploaded yet.")}</li>`;

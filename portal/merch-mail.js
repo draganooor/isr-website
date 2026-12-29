@@ -3,13 +3,13 @@
 import { render } from "./guest-mail.js?v=5";
 import { localeOf } from "./mail-text.js?v=3";
 import { names } from "../resident/merch-names.js?v=1";
-import { KEYS } from "../resident/lang-keys.js?v=87";
+import { KEYS } from "../resident/lang-keys.js?v=88";
 
 const SIX = ["de", "es", "it", "fr", "pt", "nl"], MAPS = {};
 export async function loadShopLang(lang) {
   if (lang === "en" || MAPS[lang]) return;
   try {
-    if (SIX.includes(lang)) { const { STR } = await import("../resident/lang.js?v=89"); MAPS[lang] = Object.fromEntries(Object.entries(STR).map(([k, r]) => [k, r[SIX.indexOf(lang)]])); }
+    if (SIX.includes(lang)) { const { STR } = await import("../resident/lang.js?v=90"); MAPS[lang] = Object.fromEntries(Object.entries(STR).map(([k, r]) => [k, r[SIX.indexOf(lang)]])); }
     else { const { T } = await import(`../resident/lang-${lang}.js?v=87`); MAPS[lang] = Object.fromEntries(KEYS.map((k, i) => [k, T[i]])); }
   } catch (e) { console.error("shop language", lang, "not loaded, English instead"); }
 }

@@ -6,7 +6,7 @@
 // everything up to the cart, but not order (LOOK, firestore.rules refuses it as well); the test login
 // sees exactly the same, and can only order with ?shop=test in the address (Dragan 29.12.2026).
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=90";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=91";
 import { VALUE } from "./wheel.js?v=97";
 import { preview, loadFont, colorOf } from "./merch-art.js?v=10";
 import { names } from "./merch-names.js?v=1";

@@ -828,4 +828,5 @@ export const T = [
 /*825*/ "Acceptă invitația de host",
 /*826*/ "Aruncă o privire și încearcă tot. Încă nu se poate comanda: magazinul se deschide în curând și te anunțăm chiar aici, în Mission Control.",
 /*827*/ "Comenzi în curând",
+/*828*/ "Acest fișier audio este deteriorat sau incomplet (doar {min} min de muzică). Exportă din nou mixul și alege fișierul nou.",
 ];

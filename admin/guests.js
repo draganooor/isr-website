@@ -92,7 +92,7 @@ function fastNote(x) {
 function item(x, actions, extra = "", fold = "") {
   const body = `<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
     ${x.photoPath ? `<a data-gphoto="${esc(x.id)}" target="_blank" rel="noopener"><img class="photo" style="width:96px" alt="" data-gimg="${esc(x.id)}"></a>` : ""}
-    <div style="flex:1 1 260px"><h3>${esc(x.name)} · ${esc(x.title)}</h3>
+    <div style="flex:1 1 260px"><h3>${esc(x.name)} · ${esc(x.title)}${x.audioState === "bad" ? ' <span class="pill late">Datei kaputt</span>' : ""}</h3>
     <div class="mute small">${insta(x.instagram)}${followers(x)} · ${esc(x.email)}${x.size ? " · " + mb(x.size) : ""} · eingereicht ${esc(fmtTs(x.t))}${x.imported ? ` · <b>aus dem alten Formular</b> (Zeile ${esc(String(x.importRow || ""))})` : ""}</div>
     ${x.imported && !x.photoPath && x.photoLink ? `<div class="small"><a href="${esc(x.photoLink)}" target="_blank" rel="noopener">Foto in Drive</a></div>` : ""}
     ${x.genre || x.country || x.experience ? `<div class="mute small">${[[x.firstName, x.lastName].filter(Boolean).join(" "), x.genre, x.country, x.experience && "DJ seit " + x.experience.replace("under 1 year", "unter 1 Jahr").replace("1 - 5 years", "1–5 Jahren").replace("more than 5 years", "über 5 Jahren")].filter(Boolean).map(esc).join(" · ")}</div>` : ""}${extra}</div></div>

@@ -828,4 +828,5 @@ export const T = [
 /*825*/ "Accepta la invitació de host",
 /*826*/ "Fes-hi una ullada i prova-ho tot. Encara no es pot demanar: la botiga obre aviat i t'avisarem aquí mateix, a Mission Control.",
 /*827*/ "Comandes disponibles aviat",
+/*828*/ "Aquest fitxer d'àudio està malmès o incomplet (només {min} min de música). Torna a exportar el teu mix i tria el fitxer nou.",
 ];

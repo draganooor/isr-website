@@ -132,4 +132,5 @@ export const G = {
 "Link copied ✓": "Linkki kopioitu ✓",
 "This file can't be used as a photo. Please choose a JPG or PNG.": "Tätä tiedostoa ei voi käyttää kuvana. Valitse JPG- tai PNG-tiedosto.",
 "Checking \"{name}\"…": "Tarkistetaan \"{name}\"…",
+"This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.": "Tämä äänitiedosto on vioittunut tai epätäydellinen (vain {min} min musiikkia). Vie miksisi uudelleen ja valitse uusi tiedosto.",
 };

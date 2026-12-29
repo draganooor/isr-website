@@ -829,4 +829,5 @@ export const KEYS = [
 /*825*/ "Accept the host invitation",
 /*826*/ "Have a look around and try everything out. You can't order yet: the shop opens soon, and we'll tell you right here in Mission Control.",
 /*827*/ "Orders open soon",
+/*828*/ "This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.",
 ];
