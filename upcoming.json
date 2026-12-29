@@ -1055,12 +1055,6 @@
  ],
  "green-mirror": [
   {
-   "start": "2026-12-29T20:00:00+01:00",
-   "end": "2026-12-29T21:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/green-mirror-20261229T1900.ics"
-  },
-  {
    "start": "2027-01-20T14:00:00+01:00",
    "end": "2027-01-20T15:00:00+01:00",
    "fixed": false,
@@ -1497,6 +1491,14 @@
    "end": "2027-02-25T22:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/maxim-beller-20270225T2000.ics"
+  }
+ ],
+ "messy-jordan": [
+  {
+   "start": "2027-01-21T23:00:00+01:00",
+   "end": "2027-01-22T00:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/messy-jordan-20270121T2200.ics"
   }
  ],
  "michele-carrea": [
