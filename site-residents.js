@@ -64,7 +64,7 @@ async function load(base = "") {
   d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], name: r.name, bio: over[r.slug].bio || r.bio } : r)
     .concat(Object.entries(over).filter(([k, o]) => !known.has(k) && o.name).map(([slug, o]) => ({ ...o, slug, featured: true, joinedAt: o.added || o.t }))); // residents added in the resident area
   d.forEach(r => { r.new = isNew(r); if (r.slug in pay && !r.alwaysActive) r.active = pay[r.slug]; });
-  // test logins never show on the site: the current one "ISR Test" (Dragan 18.12.2026, scripts/test_login.py) and the old
+  // test logins never show on the site: the current one "Gandra" (slug isr-test, scripts/test_login.py) and the old
   // ones, whose page data can outlive the deleted login ("DJ Payment" showed up again on 19.12.2026)
   const TEST = new Set(["isr-test", "dj-payment", "test-dj"]);
   // residents who joined most recently first (Dragan 16.12.2026): the Patreon start day, else the month from residents.json,
