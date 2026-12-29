@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Dine bookede slots, tryk på et for at bruge det:",
 /*44*/ "Sendedato",
 /*45*/ "Sendetid (Ibiza-tid)",
-/*46*/ "Vælg time…",
+/*46*/ "Vælg slot…",
 /*47*/ "Instagram-tekst",
 /*48*/ "Skriv noget personligt om mixet, og sig hej til dine fans. Tag op til 20 kunstnere, hvis musik du spiller: når de opdager, at deres track er i dit set, lytter de ofte med og kommenterer på Instagram, hvilket er godt for algoritmen, og nogle gange følger de dig tilbage. Brug op til 5 hashtags.",
 /*49*/ "Hvornår skal din promo ud på Instagram?",

@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Tvoji rezervirani termini, tapni enega, da ga uporabiš:",
 /*44*/ "Datum predvajanja",
 /*45*/ "Ura predvajanja (ibiški čas)",
-/*46*/ "Izberi uro…",
+/*46*/ "Izberi termin…",
 /*47*/ "Opis za Instagram",
 /*48*/ "Napiši nekaj osebnega o miksu in pozdravi svoje oboževalce. Označi do 20 izvajalcev, katerih glasbo vrtiš: ko izvedo, da je njihov komad v tvojem setu, pogosto prisluhnejo in komentirajo na Instagramu, kar je odlično za algoritem, včasih pa ti tudi začnejo slediti. Uporabi do 5 ključnikov.",
 /*49*/ "Kdaj naj gre tvoja promocija na Instagram?",

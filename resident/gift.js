@@ -4,7 +4,7 @@
 // A surprise comes as a card with a code, which the DJ enters here.
 // Shown to everyone when public/giftShop.open is true (together with the mini shop), before that only to the test login.
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=88";
+import { t, LOC } from "./i18n.js?v=89";
 import { t as g } from "../gift/i18n.js?v=2";
 import { code } from "./referral.js?v=33";
 

@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Twoje zarezerwowane sloty, kliknij jeden, aby go użyć:",
 /*44*/ "Data emisji",
 /*45*/ "Godzina emisji (czas Ibizy)",
-/*46*/ "Wybierz godzinę…",
+/*46*/ "Wybierz slot…",
 /*47*/ "Opis na Instagram",
 /*48*/ "Napisz coś osobistego o mixie i pozdrów swoich fanów. Oznacz do 20 artystów, których muzykę grasz: gdy dowiedzą się, że ich utwór jest w twoim secie, często słuchają i komentują na Instagramie, co świetnie działa na algorytm, a czasem też zaczynają cię obserwować. Użyj do 5 hashtagów.",
 /*49*/ "Kiedy twoja promocja ma się pojawić na Instagramie?",

@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Sloturile tale rezervate, apasă pe unul ca să-l folosești:",
 /*44*/ "Data difuzării",
 /*45*/ "Ora difuzării (ora Ibizei)",
-/*46*/ "Alege ora…",
+/*46*/ "Alege slotul…",
 /*47*/ "Descriere pentru Instagram",
 /*48*/ "Scrie ceva personal despre mix și salută-ți fanii. Etichetează până la 20 de artiști a căror muzică o mixezi: când află că piesa lor e în setul tău, de multe ori ascultă și comentează pe Instagram, ceea ce e grozav pentru algoritm, iar uneori te urmăresc și ei. Folosește până la 5 hashtaguri.",
 /*49*/ "Când să apară promovarea ta pe Instagram?",
