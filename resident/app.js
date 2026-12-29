@@ -392,7 +392,7 @@ async function onAuth(u) {
   // shop voucher as a gift from family and friends (resident/gift.js, Dragan 27.12.2026)
   // its tab appears when the mini shop is open for this login, so that is also when the ISR Shop has something new to show
   import("./gift.js?v=8").then(m => { if (me !== u) return; giftMod = m; return m.startGift(me, acc, unsub, () => { markNew("gift"); evenTabs(); }); }).catch(err => console.error(err));
-  import("./wheel.js?v=97").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }, undefined, false, acc.test))).catch(err => console.error(err));
+  import("./wheel.js?v=97").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }, undefined, false, acc.test && new URLSearchParams(location.search).get("shop") === "test"))).catch(err => console.error(err));
   watchPushNudge();
   // notifications: all on by default, managed under "Settings" (Dragan 22.12.2026)
   import("../portal/community-push.js?v=6").then(m => { if (me === u) unsub.push(m.startNotifications({ me: u, t, LANG, box: $("#notifyBox"),

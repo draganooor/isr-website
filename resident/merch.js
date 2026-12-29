@@ -3,7 +3,8 @@
 // Prices, sizes and shipping come from public/merchShop; scripts/merch_orders.py checks the payment and places the order
 // (merchOrders/{id}, PayPal custom_id "merch:" + id). total() below must work like total() there.
 // public/merchShop.open (OPEN in scripts/merch_orders.py): everybody can order. preview (PREVIEW): residents see the shop and can try
-// everything up to the cart, but not order (LOOK, firestore.rules refuses it as well); only the test login can.
+// everything up to the cart, but not order (LOOK, firestore.rules refuses it as well); the test login
+// sees exactly the same, and can only order with ?shop=test in the address (Dragan 29.12.2026).
 import { db, fsM, $, esc } from "../portal/fb.js";
 import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=90";
 import { VALUE } from "./wheel.js?v=97";
@@ -53,13 +54,14 @@ function total(items, country) {
   return { goods, ship, vat, total: goods + ship + vat };
 }
 
+export const testOrder = () => new URLSearchParams(location.search).get("shop") === "test";
 export async function startMerch(me, acc, unsub) {
   if (started) return; started = true; ME = me; ACC = acc;
   const box = $("#miniShop");
   try { const d = await fsM.getDoc(fsM.doc(db, "public", "merchShop")); SHOP = d.exists() ? d.data() : null; await loadFont(); }
   catch (err) { SHOP = null; }
   if (!started || ME !== me || !SHOP || !(SHOP.open || SHOP.preview || acc.test) || !Object.values(SHOP.products).every(p => p.colors)) return;
-  LOOK = !SHOP.open && !acc.test;
+  LOOK = !SHOP.open && !(acc.test && testOrder());
   try { const c = localStorage.getItem("isr-merch-land"); if (LANDS.includes(c) && !SHOP.blocked.includes(c)) LAND = c; } catch (e) { /* private window */ }
   box.innerHTML = `<div class="card hidden" id="mSent"><p class="msg ok" role="status" style="margin:0">${t("Thanks! Your order is in. It goes to print as soon as PayPal confirms the payment.")}</p></div>
     <div class="card" id="mShopCard"><h2 tabindex="-1">${t("Your personal merch")}</h2>
