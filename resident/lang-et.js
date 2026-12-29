@@ -826,4 +826,13 @@ export const T = [
 /*823*/ "Laaditakse üles alles pärast raadioeetrit",
 /*824*/ ". Võta meie saatejuhi kutse Mixcloudis üks kord vastu ja sinu saated ilmuvad ka sinu enda Mixcloudi profiilile.",
 /*825*/ "Võta saatejuhi kutse vastu",
+/*826*/ "Soovi korral lisa oma kaanepilt. Pärast eetrit võib sinu show minna ka meie Mixcloudi kanalile ja olenevalt residency'st SoundCloudi.",
+/*827*/ "Igaüks kirjutab ja loeb oma keeles, sõnumid tõlgitakse automaatselt.",
+/*828*/ "Laadi üles kuni 5 fotot ja vali, milline neist sinu lehel näha on.",
+/*829*/ "Tutvu kõigi Resident DJ-dega, koos fotode ja profiilidega.",
+/*830*/ "Kirjuta igale Resident DJ-le otse, igaüks oma keeles, ja vestle ISR-i tiimiga.",
+/*831*/ "Kas keegi otsib DJ-sid peole, festivalile või line-up'i? Resident DJ-d panevad siia oma esinemispakkumised ja kõik huvilised saavad grupivestluse.",
+/*832*/ "Keeruta kord kuus ja võida lisaslotte, push-teateid, poe vautšereid ja muud.",
+/*833*/ "Pere ja sõbrad saavad sulle sinu isikliku lingi kaudu kinkida poe vautšeri koos kinkekaardiga.",
+/*834*/ "Resident DJ-d saavad siin ka isikliku merch'i: T-särgid, pusad, nokamütsid ja muu oma DJ-nimega.",
 ];

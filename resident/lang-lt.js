@@ -826,4 +826,13 @@ export const T = [
 /*823*/ "Įkeliama tik po transliacijos per radiją",
 /*824*/ ". Vieną kartą priimk mūsų laidos vedėjo kvietimą „Mixcloud“ ir tavo laidos atsiras ir tavo Mixcloud profilyje.",
 /*825*/ "Priimti laidos vedėjo kvietimą",
+/*826*/ "Jei nori, pridėk savo viršelį. Po transliacijos tavo šou gali patekti ir į mūsų „Mixcloud“ kanalą, o priklausomai nuo rezidencijos ir į „SoundCloud“.",
+/*827*/ "Kiekvienas rašo ir skaito savo kalba, žinutės verčiamos automatiškai.",
+/*828*/ "Įkelk iki 5 nuotraukų ir pasirink, kuri bus rodoma tavo puslapyje.",
+/*829*/ "Susipažink su visais Resident DJ, jų nuotraukomis ir profiliais.",
+/*830*/ "Rašyk tiesiogiai bet kuriam Resident DJ, kiekvienas savo kalba, ir kalbėkis su ISR komanda.",
+/*831*/ "Kas nors ieško DJ vakarėliui, festivaliui ar line-up'ui? Resident DJ čia skelbia savo pasirodymų pasiūlymus, o visi susidomėję gauna grupės pokalbį.",
+/*832*/ "Suk kartą per mėnesį ir laimėk papildomų laikų, push žinučių, parduotuvės kuponų ir dar daugiau.",
+/*833*/ "Šeima ir draugai per tavo asmeninę nuorodą gali padovanoti tau parduotuvės kuponą su dovanų kortele.",
+/*834*/ "Resident DJ čia gauna ir asmeninių prekių: marškinėlių, džemperių, kepurių ir dar daugiau su savo DJ vardu.",
 ];

@@ -826,4 +826,13 @@ export const T = [
 /*823*/ "Tiek augšupielādēts tikai pēc pārraides radio",
 /*824*/ ". Vienreiz pieņem mūsu raidījuma vadītāja ielūgumu Mixcloud, un tavi raidījumi parādīsies arī tavā Mixcloud profilā.",
 /*825*/ "Pieņemt vadītāja ielūgumu",
+/*826*/ "Ja vēlies, pievieno savu vāka attēlu. Pēc ētera tavs šovs var nonākt arī mūsu Mixcloud kanālā un atkarībā no rezidences arī SoundCloud.",
+/*827*/ "Katrs raksta un lasa savā valodā, ziņas tiek tulkotas automātiski.",
+/*828*/ "Augšupielādē līdz 5 fotogrāfijām un izvēlies, kura redzama tavā lapā.",
+/*829*/ "Iepazīsti visus Resident DJ, ar viņu fotogrāfijām un profiliem.",
+/*830*/ "Raksti tieši jebkuram Resident DJ, katrs savā valodā, un saraksties ar ISR komandu.",
+/*831*/ "Kāds meklē DJ ballītei, festivālam vai line-up? Resident DJ šeit publicē savus uzstāšanās piedāvājumus, un visi interesenti saņem grupas čatu.",
+/*832*/ "Griez reizi mēnesī un laimē papildu laikus, push ziņas, veikala kuponus un vēl ko.",
+/*833*/ "Ģimene un draugi ar tavu personīgo saiti var uzdāvināt tev veikala kuponu ar dāvanu karti.",
+/*834*/ "Resident DJ šeit iegūst arī personīgo merch: T-kreklus, džemperus ar kapuci, cepures un vēl ko ar savu DJ vārdu.",
 ];

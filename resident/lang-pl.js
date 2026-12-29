@@ -826,4 +826,13 @@ export const T = [
 /*823*/ "Przesyłane dopiero po emisji w radiu",
 /*824*/ ". Zaakceptuj raz nasze zaproszenie dla hosta na Mixcloud, a twoje audycje pojawią się też na twoim profilu Mixcloud.",
 /*825*/ "Zaakceptuj zaproszenie dla hosta",
+/*826*/ "Jeśli chcesz, dodaj własną okładkę. Po emisji twój show może trafić też na nasz kanał Mixcloud i, zależnie od rezydencji, na SoundCloud.",
+/*827*/ "Każdy pisze i czyta w swoim języku, wiadomości są tłumaczone automatycznie.",
+/*828*/ "Dodaj do 5 zdjęć i wybierz, które widać na twojej stronie.",
+/*829*/ "Poznaj wszystkich Resident DJs, z ich zdjęciami i profilami.",
+/*830*/ "Pisz bezpośrednio do każdego Resident DJ-a, każdy w swoim języku, i czatuj z zespołem ISR.",
+/*831*/ "Ktoś szuka DJ-ów na imprezę, festiwal lub do line-upu? Resident DJs publikują tu swoje oferty występów, a wszyscy zainteresowani dostają czat grupowy.",
+/*832*/ "Zakręć raz w miesiącu i wygraj dodatkowe sloty, wiadomości push, bony do sklepu i więcej.",
+/*833*/ "Rodzina i przyjaciele mogą podarować ci przez twój osobisty link bon do sklepu z kartą podarunkową.",
+/*834*/ "Resident DJs mają tu też osobisty merch: koszulki, bluzy, czapki i więcej z własnym pseudonimem DJ-skim.",
 ];

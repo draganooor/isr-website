@@ -826,4 +826,13 @@ export const T = [
 /*823*/ "Ancak radyo yayınından sonra yüklenir",
 /*824*/ ". Mixcloud'daki host davetimizi bir kez kabul et, şovların kendi Mixcloud profilinde de görünsün.",
 /*825*/ "Host davetini kabul et",
+/*826*/ "İstersen kendi kapağını ekle. Yayından sonra show'un Mixcloud kanalımıza ve residency'ye göre SoundCloud'a da gidebilir.",
+/*827*/ "Herkes kendi dilinde yazar ve okur, mesajlar otomatik olarak çevrilir.",
+/*828*/ "En fazla 5 fotoğraf yükle ve sayfanda hangisinin görüneceğini seç.",
+/*829*/ "Tüm Resident DJ'leri fotoğrafları ve profilleriyle tanı.",
+/*830*/ "İstediğin Resident DJ'ye doğrudan yaz, herkes kendi dilinde, ve ISR ekibiyle sohbet et.",
+/*831*/ "Biri parti, festival ya da line-up için DJ mi arıyor? Resident DJ'ler gig tekliflerini burada paylaşır, ilgilenen herkes bir grup sohbetine katılır.",
+/*832*/ "Ayda bir kez çevir ve ekstra slot, push mesajı, mağaza kuponu ve daha fazlasını kazan.",
+/*833*/ "Ailen ve arkadaşların kişisel linkin üzerinden sana hediye kartlı bir mağaza kuponu hediye edebilir.",
+/*834*/ "Resident DJ'ler burada kişisel merch de alabilir: kendi DJ isimleriyle tişörtler, hoodie'ler, şapkalar ve daha fazlası.",
 ];

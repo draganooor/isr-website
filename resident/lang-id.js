@@ -826,4 +826,13 @@ export const T = [
 /*823*/ "Baru diunggah setelah siaran radio",
 /*824*/ ". Terima undangan host dari kami di Mixcloud satu kali, dan acaramu juga akan muncul di profil Mixcloud-mu.",
 /*825*/ "Terima undangan host",
+/*826*/ "Tambahkan sampulmu sendiri kalau mau. Setelah siaran, show-mu juga bisa masuk ke kanal Mixcloud kami dan, tergantung residency, ke SoundCloud.",
+/*827*/ "Semua orang menulis dan membaca dalam bahasanya sendiri, pesan diterjemahkan otomatis.",
+/*828*/ "Unggah hingga 5 foto dan pilih mana yang tampil di halamanmu.",
+/*829*/ "Kenali semua Resident DJ, lengkap dengan foto dan profil mereka.",
+/*830*/ "Kirim pesan langsung ke Resident DJ mana pun, masing-masing dalam bahasanya, dan chat dengan tim ISR.",
+/*831*/ "Ada yang mencari DJ untuk pesta, festival, atau line-up? Resident DJ memasang tawaran manggung di sini, dan semua yang tertarik mendapat chat grup.",
+/*832*/ "Putar sebulan sekali dan menangkan slot tambahan, pesan push, voucher toko, dan lainnya.",
+/*833*/ "Keluarga dan teman bisa memberimu voucher toko dengan kartu hadiah lewat tautan pribadimu.",
+/*834*/ "Resident DJ juga mendapat merch pribadi di sini: kaus, hoodie, topi, dan lainnya dengan nama DJ mereka sendiri.",
 ];

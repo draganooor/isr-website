@@ -826,4 +826,13 @@ export const T = [
 /*823*/ "Nahrá sa až po odvysielaní v rádiu",
 /*824*/ ". Prijmi raz našu pozvánku pre hostiteľov na Mixcloude a tvoje relácie sa objavia aj na tvojom vlastnom profile na Mixcloude.",
 /*825*/ "Prijať pozvánku pre hostiteľa",
+/*826*/ "Ak chceš, pridaj vlastný cover. Po odvysielaní môže tvoja show ísť aj na náš kanál Mixcloud a podľa typu residency aj na SoundCloud.",
+/*827*/ "Každý píše a číta vo svojom jazyku, správy sa prekladajú automaticky.",
+/*828*/ "Nahraj až 5 fotiek a vyber, ktorá sa zobrazí na tvojej stránke.",
+/*829*/ "Spoznaj všetkých Resident DJs, s ich fotkami a profilmi.",
+/*830*/ "Píš priamo ktorémukoľvek Resident DJ, každý vo svojom jazyku, a chatuj s tímom ISR.",
+/*831*/ "Hľadá niekto DJs na párty, festival alebo do line-upu? Resident DJs sem dávajú svoje ponuky vystúpení a všetci záujemcovia dostanú skupinový chat.",
+/*832*/ "Zatoč raz za mesiac a vyhraj sloty navyše, push správy, poukazy do obchodu a ďalšie.",
+/*833*/ "Rodina a priatelia ti môžu cez tvoj osobný odkaz darovať poukaz do obchodu s darčekovou kartou.",
+/*834*/ "Resident DJs tu majú aj osobný merch: tričká, mikiny, šiltovky a ďalšie s vlastným DJ menom.",
 ];

@@ -1,6 +1,6 @@
 // Guest version of Mission Control (Dragan 15.12.2026). Accepted guest DJs get their own login (access/{uid}.role "guest",
 // made with the personal key from their acceptance mail, resident/app.js). They see the whole Mission Control, but only two
-// tabs work: "Book Your Slot" (their one guest slot, or the Supporter slot after a donation), "Push Message" (one-time PayPal payment per push, no credits) and "ISR Shop".
+// tabs work: "Book Your Slot" (their one guest slot, or the Supporter slot after a donation) and "Push Message" (one-time PayPal payment per push, no credits).
 // Every other tab carries an "Only for Residents" stamp and shows what Resident DJs can do there. Residency is by invitation:
 // we show it, we don't offer it. Once ISR has invited the guest (guests/{gid}.residentInviteAt, the invitation mail from
 // scripts/resident_invites.py), a card above the tabs and every locked tab offer "Become a Resident" (Dragan 16.12.2026):
@@ -17,27 +17,45 @@
 // accepted, the calendar opens by itself. The texts are in guest/lang/ (gt).
 import { db, fsM, $, esc, upload, shrink, typeOf, safeName, setMsg, niceError } from "../portal/fb.js";
 import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
-import { t, LOC } from "./i18n.js?v=89";
+import { t, LOC } from "./i18n.js?v=90";
 import { t as gt } from "../guest/i18n.js?v=13";
+import { t as shopT } from "../gift/i18n.js?v=2";
 import { mountBooking } from "../guest/booking.js?v=6";
 import { GUEST_MAIL } from "../portal/guest-mail.js?v=4";
 
-// what Resident DJs get on each tab a guest can't use
+// what Resident DJs get on each tab a guest can't use: name, then one paragraph per text. A new resident feature belongs here
+// too, or guests never see it (Dragan 29.12.2026). "Invite friends" stays away from guests on purpose (Dragan 21.12.2026).
 export const LOCKED = {
-  shows: ["Your Shows", "Upload a new show for every slot, with your own Instagram caption, and choose when your promo goes out on @ibizastardustradio."],
+  shows: ["Your Shows", "Upload a new show for every slot, with your own Instagram caption, and choose when your promo goes out on @ibizastardustradio.",
+    "Add your own cover if you like. After the broadcast, your show can also go to our Mixcloud channel and, depending on the residency, to SoundCloud."],
   chat: ["Your Chat", "Read everything your listeners wrote in the live chat during your shows."],
-  community: ["Community", "Chat with all Resident DJs of Ibiza Stardust Radio, find partners for collabs and get our news first."],
-  page: ["Your Page", "Your own page on our website, with bio, photos, links and a follow button: your fans get a push message when you go live."],
+  community: ["Community", "Chat with all Resident DJs of Ibiza Stardust Radio, find partners for collabs and get our news first.",
+    "Everyone writes and reads in their own language, messages are translated automatically."],
+  residents: ["Residents", "Get to know all Resident DJs, with their photos and profiles."],
+  "g-dms": ["Direct messages", "Write to any Resident DJ directly, each in your own language, and chat with the ISR team."],
+  "g-board": ["Blackboard", "Is someone looking for DJs for a party, a festival or a line-up? Resident DJs post their gig offers here, and everyone interested gets a group chat."],
+  "g-wheel": ["Prize wheel", "Spin once a month for extra slots, push messages, shop vouchers and more."],
+  page: ["Your Page", "Your own page on our website, with bio, photos, links and a follow button: your fans get a push message when you go live.",
+    "Upload up to 5 photos and choose which one your page shows."],
   tracks: ["Your Tracks", "Send your own productions for our daily rotation and see how often they were played."],
-  mixcloud: ["Mixcloud", "Get your shows published on the Mixcloud channel of Ibiza Stardust Radio."],
-  soundcloud: ["SoundCloud", "Get your shows uploaded and reposted on the SoundCloud channel of Ibiza Stardust Radio."],
   archive: ["Your Show Archive", "All your past shows in a player on your resident page, for your fans to listen again."],
+  merch: ["ISR Shop", "Resident DJs also get personal merch here: shirts, hoodies, caps and more with their own DJ name."],
+  gift: ["Shop voucher", "Family and friends can give you a shop voucher with a gift card through your personal link."],
 };
+// ISR Shop and Shop voucher open together with the mini shop (OPEN in scripts/merch_orders.py), guests see them from then on
+function shopTabs() {
+  for (const [tab, doc] of [["merch", "merchShop"], ["gift", "giftShop"]]) fsM.getDoc(fsM.doc(db, "public", doc)).then(d => {
+    const b = document.querySelector(`.tabs [data-tab="${tab}"]`);
+    if (!d.data()?.open || !$("#portal").classList.contains("guest")) return;
+    if (tab === "gift") b.textContent = shopT("Shop voucher");
+    b.classList.remove("hidden");
+  }).catch(e => console.warn(doc, e));
+}
 export const STAMP = () => t("Only for Residents");
 
 export function lockedPanel(tab) {
-  const [name, what] = LOCKED[tab] || ["", ""];
-  return `<div class="stampwrap"><h2>${esc(t(name))}</h2><p>${esc(t(what))}</p><span class="stamp" aria-hidden="true">${esc(STAMP())}</span></div>
+  const [name, ...what] = LOCKED[tab] || [""];
+  return `<div class="stampwrap"><h2>${esc(tab === "gift" ? shopT(name) : t(name))}</h2>${what.map(x => `<p>${esc(t(x))}</p>`).join("")}<span class="stamp" aria-hidden="true">${esc(STAMP())}</span></div>
     <p class="mute small">${esc(t("This area is for the Resident DJs of Ibiza Stardust Radio. Residency is by invitation only."))}</p>
     ${invited() ? `<div class="actions"><button type="button" class="btn" data-pvtiers>${esc(t("Become a Resident"))}</button>
     <button type="button" class="btn ghost" data-peek>${esc(t("Take a look inside"))}</button></div>` : ""}`;
@@ -105,6 +123,7 @@ function drawSub() {
 
 export function startGuest({ me, acc, unsub, onShows, reload, askPush }) {
   KEY = ""; GDOC = null; BOOKED = null; CUR = null; SUBS = null; applicant(false); EMAIL = me?.email || acc.email || "";
+  shopTabs();
   const root = $("#gbPanel");
   const els = { root, msg: $("#gbMsg"), pick: $("#gbPick"), days: $("#gbDays"), done: $("#gbDone"), when: $("#gbWhen"), title: $("#gbTitle") };
   $("#gbDoneH").textContent = gt("You're booked ✨"); $("#gbDoneP").textContent = gt("Your mix is already with us, there's nothing else to upload.");

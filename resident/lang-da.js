@@ -826,4 +826,13 @@ export const T = [
 /*823*/ "Uploades først efter radioudsendelsen",
 /*824*/ ". Accepter vores host-invitation på Mixcloud én gang, så vises dine shows også på din egen Mixcloud-profil.",
 /*825*/ "Accepter host-invitationen",
+/*826*/ "Tilføj dit eget cover, hvis du vil. Efter udsendelsen kan dit show også komme på vores Mixcloud-kanal og, afhængigt af residency, på SoundCloud.",
+/*827*/ "Alle skriver og læser på deres eget sprog, beskeder oversættes automatisk.",
+/*828*/ "Upload op til 5 fotos, og vælg, hvilket der vises på din side.",
+/*829*/ "Lær alle Resident DJs at kende, med fotos og profiler.",
+/*830*/ "Skriv direkte til enhver Resident DJ, hver på sit eget sprog, og chat med ISR-teamet.",
+/*831*/ "Søger nogen DJs til en fest, en festival eller et line-up? Resident DJs slår deres gig-tilbud op her, og alle interesserede får en gruppechat.",
+/*832*/ "Drej én gang om måneden, og vind ekstra slots, push-beskeder, shop-gavekort og mere.",
+/*833*/ "Familie og venner kan give dig et gavekort til shoppen via dit personlige link.",
+/*834*/ "Resident DJs får også personlig merch her: T-shirts, hoodies, kasketter og mere med deres eget DJ-navn.",
 ];

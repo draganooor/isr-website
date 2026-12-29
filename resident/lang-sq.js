@@ -826,4 +826,13 @@ export const T = [
 /*823*/ "Ngarkohet vetëm pas transmetimit në radio",
 /*824*/ ". Pranoje një herë ftesën tonë për host në Mixcloud dhe emisionet e tua dalin edhe në profilin tënd në Mixcloud.",
 /*825*/ "Prano ftesën për host",
+/*826*/ "Nëse do, shto kopertinën tënde. Pas transmetimit, show-i yt mund të shkojë edhe në kanalin tonë në Mixcloud dhe, sipas residency-t, në SoundCloud.",
+/*827*/ "Secili shkruan dhe lexon në gjuhën e vet, mesazhet përkthehen automatikisht.",
+/*828*/ "Ngarko deri në 5 foto dhe zgjidh cila shfaqet në faqen tënde.",
+/*829*/ "Njih të gjithë Resident DJs, me fotot dhe profilet e tyre.",
+/*830*/ "Shkruaji drejtpërdrejt çdo Resident DJ-i, secili në gjuhën e vet, dhe bisedo me ekipin e ISR.",
+/*831*/ "Dikush kërkon DJ për një festë, festival ose line-up? Resident DJs i publikojnë këtu ofertat e tyre për gig-e, dhe të gjithë të interesuarit marrin një bisedë në grup.",
+/*832*/ "Rrotulloje një herë në muaj dhe fito slote shtesë, mesazhe push, kuponë për dyqanin dhe më shumë.",
+/*833*/ "Familja dhe miqtë mund të të dhurojnë një kupon për dyqanin me kartë dhuratë përmes linkut tënd personal.",
+/*834*/ "Resident DJs kanë këtu edhe merch personal: bluza, hoodie, kapele dhe më shumë me emrin e tyre të DJ-it.",
 ];

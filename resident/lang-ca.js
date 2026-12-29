@@ -826,4 +826,13 @@ export const T = [
 /*823*/ "Es puja només després de l'emissió a la ràdio",
 /*824*/ ". Accepta una vegada la nostra invitació de host a Mixcloud i els teus programes també apareixeran al teu perfil de Mixcloud.",
 /*825*/ "Accepta la invitació de host",
+/*826*/ "Si vols, afegeix la teva pròpia portada. Després de l'emissió, el teu show també pot anar al nostre canal de Mixcloud i, segons la residència, a SoundCloud.",
+/*827*/ "Cadascú escriu i llegeix en el seu idioma, els missatges es tradueixen automàticament.",
+/*828*/ "Puja fins a 5 fotos i tria quina es veu a la teva pàgina.",
+/*829*/ "Coneix tots els Resident DJs, amb les seves fotos i perfils.",
+/*830*/ "Escriu directament a qualsevol Resident DJ, cadascú en el seu idioma, i xateja amb l'equip d'ISR.",
+/*831*/ "Algú busca DJs per a una festa, un festival o un line-up? Els Resident DJs publiquen aquí les seves ofertes de bolos i tots els interessats tenen un xat de grup.",
+/*832*/ "Gira un cop al mes i guanya slots extra, missatges push, vals per a la botiga i més.",
+/*833*/ "La família i els amics et poden regalar un val per a la botiga amb targeta de regal a través del teu enllaç personal.",
+/*834*/ "Els Resident DJs també tenen aquí merch personal: samarretes, dessuadores, gorres i més amb el seu propi nom de DJ.",
 ];

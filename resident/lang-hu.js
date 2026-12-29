@@ -826,4 +826,13 @@ export const T = [
 /*823*/ "Csak a rádióadás után kerül feltöltésre",
 /*824*/ ". Fogadd el egyszer a host-meghívónkat a Mixcloudon, és a show-id a saját Mixcloud-profilodon is megjelennek.",
 /*825*/ "Host-meghívó elfogadása",
+/*826*/ "Ha szeretnéd, adj hozzá saját borítót. Az adás után a show-d a Mixcloud-csatornánkra és a residencytől függően a SoundCloudra is felkerülhet.",
+/*827*/ "Mindenki a saját nyelvén ír és olvas, az üzeneteket automatikusan lefordítjuk.",
+/*828*/ "Tölts fel legfeljebb 5 fotót, és válaszd ki, melyik látszódjon az oldaladon.",
+/*829*/ "Ismerd meg az összes Resident DJ-t, fotókkal és profilokkal.",
+/*830*/ "Írj közvetlenül bármelyik Resident DJ-nek, mindenki a saját nyelvén, és csevegj az ISR csapatával.",
+/*831*/ "Valaki DJ-t keres buliba, fesztiválra vagy line-upba? A Resident DJ-k itt teszik közzé a fellépési ajánlataikat, és minden érdeklődő csoportos csevegést kap.",
+/*832*/ "Pörgess havonta egyszer, és nyerj extra slotokat, push-üzeneteket, bolti utalványokat és mást.",
+/*833*/ "A család és a barátok a személyes linkeden keresztül bolti utalványt ajándékozhatnak neked ajándékkártyával.",
+/*834*/ "A Resident DJ-k itt személyes merchöt is kapnak: pólók, kapucnis pulóverek, sapkák és más a saját DJ-nevükkel.",
 ];
