@@ -40,7 +40,7 @@
     + (platform === "ios" ? [
       "a[href*='patreon.com']", "a[href$='join/']", "[data-pvtiers]", "#previewTiers", "#peTiers",
       "#gbDonate", "#gbAsk p", "[data-ask=donate]", "#portal.guest [data-tab=push]",
-      "[data-tab=archive]", "[data-tab=gift]", "#pushNudge",
+      "[data-tab=archive]", "[data-tab=gift]", "#portal .rescredit", "#pushNudge",
       "#pushNoCred", "h3:has(+#pushPack)", "#pushPack", "#pushPP", "#pushWalletBox"
     ].map(function (x) { return ".isr-ios " + x + "{display:none!important}"; }).join("")
       // App Review Guidelines 5.3.2: a prize draw must say that Apple is not a sponsor (its rules stand in the wheel's own text)
