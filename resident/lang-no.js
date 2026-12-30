@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Slotsene du har booket, trykk på en for å bruke den:",
 /*44*/ "Sendedato",
 /*45*/ "Sendetid (Ibiza-tid)",
-/*46*/ "Velg time…",
+/*46*/ "Velg slot…",
 /*47*/ "Instagram-tekst",
 /*48*/ "Skriv noe personlig om mixen og si hei til fansen din. Tagg opptil 20 artister du spiller musikken til: når de finner ut at låten deres er i settet ditt, lytter de ofte og kommenterer på Instagram, noe som er supert for algoritmen, og noen ganger følger de deg tilbake. Bruk opptil 5 emneknagger.",
 /*49*/ "Når skal promoen din ut på Instagram?",
@@ -826,4 +826,7 @@ export const T = [
 /*823*/ "Lastes opp først etter radiosendingen",
 /*824*/ ". Godta host-invitasjonen vår på Mixcloud én gang, så vises showene dine også på din egen Mixcloud-profil.",
 /*825*/ "Godta host-invitasjonen",
+/*826*/ "Ta en titt og prøv alt. Du kan ikke bestille ennå: Butikken åpner snart, og vi gir deg beskjed her i Mission Control.",
+/*827*/ "Bestilling åpner snart",
+/*828*/ "Denne lydfilen er skadet eller ufullstendig (bare {min} min musikk). Eksporter miksen din på nytt og velg den nye filen.",
 ];

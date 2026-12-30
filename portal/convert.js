@@ -10,6 +10,8 @@ export async function toMp3(file, { onStage = () => {}, onProgress = () => {}, s
     onStage("load");
     await ff.load({ coreURL: CORE + "ffmpeg-core.js", wasmURL: CORE + "ffmpeg-core.wasm" });
     ff.on("progress", ({ progress }) => onProgress(Math.min(1, Math.max(0, progress || 0))));
+    let claim = 0; // minutes the original says it has: when much less comes out, it was cut off (mp3scan.js)
+    ff.on("log", ({ message }) => { const d = !claim && /Duration: (\d+):(\d+):([\d.]+)/.exec(message || ""); if (d) claim = d[1] * 60 + +d[2] + d[3] / 60; });
     onStage("convert");
     await ff.createDir("/in");
     await ff.mount("WORKERFS", { files: [file] }, "/in"); // reads the file in pieces instead of copying it into memory
@@ -17,7 +19,7 @@ export async function toMp3(file, { onStage = () => {}, onProgress = () => {}, s
       "-c:a", "libmp3lame", "-b:a", "192k", "out.mp3"]);
     if (code !== 0) throw new Error("convert-failed");
     const data = await ff.readFile("out.mp3");
-    return new File([data], file.name.replace(/\.[^.]+$/, "") + ".mp3", { type: "audio/mpeg" });
+    return Object.assign(new File([data], file.name.replace(/\.[^.]+$/, "") + ".mp3", { type: "audio/mpeg" }), { claim });
   } finally {
     ff.terminate();
   }

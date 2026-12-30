@@ -45,4 +45,5 @@ export const T = [
 /*43*/ "Izmantot kodu",
 /*44*/ "Šis kods nav derīgs vai jau ir izmantots.",
 /*45*/ "Dāvanu karte ir tava! Summa parādīsies tavā kredītā dažu minūšu laikā.",
+/*46*/ "Mūsu jaunais veikals drīz tiks atvērts.",
 ];

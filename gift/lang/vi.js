@@ -45,4 +45,5 @@ export const T = [
 /*43*/ "Dùng mã",
 /*44*/ "Mã này không hợp lệ hoặc đã được sử dụng.",
 /*45*/ "Phiếu là của bạn! Số tiền sẽ xuất hiện trong số dư của bạn trong vài phút.",
+/*46*/ "Cửa hàng mới của chúng tôi sắp mở cửa.",
 ];

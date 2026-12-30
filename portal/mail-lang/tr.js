@@ -156,4 +156,13 @@ export const M = [
   "Hediyeyi gönderen: {from}",
   "Hediyenle ilgili soruların mı var? info@ibizastardustradio.com adresine yaz.",
   "Hediyen için teşekkürler!",
+  "Yeni mağazamız yakında açılıyor.",
+  "{nr} numaralı siparişin onaylandı",
+  "Siparişin için teşekkürler!",
+  "{nr} numaralı siparişin için teşekkür ederiz. Ödemesi alındı ve şimdi baskıya giriyor. Paketin yola çıkar çıkmaz takip bağlantısını sana e-postayla göndereceğiz.",
+  "{nr} numaralı siparişin yolda",
+  "Paketin yolda",
+  "iyi haber: {nr} numaralı siparişin kargoya verildi.",
+  "iyi haber: {nr} numaralı siparişinin ilk kısmı kargoya verildi. Kalanı başka bir pakette geliyor, yola çıktığında bir e-posta daha alacaksın.",
+  "Bu e-postayı ISR Shop'ta sipariş verdiğin için aldın.",
 ];

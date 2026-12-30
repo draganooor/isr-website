@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Dine bookede slots, tryk på et for at bruge det:",
 /*44*/ "Sendedato",
 /*45*/ "Sendetid (Ibiza-tid)",
-/*46*/ "Vælg time…",
+/*46*/ "Vælg slot…",
 /*47*/ "Instagram-tekst",
 /*48*/ "Skriv noget personligt om mixet, og sig hej til dine fans. Tag op til 20 kunstnere, hvis musik du spiller: når de opdager, at deres track er i dit set, lytter de ofte med og kommenterer på Instagram, hvilket er godt for algoritmen, og nogle gange følger de dig tilbage. Brug op til 5 hashtags.",
 /*49*/ "Hvornår skal din promo ud på Instagram?",
@@ -826,4 +826,7 @@ export const T = [
 /*823*/ "Uploades først efter radioudsendelsen",
 /*824*/ ". Accepter vores host-invitation på Mixcloud én gang, så vises dine shows også på din egen Mixcloud-profil.",
 /*825*/ "Accepter host-invitationen",
+/*826*/ "Kig dig omkring, og prøv det hele. Du kan ikke bestille endnu: Shoppen åbner snart, og vi giver dig besked her i Mission Control.",
+/*827*/ "Du kan snart bestille",
+/*828*/ "Denne lydfil er beskadiget eller ufuldstændig (kun {min} min. musik). Eksportér dit mix igen, og vælg den nye fil.",
 ];

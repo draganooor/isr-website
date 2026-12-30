@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Sinu broneeritud slotid, puuduta ühte, et seda kasutada:",
 /*44*/ "Eetrikuupäev",
 /*45*/ "Eetriaeg (Ibiza aeg)",
-/*46*/ "Vali tund…",
+/*46*/ "Vali slot…",
 /*47*/ "Instagrami tekst",
 /*48*/ "Kirjuta miksi kohta midagi isiklikku ja tervita oma fänne. Märgi kuni 20 artisti, kelle muusikat mängid: kui nad saavad teada, et nende lugu on sinu setis, kuulavad nad sageli kaasa ja kommenteerivad Instagramis, mis on algoritmile väga hea, ja vahel hakkavad nad ka sind jälgima. Kasuta kuni 5 hashtagi.",
 /*49*/ "Millal peaks sinu promo Instagrami minema?",
@@ -826,4 +826,7 @@ export const T = [
 /*823*/ "Laaditakse üles alles pärast raadioeetrit",
 /*824*/ ". Võta meie saatejuhi kutse Mixcloudis üks kord vastu ja sinu saated ilmuvad ka sinu enda Mixcloudi profiilile.",
 /*825*/ "Võta saatejuhi kutse vastu",
+/*826*/ "Vaata ringi ja proovi kõike. Tellida veel ei saa: pood avatakse varsti ja anname sulle siin Mission Controlis teada.",
+/*827*/ "Tellida saab varsti",
+/*828*/ "See helifail on rikutud või poolik (ainult {min} min muusikat). Palun ekspordi oma miks uuesti ja vali uus fail.",
 ];

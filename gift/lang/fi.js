@@ -45,4 +45,5 @@ export const T = [
 /*43*/ "Lunasta koodi",
 /*44*/ "Koodi ei kelpaa tai se on jo käytetty.",
 /*45*/ "Lahjakortti on sinun! Summa näkyy saldossasi muutamassa minuutissa.",
+/*46*/ "Uusi kauppamme avautuu pian.",
 ];

@@ -132,4 +132,5 @@ export const G = {
 "Link copied ✓": "تم نسخ الرابط ✓",
 "This file can't be used as a photo. Please choose a JPG or PNG.": "لا يمكن استخدام هذا الملف كصورة. يُرجى اختيار ملف JPG أو PNG.",
 "Checking \"{name}\"…": "جارٍ فحص \"{name}\"…",
+"This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.": "هذا الملف الصوتي تالف أو غير مكتمل (فقط {min} دقيقة من الموسيقى). يرجى تصدير المكس مرة أخرى واختيار الملف الجديد.",
 };

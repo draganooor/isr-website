@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Tavi rezervētie laiki, pieskaries vienam, lai to izmantotu:",
 /*44*/ "Ētera datums",
 /*45*/ "Ētera laiks (Ibisas laiks)",
-/*46*/ "Izvēlies stundu…",
+/*46*/ "Izvēlies laiku…",
 /*47*/ "Instagram apraksts",
 /*48*/ "Uzraksti kaut ko personisku par miksu un sveicini savus fanus. Atzīmē līdz 20 māksliniekiem, kuru mūziku spēlē: kad viņi uzzina, ka viņu treks ir tavā setā, viņi bieži klausās un komentē Instagram, kas ir lieliski algoritmam, un dažreiz arī sāk tev sekot. Izmanto līdz 5 tēmturiem.",
 /*49*/ "Kad tavai reklāmai jāparādās Instagram?",
@@ -826,4 +826,7 @@ export const T = [
 /*823*/ "Tiek augšupielādēts tikai pēc pārraides radio",
 /*824*/ ". Vienreiz pieņem mūsu raidījuma vadītāja ielūgumu Mixcloud, un tavi raidījumi parādīsies arī tavā Mixcloud profilā.",
 /*825*/ "Pieņemt vadītāja ielūgumu",
+/*826*/ "Apskaties un izmēģini visu. Pasūtīt vēl nevar: veikals drīz tiks atvērts, un mēs tev paziņosim tepat, Mission Control.",
+/*827*/ "Pasūtījumi drīzumā",
+/*828*/ "Šis audio fails ir bojāts vai nepilnīgs (tikai {min} min mūzikas). Lūdzu, eksportē savu miksu vēlreiz un izvēlies jauno failu.",
 ];

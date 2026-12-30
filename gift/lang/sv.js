@@ -45,4 +45,5 @@ export const T = [
 /*43*/ "Lös in koden",
 /*44*/ "Koden är inte giltig eller har redan använts.",
 /*45*/ "Presentkortet är ditt! Beloppet visas i ditt saldo inom några minuter.",
+/*46*/ "Vår nya shop öppnar snart.",
 ];

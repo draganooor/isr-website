@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Varatut slottisi, napauta yhtä käyttääksesi sitä:",
 /*44*/ "Lähetyspäivä",
 /*45*/ "Lähetysaika (Ibizan aikaa)",
-/*46*/ "Valitse tunti…",
+/*46*/ "Valitse slotti…",
 /*47*/ "Instagram-teksti",
 /*48*/ "Kirjoita jotain henkilökohtaista miksistä ja tervehdi faneja. Merkitse enintään 20 artistia, joiden musiikkia soitat: kun he huomaavat biisinsä olevan setissäsi, he usein kuuntelevat ja kommentoivat Instagramissa, mikä on loistavaa algoritmille, ja joskus he alkavat seurata sinua. Käytä enintään 5 hashtagia.",
 /*49*/ "Milloin promosi julkaistaan Instagramissa?",
@@ -826,4 +826,7 @@ export const T = [
 /*823*/ "Ladataan vasta radiolähetyksen jälkeen",
 /*824*/ ". Hyväksy host-kutsumme Mixcloudissa kerran, niin showsi näkyvät myös omassa Mixcloud-profiilissasi.",
 /*825*/ "Hyväksy host-kutsu",
+/*826*/ "Katsele ympärillesi ja kokeile kaikkea. Et voi vielä tilata: kauppa avataan pian, ja kerromme siitä täällä Mission Controlissa.",
+/*827*/ "Tilaaminen avautuu pian",
+/*828*/ "Tämä äänitiedosto on vioittunut tai epätäydellinen (vain {min} min musiikkia). Vie miksisi uudelleen ja valitse uusi tiedosto.",
 ];

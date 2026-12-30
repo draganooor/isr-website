@@ -1,9 +1,9 @@
 // Admin page for Dragan: new shows, promo material, resident invitations. Profile changes need no approval (Dragan 08.12.2026).
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
-import { queueMail } from "../portal/mail-queue.js?v=2";
-import { startGuests } from "./guests.js?v=17";
-import { startTracks, endTracks } from "./tracks.js?v=9";
-import { startWheel } from "./wheel.js?v=73";
+import { queueMail } from "../portal/mail-queue.js?v=3";
+import { startGuests } from "./guests.js?v=19";
+import { startTracks, endTracks } from "./tracks.js?v=10";
+import { startWheel } from "./wheel.js?v=74";
 import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";
 import { startListeners } from "./listeners.js?v=1";
@@ -14,6 +14,7 @@ import { startLog } from "./activity.js?v=4";
 import { startSignups } from "./signups.js?v=4";
 import { startContacts } from "./contacts.js?v=1";
 import { startResidents, setLogins, setFirstLogins, drawResidents } from "./residents.js?v=6";
+import { resetResident } from "./test-reset.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
@@ -97,10 +98,10 @@ function drawTest() {
   const a = TESTACC, box = $("#testLogin"); if (!box) return;
   if (!a) { box.innerHTML = '<p class="mute small">Der Test-Login wird gerade angelegt.</p>'; return; }
   const inv = a.role === "guest" && !!a.testInvited, guest = a.role === "guest" && !inv, pv = a.role === "preview";
-  box.innerHTML = `<p><b>${esc(a.email)}</b> · zeigt gerade die <b>${inv ? "eingeladener Gast" : guest ? "Gast" : pv ? "Ex-Resident (Probezugang)" : "Resident"}</b>-Ansicht von Mission Control.</p>
+  box.innerHTML = `<p><b>${esc(a.name)}</b> · ${esc(a.email)} · zeigt gerade die <b>${inv ? "eingeladener Gast" : guest ? "Gast" : pv ? "Ex-Resident (Probezugang)" : "Resident"}</b>-Ansicht von Mission Control.</p>
     <p class="mute small">Nie auf der Website, nicht in der Resident-Liste, nicht im Community-Chat. Gebuchte Test-Slots landen echt im Kalender: nach dem Test wieder absagen bzw. unten zurücksetzen.</p>
     <div class="actions"><button class="btn${guest || pv || inv ? " ghost" : ""}" data-testrole="resident">Als Resident testen</button><button class="btn${guest ? "" : " ghost"}" data-testrole="guest">Als Gast testen</button><button class="btn${pv ? "" : " ghost"}" data-testrole="preview">Als Ex-Resident (Probezugang) testen</button><button class="btn${inv ? "" : " ghost"}" data-testrole="guest" data-testinvite>Als Gast mit Resident-Einladung testen</button>
-    <button class="btn ghost" data-testreset>Gast-Buchung zurücksetzen</button><a class="btn ghost" href="../resident/" target="_blank" rel="noopener">Mission Control öffnen</a></div><p class="msg" id="testMsg"></p>`;
+    <button class="btn ghost" data-testreset="resident">Resident-Test zurücksetzen</button><button class="btn ghost" data-testreset="guest">Gast-Buchung zurücksetzen</button><a class="btn ghost" href="../resident/" target="_blank" rel="noopener">Mission Control öffnen</a></div><p class="msg" id="testMsg"></p>`;
 }
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-testrole],[data-testreset]"); if (!b || !TESTACC) return;
@@ -111,6 +112,14 @@ document.addEventListener("click", async e => {
       if (b.dataset.testrole === "guest") await fsM.setDoc(fsM.doc(db, "guests", gid), { residentInviteAt: inv ? fsM.serverTimestamp() : fsM.deleteField() }, { merge: true });
       await fsM.updateDoc(fsM.doc(db, "access", TESTACC.id), { role: b.dataset.testrole, testInvited: inv });
       return setMsg($("#testMsg"), "Umgestellt. Mission Control mit dem Test-Login neu laden.", "ok");
+    }
+    if (b.dataset.testreset === "resident") {
+      if (!confirm("Resident-Test zurücksetzen?\n\nGelöscht werden beim Test-Login: gebuchte Slots, hochgeladene Shows, Promo-Fotos, Tracks, offene Uploads und die eigene Seite. Sprachwahl und Hinweise kommen wieder.\n\nBleibt: Bezahltes (Guthaben, Gutscheine, bezahlte Pushes), Chat-Nachrichten und Zeilen, die schon in den Google-Sheets stehen.")) return;
+      b.disabled = true; setMsg($("#testMsg"), "Wird zurückgesetzt…");
+      try {
+        const n = await resetResident(TESTACC);
+        return setMsg($("#testMsg"), `Resident-Test zurückgesetzt (${n.slots} Slots, ${n.uploads} Uploads gelöscht). Mission Control mit dem Test-Login neu laden.`, "ok");
+      } finally { b.disabled = false; }
     }
     const ref = fsM.doc(db, "guestBook", TESTACC.bookKey), k = await fsM.getDoc(ref);
     if (k.exists() && k.data().slot) await fsM.deleteDoc(fsM.doc(db, "slots", k.data().slot)).catch(() => {});
@@ -177,7 +186,7 @@ $("#blockForm").addEventListener("submit", async e => {
 // community chat: same view as the residents, plus moderation; ISR's fixed texts in German (resident/lang-3.js, column 0)
 let COMM = null;
 async function startComm() {
-  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=40"), import("../resident/lang-3.js?v=86")]);
+  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=41"), import("../resident/lang-3.js?v=88")]);
   const t = (s, v) => { let o = (S3[s] || [])[0] || s; if (v) o = o.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m); return o; };
   const tab = document.querySelector('[data-tab="community"]');
   COMM = startCommunity({ root: $("#community"), tab, me: auth.currentUser, acc: null, admin: true, t, tn: (n, a, b) => t(n === 1 ? a : b, { n }), LOC: "de-DE", LANG: "de" });
@@ -234,7 +243,7 @@ function start() {
   unsub.push(fsM.onSnapshot(recent("shows"), s => {
     const l = docs(s), nw = l.filter(x => x.status === "new"), done = l.filter(x => x.status !== "new" && !x.imported).slice(0, 30);  // imported: old form shows (scripts/form_import.py), handled in the sheet as before
     badge("#nShows", nw.length);
-    $("#showsNew").innerHTML = nw.map(x => `<li><h3>${esc(x.name)} · ${esc(x.title)}${x.late ? ' <span class="pill late">nach Deadline</span>' : ""}</h3>
+    $("#showsNew").innerHTML = nw.map(x => `<li><h3>${esc(x.name)} · ${esc(x.title)}${x.late ? ' <span class="pill late">nach Deadline</span>' : ""}${x.audioState === "bad" ? ' <span class="pill late">Datei kaputt</span>' : ""}</h3>
       <div class="mute small">Sendetermin <b>${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) + " Uhr" : ""}</b>${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.fileName)}${x.converted ? " (umgewandelt aus " + esc(x.origName || "") + ")" : ""} · ${mb(x.size || 0)} · hochgeladen ${esc(fmtTs(x.t))}</div>
       ${x.caption ? `<div class="pre">${esc(x.caption)}</div>` : ""}${x.notes ? `<p>${esc(x.notes)}</p>` : ""}${x.tracklist ? `<details><summary class="small">Tracklist</summary><div class="pre">${esc(x.tracklist)}</div></details>` : ""}
       <div class="actions"><button class="btn" data-dl="${esc(x.path)}">Herunterladen</button>${x.caption || x.tracklist ? `<button class="btn ghost" data-copy="${esc(x.id)}">${x.caption ? "Caption kopieren" : "Tracklist kopieren"}</button>` : ""}${x.driveLink ? `<a class="btn ghost" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}<button class="btn ghost" data-aired="${esc(x.id)}">Programmiert ✓</button><button class="btn bad" data-delshow="${esc(x.id)}">Löschen</button></div></li>`).join("") || '<li class="mute">Keine neuen Shows.</li>';

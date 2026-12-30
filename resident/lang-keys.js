@@ -47,7 +47,7 @@ export const KEYS = [
 /*43*/ "Your booked slots, tap one to use it:",
 /*44*/ "Air date",
 /*45*/ "Air time (Ibiza time)",
-/*46*/ "Choose the hour…",
+/*46*/ "Choose your slot…",
 /*47*/ "Instagram caption",
 /*48*/ "Write something personal about the mix and say hi to your fans. Tag up to 20 artists whose music you play: when they find out their track is in your set, they often tune in and comment on Instagram, which is great for the algorithm, and sometimes they follow you back. Use up to 5 hashtags.",
 /*49*/ "When should your promo go out on Instagram?",
@@ -827,4 +827,7 @@ export const KEYS = [
 /*823*/ "Only uploaded after the radio broadcast",
 /*824*/ ". Accept our host invitation on Mixcloud once, and your shows also appear on your own Mixcloud profile.",
 /*825*/ "Accept the host invitation",
+/*826*/ "Have a look around and try everything out. You can't order yet: the shop opens soon, and we'll tell you right here in Mission Control.",
+/*827*/ "Orders open soon",
+/*828*/ "This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.",
 ];

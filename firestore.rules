@@ -202,7 +202,7 @@ service cloud.firestore {
       allow create: if ownNew() && pubOk() && airsOnOwnSlot(request.resource.data)
         // the optional cover (Dragan 26.12.2026): only a file this DJ uploaded; coverLink is written by archive_drive
         && (!('coverPath' in request.resource.data) || request.resource.data.coverPath.matches('promo/' + request.auth.uid + '/[^/]+'))
-        && !request.resource.data.keys().hasAny(['coverLink', 'driveId', 'driveLink', 'sheetRow', 'airedAt', 'mixcloudKey', 'mixcloudPublic']);
+        && !request.resource.data.keys().hasAny(['coverLink', 'driveId', 'driveLink', 'sheetRow', 'airedAt', 'mixcloudKey', 'mixcloudPublic', 'audioState', 'audioMin']);
       allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid && resource.data.status == 'new');
       // the DJ adds a missing Instagram caption (or a new promo photo, see promo) to a show that still lies ahead:
       // only caption and the flag promoDirty, which tells archive_drive.promotion to refresh the promotion row
@@ -353,7 +353,9 @@ service cloud.firestore {
     // the payment; scripts/merch_orders.py works out the price itself, checks PayPal and orders at Printful.
     match /merchOrders/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create: if resident() && request.resource.data.uid == request.auth.uid
+      // before the opening (public/merchShop.open) only the test login can order, everybody else just looks around (Dragan 29.12.2026)
+      allow create: if resident() && (acc().get('test', false) == true || get(/databases/$(db)/documents/public/merchShop).data.open == true)
+        && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
         && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'items', 'ship', 'order', 'status', 't', 'credit', 'voucher'])
         && (!('voucher' in request.resource.data) || (request.resource.data.voucher is string && request.resource.data.voucher.size() <= 80))
@@ -573,7 +575,7 @@ service cloud.firestore {
              && exists(slotPath(request.resource.data.last)) && !existsAfter(slotPath(request.resource.data.last))
              && get(slotPath(request.resource.data.last)).data.uid == request.auth.uid
              && cid == request.auth.uid + '_' + get(slotPath(request.resource.data.last)).data.date[0:7]));
-      allow delete: if false;
+      allow delete: if admin();  // reset of the test login (admin/test-reset.js); the script writes the true count again
     }
     match /slots/{id} {
       allow read: if admin() || resident() || preview() || guestPeek();
@@ -667,27 +669,40 @@ service cloud.firestore {
     // (ok/why, scripts/community_moderate.py). The resident may only store it already blocked (word filter in the browser).
     function chkOk(d) { return d.chk == true && (!('ok' in d) || (d.ok == false && d.why is string && d.why.size() <= 200))
       && (!('why' in d) || 'ok' in d); }
-    function bodyOk(d, ch) { return (!('img' in d) && textOk(d))
+    // test channel (Dragan 29.12.2026): only ISR and the permanent test login (access.test), nobody else reads or writes it
+    function testCh(ch) { return ch != 'test' || admin() || acc().get('test', false) == true; }
+    // a shared Instagram post (portal/ig-chat.js), only in the test channel so far: exactly one of the posts the server
+    // found for this login (igSuggest, scripts/ig_suggest.py)
+    function igOk(d, ch) { return ch == 'test' && !('img' in d) && d.text == ''
+      && d.ig in get(/databases/$(db)/documents/igSuggest/$(admin() ? 'isr' : request.auth.uid)).data.items; }
+    function bodyOk(d, ch) { return 'ig' in d ? igOk(d, ch) : plainOk(d, ch); }
+    function plainOk(d, ch) { return (!('img' in d) && textOk(d))
       || ('img' in d && imgValid(d, ch) && d.text is string && d.text.size() <= 2000); }
+    match /igSuggest/{uid} {
+      allow read: if admin() || (resident() && request.auth.uid == uid);
+      allow update: if (admin() || (resident() && request.auth.uid == uid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done'])
+        && request.resource.data.done is map && request.resource.data.done.size() <= 500;
+    }
     match /community/{ch}/msgs/{id} {
-      allow read: if commRead() || admin();
-      allow create: if commWrite() && ch in ['general', 'collabs']
-        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'text', 't', 'reply', 'img', 'chk', 'ok', 'why'])
+      allow read: if admin() || (commRead() && testCh(ch));
+      allow create: if commWrite() && ch in ['general', 'collabs', 'test'] && testCh(ch)
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'text', 't', 'reply', 'img', 'ig', 'chk', 'ok', 'why'])
         && chkOk(request.resource.data)
         && request.resource.data.uid == request.auth.uid && request.resource.data.slug == acc().slug
         && request.resource.data.name == acc().name && bodyOk(request.resource.data, ch) && request.resource.data.t == request.time
         && (!('reply' in request.resource.data) || (request.resource.data.reply is map && request.resource.data.reply.size() <= 3
           && request.resource.data.reply.get('text', '') is string && request.resource.data.reply.get('text', '').size() <= 200));
-      allow create: if admin() && ch in ['announcements', 'general', 'collabs'] && request.resource.data.isr == true
+      allow create: if admin() && ch in ['announcements', 'general', 'collabs', 'test'] && request.resource.data.isr == true
         && request.resource.data.uid == request.auth.uid && bodyOk(request.resource.data, ch) && request.resource.data.t == request.time;
       // own message: change the text
-      allow update: if commWrite() && resource.data.uid == request.auth.uid
+      allow update: if commWrite() && testCh(ch) && !('ig' in resource.data) && resource.data.uid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited', 'chk', 'ok', 'why'])
         && request.resource.data.chk == true && !('ok' in request.resource.data) && !('why' in request.resource.data)
         && (textOk(request.resource.data) || ('img' in resource.data && request.resource.data.text is string && request.resource.data.text.size() <= 2000))
         && request.resource.data.edited == request.time;
       // anyone in the community: one reaction of their own per message
-      allow update: if commIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['react'])
+      allow update: if commIn() && testCh(ch) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['react'])
         && request.resource.data.react is map && request.resource.data.react.size() <= 300
         && request.resource.data.react.diff(resource.data.get('react', {})).affectedKeys().hasOnly([request.auth.uid])
         && (!(request.auth.uid in request.resource.data.react)

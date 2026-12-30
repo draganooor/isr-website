@@ -3,14 +3,14 @@
 // The web version needs what the mail was made from: mailweb/{random id} {kind, args, until}, readable only with the id
 // (firestore.rules). Personal links (login, booking, password) are NOT kept there: their keys are cut out and only
 // travel behind the # of the address in the DJ's own mail, which no browser sends to any server.
-import { guestMail, declineMail, supporterMail, residentMail, bookedMail, reminderMail, otherLink, otherText } from "./guest-mail.js?v=4";
-import { trackAcceptMail } from "./track-mail.js?v=6";
-import { welcomeMail } from "./welcome-mail.js?v=4";
-import { verifyMail, passwordMail, requestDeclineMail } from "./access-mail.js?v=4";
-import { declinedMail } from "./notice-mail.js?v=4";
-import { giftMail, giftCopyMail } from "./gift-mail.js?v=2";
-import { photoStandardMail } from "./photo-standard-mail.js?v=5";
-import { loadMailLang, dirOf, MAIL_LANGS } from "./mail-text.js?v=2";
+import { guestMail, declineMail, supporterMail, residentMail, bookedMail, reminderMail, otherLink, otherText } from "./guest-mail.js?v=5";
+import { trackAcceptMail } from "./track-mail.js?v=7";
+import { welcomeMail } from "./welcome-mail.js?v=5";
+import { verifyMail, passwordMail, requestDeclineMail } from "./access-mail.js?v=5";
+import { declinedMail } from "./notice-mail.js?v=5";
+import { giftMail, giftCopyMail } from "./gift-mail.js?v=4";
+import { photoStandardMail } from "./photo-standard-mail.js?v=6";
+import { loadMailLang, dirOf, MAIL_LANGS } from "./mail-text.js?v=3";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // announcement of the residents' chat by mail (scripts/community_announce.py); tr: {language: text}, made by the chat's translation
@@ -28,6 +28,12 @@ const cfgMail = f => a => f(a.cfg, a);
 const MAKE = { accept: cfgMail(guestMail), decline: cfgMail(declineMail), supporter: cfgMail(supporterMail), resident: cfgMail(residentMail),
   booked: cfgMail(bookedMail), reminder: cfgMail(reminderMail), trackAccept: cfgMail(trackAcceptMail), welcome: welcomeMail, verify: verifyMail,
   password: passwordMail, "access-declined": requestDeclineMail, declined: declinedMail, photo2: photoStandardMail, announce: announceMail, gift: giftMail, "gift-copy": giftCopyMail };
+// the shop's mails bring the texts of Mission Control along, so they are only loaded when one is made
+async function loadLang(kind, lang) {
+  if (/^merch-/.test(kind) && !MAKE[kind]) { SHOP = await import("./merch-mail.js?v=1"); MAKE["merch-paid"] = SHOP.merchPaidMail; MAKE["merch-sent"] = SHOP.merchSentMail; }
+  await Promise.all([loadMailLang(lang), SHOP && /^merch-/.test(kind) && SHOP.loadShopLang(lang)]);
+}
+let SHOP = null;
 // only the admin texts this mail uses go into its web version
 const CFG = { accept: /^(subject|text|guest|donate)/, decline: /^decline/, supporter: /^supporter/, resident: /^resident/, booked: /^booked/, reminder: /^reminder/, trackAccept: /^accept/ };
 
@@ -47,6 +53,7 @@ function webArgs(kind, args) {
     delete a.cfg.supporterLowLink; if (link) a.cfg.supporterHighLink = link; a.tier = "high";
   }
   if (kind === "gift-copy" && a.code) { delete a.code; delete a.card; }  // the code is worth money: only in the mail itself
+  if (/^merch-/.test(kind)) { delete a.ship; delete a.track; }  // where the DJ lives stays in the mail itself
   return a;
 }
 const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, "-").replace(/\//g, "_");
@@ -54,16 +61,16 @@ const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8
 // → {subject, html, text, web: {id, kind, args}}; web goes to mailweb/{id} (portal/mail-queue.js, FS.add in scripts/paypal_donations.py)
 // webId: this web version exists already (one for all recipients of an announcement)
 export async function makeMail(kind, args, webId = "") {
+  const lang = MAIL_LANGS.includes(args.lang) ? args.lang : "en";
+  await loadLang(kind, lang);
   const make = MAKE[kind];
   if (!make) throw new Error("unknown mail: " + kind);
-  const lang = MAIL_LANGS.includes(args.lang) ? args.lang : "en";
-  await loadMailLang(lang);
   const id = webId || newId(), { json, keys } = hideKeys(JSON.stringify(webArgs(kind, args)));
   const m = make({ ...args, lang, other: `${args.site}mail/?m=${id}${keys.length ? "#" + keys.join(".") : ""}` });
   return webId ? m : { ...m, web: { id, kind, args: json } };
 }
 // the web version itself (mail/index.html): no link on top, any language
 export async function webMail(kind, json, keys, lang) {
-  await loadMailLang(lang);
+  await loadLang(kind, lang);
   return MAKE[kind]({ ...JSON.parse(showKeys(json, keys)), lang, other: "" });
 }

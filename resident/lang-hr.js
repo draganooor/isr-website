@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Tvoji rezervirani termini, dodirni jedan da ga iskoristiš:",
 /*44*/ "Datum emitiranja",
 /*45*/ "Vrijeme emitiranja (vrijeme na Ibizi)",
-/*46*/ "Odaberi sat…",
+/*46*/ "Odaberi termin…",
 /*47*/ "Opis za Instagram",
 /*48*/ "Napiši nešto osobno o mixu i pozdravi svoje fanove. Označi do 20 izvođača čiju glazbu puštaš: kad saznaju da je njihov track u tvom setu, često slušaju i komentiraju na Instagramu, što je odlično za algoritam, a ponekad te i zaprate. Koristi do 5 hashtagova.",
 /*49*/ "Kada da tvoj promo izađe na Instagramu?",
@@ -826,4 +826,7 @@ export const T = [
 /*823*/ "Učitava se tek nakon emitiranja na radiju",
 /*824*/ ". Jednom prihvati našu pozivnicu za hosta na Mixcloudu i tvoji će se showovi pojavljivati i na tvom vlastitom Mixcloud profilu.",
 /*825*/ "Prihvati pozivnicu za hosta",
+/*826*/ "Razgledaj i isprobaj sve. Naručiti još nije moguće: trgovina se uskoro otvara, a javit ćemo ti ovdje u Mission Controlu.",
+/*827*/ "Narudžbe uskoro",
+/*828*/ "Ova audiodatoteka je oštećena ili nepotpuna (samo {min} min glazbe). Ponovno izvezi svoj mix i odaberi novu datoteku.",
 ];

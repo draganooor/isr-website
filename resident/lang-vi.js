@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Các slot bạn đã đặt, chạm vào một slot để dùng:",
 /*44*/ "Ngày phát sóng",
 /*45*/ "Giờ phát sóng (giờ Ibiza)",
-/*46*/ "Chọn giờ…",
+/*46*/ "Chọn slot…",
 /*47*/ "Caption Instagram",
 /*48*/ "Viết đôi điều cá nhân về bản mix và gửi lời chào tới fan. Tag tối đa 20 nghệ sĩ có nhạc bạn chơi: khi biết track của họ có trong set của bạn, họ thường nghe và bình luận trên Instagram, rất tốt cho thuật toán, và đôi khi còn follow bạn. Dùng tối đa 5 hashtag.",
 /*49*/ "Khi nào promo Instagram của bạn nên được đăng?",
@@ -826,4 +826,7 @@ export const T = [
 /*823*/ "Chỉ được tải lên sau khi phát sóng trên radio",
 /*824*/ ". Chỉ cần chấp nhận lời mời làm host của chúng tôi trên Mixcloud một lần, các show của bạn cũng sẽ xuất hiện trên hồ sơ Mixcloud của bạn.",
 /*825*/ "Chấp nhận lời mời làm host",
+/*826*/ "Hãy xem quanh và thử mọi thứ. Hiện chưa thể đặt hàng: cửa hàng sắp mở và chúng tôi sẽ báo cho bạn ngay tại đây, trong Mission Control.",
+/*827*/ "Sắp mở đặt hàng",
+/*828*/ "File âm thanh này bị hỏng hoặc không đầy đủ (chỉ có {min} phút nhạc). Hãy xuất lại bản mix của bạn và chọn file mới.",
 ];

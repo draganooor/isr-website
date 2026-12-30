@@ -46,7 +46,7 @@ export const T = [
 /*43*/ "Sloturile tale rezervate, apasă pe unul ca să-l folosești:",
 /*44*/ "Data difuzării",
 /*45*/ "Ora difuzării (ora Ibizei)",
-/*46*/ "Alege ora…",
+/*46*/ "Alege slotul…",
 /*47*/ "Descriere pentru Instagram",
 /*48*/ "Scrie ceva personal despre mix și salută-ți fanii. Etichetează până la 20 de artiști a căror muzică o mixezi: când află că piesa lor e în setul tău, de multe ori ascultă și comentează pe Instagram, ceea ce e grozav pentru algoritm, iar uneori te urmăresc și ei. Folosește până la 5 hashtaguri.",
 /*49*/ "Când să apară promovarea ta pe Instagram?",
@@ -826,4 +826,7 @@ export const T = [
 /*823*/ "Se încarcă abia după difuzarea la radio",
 /*824*/ ". Acceptă o singură dată invitația noastră de host pe Mixcloud, iar emisiunile tale apar și pe profilul tău Mixcloud.",
 /*825*/ "Acceptă invitația de host",
+/*826*/ "Aruncă o privire și încearcă tot. Încă nu se poate comanda: magazinul se deschide în curând și te anunțăm chiar aici, în Mission Control.",
+/*827*/ "Comenzi în curând",
+/*828*/ "Acest fișier audio este deteriorat sau incomplet (doar {min} min de muzică). Exportă din nou mixul și alege fișierul nou.",
 ];

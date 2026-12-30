@@ -45,4 +45,5 @@ export const T = [
 /*43*/ "Panaudoti kodą",
 /*44*/ "Šis kodas negalioja arba jau buvo panaudotas.",
 /*45*/ "Kuponas tavo! Suma tavo kredite atsiras per kelias minutes.",
+/*46*/ "Mūsų nauja parduotuvė netrukus atsidarys.",
 ];

@@ -45,4 +45,5 @@ export const T = [
 /*43*/ "Code inwisselen",
 /*44*/ "Deze code is niet geldig of al gebruikt.",
 /*45*/ "De tegoedbon is van jou! Het bedrag verschijnt binnen enkele minuten in je tegoed.",
+/*46*/ "Onze nieuwe shop gaat binnenkort open.",
 ];

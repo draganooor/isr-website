@@ -45,4 +45,5 @@ export const T = [
 /*43*/ "Code einlösen",
 /*44*/ "Dieser Code ist nicht gültig oder wurde schon eingelöst.",
 /*45*/ "Der Gutschein gehört dir! Der Betrag erscheint in wenigen Minuten in deinem Guthaben.",
+/*46*/ "Unser neuer Shop öffnet bald.",
 ];
