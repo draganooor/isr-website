@@ -25,9 +25,11 @@
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   document.documentElement.classList.add("isr-app", "isr-" + platform); // "isr-ios" / "isr-android"
   var css = document.createElement("style");
-  css.textContent = ".isr-app #app,.isr-app [data-app-store],.isr-app .app-btns{display:none!important}"
+  css.textContent = ".isr-app #app,.isr-app a[href='#app'],.isr-app [data-app-store],.isr-app .app-btns{display:none!important}"
     // no grey tap box under buttons and links (Android WebView); keyboard focus stays visible (:focus-visible)
     + ".isr-app *{-webkit-tap-highlight-color:transparent}"
+    // iPhone: no bigger text in landscape (it stayed bigger after turning back)
+    + "html.isr-app{-webkit-text-size-adjust:100%;text-size-adjust:100%}"
     // Android WebView (older phones, Dragan's test 26.12.2026): the frosted glass (backdrop-filter) over the moving
     // header photos draws as grey/black boxes and leaves panels empty. In the app: plain tinted panels instead.
     + (platform === "android" ? ".isr-app *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"
@@ -40,7 +42,9 @@
       "#gbDonate", "#gbAsk p", "[data-ask=donate]", "#portal.guest [data-tab=push]",
       "[data-tab=archive]", "[data-tab=gift]", "#pushNudge",
       "#pushNoCred", "h3:has(+#pushPack)", "#pushPack", "#pushPP", "#pushWalletBox"
-    ].map(function (x) { return ".isr-ios " + x + "{display:none!important}"; }).join("") : "");
+    ].map(function (x) { return ".isr-ios " + x + "{display:none!important}"; }).join("")
+      // App Review Guidelines 5.3.2: a prize draw must say that Apple is not a sponsor (its rules stand in the wheel's own text)
+      + ".isr-ios #wheelCard::after{content:'Apple is not a sponsor of this prize wheel and is not involved in it in any way.';display:block;margin-top:12px;font-size:13px;opacity:.65}" : "");
   document.head.appendChild(css);
 
   var tokenP = null;
