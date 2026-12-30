@@ -23,7 +23,7 @@
   var KEY = "isr-app-token", SAVED = "isr-app-saved";
   var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-  document.documentElement.classList.add("isr-app");
+  document.documentElement.classList.add("isr-app", "isr-" + platform); // "isr-ios" / "isr-android"
   var css = document.createElement("style");
   css.textContent = ".isr-app #app,.isr-app [data-app-store],.isr-app .app-btns{display:none!important}"
     // no grey tap box under buttons and links (Android WebView); keyboard focus stays visible (:focus-visible)
@@ -31,7 +31,16 @@
     // Android WebView (older phones, Dragan's test 26.12.2026): the frosted glass (backdrop-filter) over the moving
     // header photos draws as grey/black boxes and leaves panels empty. In the app: plain tinted panels instead.
     + (platform === "android" ? ".isr-app *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"
-      + ".isr-app .player{background:rgba(18,18,20,.74)!important}.isr-app .onpill{background:rgba(0,0,0,.6)!important}" : "");
+      + ".isr-app .player{background:rgba(18,18,20,.74)!important}.isr-app .onpill{background:rgba(0,0,0,.6)!important}" : "")
+    // iPhone: Apple allows digital purchases inside an app only through Apple's own payment (App Review Guidelines 3.1.1),
+    // so buying push credits, the show archive, vouchers, residencies and donations stay on the website. What was bought there
+    // works in the app (credits can be spent). The ISR Shop stays: real goods are allowed.
+    + (platform === "ios" ? [
+      "a[href*='patreon.com']", "a[href$='join/']", "[data-pvtiers]", "#previewTiers", "#peTiers",
+      "#gbDonate", "#gbAsk p", "[data-ask=donate]", "#portal.guest [data-tab=push]",
+      "[data-tab=archive]", "[data-tab=gift]", "#pushNudge",
+      "#pushNoCred", "h3:has(+#pushPack)", "#pushPack", "#pushPP", "#pushWalletBox"
+    ].map(function (x) { return ".isr-ios " + x + "{display:none!important}"; }).join("") : "");
   document.head.appendChild(css);
 
   var tokenP = null;
