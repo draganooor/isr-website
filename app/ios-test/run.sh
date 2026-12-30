@@ -9,10 +9,16 @@ for f in index.html resident/index.html; do
   perl -0pi -e 's#</head>#<script src="/__driver.js"></script></head>#' "$SITE/$f"
 done
 python3 "$REPO/app/ios-test/server.py" "$SITE" "$LOG" & SERVER=$!
-trap 'kill $SERVER 2>/dev/null || true' EXIT
+trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
 
+UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
+d=json.load(sys.stdin)["devices"]
+print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"]=="iPhone 17 Pro"][-1])')
+say() { echo "$(date +%T) $*"; }
+xcrun simctl boot "$UDID" & # starts while the app is being built
 cd "$REPO/app/ios/App"
-xcodebuild build -project App.xcodeproj -scheme App -configuration Debug -destination "generic/platform=iOS Simulator" \
+say "build"
+xcodebuild build -project App.xcodeproj -scheme App -configuration Debug -destination "id=$UDID" ONLY_ACTIVE_ARCH=YES \
   -derivedDataPath "$TMP/dd-sim" CODE_SIGNING_ALLOWED=NO > "$TMP/sim.log" 2>&1 || { grep -E "error:" "$TMP/sim.log" || tail -60 "$TMP/sim.log"; exit 1; }
 APP="$TMP/dd-sim/Build/Products/Debug-iphonesimulator/App.app"
 # the test copy opens the local website instead of ibizastardustradio.com
@@ -24,12 +30,11 @@ json.dump(c, open(p, "w"))
 P
 /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "$APP/Info.plist"
 
-UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
-d=json.load(sys.stdin)["devices"]
-print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"]=="iPhone 17 Pro"][-1])')
-xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+say "built, waiting for the simulator"; xcrun simctl bootstatus "$UDID" -b | tail -1
+say "install"
 xcrun simctl install "$UDID" "$APP"
 ID=com.icreo.ibizastardustradio1
+say "launch"
 xcrun simctl launch --console-pty "$UDID" "$ID" > "$SHOTS/console.log" 2>&1 &
 shot() { xcrun simctl io "$UDID" screenshot "$SHOTS/$1.png" > /dev/null 2>&1 || true; }
 sleep 10; shot 1-start
