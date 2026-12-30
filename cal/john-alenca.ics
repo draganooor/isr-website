@@ -143,6 +143,23 @@ DESCRIPTION:JOHN ALENCA starts in 15 minutes
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:john-alenca-20270227T2200@ibizastardustradio
+DTSTAMP:20261229T210000Z
+DTSTART:20270227T210000Z
+DTEND:20270227T220000Z
+SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-john-alenca
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:JOHN ALENCA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:john-alenca-20270306T2300@ibizastardustradio
 DTSTAMP:20270105T220000Z
 DTSTART:20270306T220000Z
@@ -164,6 +181,40 @@ UID:john-alenca-20270313T2200@ibizastardustradio
 DTSTAMP:20270112T210000Z
 DTSTART:20270313T210000Z
 DTEND:20270313T220000Z
+SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-john-alenca
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:JOHN ALENCA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:john-alenca-20270320T2200@ibizastardustradio
+DTSTAMP:20270119T210000Z
+DTSTART:20270320T210000Z
+DTEND:20270320T220000Z
+SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-john-alenca
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:JOHN ALENCA starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:john-alenca-20270327T2200@ibizastardustradio
+DTSTAMP:20270126T210000Z
+DTSTART:20270327T210000Z
+DTEND:20270327T220000Z
 SUMMARY:JOHN ALENCA on Ibiza Stardust Radio
 DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
  w is confirmed on the Monday of its week.
