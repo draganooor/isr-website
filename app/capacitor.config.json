@@ -14,7 +14,12 @@
   "backgroundColor": "#f8f6f2",
   "ios": {
     "contentInset": "never",
-    "scheme": "Ibiza Stardust Radio"
+    "scheme": "Ibiza Stardust Radio",
+    "includePlugins": [
+      "@capacitor-firebase/messaging",
+      "@capacitor/app",
+      "@capacitor/splash-screen"
+    ]
   },
   "android": {
     "allowMixedContent": false

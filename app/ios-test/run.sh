@@ -5,6 +5,8 @@ TMP="$1"; REPO="$(cd "$(dirname "$0")/../.." && pwd)"; SITE="$TMP/site"; SHOTS="
 mkdir -p "$SITE" "$SHOTS"; : > "$LOG"
 git -C "$REPO" archive HEAD | tar -x -C "$SITE"
 cp "$REPO/app/ios-test/driver.js" "$SITE/__driver.js"
+# no permission question over the screenshots
+perl -pi -e 's/FM\.requestPermissions\(/FM.checkPermissions(/' "$SITE/app-bridge.js"
 for f in index.html resident/index.html; do
   perl -0pi -e 's#</head>#<script src="/__driver.js"></script></head>#' "$SITE/$f"
 done
@@ -37,10 +39,10 @@ ID=com.icreo.ibizastardustradio1
 say "launch"
 xcrun simctl launch --console-pty "$UDID" "$ID" > "$SHOTS/console.log" 2>&1 &
 shot() { xcrun simctl io "$UDID" screenshot "$SHOTS/$1.png" > /dev/null 2>&1 || true; }
-sleep 10; shot 1-start
-for i in $(seq 1 60); do
-  grep -q "^home-playing" "$LOG" && [ ! -f "$SHOTS/2-playing.png" ] && shot 2-playing
-  grep -q "^resident-playing" "$LOG" && [ ! -f "$SHOTS/3-mission-control.png" ] && shot 3-mission-control
+for i in $(seq 1 150); do
+  for n in $(sed -n 's/^shot "\(.*\)"$/\1/p' "$LOG"); do
+    [ -f "$SHOTS/$n.done" ] || { shot "$n"; touch "$SHOTS/$n.done"; }
+  done
   grep -qE "^done|^driver-error" "$LOG" && break
   sleep 2
 done
