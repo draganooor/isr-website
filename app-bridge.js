@@ -40,7 +40,9 @@
       "#gbDonate", "#gbAsk p", "[data-ask=donate]", "#portal.guest [data-tab=push]",
       "[data-tab=archive]", "[data-tab=gift]", "#pushNudge",
       "#pushNoCred", "h3:has(+#pushPack)", "#pushPack", "#pushPP", "#pushWalletBox"
-    ].map(function (x) { return ".isr-ios " + x + "{display:none!important}"; }).join("") : "");
+    ].map(function (x) { return ".isr-ios " + x + "{display:none!important}"; }).join("")
+      // App Review Guidelines 5.3.2: a prize draw must say that Apple is not a sponsor (its rules stand in the wheel's own text)
+      + ".isr-ios #wheelCard::after{content:'Apple is not a sponsor of this prize wheel and is not involved in it in any way.';display:block;margin-top:12px;font-size:13px;opacity:.65}" : "");
   document.head.appendChild(css);
 
   var tokenP = null;
