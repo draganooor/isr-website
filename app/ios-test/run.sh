@@ -15,7 +15,7 @@ trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
 
 UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
 d=json.load(sys.stdin)["devices"]
-print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"]=="iPhone 17 Pro"][-1])')
+print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone") and x["name"].endswith(" Pro")][-1])')
 say() { echo "$(date +%T) $*"; }
 xcrun simctl boot "$UDID" & # starts while the app is being built
 cd "$REPO/app/ios/App"
