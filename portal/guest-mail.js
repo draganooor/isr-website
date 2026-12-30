@@ -299,7 +299,7 @@ ${otherLink(opts.other, ACCENT, 600)}<table role="presentation" width="100%" cel
 </table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px"><tr><td align="center" style="padding:20px 16px;font:400 12px/19px ${F};color:${T.small}">
   Ibiza Stardust Radio · Cala Llonga s.n., 07849 Ibiza<br>
-  <a href="https://www.instagram.com/ibizastardustradio" style="color:${gold ? T.small : ACCENT}">Instagram</a> &nbsp;·&nbsp; <a href="https://linktr.ee/ibizastardustradio" style="color:${gold ? T.small : ACCENT}">${esc(tr("Listen live", lang))}</a>${opts.noSite ? "" : ` &nbsp;·&nbsp; <a href="${S}" style="color:${gold ? T.small : ACCENT}">${esc(tr("Website", lang))}</a>`}<br>
+  <a href="https://www.instagram.com/ibizastardustradio" style="color:${gold ? T.small : ACCENT}">Instagram</a> &nbsp;·&nbsp; <a href="https://ibizastardustradio.com/" style="color:${gold ? T.small : ACCENT}">${esc(tr("Listen live", lang))}</a>${opts.noSite ? "" : ` &nbsp;·&nbsp; <a href="${S}" style="color:${gold ? T.small : ACCENT}">${esc(tr("Website", lang))}</a>`}<br>
   ${esc(small)}
 </td></tr></table>
 </td></tr></table></body></html>`;

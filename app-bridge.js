@@ -119,6 +119,20 @@
   // shows the player as playing.
   if (AUDIO) document.addEventListener("DOMContentLoaded", function () {
     var a = document.getElementById("audio");
+    // Android TV (app 2.0.3+, state().tv): steered with the remote. A clear gold frame shows where the remote is, the
+    // focused element scrolls into view, and the radio's play button gets the focus first (TV support 30.12.2026)
+    AUDIO.state().then(function (st) {
+      if (!st || !st.tv) return;
+      document.documentElement.classList.add("isr-tv");
+      var tv = document.createElement("style");
+      tv.textContent = ".isr-tv :focus{outline:4px solid #d6b25e!important;outline-offset:3px!important;border-radius:6px}";
+      document.head.appendChild(tv);
+      document.addEventListener("focusin", function (e) {
+        if (e.target && e.target.scrollIntoView) e.target.scrollIntoView({ block: "center", behavior: "smooth" });
+      });
+      var b = document.querySelector("[data-play]");
+      if (b) b.focus();
+    }).catch(function () {});
     var txt = function (id) { var x = document.getElementById(id); return x ? x.textContent.trim() : ""; };
     // cover of the current track for the player on the lock screen (app 2.0.2+; older versions ignore it)
     var cover = function () { var c = document.getElementById("npCover"), m = c && /url\(["']?([^"')]+)/.exec(c.style.backgroundImage || ""); try { return m ? new URL(m[1], location.href).href : ""; } catch (e) { return ""; } };
