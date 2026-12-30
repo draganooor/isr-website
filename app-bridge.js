@@ -10,15 +10,15 @@
 //   pushes (paid DJ push messages, announcements) go to.
 // - a tap on a push message opens data.url (same site only); data.play = "1" starts the radio right away
 // - Android: the radio plays in the native player IsrAudio (app/android/.../ListeningService.java): keeps playing in
-//   the background and across pages, "Now playing" notification with Pause. iPhone (later): the page's own player,
-//   lock screen player from navigator.mediaSession, which index.html already fills.
+//   the background and across pages, "Now playing" notification with Pause.
+// - iPhone: the same native player IsrAudio (app/ios/App/App/IsrAudioPlugin.swift) with the lock screen player.
 (function () {
   "use strict";
   var C = window.Capacitor;
   if (!C || !(C.isNativePlatform ? C.isNativePlatform() : C.isNative)) return;
   var platform = C.getPlatform ? C.getPlatform() : "app";
   var plugin = function (n) { return (C.Plugins && C.Plugins[n]) || (C.registerPlugin ? C.registerPlugin(n) : null); };
-  var FM = plugin("FirebaseMessaging"), AUDIO = platform === "android" ? plugin("IsrAudio") : null;
+  var FM = plugin("FirebaseMessaging"), AUDIO = platform === "android" || (C.isPluginAvailable && C.isPluginAvailable("IsrAudio")) ? plugin("IsrAudio") : null;
   var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
   var KEY = "isr-app-token", SAVED = "isr-app-saved";
   var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -104,7 +104,7 @@
   }
   window.addEventListener("load", function () { setTimeout(autoplay, 600); });
 
-  // Android: the radio plays in the app's native player (ListeningService), not in the page, so it keeps playing when
+  // The radio plays in the app's native player (Android ListeningService, iPhone IsrAudioPlugin.swift), not in the page, so it keeps playing when
   // the app opens another page such as Mission Control (Dragan 21.12.2026). The site's <audio id="audio"> stays the
   // remote control: its play() / pause() are routed to the native player, and a page opened while the radio plays
   // shows the player as playing.
@@ -117,7 +117,11 @@
     var playBtn = function () { var b = document.querySelector("[data-play]"); if (b) b.click(); };
     var site = false, adopt = false; // site: the page shows "playing"; adopt: next play() only syncs the page
     var ended = function () { if (site) playBtn(); }; // stopped from the notification, or the stream broke
-    AUDIO.addListener("state", function (st) { if (!st.playing) ended(); });
+    AUDIO.addListener("state", function (st) {
+      if (!st.playing) ended();
+      // iPhone: started again from the lock screen, the headphones or after a phone call
+      else if (platform === "ios" && a && window.ISRApp.sitePlaying && !site) { adopt = true; playBtn(); }
+    });
     AUDIO.addListener("error", ended);
     if (!a) return; // a page without the player (Mission Control): the radio simply keeps playing
     // only with a native player that knows state() (app builds from 21.12.2026); older test builds keep the page's player
