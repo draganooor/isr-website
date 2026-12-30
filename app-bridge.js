@@ -25,7 +25,7 @@
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   document.documentElement.classList.add("isr-app", "isr-" + platform); // "isr-ios" / "isr-android"
   var css = document.createElement("style");
-  css.textContent = ".isr-app #app,.isr-app [data-app-store],.isr-app .app-btns{display:none!important}"
+  css.textContent = ".isr-app #app,.isr-app a[href='#app'],.isr-app [data-app-store],.isr-app .app-btns{display:none!important}"
     // no grey tap box under buttons and links (Android WebView); keyboard focus stays visible (:focus-visible)
     + ".isr-app *{-webkit-tap-highlight-color:transparent}"
     // Android WebView (older phones, Dragan's test 26.12.2026): the frosted glass (backdrop-filter) over the moving
