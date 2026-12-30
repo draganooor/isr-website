@@ -14,6 +14,7 @@ import { startLog } from "./activity.js?v=4";
 import { startSignups } from "./signups.js?v=4";
 import { startContacts } from "./contacts.js?v=1";
 import { startResidents, setLogins, setFirstLogins, drawResidents } from "./residents.js?v=6";
+import { resetResident } from "./test-reset.js?v=1";
 import { DEFAULT, pad, slotId, hourLabel, ibizaNow, tierHours, tierMax, tierNotice, tierAhead, KOALENDAR } from "../portal/slots.js";
 
 const show = id => ["loading", "login", "noadmin", "portal"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
@@ -97,10 +98,10 @@ function drawTest() {
   const a = TESTACC, box = $("#testLogin"); if (!box) return;
   if (!a) { box.innerHTML = '<p class="mute small">Der Test-Login wird gerade angelegt.</p>'; return; }
   const inv = a.role === "guest" && !!a.testInvited, guest = a.role === "guest" && !inv, pv = a.role === "preview";
-  box.innerHTML = `<p><b>${esc(a.email)}</b> · zeigt gerade die <b>${inv ? "eingeladener Gast" : guest ? "Gast" : pv ? "Ex-Resident (Probezugang)" : "Resident"}</b>-Ansicht von Mission Control.</p>
+  box.innerHTML = `<p><b>${esc(a.name)}</b> · ${esc(a.email)} · zeigt gerade die <b>${inv ? "eingeladener Gast" : guest ? "Gast" : pv ? "Ex-Resident (Probezugang)" : "Resident"}</b>-Ansicht von Mission Control.</p>
     <p class="mute small">Nie auf der Website, nicht in der Resident-Liste, nicht im Community-Chat. Gebuchte Test-Slots landen echt im Kalender: nach dem Test wieder absagen bzw. unten zurücksetzen.</p>
     <div class="actions"><button class="btn${guest || pv || inv ? " ghost" : ""}" data-testrole="resident">Als Resident testen</button><button class="btn${guest ? "" : " ghost"}" data-testrole="guest">Als Gast testen</button><button class="btn${pv ? "" : " ghost"}" data-testrole="preview">Als Ex-Resident (Probezugang) testen</button><button class="btn${inv ? "" : " ghost"}" data-testrole="guest" data-testinvite>Als Gast mit Resident-Einladung testen</button>
-    <button class="btn ghost" data-testreset>Gast-Buchung zurücksetzen</button><a class="btn ghost" href="../resident/" target="_blank" rel="noopener">Mission Control öffnen</a></div><p class="msg" id="testMsg"></p>`;
+    <button class="btn ghost" data-testreset="resident">Resident-Test zurücksetzen</button><button class="btn ghost" data-testreset="guest">Gast-Buchung zurücksetzen</button><a class="btn ghost" href="../resident/" target="_blank" rel="noopener">Mission Control öffnen</a></div><p class="msg" id="testMsg"></p>`;
 }
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-testrole],[data-testreset]"); if (!b || !TESTACC) return;
@@ -111,6 +112,14 @@ document.addEventListener("click", async e => {
       if (b.dataset.testrole === "guest") await fsM.setDoc(fsM.doc(db, "guests", gid), { residentInviteAt: inv ? fsM.serverTimestamp() : fsM.deleteField() }, { merge: true });
       await fsM.updateDoc(fsM.doc(db, "access", TESTACC.id), { role: b.dataset.testrole, testInvited: inv });
       return setMsg($("#testMsg"), "Umgestellt. Mission Control mit dem Test-Login neu laden.", "ok");
+    }
+    if (b.dataset.testreset === "resident") {
+      if (!confirm("Resident-Test zurücksetzen?\n\nGelöscht werden beim Test-Login: gebuchte Slots, hochgeladene Shows, Promo-Fotos, Tracks, offene Uploads und die eigene Seite. Sprachwahl und Hinweise kommen wieder.\n\nBleibt: Bezahltes (Guthaben, Gutscheine, bezahlte Pushes), Chat-Nachrichten und Zeilen, die schon in den Google-Sheets stehen.")) return;
+      b.disabled = true; setMsg($("#testMsg"), "Wird zurückgesetzt…");
+      try {
+        const n = await resetResident(TESTACC);
+        return setMsg($("#testMsg"), `Resident-Test zurückgesetzt (${n.slots} Slots, ${n.uploads} Uploads gelöscht). Mission Control mit dem Test-Login neu laden.`, "ok");
+      } finally { b.disabled = false; }
     }
     const ref = fsM.doc(db, "guestBook", TESTACC.bookKey), k = await fsM.getDoc(ref);
     if (k.exists() && k.data().slot) await fsM.deleteDoc(fsM.doc(db, "slots", k.data().slot)).catch(() => {});

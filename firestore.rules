@@ -575,7 +575,7 @@ service cloud.firestore {
              && exists(slotPath(request.resource.data.last)) && !existsAfter(slotPath(request.resource.data.last))
              && get(slotPath(request.resource.data.last)).data.uid == request.auth.uid
              && cid == request.auth.uid + '_' + get(slotPath(request.resource.data.last)).data.date[0:7]));
-      allow delete: if false;
+      allow delete: if admin();  // reset of the test login (admin/test-reset.js); the script writes the true count again
     }
     match /slots/{id} {
       allow read: if admin() || resident() || preview() || guestPeek();
