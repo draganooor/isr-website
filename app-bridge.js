@@ -28,6 +28,8 @@
   css.textContent = ".isr-app #app,.isr-app a[href='#app'],.isr-app [data-app-store],.isr-app .app-btns{display:none!important}"
     // no grey tap box under buttons and links (Android WebView); keyboard focus stays visible (:focus-visible)
     + ".isr-app *{-webkit-tap-highlight-color:transparent}"
+    // iPhone: no bigger text in landscape (it stayed bigger after turning back)
+    + "html.isr-app{-webkit-text-size-adjust:100%;text-size-adjust:100%}"
     // Android WebView (older phones, Dragan's test 26.12.2026): the frosted glass (backdrop-filter) over the moving
     // header photos draws as grey/black boxes and leaves panels empty. In the app: plain tinted panels instead.
     + (platform === "android" ? ".isr-app *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"
