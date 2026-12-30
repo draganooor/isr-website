@@ -9,7 +9,7 @@ on:
     branches: [main, "claude/**"]
     paths: ["app/ios/**", "app/ios-test/**", "app/package*.json", "app/capacitor.config.json", "app-bridge.js", ".github/workflows/app-ios.yml"]
 permissions:
-  contents: read
+  contents: write # test release "app-ios-test"
 concurrency:
   group: app-ios-${{ github.ref }}
   cancel-in-progress: true
@@ -35,11 +35,13 @@ jobs:
           test -d "$RUNNER_TEMP/ISR.xcarchive/Products/Applications/App.app"
           ls "$RUNNER_TEMP/ISR.xcarchive/Products/Applications/App.app"
           ditto -c -k --keepParent "$RUNNER_TEMP/ISR.xcarchive" "$RUNNER_TEMP/ISR-unsigned.xcarchive.zip"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: isr-app-ios-unsigned
-          path: ${{ runner.temp }}/ISR-unsigned.xcarchive.zip
-          retention-days: 14
+      - name: Unsigned app as release "app-ios-test" (for signing outside GitHub)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view app-ios-test >/dev/null 2>&1 || gh release create app-ios-test --prerelease --title "ISR app (iPhone test)" --notes "Unsigned test build of the ISR app for iPhone and screenshots of the simulator test. Can't be installed as it is." --target "$GITHUB_SHA" || true
+          echo "$GITHUB_SHA build ${{ github.run_number }}" > "$RUNNER_TEMP/ISR-unsigned.txt"
+          gh release upload app-ios-test "$RUNNER_TEMP/ISR-unsigned.xcarchive.zip" "$RUNNER_TEMP/ISR-unsigned.txt" --clobber
   simulator:
     runs-on: macos-26
     timeout-minutes: 25
@@ -53,9 +55,11 @@ jobs:
         run: npm ci && npx cap sync ios
       - name: Simulator test
         run: bash app/ios-test/run.sh "$RUNNER_TEMP"
-      - uses: actions/upload-artifact@v4
+      - name: Screenshots to the release "app-ios-test"
         if: always()
-        with:
-          name: isr-app-ios-screenshots
-          path: ${{ runner.temp }}/shots
-          retention-days: 14
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP" && zip -qr isr-ios-screenshots.zip shots
+          gh release view app-ios-test >/dev/null 2>&1 || gh release create app-ios-test --prerelease --title "ISR app (iPhone test)" --notes "Unsigned test build of the ISR app for iPhone and screenshots of the simulator test. Can't be installed as it is." --target "$GITHUB_SHA" || true
+          gh release upload app-ios-test isr-ios-screenshots.zip --clobber
