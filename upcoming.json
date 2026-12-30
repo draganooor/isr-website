@@ -95,12 +95,6 @@
  ],
  "antonio-rodriguez": [
   {
-   "start": "2026-12-30T18:00:00+01:00",
-   "end": "2026-12-30T19:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/antonio-rodriguez-20261230T1700.ics"
-  },
-  {
    "start": "2027-01-29T18:00:00+01:00",
    "end": "2027-01-29T19:00:00+01:00",
    "fixed": false,
