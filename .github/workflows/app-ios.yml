@@ -38,6 +38,7 @@ jobs:
       - name: Unsigned app as release "app-ios-test" (for signing outside GitHub)
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release view app-ios-test >/dev/null 2>&1 || gh release create app-ios-test --prerelease --title "ISR app (iPhone test)" --notes "Unsigned test build of the ISR app for iPhone and screenshots of the simulator test. Can't be installed as it is." --target "$GITHUB_SHA" || true
           echo "$GITHUB_SHA build ${{ github.run_number }}" > "$RUNNER_TEMP/ISR-unsigned.txt"
@@ -59,6 +60,7 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           cd "$RUNNER_TEMP" && zip -qr isr-ios-screenshots.zip shots
           gh release view app-ios-test >/dev/null 2>&1 || gh release create app-ios-test --prerelease --title "ISR app (iPhone test)" --notes "Unsigned test build of the ISR app for iPhone and screenshots of the simulator test. Can't be installed as it is." --target "$GITHUB_SHA" || true
