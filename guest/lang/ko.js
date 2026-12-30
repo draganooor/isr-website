@@ -132,4 +132,5 @@ export const G = {
 "Link copied ✓": "링크가 복사되었습니다 ✓",
 "This file can't be used as a photo. Please choose a JPG or PNG.": "이 파일은 사진으로 사용할 수 없어요. JPG 또는 PNG를 선택해 주세요.",
 "Checking \"{name}\"…": "\"{name}\" 확인 중…",
+"This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.": "이 오디오 파일은 손상되었거나 불완전합니다(음악 {min}분뿐). 믹스를 다시 내보낸 후 새 파일을 선택해 주세요.",
 };

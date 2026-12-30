@@ -5,9 +5,9 @@
 // Open for everyone since 29.12.2026 (OPEN in scripts/gifts.py). Until the ISR Shop takes orders (public/giftShop.shop) the credit pays for
 // push messages and the show archive, and the texts say that the shop opens soon.
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=89";
+import { t, LOC } from "./i18n.js?v=91";
 import { t as g } from "../gift/i18n.js?v=3";
-import { code } from "./referral.js?v=33";
+import { code } from "./referral.js?v=34";
 
 const eur = x => new Intl.NumberFormat(LOC, { style: "currency", currency: "EUR" }).format(+x || 0);
 const day = x => x ? new Date(x.seconds * 1000).toLocaleDateString(LOC, { timeZone: "Europe/Madrid", day: "numeric", month: "long", year: "numeric" }) : "";

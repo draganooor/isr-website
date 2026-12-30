@@ -25,7 +25,7 @@ import datetime as dt, json, re, threading, time
 from concurrent.futures import ThreadPoolExecutor
 import paypal_donations as pp
 
-CHANNELS = ("announcements", "general", "collabs", "boardpost")  # boardpost: the offers on the blackboard (portal/board.js)
+CHANNELS = ("announcements", "general", "collabs", "test", "boardpost")  # test: only ISR and the test login; boardpost: the offers on the blackboard (portal/board.js)
 BACKFILL = dt.timedelta(days=7)
 MODEL = "claude-haiku-5-5"
 LANGS = {"en": "English", "de": "German", "es": "Spanish", "it": "Italian", "fr": "French", "pt": "Portuguese", "nl": "Dutch",

@@ -157,4 +157,12 @@ export const M = [
   "Preguntes sobre el teu regal? Escriu a info@ibizastardustradio.com.",
   "Gràcies pel teu regal!",
   "La nostra botiga nova obre aviat.",
+  "La teva comanda {nr} està confirmada",
+  "Gràcies per la teva comanda!",
+  "gràcies per la teva comanda {nr}. Ja està pagada i ara passa a impressió. T'enviarem l'enllaç de seguiment per correu tan bon punt el teu paquet estigui en camí.",
+  "La teva comanda {nr} està en camí",
+  "El teu paquet està en camí",
+  "bones notícies: la teva comanda {nr} s'ha enviat.",
+  "bones notícies: la primera part de la teva comanda {nr} s'ha enviat. La resta arriba en un altre paquet i rebràs un altre correu quan estigui en camí.",
+  "Reps aquest correu perquè has fet una comanda a l'ISR Shop.",
 ];

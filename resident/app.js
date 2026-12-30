@@ -1,8 +1,9 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
 import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
-import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=89";
-import { markNew, clearNew } from "./new-tabs.js?v=1";
+import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=91";
+import { markNew, markSoon, clearNew } from "./new-tabs.js?v=2";
+import { mp3Scan, present, damaged, DAMAGED } from "../portal/mp3scan.js?v=1";
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=2";
@@ -313,7 +314,7 @@ async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
   unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); refMod?.stopReferral(); giftMod?.stopGift(); merchMod?.stopMerch(); clearNew(); guestMode(false); previewMode(false); d0 = false;
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
-  import("../portal/chat.js?v=65").then(m => m.stopChat()).catch(() => {});
+  import("../portal/chat.js?v=66").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) return show("login");
   show("loading");
@@ -362,9 +363,9 @@ async function onAuth(u) {
   // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
   // /resident/#community-general opens a channel of the community (link in its push notifications)
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
-  import("../portal/chat.js?v=65").then(m => m.watchChat(acc.slug)).catch(() => {});
+  import("../portal/chat.js?v=66").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
-  import("../portal/community.js?v=40").then(m => {
+  import("../portal/community.js?v=41").then(m => {
     const c = m.startCommunity({ root: $("#community"), residents: $("#residents"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW,
       toChat: () => document.querySelector('[data-tab="community"]').click(),
       onBell: () => { const b = document.querySelector('[data-tab="settings"]'); b.click(); b.scrollIntoView({ behavior: "smooth", block: "start" }); } });
@@ -377,20 +378,22 @@ async function onAuth(u) {
     m.languageNote({ me, acc: PREVIEW ? { ...acc, test: true } : acc, t, LANG }).then(async shown => {
       if (PREVIEW) return;
       const asked = await import("../portal/phone.js?v=2").then(p => me === u && p.askPhone({ me: u, acc, t, LANG })).catch(e => { console.warn("phone", e); return false; });
-      if (shown === false && !asked && me === u) await import("../portal/whatsnew.js?v=1").then(w => w.whatsNew({ me, acc, t, LANG }));
+      if (shown === false && !asked && me === u) await import("../portal/whatsnew.js?v=2").then(w => w.whatsNew({ me, acc, t, LANG, toTab: x => { const b = document.querySelector(`[data-tab="${x}"]`); b.click(); b.scrollIntoView({ behavior: "smooth", block: "start" }); } }));
     }).catch(() => {});
   }).catch(err => console.error(err));
-  import("./tracks.js?v=78").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./tracks.js?v=79").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
   if (PREVIEW) return; // no prize wheel and no push banner in the preview
   // Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026)
   // live for all residents since Dragan's OK (21.12.2026); hidden in the sneak peeks for guests and former residents (CSS .preview/.guest)
   markNew("invite");
-  import("./referral.js?v=33").then(m => { refMod = m; m.startReferral(me, acc, unsub);
+  // the ISR Shop: "Soon" while residents can only look around, "New" once it is open (scripts/merch_orders.py PREVIEW and OPEN)
+  fsM.getDoc(fsM.doc(db, "public", "merchShop")).then(s => { if (me !== u || !s.exists()) return; if (s.data().open) markNew("merch"); else if (s.data().preview) markSoon("merch"); }).catch(() => {});
+  import("./referral.js?v=34").then(m => { refMod = m; m.startReferral(me, acc, unsub);
     if (document.querySelector('[data-tab="invite"]').getAttribute("aria-selected") === "true") m.openReferral(); }).catch(err => console.error(err));
   // shop voucher as a gift from family and friends (resident/gift.js, Dragan 27.12.2026)
   // its tab appears when the mini shop is open for this login, so that is also when the ISR Shop has something new to show
-  import("./gift.js?v=7").then(m => { if (me !== u) return; giftMod = m; return m.startGift(me, acc, unsub, () => { markNew("gift"); evenTabs(); }); }).catch(err => console.error(err));
-  import("./wheel.js?v=96").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }, undefined, false, acc.test))).catch(err => console.error(err));
+  import("./gift.js?v=8").then(m => { if (me !== u) return; giftMod = m; return m.startGift(me, acc, unsub, () => { markNew("gift"); evenTabs(); }); }).catch(err => console.error(err));
+  import("./wheel.js?v=97").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }, undefined, false, acc.test && new URLSearchParams(location.search).get("shop") === "test"))).catch(err => console.error(err));
   watchPushNudge();
   // notifications: all on by default, managed under "Settings" (Dragan 22.12.2026)
   import("../portal/community-push.js?v=6").then(m => { if (me === u) unsub.push(m.startNotifications({ me: u, t, LANG, box: $("#notifyBox"),
@@ -683,7 +686,7 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=70"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=72"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
@@ -692,7 +695,7 @@ async function startGuestMode() {
   guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); }, reload: () => onAuth(me),
     askPush: id => { const [date, hour] = id.split("_"), x = { id, date, hour: +hour }; return pushable(x) ? askPush(x) : null; } });
   // the push tab works like for residents, with the guest's booked show
-  import("./push.js?v=66").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
+  import("./push.js?v=67").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
 }
 
 // pre-launch: until the new website is public, residents can only prepare their page; the other tabs are greyed out.
@@ -859,6 +862,11 @@ async function checkAudio(f) {
   if (info || /\.(wav|aiff?|flac|m4a|aac|ogg|alac)$/i.test(f.name) || /^audio\//.test(f.type)) return "convert";
   return "Please choose an audio file (MP3, WAV, AIFF, FLAC or M4A).";
 }
+// what is in the storage must be as big as the file that was sent
+async function arrived(path, file) {
+  const m = await stM.getMetadata(stM.ref(st, path)).catch(() => null);
+  if (m && m.size !== file.size) { stM.deleteObject(stM.ref(st, path)).catch(() => {}); throw Object.assign(new Error("size"), { say: t("The audio upload didn't work. Please choose the file again.") }); }
+}
 // The show starts uploading as soon as the file is picked, so it is done by the time the form is filled in.
 let job = null;
 function cancelJob() {
@@ -867,7 +875,7 @@ function cancelJob() {
   j.cancelled = true; j.abort.abort(); try { j.task?.cancel(); } catch {}
   if (j.path) stM.deleteObject(stM.ref(st, j.path)).catch(() => {});
 }
-function startJob(f, convert) {
+function startJob(f, convert, heard0) { // heard0: minutes found in an MP3 that looks damaged
   const fmsg = $("#sFileMsg"), bar = $("#sBar");
   const j = { orig: f.name, converted: convert, cancelled: false, abort: new AbortController(), done: false };
   $("#sBtn").disabled = true;
@@ -878,28 +886,33 @@ function startJob(f, convert) {
     if (convert) {
       show(t("Uploading… {p}%", { p: 0 }), 0);
       try {
-        const { toMp3 } = await import("../portal/convert.js");
+        const { toMp3 } = await import("../portal/convert.js?v=3");
         out = await toMp3(f, { signal: j.abort.signal, onProgress: p => show(t("Uploading… {p}%", { p: Math.round(p * 50) }), p / 2) });
       } catch (err) {
         if (j.cancelled) throw err;
         console.error(err);
+        if (heard0 != null) throw Object.assign(new Error("damaged"), { say: t(DAMAGED, { min: Math.floor(heard0) }) });
         throw new Error("Sorry, this file couldn't be read. Please try an MP3 or WAV file, or use Chrome on a computer.");
       }
       if (j.cancelled) throw new Error("cancelled");
       if (out.size > 3e8) throw new Error("This show is too long. Please upload about 60 minutes.");
     }
+    const heard = await mp3Scan(out), sound = { min: heard.min, claim: Math.max(heard.claim, out.claim || 0, heard.min / (convert ? await present(f).catch(() => 1) || 1 : 1)) };
+    if (j.cancelled) throw new Error("cancelled");
+    if (damaged(sound)) throw Object.assign(new Error("damaged"), { say: t(DAMAGED, { min: Math.floor(sound.min) }) });
     const path = `shows/${me.uid}/${Date.now()}-${safeName(out.name)}`;
     const base = convert ? 0.5 : 0, part = convert ? 0.5 : 1;
     show(t("Uploading… {p}%", { p: Math.round(base * 100) }), base);
     j.task = stM.uploadBytesResumable(stM.ref(st, path), out, { contentType: "audio/mpeg" });
     await new Promise((ok, fail) => j.task.on("state_changed",
       s => { const p = base + part * (s.totalBytes ? s.bytesTransferred / s.totalBytes : 0); show(t("Uploading… {p}%", { p: Math.round(p * 100) }), p); }, fail, ok));
+    await arrived(path, out);
     j.path = path; j.out = out; j.done = true;
     show("Upload complete ✓", 1, "ok");
     if (job === j) { $("#sBtn").disabled = false; $("#sCancel").textContent = t("Remove this file"); }
     return j;
   })();
-  j.promise.catch(err => { if (!j.cancelled) { $("#sCancel").classList.add("hidden"); setMsg(fmsg, err.message?.startsWith("Sorry") || err.message?.startsWith("This show") ? err.message : niceError(err), "err"); bar.hidden = true; } });
+  j.promise.catch(err => { if (!j.cancelled) { $("#sCancel").classList.add("hidden"); setMsg(fmsg, err.say || err.message?.startsWith("Sorry") || err.message?.startsWith("This show") ? err.say || err.message : niceError(err), "err"); bar.hidden = true; } });
   return j;
 }
 $("#sFile").addEventListener("change", async () => {
@@ -909,7 +922,10 @@ $("#sFile").addEventListener("change", async () => {
   if (!f) return;
   const r = await checkAudio(f);
   if (r && r !== "convert") { setMsg(fmsg, r, "err"); $("#sFile").value = ""; return; }
-  job = startJob(f, r === "convert");
+  // an MP3 that looks damaged goes through the converter: it can read more than mp3scan.js, and decides what is really in it
+  const mp3 = /\.mp3$/i.test(f.name) ? await mp3Scan(f).catch(() => ({ min: 0 })) : null, bad = !!mp3 && damaged(mp3);
+  if (f !== $("#sFile").files[0]) return; // another file was picked meanwhile
+  job = startJob(f, bad || r === "convert", bad ? mp3.min : null);
 });
 $("#sCancel").addEventListener("click", () => {
   cancelJob();
@@ -1034,13 +1050,13 @@ document.querySelector('[data-tab="archive"]').addEventListener("click", () => {
 let refMod = null, giftMod = null;
 // mini shop with the resident's own DJ name (resident/merch.js, Dragan 26.12.2026)
 let merchMod = null;
-document.querySelector('[data-tab="merch"]').addEventListener("click", () => { if (!GUEST && !PREVIEW && acc) import("./merch.js?v=17")
+document.querySelector('[data-tab="merch"]').addEventListener("click", () => { if (!GUEST && !PREVIEW && acc) import("./merch.js?v=18")
   .then(m => { merchMod = m; m.startMerch(me, acc, unsub); }).catch(err => console.error(err)); });
 document.querySelector('[data-tab="invite"]').addEventListener("click", () => { if (!GUEST && refMod) refMod.openReferral(); });
 document.querySelector('[data-tab="gift"]').addEventListener("click", () => giftMod?.openGift());
 // push message for one of the coming shows, paid with PayPal or won on the prize wheel (resident/push.js, Dragan 15.12.2026)
 let pushMod = null;
-document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=66")
+document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=67")
   .then(m => { pushMod = m; m.startPush(me, acc, unsub, MINE); }).catch(err => console.error(err)); });
 
 // Push message advertised inside Mission Control (Dragan 18.12.2026, instead of the two Koalendar emails: after the
@@ -1120,7 +1136,7 @@ document.addEventListener("click", e => {
   logActivity("push nudge", key);
   window.plausible?.("Push nudge");
   document.querySelector('[data-tab="push"]').click();
-  import("./push.js?v=66").then(m => m.preselect(key)).catch(err => console.error(err));
+  import("./push.js?v=67").then(m => m.preselect(key)).catch(err => console.error(err));
   document.querySelector('[data-tab="push"]').scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
@@ -1331,6 +1347,7 @@ function watchLists() {
     if (shows) $("#showList").innerHTML = shows.map(x => `<li><h3>${esc(x.title)} <span class="pill ${STATUS[x.status]?.[1] || ""}">${esc(t(STATUS[x.status]?.[0] || x.status))}</span></h3>
       <div class="mute small">${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) : ""}${x.freq ? " · " + esc(t(FREQ[x.freq] || "")) : ""}${x.origName || x.fileName ? " · " + esc(x.origName || x.fileName) : ""}</div>
       <div class="mute small">${t("Instagram promo:")} ${x.postAt && ibizaToDate(...x.postAt.split("T")) ? atHTML(ibizaToDate(...x.postAt.split("T"))) : esc(t("3 days before your show (standard)"))}</div>
+      ${x.audioState === "bad" ? `<p class="msg err">${esc(t(DAMAGED, { min: x.audioMin || 0 }))}</p>` : ""}
       ${showPubs(x)}
       ${promoFix(x)}
       ${x.status === "new" ? `<button class="linkbtn" data-del-show="${esc(x.id)}">${t("Delete this upload")}</button>` : ""}</li>`).join("") || `<li class="mute">${t("No shows uploaded yet.")}</li>`;

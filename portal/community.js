@@ -53,12 +53,16 @@ import { toJpeg } from "./photojpeg.js?v=1";
 import { ruleHit } from "./rules.js?v=1";
 import { LANGS } from "./i18n.js?v=13";
 import { startBoard } from "./board.js?v=1";
+import { startIg, igOf, IG } from "./ig-chat.js?v=1";
 
 export const CHANNELS = [
   { id: "announcements", label: "Announcements", info: "Only Ibiza Stardust Radio posts here. News and important info for all residents.", isrOnly: true },
   { id: "general", label: "Resident Chat", info: "Talk with the other residents: music, gear, gigs, ideas." },
   { id: "collabs", label: "Collab Chat", info: "Looking for a B2B partner, a remix, a vocalist or a gig swap? Post it here." },
 ];
+// Test channel (Dragan 29.12.2026): only ISR and the permanent test login see it (firestore.rules testCh). New look of the chat
+// and shared Instagram posts (portal/ig-chat.js) are tried out here before they come to the Resident Chat. No push, no unread mark.
+const TEST = { id: "test", label: "Test", info: "Testkanal: nur ISR und der Test-Login sehen ihn." };
 const REACT = ["🔥", "🙌", "❤️", "😂", "👏", "🎧"];
 const PAGE = 60, MAXLEN = 2000;
 const IMG_MAX = 1600, IMG_BYTES = 2.5 * 1024 * 1024; // longest side in px, upper limit after making it smaller
@@ -71,6 +75,7 @@ export function startCommunity(opts) {
   // preview of Mission Control for former residents (Dragan 19.12.2026): they read everything, but write, react and
   // get notifications only once they are residents again (firestore.rules preview(): reading only)
   const RO = !!opts.readOnly;
+  const CHS = admin || (acc?.test && !RO) ? [...CHANNELS, TEST] : CHANNELS;
   const GROUP = { hr: "hbs", bs: "hbs", sr: "hbs" }; // Croatian, Bosnian, Serbian readers understand each other's posts
   const g = l => GROUP[l] || l;
   // translation of a message for this reader ("" = show the original)
@@ -103,7 +108,7 @@ export function startCommunity(opts) {
   const allConvs = () => [...convs, ...boards];
   // the chat on screen (not one that is still loaded behind a list)
   const reading = () => open && !q(".cbody").classList.contains("hidden");
-  const chOf = ch => isDm(ch) ? { id: ch, dm: true, info: "" } : (CHANNELS.find(c => c.id === ch) || CHANNELS[1]);
+  const chOf = ch => isDm(ch) ? { id: ch, dm: true, info: "" } : (CHS.find(c => c.id === ch) || CHS[1]);
   const msgCol = ch => isDm(ch) ? fsM.collection(db, collOf(ch), ch.slice(3), "msgs") : fsM.collection(db, "community", ch, "msgs");
   // "boardpost": the offer on the blackboard itself (blocked offers on the admin page)
   const msgRef = (ch, id) => ch === "boardpost" ? fsM.doc(db, "board", id)
@@ -111,10 +116,11 @@ export function startCommunity(opts) {
   const otherOf = c => (c.m || []).find(x => x !== MY) || "";
   const convName = c => { const o = otherOf(c); return o === "isr" ? ISR_NAME : (byUid[o]?.name || c.n?.[o] || "?"); };
   const unreadDm = c => !!c.lt && c.lu !== MY && ms(c.lt) > ms(c.r?.[MY] || 0);
+  let igChat = null;
   let started = false, people = null, byUid = {}, bySlug = {}, igMap = {}, reply = null, editing = null, chUnsub = [];
 
   root.innerHTML = `<div class="card comm">${admin ? '<div class="cadmin"></div>' : ""}
-    <div class="ctabs" role="tablist">${CHANNELS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}<button type="button" data-ch="board">📌 Blackboard<span class="n" hidden></span></button>${RO ? "" : `<button type="button" data-ch="dms">✉️ ${esc(t("Direct messages"))}<span class="n" hidden></span></button>`}${admin || RO ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
+    <div class="ctabs" role="tablist">${CHS.map(c => `<button type="button" data-ch="${c.id}"># ${esc(t(c.label))}<span class="n" hidden></span></button>`).join("")}<button type="button" data-ch="board">📌 Blackboard<span class="n" hidden></span></button>${RO ? "" : `<button type="button" data-ch="dms">✉️ ${esc(t("Direct messages"))}<span class="n" hidden></span></button>`}${admin || RO ? "" : `<button type="button" class="cbell" aria-label="${esc(t("Notifications"))}" title="${esc(t("Notifications"))}">🔔</button>`}</div>
     <p class="mute small cinfo"></p>
     <div class="ctip hidden"><span>🌍 ${esc(t("The whole chat appears in your chosen language. You can write in any language you like, including your chosen language. The other chat members see what you write in their own language."))}</span><button type="button" class="btn ghost">${esc(t("Got it"))}</button></div>
     <div class="cpins hidden"></div>
@@ -123,7 +129,8 @@ export function startCommunity(opts) {
       <div class="cmsgs" aria-live="polite"></div>
       <div class="cbar hidden"><span></span><button type="button" class="linkbtn" aria-label="${esc(t("Close"))}" title="${esc(t("Close"))}">✕</button></div>
       <div class="cimgpre hidden"><img alt=""><button type="button" class="linkbtn" aria-label="${esc(t("Close"))}" title="${esc(t("Close"))}">✕</button></div>
-      <form class="cform"><label class="cphoto" title="${esc(t("Add a photo"))}" aria-label="${esc(t("Add a photo"))}">📷<input type="file" accept="image/*" hidden></label><textarea rows="1" maxlength="${MAXLEN}" placeholder="${esc(t("Write a message…"))}"></textarea><button class="btn">${esc(t("Send"))}</button></form>
+      <div class="igask hidden"></div>
+      <form class="cform"><button type="button" class="cphoto cig hidden" aria-label="Instagram" title="Instagram">${IG}</button><label class="cphoto" title="${esc(t("Add a photo"))}" aria-label="${esc(t("Add a photo"))}">📷<input type="file" accept="image/*" hidden></label><textarea rows="1" maxlength="${MAXLEN}" placeholder="${esc(t("Write a message…"))}"></textarea><button class="btn">${esc(t("Send"))}</button></form>
       <div class="cmention hidden"></div>
       <p class="msg cnote"></p>
     </div>
@@ -188,18 +195,19 @@ export function startCommunity(opts) {
     if (m.join) return `${!prev || day(mt(prev)) !== day(mt(m)) ? `<div class="cday">${esc(day(mt(m)))}</div>` : ""}<div class="cjoin">🙌 ${esc(t("{name} is interested in this offer", { name: m.isr ? ISR_NAME : m.name }))}</div>`;
     const at = mt(m), p = m.isr ? null : (byUid[m.uid] || bySlug[m.slug]);
     const mine = m.uid === me.uid, newDay = !prev || day(mt(prev)) !== day(at);
-    const same = !newDay && prev && !prev.join && prev.uid === m.uid && at - mt(prev) < 5 * 60000 && !m.reply;
+    const neu = cur === "test"; // the new look: speech bubbles, own messages on the right
+    const same = !newDay && prev && !prev.join && !(neu && igOf(prev)) && prev.uid === m.uid && at - mt(prev) < 5 * 60000 && !m.reply;
     const counts = {}; for (const e of Object.values(m.react || {})) counts[e] = (counts[e] || 0) + 1;
     const myR = (m.react || {})[me.uid];
     const name = m.isr ? "Ibiza Stardust Radio" : m.name;
     const canWrite = !(chOf(cur).isrOnly && !admin);
-    return `${newDay ? `<div class="cday">${esc(day(at))}</div>` : ""}<div class="cm${same ? " same" : ""}${m.isr ? " isr" : ""}${m.chk && m.ok !== true ? " unchecked" : ""}${m.pinned ? " pinned" : ""}" data-id="${esc(m.id)}">
+    return `${newDay ? `<div class="cday">${esc(day(at))}</div>` : ""}<div class="cm${same ? " same" : ""}${neu && mine ? " mine" : ""}${m.isr ? " isr" : ""}${m.chk && m.ok !== true ? " unchecked" : ""}${m.pinned ? " pinned" : ""}" data-id="${esc(m.id)}">
       ${same ? '<span class="cav sp"></span>' : m.isr ? '<img class="cav" src="../img/favicon-64.png" alt="">' : `<button type="button" class="cavb" data-who="${esc(m.uid)}" data-slug="${esc(m.slug)}">${avatar(p, m.name)}</button>`}
       <div class="cmain">
         ${same ? "" : `<div class="chead">${m.isr ? `<b>${esc(name)}</b> <span class="pill done">ISR</span>` : `<button type="button" class="cname" data-who="${esc(m.uid)}" data-slug="${esc(m.slug)}">${esc(name)}</button>`} <time>${esc(hm(at))}</time>${m.pinned ? ` <span class="pill new">📌 ${esc(t("Pinned"))}</span>` : ""}</div>`}
-        ${m.reply ? `<button type="button" class="cquote" data-jump="${esc(m.reply.id || "")}"><b>${esc(m.reply.name || "")}</b> ${esc(String(quoted(m.reply)).slice(0, 140))}</button>` : ""}
+        ${neu ? '<div class="cbub">' : ""}${m.reply ? `<button type="button" class="cquote" data-jump="${esc(m.reply.id || "")}"><b>${esc(m.reply.name || "")}</b> ${esc(String(quoted(m.reply)).slice(0, 140))}</button>` : ""}
         ${imgHtml(m, mine)}
-        ${shown(m) || m.edited ? `<div class="ctext">${fmt(shown(m))}${m.edited ? ` <span class="mute small">(${esc(t("edited"))})</span>` : ""}</div>` : ""}
+        ${shown(m) || m.edited ? `<div class="ctext">${fmt(shown(m))}${m.edited ? ` <span class="mute small">(${esc(t("edited"))})</span>` : ""}</div>` : ""}${neu ? "</div>" : ""}
         ${checkHtml(m, mine)}
         ${Object.keys(counts).length ? `<div class="creact">${Object.entries(counts).map(([e, n]) => `<button type="button" data-react="${e}"${myR === e ? ' class="on"' : ""}>${e} ${n}</button>`).join("")}</div>` : ""}
         ${RO ? "" : `<div class="cact">
@@ -242,13 +250,29 @@ export function startCommunity(opts) {
     box.addEventListener("click", close); document.addEventListener("keydown", esc_);
     document.body.appendChild(box);
   }
+  // the test channel: Instagram posts that follow each other on the same day become one row (portal/ig-chat.js)
+  const igH = { name: m => m.isr ? ISR_NAME : m.name, time: m => hm(mt(m)), can: m => m.uid === me.uid || admin, check: m => checkHtml(m, m.uid === me.uid) };
+  function withPosts() {
+    let out = "";
+    for (let i = 0; i < msgs.length; i++) {
+      const prev = msgs[i - 1], d = day(mt(msgs[i]));
+      if (!igOf(msgs[i])) { out += msgHtml(msgs[i], prev); continue; }
+      const set = [msgs[i]];
+      while (msgs[i + 1] && igOf(msgs[i + 1]) && day(mt(msgs[i + 1])) === d) set.push(msgs[++i]);
+      out += (!prev || day(mt(prev)) !== d ? `<div class="cday">${esc(d)}</div>` : "") + igChat.group(set, igH);
+    }
+    return out;
+  }
   function draw() {
     if (!started) return;
+    list.classList.toggle("cneu", cur === "test");
+    const swiped = Object.fromEntries([...list.querySelectorAll("[data-strip]")].map(x => [x.dataset.strip, x.scrollLeft])); // rows stay where they were swiped to
     const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 120;
     const ch = chOf(cur);
     list.innerHTML = (msgs.length >= limit ? `<div class="cmore"><button type="button" class="btn ghost">${esc(t("Load older messages"))}</button></div>` : "")
-      + (msgs.map((m, i) => msgHtml(m, msgs[i - 1])).join("") || `<p class="mute cempty">${esc(t("No messages yet. Say hi!"))}</p>`);
+      + ((cur === "test" ? withPosts() : msgs.map((m, i) => msgHtml(m, msgs[i - 1])).join("")) || `<p class="mute cempty">${esc(t("No messages yet. Say hi!"))}</p>`);
     if (nearBottom || !list.dataset.drawn) list.scrollTop = list.scrollHeight;
+    list.querySelectorAll("[data-strip]").forEach(x => { x.scrollLeft = swiped[x.dataset.strip] || 0; });
     list.dataset.drawn = "1";
     const pb = q(".cpins");
     pb.classList.toggle("hidden", !pins.length);
@@ -257,6 +281,8 @@ export function startCommunity(opts) {
     const closed = (!!ch.isrOnly && !admin) || RO;
     form.classList.toggle("hidden", closed);
     ta.disabled = muted; sendBtn.disabled = muted; photoIn.disabled = muted;
+    q(".cig").classList.toggle("hidden", cur !== "test"); q(".cig").disabled = muted; q("label.cphoto").classList.toggle("hidden", cur === "test");
+    igChat?.show(cur === "test");
     const mutedText = t("You can't write in the community right now.");
     if (muted) setNote(mutedText); else if (note.textContent === mutedText) setNote("");
     // the newest message is read; the server time in communityMeta can be a moment later than the one seen here
@@ -273,7 +299,7 @@ export function startCommunity(opts) {
   // ---- unread marks: one small document with the newest time per channel ----
   function badge() {
     let n = 0;
-    for (const c of CHANNELS) {
+    for (const c of CHS) {
       const v = ms(last[c.id] || 0), un = !!last[c.id] && v > getSeen(c.id) && !(open && cur === c.id);
       const el = root.querySelector(`[data-ch="${c.id}"] .n`); el.hidden = !un; el.textContent = "•";
       if (un) n++;
@@ -515,8 +541,23 @@ export function startCommunity(opts) {
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape") pop.classList.add("hidden"); });
 
+  // ---- Instagram posts (test channel only, portal/ig-chat.js) ----
+  if (CHS !== CHANNELS) {
+    igChat = startIg({ box: q(".igask"), key: MY, uid: me.uid, L, pop, canWrite: () => admin || !(mod.banned || ms(mod.muteUntil || 0) > Date.now()),
+      share: async (ig, text) => {
+        const d = admin ? { uid: me.uid, slug: "", name: ISR_NAME, isr: true, text, t: fsM.serverTimestamp() }
+          : { uid: me.uid, slug: acc.slug, name: acc.name, text, t: fsM.serverTimestamp(), chk: true };
+        if (ig) d.ig = ig;
+        try { await fsM.addDoc(msgCol("test"), d); list.scrollTop = list.scrollHeight; return true; }
+        catch (err) { setNote(err.message || String(err)); return false; }
+      } });
+    unsub.push(() => igChat.stop());
+    q(".cig").addEventListener("click", () => igChat.pick());
+  }
+
   // ---- message actions ----
   list.addEventListener("click", async e => {
+    const wide = e.target.closest("[data-ig-wide]"); if (wide) { igChat.toggle(wide.dataset.igWide); return draw(); }
     const more = e.target.closest(".cmore button"); if (more) { limit += PAGE; list.dataset.drawn = "1"; return watchChannel(); }
     const who = e.target.closest("[data-who],[data-slug]"); if (who && (who.classList.contains("cname") || who.classList.contains("cavb"))) return card(who.dataset.who, who.dataset.slug);
     const jump = e.target.closest("[data-jump]"); if (jump) return jumpTo(jump.dataset.jump);
@@ -667,7 +708,7 @@ export function startCommunity(opts) {
         if (cref) // newest message of the conversation (unread mark of the other one), read for the sender
           await fsM.updateDoc(cref, { lt: fsM.serverTimestamp(), lu: MY, a: fsM.serverTimestamp(), ["r." + MY]: fsM.serverTimestamp() }).catch(() => {});
         const key = dm ? "dm" : ch, lr = fsM.doc(db, "communityMeta", "last"); // also wakes the server's check right away
-        (admin ? fsM.setDoc(lr, { [key]: fsM.serverTimestamp() }, { merge: true }) : fsM.updateDoc(lr, { [key]: fsM.serverTimestamp() })).catch(() => {});
+        if (ch !== "test") (admin ? fsM.setDoc(lr, { [key]: fsM.serverTimestamp() }, { merge: true }) : fsM.updateDoc(lr, { [key]: fsM.serverTimestamp() })).catch(() => {});
         if (admin && ch === "announcements") askAlsoSend(nr.id);
       }
       ta.value = ""; editing = null; clearBar(); setNote(""); if (img) dropPhoto();
@@ -798,7 +839,7 @@ export function startCommunity(opts) {
       if (isBd(ch)) { const id = ch.slice(3); if (boards.some(c => c.id === id)) wantBd = ""; else { wantBd = RO ? "" : id; ch = "board"; } }
       else if (isDm(ch) && !RO) { wantDm = ch.slice(3); ch = "dms"; if (convs.some(c => c.id === wantDm)) { ch = "dm_" + wantDm; wantDm = ""; } }
       else if (ch === "board") ch = "board";
-      else if (!CHANNELS.some(c => c.id === ch)) ch = "general";
+      else if (!CHS.some(c => c.id === ch)) ch = "general";
       if (started) pick(ch); else first = ch;
     },
     stop() { stopChannel(); unsub.forEach(f => f()); },

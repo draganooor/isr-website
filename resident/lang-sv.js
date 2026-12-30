@@ -826,4 +826,7 @@ export const T = [
 /*823*/ "Laddas upp först efter radiosändningen",
 /*824*/ ". Acceptera vår host-inbjudan på Mixcloud en gång, så visas dina shower även på din egen Mixcloud-profil.",
 /*825*/ "Acceptera host-inbjudan",
+/*826*/ "Titta runt och testa allt. Du kan inte beställa än: shoppen öppnar snart och vi säger till här i Mission Control.",
+/*827*/ "Beställning öppnar snart",
+/*828*/ "Den här ljudfilen är skadad eller ofullständig (bara {min} min musik). Exportera din mix igen och välj den nya filen.",
 ];

@@ -157,4 +157,12 @@ export const M = [
   "Máš otázky k svojmu darčeku? Napíš na info@ibizastardustradio.com.",
   "Ďakujeme za tvoj darček!",
   "Náš nový obchod čoskoro otvorí.",
+  "Tvoja objednávka {nr} je potvrdená",
+  "Ďakujeme za objednávku!",
+  "ďakujeme za tvoju objednávku {nr}. Je zaplatená a ide teraz do tlače. Hneď ako bude tvoj balík na ceste, pošleme ti e-mailom odkaz na sledovanie.",
+  "Tvoja objednávka {nr} je na ceste",
+  "Tvoj balík je na ceste",
+  "dobrá správa: tvoja objednávka {nr} bola odoslaná.",
+  "dobrá správa: prvá časť tvojej objednávky {nr} bola odoslaná. Zvyšok príde v ďalšom balíku a keď bude na ceste, dostaneš ďalší e-mail.",
+  "Tento e-mail ti prišiel, lebo máš objednávku v ISR Shope.",
 ];

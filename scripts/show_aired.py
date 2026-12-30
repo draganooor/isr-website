@@ -9,6 +9,7 @@ DJ's slot has another title and therefore never counts."""
 import datetime as dt, time
 import requests
 from archive_drive import air_start
+from audio_check import held
 from paypal_donations import FS, _enc, _val
 from track_plays import RK, artist_of, when
 
@@ -69,7 +70,7 @@ def upcoming(fs):
     r = fs.s.post(fs.base + ":runQuery", json=q, timeout=30); r.raise_for_status()
     out = [(d["document"]["name"].rsplit("/", 1)[1], {k: _val(v) for k, v in d["document"].get("fields", {}).items()})
            for d in r.json() if d.get("document")]
-    return [(sid, sh) for sid, sh in out if sh.get("status") in ("new", "done") and not sh.get("airedAt")]  # "form": old form
+    return [(sid, sh) for sid, sh in out if sh.get("status") in ("new", "done") and not sh.get("airedAt") and not held(sh)]  # "form": old form
 
 
 def poll(s, project):

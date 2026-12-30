@@ -8,22 +8,6 @@ X-WR-CALDESC:Upcoming shows of Soulmates on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:soulmates-20261229T1800@ibizastardustradio
-DTSTAMP:20261030T170000Z
-DTSTART:20261229T170000Z
-DTEND:20261229T180000Z
-SUMMARY:Soulmates on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
-URL:https://ibizastardustradio.com/#dj-soulmates
-LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:Soulmates starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:soulmates-20270126T1800@ibizastardustradio
 DTSTAMP:20261127T170000Z
 DTSTART:20270126T170000Z

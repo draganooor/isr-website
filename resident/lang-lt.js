@@ -826,4 +826,7 @@ export const T = [
 /*823*/ "Įkeliama tik po transliacijos per radiją",
 /*824*/ ". Vieną kartą priimk mūsų laidos vedėjo kvietimą „Mixcloud“ ir tavo laidos atsiras ir tavo Mixcloud profilyje.",
 /*825*/ "Priimti laidos vedėjo kvietimą",
+/*826*/ "Apsižvalgyk ir viską išbandyk. Užsisakyti dar negalima: parduotuvė atsidarys netrukus, pranešime tau čia, Mission Control.",
+/*827*/ "Užsakymai netrukus",
+/*828*/ "Šis garso failas sugadintas arba nepilnas (tik {min} min. muzikos). Eksportuok savo miksą iš naujo ir pasirink naują failą.",
 ];

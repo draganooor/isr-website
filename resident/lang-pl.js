@@ -826,4 +826,7 @@ export const T = [
 /*823*/ "Przesyłane dopiero po emisji w radiu",
 /*824*/ ". Zaakceptuj raz nasze zaproszenie dla hosta na Mixcloud, a twoje audycje pojawią się też na twoim profilu Mixcloud.",
 /*825*/ "Zaakceptuj zaproszenie dla hosta",
+/*826*/ "Rozejrzyj się i wypróbuj wszystko. Zamawiać jeszcze nie można: sklep otwieramy wkrótce i damy Ci znać tutaj, w Mission Control.",
+/*827*/ "Zamówienia już wkrótce",
+/*828*/ "Ten plik audio jest uszkodzony lub niekompletny (tylko {min} min muzyki). Wyeksportuj swój mix jeszcze raz i wybierz nowy plik.",
 ];

@@ -157,4 +157,12 @@ export const M = [
   "Întrebări despre cadoul tău? Scrie la info@ibizastardustradio.com.",
   "Mulțumim pentru cadou!",
   "Noul nostru magazin se deschide în curând.",
+  "Comanda ta {nr} este confirmată",
+  "Mulțumim pentru comandă!",
+  "mulțumim pentru comanda ta {nr}. Este plătită și intră acum la tipar. Îți trimitem pe e-mail linkul de urmărire imediat ce coletul tău pornește.",
+  "Comanda ta {nr} este pe drum",
+  "Coletul tău este pe drum",
+  "vești bune: comanda ta {nr} a fost expediată.",
+  "vești bune: prima parte a comenzii tale {nr} a fost expediată. Restul vine într-un alt colet și vei primi încă un e-mail când pornește.",
+  "Primești acest e-mail pentru că ai plasat o comandă în ISR Shop.",
 ];

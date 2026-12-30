@@ -157,4 +157,12 @@ export const M = [
   "Jautājumi par dāvanu? Raksti uz info@ibizastardustradio.com.",
   "Paldies par dāvanu!",
   "Mūsu jaunais veikals drīz tiks atvērts.",
+  "Tavs pasūtījums {nr} ir apstiprināts",
+  "Paldies par pasūtījumu!",
+  "paldies par tavu pasūtījumu {nr}. Tas ir apmaksāts un tagad dodas uz druku. Tiklīdz tava paka būs ceļā, nosūtīsim tev izsekošanas saiti e-pastā.",
+  "Tavs pasūtījums {nr} ir ceļā",
+  "Tava paka ir ceļā",
+  "labas ziņas: tavs pasūtījums {nr} ir nosūtīts.",
+  "labas ziņas: tava pasūtījuma {nr} pirmā daļa ir nosūtīta. Pārējais nāks citā pakā, un tu saņemsi vēl vienu e-pastu, kad tā būs ceļā.",
+  "Tu saņēmi šo e-pastu, jo veici pasūtījumu ISR Shop.",
 ];

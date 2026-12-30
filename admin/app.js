@@ -1,9 +1,9 @@
 // Admin page for Dragan: new shows, promo material, resident invitations. Profile changes need no approval (Dragan 08.12.2026).
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
-import { queueMail } from "../portal/mail-queue.js?v=2";
-import { startGuests } from "./guests.js?v=17";
-import { startTracks, endTracks } from "./tracks.js?v=9";
-import { startWheel } from "./wheel.js?v=73";
+import { queueMail } from "../portal/mail-queue.js?v=3";
+import { startGuests } from "./guests.js?v=19";
+import { startTracks, endTracks } from "./tracks.js?v=10";
+import { startWheel } from "./wheel.js?v=74";
 import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";
 import { startListeners } from "./listeners.js?v=1";
@@ -186,7 +186,7 @@ $("#blockForm").addEventListener("submit", async e => {
 // community chat: same view as the residents, plus moderation; ISR's fixed texts in German (resident/lang-3.js, column 0)
 let COMM = null;
 async function startComm() {
-  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=40"), import("../resident/lang-3.js?v=86")]);
+  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=41"), import("../resident/lang-3.js?v=88")]);
   const t = (s, v) => { let o = (S3[s] || [])[0] || s; if (v) o = o.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m); return o; };
   const tab = document.querySelector('[data-tab="community"]');
   COMM = startCommunity({ root: $("#community"), tab, me: auth.currentUser, acc: null, admin: true, t, tn: (n, a, b) => t(n === 1 ? a : b, { n }), LOC: "de-DE", LANG: "de" });
@@ -243,7 +243,7 @@ function start() {
   unsub.push(fsM.onSnapshot(recent("shows"), s => {
     const l = docs(s), nw = l.filter(x => x.status === "new"), done = l.filter(x => x.status !== "new" && !x.imported).slice(0, 30);  // imported: old form shows (scripts/form_import.py), handled in the sheet as before
     badge("#nShows", nw.length);
-    $("#showsNew").innerHTML = nw.map(x => `<li><h3>${esc(x.name)} · ${esc(x.title)}${x.late ? ' <span class="pill late">nach Deadline</span>' : ""}</h3>
+    $("#showsNew").innerHTML = nw.map(x => `<li><h3>${esc(x.name)} · ${esc(x.title)}${x.late ? ' <span class="pill late">nach Deadline</span>' : ""}${x.audioState === "bad" ? ' <span class="pill late">Datei kaputt</span>' : ""}</h3>
       <div class="mute small">Sendetermin <b>${esc(fmtDate(x.airDate))}${x.airTime ? " · " + esc(x.airTime) + " Uhr" : ""}</b>${x.freq ? " · " + esc(FREQ[x.freq] || "") : ""} · ${esc(x.fileName)}${x.converted ? " (umgewandelt aus " + esc(x.origName || "") + ")" : ""} · ${mb(x.size || 0)} · hochgeladen ${esc(fmtTs(x.t))}</div>
       ${x.caption ? `<div class="pre">${esc(x.caption)}</div>` : ""}${x.notes ? `<p>${esc(x.notes)}</p>` : ""}${x.tracklist ? `<details><summary class="small">Tracklist</summary><div class="pre">${esc(x.tracklist)}</div></details>` : ""}
       <div class="actions"><button class="btn" data-dl="${esc(x.path)}">Herunterladen</button>${x.caption || x.tracklist ? `<button class="btn ghost" data-copy="${esc(x.id)}">${x.caption ? "Caption kopieren" : "Tracklist kopieren"}</button>` : ""}${x.driveLink ? `<a class="btn ghost" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}<button class="btn ghost" data-aired="${esc(x.id)}">Programmiert ✓</button><button class="btn bad" data-delshow="${esc(x.id)}">Löschen</button></div></li>`).join("") || '<li class="mute">Keine neuen Shows.</li>';

@@ -157,4 +157,12 @@ export const M = [
   "Kysyttävää lahjastasi? Kirjoita osoitteeseen info@ibizastardustradio.com.",
   "Kiitos lahjastasi!",
   "Uusi kauppamme avautuu pian.",
+  "Tilauksesi {nr} on vahvistettu",
+  "Kiitos tilauksestasi!",
+  "kiitos tilauksestasi {nr}. Se on maksettu ja menee nyt painoon. Lähetämme sinulle seurantalinkin sähköpostitse heti, kun pakettisi on matkalla.",
+  "Tilauksesi {nr} on matkalla",
+  "Pakettisi on matkalla",
+  "hyviä uutisia: tilauksesi {nr} on lähetetty.",
+  "hyviä uutisia: tilauksesi {nr} ensimmäinen osa on lähetetty. Loput tulevat toisessa paketissa, ja saat uuden sähköpostin, kun se on matkalla.",
+  "Sait tämän sähköpostin, koska teit tilauksen ISR Shopissa.",
 ];

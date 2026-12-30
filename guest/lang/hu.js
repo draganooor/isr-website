@@ -132,4 +132,5 @@ export const G = {
 "Link copied ✓": "Link másolva ✓",
 "This file can't be used as a photo. Please choose a JPG or PNG.": "Ez a fájl nem használható fotóként. Kérlek, válassz JPG vagy PNG fájlt.",
 "Checking \"{name}\"…": "\"{name}\" ellenőrzése…",
+"This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.": "Ez a hangfájl sérült vagy hiányos (csak {min} perc zene). Kérjük, exportáld újra a mixedet, és válaszd ki az új fájlt.",
 };

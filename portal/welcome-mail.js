@@ -1,7 +1,7 @@
 // Welcome email for a new resident (sent by the "Trigger Email" Firebase extension from the `mail` collection).
 // Table layout + inline styles so it looks right in Gmail, Apple Mail and Outlook.
-import { tr, dirOf } from "./mail-text.js?v=2";
-import { otherLink, otherText } from "./guest-mail.js?v=4";
+import { tr, dirOf } from "./mail-text.js?v=3";
+import { otherLink, otherText } from "./guest-mail.js?v=5";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // self: the DJ created the login themselves (resident/ sign-up), so the button just opens the resident area

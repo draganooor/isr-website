@@ -41,7 +41,7 @@ def rename(s, fs, uid, key):
                 # only this one entry of the map: someone may join the conversation at the same moment
                 s.patch(f"{fs.base}/{path}", params=[("updateMask.fieldPaths", f"n.`{uid}`"), ("currentDocument.exists", "true")],
                         json={"fields": {"n": {"mapValue": {"fields": {uid: {"stringValue": NAME}}}}}}, timeout=30).raise_for_status(); n += 1
-    for ch in ("general", "collabs"):
+    for ch in ("general", "collabs", "test"):
         q = {"structuredQuery": {"from": [{"collectionId": "msgs"}], "where": {"fieldFilter": {
             "field": {"fieldPath": "uid"}, "op": "EQUAL", "value": {"stringValue": uid}}}}}
         r = s.post(f"{fs.base}/community/{ch}:runQuery", json=q, timeout=30); r.raise_for_status()

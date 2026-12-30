@@ -17,10 +17,11 @@
 // accepted, the calendar opens by itself. The texts are in guest/lang/ (gt).
 import { db, fsM, $, esc, upload, shrink, typeOf, safeName, setMsg, niceError } from "../portal/fb.js";
 import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
-import { t, LOC } from "./i18n.js?v=89";
-import { t as gt } from "../guest/i18n.js?v=13";
+import { t, LOC } from "./i18n.js?v=91";
+import { t as gt } from "../guest/i18n.js?v=14";
+import { DAMAGED } from "../portal/mp3scan.js?v=1";
 import { mountBooking } from "../guest/booking.js?v=6";
-import { GUEST_MAIL } from "../portal/guest-mail.js?v=4";
+import { GUEST_MAIL } from "../portal/guest-mail.js?v=5";
 
 // what Resident DJs get on each tab a guest can't use
 export const LOCKED = {
@@ -94,7 +95,7 @@ function drawSub() {
   if (!x) { box.innerHTML = `<h2>${esc(gt("Your submission"))}</h2>${again}`; return; }
   // South Africa: never a hint to try again (Dragan 17.12.2026, far too many submissions from there)
   const retry = x.country !== "South Africa";
-  const text = x.status === "declined"
+  const text = x.status === "new" && x.audioState === "bad" ? `<p class="msg err">${esc(gt(DAMAGED, { min: x.audioMin || 0 }))}</p>${again}` : x.status === "declined"
     ? `<p>${esc(gt("Thank you so much for sending us your mix. This time it isn't the right fit for our program, so we can't offer you a guest show."))}</p>${retry ? `<p>${esc(gt("Feel free to try again with another mix."))}</p>${again}` : ""}`
     : `<p>${esc(gt(x.fastTrack ? "Your mix is with us and our team is reviewing it. You find our decision here within 3 days."
       : "Your mix is with us and our team is reviewing it. This can take up to 4 weeks. You find our decision here, so check back from time to time."))} ${esc(gt("If your mix is accepted, we also send you an email."))}</p>`;

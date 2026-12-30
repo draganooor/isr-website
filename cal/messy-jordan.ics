@@ -7,4 +7,38 @@ X-WR-CALNAME:Messy Jordan · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of Messy Jordan on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:messy-jordan-20270121T2300@ibizastardustradio
+DTSTAMP:20261122T220000Z
+DTSTART:20270121T220000Z
+DTEND:20270121T230000Z
+SUMMARY:Messy Jordan on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-messy-jordan
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Messy Jordan starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:messy-jordan-20270218T2300@ibizastardustradio
+DTSTAMP:20261220T220000Z
+DTSTART:20270218T220000Z
+DTEND:20270218T230000Z
+SUMMARY:Messy Jordan on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-messy-jordan
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Messy Jordan starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR
