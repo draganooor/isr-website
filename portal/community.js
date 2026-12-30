@@ -791,9 +791,9 @@ export function startCommunity(opts) {
       box.innerHTML = `<h3 style="margin-top:0">Blockierte Nachrichten (Chat-Regeln)${blockedList.length ? ` <span class="pill late">${blockedList.length}</span>` : ""}</h3><p class="mute small">Die KI-Prüfung und der Wortfilter halten alles zurück, was nicht positiv ist oder gegen die Regeln verstößt. Die anderen sehen diese Beiträge nicht, der DJ sieht nur „kann nicht gepostet werden“. „Freigeben“ zeigt den Beitrag allen.</p>
         <ul class="list">${blockedList.map(b => `<li><b>${esc(b.name)}</b> · ${bwhere(b)} · ${esc(new Date(mt(b)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))} <span class="pill late">${esc(b.why)}</span>
           ${blockedText(b)}${followHtml(b)}${fbPhoto(b.img) ? `<button type="button" class="cimg" data-img="${esc(b.img)}"><img src="${esc(b.img)}" alt="" loading="lazy"></button>` : ""}<div class="actions">${follow[b.id] ? "" : `<button type="button" class="btn ghost" data-follow="${esc(b.id)}">Mario soll klären</button>`}<button type="button" class="btn ghost" data-who="${esc(b.uid)}" data-slug="${esc(b.slug)}" data-prof>Profil / stummschalten</button>${b.msg ? `<button type="button" class="btn" data-release="${esc(b.id)}">Freigeben</button>` : ""}<button type="button" class="btn ghost" data-unblock="${esc(b.id)}">${b.msg ? "Blockiert lassen" : "Erledigt"}</button></div></li>`).join("") || '<li class="mute small">Keine.</li>'}</ul>
-        ${reports.length ? `<h3 style="margin-top:24px">Gemeldete Nachrichten <span class="pill late">${reports.length}</span></h3><p class="mute small">Von Residents gemeldet. „Erledigt“ entfernt nur die Meldung, nicht die Nachricht.</p>
-        <ul class="list">${reports.map(r => `<li><b>${esc(r.name)}</b> · ${r.ch.startsWith("dm_") ? "Direktnachricht" : r.ch.startsWith("bd_") ? "Blackboard-Gruppenchat" : "#" + esc(r.ch)} · gemeldet von ${esc(r.byName)}
-          <p class="pre">${esc(r.text)}</p>${fbPhoto(r.img) ? `<button type="button" class="cimg" data-img="${esc(r.img)}"><img src="${esc(r.img)}" alt="" loading="lazy"></button>` : ""}<div class="actions"><button type="button" class="btn bad" data-repdel="${esc(r.id)}">Nachricht löschen</button><button type="button" class="btn ghost" data-who="${esc(r.uid)}" data-slug="${esc(r.slug)}">Profil / stummschalten</button><button type="button" class="btn ghost" data-repdone="${esc(r.id)}">Erledigt</button></div></li>`).join("")}</ul>` : ""}
+        ${reports.length ? `<h3 style="margin-top:24px">Gemeldete Nachrichten <span class="pill late">${reports.length}</span></h3><p class="mute small">Von Residents oder Hörern gemeldet. „Erledigt“ entfernt nur die Meldung, nicht die Nachricht.</p>
+        <ul class="list">${reports.map(r => `<li><b>${esc(r.name)}</b> · ${r.ch.startsWith("live:") ? "Live-Chat auf der Startseite" : r.ch.startsWith("dm_") ? "Direktnachricht" : r.ch.startsWith("bd_") ? "Blackboard-Gruppenchat" : "#" + esc(r.ch)} · gemeldet von ${esc(r.byName || "einem Hörer")}
+          <p class="pre">${esc(r.text)}</p>${fbPhoto(r.img) ? `<button type="button" class="cimg" data-img="${esc(r.img)}"><img src="${esc(r.img)}" alt="" loading="lazy"></button>` : ""}<div class="actions"><button type="button" class="btn bad" data-repdel="${esc(r.id)}">Nachricht löschen</button>${r.ch.startsWith("live:") ? `<button type="button" class="btn bad" data-repban="${esc(r.id)}">Person im Live-Chat sperren</button>` : `<button type="button" class="btn ghost" data-who="${esc(r.uid)}" data-slug="${esc(r.slug)}">Profil / stummschalten</button>`}<button type="button" class="btn ghost" data-repdone="${esc(r.id)}">Erledigt</button></div></li>`).join("")}</ul>` : ""}
         <h3 style="margin-top:24px">Gesperrt / stumm</h3><ul class="list">${active.map(([uid, m]) => `<li><button type="button" class="cname" data-who="${esc(uid)}" data-slug="${esc(m.slug || "")}">${esc(m.name || uid)}</button> <span class="pill ${m.banned ? "late" : ""}">${m.banned ? "gesperrt" : "stumm bis " + esc(new Date(ms(m.muteUntil)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</span></li>`).join("") || '<li class="mute small">Niemand.</li>'}</ul>
 `;
     };
@@ -806,11 +806,14 @@ export function startCommunity(opts) {
       reports = s.docs.map(d => ({ id: d.id, ...d.data() })); drawAdmin();
     }, () => {}));
     box.addEventListener("click", e => {
-      const rd = e.target.closest("[data-repdone],[data-repdel]");
+      const rd = e.target.closest("[data-repdone],[data-repdel],[data-repban]");
       if (rd) {
-        const r = reports.find(x => x.id === (rd.dataset.repdone || rd.dataset.repdel)); if (!r) return;
+        const r = reports.find(x => x.id === (rd.dataset.repdone || rd.dataset.repdel || rd.dataset.repban)); if (!r) return;
         if (rd.dataset.repdel && !confirm("Diese Nachricht für alle löschen?")) return;
-        return (rd.dataset.repdel ? fsM.deleteDoc(msgRef(r.ch, r.msg)) : Promise.resolve())
+        if (rd.dataset.repban && !confirm(`Alle Nachrichten von ${r.name} im Live-Chat ausblenden?`)) return;
+        // live chat on the home page (chat.js): hidden for everybody through liveMod/hidden
+        const hide = o => fsM.setDoc(fsM.doc(db, "liveMod", "hidden"), o, { merge: true });
+        return (rd.dataset.repban ? hide({ uids: { [r.uid]: r.name } }) : rd.dataset.repdel && r.ch.startsWith("live:") ? hide({ ids: { [r.msg]: true } }) : rd.dataset.repdel ? fsM.deleteDoc(msgRef(r.ch, r.msg)) : Promise.resolve())
           .then(() => fsM.deleteDoc(fsM.doc(db, "communityReports", r.id))).catch(err => alert(err.message || err));
       }
       const u = e.target.closest("[data-unblock]"); if (u) return fsM.deleteDoc(fsM.doc(db, "communityBlocked", u.dataset.unblock)).catch(err => alert(err.message || err));
