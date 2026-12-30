@@ -54,6 +54,7 @@ import { ruleHit } from "./rules.js?v=1";
 import { LANGS } from "./i18n.js?v=13";
 import { startBoard } from "./board.js?v=1";
 import { startIg, igOf, IG } from "./ig-chat.js?v=1";
+import { startSafety } from "./safety.js?v=1";
 
 export const CHANNELS = [
   { id: "announcements", label: "Announcements", info: "Only Ibiza Stardust Radio posts here. News and important info for all residents.", isrOnly: true },
@@ -85,6 +86,9 @@ export function startCommunity(opts) {
   const label = m => shown(m) || (m.img ? "📷 " + t("Photo") : "");
   // resident messages wait for the server's check (ok); until then and when blocked only the sender and ISR see them
   const visible = m => typeof m.text === "string" && (!m.chk || m.ok === true || m.uid === me.uid || admin);
+  // report messages, block people (portal/safety.js); messages of blocked people are left out, ISR itself can't be blocked
+  let safety = null;
+  const hiddenMsg = m => !!safety && !m.isr && m.uid !== me.uid && safety.blocked(m.uid);
   const unsub = [];
   const seenKey = ch => `isr-comm-seen-${me.uid}-${ch}`;
   const getSeen = ch => { try { return +localStorage.getItem(seenKey(ch)) || 0; } catch (e) { return 0; } };
@@ -216,6 +220,7 @@ export function startCommunity(opts) {
           ${canWrite ? `<button type="button" data-a="reply">${esc(t("Reply"))}</button>` : ""}
           ${mine ? `<button type="button" data-a="edit">${esc(t("Edit"))}</button>` : ""}
           ${mine || admin ? `<button type="button" data-a="del">${esc(t("Delete"))}</button>` : ""}
+          ${safety && !mine && !m.isr ? `<button type="button" data-a="report">${esc(safety.T[0])}</button>` : ""}
           ${admin && !isDm(cur) ? `<button type="button" data-a="pin">${m.pinned ? "Lösen" : "Anpinnen"}</button>` : ""}
           ${admin && m.chk && m.ok !== true ? `<button type="button" data-a="approve">Freigeben</button>` : ""}
         </div>`}
@@ -331,13 +336,13 @@ export function startCommunity(opts) {
     if (isDm(cur) && !(conv && conv.exists)) { msgs = []; pins = []; return draw(); } // new conversation: starts with the first message
     const col = msgCol(cur);
     chUnsub.push(fsM.onSnapshot(fsM.query(col, fsM.orderBy("t", "desc"), fsM.limit(limit)), s => {
-      msgs = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(visible).reverse(); draw();
+      msgs = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(m => visible(m) && !hiddenMsg(m)).reverse(); draw();
     }, () => {
       list.innerHTML = `<p class="mute">${esc(t("The community could not be loaded right now."))}</p>`;
       if (isDm(cur) && !list.dataset.retry) { list.dataset.retry = "1"; setTimeout(() => { if (isDm(cur)) watchChannel(); }, 2000); } // a new conversation: once more
     }));
     if (!isDm(cur)) chUnsub.push(fsM.onSnapshot(fsM.query(col, fsM.where("pinned", "==", true)), s => {
-      pins = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(visible).sort((a, b) => mt(b) - mt(a)); draw();
+      pins = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(m => visible(m) && !hiddenMsg(m)).sort((a, b) => mt(b) - mt(a)); draw();
     }, () => {}));
   }
   function pick(ch) {
@@ -403,6 +408,7 @@ export function startCommunity(opts) {
     }, () => {}));
   }
   if (!RO) watchConvs();
+  if (!RO && !admin) safety = startSafety({ me, acc, LANG: L, unsub, onChange: () => { if (chUnsub.length) watchChannel(); } });
   // the group chats of the blackboard this login is in: own offers and the ones they are interested in
   function watchBoards() {
     unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "board"), fsM.where("m", "array-contains", MY)), s => {
@@ -496,7 +502,7 @@ export function startCommunity(opts) {
       ${p.page ? `<p class="small"><a href="../#dj-${encodeURIComponent(p.slug)}" target="_blank" rel="noopener">${esc(t("Resident page"))} →</a></p>` : ""}
       ${icons || !ig ? `<div class="slinks">${icons || `<span class="mute small">${esc(t("No links yet."))}</span>`}</div>` : ""}
       ${ig ? RO ? `<p class="mute small">${window.ISR_LINKS?.icon("instagram") || ""} ${esc(igName(ig))}</p>` : `<div class="actions"><a class="btn" href="${esc(ig)}" target="_blank" rel="noopener">${esc(t("Follow on Instagram"))}</a></div>` : ""}</div></div>
-      ${!RO && uid && uid !== me.uid ? `<div class="actions"><button type="button" class="btn${ig ? " ghost" : ""}" data-dm-start>✉️ ${esc(admin ? "Nachricht schreiben" : t("Send a message"))}</button></div>` : ""}
+      ${!RO && uid && uid !== me.uid ? `<div class="actions"><button type="button" class="btn${ig ? " ghost" : ""}" data-dm-start>✉️ ${esc(admin ? "Nachricht schreiben" : t("Send a message"))}</button>${safety ? `<button type="button" class="btn ghost" data-block>${esc(safety.T[safety.blocked(uid) ? 4 : 3])}</button>` : ""}</div>` : ""}
       ${admin && uid ? `<div class="cmod"><p class="small mute">${m.banned ? "Gesperrt" : ms(m.muteUntil || 0) > Date.now() ? "Stumm bis " + esc(new Date(ms(m.muteUntil)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) + " Ibiza" : "Kann schreiben"}</p>
         <div class="actions"><button class="btn ghost" data-mod="mute1">24 Std. stumm</button><button class="btn ghost" data-mod="mute7">7 Tage stumm</button><button class="btn bad" data-mod="ban">Sperren</button>${m.banned || m.muteUntil ? '<button class="btn ghost" data-mod="free">Freigeben</button>' : ""}</div></div>` : ""}
       <div class="actions"><button type="button" class="btn ghost" data-close>${esc(t("Close"))}</button></div>`;
@@ -532,6 +538,12 @@ export function startCommunity(opts) {
     }
     if (e.target === pop || e.target.closest("[data-close]")) { pop.dataset.out = ""; return pop.classList.add("hidden"); }
     if (e.target.closest("[data-dm-start]")) return openDm(pop.dataset.uid, pop.dataset.name, pop.dataset.slug);
+    if (e.target.closest("[data-block]") && safety) {
+      const uid = pop.dataset.uid, on = !safety.blocked(uid);
+      if (on && !confirm(safety.blockText(pop.dataset.name))) return;
+      try { await safety.set(uid, pop.dataset.name, on); pop.classList.add("hidden"); } catch (err) { alert(err.message || err); }
+      return;
+    }
     const b = e.target.closest("[data-mod]"); if (!b || !admin) return;
     const uid = pop.dataset.uid, ref = fsM.doc(db, "communityMod", uid), base = { name: pop.dataset.name, slug: pop.dataset.slug, by: me.email || "", t: fsM.serverTimestamp() };
     const v = { mute1: { muteUntil: fsM.Timestamp.fromMillis(Date.now() + 864e5), banned: false }, mute7: { muteUntil: fsM.Timestamp.fromMillis(Date.now() + 7 * 864e5), banned: false },
@@ -580,6 +592,10 @@ export function startCommunity(opts) {
       if (confirm(t("Delete this message?"))) fsM.deleteDoc(ref).then(() => {
         if (m.img?.path) stM.deleteObject(stM.ref(st, m.img.path)).catch(() => {}); // the photo goes with it
       }).catch(err => setNote(err.message || String(err)));
+      return;
+    }
+    if (a === "report" && safety) {
+      if (confirm(safety.T[1])) safety.report(m, cur).then(() => setNote(safety.T[2], "ok")).catch(err => setNote(err.message || String(err)));
       return;
     }
     if (a === "approve" && admin) return approve(cur, m.id).catch(err => setNote(err.message || String(err)));
@@ -768,12 +784,16 @@ export function startCommunity(opts) {
       catch (err) { if (err.code !== "not-found") throw err; } // deleted in the meantime
       await Promise.all(blockedList.filter(b => b.msg === id && bch(b) === ch).map(b => fsM.deleteDoc(fsM.doc(db, "communityBlocked", b.id))));
     };
+    let reports = []; // messages residents reported (portal/safety.js)
     const drawAdmin = () => {
       const active = Object.entries(mods).filter(([, m]) => m.banned || ms(m.muteUntil || 0) > Date.now());
       // blocked messages first, right at the top of the tab (Dragan 19.12.2026: "damit ich das direkt sehe")
       box.innerHTML = `<h3 style="margin-top:0">Blockierte Nachrichten (Chat-Regeln)${blockedList.length ? ` <span class="pill late">${blockedList.length}</span>` : ""}</h3><p class="mute small">Die KI-Prüfung und der Wortfilter halten alles zurück, was nicht positiv ist oder gegen die Regeln verstößt. Die anderen sehen diese Beiträge nicht, der DJ sieht nur „kann nicht gepostet werden“. „Freigeben“ zeigt den Beitrag allen.</p>
         <ul class="list">${blockedList.map(b => `<li><b>${esc(b.name)}</b> · ${bwhere(b)} · ${esc(new Date(mt(b)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))} <span class="pill late">${esc(b.why)}</span>
           ${blockedText(b)}${followHtml(b)}${fbPhoto(b.img) ? `<button type="button" class="cimg" data-img="${esc(b.img)}"><img src="${esc(b.img)}" alt="" loading="lazy"></button>` : ""}<div class="actions">${follow[b.id] ? "" : `<button type="button" class="btn ghost" data-follow="${esc(b.id)}">Mario soll klären</button>`}<button type="button" class="btn ghost" data-who="${esc(b.uid)}" data-slug="${esc(b.slug)}" data-prof>Profil / stummschalten</button>${b.msg ? `<button type="button" class="btn" data-release="${esc(b.id)}">Freigeben</button>` : ""}<button type="button" class="btn ghost" data-unblock="${esc(b.id)}">${b.msg ? "Blockiert lassen" : "Erledigt"}</button></div></li>`).join("") || '<li class="mute small">Keine.</li>'}</ul>
+        ${reports.length ? `<h3 style="margin-top:24px">Gemeldete Nachrichten <span class="pill late">${reports.length}</span></h3><p class="mute small">Von Residents gemeldet. „Erledigt“ entfernt nur die Meldung, nicht die Nachricht.</p>
+        <ul class="list">${reports.map(r => `<li><b>${esc(r.name)}</b> · ${r.ch.startsWith("dm_") ? "Direktnachricht" : r.ch.startsWith("bd_") ? "Blackboard-Gruppenchat" : "#" + esc(r.ch)} · gemeldet von ${esc(r.byName)}
+          <p class="pre">${esc(r.text)}</p>${fbPhoto(r.img) ? `<button type="button" class="cimg" data-img="${esc(r.img)}"><img src="${esc(r.img)}" alt="" loading="lazy"></button>` : ""}<div class="actions"><button type="button" class="btn bad" data-repdel="${esc(r.id)}">Nachricht löschen</button><button type="button" class="btn ghost" data-who="${esc(r.uid)}" data-slug="${esc(r.slug)}">Profil / stummschalten</button><button type="button" class="btn ghost" data-repdone="${esc(r.id)}">Erledigt</button></div></li>`).join("")}</ul>` : ""}
         <h3 style="margin-top:24px">Gesperrt / stumm</h3><ul class="list">${active.map(([uid, m]) => `<li><button type="button" class="cname" data-who="${esc(uid)}" data-slug="${esc(m.slug || "")}">${esc(m.name || uid)}</button> <span class="pill ${m.banned ? "late" : ""}">${m.banned ? "gesperrt" : "stumm bis " + esc(new Date(ms(m.muteUntil)).toLocaleString("de-DE", { ...tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</span></li>`).join("") || '<li class="mute small">Niemand.</li>'}</ul>
 `;
     };
@@ -782,7 +802,17 @@ export function startCommunity(opts) {
       blockedList = s.docs.map(d => ({ id: d.id, ...d.data() })); watchTr(); drawAdmin();
       if (opts.onBlocked) opts.onBlocked(blockedList.length);
     }, () => {}));
+    unsub.push(fsM.onSnapshot(fsM.query(fsM.collection(db, "communityReports"), fsM.orderBy("t", "desc"), fsM.limit(50)), s => {
+      reports = s.docs.map(d => ({ id: d.id, ...d.data() })); drawAdmin();
+    }, () => {}));
     box.addEventListener("click", e => {
+      const rd = e.target.closest("[data-repdone],[data-repdel]");
+      if (rd) {
+        const r = reports.find(x => x.id === (rd.dataset.repdone || rd.dataset.repdel)); if (!r) return;
+        if (rd.dataset.repdel && !confirm("Diese Nachricht für alle löschen?")) return;
+        return (rd.dataset.repdel ? fsM.deleteDoc(msgRef(r.ch, r.msg)) : Promise.resolve())
+          .then(() => fsM.deleteDoc(fsM.doc(db, "communityReports", r.id))).catch(err => alert(err.message || err));
+      }
       const u = e.target.closest("[data-unblock]"); if (u) return fsM.deleteDoc(fsM.doc(db, "communityBlocked", u.dataset.unblock)).catch(err => alert(err.message || err));
       const fo = e.target.closest("[data-follow]");
       if (fo) {
