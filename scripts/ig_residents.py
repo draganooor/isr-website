@@ -7,7 +7,7 @@ Handle: the Instagram link on the resident's page, else the one of their newest 
 
   python scripts/ig_residents.py check   counts how many residents' accounts can be read, writes nothing
   python scripts/ig_residents.py         test: only the permanent test login gets posts, of the account in private/igTest.handle
-  python scripts/ig_residents.py all     every resident with access. ONLY after Dragan's OK to go live.
+  python scripts/ig_residents.py all     every resident with access, and the test login as above (Dragan's OK: 31.12.2026)
 
 igSuggest/{uid}: items (see ig_suggest.py), handle, checked (ISO time), miss. "done" belongs to the DJ and is never touched.
 Logs only counts, the repository is public."""
@@ -135,11 +135,10 @@ def main():
             time.sleep(0.4)
         print(f"{len(who)} residents with a handle, {none} without; accounts: {ok} readable, {no} not readable")
         return
+    h = ig_name((fs.get("private/igTest") or {}).get("handle") or "")
+    who = {uid: h for uid, _ in fs.query("access", "test", True)} if h else {}
     if mode == "all":
-        who, _ = residents(fs)
-    else:
-        h = ig_name((fs.get("private/igTest") or {}).get("handle") or "")
-        who = {uid: h for uid, _ in fs.query("access", "test", True)} if h else {}
+        who = {**residents(fs)[0], **who}
     state = {uid: x for uid, x in docs(fs, "igSuggest") if uid in who}
     seen = new = miss = 0
     for uid in turn(who, state):

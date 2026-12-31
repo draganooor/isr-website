@@ -79,7 +79,7 @@ def context(fs, ch, before, n=8):
         f = {k: pp._val(v) for k, v in (d.get("document") or {}).get("fields", {}).items()}
         if isinstance(f.get("text"), str) and f.get("ok") is not False:
             who = "Ibiza Stardust Radio" if f.get("isr") else f.get("name") or "?"
-            out.append(f"{who}: {f['text'][:400]}" + (" [photo]" if f.get("img") else ""))
+            out.append(f"{who}: {f['text'][:400]}" + (" [photo]" if f.get("img") else " [own Instagram post]" if f.get("ig") else ""))
     return list(reversed(out))
 
 
@@ -163,9 +163,12 @@ def decide(fs, ch, m, ok, why, cid=""):
     r.raise_for_status()
     if not ok:
         img = m.get("img") if isinstance(m.get("img"), dict) else {}
+        ig = m.get("ig") if isinstance(m.get("ig"), dict) else None  # shared Instagram post: ISR sees its link, caption and picture
+        if ig:
+            img = {"url": ig.get("img")}
         fs.add("communityBlocked", {"uid": m.get("uid") or "", "slug": m.get("slug") or "", "name": m.get("name") or "", "ch": ch,
                                     **({"cid": cid} if cid else {}),
-                                    "text": (m.get("text") or "")[:2000], "why": why, "msg": m["_id"],
+                                    "text": (m.get("text") or (f"{ig.get('url', '')}\n{ig.get('cap', '')}".strip() if ig else ""))[:2000], "why": why, "msg": m["_id"],
                                     **({"img": img["url"]} if isinstance(img.get("url"), str) else {}),
                                     "by": "ki", "t": dt.datetime.now(dt.timezone.utc)})
     return True
