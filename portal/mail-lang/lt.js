@@ -165,4 +165,8 @@ export const M = [
   "geros naujienos: tavo užsakymas {nr} išsiųstas.",
   "geros naujienos: pirmoji tavo užsakymo {nr} dalis išsiųsta. Likusi dalis atkeliaus kitoje siuntoje, o kai ji bus pakeliui, gausi dar vieną laišką.",
   "Gavai šį laišką, nes pateikei užsakymą ISR Shop.",
+  "Tavo svečio laikas dabar yra papildomas Resident laikas",
+  "dabar esi Resident DJ, todėl atšaukėme tavo svečio laiką {date} (Ibisos laiku). Vietoj jo gauni vieną papildomą Resident laiką savo lygyje, be įprastų laikų.",
+  "dabar esi Resident DJ, todėl tavo svečio rezervacijos nuoroda nebegalioja. Vietoj jos gauni vieną papildomą Resident laiką savo lygyje, be įprastų laikų.",
+  "Rezervuok jį Mission Control, kada tau patogu. Jis tavo, kol esi Resident.",
 ];

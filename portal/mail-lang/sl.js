@@ -165,4 +165,8 @@ export const M = [
   "dobra novica: tvoje naročilo {nr} je odposlano.",
   "dobra novica: prvi del tvojega naročila {nr} je odposlan. Preostanek pride v drugem paketu, in ko bo na poti, dobiš še eno e-pošto.",
   "To e-pošto prejemaš, ker imaš naročilo v ISR Shopu.",
+  "Tvoj gostujoči termin je zdaj dodatni Resident termin",
+  "zdaj si Resident DJ, zato smo odpovedali tvoj gostujoči termin {date} (čas na Ibizi). Namesto njega dobiš en dodatni Resident termin v svojem paketu, poleg svojih rednih terminov.",
+  "zdaj si Resident DJ, zato tvoja povezava za gostujočo rezervacijo ne velja več. Namesto nje dobiš en dodatni Resident termin v svojem paketu, poleg svojih rednih terminov.",
+  "Rezerviraj ga v Mission Control, kadar ti ustreza. Ostane tvoj, dokler si Resident.",
 ];

@@ -165,4 +165,8 @@ export const M = [
   "iyi haber: {nr} numaralı siparişin kargoya verildi.",
   "iyi haber: {nr} numaralı siparişinin ilk kısmı kargoya verildi. Kalanı başka bir pakette geliyor, yola çıktığında bir e-posta daha alacaksın.",
   "Bu e-postayı ISR Shop'ta sipariş verdiğin için aldın.",
+  "Misafir slotun artık ek bir Resident slotu",
+  "artık Resident DJ'sin, bu yüzden {date} (İbiza saati) tarihli misafir slotunu iptal ettik. Bunun yerine, normal slotlarına ek olarak kendi seviyende bir ek Resident slotu alıyorsun.",
+  "artık Resident DJ'sin, bu yüzden misafir rezervasyon bağlantın artık geçerli değil. Bunun yerine, normal slotlarına ek olarak kendi seviyende bir ek Resident slotu alıyorsun.",
+  "Sana uygun olduğunda Mission Control'den rezerve et. Resident olduğun sürece senindir.",
 ];

@@ -165,4 +165,8 @@ export const M = [
   "jó hír: a(z) {nr} rendelésedet feladtuk.",
   "jó hír: a(z) {nr} rendelésed első részét feladtuk. A többi egy másik csomagban érkezik, és újabb e-mailt kapsz, amikor úton van.",
   "Azért kaptad ezt az e-mailt, mert rendeltél az ISR Shopban.",
+  "A vendégslotod mostantól egy extra Resident slot",
+  "mostantól Resident DJ vagy, ezért töröltük a vendégslotodat: {date} (ibizai idő). Helyette kapsz egy extra Resident slotot a saját szinteden, a szokásos slotjaidon felül.",
+  "mostantól Resident DJ vagy, ezért a vendégfoglalási linked már nem érvényes. Helyette kapsz egy extra Resident slotot a saját szinteden, a szokásos slotjaidon felül.",
+  "Foglald le a Mission Controlban, amikor neked megfelel. A tiéd marad, amíg Resident vagy.",
 ];

@@ -191,4 +191,8 @@ export const KEYS = [
   "good news: your order {nr} has been shipped.",
   "good news: the first part of your order {nr} has been shipped. The rest comes in another parcel, and you will get another email when it is on its way.",
   "You got this email because you placed an order in the ISR Shop.",
+  "Your guest slot is now an extra Resident slot",
+  "you're a Resident DJ now, so we have cancelled your guest slot on {date} (Ibiza time). Instead, you get one extra Resident slot in your tier, on top of your regular slots.",
+  "you're a Resident DJ now, so your guest booking link is no longer valid. Instead, you get one extra Resident slot in your tier, on top of your regular slots.",
+  "Book it in Mission Control whenever it suits you. It stays yours as long as you are a Resident.",
 ];

@@ -767,8 +767,8 @@ class Archive:
         the guest. The caption goes over exactly as the guest typed it. The poster run then works from the row as before:
         poster, Buffer post 3 days before the show. A guest whose show already has a row there (sent the old form before it
         closed, same e-mail or DJ name, at most 3 days off) gets no second one: the document is only linked to that row."""
-        todo = self.query("guestPromo", "status", "new")
-        if not todo:
+        todo, void = self.query("guestPromo", "status", "new"), self.query("guestPromo", "status", "void")
+        if not todo and not void:
             return 0, 0
         res_sheet, res_tab = self.sheet, self.tab
         self.sheet, self.tab = conf.get("guestPromoSheetId") or GUEST_PROMO_SHEET_ID, "'" + (conf.get("guestPromoSheetTab") or SHEET_TAB) + "'"
@@ -776,6 +776,10 @@ class Archive:
         copied = rows = 0
         today = dt.datetime.now(ZoneInfo(TZ_NAME)).date().isoformat()
         try:
+            for gid, p in void:  # guest slot cancelled, the guest is a resident now (scripts/guest_reminders.py)
+                if p.get("sheetRow"):
+                    self.promo_void(str(p["sheetRow"]).lstrip("G"), self.get(f"guests/{gid}") or {})
+                self.patch(f"guestPromo/{gid}", {"status": "cancelled"})
             old = None
             for gid, p in sorted(todo, key=lambda x: str(x[1].get("t") or "")):
                 g = self.get(f"guests/{gid}") or {}
@@ -820,12 +824,12 @@ class Archive:
             self.sheet, self.tab = res_sheet, res_tab
         return copied, rows
 
-    def promo_void(self, row, g, day, hm):
+    def promo_void(self, row, g, day="", hm=""):
         """Marks a promotion row as void (column J), so nobody posts a poster with the old date. Only if it is still this guest's row."""
         got = self.g.get(f"{SHEETS}/v4/spreadsheets/{self.sheet}/values/{self.tab}!B{row}", timeout=60); got.raise_for_status()
         mail = str(((got.json().get("values") or [[""]])[0] or [""])[0]).strip().lower()
         if mail and mail == (g.get("email") or "").strip().lower():
-            self.write(f"J{row}", [[f"ENTFÄLLT, ersetzt durch Supporter-Slot {'.'.join(reversed(day.split('-')))} {hm}"]])
+            self.write(f"J{row}", [[f"ENTFÄLLT, ersetzt durch Supporter-Slot {'.'.join(reversed(day.split('-')))} {hm}" if day else "ENTFÄLLT, Gast-Slot storniert (Resident geworden)"]])
 
     def guest_promo_rows(self):
         """Rows of "1. Guest Promotion" as old_promo_rows gives them (B e-mail, C DJ name, F caption, G day; rows as "G<row>")."""

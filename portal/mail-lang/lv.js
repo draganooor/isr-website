@@ -165,4 +165,8 @@ export const M = [
   "labas ziņas: tavs pasūtījums {nr} ir nosūtīts.",
   "labas ziņas: tava pasūtījuma {nr} pirmā daļa ir nosūtīta. Pārējais nāks citā pakā, un tu saņemsi vēl vienu e-pastu, kad tā būs ceļā.",
   "Tu saņēmi šo e-pastu, jo veici pasūtījumu ISR Shop.",
+  "Tavs viesa slots tagad ir papildu Resident slots",
+  "tagad tu esi Resident DJ, tāpēc mēs atcēlām tavu viesa slotu {date} (pēc Ibizas laika). Tā vietā tu saņem vienu papildu Resident slotu savā līmenī, papildus saviem parastajiem slotiem.",
+  "tagad tu esi Resident DJ, tāpēc tava viesa rezervācijas saite vairs nav derīga. Tās vietā tu saņem vienu papildu Resident slotu savā līmenī, papildus saviem parastajiem slotiem.",
+  "Rezervē to Mission Control, kad tev ērti. Tas ir tavs, kamēr esi Resident.",
 ];

@@ -165,4 +165,8 @@ export const M = [
   "buone notizie: il tuo ordine {nr} è stato spedito.",
   "buone notizie: la prima parte del tuo ordine {nr} è stata spedita. Il resto arriva in un altro pacco e riceverai un'altra email quando sarà in viaggio.",
   "Ricevi questa email perché hai fatto un ordine nell'ISR Shop.",
+  "Il tuo slot da ospite ora è uno slot Resident extra",
+  "ora sei Resident DJ, quindi abbiamo annullato il tuo slot da ospite del {date} (ora di Ibiza). Al suo posto hai uno slot Resident extra nel tuo livello, in aggiunta ai tuoi slot abituali.",
+  "ora sei Resident DJ, quindi il tuo link di prenotazione da ospite non è più valido. Al suo posto hai uno slot Resident extra nel tuo livello, in aggiunta ai tuoi slot abituali.",
+  "Prenotalo in Mission Control quando ti va bene. È tuo finché sei Resident.",
 ];

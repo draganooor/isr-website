@@ -165,4 +165,8 @@ export const M = [
   "goed nieuws: je bestelling {nr} is verzonden.",
   "goed nieuws: het eerste deel van je bestelling {nr} is verzonden. De rest komt in een ander pakket en je krijgt nog een e-mail zodra dat onderweg is.",
   "Je krijgt deze e-mail omdat je een bestelling hebt geplaatst in de ISR Shop.",
+  "Je gastslot is nu een extra Resident-slot",
+  "je bent nu Resident DJ, dus we hebben je gastslot op {date} (Ibiza-tijd) geannuleerd. In plaats daarvan krijg je één extra Resident-slot binnen je niveau, boven op je gewone slots.",
+  "je bent nu Resident DJ, dus je boekingslink als gast is niet meer geldig. In plaats daarvan krijg je één extra Resident-slot binnen je niveau, boven op je gewone slots.",
+  "Boek het in Mission Control wanneer het jou uitkomt. Het blijft van jou zolang je Resident bent.",
 ];

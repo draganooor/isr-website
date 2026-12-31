@@ -165,4 +165,8 @@ export const M = [
   "head uudised: sinu tellimus {nr} on välja saadetud.",
   "head uudised: sinu tellimuse {nr} esimene osa on välja saadetud. Ülejäänu tuleb teises pakis ja saad veel ühe e-kirja, kui see on teel.",
   "Said selle e-kirja, sest tegid ISR Shopis tellimuse.",
+  "Sinu külalisslot on nüüd lisa-Resident-slot",
+  "oled nüüd Resident DJ, seega tühistasime sinu külalissloti {date} (Ibiza aeg). Selle asemel saad ühe lisa-Resident-sloti oma tasemel, lisaks oma tavalistele slotidele.",
+  "oled nüüd Resident DJ, seega sinu külalise broneerimislink enam ei kehti. Selle asemel saad ühe lisa-Resident-sloti oma tasemel, lisaks oma tavalistele slotidele.",
+  "Broneeri see Mission Controlis, millal sulle sobib. See on sinu, kuni oled Resident.",
 ];

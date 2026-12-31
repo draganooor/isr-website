@@ -11,12 +11,17 @@ reminder then comes 7 days later. Entries without mailN (accepted before this fi
 "A guest is a guest and a resident is a resident" (Dragan 31.12.2026): whoever becomes a resident before booking loses the guest
 link, leaves the list (status "resident", no more of these mails) and gets one extra slot in their tier instead, on top of its
 limit: access/{uid}.guestSlotFrom = first month, counted like a prize-wheel extra slot (booking_rules.mjs, resident/app.js).
-A guest slot that is booked already stays."""
+A guest slot that is booked already is cancelled for the same extra slot if they become a resident within 21 days of the
+acceptance (slot, calendar event, promotion row); a booked supporter slot stays and brings no extra slot. The DJ gets the
+"extraSlot" mail (portal/notice-mail.js) in both cases."""
 import datetime as dt
+import hashlib
 from zoneinfo import ZoneInfo
 from paypal_donations import FS, render, mail_lang, SITE, GUEST_FROM
 
 STEP, MAILS = dt.timedelta(days=7), 3
+# became residents within their 21 days, but before this rule was live (names confirmed by Dragan on the merge card): sha256(gid)[:16]
+LATE = {"24527d0ecbc355d8", "c3d90ac82cb40414", "de406aba60b131a1"}
 TZ = ZoneInfo("Europe/Madrid")
 
 
@@ -57,6 +62,56 @@ def close(fs, books):
             fs.set(f"guestBook/{k}", {"status": "expired"})
 
 
+def extra_slot(fs, uid, a, gid, now):
+    """One extra slot on top of the tier's limit, once per login. False if the login already got one for another entry."""
+    if a.get("guestSlotFrom"):
+        return a.get("guestSlotGid") == gid
+    fs.set(f"access/{uid}", {"guestSlotFrom": now.astimezone(TZ).strftime("%Y-%m"), "guestSlotGid": gid})
+    return True
+
+
+def tell(fs, a, g, now, date=""):
+    """The DJ is a resident now: gold look, from the resident address."""
+    to = a.get("email") or g["email"]
+    fs.add("mail", {"to": to, "kind": "guest-extra-slot", "t": now, "message": render(
+        "extraSlot", name=a.get("name") or g.get("name"), date=date, site=SITE, lang=mail_lang(fs, to))})
+
+
+def booked_guests(fs, now):
+    """Guest slots of guests who became residents within 21 days of the acceptance: cancelled, extra slot instead."""
+    n, today = 0, now.astimezone(TZ).date().isoformat()
+    for gid, g in fs.query("guests", "status", "booked"):
+        ok = _t(g.get("approvedAt"))
+        if g.get("test") or not g.get("email") or not ok or g.get("bookedBy") != "portal" or g.get("bookedKind") != "guest" \
+                or (g.get("airDate") or "") <= today:
+            continue
+        if now - ok > STEP * MAILS and hashlib.sha256(gid.encode()).hexdigest()[:16] not in LATE:
+            continue
+        res = resident_login(fs, gid, g)
+        if not res:
+            continue
+        books = {k: fs.get(f"guestBook/{k}") or {} for k in (g.get("supporterKey"), g.get("bookKey")) if k}
+        if any(b.get("status") == "booked" and (b.get("kind") or "").startswith("supporter") for b in books.values()):
+            continue  # a supporter slot booked in this very minute
+        sid = (books.get(g.get("bookKey")) or {}).get("slot")
+        slot = fs.get(f"slots/{sid}") if sid else None
+        if slot and (slot.get("guestKey") != g["bookKey"] or slot.get("kind") != "guest"):
+            continue
+        uid, a = res
+        if not extra_slot(fs, uid, a, gid, now):
+            continue
+        if slot:  # the calendar sync then removes the event
+            fs.s.delete(f"{fs.base}/slots/{sid}", timeout=30).raise_for_status()
+        for k in books:
+            fs.set(f"guestBook/{k}", {"status": "expired"})
+        if fs.get(f"guestPromo/{gid}"):
+            fs.set(f"guestPromo/{gid}", {"status": "void"})  # archive_drive.guest_promotion marks the row, no poster
+        fs.set(f"guests/{gid}", {"status": "resident", "residentAt": now, "airDate": "", "airTime": "", "calId": "", "sheetStatus": ""})
+        d, h = dt.date.fromisoformat(g["airDate"]), int(g["airTime"][:2])
+        tell(fs, a, g, now, f"{d:%A}, {d.day} {d:%B %Y}, {h:02d}:00 – {(h + 1) % 24:02d}:00"); n += 1
+    return n
+
+
 def run(s, project, now=None):
     fs = FS(s, project)
     now = now or dt.datetime.now(dt.timezone.utc)
@@ -71,10 +126,11 @@ def run(s, project, now=None):
             if booked(books):  # booked in this very minute: the calendar sync takes it over next time
                 continue
             uid, a = res
-            if not a.get("guestSlotFrom"):  # once per login
-                fs.set(f"access/{uid}", {"guestSlotFrom": now.astimezone(TZ).strftime("%Y-%m"), "guestSlotGid": gid})
+            got = extra_slot(fs, uid, a, gid, now)
             close(fs, books)
             fs.set(f"guests/{gid}", {"status": "resident", "residentAt": now}); moved += 1
+            if got:
+                tell(fs, a, g, now)
             continue
         n, last = int(g.get("mailN") or 0), _t(g.get("mailAt"))
         if not n or not last:
@@ -103,4 +159,5 @@ def run(s, project, now=None):
             kind, msg = "guest-accept", render("accept", cfg={**cfg, "guestLink": link}, **base)
         fs.set(f"guests/{gid}", {"mailN": n + 1, "mailAt": now})  # mark first: never two reminders
         fs.add("mail", {**GUEST_FROM, "to": g["email"], "kind": kind, "t": now, "message": msg}); sent += 1
-    return f"guest reminders: {sent} sent, {expired} links expired, {moved} residents by now: extra slot instead"
+    cancelled = booked_guests(fs, now)
+    return f"guest reminders: {sent} sent, {expired} links expired, {moved} residents by now: extra slot instead, {cancelled} booked guest slots turned into one"
