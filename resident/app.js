@@ -688,7 +688,7 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=74"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=75"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
@@ -1151,8 +1151,11 @@ const PLAN = () => planFor(SLOTCFG, acc?.profile, acc?.tier || TIER, acc?.profil
 // the DJ likes; Dragan 19.12.2026: from the month after the win on). Bookings above the tier's limit in any month since the first win use
 // them up; whatever is left can go on top of any month. Same count as scripts/booking_rules.mjs (server limit).
 let WINS = [];  // per extra slot won: the first month it can be used for, "YYYY-MM" (resident/wheel.js)
+// A guest who became a resident before booking their guest slot gets one extra slot in their tier instead (Dragan 31.12.2026,
+// scripts/guest_reminders.py: access/{uid}.guestSlotFrom = first month): the same kind of credit
+const CREDITS = () => acc?.guestSlotFrom ? [...WINS, acc.guestSlotFrom] : WINS;
 function wheelCredit() {
-  const pool = [...WINS].sort(), used = {};
+  const pool = [...CREDITS()].sort(), used = {};
   if (pool.length) {
     const plan = PLAN(), w = perWeek(plan), base = tierMax(SLOTCFG, plan), by = {};
     LIMMINE().forEach(x => { const m = x.date.slice(0, 7); if (m >= pool[0]) (by[m] ||= []).push(x.date); });
@@ -1282,9 +1285,9 @@ function drawTimes() {
 $("#bCal").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { SEL = b.dataset.day; drawCal(); } });
 function tierInfo() {
   const month = ibizaNow().date.slice(0, 7), cr = wheelCredit(), max = maxFor(month) && maxFor(month) - cr.freeFor(month), used = LIMMINE().filter(m => m.date.slice(0, 7) === month).length;
-  const nb = cr.left ? tn(cr.left, "{n} extra slot left, book it whenever you like", "{n} extra slots left, book them whenever you like") + " 🎡" : "";
+  const nb = cr.left ? tn(cr.left, "{n} extra slot left, book it whenever you like", "{n} extra slots left, book them whenever you like") + (acc?.guestSlotFrom ? "" : " 🎡") : "";
   const pw = perWeek(PLAN()), wUsed = LIMMINE().filter(m => mondayOf(m.date) === mondayOf(ibizaNow().date)).length;
-  $("#bTier").textContent = (pw ? t("You can book 1 slot per week ({used} booked this week).", { used: wUsed }) + " " : "") + (max ? tn(max, "You can book {n} slot this month ({used} booked).", "You can book {n} slots this month ({used} booked).", { used }) + " " : "") + (nb ? t("Prize wheel: {list}.", { list: nb }) + " " : "") + t("Slots can be booked from Tuesday of next week on (Mondays are reserved).");
+  $("#bTier").textContent = (pw ? t("You can book 1 slot per week ({used} booked this week).", { used: wUsed }) + " " : "") + (max ? tn(max, "You can book {n} slot this month ({used} booked).", "You can book {n} slots this month ({used} booked).", { used }) + " " : "") + (nb ? (acc?.guestSlotFrom ? nb[0].toUpperCase() + nb.slice(1) + "." : t("Prize wheel: {list}.", { list: nb })) + " " : "") + t("Slots can be booked from Tuesday of next week on (Mondays are reserved).");
 }
 $("#bPrev").addEventListener("click", () => { MONTH = addDays(MONTH + "-01", -1).slice(0, 7); SEL = null; watchWeek(); });
 $("#bNext").addEventListener("click", () => { MONTH = addDays(monthEnd(MONTH), 1).slice(0, 7); SEL = null; watchWeek(); });
@@ -1300,8 +1303,9 @@ document.addEventListener("click", async e => {
     // a booking above the tier's limit uses a prize-wheel extra slot (Dragan 19.12.2026): it comes on top of the regular
     // slots of that month and needs an active residency; scripts/booking_rules.py cancels it if the login gets locked
     const pw = perWeek(PLAN()), base = tierMax(SLOTCFG, PLAN());
-    const extra = WINS.length > 0 && (pw ? LIMMINE().filter(m => mondayOf(m.date) === mondayOf(date)).length >= pw : !!base && used >= base);
-    if (!confirm(t("Book {day}, {hour} (Ibiza time)?", { day: dayLabel(date), hour: hourLabel(hour) }) + (extra ? "\n\n🎡 " + t("This is your extra slot from the prize wheel. It needs an active residency: if your residency ends before this date, the extra slot is cancelled.") : ""))) return;
+    const extra = CREDITS().length > 0 && (pw ? LIMMINE().filter(m => mondayOf(m.date) === mondayOf(date)).length >= pw : !!base && used >= base);
+    if (!confirm(t("Book {day}, {hour} (Ibiza time)?", { day: dayLabel(date), hour: hourLabel(hour) }) + (extra ? (acc.guestSlotFrom ? "\n\n" + t("You get one extra slot as a credit that never expires. Book it in Book Your Slot whenever you like, on top of your regular slot that month. It needs an active residency: if your residency ends, a booked extra slot is cancelled.")
+      : "\n\n🎡 " + t("This is your extra slot from the prize wheel. It needs an active residency: if your residency ends before this date, the extra slot is cancelled.")) : ""))) return;
     b.disabled = true;
     try {
       await fsM.runTransaction(db, async tx => {

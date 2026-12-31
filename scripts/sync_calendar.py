@@ -700,6 +700,11 @@ def main():
             print(resident_invites.run(s, project))
         except Exception as e:
             print("resident invites failed:", e)
+        try:  # accepted guests without a booking: reminders on day 7 and 14, the link ends on day 21 (guest_reminders.py)
+            import guest_reminders
+            print(guest_reminders.run(s, project))
+        except Exception as e:
+            print("guest reminders failed:", e)
         try:  # show archive as PayPal subscription: plan, check subscriptions (paypal_archive.py)
             import paypal_archive
             print(paypal_archive.run(s, project))

@@ -695,7 +695,7 @@ class Archive:
                 self.patch(f"guests/{gid}", {"sheetRow": int(_val(d["document"]["fields"]["sheetRow"])) - 1})
 
     GUEST_LABEL = {"new": "Neu", "approved": "Zugesagt", "booked": "Gebucht", "done": "Programmiert", "declined": "Abgelehnt",
-                   "replaced": "Ersetzt durch Supporter-Slot"}
+                   "replaced": "Ersetzt durch Supporter-Slot", "expired": "Verfallen (nicht gebucht)", "resident": "Resident geworden, Extra-Slot statt Gast-Slot"}
 
     def guests(self, conf):
         """Accepted guest DJs from /guest: as soon as ISR taps "Annehmen", mix + portrait go into the guest folders and

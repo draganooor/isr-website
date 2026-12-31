@@ -38,7 +38,7 @@ async function hasArea(x) {
   if (!x.uid) return false;
   const d = await fsM.getDoc(fsM.doc(db, "access", x.uid)), a = d.exists() ? d.data() : null;
   if (!a || a.role !== "guest" || a.disabled || a.bookKey) return false;
-  const yes = g => ["approved", "booked", "done"].includes(g.status);
+  const yes = g => ["approved", "booked", "done", "expired", "resident"].includes(g.status);
   if (a.gid && a.gid !== x.id) { const g = await fsM.getDoc(fsM.doc(db, "guests", a.gid)); if (g.exists() && yes(g.data())) return false; }
   return !(await fsM.getDocs(fsM.query(fsM.collection(db, "guests"), fsM.where("uid", "==", x.uid)))).docs.some(g => g.id !== x.id && yes(g.data()));
 }
@@ -69,6 +69,12 @@ async function sendSupporter(x, tier) {
 async function sendDecline(x) {
   await queueMail(db, fsM, "decline", { cfg: MAILCFG, name: x.name, title: x.title, site: SITE }, { ...GUEST_FROM, to: x.email, kind: "guest-decline" });
 }
+// The mail with the booking link goes out 3 times (Dragan 31.12.2026): day 0 from here, day 7 and 14 by itself
+// (scripts/guest_reminders.py), then the guest leaves the list; the link ends 7 days after the last mail. mailN/mailAt count them.
+const MAILS = 3, WEEK = 7 * 864e5;
+const mailed = n => ({ mailN: n, mailAt: fsM.serverTimestamp() });
+const plusWeek = x => x.mailAt?.toDate ? fmtTs({ toDate: () => new Date(x.mailAt.toDate().getTime() + WEEK) }).replace(/,.*/, "") : "";
+const mailNote = x => x.mailN ? ` <b>Mail ${x.mailN} von ${MAILS}</b> geschickt ${esc(fmtTs(x.mailAt))}, nächste automatisch am ${esc(plusWeek(x))}, wenn bis dahin nichts gebucht ist.` : "";
 async function dropFiles(x) {
   for (const p of [x.path, x.photoPath].filter(Boolean))
     await stM.deleteObject(stM.ref(st, p)).catch(err => { if (err.code !== "storage/object-not-found") throw err; });
@@ -126,9 +132,9 @@ async function render() {
     // Fast-Track mixes (a resident's personal link, Dragan 20.12.2026) always on top: decision about a residency within 3 days
     const nw0 = NEWEST_FIRST ? by("new") : by("new").reverse(),  // default oldest first, so nobody waits longest
       nw = [...nw0.filter(x => x.fastTrack), ...nw0.filter(x => !x.fastTrack)],
-      ok = by("approved"), booked = by("booked").sort((a, b) => (a.airDate + a.airTime) < (b.airDate + b.airTime) ? -1 : 1);
+      wait = by("approved"), ok = wait.filter(x => !(x.mailN >= MAILS)), out = wait.filter(x => x.mailN >= MAILS), booked = by("booked").sort((a, b) => (a.airDate + a.airTime) < (b.airDate + b.airTime) ? -1 : 1);
     // done (aired) first, then declined, each group newest first
-    const old = l.filter(x => x.status === "done" || x.status === "declined").slice(0, 30).sort((a, b) => (a.status === "done" ? 0 : 1) - (b.status === "done" ? 0 : 1));
+    const old = l.filter(x => ["done", "declined", "expired", "resident"].includes(x.status)).slice(0, 30).sort((a, b) => (a.status === "done" ? 0 : 1) - (b.status === "done" ? 0 : 1));
     $("#gSort").textContent = NEWEST_FIRST ? "Neueste zuerst ↓" : "Älteste zuerst ↑";
     $("#nOk").textContent = ok.length ? `(${ok.length})` : "";
     $("#nBooked").textContent = booked.length ? `(${booked.length})` : "";
@@ -142,19 +148,20 @@ async function render() {
       || '<li class="mute">Keine neuen Gast-Mixe.</li>';
     const hours = `<option value="">Stunde…</option>` + [...Array(24).keys()].map(h => `<option value="${pad(h)}:00">${pad(h)}:00</option>`).join("");
     $("#guestsOk").innerHTML = ok.map(x => item(x,
-      `${listen(x)}<button class="btn ghost" data-gresend="${esc(x.id)}">Zusage-Mail erneut senden</button><button class="btn ghost" data-gsup="low" data-gid="${esc(x.id)}">Hat gespendet: unter 20 €</button><button class="btn ghost" data-gsup="high" data-gid="${esc(x.id)}">Hat gespendet: ab 20 €</button>`,
-      `<p class="small">Zusage geschickt ${esc(fmtTs(x.approvedAt))}.${x.supporter ? ` Supporter-Link (${x.supporter === "high" ? "ab" : "unter"} 20 €) geschickt ${esc(fmtTs(x.supporterAt))}.` : ""} Sobald er über seinen Link in der Mail bucht (bei älteren Zusagen: in Koalendar mit <b>${esc(x.email)}</b>), erscheint der Termin hier automatisch.</p>
+      `${listen(x)}<button class="btn ghost" data-gresend="${esc(x.id)}">${x.supporter ? "Supporter-Link" : "Zusage-Mail"} jetzt erneut senden</button><button class="btn ghost" data-gsup="low" data-gid="${esc(x.id)}">Hat gespendet: unter 20 €</button><button class="btn ghost" data-gsup="high" data-gid="${esc(x.id)}">Hat gespendet: ab 20 €</button>`,
+      `<p class="small">Zusage geschickt ${esc(fmtTs(x.approvedAt))}.${x.supporter ? ` Supporter-Link (${x.supporter === "high" ? "ab" : "unter"} 20 €) geschickt ${esc(fmtTs(x.supporterAt))}.` : ""}${mailNote(x)} Sobald er über seinen Link in der Mail bucht (bei älteren Zusagen: in Koalendar mit <b>${esc(x.email)}</b>), erscheint der Termin hier automatisch.</p>
       <details><summary class="small">Mit anderer E-Mail gebucht? Termin von Hand eintragen</summary>
         <div class="row"><div><input type="date" data-gdate="${esc(x.id)}"></div><div><select data-ghour="${esc(x.id)}">${hours}</select></div></div>
         <div class="actions"><button class="btn ghost" data-gsetdate="${esc(x.id)}">Termin speichern</button></div></details>`,
-      badge("Angenommen", "ok") + (x.supporter ? " " + badge("Supporter-Link", "sup") : ""))).join("")
+      badge("Angenommen", "ok") + (x.mailN ? " " + badge(`Mail ${x.mailN} von ${MAILS}`, "") : "") + (x.supporter ? " " + badge("Supporter-Link", "sup") : ""))).join("")
       || '<li class="mute">Niemand wartet auf eine Buchung.</li>';
+    if (out.length) $("#guestsOk").insertAdjacentHTML("beforeend", `<li class="mute small">Nach ${MAILS} Mails aus der Liste, können noch buchen bis: ${out.map(x => `${esc(x.name)} (${esc(plusWeek(x))})`).join(", ")}</li>`);
     $("#guestsBooked").innerHTML = booked.map(x => item(x,
       `<button class="btn" data-gdl="${esc(x.id)}">Herunterladen</button>${x.caption ? `<button class="btn ghost" data-gcopy="${esc(x.id)}">Caption kopieren</button>` : ""}${x.driveLink ? `<a class="btn ghost" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}<button class="btn ghost" data-gaired="${esc(x.id)}">Programmiert ✓</button>${x.supporterKind ? "" : `<button class="btn ghost" data-gsup="low" data-gid="${esc(x.id)}">Hat gespendet: unter 20 €</button><button class="btn ghost" data-gsup="high" data-gid="${esc(x.id)}">Hat gespendet: ab 20 €</button>`}`,
       `<p class="small">Sendetermin <b>${esc(fmtDate(x.airDate))} · ${esc(x.airTime)} Uhr</b> (Ibiza-Zeit)</p>`,
       badge(`Gebucht · ${esc(fmtDate(x.airDate))} ${esc(x.airTime)}`, "book"))).join("")
       || '<li class="mute">Noch keine gebuchten Gast-Shows.</li>';
-    $("#guestsOld").innerHTML = old.map(x => `<li class="gdone"><b>${esc(x.name)}</b> · ${esc(x.title)} ${x.status === "declined" ? badge("Abgelehnt", "no") : badge("Gesendet " + esc(fmtDate(x.airDate)), "ok")}${x.driveLink ? ` <a class="small" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}</li>`).join("")
+    $("#guestsOld").innerHTML = old.map(x => `<li class="gdone"><b>${esc(x.name)}</b> · ${esc(x.title)} ${x.status === "declined" ? badge("Abgelehnt", "no") : x.status === "resident" ? badge("Resident geworden, Extra-Slot", "ok") : x.status === "expired" ? badge("Nicht gebucht, verfallen", "no") : badge("Gesendet " + esc(fmtDate(x.airDate)), "ok")}${x.driveLink ? ` <a class="small" href="${esc(x.driveLink)}" target="_blank" rel="noopener">In Drive</a>` : ""}</li>`).join("")
       || '<li class="mute">Noch nichts.</li>';
     for (const img of document.querySelectorAll("[data-gimg]")) {
       const u = await url(G[img.dataset.gimg].photoPath).catch(() => "");
@@ -181,7 +188,7 @@ document.addEventListener("click", async e => {
     t.disabled = true;
     try {
       await sendSupporter(x, tier);
-      await fsM.updateDoc(fsM.doc(db, "guests", x.id), { supporter: tier, supporterAt: fsM.serverTimestamp(), supporterBy: "admin" });
+      await fsM.updateDoc(fsM.doc(db, "guests", x.id), { supporter: tier, supporterAt: fsM.serverTimestamp(), supporterBy: "admin", ...mailed(1) });
       await fsM.updateDoc(fsM.doc(db, "donations", t.dataset.gdonfor), { status: "sent", guest: x.id, tier });
     } catch (err) { t.disabled = false; alert(niceError(err, true)); }
     return;
@@ -206,21 +213,26 @@ document.addEventListener("click", async e => {
     if (d.gaccept) {
       if (!confirm(`${x.name} annehmen? Die Zusage-Mail mit dem Buchungslink geht an ${x.email}.` + (x.imported ? " Er steht schon im Sheet, es kommt keine zweite Zeile dazu." : ""))) return;
       t.disabled = true; await sendAccept(x);
-      await fsM.updateDoc(fsM.doc(db, "guests", id), { status: "approved", approvedAt: fsM.serverTimestamp() });
+      await fsM.updateDoc(fsM.doc(db, "guests", id), { status: "approved", approvedAt: fsM.serverTimestamp(), ...mailed(1) });
     }
     if (d.gfast) {  // Fast-Track yes: the resident invitation goes out right away (not 3 days later, resident_invites.py)
       if (!confirm(`${x.name} als Resident einladen? Die Resident-Einladung mit dem Mission-Control-Link geht sofort an ${x.email}. Er kann dort auch seine Gast-Show buchen.`)) return;
       t.disabled = true;
       const mc = await bookLink(x, "guest");
-      await fsM.updateDoc(fsM.doc(db, "guests", id), { status: "approved", approvedAt: fsM.serverTimestamp(), residentInviteAt: fsM.serverTimestamp(), fastTrackYesAt: fsM.serverTimestamp() });
+      await fsM.updateDoc(fsM.doc(db, "guests", id), { status: "approved", approvedAt: fsM.serverTimestamp(), residentInviteAt: fsM.serverTimestamp(), fastTrackYesAt: fsM.serverTimestamp(), ...mailed(1) });
       await queueMail(db, fsM, "resident", { cfg: MAILCFG, name: x.name, title: x.title, site: SITE, mc }, { ...GUEST_FROM, to: x.email, kind: "guest-resident-invite" });
     }
     if (d.gsup) {
       if (!confirm(`${x.name} hat ${d.gsup === "high" ? "20 € oder mehr" : "unter 20 €"} gespendet? Der passende Supporter-Link geht an ${x.email}.`)) return;
       t.disabled = true; await sendSupporter(x, d.gsup);
-      await fsM.updateDoc(fsM.doc(db, "guests", id), { supporter: d.gsup, supporterAt: fsM.serverTimestamp(), supporterBy: "admin" });
+      await fsM.updateDoc(fsM.doc(db, "guests", id), { supporter: d.gsup, supporterAt: fsM.serverTimestamp(), supporterBy: "admin", ...mailed(1) });
     }
-    if (d.gresend) { t.disabled = true; await sendAccept(x); t.textContent = "Gesendet ✓"; }
+    if (d.gresend) {  // whoever has donated gets the supporter link again, never the normal guest link
+      const n = (x.mailN || 1) + 1;
+      if (n >= MAILS && !confirm(`Das ist die letzte Mail an ${x.name}. Danach verschwindet der Eintrag aus der Liste, der Link gilt noch 7 Tage.`)) return;
+      t.disabled = true; await (x.supporter ? sendSupporter(x, x.supporter) : sendAccept(x)); t.textContent = "Gesendet ✓";
+      await fsM.updateDoc(fsM.doc(db, "guests", id), mailed(n));
+    }
     if (d.gdecline) {
       const area = await hasArea(x), byMail = DECLINE_MAIL_ALWAYS || !area;
       if (!confirm(!byMail ? `Mix von ${x.name} ablehnen? Die Absage steht dann nur im eigenen Bereich des DJs in Mission Control, es geht keine Mail raus. Mix und Foto werden gelöscht, ins Sheet kommt nichts.` : x.imported ? `Mix von ${x.name} ablehnen? Die Absage-Mail geht an ${x.email}. Nur die Kopie hier wird gelöscht, Drive und Sheet bleiben, wie sie sind.`

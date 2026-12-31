@@ -435,7 +435,7 @@ def sources(db, s, fs, ar, first):
         real = next((x.strip() for x in m["names"] if x and x.strip()), "")
         db.add(e, "Patreon", "Resident" if p else "Ex-Resident", since=m.get("first") or m.get("joined") or "", n=real, dj=names.get(m["id"]))
     for _, x in all_docs(s, fs, "guests"):
-        if x.get("status") in ("approved", "booked", "done") and x.get("email"):
+        if x.get("status") in ("approved", "booked", "done", "expired", "resident") and x.get("email"):
             db.add(x["email"], "Gast", "Gast", since=str(x.get("t") or "")[:10], dj=x.get("name"), ig=x.get("instagram"))
     return acc
 
