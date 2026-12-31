@@ -7,7 +7,7 @@
 // The test login keeps its answer in this browser only (until the next test reset).
 import { db, fsM, esc } from "./fb.js";
 
-export const READY = { android: true, ios: false };
+export const READY = { android: true, ios: true };
 const STORE = {
   android: ["Android", "Google Play", "https://play.google.com/store/apps/details?id=com.icreo.ibizastardustradio1"],
   ios: ["iPhone", "App Store", "https://apps.apple.com/app/ibiza-stardust-radio/id6444895307"],
