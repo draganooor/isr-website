@@ -365,6 +365,12 @@
    "end": "2027-06-17T19:00:00+02:00",
    "fixed": false,
    "ics": "cal/show/dj-bk-20270617T1600.ics"
+  },
+  {
+   "start": "2027-07-01T18:00:00+02:00",
+   "end": "2027-07-01T19:00:00+02:00",
+   "fixed": false,
+   "ics": "cal/show/dj-bk-20270701T1600.ics"
   }
  ],
  "dj-cuccino": [
@@ -1393,14 +1399,6 @@
    "end": "2026-12-31T21:00:00+01:00",
    "fixed": true,
    "ics": "cal/show/mark-birdage-20261231T1900.ics"
-  }
- ],
- "marwood": [
-  {
-   "start": "2026-12-31T17:00:00+01:00",
-   "end": "2026-12-31T18:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/marwood-20261231T1600.ics"
   }
  ],
  "matthew-mares": [
