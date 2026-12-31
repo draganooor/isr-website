@@ -1,6 +1,7 @@
 name: Publish article
 # ISR Stories (Dragan, 16.12.2026): Claude's weekly task writes a short story in our own words and starts this action.
 # Input: the story as JSON (see scripts/build_articles.py), base64-encoded. Checks it, adds it to articles.json, builds the pages, pushes.
+# Then the story goes into the residents' chat in Mission Control (Dragan, 29.12.2026, scripts/story_community.py).
 on:
   workflow_dispatch:
     inputs:
@@ -11,6 +12,8 @@ concurrency: {group: publish-article}
 jobs:
   publish:
     runs-on: ubuntu-latest
+    outputs:
+      slug: ${{ steps.add.outputs.slug }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,14 +21,32 @@ jobs:
           python-version: "3.12"
       - run: pip install -q requests pillow
       - name: Add story
+        id: add
         env:
           ARTICLE_B64: ${{ inputs.article_b64 }}
         run: |
           printf '%s' "$ARTICLE_B64" | base64 -d > /tmp/article.json
           python scripts/build_articles.py --add /tmp/article.json
+          python -c "import json;print('slug=' + json.load(open('/tmp/article.json'))['slug'])" >> "$GITHUB_OUTPUT"
       - run: |
           git config user.name "isr-bot"
           git config user.email "isr-bot@users.noreply.github.com"
           git add articles.json news/
           git commit -m "ISR Story: $(python -c "import json;print(json.load(open('/tmp/article.json'))['title'])")"
           bash scripts/push_with_retry.sh
+  chat:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}   # with the new story; also right when only this job is run again
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth
+      - run: cd scripts && python -u story_community.py "$SLUG"
+        env:
+          SLUG: ${{ needs.publish.outputs.slug }}
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}

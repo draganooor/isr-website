@@ -45,4 +45,5 @@ export const T = [
 /*43*/ "Kodu kullan",
 /*44*/ "Bu kod geçerli değil veya daha önce kullanılmış.",
 /*45*/ "Hediye çeki senin! Tutar birkaç dakika içinde bakiyende görünür.",
+/*46*/ "Yeni mağazamız yakında açılıyor.",
 ];

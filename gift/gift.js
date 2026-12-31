@@ -6,7 +6,7 @@
 // emails. Limits and PayPal client come from public/giftShop, Stripe's payment link per amount from public/giftStripe.
 import { auth, authM, db, fsM, st, stM, $, esc, shrink } from "../portal/fb.js";
 import { toJpeg } from "../portal/photojpeg.js?v=1";
-import { t, LANG, PAYPAL_LOCALE, languageMenu } from "./i18n.js?v=2";
+import { t, LANG, PAYPAL_LOCALE, languageMenu } from "./i18n.js?v=3";
 import { drawCard, eur } from "./card.js?v=2";
 
 // Stripe shows Apple Pay only in Safari / on iOS and Google Pay only in Chromium browsers, so only show the one that can work here.
@@ -61,7 +61,7 @@ async function start() {
   const amounts = [...(test ? [1] : []), ...shop.amounts.map(Number)], min = +shop.min, max = +shop.max, name = who.name;
   main.innerHTML = `<span class="mute small">Ibiza Stardust Radio · ${esc(t("Shop voucher"))}</span>
     <h1>${esc(t("A gift for {name}", { name }))}</h1>
-    <p>${esc(t("Give {name}, resident DJ at Ibiza Stardust Radio, a voucher for our shop with personal merch.", { name }))}</p>
+    <p>${esc(t("Give {name}, resident DJ at Ibiza Stardust Radio, a voucher for our shop with personal merch.", { name }))}${shop.shop ? "" : " " + esc(t("Our new shop opens soon."))}</p>
     <form class="card" id="gForm" novalidate>
       <fieldset style="margin:0"><legend>${esc(t("Choose an amount"))}</legend><div class="amts">${amounts.map(a =>
         `<label><input type="radio" name="amount" value="${a}"${a === 50 ? " checked" : ""}><span>${esc(eur(a))}</span></label>`).join("")}<label class="wide"><input type="radio" name="amount" value="other"><span>${esc(t("Other amount"))}</span></label></div></fieldset>

@@ -6,8 +6,8 @@ gift/gift.js shows the gift card (message, photo), stores the finished picture a
 before the payment: by card through Stripe (pay "card", client_reference_id = id) or with PayPal (custom_id "gift:" + id).
 The id is also the secret code on the card of a surprise. The giver pays exactly the voucher amount, VAT included; ISR bears the
 fees of Stripe and PayPal (Dragan 27.12.2026, both forbid a surcharge). run()
-1. publishes public/giftShop (amounts, limits, open); open together with the mini shop, before that only the test login
-   sees the tab,
+1. publishes public/giftShop (amounts, limits, open, shop). OPEN: every resident sees the tab and the gift page works, on its own since
+   29.12.2026 (Dragan); shop: the ISR Shop takes orders (merch_orders.OPEN), before that the texts say that it opens soon,
 2. checks each new gift with PayPal itself, or takes what stripe_run() found -> status "paid", to = the resident of the link,
 3. emails the card to the giver (then their address is taken off the gift, the resident can read it),
 4. send: true -> uid = the resident, card by email. A surprise (send: false) gets its uid when the resident enters the code in
@@ -28,6 +28,7 @@ import paypal_donations as pp
 
 AMOUNTS = [35, 50, 75, 100, 150]  # euros (Dragan 27.12.2026), or any whole amount from MIN to MAX (same limits in firestore.rules)
 MIN, MAX = 35, 500
+OPEN = True
 TEST_AMOUNT = 1                   # only for the test login (slug isr-test), to try a real payment
 ISR = "info@ibizastardustradio.com"
 
@@ -95,9 +96,10 @@ def deliver(fs, gid, g, now):
         act(fs, "merch", f"Geschenkgutschein über {args['amount']} € erhalten" + (f" von {g['from']}" if g.get("from") else ""), uid=g["uid"],
             slug=who.get("slug"), name=who.get("name"), ref=f"gifts/{gid}")
     if g.get("send") and not g.get("djMailed"):
+        import merch_orders
         email = (fs.get(f"access/{g['to']}") or {}).get("email")
         if email:
-            send_mail(fs, "gift", email, {**args, "card": g["cardUrl"], "from": g.get("from") or "", "message": g.get("message") or "",
+            send_mail(fs, "gift", email, {**args, "card": g["cardUrl"], "from": g.get("from") or "", "message": g.get("message") or "", "shop": merch_orders.OPEN,
                                           "lang": pp.mail_lang(fs, email)}, now)
         fs.set(f"gifts/{gid}", {"djMailed": True})
     return changed
@@ -122,7 +124,7 @@ def run(s, project):
     import merch_orders
     from paypal_push import all_docs, check_order, token
     fs, now, h = pp.FS(s, project), dt.datetime.now(dt.timezone.utc), None
-    shop = {"clientId": client, "open": merch_orders.OPEN, "amounts": AMOUNTS, "min": MIN, "max": MAX}
+    shop = {"clientId": client, "open": OPEN, "shop": merch_orders.OPEN, "amounts": AMOUNTS, "min": MIN, "max": MAX}
     if (fs.get("public/giftShop") or {}).get("rev") != (rev := merch_orders._rev(shop)):
         fs.set("public/giftShop", {**shop, "rev": rev}, merge=False)
     paid = back = failed = 0

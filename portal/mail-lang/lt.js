@@ -156,4 +156,13 @@ export const M = [
   "Dovanoja: {from}",
   "Turi klausimų dėl dovanos? Rašyk info@ibizastardustradio.com.",
   "Ačiū už dovaną!",
+  "Mūsų nauja parduotuvė netrukus atsidarys.",
+  "Tavo užsakymas {nr} patvirtintas",
+  "Ačiū už užsakymą!",
+  "ačiū už tavo užsakymą {nr}. Jis apmokėtas ir dabar keliauja į spaudą. Kai tik siunta bus pakeliui, atsiųsime tau sekimo nuorodą el. paštu.",
+  "Tavo užsakymas {nr} jau pakeliui",
+  "Tavo siunta jau pakeliui",
+  "geros naujienos: tavo užsakymas {nr} išsiųstas.",
+  "geros naujienos: pirmoji tavo užsakymo {nr} dalis išsiųsta. Likusi dalis atkeliaus kitoje siuntoje, o kai ji bus pakeliui, gausi dar vieną laišką.",
+  "Gavai šį laišką, nes pateikei užsakymą ISR Shop.",
 ];

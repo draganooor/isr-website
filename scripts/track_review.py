@@ -193,7 +193,8 @@ def main():
     items = []
     for tid, t in fs_all(s, base, "tracks"):
         items.append({"src": "mc", "id": tid, "status": t.get("status"), "artist": t.get("artist") or t.get("name"), "name": t.get("name"),
-                      "title": t.get("title"), "t": t.get("t"), "path": t.get("path"), "driveId": t.get("driveId"), "plays": t.get("plays")})
+                      "title": t.get("title"), "t": t.get("t"), "path": t.get("path"), "driveId": t.get("driveId"), "plays": t.get("plays"),
+                      "releaseLink": t.get("releaseLink"), "masteredBy": t.get("masteredBy"), "rightsOk": t.get("rightsOk")})
     only_new = os.environ.get("ONLY_NEW") == "1"  # daily pre-selection: only tracks waiting for a decision
     if only_new:
         items = [x for x in items if x["status"] == "new"]

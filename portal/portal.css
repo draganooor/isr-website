@@ -176,3 +176,6 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 .msum{width:100%;border-collapse:collapse;margin:20px 0 8px}
 .msum td{padding:4px 0}
 .msum .sum td{font-weight:500;border-top:1px solid var(--line);padding-top:8px}
+/* shop preview (resident/merch.js LOOK): the note, and the old shop only for those with credit to spend there */
+.mlook{padding:12px 16px;border-radius:12px;background:#fbeee7}
+#oldShop.mold:not(:has(~ #shopCredit:not(.hidden))){display:none}

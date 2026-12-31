@@ -32,6 +32,14 @@ def box(img):
     x0, y0, x1, y1 = b[0] * W, b[1] * H, b[2] * W, b[3] * H
     hc = (y1 - y0) / FACE
     hc = max(hc, (x1 - x0) / 0.6 / AR)  # two faces (duos): both stay in the frame
+    if (y1 - y0) > 0.30 * H and (x1 - x0) < 0.6 * W:
+        # sharp close-ups are fine (Dragan 31.12.2026, Alex Manzo), but the face goes exactly in the middle and as high as
+        # the photo allows: the widest 3:4 frame centred on the face, starting just above the hair (YuNet's box starts at the brows)
+        cx = (x0 + x1) / 2
+        top = max(0.0, y0 - 0.75 * (y1 - y0))
+        hc = min(H - top, 2 * min(cx, W - cx) / AR)
+        wc = hc * AR
+        return [round(cx - wc / 2), round(top), round(wc), round(hc)]
     hc = min(hc, H, W / AR)
     wc = hc * AR
     top = min(max(y0 - TOP * hc, 0), H - hc)

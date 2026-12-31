@@ -37,7 +37,7 @@
   const slugify = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
   const dayStart = () => { const d = new Date(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
   let live = null, chat = [], insta = [], igPosts = [], igHandles = {}, igLink = "https://www.instagram.com/ibizastardustradio", send = null, lastSent = 0;
-  let fb = null, offSet = null;
+  let fb = null, offSet = null, watchGone = () => {};
 
   box.className = "chat"; box.hidden = true;
   box.innerHTML = `<div class="bar"><span class="lbl">Live chat</span><button class="open" aria-expanded="false" aria-controls="chatPanel">Chat</button><div class="tk" aria-label="Latest chat messages"><div class="tr"></div></div></div>
@@ -60,7 +60,14 @@
   const djHandle = () => live && (igHandles[live.slug] || "").toLowerCase();
   const forDj = h => { const me = djHandle(); return Array.isArray(h) && (h.includes("*") || (!!me && h.includes(me))); };
   const djPost = () => { const p = igPosts.filter(p => forDj(p.h)).sort((a, b) => b.t - a.t); return (p.find(x => live && x.t <= live.start) || p[0] || {}).url || ""; };
-  const merged = () => [...chat, ...insta.filter(c => forDj(c.h) && inSet(c.t))].sort((a, b) => a.t - b.t);
+  const merged = () => [...chat, ...insta.filter(c => forDj(c.h) && inSet(c.t))].filter(m => !gone.ids[m.id] && !gone.uids[m.u] && !blocked[m.u]).sort((a, b) => a.t - b.t);
+  // Report a message, block a person (30.12.2026; Apple asks for both in apps with a chat, App Review Guidelines 1.2).
+  // Blocking counts on this device only. Reports go to the admin page (Community), where ISR can hide a message or a
+  // person for everybody (Firestore liveMod/hidden).
+  let blocked = {}, gone = { ids: {}, uids: {} }, myId = "", flag = "", report = null;
+  try { blocked = JSON.parse(store.get("isr-chat-blocked")) || {}; } catch (e) {}
+  const flagBtns = m => !m.u || m.u === myId ? "" : flag !== m.id ? `<button type="button" class="fl" data-f="open" data-id="${esc(m.id)}" aria-label="Report or block">⋯</button>`
+    : `<span class="fls"><button type="button" data-f="report" data-id="${esc(m.id)}">Report</button><button type="button" data-f="block" data-id="${esc(m.id)}">Block ${esc(m.n)}</button></span>`;
   const item = m => `<span class="it">${m.ig ? IG : ""}<b>${esc(m.n)}</b> ${esc(m.m)}</span>`;
   // what stands under the player: "list" = the last three messages, "still" = only the newest,
   // "rotate" = the recent messages one after another every few seconds. Try one with ?chat=list|still|rotate.
@@ -86,8 +93,9 @@
   const refresh = (now) => {
     if (!live) return;
     const list = merged().slice(-MAX_LOG);
-    log.innerHTML = list.map(m => `<li>${m.ig ? IG : ""}<b>${esc(m.n)}</b>${esc(m.m)}<time>${fmt(m.t)}</time></li>`).join("") || '<li class="mute">No messages yet. Be the first!</li>';
-    if (!pn.hidden) log.scrollTop = log.scrollHeight;
+    log.innerHTML = list.map(m => `<li>${m.ig ? IG : ""}<b>${esc(m.n)}</b>${esc(m.m)}<time>${fmt(m.t)}</time>${flagBtns(m)}</li>`).join("") || '<li class="mute">No messages yet. Be the first!</li>';
+    if (Object.keys(blocked).length) log.insertAdjacentHTML("beforeend", '<li class="mute"><button type="button" class="fl" data-f="unblock">Show blocked people again</button></li>');
+    if (!pn.hidden && !flag) log.scrollTop = log.scrollHeight;
     drawTicker();
   };
   const setNote = () => {
@@ -117,6 +125,16 @@
     } else if (live && !(live.end && now < live.end + GRACE)) hide();
     else if (live) setNote();
   });
+  log.addEventListener("click", async e => {
+    const b = e.target.closest("[data-f]"); if (!b) return;
+    const f = b.dataset.f, m = merged().find(x => x.id === b.dataset.id);
+    if (f === "open") { flag = b.dataset.id; refresh(); return; }
+    if (f === "unblock") { blocked = {}; store.set("isr-chat-blocked", "{}"); refresh(); return; }
+    flag = "";
+    if (m && f === "block") { blocked[m.u] = 1; store.set("isr-chat-blocked", JSON.stringify(blocked)); note.textContent = `You won't see messages from ${m.n} any more.`; }
+    if (m && f === "report") { b.disabled = true; try { await report(m); note.textContent = "Thank you. We'll look at the message."; } catch (e2) { note.textContent = "Couldn't send right now. Please try again in a moment."; } }
+    refresh();
+  });
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const nick = me ? me.name : tidy(nickIn.value), msg = tidy(msgIn.value), err = check(nick, msg);
@@ -139,7 +157,7 @@
       const hs = h => Array.isArray(h) ? h.map(x => String(x).toLowerCase()) : [];
       igPosts = (d.posts || []).filter(p => p && safeUrl(p.url)).map(p => ({ url: p.url, h: hs(p.h), t: Date.parse(p.ts) || 0 }));
       insta = (d.items || []).filter(c => c && c.user && c.text && !isBad(c.text) && !isBad(c.user)).slice(0, 1000)
-        .map(c => ({ id: "ig" + c.id, n: "@" + String(c.user).slice(0, 30), m: tidy(c.text).slice(0, 200), t: Date.parse(c.ts) || 0, ig: true, h: hs(c.h) }));
+        .map(c => ({ id: "ig" + c.id, n: "@" + String(c.user).slice(0, 30), u: "ig:" + String(c.user).slice(0, 30).toLowerCase(), m: tidy(c.text).slice(0, 200), t: Date.parse(c.ts) || 0, ig: true, h: hs(c.h) }));
       setNote(); refresh();
     } catch (e) {}
   }
@@ -153,6 +171,7 @@
     await auth.authStateReady();
     const user = async () => auth.currentUser || (await signInAnonymously(auth)).user;
     onAuthStateChanged(auth, async u => {
+      myId = u ? u.uid : "";
       if (!u || u.isAnonymous) { setMe(null); return; }
       try {
         const fs = await import(FB_SDK + "firebase-firestore.js");
@@ -162,6 +181,15 @@
       } catch (e) { setMe(null); }
     });
     fb = { db, base, user };
+    const store2 = async () => { const fs = await import(FB_SDK + "firebase-firestore.js"); return { fs, d: fs.getFirestore(app) }; };
+    // one report per person and message (the id), so nobody can flood the admin page with the same one
+    report = async m => {
+      const u = await user(), { fs, d } = await store2(), id = m.id.slice(0, 40);
+      await fs.setDoc(fs.doc(d, "communityReports", `live_${u.uid}_${id}`), { by: u.uid, byName: "", uid: m.u, slug: "", name: m.n, ch: "live:" + live.id, msg: id, text: m.m, img: "", t: fs.serverTimestamp() });
+    };
+    // what ISR has hidden for everybody; only looked up once there are messages to show
+    watchGone = () => { watchGone = () => {}; store2().then(({ fs, d }) => fs.onSnapshot(fs.doc(d, "liveMod", "hidden"), s => { const v = s.data() || {}; gone = { ids: v.ids || {}, uids: v.uids || {} }; refresh(); }, () => {})).catch(() => {}); };
+    if (chat.length) watchGone();
     send = async (n, m) => {
       const u = await user(), id = live.id;
       const key = db.push(db.ref(base, "chat/" + id)).key;
@@ -178,7 +206,7 @@
     const add = db.onChildAdded(q, s => {
       if (!live || live.id !== id) return;
       const v = s.val() || {}; if (typeof v.m !== "string" || typeof v.n !== "string" || chat.some(c => c.id === s.key)) return; if (isBad(v.m) || isBad(v.n) || hasLink(v.m)) return;
-      chat.push({ id: s.key, n: v.n, m: v.m, t: +v.t || Date.now() }); chat.sort((a, b) => a.t - b.t); chat = chat.slice(-MAX_LOG); refresh();
+      chat.push({ id: s.key, n: v.n, m: v.m, u: String(v.u || ""), t: +v.t || Date.now() }); chat.sort((a, b) => a.t - b.t); chat = chat.slice(-MAX_LOG); watchGone(); refresh();
     });
     const rem = db.onChildRemoved(q, s => { chat = chat.filter(c => c.id !== s.key); refresh(true); });
     offSet = () => { add(); rem(); };

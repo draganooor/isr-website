@@ -132,4 +132,5 @@ export const G = {
 "Link copied ✓": "Đã sao chép liên kết ✓",
 "This file can't be used as a photo. Please choose a JPG or PNG.": "Không thể dùng tệp này làm ảnh. Vui lòng chọn JPG hoặc PNG.",
 "Checking \"{name}\"…": "Đang kiểm tra \"{name}\"…",
+"This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.": "File âm thanh này bị hỏng hoặc không đầy đủ (chỉ có {min} phút nhạc). Hãy xuất lại bản mix của bạn và chọn file mới.",
 };

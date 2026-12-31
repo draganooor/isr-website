@@ -156,4 +156,13 @@ export const M = [
   "Kinkija: {from}",
   "Küsimusi kingituse kohta? Kirjuta info@ibizastardustradio.com.",
   "Aitäh kingituse eest!",
+  "Meie uus pood avatakse peagi.",
+  "Sinu tellimus {nr} on kinnitatud",
+  "Aitäh tellimuse eest!",
+  "aitäh sinu tellimuse {nr} eest. See on makstud ja läheb nüüd trükki. Saadame sulle jälgimislingi e-postiga kohe, kui su pakk on teel.",
+  "Sinu tellimus {nr} on teel",
+  "Sinu pakk on teel",
+  "head uudised: sinu tellimus {nr} on välja saadetud.",
+  "head uudised: sinu tellimuse {nr} esimene osa on välja saadetud. Ülejäänu tuleb teises pakis ja saad veel ühe e-kirja, kui see on teel.",
+  "Said selle e-kirja, sest tegid ISR Shopis tellimuse.",
 ];

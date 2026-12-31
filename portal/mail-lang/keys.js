@@ -182,4 +182,13 @@ export const KEYS = [
   "Gift from {from}",
   "Questions about your gift? Write to info@ibizastardustradio.com.",
   "Thank you for your gift!",
+  "Our new shop opens soon.",
+  "Your order {nr} is confirmed",
+  "Thanks for your order!",
+  "thank you for your order {nr}. It is paid and now goes to print. We will email you the tracking link as soon as your parcel is on its way.",
+  "Your order {nr} is on its way",
+  "Your parcel is on its way",
+  "good news: your order {nr} has been shipped.",
+  "good news: the first part of your order {nr} has been shipped. The rest comes in another parcel, and you will get another email when it is on its way.",
+  "You got this email because you placed an order in the ISR Shop.",
 ];

@@ -13,22 +13,27 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  *   play({ url, title, text })  start the stream in ListeningService (keeps playing across pages)
  *   stop()                      stop it
  *   update({ title, text })     new "Now playing" text
- *   state()                     { playing, url }
+ *   state()                     { playing, url, tv } (tv = Android TV, app-bridge.js adds remote-control focus)
  * Events: "state" { playing } after every change (also from the notification button), "error" when the stream fails.
  */
 @CapacitorPlugin(name = "IsrAudio")
 public class IsrAudioPlugin extends Plugin {
     private static IsrAudioPlugin instance;
+    private static boolean tv;
 
     @Override
     public void load() {
         instance = this;
+        android.app.UiModeManager ui = (android.app.UiModeManager) getContext().getSystemService(android.content.Context.UI_MODE_SERVICE);
+        tv = (ui != null && ui.getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION)
+            || getContext().getPackageManager().hasSystemFeature("android.software.leanback");
     }
 
     static JSObject now() {
         JSObject o = new JSObject();
         o.put("playing", ListeningService.playing);
         o.put("url", ListeningService.url);
+        o.put("tv", tv);
         return o;
     }
 

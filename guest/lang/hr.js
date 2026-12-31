@@ -132,4 +132,5 @@ export const G = {
 "Link copied ✓": "Poveznica je kopirana ✓",
 "This file can't be used as a photo. Please choose a JPG or PNG.": "Ova se datoteka ne može koristiti kao fotografija. Molimo odaberi JPG ili PNG.",
 "Checking \"{name}\"…": "Provjeravam \"{name}\"…",
+"This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.": "Ova audiodatoteka je oštećena ili nepotpuna (samo {min} min glazbe). Ponovno izvezi svoj mix i odaberi novu datoteku.",
 };

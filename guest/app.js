@@ -6,8 +6,9 @@
 import { cfg, auth, db, st, authM, fsM, stM, $, safeName, setMsg, niceError, typeOf, upload, shrink } from "../portal/fb.js?v=4";
 import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
 import { checkAudio } from "../portal/audio.js?v=4";
+import { mp3Scan, present, damaged, DAMAGED } from "../portal/mp3scan.js?v=1";
 import { bigUpload } from "../portal/bigupload.js?v=4";
-import { t, LOC, translatePage, languageMenu } from "./i18n.js?v=8";
+import { t, LOC, translatePage, languageMenu } from "./i18n.js?v=9";
 
 // the page in the visitor's language (guest/i18n.js); messages go through t() as well
 // option values are fixed in English first (they go to ISR), only the visible text is translated
@@ -68,7 +69,7 @@ function cancelJob() {
   j.cancelled = true; j.abort.abort(); try { j.task?.cancel(); } catch {}
   if (j.path) stM.deleteObject(stM.ref(st, j.path)).catch(() => {});
 }
-function startJob(f, convert) {
+function startJob(f, convert, heard0) { // heard0: minutes found in an MP3 that looks damaged
   const fmsg = $("#gFileMsg"), bar = $("#gBar");
   const j = { orig: f.name, converted: convert, cancelled: false, abort: new AbortController(), done: false };
   $("#gBtn").disabled = true;
@@ -79,16 +80,20 @@ function startJob(f, convert) {
     if (convert) {
       show(t("Converting to MP3… {p}%", { p: 0 }), 0);
       try {
-        const { toMp3 } = await import("../portal/convert.js");
+        const { toMp3 } = await import("../portal/convert.js?v=3");
         out = await toMp3(f, { signal: j.abort.signal, onProgress: p => show(t("Converting to MP3… {p}%", { p: Math.round(p * 100) }), p / 2) });
       } catch (err) {
         if (j.cancelled) throw err;
         console.error(err);
+        if (heard0 != null) throw Object.assign(new Error("damaged"), { say: t(DAMAGED, { min: Math.floor(heard0) }) });
         throw new Error("Sorry, this file couldn't be read. Please try an MP3 or WAV file, or use Chrome on a computer.");
       }
       if (j.cancelled) throw new Error("cancelled");
       if (out.size > 3e8) throw new Error("This mix is too long. Please upload about 60 minutes.");
     }
+    const heard = await mp3Scan(out), sound = { min: heard.min, claim: Math.max(heard.claim, out.claim || 0, heard.min / (convert ? await present(f).catch(() => 1) || 1 : 1)) };
+    if (j.cancelled) throw new Error("cancelled");
+    if (damaged(sound)) throw Object.assign(new Error("damaged"), { say: t(DAMAGED, { min: Math.floor(sound.min) }) });
     const u = await ready;
     const path = `guests/${u.uid}/${Date.now()}-${safeName(out.name)}`;
     const base = convert ? 0.5 : 0, part = convert ? 0.5 : 1;
@@ -109,7 +114,7 @@ function startJob(f, convert) {
     if (job === j) { $("#gBtn").disabled = false; $("#gCancel").textContent = t("Remove this file"); }
     return j;
   })();
-  j.promise.catch(err => { if (!j.cancelled) { $("#gCancel").classList.add("hidden"); setMsg(fmsg, /^(Sorry|This mix)/.test(err.message || "") ? t(err.message) : nice(err), "err"); bar.hidden = true; } });
+  j.promise.catch(err => { if (!j.cancelled) { $("#gCancel").classList.add("hidden"); setMsg(fmsg, err.say ? err.say : /^(Sorry|This mix)/.test(err.message || "") ? t(err.message) : nice(err), "err"); bar.hidden = true; } });
   return j;
 }
 $("#gFile").addEventListener("change", async () => {
@@ -120,7 +125,10 @@ $("#gFile").addEventListener("change", async () => {
   // MP3s are uploaded as they are (any bitrate); only other formats are turned into MP3 in the browser
   const r = /\.mp3$/i.test(f.name) || f.type === "audio/mpeg" ? (f.size > 1.6e9 ? "This file is bigger than 1.5 GB. Please upload a mix of about 60 minutes." : "") : await checkAudio(f);
   if (r && r !== "convert") { say(fmsg, r, "err"); $("#gFile").value = ""; return; }
-  job = startJob(f, r === "convert");
+  // an MP3 that looks damaged goes through the converter: it can read more than mp3scan.js, and decides what is really in it
+  const mp3 = /\.mp3$/i.test(f.name) ? await mp3Scan(f).catch(() => ({ min: 0 })) : null, bad = !!mp3 && damaged(mp3);
+  if (f !== $("#gFile").files[0]) return; // another file was picked meanwhile
+  job = startJob(f, bad || r === "convert", bad ? mp3.min : null);
 });
 $("#gCancel").addEventListener("click", () => {
   cancelJob();

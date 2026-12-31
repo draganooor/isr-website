@@ -132,4 +132,5 @@ export const G = {
 "Link copied ✓": "Link kopeeritud ✓",
 "This file can't be used as a photo. Please choose a JPG or PNG.": "Seda faili ei saa fotona kasutada. Palun vali JPG või PNG.",
 "Checking \"{name}\"…": "Kontrollin: \"{name}\"…",
+"This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.": "See helifail on rikutud või poolik (ainult {min} min muusikat). Palun ekspordi oma miks uuesti ja vali uus fail.",
 };

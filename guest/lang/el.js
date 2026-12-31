@@ -132,4 +132,5 @@ export const G = {
 "Link copied ✓": "Ο σύνδεσμος αντιγράφηκε ✓",
 "This file can't be used as a photo. Please choose a JPG or PNG.": "Αυτό το αρχείο δεν μπορεί να χρησιμοποιηθεί ως φωτογραφία. Διάλεξε ένα JPG ή PNG.",
 "Checking \"{name}\"…": "Έλεγχος \"{name}\"…",
+"This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.": "Αυτό το αρχείο ήχου είναι κατεστραμμένο ή ελλιπές (μόνο {min} λεπτά μουσικής). Κάνε ξανά εξαγωγή του mix σου και επίλεξε το νέο αρχείο.",
 };

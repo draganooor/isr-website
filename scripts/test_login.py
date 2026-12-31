@@ -1,9 +1,8 @@
-"""The one permanent test login of Mission Control (Dragan 18.12.2026: delete the old test logins, keep one for good).
+"""The one permanent test login of Mission Control (Dragan 18.12.2026: the old ones are deleted, one stays for good).
 
-- Deletes the old test logins once: "Test DJ" (donate@), "DJ Payment" (payments@), "Dado" (+test2) and an empty account
-  without access: their Firebase account, access/{uid}, communityMembers/{uid} and pages/{slug}. Their bookings
-  (slots/) are only listed, never deleted here.
-- Makes the test login if it is missing: TEST_EMAIL, access/{uid} with test: true, name "ISR Test", slug "isr-test".
+- Makes the test login if it is missing: TEST_EMAIL, access/{uid} with test: true, name "Gandra" (Dragan 29.12.2026,
+  before "ISR Test"), slug "isr-test" (stays, it keeps the login off the site). A changed NAME is carried into everything
+  that shows it (rename).
   The same login is a resident or a guest: the admin page (Residents tab, card "Test-Login") switches access.role.
   For the guest view it has its own guest entry guests/isr-test (test: true, never in the guest list) and an open guest
   booking key guestBook/{key}. A new password is made only when the account is created (or by hand with
@@ -16,31 +15,46 @@ from sync_calendar import session
 from paypal_donations import FS
 
 TEST_EMAIL = "test@ibizastardustradio.com"
-NAME, SLUG, GID = "ISR Test", "isr-test", "isr-test"
-OLD = {  # uid -> slug of the old test logins (found 18.12.2026, Dragan confirmed)
-    "oNKzRsz0yYTbdfwlnJGHc3UtcK72": "test-dj",
-    "wYCrCgIIMkSLjz5XXO3F7AX9uUk2": "dj-payment",
-    "M5DYRpCnLuWMo8SQoQQzF6Cjkvh2": "dado",
-    "6FsItznYtOgehD0gckVKNaFMuSG3": "",  # empty account, never had access
-}
+NAME, SLUG, GID = "Gandra", "isr-test", "isr-test"
+
+
+def rename(s, fs, uid, key):
+    """NAME in every place that keeps its own copy: guest entry, booking key, gift / Fast-Track link, page, chats, bookings."""
+    n = 0
+    def put(path, data):
+        nonlocal n
+        fs.set(path, data); n += 1
+    for path in (f"guests/{GID}", f"guestBook/{key}", f"pages/{SLUG}", f"communityMembers/{uid}", f"residentPhone/{uid}"):
+        if (fs.get(path) or {}).get("name") not in (None, NAME):
+            put(path, {"name": NAME})
+    for coll in ("refCodes", "slots", "board"):
+        for i, x in fs.query(coll, "uid", uid):
+            if x.get("name") != NAME:
+                put(f"{coll}/{i}", {"name": NAME})
+    for coll in ("dms", "board"):  # n = {uid: name} of the people in the conversation
+        q = {"structuredQuery": {"from": [{"collectionId": coll}], "where": {"fieldFilter": {
+            "field": {"fieldPath": "m"}, "op": "ARRAY_CONTAINS", "value": {"stringValue": uid}}}}}
+        r = s.post(fs.base + ":runQuery", json=q, timeout=30); r.raise_for_status()
+        for d in (x["document"] for x in r.json() if x.get("document")):
+            path = f"{coll}/{d['name'].rsplit('/', 1)[1]}"
+            if ((fs.get(path) or {}).get("n") or {}).get(uid) != NAME:
+                # only this one entry of the map: someone may join the conversation at the same moment
+                s.patch(f"{fs.base}/{path}", params=[("updateMask.fieldPaths", f"n.`{uid}`"), ("currentDocument.exists", "true")],
+                        json={"fields": {"n": {"mapValue": {"fields": {uid: {"stringValue": NAME}}}}}}, timeout=30).raise_for_status(); n += 1
+    for ch in ("general", "collabs", "test"):
+        q = {"structuredQuery": {"from": [{"collectionId": "msgs"}], "where": {"fieldFilter": {
+            "field": {"fieldPath": "uid"}, "op": "EQUAL", "value": {"stringValue": uid}}}}}
+        r = s.post(f"{fs.base}/community/{ch}:runQuery", json=q, timeout=30); r.raise_for_status()
+        for d in (x["document"] for x in r.json() if x.get("document")):
+            if d.get("fields", {}).get("name", {}).get("stringValue") != NAME:
+                put(f"community/{ch}/msgs/{d['name'].rsplit('/', 1)[1]}", {"name": NAME})
+    print("renamed to", NAME, "in", n, "places")
 
 
 def main():
     s, project = session()
     fs = FS(s, project)
     idt = f"https://identitytoolkit.googleapis.com/v1/projects/{project}"
-    for uid, slug in OLD.items():
-        a = fs.get(f"access/{uid}")
-        if a and not a.get("test") and a.get("slug") != slug:
-            print("skip", uid[:6], "(not the old test login any more)"); continue
-        booked = fs.query("slots", "uid", uid)
-        if booked:
-            print("old test login", slug or uid[:6], "still has", len(booked), "booked hours:", ", ".join(i for i, _ in booked))
-        for path in [f"access/{uid}", f"communityMembers/{uid}"] + ([f"pages/{slug}"] if slug else []):
-            r = s.delete(f"{fs.base}/{path}", timeout=30); r.raise_for_status()
-        r = s.post(f"{idt}/accounts:delete", json={"localId": uid}, timeout=30)
-        print("deleted", slug or uid[:6], "account" if r.ok else f"(account: {r.status_code})")
-
     u = s.post(f"{idt}/accounts:lookup", json={"email": [TEST_EMAIL]}, timeout=30); u.raise_for_status()
     users = u.json().get("users") or []
     pw = None
@@ -64,6 +78,8 @@ def main():
     a = fs.get(f"access/{uid}") or {}
     fs.set(f"access/{uid}", {"test": True, "name": NAME, "slug": SLUG, "email": TEST_EMAIL, "gid": GID, "bookKey": key,
                              "kind": "guest", "role": a.get("role") or "resident", "disabled": False})
+    s.post(f"{idt}/accounts:update", json={"localId": uid, "displayName": NAME}, timeout=30).raise_for_status()
+    rename(s, fs, uid, key)
     print("test login ready, mode:", a.get("role") or "resident")
     if pw:
         open("/tmp/lookup.json", "w").write(json.dumps({"email": TEST_EMAIL, "password": pw}))

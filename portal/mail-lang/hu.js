@@ -156,4 +156,13 @@ export const M = [
   "Ajándékozó: {from}",
   "Kérdésed van az ajándékodról? Írj az info@ibizastardustradio.com címre.",
   "Köszönjük az ajándékodat!",
+  "Hamarosan megnyílik az új shopunk.",
+  "A(z) {nr} rendelésed visszaigazolva",
+  "Köszönjük a rendelésed!",
+  "köszönjük a rendelésed ({nr}). Ki van fizetve, és most nyomtatásba kerül. Amint a csomagod úton van, e-mailben elküldjük a nyomkövetési linket.",
+  "A(z) {nr} rendelésed úton van",
+  "A csomagod úton van",
+  "jó hír: a(z) {nr} rendelésedet feladtuk.",
+  "jó hír: a(z) {nr} rendelésed első részét feladtuk. A többi egy másik csomagban érkezik, és újabb e-mailt kapsz, amikor úton van.",
+  "Azért kaptad ezt az e-mailt, mert rendeltél az ISR Shopban.",
 ];

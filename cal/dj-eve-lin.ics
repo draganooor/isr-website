@@ -7,36 +7,4 @@ X-WR-CALNAME:Dj EvE Lin · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of Dj EvE Lin on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
-BEGIN:VEVENT
-UID:dj-eve-lin-20261229T1500@ibizastardustradio
-DTSTAMP:20261030T140000Z
-DTSTART:20261229T140000Z
-DTEND:20261229T150000Z
-SUMMARY:Dj EvE Lin on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
-URL:https://ibizastardustradio.com/#dj-dj-eve-lin
-LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:Dj EvE Lin starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:dj-eve-lin-20261231T1000@ibizastardustradio
-DTSTAMP:20261101T090000Z
-DTSTART:20261231T090000Z
-DTEND:20261231T100000Z
-SUMMARY:Dj EvE Lin on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
-URL:https://ibizastardustradio.com/#dj-dj-eve-lin
-LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:Dj EvE Lin starts in 15 minutes
-END:VALARM
-END:VEVENT
 END:VCALENDAR

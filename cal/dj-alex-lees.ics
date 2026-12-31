@@ -8,6 +8,23 @@ X-WR-CALDESC:Upcoming shows of DJ Alex Lees on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
+UID:dj-alex-lees-20270112T1400@ibizastardustradio
+DTSTAMP:20261113T130000Z
+DTSTART:20270112T130000Z
+DTEND:20270112T140000Z
+SUMMARY:DJ Alex Lees on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-dj-alex-lees
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:DJ Alex Lees starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:dj-alex-lees-20270223T0900@ibizastardustradio
 DTSTAMP:20261225T080000Z
 DTSTART:20270223T080000Z

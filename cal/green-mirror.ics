@@ -8,22 +8,6 @@ X-WR-CALDESC:Upcoming shows of Green Mirror on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:green-mirror-20261229T2000@ibizastardustradio
-DTSTAMP:20261030T190000Z
-DTSTART:20261229T190000Z
-DTEND:20261229T200000Z
-SUMMARY:Green Mirror on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
-URL:https://ibizastardustradio.com/#dj-green-mirror
-LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:Green Mirror starts in 15 minutes
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:green-mirror-20270120T1400@ibizastardustradio
 DTSTAMP:20261121T130000Z
 DTSTART:20270120T130000Z

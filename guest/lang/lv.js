@@ -132,4 +132,5 @@ export const G = {
 "Link copied ✓": "Saite nokopēta ✓",
 "This file can't be used as a photo. Please choose a JPG or PNG.": "Šo failu nevar izmantot kā foto. Lūdzu, izvēlies JPG vai PNG.",
 "Checking \"{name}\"…": "Pārbauda \"{name}\"…",
+"This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.": "Šis audio fails ir bojāts vai nepilnīgs (tikai {min} min mūzikas). Lūdzu, eksportē savu miksu vēlreiz un izvēlies jauno failu.",
 };

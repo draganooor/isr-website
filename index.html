@@ -9,12 +9,12 @@
 <link rel="icon" type="image/png" href="img/favicon-64.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="app-bridge.js?v=4"></script>
+<script src="app-bridge.js?v=8"></script>
 <meta property="og:image" content="img/logo-512.png">
 <meta name="theme-color" content="#222222">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="chat.css?v=5">
+<link rel="stylesheet" href="chat.css?v=6">
 <style>
 /* VOICE: calm, modern island radio. Few words, lots of air
    IDEA: a magazine cover: one big party photo, the live player laid on top like a cover line
@@ -350,7 +350,8 @@ footer a{margin-right:18px;text-decoration:none}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 <script async src="https://plausible.io/js/pa-rRraWJuU1-Lz2gz2w1bWf.js"></script>
-<script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({autoCapturePageviews:false});
+<script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({autoCapturePageviews:false,transformRequest:function(p){if(/ISRApp/.test(navigator.userAgent))try{var u=new URL(p.u);u.searchParams.set("utm_source","App");p.u=u.href}catch(e){}return p}});
+// visits from the ISR apps (user agent "ISRApp") show up in Plausible as their own source "App"
 // count a visit only after 2 s on the visible page or the first tap/scroll/key, so 0-1 s hits (bots, link previews) stay out;
 // inside the Instagram/Facebook app browser only a real tap/scroll/key counts (opened-and-closed hits there showed 0 s, 16.12.2026)
 (function(){var sent=0,t,ev=["pointerdown","keydown","scroll","touchstart"];function pv(){if(sent)return;sent=1;clearTimeout(t);ev.forEach(function(e){removeEventListener(e,pv,true)});plausible("pageview")}
@@ -622,7 +623,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
  </g>
 </g></svg></div></div>
 <script src="social.js?v=3"></script>
-<script src="site-residents.js?v=1"></script>
+<script src="site-residents.js?v=4"></script>
 <script>
 {
 const STREAM_URL = "https://play.radioking.io/ibiza-stardust-radio-1";
@@ -1242,7 +1243,7 @@ Promise.all([window.ISR_SITE.load(""), getJSON("faces.json").catch(() => ({})), 
 })();
 </script>
 <script src="shop.js?v=1"></script>
-<script src="chat.js?v=6" defer></script>
+<script src="chat.js?v=7" defer></script>
 <script>
 // the chat button next to Follow: visible while the chat is open for the running show, opens the chat below the buttons
 (() => {

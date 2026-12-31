@@ -8,9 +8,10 @@
 <link rel="icon" type="image/png" href="../img/favicon-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal/portal.css?v=15">
+<link rel="stylesheet" href="../portal/portal.css?v=16">
 <script async src="https://plausible.io/js/pa-rRraWJuU1-Lz2gz2w1bWf.js"></script>
-<script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({autoCapturePageviews:false});
+<script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({autoCapturePageviews:false,transformRequest:function(p){if(/ISRApp/.test(navigator.userAgent))try{var u=new URL(p.u);u.searchParams.set("utm_source","App");p.u=u.href}catch(e){}return p}});
+// visits from the ISR apps (user agent "ISRApp") show up in Plausible as their own source "App"
 // count a visit only after 2 s on the visible page or the first tap/scroll/key, so 0-1 s hits (bots, link previews) stay out;
 // inside the Instagram/Facebook app browser only a real tap/scroll/key counts (opened-and-closed hits there showed 0 s, 16.12.2026)
 (function(){var sent=0,t,ev=["pointerdown","keydown","scroll","touchstart"];function pv(){if(sent)return;sent=1;clearTimeout(t);ev.forEach(function(e){removeEventListener(e,pv,true)});plausible("pageview")}
@@ -38,6 +39,6 @@ fieldset{border:0;padding:0;margin:18px 0 0}legend{font-size:14px;font-weight:40
 <body>
 <header><a class="home" href="../" aria-label="Ibiza Stardust Radio – home page"><img src="../img/logo-128.png" alt="" width="40" height="40"><span>Ibiza Stardust Radio</span></a><span id="lang"></span></header>
 <main id="gift"><p class="mute" id="gLoad">…</p></main>
-<script type="module" src="gift.js?v=5"></script>
+<script type="module" src="gift.js?v=6"></script>
 </body>
 </html>

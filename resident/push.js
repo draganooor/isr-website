@@ -7,7 +7,7 @@
 // Guest DJs (Dragan, 16.12.2026): no credits, every push is a one-time PayPal payment of the 1-push price
 // (pushes/<slug>_<YYYYMMDDHH> with the PayPal order, custom_id "push:" + id, checked by scripts/paypal_push.py).
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=90";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=92";
 
 const PACKS = { 1: "11.90", 10: "99.00" }; // fallback; the real prices come from public/pushShop (scripts/paypal_push.py PACKS)
 const MAX = 140;             // Radio King: message max 140 characters
@@ -153,7 +153,7 @@ export function startPush(me, acc, unsub, booked) {
       const cnt = () => { $("#pushCount").textContent = `${$("#pushText").value.length} / ${MAX}`; };
       $("#pushText").addEventListener("input", cnt); cnt();
       $("#pushBookBtn").addEventListener("click", async () => {
-        if (!left()) { say(t("You have no credits yet. Buy one or a pack of 10 below."), "err"); return; }
+        if (!left()) { say(window.ISRApp?.platform === "ios" ? "You have no credits yet." : t("You have no credits yet. Buy one or a pack of 10 below."), "err"); return; }
         $("#pushBookBtn").disabled = true;
         const b = await draft({ credit: true });
         $("#pushBookBtn").disabled = false;

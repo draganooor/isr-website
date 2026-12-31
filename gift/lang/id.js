@@ -45,4 +45,5 @@ export const T = [
 /*43*/ "Tukarkan kode",
 /*44*/ "Kode ini tidak valid atau sudah digunakan.",
 /*45*/ "Vouchernya milikmu! Jumlahnya muncul di saldomu dalam beberapa menit.",
+/*46*/ "Toko baru kami segera dibuka.",
 ];

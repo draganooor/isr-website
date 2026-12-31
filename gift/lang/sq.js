@@ -45,4 +45,5 @@ export const T = [
 /*43*/ "Përdore kodin",
 /*44*/ "Ky kod nuk është i vlefshëm ose është përdorur tashmë.",
 /*45*/ "Kuponi është yti! Shuma shfaqet në kreditin tënd brenda pak minutash.",
+/*46*/ "Dyqani ynë i ri hapet së shpejti.",
 ];

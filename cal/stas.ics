@@ -7,20 +7,4 @@ X-WR-CALNAME:STAS · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of STAS on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
-BEGIN:VEVENT
-UID:stas-20261231T0100@ibizastardustradio
-DTSTAMP:20261101T000000Z
-DTSTART:20261231T000000Z
-DTEND:20261231T010000Z
-SUMMARY:STAS on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
-URL:https://ibizastardustradio.com/#dj-stas
-LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:STAS starts in 15 minutes
-END:VALARM
-END:VEVENT
 END:VCALENDAR

@@ -132,4 +132,5 @@ export const G = {
 "Link copied ✓": "Tautan disalin ✓",
 "This file can't be used as a photo. Please choose a JPG or PNG.": "File ini tidak bisa dipakai sebagai foto. Silakan pilih JPG atau PNG.",
 "Checking \"{name}\"…": "Memeriksa \"{name}\"…",
+"This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.": "File audio ini rusak atau tidak lengkap (hanya {min} menit musik). Ekspor ulang mix-mu lalu pilih file yang baru.",
 };

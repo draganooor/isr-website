@@ -132,4 +132,5 @@ export const G = {
 "Link copied ✓": "Link copiat ✓",
 "This file can't be used as a photo. Please choose a JPG or PNG.": "Acest fișier nu poate fi folosit ca fotografie. Te rugăm să alegi un JPG sau PNG.",
 "Checking \"{name}\"…": "Se verifică \"{name}\"…",
+"This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.": "Acest fișier audio este deteriorat sau incomplet (doar {min} min de muzică). Exportă din nou mixul și alege fișierul nou.",
 };

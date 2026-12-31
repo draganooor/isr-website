@@ -132,4 +132,5 @@ export const G = {
 "Link copied ✓": "Bağlantı kopyalandı ✓",
 "This file can't be used as a photo. Please choose a JPG or PNG.": "Bu dosya fotoğraf olarak kullanılamaz. Lütfen bir JPG veya PNG seç.",
 "Checking \"{name}\"…": "\"{name}\" kontrol ediliyor…",
+"This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.": "Bu ses dosyası bozuk veya eksik (yalnızca {min} dk müzik). Lütfen mix'ini yeniden dışa aktar ve yeni dosyayı seç.",
 };

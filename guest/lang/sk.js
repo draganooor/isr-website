@@ -132,4 +132,5 @@ export const G = {
 "Link copied ✓": "Odkaz skopírovaný ✓",
 "This file can't be used as a photo. Please choose a JPG or PNG.": "Tento súbor sa nedá použiť ako fotka. Vyber prosím JPG alebo PNG.",
 "Checking \"{name}\"…": "Kontroluje sa \"{name}\"…",
+"This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.": "Tento zvukový súbor je poškodený alebo neúplný (iba {min} min hudby). Exportuj svoj mix znova a vyber nový súbor.",
 };
