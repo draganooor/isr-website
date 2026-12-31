@@ -84,7 +84,7 @@ async function load(base = "") {
   if (signed) d.forEach(r => { if (signed.has(r.slug) && !fbUrl(r.photoUrl) && fbUrl(r.photoChosen)) r.photoUrl = r.photoChosen; });
   // no photo of their own uploaded, and the old photo from the former website failed the photo check (hidden list or photo
   // mail): while their show runs and in "Coming up", the photo uploaded with the show comes first (Dragan 31.12.2026, Alex Manzo)
-  d.forEach(r => { r.weakOld = !fbUrl(r.photoUrl) && (r.slug in photoHidden || (notify || []).includes(r.slug)); });
+  d.forEach(r => { r.weakOld = !fbUrl(r.photoUrl) && r.photo === `photos/${r.slug}.jpg` && (r.slug in photoHidden || (notify || []).includes(r.slug)); });
   const shows = r => signed ? (signed.has(r.slug) || r.slug === "el-figo") : !waitsForPhoto(r);
   const real = r => r.active !== false && !TEST.has(r.slug) && !noPhoto(r);
   const wait = d.filter(r => real(r) && !shows(r));
