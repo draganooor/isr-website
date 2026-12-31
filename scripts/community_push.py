@@ -101,6 +101,12 @@ def listall(fs, coll):
             return out
 
 
+def blocks_of(doc):
+    """The people a resident blocked (communityBlocks/{uid}.uids, portal/safety.js): no pushes for their messages."""
+    b = (doc or {}).get("uids")
+    return set(b) if isinstance(b, dict) else set()
+
+
 def mentioned(text, name):
     """'@Name' in the text, not followed by more letters of a longer name."""
     if not name:
@@ -181,6 +187,12 @@ def run_dm(s, project, dry=False):
                 mods = listall(fs, "communityMod")
             if not acc or acc.get("disabled") or acc.get("role") in ("guest", "preview") or (mods.get(to) or {}).get("banned"):
                 continue
+            blocked = blocks_of(fs.get(f"communityBlocks/{to}"))
+            if blocked:  # the newest one of somebody not blocked
+                pick = next((m for m in reversed(new) if m.get("isr") or (m.get("uid") != to and m.get("uid") not in blocked)), None)
+                if not pick:
+                    continue
+                frm = "isr" if pick.get("isr") else pick.get("uid")
             who = dmx.name_of(c, frm) if frm == "isr" else (pick.get("name") or dmx.name_of(c, frm))
             texts = sub.get("texts") or {}
             lang = (acc.get("lang") or sub.get("lang") or "en").lower()
@@ -249,6 +261,7 @@ def run(s, project, dry=False):
     sent, dead = 0, {}
     if subs:
         mods = listall(fs, "communityMod")
+        blocks = {u: blocks_of(d) for u, d in listall(fs, "communityBlocks").items()}
         reply_uid = {}  # message id -> author uid, for "replied to you"
         for ch, ms in msgs.items():
             for m in ms:
@@ -270,7 +283,7 @@ def run(s, project, dry=False):
                     continue
                 pick, why = None, ""
                 for m in ms:
-                    if m.get("uid") == uid or now - m["_t"] > STALE:
+                    if m.get("uid") == uid or now - m["_t"] > STALE or (not m.get("isr") and m.get("uid") in blocks.get(uid, ())):
                         continue
                     rid = (m.get("reply") or {}).get("id") if isinstance(m.get("reply"), dict) else None
                     w = "mention" if mentioned(m["text"], name) else "reply" if rid and reply_uid.get(rid) == uid else ""

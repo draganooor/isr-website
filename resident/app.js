@@ -365,7 +365,7 @@ async function onAuth(u) {
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
   import("../portal/chat.js?v=66").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
-  import("../portal/community.js?v=41").then(m => {
+  import("../portal/community.js?v=43").then(m => {
     const c = m.startCommunity({ root: $("#community"), residents: $("#residents"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW,
       toChat: () => document.querySelector('[data-tab="community"]').click(),
       onBell: () => { const b = document.querySelector('[data-tab="settings"]'); b.click(); b.scrollIntoView({ behavior: "smooth", block: "start" }); } });
@@ -695,7 +695,7 @@ async function startGuestMode() {
   guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); }, reload: () => onAuth(me),
     askPush: id => { const [date, hour] = id.split("_"), x = { id, date, hour: +hour }; return pushable(x) ? askPush(x) : null; } });
   // the push tab works like for residents, with the guest's booked show
-  import("./push.js?v=67").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
+  import("./push.js?v=68").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
 }
 
 // pre-launch: until the new website is public, residents can only prepare their page; the other tabs are greyed out.
@@ -1056,7 +1056,7 @@ document.querySelector('[data-tab="invite"]').addEventListener("click", () => { 
 document.querySelector('[data-tab="gift"]').addEventListener("click", () => giftMod?.openGift());
 // push message for one of the coming shows, paid with PayPal or won on the prize wheel (resident/push.js, Dragan 15.12.2026)
 let pushMod = null;
-document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=67")
+document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=68")
   .then(m => { pushMod = m; m.startPush(me, acc, unsub, MINE); }).catch(err => console.error(err)); });
 
 // Push message advertised inside Mission Control (Dragan 18.12.2026, instead of the two Koalendar emails: after the
@@ -1136,7 +1136,7 @@ document.addEventListener("click", e => {
   logActivity("push nudge", key);
   window.plausible?.("Push nudge");
   document.querySelector('[data-tab="push"]').click();
-  import("./push.js?v=67").then(m => m.preselect(key)).catch(err => console.error(err));
+  import("./push.js?v=68").then(m => m.preselect(key)).catch(err => console.error(err));
   document.querySelector('[data-tab="push"]').scrollIntoView({ behavior: "smooth", block: "start" });
 });
 

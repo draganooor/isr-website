@@ -7,20 +7,4 @@ X-WR-CALNAME:Klass · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of Klass on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
-BEGIN:VEVENT
-UID:klass-20261231T1300@ibizastardustradio
-DTSTAMP:20261101T120000Z
-DTSTART:20261231T120000Z
-DTEND:20261231T130000Z
-SUMMARY:Klass on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
-URL:https://ibizastardustradio.com/#dj-klass
-LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:Klass starts in 15 minutes
-END:VALARM
-END:VEVENT
 END:VCALENDAR

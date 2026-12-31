@@ -10,28 +10,41 @@
 //   pushes (paid DJ push messages, announcements) go to.
 // - a tap on a push message opens data.url (same site only); data.play = "1" starts the radio right away
 // - Android: the radio plays in the native player IsrAudio (app/android/.../ListeningService.java): keeps playing in
-//   the background and across pages, "Now playing" notification with Pause. iPhone (later): the page's own player,
-//   lock screen player from navigator.mediaSession, which index.html already fills.
+//   the background and across pages, "Now playing" notification with Pause.
+// - iPhone: the same native player IsrAudio (app/ios/App/App/IsrAudioPlugin.swift) with the lock screen player.
 (function () {
   "use strict";
   var C = window.Capacitor;
   if (!C || !(C.isNativePlatform ? C.isNativePlatform() : C.isNative)) return;
   var platform = C.getPlatform ? C.getPlatform() : "app";
   var plugin = function (n) { return (C.Plugins && C.Plugins[n]) || (C.registerPlugin ? C.registerPlugin(n) : null); };
-  var FM = plugin("FirebaseMessaging"), AUDIO = platform === "android" ? plugin("IsrAudio") : null;
+  var FM = plugin("FirebaseMessaging"), AUDIO = platform === "android" || (C.isPluginAvailable && C.isPluginAvailable("IsrAudio")) ? plugin("IsrAudio") : null;
   var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
   var KEY = "isr-app-token", SAVED = "isr-app-saved";
   var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-  document.documentElement.classList.add("isr-app");
+  document.documentElement.classList.add("isr-app", "isr-" + platform); // "isr-ios" / "isr-android"
   var css = document.createElement("style");
-  css.textContent = ".isr-app #app,.isr-app [data-app-store],.isr-app .app-btns{display:none!important}"
+  css.textContent = ".isr-app #app,.isr-app a[href='#app'],.isr-app [data-app-store],.isr-app .app-btns{display:none!important}"
     // no grey tap box under buttons and links (Android WebView); keyboard focus stays visible (:focus-visible)
     + ".isr-app *{-webkit-tap-highlight-color:transparent}"
+    // iPhone: no bigger text in landscape (it stayed bigger after turning back)
+    + "html.isr-app{-webkit-text-size-adjust:100%;text-size-adjust:100%}"
     // Android WebView (older phones, Dragan's test 26.12.2026): the frosted glass (backdrop-filter) over the moving
     // header photos draws as grey/black boxes and leaves panels empty. In the app: plain tinted panels instead.
     + (platform === "android" ? ".isr-app *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"
-      + ".isr-app .player{background:rgba(18,18,20,.74)!important}.isr-app .onpill{background:rgba(0,0,0,.6)!important}" : "");
+      + ".isr-app .player{background:rgba(18,18,20,.74)!important}.isr-app .onpill{background:rgba(0,0,0,.6)!important}" : "")
+    // iPhone: Apple allows digital purchases inside an app only through Apple's own payment (App Review Guidelines 3.1.1),
+    // so buying push credits, the show archive, vouchers, residencies and donations stay on the website. What was bought there
+    // works in the app (credits can be spent). The ISR Shop stays: real goods are allowed.
+    + (platform === "ios" ? [
+      "a[href*='patreon.com']", "a[href$='join/']", "[data-pvtiers]", "#previewTiers", "#peTiers",
+      "#gbDonate", "#gbAsk p", "[data-ask=donate]", "#portal.guest [data-tab=push]",
+      "[data-tab=archive]", "[data-tab=gift]", "#portal .rescredit", "#pushNudge",
+      "#pushNoCred", "h3:has(+#pushPack)", "#pushPack", "#pushPP", "#pushWalletBox"
+    ].map(function (x) { return ".isr-ios " + x + "{display:none!important}"; }).join("")
+      // App Review Guidelines 5.3.2: a prize draw must say that Apple is not a sponsor (its rules stand in the wheel's own text)
+      + ".isr-ios #wheelCard::after{content:'Apple is not a sponsor of this prize wheel and is not involved in it in any way.';display:block;margin-top:12px;font-size:13px;opacity:.65}" : "");
   document.head.appendChild(css);
 
   var tokenP = null;
@@ -104,12 +117,26 @@
   }
   window.addEventListener("load", function () { setTimeout(autoplay, 600); });
 
-  // Android: the radio plays in the app's native player (ListeningService), not in the page, so it keeps playing when
+  // The radio plays in the app's native player (Android ListeningService, iPhone IsrAudioPlugin.swift), not in the page, so it keeps playing when
   // the app opens another page such as Mission Control (Dragan 21.12.2026). The site's <audio id="audio"> stays the
   // remote control: its play() / pause() are routed to the native player, and a page opened while the radio plays
   // shows the player as playing.
   if (AUDIO) document.addEventListener("DOMContentLoaded", function () {
     var a = document.getElementById("audio");
+    // Android TV (app 2.0.3+, state().tv): steered with the remote. A clear gold frame shows where the remote is, the
+    // focused element scrolls into view, and the radio's play button gets the focus first (TV support 30.12.2026)
+    AUDIO.state().then(function (st) {
+      if (!st || !st.tv) return;
+      document.documentElement.classList.add("isr-tv");
+      var tv = document.createElement("style");
+      tv.textContent = ".isr-tv :focus{outline:4px solid #d6b25e!important;outline-offset:3px!important;border-radius:6px}";
+      document.head.appendChild(tv);
+      document.addEventListener("focusin", function (e) {
+        if (e.target && e.target.scrollIntoView) e.target.scrollIntoView({ block: "center", behavior: "smooth" });
+      });
+      var b = document.querySelector("[data-play]");
+      if (b) b.focus();
+    }).catch(function () {});
     var txt = function (id) { var x = document.getElementById(id); return x ? x.textContent.trim() : ""; };
     // cover of the current track for the player on the lock screen (app 2.0.2+; older versions ignore it)
     var cover = function () { var c = document.getElementById("npCover"), m = c && /url\(["']?([^"')]+)/.exec(c.style.backgroundImage || ""); try { return m ? new URL(m[1], location.href).href : ""; } catch (e) { return ""; } };
@@ -117,7 +144,11 @@
     var playBtn = function () { var b = document.querySelector("[data-play]"); if (b) b.click(); };
     var site = false, adopt = false; // site: the page shows "playing"; adopt: next play() only syncs the page
     var ended = function () { if (site) playBtn(); }; // stopped from the notification, or the stream broke
-    AUDIO.addListener("state", function (st) { if (!st.playing) ended(); });
+    AUDIO.addListener("state", function (st) {
+      if (!st.playing) ended();
+      // iPhone: started again from the lock screen, the headphones or after a phone call
+      else if (platform === "ios" && a && window.ISRApp.sitePlaying && !site) { adopt = true; playBtn(); }
+    });
     AUDIO.addListener("error", ended);
     if (!a) return; // a page without the player (Mission Control): the radio simply keeps playing
     // only with a native player that knows state() (app builds from 21.12.2026); older test builds keep the page's player

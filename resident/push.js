@@ -153,7 +153,7 @@ export function startPush(me, acc, unsub, booked) {
       const cnt = () => { $("#pushCount").textContent = `${$("#pushText").value.length} / ${MAX}`; };
       $("#pushText").addEventListener("input", cnt); cnt();
       $("#pushBookBtn").addEventListener("click", async () => {
-        if (!left()) { say(t("You have no credits yet. Buy one or a pack of 10 below."), "err"); return; }
+        if (!left()) { say(window.ISRApp?.platform === "ios" ? "You have no credits yet." : t("You have no credits yet. Buy one or a pack of 10 below."), "err"); return; }
         $("#pushBookBtn").disabled = true;
         const b = await draft({ credit: true });
         $("#pushBookBtn").disabled = false;

@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="../img/favicon-64.png">
 <!-- Mission Control as a Home Screen app: on iPhone/iPad web push only works there (community notifications) -->
 <link rel="manifest" href="manifest.webmanifest">
-<script src="../app-bridge.js?v=4"></script>
+<script src="../app-bridge.js?v=8"></script>
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -83,7 +83,8 @@
 <style>.gal{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.gal figure{margin:0;width:120px}.gal img{width:120px;aspect-ratio:4/5;object-fit:cover;border-radius:12px;display:block;background:#eee;border:3px solid transparent}.gal figure.main img{border-color:#1d1d1f}.gal figure.no img{opacity:.35}.gal figcaption{font-size:12px;line-height:1.3;margin-top:4px}.gal button{font:inherit;font-size:12px;padding:3px 8px;border-radius:8px;border:1px solid rgba(0,0,0,.2);background:#fff;cursor:pointer;margin:3px 3px 0 0}.galadd{display:inline-block;cursor:pointer;margin:4px 0 8px}.galadd[aria-disabled=true]{opacity:.4;pointer-events:none}</style>
 <style>.aired{display:flex;gap:10px;align-items:flex-start;margin:18px 0 0;font-weight:400;cursor:pointer}.aired input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#1d1d1f}.langpick{width:auto;padding:6px 10px;font-size:14px;border-radius:10px}</style>
 <script async src="https://plausible.io/js/pa-rRraWJuU1-Lz2gz2w1bWf.js"></script>
-<script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({autoCapturePageviews:false});
+<script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({autoCapturePageviews:false,transformRequest:function(p){if(/ISRApp/.test(navigator.userAgent))try{var u=new URL(p.u);u.searchParams.set("utm_source","App");p.u=u.href}catch(e){}return p}});
+// visits from the ISR apps (user agent "ISRApp") show up in Plausible as their own source "App"
 // count a visit only after 2 s on the visible page or the first tap/scroll/key, so 0-1 s hits (bots, link previews) stay out;
 // inside the Instagram/Facebook app browser only a real tap/scroll/key counts (opened-and-closed hits there showed 0 s, 16.12.2026)
 (function(){var sent=0,t,ev=["pointerdown","keydown","scroll","touchstart"];function pv(){if(sent)return;sent=1;clearTimeout(t);ev.forEach(function(e){removeEventListener(e,pv,true)});plausible("pageview")}
@@ -458,6 +459,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=182"></script>
+<script type="module" src="app.js?v=183"></script>
 </body>
 </html>
