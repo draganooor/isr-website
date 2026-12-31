@@ -89,6 +89,7 @@ async function start() {
   if (E.title) E.title.textContent = t(sup ? "Book your Supporter slot, {name}" : "Book your guest slot, {name}", { name: BOOK.name });
   OPT.onLoad?.(BOOK);
   if (BOOK.status === "booked") return done(BOOK.slot);
+  if (BOOK.status === "expired") return say(msg, "This booking link is not valid (any more). Please reply to our email.", "err"); // 3 mails, no booking (scripts/guest_reminders.py)
   E.days.innerHTML = `<p class="mute">${esc(t("Loading free hours…"))}</p>`;
   E.pick.classList.remove("hidden");
   const show = x => { TAKEN = new Set(x && x.exists() ? x.data().hours || [] : []); try { draw(); } catch (err) { setMsg(msg, nice(err), "err"); } };

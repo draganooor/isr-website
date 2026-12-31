@@ -21,7 +21,7 @@ import { t, LOC } from "./i18n.js?v=93";
 import { t as gt } from "../guest/i18n.js?v=14";
 import { t as shopT } from "../gift/i18n.js?v=3";
 import { DAMAGED } from "../portal/mp3scan.js?v=1";
-import { mountBooking } from "../guest/booking.js?v=6";
+import { mountBooking } from "../guest/booking.js?v=7";
 import { GUEST_MAIL } from "../portal/guest-mail.js?v=5";
 
 // what Resident DJs get on each tab a guest can't use: name, then one paragraph per text. A new resident feature belongs here
@@ -90,7 +90,7 @@ function shows() {
 }
 
 // status of the submission(s) of a DJ without an accepted mix
-const ACCEPTED = ["approved", "booked", "done"];
+const ACCEPTED = ["approved", "booked", "done", "expired", "resident"];
 let SUBS = null, NOTE = null, TAB = null;
 export function applicant(on) {
   $("#portal").classList.toggle("applicant", on);

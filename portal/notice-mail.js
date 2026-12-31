@@ -29,6 +29,26 @@ Ibiza Stardust Radio`,
       vars: { name, count, list: slots.map(s => `- ${dates(s, lang)}`).join("\n"), deadline: dates(deadline, lang) } });
 }
 
+// A guest who became a resident (Dragan 31.12.2026, scripts/guest_reminders.py): one extra slot instead of the guest slot.
+// date: the cancelled guest slot ("Tuesday, 16 March 2027, 09:00 – 10:00"), empty if none was booked yet
+export function extraSlotMail({ name, date = "", site, lang = "en", other }) {
+  const head = "Your guest slot is now an extra Resident slot";
+  return render(head, `Hi {name},
+
+${date ? "you're a Resident DJ now, so we have cancelled your guest slot on {date} (Ibiza time). Instead, you get one extra Resident slot in your tier, on top of your regular slots."
+    : "you're a Resident DJ now, so your guest booking link is no longer valid. Instead, you get one extra Resident slot in your tier, on top of your regular slots."}
+
+Book it in Mission Control whenever it suits you. It stays yours as long as you are a Resident.
+
+[book-button]
+
+Best regards,
+Ibiza Stardust Radio`,
+    site, { book: [`${site}resident/`, "Book your slot", true] }, "Residency", head, {
+      theme: "gold", footer: "You got this email because you are a Resident DJ of Ibiza Stardust Radio.", lang, other,
+      vars: { name, date: dates(date, lang) } });
+}
+
 // Page hidden until the DJ uploads a good photo (Dragan 19.12.2026, list in photo-hidden.json). Sent once per DJ by
 // scripts/photo_notice.py, in the DJ's Mission Control language (Dragan: "write to everyone in their language";
 // translations written by hand). The page comes back by itself as soon as a good photo is in.

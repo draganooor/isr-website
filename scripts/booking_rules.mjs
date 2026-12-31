@@ -24,6 +24,8 @@ for (const x of IN.spins || []) {
   const at = String(x.spunAt || "");
   (wins[x.uid] ||= []).push(at >= NEXT_MONTH_FROM ? nextMonth(at.slice(0, 7)) : (x.bonusMonth || at.slice(0, 7) || IN.today.slice(0, 7)));
 }
+// one extra slot for a guest who became a resident before booking their guest slot (scripts/guest_reminders.py)
+for (const [uid, a] of Object.entries(IN.access || {})) if (a.guestSlotFrom) (wins[uid] ||= []).push(a.guestSlotFrom);
 function credit(uid, plan) {
   const pool = [...(wins[uid] || [])].sort(), used = {};
   if (pool.length) {

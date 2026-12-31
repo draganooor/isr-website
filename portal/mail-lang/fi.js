@@ -165,4 +165,8 @@ export const M = [
   "hyviä uutisia: tilauksesi {nr} on lähetetty.",
   "hyviä uutisia: tilauksesi {nr} ensimmäinen osa on lähetetty. Loput tulevat toisessa paketissa, ja saat uuden sähköpostin, kun se on matkalla.",
   "Sait tämän sähköpostin, koska teit tilauksen ISR Shopissa.",
+  "Vierasslottisi on nyt ylimääräinen Resident-slotti",
+  "olet nyt Resident DJ, joten peruimme vierasslottisi {date} (Ibizan aikaa). Sen sijaan saat yhden ylimääräisen Resident-slotin omalla tasollasi, tavallisten slottiesi lisäksi.",
+  "olet nyt Resident DJ, joten vieraan varauslinkkisi ei ole enää voimassa. Sen sijaan saat yhden ylimääräisen Resident-slotin omalla tasollasi, tavallisten slottiesi lisäksi.",
+  "Varaa se Mission Controlissa, kun sinulle sopii. Se on sinun niin kauan kuin olet Resident.",
 ];

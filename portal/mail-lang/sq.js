@@ -165,4 +165,8 @@ export const M = [
   "lajm i mirë: porosia jote {nr} u dërgua.",
   "lajm i mirë: pjesa e parë e porosisë tënde {nr} u dërgua. Pjesa tjetër vjen në një pako tjetër dhe do të marrësh një email tjetër kur të niset.",
   "E more këtë email sepse bëre një porosi në ISR Shop.",
+  "Sloti yt i mysafirit tani është një slot shtesë Resident",
+  "tani je Resident DJ, prandaj e anuluam slotin tënd të mysafirit më {date} (ora e Ibizës). Në vend të tij merr një slot shtesë Resident në nivelin tënd, përveç sloteve të tua të rregullta.",
+  "tani je Resident DJ, prandaj lidhja jote e rezervimit si mysafir nuk vlen më. Në vend të saj merr një slot shtesë Resident në nivelin tënd, përveç sloteve të tua të rregullta.",
+  "Rezervoje në Mission Control kur të të përshtatet. Mbetet i yti për sa kohë je Resident.",
 ];
