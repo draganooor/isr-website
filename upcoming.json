@@ -991,6 +991,14 @@
    "ics": "cal/show/gatto-20270130T0000.ics"
   }
  ],
+ "georgie-b": [
+  {
+   "start": "2027-01-20T20:00:00+01:00",
+   "end": "2027-01-20T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/georgie-b-20270120T1900.ics"
+  }
+ ],
  "green-mirror": [
   {
    "start": "2027-01-20T14:00:00+01:00",
@@ -1293,14 +1301,6 @@
    "end": "2027-03-25T19:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/kas-money-20270325T1700.ics"
-  }
- ],
- "klass": [
-  {
-   "start": "2026-12-31T13:00:00+01:00",
-   "end": "2026-12-31T14:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/klass-20261231T1200.ics"
   }
  ],
  "lenardj": [
