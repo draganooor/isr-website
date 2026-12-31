@@ -89,7 +89,7 @@ def run(s, project, full=True):
     assigned = 0
 
     # accepted guest DJs: their Koalendar booking (matched by e-mail) becomes the air date of their mix
-    booked_guests = book_guests(s, fs, events, now)
+    booked_guests = book_guests(s, fs, events, now, slots)
 
     profiles = {}  # uid -> booking profile, for the event text
     for f in slots.values():
@@ -249,7 +249,7 @@ def calendar_bookings(s, fs, allev, now):
         a = dt.datetime.fromisoformat(e["start"]["dateTime"]).astimezone(TZ)
         if a.isoformat() < month0:
             continue
-        m = re.search(r"Guest\s*•[^(\n]*\(([^)\s]+@[^)\s]+)\)", desc)
+        m = re.search(r"Guest\s*•[^\n]*\(([^()\s]+@[^)\s]+)\)", desc)
         n = re.search(r"DJ Name\s*\n\s*([^\n]+)", desc)
         if guest:
             # a guest or supporter slot booked before the DJ became a resident (Da-Bear, 22.12.2026): it shows up in their
@@ -417,7 +417,8 @@ def guest_book(s, fs, key):
 
 
 GUEST_EVENT = re.compile(r"Event\s*•\s*Guest slot", re.I)  # normal guest slots only, never supporter or resident ones
-GUEST_MAIL = re.compile(r"Guest\s*•[^(\n]*\(([^)\s]+@[^)\s]+)\)")
+# the name before the e-mail may hold brackets itself, like DEKRO(IT)
+GUEST_MAIL = re.compile(r"Guest\s*•[^\n]*\(([^()\s]+@[^)\s]+)\)")
 
 
 def _utc(t):
@@ -584,24 +585,43 @@ def booked_mail(s, fs, g, date, hour, freed=()):
     f.add("mail", {**pp.GUEST_FROM, "to": g["email"], "kind": "guest-booked", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
 
 
-def book_guests(s, fs, events, now):
+def supporter_mails(s, fs, slots):
+    """e-mail -> submissions (guests/{gid}) of everyone with a booked supporter slot from today on."""
+    out = {}
+    for f in slots.values():
+        if f.get("guestKey") and (f.get("kind") or "").startswith("supporter"):
+            gb = guest_book(s, fs, f["guestKey"])
+            mail = (gb.get("email") or "").strip().lower()
+            if mail and gb.get("gid"):
+                out.setdefault(mail, set()).add(gb["gid"])
+    return out
+
+
+def book_guests(s, fs, events, now, slots):
+    """Accepted guests who are still waiting for a booking. Whoever has booked a supporter slot with another submission is no
+    longer one of them (Dragan 31.12.2026: they kept getting reminders): that entry becomes "replaced"."""
     q = {"structuredQuery": {"from": [{"collectionId": "guests"}], "where": {"fieldFilter": {
         "field": {"fieldPath": "status"}, "op": "EQUAL", "value": {"stringValue": "approved"}}}}}
     r = s.post(fs + ":runQuery", json=q, timeout=30)
     if not r.ok:
         return 0
-    waiting = {}
+    waiting, supporters = {}, supporter_mails(s, fs, slots)
     for row in r.json():
         d = row.get("document")
         if d:
             email = (val(d.get("fields", {}).get("email", {})) or "").strip().lower()
+            if email in supporters and d["name"].rsplit("/", 1)[1] not in supporters[email]:
+                s.patch(fs.split("/projects/")[0] + "/" + d["name"], params={"updateMask.fieldPaths": "status"},
+                        json={"fields": {"status": {"stringValue": "replaced"}}}, timeout=30).raise_for_status()
+                print("accepted guest has a supporter slot with another submission, no longer waiting")
+                continue
             if email:
                 waiting.setdefault(email, d["name"])
     if not waiting:
         return 0
     n = 0
     for e in events:  # ordered by start time: the guest's first upcoming booking counts
-        g = re.search(r"Guest\s*•[^(\n]*\(([^)\s]+@[^)\s]+)\)", e.get("description", ""))
+        g = re.search(r"Guest\s*•[^\n]*\(([^()\s]+@[^)\s]+)\)", e.get("description", ""))
         start = e.get("start", {}).get("dateTime")
         if not g or not start or e.get("status") == "cancelled":
             continue
