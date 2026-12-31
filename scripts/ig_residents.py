@@ -20,10 +20,15 @@ from sync_calendar import ig_name, session
 API = "https://graph.facebook.com/v21.0"
 TOKEN = os.environ.get("IG_TOKEN", "").strip()
 KEEP = 6            # posts per resident
-PER_RUN = 40        # Meta allows about 200 calls per hour; with a run every 15 minutes everyone's turn comes about hourly
+PER_RUN = 15        # Meta counts the calls of the whole app (about 200 per hour), the live chat's Instagram comments need theirs too:
+                    # with a run every 15 minutes 60 calls per hour, everyone's turn comes about every three hours
+MAX_USE = 60        # percent of the app's allowance used by all scripts together: from here on the rest waits for the next run
 MISS_H = 7 * 24     # accounts Meta doesn't show (personal, renamed): asked again after a week
 FIELDS = "username,media.limit({}){{id,caption,media_type,media_url,thumbnail_url,permalink,timestamp}}".format(KEEP)
 LIMIT_CODES = {4, 17, 32, 613}
+
+
+USE = [0]
 
 
 class Stop(Exception):
@@ -32,6 +37,10 @@ class Stop(Exception):
 
 def call(path, **params):
     r = requests.get(f"{API}/{path}", params={**params, "access_token": TOKEN}, timeout=30)
+    try:
+        USE[0] = max([0] + [v for v in json.loads(r.headers.get("x-app-usage") or "{}").values() if isinstance(v, (int, float))])
+    except (ValueError, AttributeError):
+        pass
     try:
         d = r.json()
     except ValueError:
@@ -140,11 +149,18 @@ def main():
     if mode == "all":
         who = {**residents(fs)[0], **who}
     state = {uid: x for uid, x in docs(fs, "igSuggest") if uid in who}
-    seen = new = miss = 0
+    seen = new = miss = 0; note = ""
     for uid in turn(who, state):
+        if USE[0] >= MAX_USE:
+            note = f"; {USE[0]}% of Meta's allowance used, the rest next time"; break
         cur, h = state.get(uid), who[uid]
         old = {x["id"]: x for x in (cur or {}).get("items") or []} if (cur or {}).get("handle") == h else {}
-        got = discover(me, h)
+        try:
+            got = discover(me, h)
+        except Stop as e:
+            if str(e) not in {f"Meta error {c}" for c in LIMIT_CODES}:
+                raise
+            note = f"; {e} (call limit), the rest next time"; break
         data = {"handle": h, "checked": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "miss": got is None}
         if got is None:
             miss += 1
@@ -157,7 +173,7 @@ def main():
             data["done"] = {}
         fs.set(f"igSuggest/{uid}", data)
         time.sleep(0.4)
-    print(f"Instagram posts of residents ({mode}): {seen} accounts read, {new} new posts, {miss} not readable")
+    print(f"Instagram posts of residents ({mode}): {seen} accounts read, {new} new posts, {miss} not readable{note}")
 
 
 if __name__ == "__main__":
