@@ -4,6 +4,7 @@ import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
 import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=91";
 import { markNew, markSoon, clearNew } from "./new-tabs.js?v=2";
 import { mp3Scan, present, damaged, DAMAGED } from "../portal/mp3scan.js?v=1";
+import "../portal/ios-note.js?v=1"; // iPhone app: "not available here" notes instead of what Apple does not let us sell there
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=2";

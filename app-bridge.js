@@ -39,8 +39,10 @@
     // works in the app (credits can be spent). The ISR Shop stays: real goods are allowed.
     + (platform === "ios" ? [
       "a[href*='patreon.com']", "a[href$='join/']", "[data-pvtiers]", "#previewTiers", "#peTiers",
-      "#gbDonate", "#gbAsk p", "[data-ask=donate]", "#portal.guest [data-tab=push]",
-      "[data-tab=archive]", "[data-tab=gift]", "#portal .rescredit", "#pushNudge",
+      "#gbDonate", "#gbAsk p", "[data-ask=donate]", "#portal.guest [data-tab=archive]", "#portal p.rescredit", "#pushNudge",
+      // these tabs stay and say that this isn't in the iPhone app (portal/ios-note.js); hidden as long as the notes aren't there
+      ":is([data-tab=archive],[data-tab=gift],.guest [data-tab=push]):not(.ios-notes *)",
+      "[data-panel=archive]>:not(.iosnote)", "[data-panel=gift]>:not(.iosnote)", ".guest [data-panel=push]>:not(.iosnote)",
       "#pushNoCred", "h3:has(+#pushPack)", "#pushPack", "#pushPP", "#pushWalletBox"
     ].map(function (x) { return ".isr-ios " + x + "{display:none!important}"; }).join("")
       // App Review Guidelines 5.3.2: a prize draw must say that Apple is not a sponsor (its rules stand in the wheel's own text)
