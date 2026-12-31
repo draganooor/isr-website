@@ -15,6 +15,9 @@ Rules:
   admin page deletes that copy on decline or once the show is aired; the Drive original always stays.
 - A row that is no longer white (handled in the sheet the old way) while its document is still "new" leaves
   the "Neu" list (status "sheet") and its Storage copy is deleted.
+- Rows that ISR's own page wrote (an accepted guest from /guest, archive_drive.guests()) are no submissions of the old
+  form, although they are white too: they are never imported. Copies made before this rule (31.12.2026: accepted guests
+  were back in the "Neu" list an hour later) leave the list the same way, without any mail.
 Values are taken over exactly as the DJ typed them (copy & paste rule)."""
 import datetime as dt, re, time
 from zoneinfo import ZoneInfo
@@ -78,21 +81,24 @@ class Importer:
     def sync(self):
         a = self.a
         have = {gid: g for gid, g in a.query("guests", "imported", True)}
+        # rows first, then the guests they may belong to: a row written in between is recognised too
+        rows = self.rows()
+        own = {g["driveId"] for st in ("new", "done") for _, g in a.query("guests", "archive", st) if g.get("driveId")}
         made = left = 0
-        for n, v, is_white in self.rows():
+        for n, v, is_white in rows:
             mp3 = drive_ids(v[14])
             if not mp3:
                 continue
             gid = "gs-" + mp3[0]
             if gid in have:
                 g = have[gid]
-                if not is_white and g.get("status") == "new":
+                if (not is_white or mp3[0] in own) and g.get("status") == "new":
                     for p in (g.get("path"), g.get("photoPath")):
                         if p:
                             a.s.delete(f"{a.gcs_obj(p)}", timeout=30)
                     a.patch(f"guests/{gid}", {"status": "sheet", "path": "", "photoPath": ""}); left += 1
                 continue
-            if not is_white:
+            if not is_white or mp3[0] in own:
                 continue
             photos = drive_ids(v[13])
             # columns of the old form: A time stamp, B e-mail, C first name, D surname, E Instagram, F DJ name, H set title,
