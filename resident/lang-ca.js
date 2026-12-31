@@ -829,4 +829,13 @@ export const T = [
 /*826*/ "Fes-hi una ullada i prova-ho tot. Encara no es pot demanar: la botiga obre aviat i t'avisarem aquí mateix, a Mission Control.",
 /*827*/ "Comandes disponibles aviat",
 /*828*/ "Aquest fitxer d'àudio està malmès o incomplet (només {min} min de música). Torna a exportar el teu mix i tria el fitxer nou.",
+/*829*/ "Si vols, afegeix la teva pròpia portada. Després de l'emissió, el teu show també pot anar al nostre canal de Mixcloud i, segons la residència, a SoundCloud.",
+/*830*/ "Cadascú escriu i llegeix en el seu idioma, els missatges es tradueixen automàticament.",
+/*831*/ "Puja fins a 5 fotos i tria quina es veu a la teva pàgina.",
+/*832*/ "Coneix tots els Resident DJs, amb les seves fotos i perfils.",
+/*833*/ "Escriu directament a qualsevol Resident DJ, cadascú en el seu idioma, i xateja amb l'equip d'ISR.",
+/*834*/ "Algú busca DJs per a una festa, un festival o un line-up? Els Resident DJs publiquen aquí les seves ofertes de bolos i tots els interessats tenen un xat de grup.",
+/*835*/ "Gira un cop al mes i guanya slots extra, missatges push, vals per a la botiga i més.",
+/*836*/ "La família i els amics et poden regalar un val per a la botiga amb targeta de regal a través del teu enllaç personal.",
+/*837*/ "Els Resident DJs també tenen aquí merch personal: samarretes, dessuadores, gorres i més amb el seu propi nom de DJ.",
 ];

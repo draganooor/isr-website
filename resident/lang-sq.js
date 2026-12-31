@@ -829,4 +829,13 @@ export const T = [
 /*826*/ "Hidhi një sy dhe provo gjithçka. Ende nuk mund të porosisësh: dyqani hapet së shpejti dhe do të të njoftojmë këtu në Mission Control.",
 /*827*/ "Porositë hapen së shpejti",
 /*828*/ "Ky skedar audio është i dëmtuar ose i paplotë (vetëm {min} min muzikë). Eksportoje përsëri miksin dhe zgjidh skedarin e ri.",
+/*829*/ "Nëse do, shto kopertinën tënde. Pas transmetimit, show-i yt mund të shkojë edhe në kanalin tonë në Mixcloud dhe, sipas residency-t, në SoundCloud.",
+/*830*/ "Secili shkruan dhe lexon në gjuhën e vet, mesazhet përkthehen automatikisht.",
+/*831*/ "Ngarko deri në 5 foto dhe zgjidh cila shfaqet në faqen tënde.",
+/*832*/ "Njih të gjithë Resident DJs, me fotot dhe profilet e tyre.",
+/*833*/ "Shkruaji drejtpërdrejt çdo Resident DJ-i, secili në gjuhën e vet, dhe bisedo me ekipin e ISR.",
+/*834*/ "Dikush kërkon DJ për një festë, festival ose line-up? Resident DJs i publikojnë këtu ofertat e tyre për gig-e, dhe të gjithë të interesuarit marrin një bisedë në grup.",
+/*835*/ "Rrotulloje një herë në muaj dhe fito slote shtesë, mesazhe push, kuponë për dyqanin dhe më shumë.",
+/*836*/ "Familja dhe miqtë mund të të dhurojnë një kupon për dyqanin me kartë dhuratë përmes linkut tënd personal.",
+/*837*/ "Resident DJs kanë këtu edhe merch personal: bluza, hoodie, kapele dhe më shumë me emrin e tyre të DJ-it.",
 ];

@@ -830,4 +830,13 @@ export const KEYS = [
 /*826*/ "Have a look around and try everything out. You can't order yet: the shop opens soon, and we'll tell you right here in Mission Control.",
 /*827*/ "Orders open soon",
 /*828*/ "This audio file is damaged or incomplete (only {min} min of music). Please export your mix again and choose the new file.",
+/*829*/ "Add your own cover if you like. After the broadcast, your show can also go to our Mixcloud channel and, depending on the residency, to SoundCloud.",
+/*830*/ "Everyone writes and reads in their own language, messages are translated automatically.",
+/*831*/ "Upload up to 5 photos and choose which one your page shows.",
+/*832*/ "Get to know all Resident DJs, with their photos and profiles.",
+/*833*/ "Write to any Resident DJ directly, each in your own language, and chat with the ISR team.",
+/*834*/ "Is someone looking for DJs for a party, a festival or a line-up? Resident DJs post their gig offers here, and everyone interested gets a group chat.",
+/*835*/ "Spin once a month for extra slots, push messages, shop vouchers and more.",
+/*836*/ "Family and friends can give you a shop voucher with a gift card through your personal link.",
+/*837*/ "Resident DJs also get personal merch here: shirts, hoodies, caps and more with their own DJ name.",
 ];

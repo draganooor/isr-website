@@ -829,4 +829,13 @@ export const T = [
 /*826*/ "Poobzeraj sa a všetko si vyskúšaj. Objednať sa zatiaľ nedá: obchod otvoríme čoskoro a dáme ti vedieť tu v Mission Control.",
 /*827*/ "Objednávky už čoskoro",
 /*828*/ "Tento zvukový súbor je poškodený alebo neúplný (iba {min} min hudby). Exportuj svoj mix znova a vyber nový súbor.",
+/*829*/ "Ak chceš, pridaj vlastný cover. Po odvysielaní môže tvoja show ísť aj na náš kanál Mixcloud a podľa typu residency aj na SoundCloud.",
+/*830*/ "Každý píše a číta vo svojom jazyku, správy sa prekladajú automaticky.",
+/*831*/ "Nahraj až 5 fotiek a vyber, ktorá sa zobrazí na tvojej stránke.",
+/*832*/ "Spoznaj všetkých Resident DJs, s ich fotkami a profilmi.",
+/*833*/ "Píš priamo ktorémukoľvek Resident DJ, každý vo svojom jazyku, a chatuj s tímom ISR.",
+/*834*/ "Hľadá niekto DJs na párty, festival alebo do line-upu? Resident DJs sem dávajú svoje ponuky vystúpení a všetci záujemcovia dostanú skupinový chat.",
+/*835*/ "Zatoč raz za mesiac a vyhraj sloty navyše, push správy, poukazy do obchodu a ďalšie.",
+/*836*/ "Rodina a priatelia ti môžu cez tvoj osobný odkaz darovať poukaz do obchodu s darčekovou kartou.",
+/*837*/ "Resident DJs tu majú aj osobný merch: tričká, mikiny, šiltovky a ďalšie s vlastným DJ menom.",
 ];

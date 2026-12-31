@@ -829,4 +829,13 @@ export const T = [
 /*826*/ "Apsižvalgyk ir viską išbandyk. Užsisakyti dar negalima: parduotuvė atsidarys netrukus, pranešime tau čia, Mission Control.",
 /*827*/ "Užsakymai netrukus",
 /*828*/ "Šis garso failas sugadintas arba nepilnas (tik {min} min. muzikos). Eksportuok savo miksą iš naujo ir pasirink naują failą.",
+/*829*/ "Jei nori, pridėk savo viršelį. Po transliacijos tavo šou gali patekti ir į mūsų „Mixcloud“ kanalą, o priklausomai nuo rezidencijos ir į „SoundCloud“.",
+/*830*/ "Kiekvienas rašo ir skaito savo kalba, žinutės verčiamos automatiškai.",
+/*831*/ "Įkelk iki 5 nuotraukų ir pasirink, kuri bus rodoma tavo puslapyje.",
+/*832*/ "Susipažink su visais Resident DJ, jų nuotraukomis ir profiliais.",
+/*833*/ "Rašyk tiesiogiai bet kuriam Resident DJ, kiekvienas savo kalba, ir kalbėkis su ISR komanda.",
+/*834*/ "Kas nors ieško DJ vakarėliui, festivaliui ar line-up'ui? Resident DJ čia skelbia savo pasirodymų pasiūlymus, o visi susidomėję gauna grupės pokalbį.",
+/*835*/ "Suk kartą per mėnesį ir laimėk papildomų laikų, push žinučių, parduotuvės kuponų ir dar daugiau.",
+/*836*/ "Šeima ir draugai per tavo asmeninę nuorodą gali padovanoti tau parduotuvės kuponą su dovanų kortele.",
+/*837*/ "Resident DJ čia gauna ir asmeninių prekių: marškinėlių, džemperių, kepurių ir dar daugiau su savo DJ vardu.",
 ];

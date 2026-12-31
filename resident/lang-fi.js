@@ -829,4 +829,13 @@ export const T = [
 /*826*/ "Katsele ympärillesi ja kokeile kaikkea. Et voi vielä tilata: kauppa avataan pian, ja kerromme siitä täällä Mission Controlissa.",
 /*827*/ "Tilaaminen avautuu pian",
 /*828*/ "Tämä äänitiedosto on vioittunut tai epätäydellinen (vain {min} min musiikkia). Vie miksisi uudelleen ja valitse uusi tiedosto.",
+/*829*/ "Lisää halutessasi oma kansikuva. Lähetyksen jälkeen showsi voi mennä myös Mixcloud-kanavallemme ja residencystä riippuen SoundCloudiin.",
+/*830*/ "Jokainen kirjoittaa ja lukee omalla kielellään, viestit käännetään automaattisesti.",
+/*831*/ "Lataa jopa 5 kuvaa ja valitse, mikä niistä näkyy sivullasi.",
+/*832*/ "Tutustu kaikkiin Resident DJ:hin kuvineen ja profiileineen.",
+/*833*/ "Kirjoita suoraan kenelle tahansa Resident DJ:lle, kukin omalla kielellään, ja juttele ISR-tiimin kanssa.",
+/*834*/ "Etsiikö joku DJ:itä bileisiin, festivaaleille tai line-upiin? Resident DJ:t julkaisevat keikkatarjouksensa täällä, ja kaikki kiinnostuneet saavat ryhmächatin.",
+/*835*/ "Pyöräytä kerran kuussa ja voita lisäslotteja, push-viestejä, kaupan lahjakortteja ja muuta.",
+/*836*/ "Perhe ja ystävät voivat antaa sinulle kaupan lahjakortin henkilökohtaisen linkkisi kautta.",
+/*837*/ "Resident DJ:t saavat täältä myös henkilökohtaista merchiä: T-paitoja, huppareita, lippiksiä ja muuta omalla DJ-nimellään.",
 ];

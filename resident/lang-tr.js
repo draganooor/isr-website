@@ -829,4 +829,13 @@ export const T = [
 /*826*/ "Etrafa bak ve her şeyi dene. Henüz sipariş verilemiyor: mağaza yakında açılıyor, sana burada, Mission Control'de haber vereceğiz.",
 /*827*/ "Siparişler yakında",
 /*828*/ "Bu ses dosyası bozuk veya eksik (yalnızca {min} dk müzik). Lütfen mix'ini yeniden dışa aktar ve yeni dosyayı seç.",
+/*829*/ "İstersen kendi kapağını ekle. Yayından sonra show'un Mixcloud kanalımıza ve residency'ye göre SoundCloud'a da gidebilir.",
+/*830*/ "Herkes kendi dilinde yazar ve okur, mesajlar otomatik olarak çevrilir.",
+/*831*/ "En fazla 5 fotoğraf yükle ve sayfanda hangisinin görüneceğini seç.",
+/*832*/ "Tüm Resident DJ'leri fotoğrafları ve profilleriyle tanı.",
+/*833*/ "İstediğin Resident DJ'ye doğrudan yaz, herkes kendi dilinde, ve ISR ekibiyle sohbet et.",
+/*834*/ "Biri parti, festival ya da line-up için DJ mi arıyor? Resident DJ'ler gig tekliflerini burada paylaşır, ilgilenen herkes bir grup sohbetine katılır.",
+/*835*/ "Ayda bir kez çevir ve ekstra slot, push mesajı, mağaza kuponu ve daha fazlasını kazan.",
+/*836*/ "Ailen ve arkadaşların kişisel linkin üzerinden sana hediye kartlı bir mağaza kuponu hediye edebilir.",
+/*837*/ "Resident DJ'ler burada kişisel merch de alabilir: kendi DJ isimleriyle tişörtler, hoodie'ler, şapkalar ve daha fazlası.",
 ];

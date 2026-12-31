@@ -829,4 +829,13 @@ export const T = [
 /*826*/ "Vaata ringi ja proovi kõike. Tellida veel ei saa: pood avatakse varsti ja anname sulle siin Mission Controlis teada.",
 /*827*/ "Tellida saab varsti",
 /*828*/ "See helifail on rikutud või poolik (ainult {min} min muusikat). Palun ekspordi oma miks uuesti ja vali uus fail.",
+/*829*/ "Soovi korral lisa oma kaanepilt. Pärast eetrit võib sinu show minna ka meie Mixcloudi kanalile ja olenevalt residency'st SoundCloudi.",
+/*830*/ "Igaüks kirjutab ja loeb oma keeles, sõnumid tõlgitakse automaatselt.",
+/*831*/ "Laadi üles kuni 5 fotot ja vali, milline neist sinu lehel näha on.",
+/*832*/ "Tutvu kõigi Resident DJ-dega, koos fotode ja profiilidega.",
+/*833*/ "Kirjuta igale Resident DJ-le otse, igaüks oma keeles, ja vestle ISR-i tiimiga.",
+/*834*/ "Kas keegi otsib DJ-sid peole, festivalile või line-up'i? Resident DJ-d panevad siia oma esinemispakkumised ja kõik huvilised saavad grupivestluse.",
+/*835*/ "Keeruta kord kuus ja võida lisaslotte, push-teateid, poe vautšereid ja muud.",
+/*836*/ "Pere ja sõbrad saavad sulle sinu isikliku lingi kaudu kinkida poe vautšeri koos kinkekaardiga.",
+/*837*/ "Resident DJ-d saavad siin ka isikliku merch'i: T-särgid, pusad, nokamütsid ja muu oma DJ-nimega.",
 ];

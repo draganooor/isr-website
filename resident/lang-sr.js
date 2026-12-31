@@ -829,4 +829,13 @@ export const T = [
 /*826*/ "Razgledaj i isprobaj sve. Još nije moguće poručiti: šop se uskoro otvara, a javićemo ti ovde u Mission Controlu.",
 /*827*/ "Poručivanje uskoro",
 /*828*/ "Ova audio datoteka je oštećena ili nepotpuna (samo {min} min muzike). Ponovo izvezi svoj miks i izaberi novu datoteku.",
+/*829*/ "Ako želiš, dodaj sopstveni cover. Posle emitovanja tvoj show može i na naš Mixcloud kanal i, zavisno od residencyja, na SoundCloud.",
+/*830*/ "Svako piše i čita na svom jeziku, poruke se prevode automatski.",
+/*831*/ "Otpremi do 5 fotografija i izaberi koja će se videti na tvojoj stranici.",
+/*832*/ "Upoznaj sve Resident DJ-eve, sa njihovim fotografijama i profilima.",
+/*833*/ "Piši direktno bilo kom Resident DJ-u, svako na svom jeziku, i dopisuj se sa ISR timom.",
+/*834*/ "Neko traži DJ-eve za žurku, festival ili line-up? Resident DJ-evi ovde objavljuju svoje ponude za nastupe, a svi zainteresovani dobiju grupni chat.",
+/*835*/ "Zavrti jednom mesečno i osvoji dodatne slotove, push poruke, vaučere za shop i još mnogo toga.",
+/*836*/ "Porodica i prijatelji mogu preko tvog ličnog linka da ti poklone vaučer za shop sa poklon karticom.",
+/*837*/ "Resident DJ-evi ovde dobijaju i lični merch: majice, duksere, kačkete i još mnogo toga sa sopstvenim DJ imenom.",
 ];

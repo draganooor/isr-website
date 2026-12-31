@@ -829,4 +829,13 @@ export const T = [
 /*826*/ "Kig dig omkring, og prøv det hele. Du kan ikke bestille endnu: Shoppen åbner snart, og vi giver dig besked her i Mission Control.",
 /*827*/ "Du kan snart bestille",
 /*828*/ "Denne lydfil er beskadiget eller ufuldstændig (kun {min} min. musik). Eksportér dit mix igen, og vælg den nye fil.",
+/*829*/ "Tilføj dit eget cover, hvis du vil. Efter udsendelsen kan dit show også komme på vores Mixcloud-kanal og, afhængigt af residency, på SoundCloud.",
+/*830*/ "Alle skriver og læser på deres eget sprog, beskeder oversættes automatisk.",
+/*831*/ "Upload op til 5 fotos, og vælg, hvilket der vises på din side.",
+/*832*/ "Lær alle Resident DJs at kende, med fotos og profiler.",
+/*833*/ "Skriv direkte til enhver Resident DJ, hver på sit eget sprog, og chat med ISR-teamet.",
+/*834*/ "Søger nogen DJs til en fest, en festival eller et line-up? Resident DJs slår deres gig-tilbud op her, og alle interesserede får en gruppechat.",
+/*835*/ "Drej én gang om måneden, og vind ekstra slots, push-beskeder, shop-gavekort og mere.",
+/*836*/ "Familie og venner kan give dig et gavekort til shoppen via dit personlige link.",
+/*837*/ "Resident DJs får også personlig merch her: T-shirts, hoodies, kasketter og mere med deres eget DJ-navn.",
 ];
