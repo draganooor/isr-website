@@ -671,9 +671,9 @@ service cloud.firestore {
       && (!('why' in d) || 'ok' in d); }
     // test channel (Dragan 29.12.2026): only ISR and the permanent test login (access.test), nobody else reads or writes it
     function testCh(ch) { return ch != 'test' || admin() || acc().get('test', false) == true; }
-    // a shared Instagram post (portal/ig-chat.js), only in the test channel so far: exactly one of the posts the server
-    // found for this login (igSuggest, scripts/ig_suggest.py)
-    function igOk(d, ch) { return ch == 'test' && !('img' in d) && d.text == ''
+    // a shared Instagram post (portal/ig-chat.js), in the Resident Chat and the test channel (the test login only there): exactly one of the posts the server
+    // found for this login (igSuggest, scripts/ig_residents.py)
+    function igOk(d, ch) { return (ch == 'test' || (ch == 'general' && (admin() || acc().get('test', false) != true))) && !('img' in d) && d.text == ''
       && d.ig in get(/databases/$(db)/documents/igSuggest/$(admin() ? 'isr' : request.auth.uid)).data.items; }
     function bodyOk(d, ch) { return 'ig' in d ? igOk(d, ch) : plainOk(d, ch); }
     function plainOk(d, ch) { return (!('img' in d) && textOk(d))

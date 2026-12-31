@@ -84,7 +84,8 @@ def new_messages(fs, ch, since):
         m["id"] = doc["name"].rsplit("/", 1)[1]
         m["_raw"] = (doc["fields"].get("t") or {}).get("timestampValue")
         m["_t"] = _ts(m["_raw"])
-        if m["_t"] and isinstance(m.get("text"), str):
+        # shared Instagram posts (portal/ig-chat.js) are for looking at, not news: no notification for each of them
+        if m["_t"] and isinstance(m.get("text"), str) and not (isinstance(m.get("ig"), dict) and not m["text"]):
             out.append(m)
     return out
 
