@@ -23,7 +23,7 @@ KEEP = 6            # posts per resident
 PER_RUN = 15        # Meta counts the calls of the whole app (about 200 per hour), the live chat's Instagram comments need theirs too:
                     # with a run every 15 minutes 60 calls per hour, everyone's turn comes about every three hours
 MAX_USE = 60        # percent of the app's allowance used by all scripts together: from here on the rest waits for the next run
-MISS_H = 7 * 24     # accounts Meta doesn't show (personal, renamed): asked again after a week
+MISS_H = 24         # accounts Meta doesn't show (personal, renamed): asked again after a day, so that switching to Business or Creator soon counts
 FIELDS = "username,media.limit({}){{id,caption,media_type,media_url,thumbnail_url,permalink,timestamp}}".format(KEEP)
 LIMIT_CODES = {4, 17, 32, 613}
 
@@ -112,7 +112,7 @@ def age_h(iso):
 
 
 def turn(who, state):
-    """Whose turn it is: longest not looked at first; a changed handle at once, accounts Meta doesn't show once a week."""
+    """Whose turn it is: longest not looked at first; a changed handle at once, accounts Meta doesn't show once a day."""
     def due(uid):
         x = state.get(uid, {})
         return x.get("handle") != who[uid] or not x.get("miss") or age_h(x.get("checked")) >= MISS_H
