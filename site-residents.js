@@ -58,8 +58,8 @@ const signedNow = () => getJSON(B + "chat-config.json").then(c => getJSON(`https
 
 async function load(base = "") {
   B = base;
-  let [d, over, pay, jd, photoHidden, signed] = await Promise.all([getJSON(B + "residents.json"), residentEdits(), patreonNow(), joinedNow(),
-    getJSON(B + "photo-hidden.json").catch(() => ({})), signedNow()]);
+  let [d, over, pay, jd, photoHidden, signed, notify] = await Promise.all([getJSON(B + "residents.json"), residentEdits(), patreonNow(), joinedNow(),
+    getJSON(B + "photo-hidden.json").catch(() => ({})), signedNow(), getJSON(B + "photo-notify.json").catch(() => [])]);
   const known = new Set(d.map(r => r.slug));
   d = d.map(r => over[r.slug] ? { ...r, ...over[r.slug], name: r.name, bio: over[r.slug].bio || r.bio } : r)
     .concat(Object.entries(over).filter(([k, o]) => !known.has(k) && o.name).map(([slug, o]) => ({ ...o, slug, featured: true, joinedAt: o.added || o.t }))); // residents added in the resident area
@@ -82,6 +82,9 @@ async function load(base = "") {
   // while only signed-in residents show: their page with the photo they chose, even one the photo check refused; El Figo always
   // (Dragan 19.12.2026, he is the absolute exception)
   if (signed) d.forEach(r => { if (signed.has(r.slug) && !fbUrl(r.photoUrl) && fbUrl(r.photoChosen)) r.photoUrl = r.photoChosen; });
+  // no photo of their own uploaded, and the old photo from the former website failed the photo check (hidden list or photo
+  // mail): while their show runs and in "Coming up", the photo uploaded with the show comes first (Dragan 31.12.2026, Alex Manzo)
+  d.forEach(r => { r.weakOld = !fbUrl(r.photoUrl) && (r.slug in photoHidden || (notify || []).includes(r.slug)); });
   const shows = r => signed ? (signed.has(r.slug) || r.slug === "el-figo") : !waitsForPhoto(r);
   const real = r => r.active !== false && !TEST.has(r.slug) && !noPhoto(r);
   const wait = d.filter(r => real(r) && !shows(r));
