@@ -196,12 +196,15 @@ body.prof .profile{display:block}body.prof main>section:not(.profile){display:no
 .slink:hover,.slink:focus-visible{opacity:1;transform:translateY(-2px)}
 .back{border:0;background:none;font-weight:400;padding:10px 0;margin-bottom:16px;color:var(--mute)}
 /* on air spotlight: the resident whose show is running right now */
+/* .wait: resident pages still loading, the photo, name and bio appear together a moment later */
+.spot.wait #spotName,.spot.wait #spotRole,.spot.wait #spotBio,.spot.wait .acts{visibility:hidden}
 .spot{display:none;position:relative;overflow:hidden;background:#151311;color:#fff}
 .spot.on{display:block}
 .spot .bgp{position:absolute;inset:-40px;background:center/cover no-repeat;filter:blur(48px) saturate(1.3);opacity:.45;transform:scale(1.1)}
 .spot::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 20% 30%,rgba(21,19,17,.2),rgba(21,19,17,.85))}
 .spot .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
 .spot .ph2{position:relative;aspect-ratio:4/5;border-radius:22px;overflow:hidden;background:hsl(var(--h) 30% 40%);display:grid;place-items:center;font-size:96px;font-weight:200;color:rgba(255,255,255,.6);box-shadow:0 30px 70px rgba(0,0,0,.45);text-decoration:none}
+.spot.wait .ph2,.spot .ph2.pic{background:#2a2622}
 .spot .ph2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%}
 .spot .ph2::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);z-index:1}
 .spot .eq{position:absolute;right:16px;bottom:16px;z-index:2;display:flex;gap:3px;align-items:flex-end;height:26px;padding:8px 10px;box-sizing:content-box;border-radius:12px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px)}
@@ -702,6 +705,9 @@ if ("mediaSession" in navigator) { navigator.mediaSession.setActionHandler("play
 
 // now playing
 let npTimer, RK_NOW = null;
+// 0 = resident pages still loading, 1 = loaded, -1 = failed or slow. Until they are loaded nobody knows whether the DJ has a resident photo,
+// so no show cover is shown in its place (it flashed up for a moment on every page load; Dragan, 31.12.2026)
+let SITE = 0;
 async function nowPlaying() {
   clearTimeout(npTimer); let wait = 20000;
   try {
@@ -778,11 +784,11 @@ const findDJ = (name, live) => {
 };
 // player card: only DJ shows that RadioKing already has queued, with the cover the DJ submitted. Nothing from RadioKing, nothing shown.
 const showName = a => clean(a).split(/\t|\s+-\s+(?=resident|guest)/i)[0].trim();
-let RK_NEXT = [], COVERS = {};
+let RK_NEXT = [], COVERS = {}, COVERS_IN = false;
 // used in "Coming up" for guests and residents without a visible page photo: the cover uploaded with the show (guests: their portrait), by Ibiza start time "YYYY-MM-DDTHH:MM"; "<time>|f" is a
 // fallback (older cover, earlier guest portrait, page photo by Instagram handle) used only without a visible resident page (scripts/show_covers.py)
 const loadCovers = () => getJSON("chat-config.json").then(c => getJSON(`https://firestore.googleapis.com/v1/projects/${c.firebase.projectId}/databases/(default)/documents/public/covers?key=${c.firebase.apiKey}`))
-  .then(d => { COVERS = JSON.parse(((d.fields || {}).json || {}).stringValue || "{}"); drawUpcoming(); }).catch(() => {});
+  .then(d => { COVERS = JSON.parse(((d.fields || {}).json || {}).stringValue || "{}"); }).catch(() => {}).then(() => { COVERS_IN = true; drawUpcoming(); });
 loadCovers(); setInterval(loadCovers, 10 * 60000);
 async function loadUpcoming() {
   try { RK_NEXT = (await getJSON(API + "next?limit=30")).filter(t => /resident|guest/i.test(t.artist || "")).slice(0, 4); } catch (e) { RK_NEXT = []; }
@@ -811,11 +817,13 @@ function drawUpcoming() {
   $("#recent").innerHTML = list.length ? '<li class="cap">Coming up</li>' + list.map(x => {
     const s = x.start, r = findDJ(x.who);
     // residents with a visible page: their resident photo; the show cover is only for the player (Dragan, 26.12.2026). Guests and all others: as before
-    const page = r && !x.guest ? fbUrl(r.photoUrl) || localUrl(r.photo) : "", c = page ? web(page) : x.cover;
+    const page = r && !x.guest ? fbUrl(r.photoUrl) || localUrl(r.photo) : "", c = page ? web(page) : SITE > 0 || x.guest ? x.cover : "";
+    // still loading: an empty box instead of a cover that is replaced a moment later (Dragan, 31.12.2026)
+    const wait = !SITE || (!page && !COVERS_IN), src = wait ? "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" : c || "img/logo-128.png";
     const day = dayKey(s) === today ? "Today" : new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(s);
     const name = r ? `<a href="#dj-${esc(r.slug)}"><b>${esc(x.who)}</b></a>` : `<b>${esc(x.who)}</b>`;
     // no resident page with a photo (e.g. paying residents without their own page) and no cover yet: the station logo (Dragan, 09.12.2026)
-    return `<li><img src="${esc(c || "img/logo-128.png")}" alt="" loading="lazy"${page ? faceAttr(page) : ""}><span>${name}${x.title ? ` · ${esc(x.title)}` : ""}</span><time>${esc(day + " " + fmtT(s) + "–" + fmtT(x.end))}${(y => y ? `<small>${esc(y)}</small>` : "")(yourRange(s, x.end))}</time></li>`;
+    return `<li><img src="${esc(src)}" alt="" loading="lazy"${page ? faceAttr(page) : ""}><span>${name}${x.title ? ` · ${esc(x.title)}` : ""}</span><time>${esc(day + " " + fmtT(s) + "–" + fmtT(x.end))}${(y => y ? `<small>${esc(y)}</small>` : "")(yourRange(s, x.end))}</time></li>`;
   }).join("") : "";
 }
 // on air spotlight: while a show runs (weekly schedule, or a DJ show RadioKing is playing right now) the DJ's resident page is featured
@@ -845,13 +853,19 @@ function drawSpot() {
   // the next show after this one, so listeners know what follows
   const nx = SCHED && L.end && SCHED.slots.find(x => new Date(x.start) >= L.end - 60000 && new Date(x.start) - L.end < 3 * 3600000);
   $("#spotNext").hidden = !nx; if (nx) $("#spotNext").innerHTML = `Up next at ${esc(fmtT(new Date(nx.start)))}: <b>${esc(nx.name)}</b>`;
-  const key = name + "|" + (r ? r.slug : "") + "|" + (RK_NOW && RK_NOW.cover || "");
+  sp.classList.toggle("wait", !SITE);
+  if (!SITE) { // room for the DJ's section is already there, photo and texts follow as soon as the resident pages are loaded
+    $("#spotName").textContent = name; $("#spotRole").textContent = "Resident DJ"; $("#spotAv").innerHTML = ""; sp.classList.add("on"); return;
+  }
+  const key = name + "|" + (r ? r.slug : "") + "|" + SITE + "|" + (!r && RK_NOW && RK_NOW.cover || "");
   if (key === spotKey) return; // the rest only changes with the DJ
   spotKey = key;
-  const cover = !r && RK_NOW && /resident|guest/i.test(RK_NOW.artist || "") ? safeUrl(RK_NOW.cover) : "";
+  const cover = !r && (SITE > 0 || /guest/i.test(L.type || "")) && RK_NOW && /resident|guest/i.test(RK_NOW.artist || "") ? safeUrl(RK_NOW.cover) : "";
   const photo = r ? (fbUrl(r.photoUrl) || localUrl(r.photo)) : cover;
   const av = $("#spotAv"); av.style.setProperty("--h", hue(name));
-  av.innerHTML = (photo ? `<img src="${esc(r ? web(photo) : photo)}" alt="${esc(name)}"${r ? faceAttr(photo) : ""}>` : esc(initials(name))) + '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  av.classList.toggle("pic", !!photo);
+  const avHtml = (photo ? `<img src="${esc(r ? web(photo) : photo)}" alt="${esc(name)}"${r ? faceAttr(photo) : ""}>` : esc(initials(name))) + '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  if (av.dataset.now !== avHtml || !av.firstChild) { av.innerHTML = avHtml; av.dataset.now = avHtml; } // the same photo is not loaded again
   av.href = r ? "#dj-" + r.slug : "#schedule";
   $("#spotBg").style.backgroundImage = photo ? `url("${(r ? web(photo) : photo).replace(/["\\]/g, "")}")` : "none";
   $("#spotName").textContent = name;
@@ -1095,9 +1109,11 @@ Promise.all([window.ISR_SITE.load(""), getJSON("faces.json").catch(() => ({})), 
   FACES = faces; WEB = webCopies; STD = std;
   // which pages show and in which order: site-residents.js (also used by the residents list in the Mission Control community)
   WAIT = site.wait; // their show still gets photo and bio while it runs (findDJ live)
-  ALL = site.all;
+  ALL = site.all; SITE = 1;
   render(); route(); drawSchedule(); drawUpcoming(); drawSpot();
-}).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; });
+}).catch(() => { $("#grid").innerHTML = '<p class="mute">Residents could not be loaded.</p>'; siteLate(); });
+const siteLate = () => { if (SITE) return; SITE = -1; drawSpot(); drawUpcoming(); };
+setTimeout(siteLate, 6000); // very slow connection: name and texts anyway, the photo as soon as it is there
 }
 
 // dancing Santa (and his DJ elf, who joins once the music runs): dancing on the beat. With Web Audio we listen to the bass of the stream
