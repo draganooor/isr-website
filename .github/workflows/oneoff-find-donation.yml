@@ -1,0 +1,30 @@
+name: One-off find donation
+# One-off, read-only (31.12.2026). Runs on the thread branch only; deleted after use.
+on:
+  push:
+    branches: [claude/project-thread-uegsok]
+    paths: [.github/workflows/oneoff-find-donation.yml]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q requests google-auth
+      - run: python -u scripts/oneoff_find_donation.py
+        env:
+          GKEY: cKjmfZhlRGdKz5CHR6Q6guSi
+          MAIL_SHA: aea153fce58f1ffe23f3e04cab4f1924d8462f2142f9c9fb97414dedf763985e
+          NAMEKEYS: hollie,pullen,halo
+          PAYPAL_CLIENT_ID: ${{ secrets.PAYPAL_CLIENT_ID }}
+          PAYPAL_SECRET: ${{ secrets.PAYPAL_SECRET }}
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+      - name: encrypt
+        run: |
+          openssl rand -out /tmp/k.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/report.json -out r.enc -pass file:/tmp/k.bin
+          openssl pkeyutl -encrypt -pubin -inkey scripts/cleanup-pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k.bin -out r.key.enc
+          echo "LIST-KEY $(base64 -w0 r.key.enc)"; echo "LIST-DATA $(base64 -w0 r.enc)"
