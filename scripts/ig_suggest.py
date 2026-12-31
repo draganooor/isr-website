@@ -82,7 +82,8 @@ def main():
     info = json.loads(os.environ["GCP_SA_KEY"])
     s = AuthorizedSession(service_account.Credentials.from_service_account_info(info, scopes=["https://www.googleapis.com/auth/cloud-platform"]))
     fs = pp.FS(s, info["project_id"])
-    tests = [uid for uid, _ in fs.query("access", "test", True)]
+    # with a handle in private/igTest the test login gets the posts of that account instead (scripts/ig_residents.py)
+    tests = [] if (fs.get("private/igTest") or {}).get("handle") else [uid for uid, _ in fs.query("access", "test", True)]
     old = (fs.get("igSuggest/isr") or {}).get("items") or []
     posts = own_posts(s, {x["id"]: x for x in old})
     if not posts:
