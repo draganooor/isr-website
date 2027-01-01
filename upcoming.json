@@ -1787,14 +1787,6 @@
    "ics": "cal/show/sal-corson-20270127T1700.ics"
   }
  ],
- "scottie-hart": [
-  {
-   "start": "2027-01-01T20:00:00+01:00",
-   "end": "2027-01-01T21:00:00+01:00",
-   "fixed": true,
-   "ics": "cal/show/scottie-hart-20270101T1900.ics"
-  }
- ],
  "scotty-bounce": [
   {
    "start": "2027-01-05T01:00:00+01:00",

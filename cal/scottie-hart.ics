@@ -7,20 +7,4 @@ X-WR-CALNAME:Scottie Hart · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of Scottie Hart on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
-BEGIN:VEVENT
-UID:scottie-hart-20270101T2000@ibizastardustradio
-DTSTAMP:20261102T190000Z
-DTSTART:20270101T190000Z
-DTEND:20270101T200000Z
-SUMMARY:Scottie Hart on Ibiza Stardust Radio
-DESCRIPTION:Listen live: https://ibizastardustradio.com/
-URL:https://ibizastardustradio.com/#dj-scottie-hart
-LOCATION:https://ibizastardustradio.com/
-STATUS:CONFIRMED
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT15M
-DESCRIPTION:Scottie Hart starts in 15 minutes
-END:VALARM
-END:VEVENT
 END:VCALENDAR
