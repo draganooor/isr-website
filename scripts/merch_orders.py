@@ -345,10 +345,11 @@ def render(kind, color, name):
 def store(s, path, data):
     """Uploads the file to Firebase Storage and returns an address only Printful gets to know (random token)."""
     token = secrets.token_urlsafe(24)
-    r = s.post(f"{GCS}/upload/storage/v1/b/{BUCKET}/o", params={"uploadType": "media", "name": path}, data=data,
-               headers={"Content-Type": "image/png"}, timeout=120); r.raise_for_status()
+    # file and token in one request, as in show_covers.py: changing the token afterwards (PATCH) is not allowed with devstorage.read_write
+    s.post(f"{GCS}/upload/storage/v1/b/{BUCKET}/o", params={"uploadType": "multipart"}, timeout=120, files={
+        "meta": (None, json.dumps({"name": path, "contentType": "image/png", "metadata": {"firebaseStorageDownloadTokens": token}}), "application/json"),
+        "file": (None, data, "image/png")}).raise_for_status()
     obj = quote(path, safe="")
-    s.patch(f"{GCS}/storage/v1/b/{BUCKET}/o/{obj}", json={"metadata": {"firebaseStorageDownloadTokens": token}}, timeout=30).raise_for_status()
     return f"https://firebasestorage.googleapis.com/v0/b/{BUCKET}/o/{obj}?alt=media&token={token}"
 
 
@@ -551,7 +552,8 @@ def print_run(s, project, key):
                 follow(fs, pf, oid, o, now)
         except Exception as e:
             failed += 1
-            print("merch order failed:", type(e).__name__)
+            r = getattr(e, "response", None)  # which service said no (no order number in the log)
+            print("merch order failed:", type(e).__name__, *([r.status_code, r.request.method, r.url.split("/")[2]] if r is not None else []))
     return f"merch: {sent} sent to Printful" + (f", {failed} to try again" if failed else "")
 
 
