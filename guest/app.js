@@ -3,6 +3,9 @@
 // Right after sending, the DJ can choose a password (Dragan 23.12.2026): the anonymous visitor becomes a login with the same
 // uid, and Mission Control (resident/app.js claimMix) opens as their own area with the status of the submission. Whoever is
 // logged in as a guest already sends the next mix from that login.
+// guest.ibizastardustradio.com (repo isr-guest) runs this same file with its own, older copy of index.html: the parts added later
+// (#gSelf, #gHad, #gArea, #gAcc) are missing there. Code for anything new in the page must cope with that: an error while this
+// file loads leaves the form without its submit handler, and "Send my mix" just reloads the page (23.12.2026 to 01.01.2027).
 import { cfg, auth, db, st, authM, fsM, stM, $, safeName, setMsg, niceError, typeOf, upload, shrink } from "../portal/fb.js?v=4";
 import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
 import { checkAudio } from "../portal/audio.js?v=4";
@@ -42,7 +45,7 @@ const whoami = ready.then(async u => {
     if (ROLE !== "guest") return;
     const mine = (await fsM.getDocs(fsM.query(fsM.collection(db, "guests"), fsM.where("uid", "==", u.uid)))).docs.map(x => ({ id: x.id, ...x.data() }));
     if (a?.gid && !mine.some(x => x.id === a.gid)) { const g = await fsM.getDoc(fsM.doc(db, "guests", a.gid)); if (g.exists()) mine.push({ id: g.id, ...g.data() }); }
-    if (a?.bookKey || mine.some(x => ACCEPTED.includes(x.status))) { cancelJob(); $("#gForm").classList.add("hidden"); $("#gHad").classList.remove("hidden"); return; }
+    if ($("#gHad") && (a?.bookKey || mine.some(x => ACCEPTED.includes(x.status)))) { cancelJob(); $("#gForm").classList.add("hidden"); $("#gHad").classList.remove("hidden"); return; }
     // the next mix goes in with the email of this login; what we know from the last one is filled in, never over typed text
     $("#gEmail").value = u.email; $("#gEmail").readOnly = true;
     const last = mine.sort((x, y) => (y.t?.seconds || 0) - (x.t?.seconds || 0))[0];
@@ -80,7 +83,7 @@ function startJob(f, convert, heard0) { // heard0: minutes found in an MP3 that 
     if (convert) {
       show(t("Converting to MP3… {p}%", { p: 0 }), 0);
       try {
-        const { toMp3 } = await import("../portal/convert.js?v=3");
+        const { toMp3 } = await import("../portal/convert.js?v=4");
         out = await toMp3(f, { signal: j.abort.signal, onProgress: p => show(t("Converting to MP3… {p}%", { p: Math.round(p * 100) }), p / 2) });
       } catch (err) {
         if (j.cancelled) throw err;
@@ -160,7 +163,7 @@ let REF = null;
 
 // Phones only: most mixes are on a computer, so the DJ can send the page to themselves (Dragan 23.12.2026, Instagram ads).
 // The link keeps the campaign (utm_*) and the Fast-Track code; utm_content=self-link marks the visit in Plausible.
-if (matchMedia("(pointer: coarse) and (max-width: 820px)").matches) {
+if ($("#gSelf") && matchMedia("(pointer: coarse) and (max-width: 820px)").matches) {
   const from = new URLSearchParams(location.search), url = new URL(location.origin + location.pathname);
   for (const [k, v] of from) if (/^utm_/.test(k) || k === "ref") url.searchParams.set(k, v);
   url.searchParams.set("utm_content", "self-link");
@@ -228,7 +231,7 @@ $("#gForm").addEventListener("submit", async e => {
 let MIX = "", HAS_LOGIN = false;
 function offerArea(gid, email) {
   MIX = gid;
-  if (ROLE === "resident") return; // residents have their Mission Control, the answer comes by email
+  if (ROLE === "resident" || !$("#gAcc")) return; // residents have their Mission Control, the answer comes by email
   if (ROLE === "guest") {
     $("#gDoneP").textContent = t("Your mix is with us. You find our decision in your area.") + " " + t("If your mix is accepted, we also send you an email.");
     $("#gArea").classList.remove("hidden");
@@ -243,7 +246,7 @@ function askLogin() {
   $("#gPassL").textContent = t("Password"); $("#gPass").autocomplete = "current-password"; $("#gPass").value = "";
   $("#gPass2Box").classList.add("hidden"); $("#gReset").classList.remove("hidden"); $("#gPass").focus();
 }
-$("#gAcc").addEventListener("submit", async e => {
+$("#gAcc")?.addEventListener("submit", async e => {
   e.preventDefault();
   const msg = $("#gAccMsg"), btn = $("#gAccBtn"), p = $("#gPass").value, email = $("#gAccEmail").value;
   setMsg(msg, "");
@@ -263,7 +266,7 @@ $("#gAcc").addEventListener("submit", async e => {
   }
 });
 // same way as in Mission Control: the link comes from ISR's own address (scripts/password_links.py)
-$("#gReset").addEventListener("click", async () => {
+$("#gReset")?.addEventListener("click", async () => {
   try {
     await fsM.addDoc(fsM.collection(db, "pwreq"), { email: $("#gAccEmail").value, t: fsM.serverTimestamp() });
     try { localStorage.setItem("isrMix", MIX); } catch (err) {} // logging in later in this browser still adds the mix
