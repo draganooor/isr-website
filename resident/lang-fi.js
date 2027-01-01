@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "Tai liitä Instagram-linkki",
 /*848*/ "Tämä ei ole linkki Instagram-julkaisuun.",
 /*849*/ "Avaa Instagramissa",
+/*850*/ "Voit käyttää tämän lahjakortin heti, kun uusi ISR Shop avautuu.",
 ];

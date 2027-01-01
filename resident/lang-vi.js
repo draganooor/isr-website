@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "Hoặc dán liên kết Instagram",
 /*848*/ "Đây không phải là liên kết đến bài đăng Instagram.",
 /*849*/ "Mở trong Instagram",
+/*850*/ "Bạn có thể dùng phiếu này ngay khi ISR Shop mới mở cửa.",
 ];

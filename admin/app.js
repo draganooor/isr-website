@@ -3,7 +3,7 @@ import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, 
 import { queueMail } from "../portal/mail-queue.js?v=3";
 import { startGuests } from "./guests.js?v=20";
 import { startTracks, endTracks } from "./tracks.js?v=10";
-import { startWheel } from "./wheel.js?v=76";
+import { startWheel } from "./wheel.js?v=77";
 import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";
 import { startListeners } from "./listeners.js?v=1";
@@ -186,7 +186,7 @@ $("#blockForm").addEventListener("submit", async e => {
 // community chat: same view as the residents, plus moderation; ISR's fixed texts in German (resident/lang-3.js, column 0)
 let COMM = null;
 async function startComm() {
-  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=44"), import("../resident/lang-3.js?v=90")]);
+  const [{ startCommunity }, { S3 }] = await Promise.all([import("../portal/community.js?v=44"), import("../resident/lang-3.js?v=91")]);
   const t = (s, v) => { let o = (S3[s] || [])[0] || s; if (v) o = o.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m); return o; };
   const tab = document.querySelector('[data-tab="community"]');
   COMM = startCommunity({ root: $("#community"), tab, me: auth.currentUser, acc: null, admin: true, t, tn: (n, a, b) => t(n === 1 ? a : b, { n }), LOC: "de-DE", LANG: "de" });

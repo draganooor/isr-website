@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "Ili zalijepi link s Instagrama",
 /*848*/ "Ovo nije link na objavu na Instagramu.",
 /*849*/ "Otvori na Instagramu",
+/*850*/ "Ovaj bon možeš iskoristiti čim se otvori novi ISR Shop.",
 ];
