@@ -1,8 +1,8 @@
 // Admin page for Dragan: new shows, promo material, resident invitations. Profile changes need no approval (Dragan 08.12.2026).
 import { cfg, auth, db, st, appM, authM, fsM, stM, $, esc, mb, fbPhoto, setMsg, niceError } from "../portal/fb.js";
-import { queueMail } from "../portal/mail-queue.js?v=9";
-import { startGuests } from "./guests.js?v=26";
-import { startTracks, endTracks } from "./tracks.js?v=16";
+import { queueMail } from "../portal/mail-queue.js?v=10";
+import { startGuests } from "./guests.js?v=27";
+import { startTracks, endTracks } from "./tracks.js?v=17";
 import { startWheel } from "./wheel.js?v=80";
 import { startPush } from "./push.js?v=2";
 import { startStats } from "./stats.js?v=2";

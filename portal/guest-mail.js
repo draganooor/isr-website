@@ -256,6 +256,7 @@ const THEMES = {
   blue: { accent: "#5568AC", line: "#8391C3", page: "#f4f4f4", card: "#ffffff", border: "#e2e2e2", text: "#222222", small: "#777777", onAccent: "#ffffff", logo: "img/mail-logo.png", round: false, scheme: "light" },
   gold: { accent: "#fbbe48", line: "#3a2f1c", page: "#0d0b09", card: "#16130f", border: "#3a2f1c", text: "#e8e2d8", small: "#8d857a", onAccent: "#16130f", logo: "img/logo-512.png", round: true, scheme: "dark" },
 };
+// opts.wide: [picture, link, height/width] as wide as the card, under the headline; opts.offer: [title, line] for the box [offer]
 // opts.image: a picture (e.g. the track cover) under the headline; opts.footer: the last line of the small print; opts.theme: "gold" for residents
 // The texts come in English with {placeholders}: translated to opts.lang first (paragraph by paragraph), then filled with
 // opts.vars, so nothing a DJ typed is ever translated. opts.other: address of the web version (link on top).
@@ -279,6 +280,7 @@ export function render(subject, body, site, buttons, kicker = "Guest show", head
     if (p.trim() === "[examples]") return (opts.examples || []).length ? `<tr><td align="center" style="padding:4px 34px 18px 34px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${opts.examples.map(u => `<td style="padding:0 4px"><img src="${esc(u)}" width="150" height="188" alt="" style="display:block;border:0;width:150px;max-width:100%;height:auto;border-radius:8px"></td>`).join("")}</tr></table></td></tr>` : "";
     // a table (opts.rows: [left, right, bold], null = a line), e.g. the articles and sums of an order
     if (p.trim() === "[rows]") return `<tr><td style="padding:4px 40px 22px 40px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${(opts.rows || []).map(r => r ? `<tr><td style="padding:5px 0;font:${r[2] ? 700 : 400} 15px/22px ${F};color:${T.text};text-align:${al}">${esc(r[0])}</td><td style="padding:5px 0 5px 12px;font:${r[2] ? 700 : 400} 15px/22px ${F};color:${T.text};text-align:${rtl ? "left" : "right"};white-space:nowrap;vertical-align:top">${esc(r[1])}</td></tr>` : `<tr><td colspan="2" style="padding:8px 0"><div style="height:1px;line-height:1px;background:${T.line}">&nbsp;</div></td></tr>`).join("")}</table></td></tr>`;
+    if (p.trim() === "[offer]") return opts.offer ? `<tr><td style="padding:6px 40px 24px 40px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding:18px 20px;border:1.5px solid ${ACCENT};border-radius:14px;font:400 15px/23px ${F};color:${T.text}"><span style="font:700 19px/27px ${F};color:${ACCENT}">${esc(opts.offer[0])}</span><br>${esc(opts.offer[1])}</td></tr></table></td></tr>` : "";
     if (/^##\s/.test(p)) return `<tr><td style="padding:14px 40px 8px 40px;font:700 18px/25px ${F};color:${ACCENT};text-align:${al}">${esc(p.replace(/^##\s*/, ""))}</td></tr>`;
     return `<tr><td style="padding:0 40px 14px 40px;font:400 16px/25px ${F};color:${T.text};text-align:${al}">${link(esc(p)).replace(/\n/g, "<br>")}</td></tr>`;
   }).join("") + Object.entries(buttons).filter(([k]) => !used.has(k)).map(([, b]) => button(...b)).join("");
@@ -293,6 +295,7 @@ ${otherLink(opts.other, ACCENT, 600)}<table role="presentation" width="100%" cel
   ${headline ? `<tr><td align="center" style="padding:18px 40px 6px 40px;${gold ? `font:300 28px/34px ${F};color:#ffffff` : `font:700 24px/31px ${F};color:${ACCENT}`}">${esc(headline)}</td></tr>` : ""}
   ${opts.image ? `<tr><td align="center" style="padding:18px 40px 0 40px"><img src="${esc(opts.image)}" width="240" height="240" alt="" style="display:block;border:0;width:240px;height:240px;border-radius:8px;object-fit:cover"></td></tr>` : ""}
   ${opts.card ? `<tr><td align="center" style="padding:18px 24px 0 24px"><img src="${esc(opts.card)}" width="420" alt="" style="display:block;border:0;width:420px;max-width:100%;height:auto;border-radius:14px"></td></tr>` : ""}
+  ${opts.wide ? `<tr><td align="center" style="padding:20px 24px 4px 24px"><a href="${esc(opts.wide[1])}"><img src="${esc(opts.wide[0])}" width="550" height="${Math.round(550 * opts.wide[2])}" alt="${esc(headline)}" style="display:block;border:0;width:100%;max-width:550px;height:auto"></a></td></tr>` : ""}
   <tr><td style="padding:18px 40px 26px 40px"><div style="height:1px;line-height:1px;background:${T.line}">&nbsp;</div></td></tr>
   ${paras}
   <tr><td style="padding:0 0 18px 0">&nbsp;</td></tr>
@@ -304,7 +307,7 @@ ${otherLink(opts.other, ACCENT, 600)}<table role="presentation" width="100%" cel
 </td></tr></table>
 </td></tr></table></body></html>`;
   const btext = ([href, label]) => href ? `${label}:\n${href}` : "";
-  const text = otherText(opts.other) + body.trim().replace(/^\[examples\]$/m, (opts.examples || []).join("\n")).replace(/^\[rows\]$/m, () => (opts.rows || []).map(r => r ? r[0] + (r[1] ? ": " + r[1] : "") : "").join("\n")).replace(/^\[(\w+)-button\]$/gm, (m, k) => buttons[k] ? btext(buttons[k]) : "").replace(/^##\s*/gm, "").replace(/\n{3,}/g, "\n\n")
+  const text = otherText(opts.other) + body.trim().replace(/^\[examples\]$/m, (opts.examples || []).join("\n")).replace(/^\[offer\]$/m, () => (opts.offer || []).join("\n")).replace(/^\[rows\]$/m, () => (opts.rows || []).map(r => r ? r[0] + (r[1] ? ": " + r[1] : "") : "").join("\n")).replace(/^\[(\w+)-button\]$/gm, (m, k) => buttons[k] ? btext(buttons[k]) : "").replace(/^##\s*/gm, "").replace(/\n{3,}/g, "\n\n")
     + Object.entries(buttons).filter(([k, b]) => b[0] && !new RegExp(`^\\[${k}-button\\]$`, "m").test(body)).map(([, b]) => "\n\n" + btext(b)).join("")
     + `\n\nIbiza Stardust Radio · Cala Llonga s.n., 07849 Ibiza\nhttps://www.instagram.com/ibizastardustradio`;
   return { subject, html, text };

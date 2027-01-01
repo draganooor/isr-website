@@ -1,6 +1,6 @@
 // New Year's greeting to all Resident DJs (Dragan 01.01.2027, scripts/new_year.py), in the language each DJ picked in Mission Control.
 // Greeting line, footer and links use the translations of the other mails (portal/mail-lang/); the texts here were written by Claude.
-import { render } from "./guest-mail.js?v=5";
+import { render } from "./guest-mail.js?v=6";
 import { dirOf } from "./mail-text.js?v=3";
 import { TR as INVITE } from "./preview-mail-i18n.js";
 

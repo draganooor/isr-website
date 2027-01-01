@@ -22,7 +22,7 @@ import { t as gt } from "../guest/i18n.js?v=14";
 import { t as shopT } from "../gift/i18n.js?v=3";
 import { DAMAGED } from "../portal/mp3scan.js?v=1";
 import { mountBooking } from "../guest/booking.js?v=7";
-import { GUEST_MAIL } from "../portal/guest-mail.js?v=5";
+import { GUEST_MAIL } from "../portal/guest-mail.js?v=6";
 
 // what Resident DJs get on each tab a guest can't use: name, then one paragraph per text. A new resident feature belongs here
 // too, or guests never see it (Dragan 29.12.2026). "Invite friends" stays away from guests on purpose (Dragan 21.12.2026).

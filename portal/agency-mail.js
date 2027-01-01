@@ -1,6 +1,6 @@
 // Booking request from the agency page (agency/, Dragan 01.01.2027), mailed to the DJ by scripts/agency.py. Reply-to is the
 // person who asked, so the DJ simply answers this email. What that person typed is never translated.
-import { render } from "./guest-mail.js?v=5";
+import { render } from "./guest-mail.js?v=6";
 
 const one = s => String(s || "").replace(/\s+/g, " ").trim();
 export function agencyRequestMail({ name, from, email, date, place, type, offer, message, site, lang = "en", other }) {
