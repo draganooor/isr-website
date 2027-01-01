@@ -8,7 +8,9 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     private let radio = RadioPlayer.shared
     private var controller: CPInterfaceController?
     private var timer: Timer?
-    private let live = CPListItem(text: "Ibiza Stardust Radio", detailText: "Live", image: UIImage(named: "CarLogo"))
+    private let logo = UIImage(named: "CarLogo")
+    private lazy var live = CPListItem(text: "Ibiza Stardust Radio", detailText: "Live", image: logo)
+    private var shown: UIImage?
 
     func templateApplicationScene(_ scene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
         controller = interfaceController
@@ -44,6 +46,11 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     private func draw() {
         live.isPlaying = radio.playing
+        // cover of the running set (Dragan 01.01.2027). CarPlay's own player shows it large only on wide screens.
+        if let c = radio.coverImage ?? logo, c !== shown {
+            shown = c
+            live.setImage(c)
+        }
         live.setDetailText(radio.text == "Live" ? "Live" : "\(radio.text) – \(radio.title)")
     }
 
@@ -54,8 +61,10 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             guard let data = data, let t = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
             // several artists come separated by a zero character
             let artist = (t["artist"] as? String ?? "").split(separator: "\0").joined(separator: ", ")
+            // a set without a cover gets the logo, never the cover of the set before
+            let cover = (t["cover"] as? String).flatMap { $0.hasPrefix("https://") ? $0 : nil } ?? "https://ibizastardustradio.com/img/logo-512.png"
             DispatchQueue.main.async {
-                self?.radio.setInfo(title: t["title"] as? String, text: artist, cover: t["cover"] as? String)
+                self?.radio.setInfo(title: t["title"] as? String, text: artist, cover: cover)
             }
         }.resume()
     }

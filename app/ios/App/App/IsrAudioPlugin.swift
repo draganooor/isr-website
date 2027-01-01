@@ -95,6 +95,7 @@ final class RadioPlayer: NSObject {
     private(set) var text = "Live"
     private var cover: String?
     private var artwork: MPMediaItemArtwork?
+    private(set) var coverImage: UIImage? // cover of the running set, also for the CarPlay list
 
     override init() {
         super.init()
@@ -266,6 +267,7 @@ final class RadioPlayer: NSObject {
                 guard let data = data, let image = UIImage(data: data) else { return }
                 DispatchQueue.main.async {
                     guard let self = self, self.cover == c else { return }
+                    self.coverImage = image
                     self.artwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
                     self.refreshNowPlaying()
                 }
