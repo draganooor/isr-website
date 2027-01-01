@@ -42,7 +42,7 @@ const FACES = { latin: "U+0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+
 let ready = null, ctx = null;
 export function loadFont() {
   return ready = ready || Promise.all([fetch(new URL("./merch/catalog.json?v=5", import.meta.url)).then(r => r.json()).then(j => { COLORS = j.colors; }), Promise.all(Object.entries(FACES).map(([f, unicodeRange]) => new FontFace("ISR Name", `url(${new URL(`./merch/name-${f}.woff2`, import.meta.url)})`, { weight: "900", unicodeRange }).load()))
-    .then(l => { l.forEach(f => document.fonts.add(f)); ctx = document.createElement("canvas").getContext("2d"); })]);
+    .then(l => { l.forEach(f => document.fonts.add(f)); ctx = document.createElement("canvas").getContext("2d"); })]).catch(err => { ready = null; throw err; }); // the next call tries again
 }
 
 // "Only the logo" (Dragan, 27.12.2026): art() and preview() without a DJ name show the logo alone, without the name and RESIDENT

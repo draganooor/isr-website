@@ -392,6 +392,7 @@ async function onAuth(u) {
   markNew("invite");
   // the ISR Shop: "Soon" while residents can only look around, "New" once it is open (scripts/merch_orders.py PREVIEW and OPEN)
   fsM.getDoc(fsM.doc(db, "public", "merchShop")).then(s => { if (me !== u || !s.exists()) return; if (s.data().open) markNew("merch"); else if (s.data().preview) markSoon("merch"); }).catch(() => {});
+  if (document.querySelector('[data-tab="merch"]').getAttribute("aria-selected") === "true") openMerch(); // the tab was already open before this login
   import("./referral.js?v=36").then(m => { refMod = m; m.startReferral(me, acc, unsub);
     if (document.querySelector('[data-tab="invite"]').getAttribute("aria-selected") === "true") m.openReferral(); }).catch(err => console.error(err));
   // shop voucher as a gift from family and friends (resident/gift.js, Dragan 27.12.2026)
@@ -1082,8 +1083,13 @@ document.querySelector('[data-tab="agency"]').addEventListener("click", () => { 
   .then(m => { agencyMod = m; return m.startAgency(me, acc); }).catch(err => console.error(err)); });
 // mini shop with the resident's own DJ name (resident/merch.js, Dragan 26.12.2026)
 let merchMod = null;
-document.querySelector('[data-tab="merch"]').addEventListener("click", () => { if (!GUEST && !PREVIEW && acc) import("./merch.js?v=20")
-  .then(m => { merchMod = m; m.startMerch(me, acc, unsub); }).catch(err => console.error(err)); });
+function openMerch() {
+  if (PREVIEW) { $("#miniShop").classList.add("hidden"); $("#oldShop").classList.remove("hidden"); return; } // former residents: the former shop
+  if (!merchMod) { $("#miniShop").classList.remove("hidden"); $("#oldShop").classList.add("hidden"); }
+  if (!GUEST && acc) import("./merch.js?v=21").then(m => { merchMod = m; return m.startMerch(me, acc, unsub); })
+    .catch(err => { console.error(err); const p = $("#miniShop p[role=status]"); if (p) p.textContent = t("Could not load right now. Please try again later."); });
+}
+document.querySelector('[data-tab="merch"]').addEventListener("click", openMerch);
 document.querySelector('[data-tab="invite"]').addEventListener("click", () => { if (!GUEST && refMod) refMod.openReferral(); });
 document.querySelector('[data-tab="gift"]').addEventListener("click", () => giftMod?.openGift());
 // push message for one of the coming shows, paid with PayPal or won on the prize wheel (resident/push.js, Dragan 15.12.2026)

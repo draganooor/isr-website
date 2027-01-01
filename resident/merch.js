@@ -8,8 +8,8 @@
 import { db, fsM, $, esc } from "../portal/fb.js";
 import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=93";
 import { VALUE } from "./wheel.js?v=99";
-import { preview, loadFont, colorOf } from "./merch-art.js?v=10";
-import { names } from "./merch-names.js?v=1";
+import { preview, loadFont, colorOf } from "./merch-art.js?v=11";
+import { names } from "./merch-names.js?v=2";
 
 const CATS = { clothes: ["shirt", "hoodie", "sweatshirt", "longsleeve", "oversized", "polo", "tank", "womentee", "croptop", "crophoodie", "trunks", "socks"], kids: ["kidstee", "kidshoodie", "baby"],
   hats: ["cap", "trucker", "bucket", "beanie", "bandana"], bags: ["tote", "backpack", "duffle", "drawstring", "fanny"], drinks: ["mug", "enamel", "travel", "bottle", "tumbler", "wine", "pint", "coaster"],
@@ -55,12 +55,18 @@ function total(items, country) {
 }
 
 export const testOrder = () => new URLSearchParams(location.search).get("shop") === "test";
+let RUN = 0;
+const inTime = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 20000))]);
+const shopNote = s => { const b = $("#miniShop"); if (!b) return; b.classList.remove("hidden"); b.innerHTML = `<div class="card"><p class="mute small" role="status">${s}</p></div>`; };
 export async function startMerch(me, acc, unsub) {
   if (started) return; started = true; ME = me; ACC = acc;
-  const box = $("#miniShop");
-  try { const d = await fsM.getDoc(fsM.doc(db, "public", "merchShop")); SHOP = d.exists() ? d.data() : null; await loadFont(); }
-  catch (err) { SHOP = null; }
-  if (!started || ME !== me || !SHOP || !(SHOP.open || SHOP.preview || acc.test) || !Object.values(SHOP.products).every(p => p.colors)) return;
+  const box = $("#miniShop"), run = ++RUN;
+  // on a weak connection: "Loading…" until everything is there, two more attempts, then a message; the next tap on the tab tries again
+  for (let i = 0; ; i++) {
+    try { const [d] = await inTime(Promise.all([fsM.getDoc(fsM.doc(db, "public", "merchShop")), loadFont()])); if (run !== RUN) return; SHOP = d.exists() ? d.data() : null; break; }
+    catch (err) { console.warn("shop", err); if (run !== RUN) return; if (i < 2) { await new Promise(r => setTimeout(r, 1500)); if (run !== RUN) return; continue; } started = false; return shopNote(t("Could not load right now. Please try again later.")); }
+  }
+  if (!SHOP || !(SHOP.open || SHOP.preview || acc.test) || !Object.values(SHOP.products).every(p => p.colors)) { box.classList.add("hidden"); $("#oldShop").classList.remove("hidden"); return; }
   LOOK = !SHOP.open && !(acc.test && testOrder());
   try { const c = localStorage.getItem("isr-merch-land"); if (LANDS.includes(c) && !SHOP.blocked.includes(c)) LAND = c; } catch (e) { /* private window */ }
   box.innerHTML = `<div class="card hidden" id="mSent"><p class="msg ok" role="status" style="margin:0">${t("Thanks! Your order is in. It goes to print as soon as PayPal confirms the payment.")}</p></div>
@@ -79,7 +85,7 @@ export async function startMerch(me, acc, unsub) {
     (CART.length ? $(`#mItems [data-i="${i}"][data-d="${d}"]`) || $("#mStepCart h2") : $("#mShopCard h2")).focus(); });
   $("#mCartSum").addEventListener("change", e => { if (e.target.id !== "mVoucher") return; pick = e.target.value; drawCart(); $("#mVoucher").focus(); });
   box.classList.remove("hidden"); // the link to the Spreadshop is only for those without this shop; in the preview it stays for those with credit to spend there (portal.css)
-  $("#oldShop").classList.add(LOOK ? "mold" : "hidden"); if (!LOOK) $("#shopCredit").classList.add("away");
+  $("#oldShop").classList.toggle("hidden", !LOOK); $("#oldShop").classList.toggle("mold", LOOK); if (!LOOK) $("#shopCredit").classList.add("away");
   const modelPick = (z, size) => `<select data-size aria-label="${esc(t("Choose your phone model"))}"><option value="">${esc(t("Choose your phone model"))}</option>${[["iPhone", "iPhone "], ["Samsung Galaxy", "Samsung Galaxy "]].map(([g, start]) =>
     `<optgroup label="${g}">${z.filter(s => s.s.startsWith(start)).map(s => `<option value="${esc(s.s)}"${s.s === size ? " selected" : ""}>${esc(s.s.replace("Samsung ", ""))}</option>`).join("")}</optgroup>`).join("")}</select>`;
   const card = (k, color, size, all, logo) => { const p = SHOP.products[k], few = !all && p.colors.length > FEW + 1, z = sizesOf(k, color), cur = z.find(s => s.s === size) || (mustPick(k) ? null : z.find(s => s.s === "L") || z[0]);
@@ -291,4 +297,4 @@ async function paypal() {
   } catch (err) { pp = null; if ($("#mPP")) $("#mPP").innerHTML = `<p class="mute small">${t("Could not load right now. Please try again later.")}</p>`; }
 }
 
-export function stopMerch() { started = sent = false; view = "shop"; SHOP = null; CART = []; ORDERS = []; const b = $("#miniShop"); if (b) { b.innerHTML = ""; b.classList.add("hidden"); } $("#oldShop")?.classList.remove("hidden", "mold"); LOOK = false; $("#shopCredit")?.classList.remove("away"); SPINS = []; WALLET = 0; DONE = []; useCredit = true; LAND = ""; pick = null; }
+export function stopMerch() { started = sent = false; view = "shop"; SHOP = null; CART = []; ORDERS = []; RUN++; shopNote(t("Loading…")); $("#oldShop")?.classList.add("hidden"); $("#oldShop")?.classList.remove("mold"); LOOK = false; $("#shopCredit")?.classList.remove("away"); SPINS = []; WALLET = 0; DONE = []; useCredit = true; LAND = ""; pick = null; }
