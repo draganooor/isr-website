@@ -55,12 +55,32 @@ say "carplay"
 (
   open -a Simulator --args -CurrentDeviceUDID "$UDID"; sleep 15
   osascript -e 'tell application "Simulator" to activate' -e 'delay 2' -e 'tell application "System Events" to tell process "Simulator" to click menu item "CarPlay" of menu 1 of menu item "External Displays" of menu 1 of menu bar item "I/O" of menu bar 1'
-  sleep 20
-  xcrun simctl io "$UDID" enumerate | grep -iE "class|size|display" | head -40
-  xcrun simctl io "$UDID" screenshot --display=external "$SHOTS/5-carplay.png"
-  osascript -e 'tell application "System Events" to tell process "Simulator" to get {name, position, size} of every window'
-  screencapture -x "$SHOTS/5-desktop.png"
-  xcrun simctl spawn "$UDID" log show --last 5m --predicate 'process == "App" OR eventMessage CONTAINS "icreo"' --style compact | grep -iE "carplay|CPTemplate|scene" | tail -30
+  sleep 15
+  car() { xcrun simctl io "$UDID" screenshot --display=external "$SHOTS/$1.png"; }
+  # tap at x y of the 800x480 car screen: the window shows it at half size, 27 points from the left and 60 from the top
+  cat > "$TMP/tap.swift" <<'S'
+import CoreGraphics
+import Foundation
+let p = CGPoint(x: Double(CommandLine.arguments[1])!, y: Double(CommandLine.arguments[2])!)
+for t in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
+    CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
+    usleep(120_000)
+}
+S
+  swiftc -o "$TMP/tap" "$TMP/tap.swift"
+  tap() {
+    read -r X Y <<< "$(osascript -e 'tell application "System Events" to tell process "Simulator" to set p to position of (first window whose name contains "CarPlay")' -e '(item 1 of p as text) & " " & (item 2 of p as text)')"
+    "$TMP/tap" $((X + 27 + $1 / 2)) $((Y + 60 + $2 / 2)); sleep "$3"
+  }
+  car 5-car-home
+  tap 200 280 8; car 6-car-app
+  tap 420 140 12; car 7-car-playing
+  xcrun simctl terminate "$UDID" "$ID"; sleep 4 # started by the car alone
+  tap 52 440 4; car 8-car-home
+  tap 200 280 10; car 9-car-app
+  tap 420 140 12; car 10-car-playing
+  shot 11-phone-after-car
+  screencapture -x "$SHOTS/12-desktop.png"
 ) > "$SHOTS/carplay.log" 2>&1 || true
 cat "$SHOTS/carplay.log"
 echo "--- driver"; cat "$LOG"
