@@ -854,4 +854,5 @@ export const T = [
 /*851*/ "Kartla öde",
 /*852*/ "Artık bu sayfayı kapatıp Mission Control'e dönebilirsin.",
 /*853*/ "Ödeme sayfası açık. Ödemeyi yaptığında burada göreceksin.",
+/*854*/ "Sipariş edildi",
 ];

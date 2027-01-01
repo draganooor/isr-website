@@ -854,4 +854,5 @@ export const T = [
 /*851*/ "Zaplatit kartou",
 /*852*/ "Teď můžeš tuto stránku zavřít a vrátit se do Mission Control.",
 /*853*/ "Platební stránka je otevřená. Jakmile zaplatíš, uvidíš to tady.",
+/*854*/ "Objednáno",
 ];
