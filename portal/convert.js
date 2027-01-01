@@ -2,13 +2,21 @@
 // The wrapper lives in ./ffmpeg (MIT, @ffmpeg/ffmpeg 0.12.15); the 31 MB core comes from jsDelivr once and is then cached.
 const CORE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm/";
 
+// guest.ibizastardustradio.com loads this module from the main site, and browsers start workers only from the page's own
+// address: there the worker comes from a small blob that imports the real one (same idea as the HEIC worker in photojpeg.js)
+function workerAt() {
+  const url = new URL("./ffmpeg/worker.js", import.meta.url);
+  if (url.origin === location.origin) return {};
+  return { classWorkerURL: URL.createObjectURL(new Blob([`import ${JSON.stringify(url.href)};`], { type: "text/javascript" })) };
+}
+
 export async function toMp3(file, { onStage = () => {}, onProgress = () => {}, signal } = {}) {
   const { FFmpeg } = await import("./ffmpeg/index.js");
   const ff = new FFmpeg();
   signal?.addEventListener("abort", () => ff.terminate());
   try {
     onStage("load");
-    await ff.load({ coreURL: CORE + "ffmpeg-core.js", wasmURL: CORE + "ffmpeg-core.wasm" });
+    await ff.load({ coreURL: CORE + "ffmpeg-core.js", wasmURL: CORE + "ffmpeg-core.wasm", ...workerAt() });
     ff.on("progress", ({ progress }) => onProgress(Math.min(1, Math.max(0, progress || 0))));
     let claim = 0; // minutes the original says it has: when much less comes out, it was cut off (mp3scan.js)
     ff.on("log", ({ message }) => { const d = !claim && /Duration: (\d+):(\d+):([\d.]+)/.exec(message || ""); if (d) claim = d[1] * 60 + +d[2] + d[3] / 60; });
