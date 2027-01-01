@@ -185,15 +185,15 @@ const voucher = () => { const l = vouchers(); if (pick === "") return null; cons
   const [x, y] = [0, of.pct].map(p => { const s = total(CART, a, p); return s.total ?? s.goods - s.off; }); return x - y >= Math.min(worth(l[0]), x) ? null : l[0]; };
 const pct = () => voucher() ? 0 : offer()?.pct || 0;
 const offRow = s => s.off ? row(`${t("Opening offer")} (${new Intl.NumberFormat(LOC, { style: "percent" }).format(pct() / 100)})`, "−" + esc(eur(s.off))) : "";
-function offerText() { const o = offer(); return !o ? "" : `<p class="mlook"><b>${t("Opening offer: {pct}% off everything", { pct: o.pct })}</b><br>${t("Until {date}, midnight Ibiza time.", { date: new Date(o.until - 1000).toLocaleDateString(LOC, { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" }) })} ${t("You can use either the offer or a voucher, not both.")}</p>`; }
+function offerText() { const o = offer(); return !o ? "" : `<p class="mlook"><b>${t("Opening offer: {pct}% off everything", { pct: o.pct })}</b><br>${t("Until {date}, midnight Ibiza time.", { date: new Date(o.until - 1000).toLocaleDateString(LOC, { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" }) })}</p>`; }
 // {v, off, credit, pay} for an order of this sum: first the voucher, then the credit
 function paid(sum) { const v = voucher(), off = v ? Math.min(worth(v), sum) : 0, c = useCredit ? Math.min(wallet(), sum - off) : 0; return { v, off, credit: c, pay: sum - off - c }; }
 const vName = v => t({ shop: "€10 shop voucher", shop15: "€15 shop voucher", shop5: "€5 shop voucher", shop10: "€10 shop voucher" }[v.prize]);
 const vDate = v => v.charge ? " · " + new Date(v.charge + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", day: "numeric", month: "short" }) : "";
 function voucherPick() {
   const l = vouchers(), v = voucher(); if (!l.length) return "";
-  return `<div class="mland"><label for="mVoucher">${t("Voucher")}</label><select id="mVoucher">${l.map(x => `<option value="${esc(x.id)}"${x === v ? " selected" : ""}>${esc(vName(x) + vDate(x))}</option>`).join("")}<option value=""${v ? "" : " selected"}>${offer() ? t("Opening offer: {pct}% off everything", { pct: offer().pct }) : t("No voucher")}</option></select>
-    <p class="mute small">${t(offer() ? "You can use either the offer or a voucher, not both." : "Only one voucher can be used per order.")}</p></div>`;
+  return `<div class="mland"><label for="mVoucher">${t("Voucher")}</label><select id="mVoucher">${l.map(x => `<option value="${esc(x.id)}"${x === v ? " selected" : ""}>${esc(vName(x) + vDate(x))}</option>`).join("")}<option value=""${v ? "" : " selected"}>${offer() ? t("Opening offer: {pct}% off everything", { pct: offer().pct }) : t("No voucher")}</option></select>${offer() ? "" : `
+    <p class="mute small">${t("Only one voucher can be used per order.")}</p>`}</div>`;
 }
 
 // how much is missing for free shipping, shown in the bar, the cart and beside the address
