@@ -3,16 +3,16 @@ VERSION:2.0
 PRODID:-//Ibiza Stardust Radio//DJ shows//EN
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
-X-WR-CALNAME:Georgie B · Ibiza Stardust Radio
-X-WR-CALDESC:Upcoming shows of Georgie B on Ibiza Stardust Radio
+X-WR-CALNAME:George Bell · Ibiza Stardust Radio
+X-WR-CALDESC:Upcoming shows of George Bell on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
-UID:georgie-b-20270120T2000@ibizastardustradio
-DTSTAMP:20261121T190000Z
-DTSTART:20270120T190000Z
-DTEND:20270120T200000Z
-SUMMARY:Georgie B on Ibiza Stardust Radio
+UID:georgie-b-20270106T1900@ibizastardustradio
+DTSTAMP:20261107T180000Z
+DTSTART:20270106T180000Z
+DTEND:20270106T190000Z
+SUMMARY:George Bell on Ibiza Stardust Radio
 DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
  w is confirmed on the Monday of its week.
 URL:https://ibizastardustradio.com/#dj-georgie-b
@@ -21,7 +21,24 @@ STATUS:TENTATIVE
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT15M
-DESCRIPTION:Georgie B starts in 15 minutes
+DESCRIPTION:George Bell starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:georgie-b-20270120T2000@ibizastardustradio
+DTSTAMP:20261121T190000Z
+DTSTART:20270120T190000Z
+DTEND:20270120T200000Z
+SUMMARY:George Bell on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-georgie-b
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:George Bell starts in 15 minutes
 END:VALARM
 END:VEVENT
 END:VCALENDAR

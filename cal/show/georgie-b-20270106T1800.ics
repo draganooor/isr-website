@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ibiza Stardust Radio//DJ shows//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:georgie-b-20270106T1900@ibizastardustradio
+DTSTAMP:20261107T180000Z
+DTSTART:20270106T180000Z
+DTEND:20270106T190000Z
+SUMMARY:George Bell on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-georgie-b
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:George Bell starts in 15 minutes
+END:VALARM
+END:VEVENT
+END:VCALENDAR
