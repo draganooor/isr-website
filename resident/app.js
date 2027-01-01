@@ -398,7 +398,7 @@ async function onAuth(u) {
   // shop voucher as a gift from family and friends (resident/gift.js, Dragan 27.12.2026)
   // its tab appears when the mini shop is open for this login, so that is also when the ISR Shop has something new to show
   import("./gift.js?v=12").then(m => { if (me !== u) return; giftMod = m; return m.startGift(me, acc, unsub, () => { markNew("gift"); evenTabs(); }); }).catch(err => console.error(err));
-  import("./wheel.js?v=101").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }, undefined, false, acc.test && new URLSearchParams(location.search).get("shop") === "test"))).catch(err => console.error(err));
+  import("./wheel.js?v=101").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }, undefined, false, !!acc.test))).catch(err => console.error(err));
   // agency page (resident/agency.js, Dragan 01.01.2027): the test login only, until scripts/agency.py opens it for everyone
   (acc.test ? Promise.resolve(true) : fsM.getDoc(fsM.doc(db, "public", "agency")).then(s => !!s.data()?.open)).then(async on => {
     if (!on || me !== u) return;
@@ -1086,7 +1086,7 @@ let merchMod = null;
 function openMerch() {
   if (PREVIEW) { $("#miniShop").classList.add("hidden"); $("#oldShop").classList.remove("hidden"); return; } // former residents: the former shop
   if (!merchMod) { $("#miniShop").classList.remove("hidden"); $("#oldShop").classList.add("hidden"); }
-  if (!GUEST && acc) import("./merch.js?v=27").then(m => { merchMod = m; return m.startMerch(me, acc, unsub); })
+  if (!GUEST && acc) import("./merch.js?v=28").then(m => { merchMod = m; return m.startMerch(me, acc, unsub); })
     .catch(err => { console.error(err); const p = $("#miniShop p[role=status]"); if (p) p.textContent = t("Could not load right now. Please try again later."); });
 }
 document.querySelector('[data-tab="merch"]').addEventListener("click", openMerch);

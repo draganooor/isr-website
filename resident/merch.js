@@ -3,8 +3,8 @@
 // Prices, sizes and shipping come from public/merchShop; scripts/merch_orders.py checks the payment and places the order
 // (merchOrders/{id}, PayPal custom_id "merch:" + id). total() below must work like total() there.
 // public/merchShop.open (OPEN in scripts/merch_orders.py): everybody can order. preview (PREVIEW): residents see the shop and can try
-// everything up to the cart, but not order (LOOK, firestore.rules refuses it as well); the test login
-// sees exactly the same, and can only order with ?shop=test in the address (Dragan 29.12.2026).
+// everything up to the cart, but not order (LOOK, firestore.rules refuses it as well); only the test login can order before the
+// opening, without a special link (Dragan 01.01.2027).
 import { db, fsM, $, esc } from "../portal/fb.js";
 import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=95";
 import { VALUE } from "./wheel.js?v=101";
@@ -58,7 +58,6 @@ function total(items, country) {
   return { goods, ship, vat, total: goods + ship + vat };
 }
 
-export const testOrder = () => new URLSearchParams(location.search).get("shop") === "test";
 let RUN = 0;
 const inTime = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 20000))]);
 const shopNote = s => { const b = $("#miniShop"); if (!b) return; b.classList.remove("hidden"); b.innerHTML = `<div class="card"><p class="mute small" role="status">${s}</p></div>`; };
@@ -71,7 +70,7 @@ export async function startMerch(me, acc, unsub) {
     catch (err) { console.warn("shop", err); if (run !== RUN) return; if (i < 2) { await new Promise(r => setTimeout(r, 1500)); if (run !== RUN) return; continue; } started = false; return shopNote(t("Could not load right now. Please try again later.")); }
   }
   if (!SHOP || !(SHOP.open || SHOP.preview || acc.test) || !Object.values(SHOP.products).every(p => p.colors)) { box.classList.add("hidden"); $("#oldShop").classList.remove("hidden"); return; }
-  LOOK = !SHOP.open && !(acc.test && testOrder());
+  LOOK = !SHOP.open && !acc.test;
   try { const c = localStorage.getItem("isr-merch-land"); if (LANDS.includes(c) && !SHOP.blocked.includes(c)) LAND = c; } catch (e) { /* private window */ }
   box.innerHTML = `<div class="card hidden" id="mSent"><p class="msg ok" role="status" style="margin:0">${t("Thanks! Your order is in. It goes to print as soon as the payment is confirmed.")}</p></div>
     <div class="card" id="mShopCard"><h2 tabindex="-1">${t("Your personal merch")}</h2>

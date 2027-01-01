@@ -27,7 +27,7 @@ The log of the sync job is public: never print names or addresses.
 
 The Printful key (private token of the store "ISR Mission Control", scopes orders and files, expires after two years) is in
 1Password, vault "ISR Server", never on GitHub.
-OPEN = False: only the test login can order, and only at resident/?shop=test (Dragan 29.12.2026); otherwise it sees what residents see. PREVIEW = True: all residents already see the shop and can try everything, without ordering (Dragan 29.12.2026)."""
+OPEN = False: only the test login can order (Dragan 01.01.2027). PREVIEW = True: all residents already see the shop and can try everything, without ordering (Dragan 29.12.2026)."""
 import datetime as dt, functools, html, http.server, io, json, math, os, secrets, shutil, subprocess, tempfile, threading, time
 from urllib.parse import quote, urlencode
 import requests
@@ -345,10 +345,11 @@ def render(kind, color, name):
 def store(s, path, data):
     """Uploads the file to Firebase Storage and returns an address only Printful gets to know (random token)."""
     token = secrets.token_urlsafe(24)
-    r = s.post(f"{GCS}/upload/storage/v1/b/{BUCKET}/o", params={"uploadType": "media", "name": path}, data=data,
-               headers={"Content-Type": "image/png"}, timeout=120); r.raise_for_status()
+    # file and token in one request, as in show_covers.py: changing the token afterwards (PATCH) is not allowed with devstorage.read_write
+    s.post(f"{GCS}/upload/storage/v1/b/{BUCKET}/o", params={"uploadType": "multipart"}, timeout=120, files={
+        "meta": (None, json.dumps({"name": path, "contentType": "image/png", "metadata": {"firebaseStorageDownloadTokens": token}}), "application/json"),
+        "file": (None, data, "image/png")}).raise_for_status()
     obj = quote(path, safe="")
-    s.patch(f"{GCS}/storage/v1/b/{BUCKET}/o/{obj}", json={"metadata": {"firebaseStorageDownloadTokens": token}}, timeout=30).raise_for_status()
     return f"https://firebasestorage.googleapis.com/v0/b/{BUCKET}/o/{obj}?alt=media&token={token}"
 
 
@@ -551,7 +552,8 @@ def print_run(s, project, key):
                 follow(fs, pf, oid, o, now)
         except Exception as e:
             failed += 1
-            print("merch order failed:", type(e).__name__)
+            r = getattr(e, "response", None)  # which service said no (no order number in the log)
+            print("merch order failed:", type(e).__name__, *([r.status_code, r.request.method, r.url.split("/")[2]] if r is not None else []))
     return f"merch: {sent} sent to Printful" + (f", {failed} to try again" if failed else "")
 
 
