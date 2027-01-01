@@ -211,6 +211,18 @@
    "end": "2027-01-21T15:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/deep-k-20270121T1300.ics"
+  },
+  {
+   "start": "2027-02-23T15:00:00+01:00",
+   "end": "2027-02-23T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/deep-k-20270223T1400.ics"
+  },
+  {
+   "start": "2027-03-23T15:00:00+01:00",
+   "end": "2027-03-23T16:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/deep-k-20270323T1400.ics"
   }
  ],
  "dennis-feldmann": [

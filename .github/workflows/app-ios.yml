@@ -25,6 +25,11 @@ jobs:
       - name: Install and sync
         working-directory: app
         run: npm ci && npx cap sync ios
+      - name: Icon and start screen are ours, not Capacitor's default # 2.0.0 went out with the default icon (31.12.2026)
+        run: |
+          if shasum -a 256 app/ios/App/App/Assets.xcassets/*/*.png | grep -E "29e4777e319de3ee5a52c3a8004ec19d0568414004257e36d7c94a077d71c93b|1b5002b74a5500e697298ced06ca2811ac33f2771f236f3c720ff23243890530"; then
+            echo "::error::Capacitor default image in the app"; exit 1
+          fi
       - name: Release build for iPhone (unsigned)
         working-directory: app/ios/App
         run: |

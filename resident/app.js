@@ -4,6 +4,7 @@ import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
 import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=93";
 import { markNew, markSoon, clearNew } from "./new-tabs.js?v=2";
 import { mp3Scan, present, damaged, DAMAGED } from "../portal/mp3scan.js?v=1";
+import "../portal/ios-note.js?v=1"; // iPhone app: "not available here" notes instead of what Apple does not let us sell there
 import { ruleHit as pageRuleHit } from "../portal/rules.js?v=1";
 import { MAX_PHOTOS, photoId, photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js?v=1";
 import { startActivity, stopActivity, logActivity, logOpened, seedActivity } from "../portal/activity.js?v=2";
@@ -380,7 +381,7 @@ async function onAuth(u) {
     // "Android or iPhone?" (Dragan 27.12.2026, portal/phone.js): asked once, also right after the language note is closed
     m.languageNote({ me, acc: PREVIEW ? { ...acc, test: true } : acc, t, LANG }).then(async shown => {
       if (PREVIEW) return;
-      const asked = await import("../portal/phone.js?v=2").then(p => me === u && p.askPhone({ me: u, acc, t, LANG })).catch(e => { console.warn("phone", e); return false; });
+      const asked = await import("../portal/phone.js?v=4").then(p => me === u && p.askPhone({ me: u, acc, t, LANG })).catch(e => { console.warn("phone", e); return false; });
       if (shown === false && !asked && me === u) await import("../portal/whatsnew.js?v=2").then(w => w.whatsNew({ me, acc, t, LANG, toTab: x => { const b = document.querySelector(`[data-tab="${x}"]`); b.click(); b.scrollIntoView({ behavior: "smooth", block: "start" }); } }));
     }).catch(() => {});
   }).catch(err => console.error(err));

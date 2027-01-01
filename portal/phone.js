@@ -6,8 +6,9 @@
 // app), slug, name, t. Only ISR reads the list (admin/signups.js). In the new app itself nobody is asked.
 // The test login keeps its answer in this browser only (until the next test reset).
 import { db, fsM, esc } from "./fb.js";
+import { t as g } from "../gift/i18n.js?v=3";
 
-export const READY = { android: true, ios: false };
+export const READY = { android: true, ios: true };
 const STORE = {
   android: ["Android", "Google Play", "https://play.google.com/store/apps/details?id=com.icreo.ibizastardustradio1"],
   ios: ["iPhone", "App Store", "https://apps.apple.com/app/ibiza-stardust-radio/id6444895307"],
@@ -57,6 +58,51 @@ export const TEXT = {
   th: ["คุณใช้โทรศัพท์แบบไหน", "แอป ISR ใหม่ ({phone}) มาแล้ว", "มี Mission Control ในตัว และวิทยุยังเล่นต่อเมื่อคุณล็อกหน้าจอ หากมีแอปของเราอยู่แล้ว โปรดอัปเดต จากนั้นเปิดแอปและเข้าสู่ระบบ", "เปิด {store}", "แอปใหม่กำลังอยู่ในขั้นตอนสุดท้าย เราจะแจ้งให้คุณทราบทันทีที่พร้อม"],
 };
 
+// what the iPhone app doesn't have (Dragan 31.12.2026): [in the browser, inside the iPhone app, the third item]. Apple forbids
+// pointing to our website inside the app (guidelines 3.1.1(a), 3.1.3), so the second text must stay neutral.
+export const HINT = {
+  en: ["Not in the iPhone app, only in Mission Control on our website:", "Not available in the iPhone app:", "Buy push credits"],
+  de: ["Nicht in der iPhone-App, nur in Mission Control auf unserer Website:", "In der iPhone-App nicht verfügbar:", "Push-Credits kaufen"],
+  es: ["No está en la app para iPhone, solo en Mission Control en nuestra web:", "No disponible en la app para iPhone:", "Comprar créditos push"],
+  it: ["Non nell'app per iPhone, solo in Mission Control sul nostro sito:", "Non disponibile nell'app per iPhone:", "Acquistare crediti push"],
+  fr: ["Pas dans l'app iPhone, seulement dans Mission Control sur notre site :", "Non disponible dans l'app iPhone :", "Acheter des crédits push"],
+  pt: ["Não está na app para iPhone, só no Mission Control no nosso site:", "Não disponível na app para iPhone:", "Comprar créditos push"],
+  nl: ["Niet in de iPhone-app, alleen in Mission Control op onze website:", "Niet beschikbaar in de iPhone-app:", "Pushcredits kopen"],
+  da: ["Ikke i iPhone-appen, kun i Mission Control på vores hjemmeside:", "Ikke tilgængeligt i iPhone-appen:", "Køb af push-credits"],
+  cs: ["Není v aplikaci pro iPhone, jen v Mission Control na našem webu:", "V aplikaci pro iPhone není dostupné:", "Nákup push kreditů"],
+  el: ["Όχι στην εφαρμογή για iPhone, μόνο στο Mission Control στον ιστότοπό μας:", "Μη διαθέσιμα στην εφαρμογή για iPhone:", "Αγορά push credits"],
+  et: ["Pole iPhone'i äpis, ainult Mission Controlis meie veebilehel:", "Pole iPhone'i äpis saadaval:", "Push-krediidi ostmine"],
+  fi: ["Ei iPhone-sovelluksessa, vain Mission Controlissa verkkosivuillamme:", "Ei käytettävissä iPhone-sovelluksessa:", "Push-krediittien ostaminen"],
+  hu: ["Az iPhone-alkalmazásban nincs, csak a Mission Controlban a weboldalunkon:", "Az iPhone-alkalmazásban nem érhető el:", "Push-kredit vásárlása"],
+  bg: ["Не в приложението за iPhone, а само в Mission Control на нашия сайт:", "Не е налично в приложението за iPhone:", "Купуване на push кредити"],
+  hr: ["Nije u aplikaciji za iPhone, samo u Mission Controlu na našoj web stranici:", "Nije dostupno u aplikaciji za iPhone:", "Kupnja push kredita"],
+  bs: ["Nije u aplikaciji za iPhone, samo u Mission Controlu na našoj web stranici:", "Nije dostupno u aplikaciji za iPhone:", "Kupovina push kredita"],
+  sr: ["Nije u aplikaciji za iPhone, samo u Mission Controlu na našem sajtu:", "Nije dostupno u aplikaciji za iPhone:", "Kupovina push kredita"],
+  tr: ["iPhone uygulamasında yok, yalnızca web sitemizdeki Mission Control'de:", "iPhone uygulamasında kullanılamıyor:", "Push kredisi satın alma"],
+  ja: ["iPhoneアプリにはなく、ウェブサイトのMission Controlでのみ利用できます：", "iPhoneアプリではご利用いただけません：", "プッシュクレジットの購入"],
+  pl: ["Nie w aplikacji na iPhone'a, tylko w Mission Control na naszej stronie:", "Niedostępne w aplikacji na iPhone'a:", "Zakup kredytów push"],
+  ro: ["Nu în aplicația pentru iPhone, doar în Mission Control pe site-ul nostru:", "Indisponibil în aplicația pentru iPhone:", "Cumpărarea de credite push"],
+  sk: ["Nie je v aplikácii pre iPhone, len v Mission Control na našom webe:", "V aplikácii pre iPhone nie je dostupné:", "Nákup push kreditov"],
+  sl: ["Ni v aplikaciji za iPhone, samo v Mission Control na naši spletni strani:", "V aplikaciji za iPhone ni na voljo:", "Nakup push kreditov"],
+  mk: ["Не во апликацијата за iPhone, само во Mission Control на нашата веб-страница:", "Не е достапно во апликацијата за iPhone:", "Купување push кредити"],
+  sq: ["Jo në aplikacionin për iPhone, vetëm në Mission Control në faqen tonë:", "Nuk është i disponueshëm në aplikacionin për iPhone:", "Blerja e krediteve push"],
+  sv: ["Inte i iPhone-appen, bara i Mission Control på vår webbplats:", "Finns inte i iPhone-appen:", "Köp av push-krediter"],
+  no: ["Ikke i iPhone-appen, bare i Mission Control på nettsiden vår:", "Ikke tilgjengelig i iPhone-appen:", "Kjøp av push-kreditter"],
+  lt: ["Ne „iPhone“ programėlėje, o tik „Mission Control“ mūsų svetainėje:", "„iPhone“ programėlėje nepasiekiama:", "„Push“ kreditų pirkimas"],
+  lv: ["Nav iPhone lietotnē, tikai Mission Control mūsu vietnē:", "iPhone lietotnē nav pieejams:", "Push kredītu iegāde"],
+  ru: ["Нет в приложении для iPhone, только в Mission Control на нашем сайте:", "Недоступно в приложении для iPhone:", "Покупка push-кредитов"],
+  uk: ["Немає в застосунку для iPhone, лише в Mission Control на нашому сайті:", "Недоступно в застосунку для iPhone:", "Купівля push-кредитів"],
+  ca: ["No és a l'app per a iPhone, només a Mission Control al nostre web:", "No disponible a l'app per a iPhone:", "Comprar crèdits push"],
+  ar: ["غير متاح في تطبيق iPhone، بل فقط في Mission Control على موقعنا:", "غير متاح في تطبيق iPhone:", "شراء أرصدة الإشعارات"],
+  he: ["לא באפליקציה לאייפון, רק ב-Mission Control באתר שלנו:", "לא זמין באפליקציה לאייפון:", "קניית קרדיטים להודעות פוש"],
+  zh: ["iPhone 应用中没有，仅在我们网站的 Mission Control 中提供：", "iPhone 应用中不提供：", "购买推送点数"],
+  ko: ["iPhone 앱에는 없고 웹사이트의 Mission Control에서만 이용할 수 있습니다:", "iPhone 앱에서 사용할 수 없음:", "푸시 크레딧 구매"],
+  hi: ["iPhone ऐप में नहीं, केवल हमारी वेबसाइट पर Mission Control में:", "iPhone ऐप में उपलब्ध नहीं:", "पुश क्रेडिट खरीदना"],
+  id: ["Tidak ada di aplikasi iPhone, hanya di Mission Control di situs web kami:", "Tidak tersedia di aplikasi iPhone:", "Membeli kredit push"],
+  vi: ["Không có trong ứng dụng iPhone, chỉ có trong Mission Control trên trang web của chúng tôi:", "Không có trong ứng dụng iPhone:", "Mua tín dụng push"],
+  th: ["ไม่มีในแอปสำหรับ iPhone มีเฉพาะใน Mission Control บนเว็บไซต์ของเรา:", "ไม่มีในแอปสำหรับ iPhone:", "ซื้อเครดิตพุช"],
+};
+
 // another window (language note, …) is open: wait until it is closed
 const free = () => new Promise(ok => {
   if (!document.querySelector(".cpop:not(.hidden)")) return ok();
@@ -66,6 +112,8 @@ const free = () => new Promise(ok => {
 
 // true: a window was shown (no other news window in this visit)
 export async function askPhone({ me, acc, t, LANG }) {
+  const H = HINT[LANG] || HINT.en;
+  const hint = lead => `<p class="small" style="margin:0 0 14px">${esc(lead)} ${[t("Your Show Archive"), g("Shop voucher"), H[2]].map(x => `<b>${esc(x)}</b>`).join(" · ")}</p>`;
   const T = TEXT[LANG] || TEXT.en, key = `isr-phone-${me.uid}-${acc.testReset || 0}`;
   const ref = fsM.doc(db, "residentPhone", me.uid);
   let had = null;
@@ -81,13 +129,16 @@ export async function askPhone({ me, acc, t, LANG }) {
     fsM.setDoc(ref, { ...x, slug: acc.slug || "", name: acc.name || "", t: fsM.serverTimestamp() }, { merge: true }).catch(e => console.warn("phone", e));
   };
 
-  // in the new app: they have it, nothing to ask or to tell
-  const APP = window.ISRApp?.native ? window.ISRApp.platform : "";
+  // in the new app: they have it, nothing to ask. iPhone: once on this phone, what the app doesn't have; "told" stays open there,
+  // so that the browser still says once where to find it
+  const APP = window.ISRApp?.native ? window.ISRApp.platform : "", seen = `isr-ios-hint-${me.uid}-${acc.testReset || 0}`;
   if (APP) {
-    if (STORE[APP] && !had?.app) save({ app: true, ...(had?.phone ? {} : { phone: APP }), ...(!had?.phone || had.phone === APP ? { told: true } : {}) });
-    return false;
-  }
-  if (had?.phone && (had.told || !READY[had.phone])) return false;
+    let first = false;
+    if (APP === "ios") try { first = !localStorage.getItem(seen); } catch (e) {}
+    if (STORE[APP] && !had?.app) save({ app: true, ...(had?.phone ? {} : { phone: APP }), ...(APP !== "ios" && (!had?.phone || had.phone === APP) ? { told: true } : {}) });
+    if (!first) return false;
+    if (had?.app && had.told && had.phone === "ios") save({ told: false }); // opened the app before this hint existed
+  } else if (had?.phone && (had.told || !READY[had.phone])) return false;
   await free();
 
   const box = document.createElement("div");
@@ -95,7 +146,7 @@ export async function askPhone({ me, acc, t, LANG }) {
   const card = html => { box.innerHTML = `<div class="card">${html}</div>`; box.querySelector("button, a")?.focus({ preventScroll: true }); };
   const here = phone => {
     const [label, store, url] = STORE[phone], put = s => esc(s.replace("{phone}", label).replace("{store}", store));
-    card(`<h3 style="margin:0 0 10px">${put(T[1])} 📱</h3><p style="margin:0 0 14px">${put(T[2])}</p>
+    card(`<h3 style="margin:0 0 10px">${put(T[1])} 📱</h3><p style="margin:0 0 14px">${put(T[2])}</p>${phone === "ios" ? hint(H[0]) : ""}
       <div class="actions" style="flex-wrap:wrap"><a class="btn" href="${url}" target="_blank" rel="noopener" data-close>${put(T[3])}</a>
       <button type="button" class="btn ghost" data-close>${esc(t("Got it"))}</button></div>`);
   };
@@ -107,7 +158,10 @@ export async function askPhone({ me, acc, t, LANG }) {
       else card(`<p style="margin:0 0 14px">${esc(T[4])}</p><div class="actions"><button type="button" class="btn" data-close>${esc(t("Got it"))}</button></div>`);
     } else if (e.target.closest("[data-close]")) box.remove();
   });
-  if (had?.phone) { save({ told: true }); here(had.phone); }
+  if (APP) {
+    try { localStorage.setItem(seen, "1"); } catch (e) {}
+    card(`<h3 style="margin:0 0 10px">${esc(T[1].replace("{phone}", "iPhone"))} 📱</h3>${hint(H[1])}<div class="actions"><button type="button" class="btn" data-close>${esc(t("Got it"))}</button></div>`);
+  } else if (had?.phone) { save({ told: true }); here(had.phone); }
   else card(`<h3 style="margin:0 0 14px">${esc(T[0])}</h3><div class="actions" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
     <button type="button" class="btn" data-phone="android">Android</button><button type="button" class="btn" data-phone="ios">iPhone</button></div>`);
   document.body.appendChild(box);
