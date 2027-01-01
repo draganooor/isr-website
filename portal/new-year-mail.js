@@ -1,6 +1,6 @@
 // New Year's greeting to all Resident DJs (Dragan 01.01.2027, scripts/new_year.py), in the language each DJ picked in Mission Control.
 // Greeting line, footer and links use the translations of the other mails (portal/mail-lang/); the texts here were written by Claude.
-import { render } from "./guest-mail.js?v=5";
+import { render } from "./guest-mail.js?v=6";
 import { dirOf } from "./mail-text.js?v=3";
 import { TR as INVITE } from "./preview-mail-i18n.js";
 
@@ -64,11 +64,14 @@ Ibiza Stardust Radio`, site, {}, "", title, {
   let html = m.html.replace(/<tr><td align="center" style="padding:36px 32px 8px 32px"><img [^>]*><\/td><\/tr>/, () => card)
     .replaceAll(`font:300 28px/34px`, `font:300 34px/42px`)
     .replaceAll(`color:#e8e2d8;text-align:${dir === "rtl" ? "right" : "left"}`, "color:#e8e2d8;text-align:center");
-  let text = m.text;
+  return { subject: `${title} ✨`, ...withUnsub({ html, text: m.text }, { unsub, site, lang }) };
+}
+// the DJ's own unsubscribe link as the last line of the small print (gold layout)
+export function withUnsub({ html, text, ...m }, { unsub, site, lang }) {
   if (unsub) {
     const href = `${site}mail/unsubscribe/?t=${encodeURIComponent(unsub)}&lang=${lang}`, label = INVITE[lang]?.unsub_link || "Unsubscribe";
     html = html.replace(/<\/td><\/tr><\/table>\s*<\/td><\/tr><\/table><\/body>/, end => `<br><a href="${href.replace(/&/g, "&amp;")}" style="color:#8d857a">${label}</a>${end}`);
     text += `\n\n${label}: ${href}`;
   }
-  return { subject: `${title} ✨`, html, text };
+  return { ...m, html, text };
 }

@@ -1,8 +1,9 @@
 // The two emails of an order in the ISR Shop (scripts/merch_orders.py): "merch-paid" confirms it once it is paid, "merch-sent"
 // comes with the tracking links. Articles and sums are worded like in the shop, with the texts of Mission Control (resident/lang*.js).
-import { render } from "./guest-mail.js?v=5";
+import { withUnsub } from "./new-year-mail.js?v=2";
+import { render } from "./guest-mail.js?v=6";
 import { localeOf } from "./mail-text.js?v=3";
-import { names } from "../resident/merch-names.js?v=3";
+import { names } from "../resident/merch-names.js?v=4";
 import { KEYS } from "../resident/lang-keys.js?v=92";
 
 const SIX = ["de", "es", "it", "fr", "pt", "nl"], MAPS = {};
@@ -36,6 +37,17 @@ ${ship ? "\n## {addressTitle}\n\n{address}\n" : ""}
 
 [mc-button]`, site, { mc: [...shop(site, t), true] }, "ISR Shop", "Thanks for your order!",
   { theme: "gold", rows, vars: { name, nr, address, addressTitle: t("Shipping address"), note: t(NOTE) }, lang, other, footer: FOOT });
+}
+
+// the shop is open (Dragan 01.01.2027), once to every resident. text/tr: the announcement of the residents' chat and its translations
+// (first paragraph = headline, second = text); promo: {pct, until};
+// pic: the picture with the DJ's own name on the articles, without it "Your DJ Name"
+export function merchOpenMail({ text, src, tr = {}, promo, pic, unsub = "", site, lang = "en", other }) {
+  const t = words(lang), [title, main] = (lang !== src && tr[lang] || text).split(/\n\s*\n/).map(p => p.trim()), link = `${site}resident/#merch`;
+  const date = new Date(promo.until - 1000).toLocaleDateString(localeOf(lang), { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" });
+  return withUnsub(render("{title}", "{main}\n\n[offer]\n\n[shop-button]", site, { shop: [link, t("Go to the shop"), true] }, "ISR Shop", "{headline}",
+    { theme: "gold", wide: [pic || `${site}img/mail-shop-open.jpg`, link, .9], offer: [t("Opening offer: {pct}% off everything", { pct: promo.pct }), t("Until {date}, midnight Ibiza time.", { date })],
+      vars: { title, main, headline: title.replace(/^[^\p{L}\p{N}¡¿]+/u, "") }, lang, other, footer: "You got this email because you are a Resident DJ of Ibiza Stardust Radio." }), { unsub, site, lang });
 }
 
 // track: tracking addresses of the parcels that are new; more: other articles of the order are still in production

@@ -716,7 +716,7 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=79"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=80"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
@@ -1086,7 +1086,12 @@ let merchMod = null;
 function openMerch() {
   if (PREVIEW) { $("#miniShop").classList.add("hidden"); $("#oldShop").classList.remove("hidden"); return; } // former residents: the former shop
   if (!merchMod) { $("#miniShop").classList.remove("hidden"); $("#oldShop").classList.add("hidden"); }
-  if (!GUEST && acc) import("./merch.js?v=30").then(m => { merchMod = m; return m.startMerch(me, acc, unsub); })
+  if (!GUEST && acc) { // how many residents look into the shop (Dragan 01.01.2027): one line a day and browser in ISR's activity log
+    const k = "isr-act-shop-" + me.uid, day = new Date().toDateString(); let seen = "";
+    try { seen = localStorage.getItem(k); localStorage.setItem(k, day); } catch (e) {}
+    if (seen !== day) logActivity("open", "ISR Shop geöffnet");
+  }
+  if (!GUEST && acc) import("./merch.js?v=31").then(m => { merchMod = m; return m.startMerch(me, acc, unsub); })
     .catch(err => { console.error(err); const p = $("#miniShop p[role=status]"); if (p) p.textContent = t("Could not load right now. Please try again later."); });
 }
 document.querySelector('[data-tab="merch"]').addEventListener("click", openMerch);
