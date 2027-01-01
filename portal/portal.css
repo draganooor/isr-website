@@ -171,6 +171,13 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 .mbar{position:sticky;bottom:12px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:16px;padding:12px 18px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 30px #0003}
 .mbar .mfree{flex:1 1 220px;margin:0}
 .away{display:none!important}
+/* "Your orders" in the shop */
+.momine{margin:0 0 20px}#mSent .momine{margin:14px 0 0}.momine.hidden{display:none}
+.morder{padding:22px 0}.mohead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.msteps{list-style:none;display:flex;gap:8px;margin:14px 0 18px;padding:0}.msteps li{flex:1;border:0;border-top:4px solid var(--line);padding:8px 0 0;margin:0;font-size:14px;color:var(--mute)}
+.msteps .on{border-color:#c8901f}.msteps [aria-current]{font-weight:500;color:var(--ink)}
+.moitem{display:flex;gap:14px;align-items:center;margin:10px 0}.moitem .mthumb{flex:none;width:84px}
+.mofoot{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px;align-items:start}.mofoot .msum{margin:10px 0 0}.mofoot>div{margin-top:14px}@media(max-width:620px){.mofoot{grid-template-columns:1fr}}
 .mcredit{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:14px}.mcredit input{flex:none;width:20px;height:20px;margin:0}
 #miniShop h2:focus{outline:none}
 .mqty{display:inline-flex;align-items:center;gap:10px}

@@ -854,4 +854,9 @@ export const T = [
 /*851*/ "Kartla öde",
 /*852*/ "Artık bu sayfayı kapatıp Mission Control'e dönebilirsin.",
 /*853*/ "Ödeme sayfası açık. Ödemeyi yaptığında burada göreceksin.",
+/*854*/ "Sipariş edildi",
+/*855*/ "Açılış fırsatı",
+/*856*/ "Açılış fırsatı: her şeyde %{pct} indirim",
+/*857*/ "{date}, İbiza saatiyle gece yarısına kadar.",
+/*858*/ "Ya fırsatı ya da bir kuponu kullanabilirsin, ikisini birden değil.",
 ];

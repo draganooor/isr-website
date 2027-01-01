@@ -854,4 +854,9 @@ export const T = [
 /*851*/ "Bayar dengan kartu",
 /*852*/ "Kamu bisa menutup halaman ini sekarang dan kembali ke Mission Control.",
 /*853*/ "Halaman pembayaran sudah terbuka. Begitu kamu membayar, kamu akan melihatnya di sini.",
+/*854*/ "Dipesan",
+/*855*/ "Promo pembukaan",
+/*856*/ "Promo pembukaan: diskon {pct}% untuk semuanya",
+/*857*/ "Sampai {date}, tengah malam waktu Ibiza.",
+/*858*/ "Kamu bisa memakai promo atau voucher, tidak keduanya.",
 ];

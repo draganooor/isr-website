@@ -24,4 +24,55 @@ TRIGGER:-PT15M
 DESCRIPTION:Simone P starts in 15 minutes
 END:VALARM
 END:VEVENT
+BEGIN:VEVENT
+UID:simone-p-20270211T1900@ibizastardustradio
+DTSTAMP:20261213T180000Z
+DTSTART:20270211T180000Z
+DTEND:20270211T190000Z
+SUMMARY:Simone P on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-simone-p
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Simone P starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:simone-p-20270225T1600@ibizastardustradio
+DTSTAMP:20261227T150000Z
+DTSTART:20270225T150000Z
+DTEND:20270225T160000Z
+SUMMARY:Simone P on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-simone-p
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Simone P starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:simone-p-20270325T1700@ibizastardustradio
+DTSTAMP:20270124T160000Z
+DTSTART:20270325T160000Z
+DTEND:20270325T170000Z
+SUMMARY:Simone P on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-simone-p
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Simone P starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

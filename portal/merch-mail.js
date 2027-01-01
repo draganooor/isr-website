@@ -3,14 +3,14 @@
 import { render } from "./guest-mail.js?v=5";
 import { localeOf } from "./mail-text.js?v=3";
 import { names } from "../resident/merch-names.js?v=3";
-import { KEYS } from "../resident/lang-keys.js?v=90";
+import { KEYS } from "../resident/lang-keys.js?v=92";
 
 const SIX = ["de", "es", "it", "fr", "pt", "nl"], MAPS = {};
 export async function loadShopLang(lang) {
   if (lang === "en" || MAPS[lang]) return;
   try {
-    if (SIX.includes(lang)) { const { STR } = await import("../resident/lang.js?v=92"); MAPS[lang] = Object.fromEntries(Object.entries(STR).map(([k, r]) => [k, r[SIX.indexOf(lang)]])); }
-    else { const { T } = await import(`../resident/lang-${lang}.js?v=89`); MAPS[lang] = Object.fromEntries(KEYS.map((k, i) => [k, T[i]])); }
+    if (SIX.includes(lang)) { const { STR } = await import("../resident/lang.js?v=94"); MAPS[lang] = Object.fromEntries(Object.entries(STR).map(([k, r]) => [k, r[SIX.indexOf(lang)]])); }
+    else { const { T } = await import(`../resident/lang-${lang}.js?v=90`); MAPS[lang] = Object.fromEntries(KEYS.map((k, i) => [k, T[i]])); }
   } catch (e) { console.error("shop language", lang, "not loaded, English instead"); }
 }
 const words = lang => (s, vars = {}) => ((MAPS[lang] || {})[s] || s).replace(/\{(\w+)\}/g, (m, k) => k in vars ? vars[k] : m);
@@ -18,12 +18,12 @@ const NOTE = "Everything is made only for you, so we can't take it back or excha
 const FOOT = "You got this email because you placed an order in the ISR Shop.";
 const shop = (site, t) => [`${site}resident/#merch`, "Open Mission Control"];
 
-// items: as in the order, each with sum (cents, net); pay: {goods, ship, vat, total}, credit and rest in cents.
+// items: as in the order, each with sum (cents, net); pay: {goods, off, ship, vat, total}, credit and rest in cents.
 // ship: the address, only in the email itself, never in the web version (portal/mails.js)
 export function merchPaidMail({ name, nr, items, pay, pct, credit = 0, ship, site, lang = "en", other }) {
   const t = words(lang), { what } = names(t), line = s => String(s || "").replace(/\s+/g, " ").trim();
   const eur = c => new Intl.NumberFormat(localeOf(lang), { style: "currency", currency: "EUR", numberingSystem: "latn" }).format(c / 100);
-  const rows = [...items.map(i => [`${i.qty} × ${what(i)}`, eur(i.sum)]), null, [t("Subtotal"), eur(pay.goods)], [t("Shipping"), eur(pay.ship)],
+  const rows = [...items.map(i => [`${i.qty} × ${what(i)}`, eur(i.sum)]), null, [t("Subtotal"), eur(pay.goods)], ...(pay.off ? [[t("Opening offer"), "−" + eur(pay.off)]] : []), [t("Shipping"), eur(pay.ship)],
     ...(pay.vat ? [[t("VAT {pct}%", { pct }), eur(pay.vat)]] : []), [t("Total"), eur(pay.total), true], ...(credit ? [[t("Your credit"), "−" + eur(credit)], ...(pay.total > credit ? [["PayPal", eur(pay.total - credit), true]] : [])] : [])];
   const address = ship ? [ship.name, ship.address1, ship.address2, [ship.zip, ship.city].map(line).filter(Boolean).join(" "), ship.state, new Intl.DisplayNames([localeOf(lang)], { type: "region" }).of(ship.country)].map(line).filter(Boolean).join("\n") : "";
   return render("Your order {nr} is confirmed", `Hi {name},

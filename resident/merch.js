@@ -3,11 +3,11 @@
 // Prices, sizes and shipping come from public/merchShop; scripts/merch_orders.py checks the payment and places the order
 // (merchOrders/{id}, PayPal custom_id "merch:" + id). total() below must work like total() there.
 // public/merchShop.open (OPEN in scripts/merch_orders.py): everybody can order. preview (PREVIEW): residents see the shop and can try
-// everything up to the cart, but not order (LOOK, firestore.rules refuses it as well); the test login
-// sees exactly the same, and can only order with ?shop=test in the address (Dragan 29.12.2026).
+// everything up to the cart, but not order (LOOK, firestore.rules refuses it as well); only the test login can order before the
+// opening, without a special link (Dragan 01.01.2027).
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=95";
-import { VALUE } from "./wheel.js?v=101";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=97";
+import { VALUE } from "./wheel.js?v=103";
 import { preview, loadFont, colorOf } from "./merch-art.js?v=12";
 import { names } from "./merch-names.js?v=3";
 
@@ -43,23 +43,22 @@ const noShip = p => { const x = SHOP.products[p]; return (x.noship || []).includ
 function setLand(c) { LAND = c; try { localStorage.setItem("isr-merch-land", c); } catch (e) { /* private window */ } }
 function drawLand() { const f = freeFrom(LAND); $("#mLand").value = LAND; $("#mLandFree").innerHTML = f ? t("Free shipping from {amount}.", { amount: `<b>${esc(eur(f))}</b>` }) : ""; }
 
-// net price of one unit: the published one includes the DJ name, with the logo alone it costs namePart() less (the same in scripts/merch_orders.py price()).
-// nameAdd: shop data from before namePart (01.01.2027), there the published price is the one without the name
-const namePart = () => SHOP.namePart || 299, priceOf = (p, plus, logo) => SHOP.products[p].price + plus + (SHOP.nameAdd || 0) - (logo ? namePart() : 0);
-// "37,90 € (incl. 2,99 € for your name print)", without the brackets for the logo alone
-const priceHtml = (p, plus, logo) => esc(eur(priceOf(p, plus, logo))) + (logo ? "" : ` <span class="mnamep">(${t("incl. {amount} for your name print", { amount: esc(eur(namePart())) })})</span>`);
-function total(items, country) {
+// net price of one unit: the published one includes the DJ name, with the logo alone it costs namePart less (the same in scripts/merch_orders.py price())
+const priceOf = (p, plus, logo) => SHOP.products[p].price + plus - (logo ? SHOP.namePart : 0);
+// "39,90 € (incl. 4,99 € for your name print)", without the brackets for the logo alone
+const priceHtml = (p, plus, logo) => esc(eur(priceOf(p, plus, logo))) + (logo ? "" : ` <span class="mnamep">(${t("incl. {amount} for your name print", { amount: esc(eur(SHOP.namePart)) })})</span>`);
+function total(items, country, pct = 0) {
   const goods = items.reduce((a, i) => a + priceOf(i.p, sizesOf(i.p, i.color).find(s => s.s === i.size).plus, i.logo) * i.qty, 0);
-  if (!country) return { goods };
+  const off = Math.floor((goods * pct + 50) / 100);
+  if (!country) return { goods, off };
   const rate = SHOP.ship[zone(country)], free = freeFrom(country);
   const first = {}, box = k => SHOP.parcel?.[k] || "", of = i => rate[`${i.p}|${i.size}`] || rate[i.p]; // mugs, caps and cases come in parcels of their own, each with its dearest first piece
   for (const i of items) first[box(i.p)] = Math.max(first[box(i.p)] || 0, of(i)[0] - of(i)[1]);
   const ship = free && goods >= free ? 0 : Object.values(first).reduce((a, b) => a + b, 0) + items.reduce((a, i) => a + of(i)[1] * i.qty * SHOP.products[i.p].pack, 0);
-  const vat = SHOP.eu.includes(country) ? Math.floor(((goods + ship) * SHOP.vat + 50) / 100) : 0;
-  return { goods, ship, vat, total: goods + ship + vat };
+  const vat = SHOP.eu.includes(country) ? Math.floor(((goods - off + ship) * SHOP.vat + 50) / 100) : 0;
+  return { goods, off, ship, vat, total: goods - off + ship + vat };
 }
 
-export const testOrder = () => new URLSearchParams(location.search).get("shop") === "test";
 let RUN = 0;
 const inTime = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 20000))]);
 const shopNote = s => { const b = $("#miniShop"); if (!b) return; b.classList.remove("hidden"); b.innerHTML = `<div class="card"><p class="mute small" role="status">${s}</p></div>`; };
@@ -72,16 +71,16 @@ export async function startMerch(me, acc, unsub) {
     catch (err) { console.warn("shop", err); if (run !== RUN) return; if (i < 2) { await new Promise(r => setTimeout(r, 1500)); if (run !== RUN) return; continue; } started = false; return shopNote(t("Could not load right now. Please try again later.")); }
   }
   if (!SHOP || !(SHOP.open || SHOP.preview || acc.test) || !Object.values(SHOP.products).every(p => p.colors)) { box.classList.add("hidden"); $("#oldShop").classList.remove("hidden"); return; }
-  LOOK = !SHOP.open && !(acc.test && testOrder());
+  LOOK = !SHOP.open && !acc.test;
   try { const c = localStorage.getItem("isr-merch-land"); if (LANDS.includes(c) && !SHOP.blocked.includes(c)) LAND = c; } catch (e) { /* private window */ }
-  box.innerHTML = `<div class="card hidden" id="mSent"><p class="msg ok" role="status" style="margin:0">${t("Thanks! Your order is in. It goes to print as soon as the payment is confirmed.")}</p></div>
-    <div class="card" id="mShopCard"><h2 tabindex="-1">${t("Your personal merch")}</h2>
+  box.innerHTML = `<div class="card hidden" id="mSent"><p class="msg ok" role="status" style="margin:0">${t("Thanks! Your order is in. It goes to print as soon as the payment is confirmed.")}</p><button type="button" class="btn ghost momine hidden" data-go="orders"></button></div>
+    <div class="card" id="mShopCard"><button type="button" class="btn ghost momine hidden" data-go="orders"></button><h2 tabindex="-1">${t("Your personal merch")}</h2>
       <p>${t("Made just for you with your DJ name and shipped worldwide.")}</p>${LOOK ? `<p class="mlook">${t("Have a look around and try everything out. You can't order yet: the shop opens soon, and we'll tell you right here in Mission Control.")}</p>` : ""}
-      <div class="mland"><label for="mLand">${t("Delivery country")}</label><select id="mLand"><option value=""></option>${landOptions()}</select><p id="mLandFree" class="small" role="status"></p></div><div class="mcats" id="mCats" role="group" aria-label="${esc(t("Categories"))}"></div><div id="mShop"></div></div>
+      ${LOOK ? "" : offerText()}<div class="mland"><label for="mLand">${t("Delivery country")}</label><select id="mLand"><option value=""></option>${landOptions()}</select><p id="mLandFree" class="small" role="status"></p></div><div class="mcats" id="mCats" role="group" aria-label="${esc(t("Categories"))}"></div><div id="mShop"></div></div>
     <div class="card hidden" id="mStepCart"><h2 tabindex="-1">${t("Your cart")}</h2><ul class="list" id="mItems"></ul><div id="mCartSum"></div>
       <div class="actions"><button type="button" class="btn" data-go="address"${LOOK ? " disabled" : ""}>${LOOK ? t("Orders open soon") : t("Continue") + " →"}</button><button type="button" class="btn ghost" data-go="shop">${t("Keep shopping")}</button></div></div>
     <div class="card hidden" id="mStepAddress"><button type="button" class="btn ghost" data-go="cart">← ${t("Your cart")}</button><h2 tabindex="-1" style="margin-top:18px">${t("Shipping address")}</h2><div id="mAddress"></div></div>
-    <div class="card hidden" id="mOrders"></div><div class="mbar hidden" id="mBar" role="status"></div>`;
+    <div class="card hidden" id="mOrders"><button type="button" class="btn ghost" data-go="shop">← ${t("Your personal merch")}</button><h2 tabindex="-1" style="margin-top:18px">${t("Your orders")}</h2><ul class="list" id="mOrderList"></ul></div><div class="mbar hidden" id="mBar" role="status"></div>`;
   drawLand();
   $("#mLand").addEventListener("change", e => { setLand(e.target.value); $("#mAddress").innerHTML = ""; drawLand(); drawCart(); });
   box.onclick = e => { const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go); };
@@ -146,15 +145,24 @@ export async function startMerch(me, acc, unsub) {
 
 const itemText = i => `${i.qty} × ${what(i)}`;
 
+// "Your orders" (Dragan 01.01.2027): an own view, opened with the button at the top of the shop, which is there from the first order on
+const STEPS = ["Ordered", "In production", "Shipped"];
+// an order is saved right before the payment, so one that was never paid stays out of the list
+const bought = () => ORDERS.filter(o => o.status !== "new" || pending().includes(o));
+function orderCard(o) {
+  const n = ["paid", "production", "shipped"].indexOf(o.status === "new" ? "paid" : o.status), a = o.ship || {}, p = o.pay || total(o.items, a.country, o.promo ? SHOP.promo?.pct : 0), off = (+o.creditShop || 0) + (+o.creditWallet || 0) || +o.credit || 0;
+  const pic = i => { const s = SHOP.products[i.p] ? preview(i.p, i.color, i.logo ? "" : o.name || ACC.name, i.size) : ""; return s.slice(0, s.indexOf("</svg>") + 6); };
+  return `<li class="morder"><div class="mohead"><b dir="ltr">${esc(o.id.slice(0, 8).toUpperCase())}</b>${o.t?.seconds ? `<span class="mute small">${esc(new Date(o.t.seconds * 1000).toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }))}</span>` : ""}${n < 0 ? `<span class="pill late">${t("Cancelled")}</span>` : ""}</div>
+    ${n < 0 ? "" : `<ol class="msteps">${STEPS.map((s, i) => `<li${i <= n ? ' class="on"' : ""}${i === n ? ' aria-current="step"' : ""}>${t(s)}</li>`).join("")}</ol>`}
+    ${(o.track || []).filter(x => /^https:\/\//.test(x.url)).map(x => `<p><a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">${t("Track your parcel")} →</a></p>`).join("")}
+    ${(o.items || []).map(i => `<div class="moitem"><span class="mthumb">${pic(i)}</span><span>${esc(itemText(i))}</span></div>`).join("")}
+    <div class="mofoot"><table class="msum">${p.goods == null ? "" : row(t("Subtotal"), esc(eur(+p.goods))) + (+p.off ? row(t("Opening offer"), "−" + esc(eur(+p.off))) : "") + row(t("Shipping"), esc(eur(+p.ship))) + (+p.vat ? row(t("VAT {pct}%", { pct: SHOP.vat }), esc(eur(+p.vat)), "mute") : "")}${p.total == null ? "" : row(t("Total"), esc(eur(+p.total)), "sum")}${off ? row(t("Your credit"), "−" + esc(eur(off))) : ""}</table>
+      ${a.name ? `<div class="small"><b>${t("Shipping address")}</b><br>${[a.name, a.address1, a.address2, [a.zip, a.city].filter(Boolean).join(" "), a.state, a.country && new Intl.DisplayNames([LOC], { type: "region" }).of(a.country)].filter(Boolean).map(esc).join("<br>")}</div>` : ""}</div></li>`;
+}
 function drawOrders() {
-  // an order is saved right before the payment, so one that was never paid stays out of the list
-  const l = ORDERS.filter(o => o.status !== "new"), box = $("#mOrders"); if (!box) return;
-  box.classList.toggle("hidden", !l.length);
-  const state = { paid: ["done", "Booked ✓"], production: ["new", "In production"], shipped: ["done", "Shipped"], canceled: ["late", "Cancelled"] };
-  box.innerHTML = `<h3>${t("Your orders")}</h3><ul class="list">${l.map(o => { const [c, s] = state[o.status] || state.paid;
-    return `<li><b>${esc(o.id.slice(0, 8).toUpperCase())}</b> <span class="pill ${c}">${t(s)}</span>
-      <div class="small">${(o.items || []).map(i => esc(itemText(i))).join("<br>")}</div>${o.pay ? `<div class="mute small">${t("Total")}: ${esc(eur(+o.pay.total))}</div>` : ""}
-      ${(o.track || []).filter(x => /^https:\/\//.test(x.url)).map(x => `<a class="small" href="${esc(x.url)}" target="_blank" rel="noopener">${t("Track your parcel")} →</a>`).join("<br>")}</li>`; }).join("")}</ul>`;
+  const l = bought(), box = $("#mOrders"); if (!box) return;
+  document.querySelectorAll("#miniShop .momine").forEach(b => { b.classList.toggle("hidden", !l.length); b.textContent = `${t("Your orders")} (${l.length})`; });
+  $("#mOrderList").innerHTML = l.map(orderCard).join("");
 }
 
 const say = (s, k) => { const m = $("#mMsg"); if (m) { m.textContent = s; m.className = "msg " + (k || ""); } };
@@ -170,15 +178,22 @@ function vouchers() {
 }
 const wallet = () => Math.max(0, Math.round(WALLET * 100) - pending().reduce((a, o) => { const v = SPINS.find(x => x.id === o.voucher); return a + Math.max(0, (+o.credit || 0) - (v ? worth(v) : 0)); }, 0));
 let pick = null; // null: not chosen yet, "": no voucher, or the id
-const voucher = () => { const l = vouchers(); return pick === "" ? null : l.find(x => x.id === pick) || l[0] || null; };
+// opening offer (Dragan 01.01.2027, PROMO in scripts/merch_orders.py): percent off the articles, either this or a voucher. Until somebody chooses, what saves more
+const offer = () => SHOP?.promo && Date.now() < SHOP.promo.until ? SHOP.promo : null;
+const voucher = () => { const l = vouchers(); if (pick === "") return null; const v = l.find(x => x.id === pick); if (v || !l[0]) return v || null;
+  const of = offer(), a = LAND && !CART.some(i => noShip(i.p)) ? LAND : ""; if (!of) return l[0];
+  const [x, y] = [0, of.pct].map(p => { const s = total(CART, a, p); return s.total ?? s.goods - s.off; }); return x - y >= Math.min(worth(l[0]), x) ? null : l[0]; };
+const pct = () => voucher() ? 0 : offer()?.pct || 0;
+const offRow = s => s.off ? row(`${t("Opening offer")} (${new Intl.NumberFormat(LOC, { style: "percent" }).format(pct() / 100)})`, "−" + esc(eur(s.off))) : "";
+function offerText() { const o = offer(); return !o ? "" : `<p class="mlook"><b>${t("Opening offer: {pct}% off everything", { pct: o.pct })}</b><br>${t("Until {date}, midnight Ibiza time.", { date: new Date(o.until - 1000).toLocaleDateString(LOC, { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" }) })} ${t("You can use either the offer or a voucher, not both.")}</p>`; }
 // {v, off, credit, pay} for an order of this sum: first the voucher, then the credit
 function paid(sum) { const v = voucher(), off = v ? Math.min(worth(v), sum) : 0, c = useCredit ? Math.min(wallet(), sum - off) : 0; return { v, off, credit: c, pay: sum - off - c }; }
 const vName = v => t({ shop: "€10 shop voucher", shop15: "€15 shop voucher", shop5: "€5 shop voucher", shop10: "€10 shop voucher" }[v.prize]);
 const vDate = v => v.charge ? " · " + new Date(v.charge + "T12:00:00Z").toLocaleDateString(LOC, { timeZone: "UTC", day: "numeric", month: "short" }) : "";
 function voucherPick() {
   const l = vouchers(), v = voucher(); if (!l.length) return "";
-  return `<div class="mland"><label for="mVoucher">${t("Voucher")}</label><select id="mVoucher">${l.map(x => `<option value="${esc(x.id)}"${x === v ? " selected" : ""}>${esc(vName(x) + vDate(x))}</option>`).join("")}<option value=""${v ? "" : " selected"}>${t("No voucher")}</option></select>
-    <p class="mute small">${t("Only one voucher can be used per order.")}</p></div>`;
+  return `<div class="mland"><label for="mVoucher">${t("Voucher")}</label><select id="mVoucher">${l.map(x => `<option value="${esc(x.id)}"${x === v ? " selected" : ""}>${esc(vName(x) + vDate(x))}</option>`).join("")}<option value=""${v ? "" : " selected"}>${offer() ? t("Opening offer: {pct}% off everything", { pct: offer().pct }) : t("No voucher")}</option></select>
+    <p class="mute small">${t(offer() ? "You can use either the offer or a voucher, not both." : "Only one voucher can be used per order.")}</p></div>`;
 }
 
 // how much is missing for free shipping, shown in the bar, the cart and beside the address
@@ -186,22 +201,22 @@ const freeInfo = goods => { const f = freeFrom(LAND); return !f ? "" : `<div cla
   : t("Only {amount} to go for free shipping", { amount: `<b>${esc(eur(f - goods))}</b>` })}</p><span><i style="width:${Math.min(100, goods / f * 100)}%"></i></span></div>`; };
 const row = (a, b, c = "") => `<tr class="${c}"><td>${a}</td><td>${b}</td></tr>`;
 
-// "shop" with the products, "cart", or "address" with the payment
+// "shop" with the products, "cart", "address" with the payment, or "orders"
 let view = "shop";
 function go(v) {
   if (LOOK && v === "address") return;
   view = v; drawCart();
   const box = $("#miniShop"), top = v === "shop" && !sent ? $("#mShop") : box;
   if (box.getBoundingClientRect().top < 0 || v !== "shop") top.scrollIntoView({ block: "start" });
-  $(v === "address" ? "#mStepAddress h2" : v === "cart" ? "#mStepCart h2" : "#mShopCard h2").focus({ preventScroll: true });
+  $(v === "address" ? "#mStepAddress h2" : v === "cart" ? "#mStepCart h2" : v === "orders" ? "#mOrders h2" : "#mShopCard h2").focus({ preventScroll: true });
 }
 
 function drawCart() {
-  if ((!CART.length || !LAND) && view !== "shop") view = "shop";
+  if (view === "orders" ? !bought().length : !CART.length || !LAND) view = "shop";
   const bad = CART.some(i => noShip(i.p)); if (bad && view === "address") view = "cart"; // has to be removed first
   $('#mStepCart [data-go="address"]').disabled = bad || LOOK;
   $("#mShopCard").classList.toggle("hidden", view !== "shop");
-  $("#mOrders").classList.toggle("away", view !== "shop");
+  $("#mOrders").classList.toggle("hidden", view !== "orders");
   $("#mStepCart").classList.toggle("hidden", view !== "cart");
   $("#mStepAddress").classList.toggle("hidden", view !== "address");
   $("#mSent").classList.toggle("hidden", !sent); drawLand();
@@ -214,7 +229,7 @@ function drawCart() {
       <span class="mqty"><button type="button" data-i="${i}" data-d="-1" aria-label="${esc(x.qty > 1 ? "−1" : t("Remove"))}">−</button><b>${x.qty}</b><button type="button" data-i="${i}" data-d="1" aria-label="+1"${x.qty >= SHOP.maxQty ? " disabled" : ""}>+</button>
         <button type="button" class="mdel" data-i="${i}" data-d="0">${t("Remove")}</button></span>
       <b class="msumline">${esc(eur(total([x]).goods))}</b></li>`; }).join("");
-    $("#mCartSum").innerHTML = freeInfo(goods) + `<table class="msum">${row(t("Subtotal"), esc(eur(goods)), "sum")}${voucher() ? row(esc(vName(voucher())), "−" + esc(eur(worth(voucher())))) : ""}</table>` + voucherPick();
+    $("#mCartSum").innerHTML = freeInfo(goods) + `<table class="msum">${row(t("Subtotal"), esc(eur(goods)), "sum")}${offRow(total(CART, "", pct()))}${voucher() ? row(esc(vName(voucher())), "−" + esc(eur(worth(voucher())))) : ""}</table>` + voucherPick();
   }
   if (view === "address") { if (!$("#mForm")) addressForm(); drawSum(); }
 }
@@ -264,7 +279,7 @@ const stripeBtns = () => document.querySelectorAll("#mAddress [data-stripe]");
 // Stripe's page replaces this one and comes back to paid.html; our apps open it in Safari or Chrome, this page stays and sees the payment.
 async function cardPay() {
   const to = address(), lock = on => stripeBtns().forEach(b => { b.disabled = on; }); if (!to || !CART.length) return;
-  const items = CART.map(i => ({ ...i })), doc = { ...order(items, to, ""), card: true }, same = JSON.stringify([items, to, doc.credit, doc.voucher]);
+  const items = CART.map(i => ({ ...i })), doc = { ...order(items, to, ""), card: true }, same = JSON.stringify([items, to, doc.credit, doc.voucher, doc.promo]);
   lock(true); say(t("Loading…"));
   try {
     if (open?.same !== same) { // the same order again after going back: same link, so it can't be paid twice
@@ -279,17 +294,17 @@ async function cardPay() {
   lock(false);
 }
 
-const order = (items, ship, oid) => { const p = paid(total(items, ship.country).total), c = p.off + p.credit;
-  return { uid: ME.uid, slug: ACC.slug, name: ACC.name, items, ship, order: oid, status: "new", t: fsM.serverTimestamp(), ...(c ? { credit: c, ...(p.v ? { voucher: p.v.id } : {}) } : {}) }; };
+const order = (items, ship, oid) => { const promo = !!pct(), p = paid(total(items, ship.country, pct()).total), c = p.off + p.credit;
+  return { uid: ME.uid, slug: ACC.slug, name: ACC.name, items, ship, order: oid, status: "new", t: fsM.serverTimestamp(), ...(c ? { credit: c, ...(p.v ? { voucher: p.v.id } : {}) } : {}), ...(promo ? { promo } : {}) }; };
 function finished(free) {
   $("#mSent p").textContent = free ? t("Thanks!") : t("Thanks! Your order is in. It goes to print as soon as the payment is confirmed.");
-  DONE.push(ref.id); CART = []; pick = null; sent = true; $("#mAddress").innerHTML = ""; go("shop"); }
+  DONE.push(ref.id); CART = []; pick = null; sent = true; $("#mAddress").innerHTML = ""; drawOrders(); go("shop"); }
 
 function drawSum() {
-  const s = total(CART, $("#m_country").value), p = paid(s.total || 0), free = s.total > 0 && !p.pay;
+  const s = total(CART, $("#m_country").value, pct()), p = paid(s.total || 0), free = s.total > 0 && !p.pay;
   $("#mCredit").classList.toggle("hidden", !wallet()); $("#mCredit span").textContent = `${t("Pay with my credit")} (${eur(wallet())})`;
   $("#mPP").classList.toggle("hidden", free); stripeBtns().forEach(b => b.classList.toggle("hidden", free || !CARD || !SHOP.ready || !(p.pay >= 50))); $("#mFree").classList.toggle("hidden", !free || !SHOP.ready);
-  $("#mSum").innerHTML = freeInfo(s.goods) + `<table class="msum">${row(t("Subtotal"), esc(eur(s.goods)))}${s.total == null ? "" : row(t("Shipping"), esc(eur(s.ship)))
+  $("#mSum").innerHTML = freeInfo(s.goods) + `<table class="msum">${row(t("Subtotal"), esc(eur(s.goods)))}${offRow(s)}${s.total == null ? "" : row(t("Shipping"), esc(eur(s.ship)))
     + (s.vat ? row(t("VAT {pct}%", { pct: SHOP.vat }), esc(eur(s.vat)), "mute") : "") + row(t("Total"), esc(eur(s.total)), "sum") + (p.v ? row(esc(vName(p.v)), "−" + esc(eur(p.off))) : "") + (p.credit ? row(t("Your credit"), "−" + esc(eur(p.credit))) : "") + (p.pay < s.total ? row(t("To pay"), esc(eur(p.pay)), "sum") : "")}</table>`;
 }
 
@@ -319,7 +334,7 @@ async function paypal() {
         ref = fsM.doc(fsM.collection(db, "merchOrders")); items = CART.map(i => ({ ...i }));
         const doc = order(items, to, "");
         oid = await actions.order.create({
-          purchase_units: [{ custom_id: "merch:" + ref.id, description: "ISR merch", amount: { currency_code: "EUR", value: ((total(items, to.country).total - (doc.credit || 0)) / 100).toFixed(2) } }],
+          purchase_units: [{ custom_id: "merch:" + ref.id, description: "ISR merch", amount: { currency_code: "EUR", value: ((total(items, to.country, doc.promo ? SHOP.promo.pct : 0).total - (doc.credit || 0)) / 100).toFixed(2) } }],
           application_context: { shipping_preference: "NO_SHIPPING", brand_name: "Ibiza Stardust Radio" } });
         // saved before the payment, so a paid order never lacks its address; without a payment the server deletes it
         await fsM.setDoc(ref, { ...doc, order: oid });

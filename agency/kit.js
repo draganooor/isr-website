@@ -16,7 +16,8 @@ const loadFonts = () => fonts ||= Promise.all([["Manrope", "Regular", "normal"],
 // a photo cut to the wanted shape as JPEG; the cut keeps the upper part, where the head is
 // (without w and h: the whole photo). More than a cover needs is not put into the file: with 25 photos it still fits into a mail
 async function picture(url, w, h, fade = false, max = 1600) {
-  const r = await fetch(url, { mode: "cors" }); if (!r.ok) throw new Error("photo " + r.status);
+  // no-store: the copy the page already shows was loaded without CORS and can't be read
+  const r = await fetch(url, { mode: "cors", cache: "no-store" }); if (!r.ok) throw new Error("photo " + r.status);
   const img = await createImageBitmap(await r.blob()), c = document.createElement("canvas"), x = c.getContext("2d"), ratio = w ? w / h : img.width / img.height;
   const sw = Math.min(img.width, img.height * ratio), sh = sw / ratio, sx = (img.width - sw) / 2, sy = (img.height - sh) * .15;
   c.width = Math.min(max, Math.round(sw)); c.height = Math.round(c.width / ratio);

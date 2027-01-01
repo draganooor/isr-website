@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="../img/favicon-64.png">
 <meta name="theme-color" content="#f8f6f2">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal/portal.css?v=18">
+<link rel="stylesheet" href="../portal/portal.css?v=19">
 </head>
 <body>
 <!-- Stripe comes back here after an order in the ISR Shop (scripts/merch_orders.py card_link). Logged in: on to the shop. Our apps open
@@ -16,7 +16,7 @@
 <main style="max-width:560px;margin:12vh auto 0;padding:0 20px"><div class="card" id="paid"></div></main>
 <script type="module">
 import { auth } from "../portal/fb.js";
-import { t } from "./i18n.js?v=95";
+import { t } from "./i18n.js?v=97";
 await Promise.race([auth.authStateReady(), new Promise(r => setTimeout(r, 4000))]).catch(() => {});
 if (auth.currentUser && !auth.currentUser.isAnonymous) location.replace("./?shop=paid#merch");
 else document.getElementById("paid").innerHTML = `<p class="msg ok" role="status" style="margin:0 0 12px">${t("Thanks! Your order is in. It goes to print as soon as the payment is confirmed.")}</p>

@@ -855,4 +855,9 @@ export const KEYS = [
 /*851*/ "Pay by card",
 /*852*/ "You can close this page now and go back to Mission Control.",
 /*853*/ "The payment page is open. As soon as you have paid, you will see it here.",
+/*854*/ "Ordered",
+/*855*/ "Opening offer",
+/*856*/ "Opening offer: {pct}% off everything",
+/*857*/ "Until {date}, midnight Ibiza time.",
+/*858*/ "You can use either the offer or a voucher, not both.",
 ];

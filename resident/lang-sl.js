@@ -854,4 +854,9 @@ export const T = [
 /*851*/ "Plačaj s kartico",
 /*852*/ "Zdaj lahko zapreš to stran in se vrneš v Mission Control.",
 /*853*/ "Plačilna stran je odprta. Takoj ko plačaš, boš to videl tukaj.",
+/*854*/ "Naročeno",
+/*855*/ "Otvoritvena ponudba",
+/*856*/ "Otvoritvena ponudba: {pct} % popusta na vse",
+/*857*/ "Do {date}, polnoč po ibiškem času.",
+/*858*/ "Uporabiš lahko ponudbo ali bon, ne obojega.",
 ];

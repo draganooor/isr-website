@@ -1,7 +1,7 @@
 // Texts of the tab "Agency" (resident/agency.js, agency area, Dragan 01.01.2027). Only the test login sees the tab so far:
 // German and Bosnian are here for ISR, every other language shows English. Before the opening (OPEN in scripts/agency.py) the
 // other languages of Mission Control have to be added.
-import { LANG, t as T } from "./i18n.js?v=95";
+import { LANG, t as T } from "./i18n.js?v=97";
 
 const TEXT = {
   "Agency": ["Agentur", "Agencija"],
