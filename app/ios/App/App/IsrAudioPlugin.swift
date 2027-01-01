@@ -21,7 +21,7 @@ public class IsrAudioPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "state", returnType: CAPPluginReturnPromise)
     ]
 
-    private let radio = RadioPlayer()
+    private let radio = RadioPlayer.shared // the same player as on the CarPlay screen
 
     override public func load() {
         radio.onState = { [weak self] in
@@ -72,11 +72,17 @@ public class IsrAudioPlugin: CAPPlugin, CAPBridgedPlugin {
 }
 
 /// The live stream in AVPlayer with the lock screen / Control Center player. Main thread only.
+/// One player for the website (IsrAudioPlugin) and the car (CarPlaySceneDelegate).
 final class RadioPlayer: NSObject {
+    static let shared = RadioPlayer()
+    /// same address as STREAM_URL on the website, for a start in the car before the website has ever said play
+    static let stream = "https://play.radioking.io/ibiza-stardust-radio-1"
+
     private(set) var playing = false
     var url: String?
     var onState: (() -> Void)?
     var onError: (() -> Void)?
+    var onCar: (() -> Void)? // state or track changed, for the CarPlay screen
 
     private var player: AVPlayer?
     private var itemStatus: NSKeyValueObservation?
@@ -85,10 +91,11 @@ final class RadioPlayer: NSObject {
     private var attempt = 0 // number of the current connection, so late callbacks of an old one are ignored
     private var resumeAfterInterruption = false
 
-    private var title = "Ibiza Stardust Radio"
-    private var text = "Live"
+    private(set) var title = "Ibiza Stardust Radio"
+    private(set) var text = "Live"
     private var cover: String?
     private var artwork: MPMediaItemArtwork?
+    private(set) var coverImage: UIImage? // cover of the running set, also for the CarPlay list
 
     override init() {
         super.init()
@@ -260,6 +267,7 @@ final class RadioPlayer: NSObject {
                 guard let data = data, let image = UIImage(data: data) else { return }
                 DispatchQueue.main.async {
                     guard let self = self, self.cover == c else { return }
+                    self.coverImage = image
                     self.artwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
                     self.refreshNowPlaying()
                 }
@@ -269,6 +277,7 @@ final class RadioPlayer: NSObject {
     }
 
     private func refreshNowPlaying() {
+        onCar?()
         let center = MPNowPlayingInfoCenter.default()
         guard url != nil else { return }
         var info: [String: Any] = [

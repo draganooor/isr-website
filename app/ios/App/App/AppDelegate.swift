@@ -1,4 +1,5 @@
 import UIKit
+import CarPlay
 import Capacitor
 import AVFoundation
 import FirebaseMessagingPlugin
@@ -30,6 +31,12 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         configurationForConnecting connectingSceneSession: UISceneSession,
         options: UIScene.ConnectionOptions
     ) -> UISceneConfiguration {
+        if connectingSceneSession.role == .carTemplateApplication {
+            let car = UISceneConfiguration(name: "CarPlay", sessionRole: connectingSceneSession.role)
+            car.sceneClass = CPTemplateApplicationScene.self
+            car.delegateClass = CarPlaySceneDelegate.self
+            return car
+        }
         let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
         configuration.delegateClass = SceneDelegate.self
         return configuration
