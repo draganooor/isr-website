@@ -652,7 +652,7 @@ if __name__ == "__main__":
         info = json.loads(os.environ["GCP_SA_KEY"])
         cr = service_account.Credentials.from_service_account_info(info, scopes=["https://www.googleapis.com/auth/datastore"])
         print(card_run(AuthorizedSession(cr), info["project_id"], "".join(os.environ["STRIPE_API_KEY"].split()), cr))
-    if sys.argv[1:] == ["print"]:  # Mac mini (isr-server: merch/run_merch.py), keys from 1Password
+    elif sys.argv[1:] == ["print"]:  # Mac mini (isr-server: merch/run_merch.py), keys from 1Password
         from google.auth.transport.requests import AuthorizedSession
         from google.oauth2 import service_account
         info = json.loads(os.environ["GCP_SA_KEY"])
