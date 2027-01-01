@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "Eller lim inn en Instagram-lenke",
 /*848*/ "Dette er ikke en lenke til et Instagram-innlegg.",
 /*849*/ "Åpne i Instagram",
+/*850*/ "Du kan bruke dette gavekortet så snart den nye ISR Shop åpner.",
 ];

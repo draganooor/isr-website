@@ -2,7 +2,7 @@
 // payment, everyone else on the 1st; payment is never mentioned). The prize was already drawn on the server (scripts/prize_wheel.py, odds in wheel.json); the wheel only turns to it. Spinning = spun: true on the
 // own ticket (firestore.rules, spins/{id}), allowed once and only while the ticket is valid.
 import { db, fsM, $, esc, niceError } from "../portal/fb.js";
-import { t, LOC } from "./i18n.js?v=93";
+import { t, LOC } from "./i18n.js?v=94";
 
 // prizes won from this moment on (except the shop vouchers) can only be used from the month after the win on, with an
 // active residency (Dragan 19.12.2026); same date in scripts/booking_rules.mjs, paypal_push.py, mixcloud_archive.py
@@ -48,25 +48,20 @@ const odds = () => `<details class="small"><summary class="mute">${t("Prizes and
 // the text under a won prize; a yearly payer's free month extends the membership instead of a refund (Dragan 16.12.2026)
 // wins from before 19.12.2026 keep the rule they were won with (wonBefore)
 const before = x => x.spun && x.spunAt?.toDate && x.spunAt.toDate().toISOString() < NEXT_MONTH_FROM;
-const wonText = (x, p, credit) => credit && VALUE[x.prize] && !x.claim && !x.payout ? t("You can use this voucher in the ISR Shop: choose it in the cart.") : x.prize === "residency" && x.yearly ? t("Your next month of residency is on us: your yearly membership is extended by one month. Nothing to do for you.") : t(before(x) && p.wonBefore || p.won);
-// €10 / €15 shop voucher: ISR enters the code in the admin tab (spins/{id}.code), the winner sees it here with a link to the shop
+const wonText = (x, p, credit) => VALUE[x.prize] ? (x.claim || x.payout ? "" : t(credit ? "You can use this voucher in the ISR Shop: choose it in the cart." : "You can use this voucher as soon as the new ISR Shop opens."))
+  : x.prize === "residency" && x.yearly ? t("Your next month of residency is on us: your yearly membership is extended by one month. Nothing to do for you.") : t(before(x) && p.wonBefore || p.won);
 export const VALUE = { shop: 10, shop15: 15, shop5: 5, shop10: 10 }; // € (wheel.json keys; shop5 / shop10 since 17.12.2026, the others for earlier wins)
 const eur = n => Number(n).toLocaleString(LOC, { style: "currency", currency: "EUR" });
-// Dragan 16.12.2026: our own ISR voucher; the winner orders anything in the shop, enters order number, total and PayPal
-// address (spins/{id}.claim, once, firestore.rules) and scripts/shop_voucher.py refunds up to the voucher's value by PayPal.
-// where the mini shop is open the vouchers are credit there (resident/merch.js)
-function codeHTML(x, credit) {
-  if (!VALUE[x.prize] || (credit && !x.claim && !x.payout)) return "";
-  const code = x.code || "ISR-" + x.id.slice(0, 6).toUpperCase(), shop = esc(window.ISR_SHOP_URL || "https://ibizastardustradio.myspreadshop.net/");
-  let h = `<div class="small">${t("Your voucher code: {code}", { code: `<b>${esc(code)}</b>` })} · <a href="${shop}" target="_blank" rel="noopener">${t("Go to the shop")}</a></div>`;
+// Dragan 01.01.2027: vouchers are only used in the new ISR Shop, where they are credit in the cart (resident/merch.js).
+// The refund form for orders in the old shop is gone; whoever asked for a refund before (spins/{id}.claim) still sees
+// how it stands here, and scripts/shop_voucher.py pays it out as before.
+function codeHTML(x) {
   const c = x.claim, p = x.payout;
+  if (!VALUE[x.prize] || (!c && !p)) return "";
+  const code = x.code || "ISR-" + x.id.slice(0, 6).toUpperCase();
+  const h = `<div class="small">${t("Your voucher code: {code}", { code: `<b>${esc(code)}</b>` })}</div>`;
   if (p && p.amount) return h + `<div class="small mute">${esc(t("Refunded: {amount} sent to your PayPal ({email}) ✓", { amount: eur(p.amount), email: c?.paypal || "" }))}</div>`;
-  if (c) return h + `<div class="small mute">${esc(t("Thanks! We'll send {amount} to your PayPal ({email}) within a few hours.", { amount: eur(Math.min(VALUE[x.prize], c.total)), email: c.paypal }))}</div>`;
-  return h + `<form class="shipform" data-claim="${esc(x.id)}">
-    <label>${t("Order number")}</label><input name="order" maxlength="40" autocomplete="off">
-    <label>${t("Order total in € (incl. shipping)")}</label><input name="total" inputmode="decimal" maxlength="10">
-    <label>${t("Your PayPal email")}</label><input name="paypal" type="email" maxlength="120" autocomplete="email">
-    <div class="actions"><button class="btn">${t("Request my refund")}</button></div><p class="msg"></p></form>`;
+  return h + (c ? `<div class="small mute">${esc(t("Thanks! We'll send {amount} to your PayPal ({email}) within a few hours.", { amount: eur(Math.min(VALUE[x.prize], c.total)), email: c.paypal }))}</div>` : "");
 }
 function shipHTML(x) {
   const p = P[x.prize];
@@ -102,23 +97,11 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false, sh
          <div class="wheelbox" data-spin="${esc(open.id)}" tabindex="0" role="button" aria-label="${esc(t("Spin the wheel"))}">${svg()}${hub()}</div>
          <p class="mute small wheelhint">👆 ${t("Swipe the wheel to spin it!")}</p><p class="msg" id="spinMsg"></p>`
       : `<p class="mute small">${nextSpin() ? t("Your next spin comes by {date} at the latest.", { date: nextSpin() }) : t("Your next spin comes next month.")}</p>`)
-      + (won.length ? `<details id="wheelWon"${showWon ? " open" : ""}><summary><h3>${t("Your prizes")} <span class="mute small">(${won.length})</span></h3></summary><ul class="list">${won.map(x => `<li><b>${esc(t(P[x.prize].label))}</b> <span class="mute small">· ${esc(fmt(x.charge))}${x.status === "done" ? " · " + t("done ✓") : ""}</span><div class="small">${esc(wonText(x, P[x.prize], credit))}</div>${codeHTML(x, credit)}${shipHTML(x)}</li>`).join("")}</ul></details>` : "")
+      + (won.length ? `<details id="wheelWon"${showWon ? " open" : ""}><summary><h3>${t("Your prizes")} <span class="mute small">(${won.length})</span></h3></summary><ul class="list">${won.map(x => `<li><b>${esc(t(P[x.prize].label))}</b> <span class="mute small">· ${esc(fmt(x.charge))}${x.status === "done" ? " · " + t("done ✓") : ""}</span><div class="small">${esc(wonText(x, P[x.prize], credit))}</div>${codeHTML(x)}${shipHTML(x)}</li>`).join("")}</ul></details>` : "")
       + odds();
   };
   if (!test) fsM.getDoc(fsM.doc(db, "public", "merchShop")).then(d => { credit = d.exists() && !!(d.data().open || shopTest); if (credit && list.length) draw(); }).catch(() => {});
   card.onsubmit = async e => {
-    const cf = e.target.closest("[data-claim]");
-    if (cf) { // shop voucher: order number, total, PayPal address (once)
-      e.preventDefault();
-      const v = k => (cf.elements[k]?.value || "").trim(), msg = cf.querySelector(".msg");
-      const total = Math.round(parseFloat(v("total").replace(",", ".")) * 100) / 100;
-      const claim = { order: v("order").slice(0, 40), total, paypal: v("paypal").slice(0, 120) };
-      if (!claim.order || !(total > 0 && total < 10000) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(claim.paypal)) { msg.textContent = t("Please fill in all fields."); msg.className = "msg err"; return; }
-      cf.querySelector("button").disabled = true;
-      try { await fsM.updateDoc(fsM.doc(db, "spins", cf.dataset.claim), { claim, claimAt: fsM.serverTimestamp() }); }
-      catch (err) { cf.querySelector("button").disabled = false; msg.textContent = niceError(err); msg.className = "msg err"; }
-      return;
-    }
     const f = e.target.closest("[data-ship]");
     if (!f) return;
     e.preventDefault();
@@ -161,7 +144,7 @@ export function watchWheel(me, onBonus, card = $("#wheelCard"), test = false, sh
       if (x.prize === "none") { // blank (Dragan 16.12.2026): no confetti, no applause
         msg.innerHTML = `<b>${esc(t(p.label))}</b><br>${esc(t(p.won))}`; msg.className = "msg";
       } else {
-        msg.innerHTML = `<b>🎉 ${t("You won: {prize}!", { prize: esc(t(p.label)) })}</b><br>${esc(wonText(x, p))}`; msg.className = "msg ok";
+        msg.innerHTML = `<b>🎉 ${t("You won: {prize}!", { prize: esc(t(p.label)) })}</b><br>${esc(wonText(x, p, credit))}`; msg.className = "msg ok";
         if (!reduce) confetti();
         applause();
       }

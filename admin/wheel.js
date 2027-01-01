@@ -1,7 +1,7 @@
 // Admin tab "Glücksrad": prizes residents won on the prize wheel (resident/wheel.js, drawn by scripts/prize_wheel.py).
 // "Zu erledigen" = spun and not done yet. Extra slots need nothing from ISR (a credit on top of the resident's booking limit, no expiry).
 import { auth, db, fsM, $, esc, niceError, setMsg } from "../portal/fb.js";
-import { watchWheel } from "../resident/wheel.js?v=99";
+import { watchWheel } from "../resident/wheel.js?v=100";
 
 const W = await fetch("../wheel.json", { cache: "no-store" }).then(r => r.json());
 const P = Object.fromEntries(W.prizes.map(p => [p.key, p]));
@@ -20,11 +20,13 @@ const TODO = {
   shop5: x => voucher(x, 5),
   shop10: x => voucher(x, 10)
 };
-// shop vouchers (Dragan 16.12.2026): the DJ orders in the shop and enters order number, total and PayPal address in
+// shop vouchers: used as credit in the new ISR Shop's cart (Dragan 01.01.2027, no refund form any more). Claims from before
+// that (Dragan 16.12.2026) still run: the DJ orders in the shop and enters order number, total and PayPal address in
 // Mission Control; scripts/shop_voucher.py refunds up to the value by PayPal payout. Nothing to do unless a problem shows.
 const eur = n => Number(n).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 function voucher(x, v) {
   const c = x.claim, p = x.payout, code = x.code || "ISR-" + x.id.slice(0, 6).toUpperCase();
+  if (!c && !p) return `Gutschein über ${v} €: Der DJ löst ihn im neuen ISR Shop im Warenkorb ein, sobald der Shop öffnet. Nichts zu tun.`;
   const head = `Läuft automatisch (Gutschein ${esc(code)}): DJ bestellt im Shop und gibt die Bestellung in Mission Control ein, die Erstattung bis ${v} € geht per PayPal raus.`;
   const claim = c ? ` Bestellung ${esc(c.order)} über ${eur(c.total)}, PayPal ${esc(c.paypal)}.` : " Wartet auf die Bestellung des DJs.";
   const pay = p ? ` <b>Erstattet: ${eur(p.amount)} ✓</b>` : "";
@@ -45,7 +47,7 @@ function overview() {
   const inMonth = spun.filter(x => !cur || x.month === cur), rows = inMonth;
   const n = {}; inMonth.forEach(x => n[x.prize] = (n[x.prize] || 0) + 1);
   $("#wheelSum").textContent = inMonth.length ? `${inMonth.length} Dreh(s): ` + Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, c]) => `${(P[k] || {}).de || k} ${c}`).join(" · ") : "";
-  const stand = x => x.prize === "none" ? "–" : isVoucher(x) ? (x.payout ? `erstattet ${eur(x.payout.amount)} ✓` : x.problem ? "<b>Problem</b>" : x.claim ? "Erstattung läuft" : "wartet auf Bestellung") : AUTO.includes(x.prize) ? "automatisch" : x.status === "done" ? "erledigt ✓" : "<b>offen</b>";
+  const stand = x => x.prize === "none" ? "–" : isVoucher(x) ? (x.payout ? `erstattet ${eur(x.payout.amount)} ✓` : x.problem ? "<b>Problem</b>" : x.claim ? "Erstattung läuft" : "für den ISR Shop") : AUTO.includes(x.prize) ? "automatisch" : x.status === "done" ? "erledigt ✓" : "<b>offen</b>";
   $("#wheelLog").innerHTML = rows.map(x => `<tr style="border-top:1px solid #eee"><td>${esc(fmtTs(x.spunAt))}</td><td><b>${esc(x.name)}</b></td><td>${esc((P[x.prize] || {}).de || x.prize)}${x.prize === "residency" && x.yearly ? " (Jahreszahler, +1 Monat)" : ""}${x.code ? " · Code " + esc(x.code) : ""}</td><td>${stand(x)}</td></tr>`).join("") || '<tr><td colspan="4" class="mute">Noch keine Gewinne.</td></tr>';
 }
 

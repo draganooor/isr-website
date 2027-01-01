@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "或粘贴 Instagram 链接",
 /*848*/ "这不是 Instagram 帖子的链接。",
 /*849*/ "在 Instagram 中打开",
+/*850*/ "新的 ISR Shop 开张后，你就可以使用这张代金券。",
 ];
