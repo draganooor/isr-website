@@ -214,6 +214,8 @@ class Mixcloud(archive_drive.Archive):
             paid = set(json.loads((self.get("private/archivePaid") or {}).get("data") or "[]"))
         except ValueError:
             paid = set()
+        for slug in paid - set(out):  # no page and no longer a resident, but still a member of Stardust Agency (agency.py)
+            out[slug] = {"slug": slug, "name": slug, "nopage": True}
         wheel = self.wheel_archive()  # won on the prize wheel: like the subscription (prize_wheel.py)
         for r in out.values():
             n = r.get("archiveLast") if isinstance(r.get("archiveLast"), int) and r["archiveLast"] > 0 else SHOWS

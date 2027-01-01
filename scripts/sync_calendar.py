@@ -705,6 +705,11 @@ def main():
             print(guest_reminders.run(s, project))
         except Exception as e:
             print("guest reminders failed:", e)
+        try:  # agency pages: subscriptions, pages online, booking requests to the DJs (agency.py), before the show archive
+            import agency
+            print(agency.run(s, project))
+        except Exception as e:
+            print("agency failed:", type(e).__name__)
         try:  # show archive as PayPal subscription: plan, check subscriptions (paypal_archive.py)
             import paypal_archive
             print(paypal_archive.run(s, project))

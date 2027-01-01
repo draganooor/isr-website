@@ -138,7 +138,7 @@ if (VERIFY) {
 let hasReq = false;
 function waiting(u) {
   show("nolink"); setMsg($("#nlMsg"), "");
-  unsub.push(fsM.onSnapshot(fsM.doc(db, "access", u.uid), d => { if (d.exists() && !d.data().disabled && !acc) onAuth(u); }, () => {}));
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "access", u.uid), d => { if (d.exists() && (!d.data().disabled || agencyOnly(d.data())) && !acc) onAuth(u); }, () => {}));
   unsub.push(fsM.onSnapshot(fsM.doc(db, "requests", u.uid), d => {
     const r = d.exists() ? d.data() : null;
     hasReq = !!r;
@@ -313,7 +313,7 @@ async function claimMix(u) {
 }
 async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
-  unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); refMod?.stopReferral(); giftMod?.stopGift(); merchMod?.stopMerch(); clearNew(); guestMode(false); previewMode(false); d0 = false;
+  unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); refMod?.stopReferral(); giftMod?.stopGift(); merchMod?.stopMerch(); agencyMod?.stopAgency(); clearNew(); guestMode(false); previewMode(false); agencyMode(false); d0 = false;
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
   import("../portal/chat.js?v=68").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
@@ -323,7 +323,8 @@ async function onAuth(u) {
     const d = await fsM.getDoc(fsM.doc(db, "access", u.uid));
     d0 = d.exists();
     // a former resident's preview login stays locked (disabled) and still opens, reading only (previewMode below)
-    acc = d.exists() && (!d.data().disabled || d.data().role === "preview") ? d.data() : null;
+    // and so does one whose agency subscription still runs, with the agency tabs only (agencyMode below)
+    acc = d.exists() && (!d.data().disabled || d.data().role === "preview" || agencyOnly(d.data())) ? d.data() : null;
   } catch (e) { acc = null; }
   // guest link (?guest=…): make this login a guest login, or move it to the newer key (e.g. Supporter after a donation)
   if (guestInvite && u.email.toLowerCase() === String(guestInvite.email).toLowerCase()) try {
@@ -335,10 +336,11 @@ async function onAuth(u) {
   if (!acc && guestInvite) { show("login"); return setMsg($("#lMsg"), "Something went wrong with your guest login. Please reply to our email and we'll sort it out.", "err"); }
   if (acc ? acc.role === "guest" : !d0) await claimMix(u);
   if (!acc) return waiting(u);
-  if (acc.role === "preview" && previewEnded()) return previewOver(u);
+  const ALUMNI = agencyOnly(acc);
+  if (acc.role === "preview" && !ALUMNI && previewEnded()) return previewOver(u);
   saveLangs(u.uid);
   // activity log for ISR's admin page (portal/activity.js): who did what in Mission Control
-  if (acc.role !== "preview") startActivity({ uid: u.uid, slug: acc.slug || "", name: acc.name || "", role: acc.role === "guest" ? "guest" : "resident" });
+  if (acc.role !== "preview" && !ALUMNI) startActivity({ uid: u.uid, slug: acc.slug || "", name: acc.name || "", role: acc.role === "guest" ? "guest" : "resident" });
   if (LOGIN_HOW) { logActivity("login", LOGIN_HOW + (acc.role === "guest" ? " (Gast)" : "")); try { localStorage.setItem("isr-act-open-" + u.uid, String(Date.now())); } catch (e) {} }
   else logOpened();
   LOGIN_HOW = "";
@@ -353,6 +355,7 @@ async function onAuth(u) {
     else if ((() => { try { return sessionStorage.getItem(SESSION_LANG) === LANG; } catch (e) { return false; } })()) {} // only for this session
     else return useLang(acc.lang); // another browser or device: show their language
   }
+  if (ALUMNI) return startAgencyMode(u);
   if (acc.role === "guest" && !(peeking() && await invitedGuest())) return startGuestMode();
   if (acc.role === "guest") startPeek(u);
   else if (acc.role === "preview") startPreview(u);
@@ -395,6 +398,12 @@ async function onAuth(u) {
   // its tab appears when the mini shop is open for this login, so that is also when the ISR Shop has something new to show
   import("./gift.js?v=10").then(m => { if (me !== u) return; giftMod = m; return m.startGift(me, acc, unsub, () => { markNew("gift"); evenTabs(); }); }).catch(err => console.error(err));
   import("./wheel.js?v=99").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }, undefined, false, acc.test && new URLSearchParams(location.search).get("shop") === "test"))).catch(err => console.error(err));
+  // agency page (resident/agency.js, Dragan 01.01.2027): the test login only, until scripts/agency.py opens it for everyone
+  (acc.test ? Promise.resolve(true) : fsM.getDoc(fsM.doc(db, "public", "agency")).then(s => !!s.data()?.open)).then(async on => {
+    if (!on || me !== u) return;
+    const { A } = await import("./agency-text.js?v=1"); if (me !== u) return;
+    const b = $('.tabs [data-tab="agency"]'); b.textContent = A("Agency"); b.classList.remove("hidden"); markNew("agency"); evenTabs();
+  }).catch(err => console.error(err));
   watchPushNudge();
   // notifications: all on by default, managed under "Settings" (Dragan 22.12.2026)
   import("../portal/community-push.js?v=6").then(m => { if (me === u) unsub.push(m.startNotifications({ me: u, t, LANG, box: $("#notifyBox"),
@@ -426,6 +435,23 @@ async function deleteBox(u) {
 // the admin page. Everything is shown like for a resident, but only the community chat and the booking calendar are
 // live, and only to read (firestore.rules preview()). 14 days from the first visit. Joining again on Patreon turns the
 // login into a full resident login by itself (scripts/patreon_logins.py), and this page reloads.
+// Left the radio, but the agency subscription still runs (Dragan 01.01.2027: members of Stardust Agency stay members):
+// the login is locked like every former resident's and opens "Your Page" and "Agency" only (firestore.rules agencyAlumni).
+// scripts/agency.py sets access.agency; paying on Patreon again opens everything, the end of the subscription closes it.
+function agencyOnly(a) { return !!a && a.disabled === true && a.disabledBy === "patreon" && a.agency === true && a.role !== "guest"; }
+function agencyMode(on) { $("#portal").classList.toggle("alumni", on); if (on) { $("#previewNote").classList.remove("hidden"); $("#previewTiers").classList.add("hidden"); } }
+async function startAgencyMode(u) {
+  const { A } = await import("./agency-text.js?v=1"); if (me !== u) return;
+  agencyMode(true);
+  $("#hello").textContent = t("Hi {name}", { name: acc.name });
+  $("#previewNote").innerHTML = `<h2>${esc(A("You are still part of Stardust Agency"))}</h2>
+    <p>${esc(A("Your residency on Ibiza Stardust Radio has ended. Your agency page with your ISR shows stays online as long as your agency subscription runs. Booking slots, the chats and everything else are for residents."))}</p>
+    <div class="actions"><button type="button" class="btn ghost" data-pvtiers>${esc(t("Become a resident again"))}</button></div>`;
+  previewTiers($("#previewTiers"));
+  const b = $('.tabs [data-tab="agency"]'); b.textContent = A("Agency"); b.classList.remove("hidden");
+  show("portal"); loadPage(); b.click(); evenTabs();
+  unsub.push(fsM.onSnapshot(fsM.doc(db, "access", u.uid), d => { if (!agencyOnly(d.data())) onAuth(u); }, () => {}));
+}
 const PREVIEW_DAYS = 14;
 const previewStartMs = () => acc?.previewStart?.toMillis ? acc.previewStart.toMillis() : 0;
 const previewEnded = () => !acc.test && previewStartMs() > 0 && Date.now() > previewStartMs() + PREVIEW_DAYS * 864e5;
@@ -635,7 +661,7 @@ function guestMode(on) {
   $("#guestNote").classList.toggle("hidden", !on);
   if (!on) guestMod?.applicant(false);
   // ISR Shop and Shop voucher: guests see them once each is open (resident/guest.js shopTabs); residents always have the shop
-  $('.tabs [data-tab="merch"]').classList.toggle("hidden", on); $('.tabs [data-tab="gift"]').classList.add("hidden");
+  $('.tabs [data-tab="merch"]').classList.toggle("hidden", on); $('.tabs [data-tab="gift"]').classList.add("hidden"); $('.tabs [data-tab="agency"]').classList.add("hidden");
   if (!on) $("#residentInvite").classList.add("hidden"); // only invited guests see it (resident/guest.js)
   document.querySelectorAll("[data-tab]").forEach(b => {
     const lock = on && !["book", "push"].includes(b.dataset.tab); // no link to the old shop for guests any more (Dragan 29.12.2026)
@@ -1051,6 +1077,9 @@ async function startArchive() {
 document.querySelector('[data-tab="archive"]').addEventListener("click", () => { if (!GUEST) startArchive(); });
 // Fast-Track invitations (resident/referral.js): the link is made the first time the tab is opened
 let refMod = null, giftMod = null;
+let agencyMod = null;
+document.querySelector('[data-tab="agency"]').addEventListener("click", () => { if (!GUEST && !PREVIEW && acc) import("./agency.js?v=1")
+  .then(m => { agencyMod = m; return m.startAgency(me, acc); }).catch(err => console.error(err)); });
 // mini shop with the resident's own DJ name (resident/merch.js, Dragan 26.12.2026)
 let merchMod = null;
 document.querySelector('[data-tab="merch"]').addEventListener("click", () => { if (!GUEST && !PREVIEW && acc) import("./merch.js?v=20")

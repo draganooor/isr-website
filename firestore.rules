@@ -303,7 +303,7 @@ service cloud.firestore {
     // show archive booked as a PayPal subscription in the resident area (scripts/paypal_archive.py checks it with PayPal
     // and writes status/active; the resident only hands over the subscription id of their own page)
     match /archiveSubs/{slug} {
-      allow read: if admin() || (resident() && slug == acc().slug);
+      allow read: if admin() || ((resident() || agencyAlumni()) && slug == acc().slug);
       function subOk() { return resident() && slug == acc().slug
         && request.resource.data.uid == request.auth.uid && request.resource.data.slug == slug
         && request.resource.data.sub is string && request.resource.data.sub.size() > 0 && request.resource.data.sub.size() <= 64
@@ -311,6 +311,57 @@ service cloud.firestore {
       allow create: if subOk() && request.resource.data.keys().hasOnly(['uid', 'slug', 'sub', 't']);
       allow update: if subOk() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'slug', 'sub', 't']);
       allow delete: if admin();
+    }
+    // agency area (Dragan 01.01.2027, resident/agency.js, agency/, scripts/agency.py): tech rider, extra press photos and links to
+    // mixes and videos of a booking page, public like the page itself. Before the opening (public/agency.open) only the test
+    // login can write. Who leaves the radio keeps the page while the subscription runs: the login is locked like any former
+    // resident's (disabledBy "patreon"), only access.agency (written by scripts/agency.py) still opens the agency page and the
+    // resident's own page data (pages/{slug}), nothing else.
+    function agencyAlumni() { return signedIn() && exists(/databases/$(db)/documents/access/$(request.auth.uid))
+      && acc().get('disabled', false) == true && acc().get('disabledBy', '') == 'patreon' && acc().get('agency', false) == true; }
+    function agencyOpen() { return agencyAlumni() || (resident() && (acc().get('test', false) == true
+      || get(/databases/$(db)/documents/public/agency).data.get('open', false) == true)); }
+    match /agency/{slug} {
+      allow get: if true;
+      function d() { return request.resource.data; }
+      function r() { return request.resource.data.rider; }
+      function line(k) { return !(k in r()) || (r()[k] is string && r()[k].size() <= 200); }
+      allow create, update: if agencyOpen() && slug == acc().slug
+        && d().keys().hasOnly(['uid', 'slug', 'name', 'rider', 'photos', 'media', 't'])
+        && d().uid == request.auth.uid && d().slug == slug && d().name == acc().name
+        && r() is map && r().keys().hasOnly(['decks', 'players', 'mixer', 'monitors', 'media', 'mic', 'booth', 'soundcheck', 'hospitality', 'travel', 'notes'])
+        && line('decks') && line('players') && line('mixer') && line('monitors') && line('media') && line('mic') && line('booth')
+        && line('soundcheck') && line('hospitality') && line('travel')
+        && (!('notes' in r()) || (r().notes is string && r().notes.size() <= 1000))
+        // up to 20 more photos, and up to 30 lines "link title" (YouTube, Mixcloud, SoundCloud only)
+        && d().photos is list && d().photos.size() <= 20
+        && d().photos.join(' ').matches('(https://firebasestorage[.]googleapis[.]com/[^ "<>]+( |$))*')
+        && d().media is list && d().media.size() <= 30
+        && d().media.join('\n').matches('(https://(www[.]youtube[.]com/watch[?]v=[A-Za-z0-9_-]{11}|www[.]mixcloud[.]com/[^ "<>\n]+|(on[.])?soundcloud[.]com/[^ "<>\n]+)( [^\n]{0,120})?(\n|$))*')
+        && d().t == request.time;
+      allow list, delete: if admin();
+    }
+    match /agencySubs/{slug} {
+      allow read: if admin() || ((resident() || agencyAlumni()) && slug == acc().slug);
+      function subOk() { return agencyOpen() && slug == acc().slug
+        && request.resource.data.uid == request.auth.uid && request.resource.data.slug == slug
+        && request.resource.data.sub is string && request.resource.data.sub.size() > 0 && request.resource.data.sub.size() <= 64
+        && request.resource.data.t == request.time; }
+      allow create: if subOk() && request.resource.data.keys().hasOnly(['uid', 'slug', 'sub', 't']);
+      allow update: if subOk() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'slug', 'sub', 't']);
+      allow delete: if admin();
+    }
+    // booking requests from visitors of an agency page (anonymous login); only the sync job reads them and mails them to the DJ
+    match /agencyRequests/{id} {
+      function q() { return request.resource.data; }
+      function txt(k, n) { return q()[k] is string && q()[k].size() <= n; }
+      allow create: if signedIn() && q().by == request.auth.uid
+        && q().keys().hasOnly(['by', 'slug', 'from', 'email', 'date', 'place', 'type', 'offer', 'message', 'status', 't'])
+        && txt('slug', 80) && q().slug in get(/databases/$(db)/documents/public/agency).data.slugs
+        && txt('from', 100) && q().from.size() > 0 && txt('email', 120) && q().email.matches('[^@ ,;<>\\n\\r]+@[^@ ,;<>\\n\\r]+[.][^@ ,;<>\\n\\r]+')
+        && txt('date', 10) && q().date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && txt('place', 160) && q().place.size() > 0
+        && txt('type', 40) && txt('offer', 60) && txt('message', 2000) && q().status == 'new' && q().t == request.time;
+      allow read, update, delete: if admin();
     }
     // paid push message for one of the resident's coming shows (tab "Push Message", Dragan 15.12.2026): the resident picks
     // the show (upcoming.json = Google Calendar) and writes the text (max 140, sent 1:1), then pays with PayPal (order id
@@ -1001,7 +1052,7 @@ service cloud.firestore {
       && (p.size() < 3 || fbUrl(p[2])) && (p.size() < 4 || fbUrl(p[3])) && (p.size() < 5 || fbUrl(p[4])); }
     match /pages/{slug} {
       allow read: if true;
-      allow create, update: if resident() && slug == acc().slug
+      allow create, update: if (resident() || agencyAlumni()) && slug == acc().slug
         && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'bio', 'links', 'photoUrl', 'photos', 'removed', 't'])
         && (!('photos' in request.resource.data) || photosOk(request.resource.data.photos))
         && request.resource.data.uid == request.auth.uid && request.resource.data.slug == slug

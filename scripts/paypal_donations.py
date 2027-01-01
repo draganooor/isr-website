@@ -155,6 +155,8 @@ def archive_sub(fs, sub):
         try:
             import paypal_archive
             _archive["subs"] = {(d.get("sub") or "").strip() for _, d in paypal_archive.subs(fs)}
+            import agency  # agency area (agency.py): the same
+            _archive["subs"] |= {(d.get("sub") or "").strip() for _, d in agency.docs(fs, "agencySubs")} - {""}
         except Exception:
             _archive["subs"] = set()
     return sub in _archive["subs"]

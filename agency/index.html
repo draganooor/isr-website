@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stardust Agency</title>
+<meta name="description" content="DJ page with past sets, biography, press kit, tech rider and booking request.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../img/favicon-64.png">
+<script async src="https://plausible.io/js/pa-rRraWJuU1-Lz2gz2w1bWf.js"></script>
+<script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({autoCapturePageviews:false,transformRequest:function(p){if(/ISRApp/.test(navigator.userAgent))try{var u=new URL(p.u);u.searchParams.set("utm_source","App");p.u=u.href}catch(e){}return p}});
+// visits from the ISR apps (user agent "ISRApp") show up in Plausible as their own source "App"
+// count a visit only after 2 s on the visible page or the first tap/scroll/key, so 0-1 s hits (bots, link previews) stay out;
+// inside the Instagram/Facebook app browser only a real tap/scroll/key counts (opened-and-closed hits there showed 0 s, 16.12.2026)
+(function(){var sent=0,t,ev=["pointerdown","keydown","scroll","touchstart"];function pv(){if(sent)return;sent=1;clearTimeout(t);ev.forEach(function(e){removeEventListener(e,pv,true)});plausible("pageview")}
+var iab=/Instagram|FBAN|FBAV|FB_IAB/.test(navigator.userAgent);
+function arm(){if(!iab&&document.visibilityState==="visible"&&!t)t=setTimeout(pv,2000)}ev.forEach(function(e){addEventListener(e,pv,{capture:true,passive:true})});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible"){clearTimeout(t);t=0}else arm()});arm()})();</script>
+<style>
+@font-face{font-family:Manrope;font-weight:400;src:url(fonts/Manrope-Regular.ttf);font-display:swap}
+@font-face{font-family:Manrope;font-weight:700;src:url(fonts/Manrope-Bold.ttf);font-display:swap}
+@font-face{font-family:Syne;font-weight:800;src:url(fonts/Syne-ExtraBold.ttf);font-display:swap}
+:root{color-scheme:light;--red:#5c0a10;--hot:#a3161d;--ink:#1a0d0c;--mute:#6d5552;--line:#ead9d6}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;overflow-wrap:break-word}
+h1,h2{font-family:Syne,Manrope,sans-serif;font-weight:800;line-height:1.05;margin:0}h1{font-size:clamp(34px,4.9vw,64px)}h2{font-size:clamp(28px,4vw,42px);margin-bottom:24px}
+p{margin:0 0 16px;max-width:66ch}a{color:var(--hot)}[hidden]{display:none!important}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}.in{max-width:1120px;margin:auto}.red{background:var(--red);color:#fff}.red a{color:#fff}.tint{background:#fbefeb}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px max(5vw,16px)}header b{font:800 20px Syne,sans-serif}header a{display:inline-flex;align-items:center;min-height:44px}
+.hero{display:grid;grid-template-columns:1fr 1fr}.hero img{display:block;width:100%;height:100%;max-height:640px;object-fit:cover;object-position:50% 15%}
+.hero div{padding:32px 24px 48px max(5vw,16px);align-self:center}.hero p{margin:18px 0 28px;font-size:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;margin:0 10px 10px 0;border:2px solid var(--hot);border-radius:30px;background:var(--hot);color:#fff;font:700 16px Manrope,sans-serif;text-decoration:none;cursor:pointer}
+.red .btn{border-color:#fff;background:#fff;color:var(--red)}.red .btn.o{background:none;color:#fff}.btn:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #ff8a5c;outline-offset:3px}
+ul{list-style:none;margin:0;padding:0}.sets li{padding:14px 0;border-bottom:1px solid var(--line)}
+.set{display:grid;grid-template-columns:52px 1fr;gap:18px;align-items:center;color:var(--ink);text-decoration:none}.set i{width:52px;height:52px;border-radius:50%;background:var(--hot);color:#fff;display:grid;place-items:center}.set b{display:block;font-size:18px;line-height:1.35}time,.mute{color:var(--mute);font-size:15px}
+.sets iframe{display:block;width:100%;height:60px;border:0;margin-top:8px}#more{margin-top:22px}#sets+#mixBox:not([hidden]){padding-top:0}
+.videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}.videos button,.videos iframe{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;width:100%;aspect-ratio:16/9;border:0;border-radius:6px}.videos button{padding:20px;background:linear-gradient(200deg,#ff8a5c,#a3161d 55%,#2b0407);color:#fff;text-align:start;font:400 15px Manrope,sans-serif;cursor:pointer}.videos i{width:52px;height:52px;border-radius:50%;background:#fff;color:var(--hot);display:grid;place-items:center;margin-bottom:auto}.videos b{font-size:19px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:48px}.links li{border-bottom:1px solid var(--line)}.links a{display:flex;align-items:center;min-height:48px;gap:12px}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:40px}.pics img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;border-radius:6px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px}label{font-weight:700;font-size:15px}input,select,textarea{display:block;width:100%;margin-top:6px;min-height:48px;padding:10px 12px;border:1px solid #b79b96;border-radius:8px;background:#fff;color:var(--ink);font:400 16px Manrope,sans-serif}.w{grid-column:1/-1}
+.hp{position:absolute;left:-9999px}.err{color:#a3161d;font-weight:700}footer{font-size:14px}
+@media(max-width:720px){.hero,.two{grid-template-columns:1fr}.hero img{order:-1;height:auto;aspect-ratio:1}.hero div{padding-right:16px}form{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<p id="wait" class="band" role="status">Loading…</p>
+<main id="page" hidden>
+<div class="red"><header><b>Stardust Agency</b><a href="#book">Booking</a></header>
+<section class="hero"><div><h1 id="name"></h1><p id="role">Resident on Ibiza Stardust Radio</p><a class="btn" href="#sets" id="toSets">Listen to sets</a><button type="button" class="btn o" data-kit>Press kit</button><a class="btn o" href="#book">Request a booking</a><p class="kitmsg" role="status" style="margin:6px 0 0;font-size:16px"></p></div><img id="photo" alt=""></section></div>
+<section class="band" id="sets"><div class="in"><h2>Past sets</h2><p id="sample" class="mute" hidden>Sample sets for the test login.</p><ul class="sets" id="list"></ul><button type="button" class="btn" id="more">Show more sets</button></div></section>
+<section class="band" id="mixBox"><div class="in"><h2>More mixes</h2><ul class="sets" id="mixes"></ul></div></section>
+<section class="band red" id="videoBox"><div class="in"><h2>Videos</h2><ul class="videos" id="videos"></ul></div></section>
+<section class="band tint"><div class="in"><div class="two"><div id="bioBox"><h2>Biography</h2><div id="bio"></div></div><div id="linkBox"><h2>Online</h2><ul class="links" id="links"></ul></div></div><div class="pics" id="pics"></div></div></section>
+<section class="band red"><div class="in"><h2 id="kitHead">Press kit</h2><p id="kitText"></p><button type="button" class="btn" data-kit>Download PDF</button><p class="kitmsg" role="status"></p></div></section>
+<section class="band" id="book"><div class="in"><h2>Request a booking</h2><p id="direct"></p>
+<form id="form">
+<label>Your name<input id="f-from" required maxlength="100" autocomplete="name"></label><label>Email<input id="f-email" type="email" required maxlength="120" autocomplete="email"></label>
+<label>Date of the event<input id="f-date" type="date" required></label><label>City and venue<input id="f-place" required maxlength="160"></label>
+<label>Type of event<select id="f-type"><option>Club night</option><option>Festival</option><option>Beach or pool party</option><option>Private event</option><option>Other</option></select></label><label>Your offer (amount and currency)<input id="f-offer" maxlength="60" placeholder="€800"></label>
+<label class="w">Message<textarea id="f-message" rows="5" maxlength="2000"></textarea></label><label class="hp" aria-hidden="true">Website<input id="f-web" tabindex="-1" autocomplete="off"></label>
+<div class="w"><p class="mute">We use your details only to pass this request on to the DJ and delete them from our system after 30 days. <a href="../legal/">Legal notice and privacy</a></p><button class="btn" id="send">Send request</button><p id="msg" role="status"></p></div></form></div></section>
+<footer class="band red"><div class="in">Stardust Agency is a service of <a href="../">Ibiza Stardust Radio</a>. <a href="../legal/">Legal notice and privacy</a></div></footer>
+</main>
+<script src="../social.js?v=3"></script>
+<script src="../site-residents.js?v=4"></script>
+<script type="module" src="agency.js?v=1"></script>
+</body>
+</html>

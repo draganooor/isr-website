@@ -74,10 +74,15 @@ service firebase.storage {
       allow delete: if admin() || (resident(uid) && uid in boardMembers(cid));
     }
     // profile photos are public once approved, so anyone can view them
+    // left the radio, but the agency subscription still runs (firestore.rules agencyAlumni)
+    function agencyAlumni(uid) { return request.auth != null && request.auth.uid == uid
+      && firestore.exists(/databases/(default)/documents/access/$(uid))
+      && firestore.get(/databases/(default)/documents/access/$(uid)).data.get('disabledBy', '') == 'patreon'
+      && firestore.get(/databases/(default)/documents/access/$(uid)).data.get('agency', false) == true; }
     match /photos/{uid}/{file} {
       allow read: if true;
-      allow create: if resident(uid) && request.resource.size < 15 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
-      allow delete: if admin() || resident(uid);
+      allow create: if (resident(uid) || agencyAlumni(uid)) && request.resource.size < 15 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+      allow delete: if admin() || resident(uid) || agencyAlumni(uid);
     }
   }
 }
