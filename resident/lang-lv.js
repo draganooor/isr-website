@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "Vai ielīmē Instagram saiti",
 /*848*/ "Šī nav saite uz Instagram ierakstu.",
 /*849*/ "Atvērt Instagram",
+/*850*/ "iesk. {amount} par tava vārda apdruku",
 ];

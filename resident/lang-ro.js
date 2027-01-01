@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "Sau lipește un link de Instagram",
 /*848*/ "Acesta nu este un link către o postare de pe Instagram.",
 /*849*/ "Deschide în Instagram",
+/*850*/ "incl. {amount} pentru imprimarea numelui tău",
 ];

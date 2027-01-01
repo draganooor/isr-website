@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "Atau tempel tautan Instagram",
 /*848*/ "Ini bukan tautan ke postingan Instagram.",
 /*849*/ "Buka di Instagram",
+/*850*/ "termasuk {amount} untuk cetak namamu",
 ];

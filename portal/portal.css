@@ -155,7 +155,7 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 .mzoom svg{display:block;flex:1 1 320px;max-width:min(100%,82dvh);direction:ltr}
 .mzoom>.btn{position:sticky;bottom:14px;display:block;margin:0 auto 14px}
 .mprod h3{margin-top:4px}
-.mprice{margin:0}
+.mprice{margin:0}.mnamep{font-size:.85em;font-weight:400;opacity:.75}
 .mprod>.btn{margin-top:auto}
 .mline{display:grid;grid-template-columns:84px 1fr auto 84px;gap:6px 14px;align-items:center}
 .mthumb{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.mthumb svg{display:block;direction:ltr}

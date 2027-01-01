@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "Albo wklej link z Instagrama",
 /*848*/ "To nie jest link do posta na Instagramie.",
 /*849*/ "Otwórz w Instagramie",
+/*850*/ "w tym {amount} za nadruk Twojej nazwy",
 ];

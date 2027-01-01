@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "Arba įklijuok Instagram nuorodą",
 /*848*/ "Tai nėra Instagram įrašo nuoroda.",
 /*849*/ "Atidaryti Instagram",
+/*850*/ "įsk. {amount} už tavo vardo spaudą",
 ];

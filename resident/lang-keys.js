@@ -851,4 +851,5 @@ export const KEYS = [
 /*847*/ "Or paste an Instagram link",
 /*848*/ "This is not a link to an Instagram post.",
 /*849*/ "Open in Instagram",
+/*850*/ "incl. {amount} for your name print",
 ];

@@ -6,8 +6,8 @@
 // everything up to the cart, but not order (LOOK, firestore.rules refuses it as well); the test login
 // sees exactly the same, and can only order with ?shop=test in the address (Dragan 29.12.2026).
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=93";
-import { VALUE } from "./wheel.js?v=99";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=94";
+import { VALUE } from "./wheel.js?v=100";
 import { preview, loadFont, colorOf } from "./merch-art.js?v=12";
 import { names } from "./merch-names.js?v=3";
 
@@ -43,8 +43,11 @@ const noShip = p => { const x = SHOP.products[p]; return (x.noship || []).includ
 function setLand(c) { LAND = c; try { localStorage.setItem("isr-merch-land", c); } catch (e) { /* private window */ } }
 function drawLand() { const f = freeFrom(LAND); $("#mLand").value = LAND; $("#mLandFree").innerHTML = f ? t("Free shipping from {amount}.", { amount: `<b>${esc(eur(f))}</b>` }) : ""; }
 
-// net price of one unit: the published one is for the logo alone, with the DJ name it costs SHOP.nameAdd more (the same in scripts/merch_orders.py price())
-const priceOf = (p, plus, logo) => SHOP.products[p].price + plus + (logo ? 0 : SHOP.nameAdd || 0);
+// net price of one unit: the published one includes the DJ name, with the logo alone it costs namePart() less (the same in scripts/merch_orders.py price()).
+// nameAdd: shop data from before namePart (01.01.2027), there the published price is the one without the name
+const namePart = () => SHOP.namePart || 299, priceOf = (p, plus, logo) => SHOP.products[p].price + plus + (SHOP.nameAdd || 0) - (logo ? namePart() : 0);
+// "37,90 € (incl. 2,99 € for your name print)", without the brackets for the logo alone
+const priceHtml = (p, plus, logo) => esc(eur(priceOf(p, plus, logo))) + (logo ? "" : ` <span class="mnamep">(${t("incl. {amount} for your name print", { amount: esc(eur(namePart())) })})</span>`);
 function total(items, country) {
   const goods = items.reduce((a, i) => a + priceOf(i.p, sizesOf(i.p, i.color).find(s => s.s === i.size).plus, i.logo) * i.qty, 0);
   if (!country) return { goods };
@@ -91,11 +94,11 @@ export async function startMerch(me, acc, unsub) {
   const modelPick = (z, size) => `<select data-size aria-label="${esc(t("Choose your phone model"))}"><option value="">${esc(t("Choose your phone model"))}</option>${[["iPhone", "iPhone "], ["Samsung Galaxy", "Samsung Galaxy "]].map(([g, start]) =>
     `<optgroup label="${g}">${z.filter(s => s.s.startsWith(start)).map(s => `<option value="${esc(s.s)}"${s.s === size ? " selected" : ""}>${esc(s.s.replace("Samsung ", ""))}</option>`).join("")}</optgroup>`).join("")}</select>`;
   const card = (k, color, size, all, logo) => { const p = SHOP.products[k], few = !all && p.colors.length > FEW + 1, z = sizesOf(k, color), cur = z.find(s => s.s === size) || (mustPick(k) ? null : z.find(s => s.s === "L") || z[0]);
-    return `<button type="button" class="mpic" data-zoom aria-label="${esc(label(k))}">${preview(k, color, logo ? "" : acc.name, size)}</button><h3>${esc(label(k))}</h3><p class="mprice">${esc(eur(priceOf(k, cur?.plus || 0, logo)))}</p>
+    return `<button type="button" class="mpic" data-zoom aria-label="${esc(label(k))}">${preview(k, color, logo ? "" : acc.name, size)}</button><h3>${esc(label(k))}</h3><p class="mprice">${priceHtml(k, cur?.plus || 0, logo)}</p>
       <div class="mcolors" role="group" aria-label="${esc(label(k))}">${p.colors.filter((x, i) => !few || i < FEW).map(x => `<button type="button" data-color="${x.c}" style="--c:${swatch(x.c)}" title="${esc(colorName(x.c))}" aria-label="${esc(colorName(x.c))}" aria-pressed="${x.c === color}"></button>`).join("")}${few ? `<button type="button" class="more" data-more aria-expanded="false">+${p.colors.length - FEW}</button>` : ""}</div>
       <p class="mute small mcname">${esc(colorName(color))}</p>
       ${k === "case" ? modelPick(z, size) : z.length > 1 ? `<select data-size aria-label="${esc(mustPick(k) || t("Size"))}">${mustPick(k) ? `<option value="">${esc(mustPick(k))}</option>` : ""}${z.map(s => `<option value="${esc(s.s)}"${s === cur ? " selected" : ""}>${esc(sizeName(k, s.s))}${s.plus ? ` (+${esc(eur(priceOf(k, s.plus, logo) - priceOf(k, 0, logo)))})` : ""}</option>`).join("")}</select>` : ""}
-      <label class="mcredit"><input type="checkbox" data-logo${logo ? " checked" : ""}> <span>${t("Only the logo, without my DJ name")}${SHOP.nameAdd ? ` <span class="mlogop">(${esc(eur(priceOf(k, cur?.plus || 0, true)))})</span>` : ""}</span></label>
+      <label class="mcredit"><input type="checkbox" data-logo${logo ? " checked" : ""}> <span>${t("Only the logo, without my DJ name")} <span class="mlogop">(${esc(eur(priceOf(k, cur?.plus || 0, true)))})</span></span></label>
       <button type="button" class="btn" data-add>${t("Add to cart")}</button><p class="small mnote" role="status"></p>`; };
   // one grid per category, built when it is opened for the first time, so only its pictures are loaded and every choice stays
   const cats = Object.keys(CATS).filter(c => CATS[c].some(k => SHOP.products[k]));
@@ -117,7 +120,7 @@ export async function startMerch(me, acc, unsub) {
     if (e.target.matches("[data-logo]")) { el.dataset.logo = e.target.checked ? "1" : ""; draw(el, el.dataset.c); el.querySelector("[data-logo]").focus(); return; }
     if (el.dataset.p === "case") { draw(el, el.dataset.c); el.querySelector("[data-size]").focus(); return; } // shows the case of this phone
     const z = sizesOf(el.dataset.p, el.dataset.c).find(s => s.s === e.target.value);
-    el.querySelector(".mprice").textContent = eur(priceOf(el.dataset.p, z?.plus || 0, el.dataset.logo)); const l = el.querySelector(".mlogop"); if (l) l.textContent = `(${eur(priceOf(el.dataset.p, z?.plus || 0, true))})`; });
+    el.querySelector(".mprice").innerHTML = priceHtml(el.dataset.p, z?.plus || 0, el.dataset.logo); const l = el.querySelector(".mlogop"); if (l) l.textContent = `(${eur(priceOf(el.dataset.p, z?.plus || 0, true))})`; });
   $("#mShop").addEventListener("click", e => { const el = e.target.closest(".mprod"), c = e.target.closest("[data-color]");
     if (c) { draw(el, c.dataset.color); el.querySelector(`[data-color="${c.dataset.color}"]`).focus(); return; }
     if (e.target.closest("[data-zoom]")) return zoom(el);
