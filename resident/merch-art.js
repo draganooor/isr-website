@@ -163,14 +163,16 @@ looks.polo = (name, c) => [photo("polo-" + c, front(name, c, 346, 186, .072, 999
 looks.enamel = (name, c) => [photo("enamel-" + c, front(name, c, 358, 172, .205, 999)), photo("enamel-" + c, resident(140, 270, 200, tone(c)), true)];
 looks.travel = (name, c) => [photo("travel-" + c, front(name, c, 319, 128, .15, 999)), photo("travel-" + c, resident(216, 215, 130, tone(c)), true)];
 // photos with the printed part cut out: only its shadows are left, the colour and the artwork lie below
-const dyed = (file, name, c, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" aria-hidden="true"><rect x="5" y="5" width="590" height="590" fill="${ground(c)}"/>${body}<image href="${new URL(`./merch/${file}.webp?v=2`, import.meta.url)}" width="600" height="600"/></svg>`;
-for (const [kind, x, y, h, a = 0] of [["trunks", 455, 385, 95], ["beanie", 300, 440, 170], ["drawstring", 310, 330, 270], ["fanny", 298, 300, 92], ["duffle", 288, 325, 125], ["laptop", 302, 300, 260], ["coaster", 178, 208, 195, 22], ["poster", 303, 385, 260],
+const dyed = (file, name, c, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" aria-hidden="true"><rect x="5" y="5" width="590" height="590" fill="${ground(c)}"/>${body}<image href="${new URL(`./merch/${file}.webp?v=3`, import.meta.url)}" width="600" height="600"/></svg>`;
+for (const [kind, x, y, h, a = 0] of [["trunks", 455, 385, 95], ["beanie", 300, 440, 170], ["drawstring", 310, 330, 270], ["fanny", 298, 300, 92], ["duffle", 288, 325, 125], ["laptop", 302, 300, 260], ["poster", 303, 385, 260],
   ["canvas", 300, 300, 330], ["pillow", 302, 312, 330], ["blanket", 302, 300, 260], ["towel", 298, 300, 300], ["notebook", 302, 300, 330], ["mousepad", 300, 302, 310], ["airpods", 340, 342, 160], ["bandana", 300, 300, 330]])
   looks[kind] = (name, c) => [dyed(kind, name, c, `<g transform="rotate(${a} ${x} ${y})">${front(name, c, x, y, 9, h, MID)}</g>`)];
+// seen straight from above, so the artwork is not distorted (Dragan 01.01.2027): the print file itself, 100 mm wide with its bleed on the coaster of 95 mm; second picture: the cork side
+looks.coaster = (name, c) => [dyed("coaster", name, c, `<g transform="translate(29.5 30) scale(${541.6 / 1181})">${inner.coaster(name, c)}</g>`), photo("coaster-back", "")];
 // hangs from the eyelets on its left side; the photo stands upright
 looks.flag = (name, c) => [dyed("flag", name, c, `<g transform="rotate(90 300 300)">${front(name, c, 300, 300, 9, 250, MID)}</g>`).replace(/(<svg[^>]*>)(.*)(<\/svg>)$/s, '$1<g transform="rotate(-90 300 300)">$2</g>$3')];
 looks.socks = (name, c) => [dyed("socks", name, c, [180, 355].map(x => front(name, c, x, 175, .108, 150, MID)).join(""))];
 looks.backpack = (name, c) => [dyed("backpack", name, c, front(name, c, 300, 270, 9, 200, { mid: true }) + resident(220, 470, 160, tone(c)))];
 looks.framed = (name, c) => [dyed("framed-" + c, name, paper(c), front(name, paper(c), 301, 380, 9, 270, MID))];
-// without a name there is nothing on the back or the other side
-export const preview = (kind, color, name, size) => { LOGO_ONLY = !name; const l = looks[kind](name, color, size); return (name ? l : l.slice(0, 1)).join(""); };
+// without a name there is nothing on the back or the other side (the second picture of the coaster is its cork side)
+export const preview = (kind, color, name, size) => { LOGO_ONLY = !name; const l = looks[kind](name, color, size); return (name || kind === "coaster" ? l : l.slice(0, 1)).join(""); };
