@@ -33,7 +33,7 @@ auth.authStateReady().then(() => auth.currentUser || authM.signInAnonymously(aut
 
 // logged in: "guest" = a guest login (or one without an area yet), "resident" = anyone else with a Mission Control login
 let ROLE = "";
-const ACCEPTED = ["approved", "booked", "done"];
+const ACCEPTED = ["approved", "booked", "done", "expired", "resident"];
 const whoami = ready.then(async u => {
   if (u.isAnonymous) return;
   try {

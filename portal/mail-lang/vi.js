@@ -165,4 +165,8 @@ export const M = [
   "tin vui: đơn hàng {nr} của bạn đã được gửi đi.",
   "tin vui: phần đầu của đơn hàng {nr} đã được gửi đi. Phần còn lại sẽ đến trong một kiện khác, và bạn sẽ nhận thêm một email khi kiện đó lên đường.",
   "Bạn nhận được email này vì bạn đã đặt hàng tại ISR Shop.",
+  "Slot khách mời của bạn giờ là một slot Resident bổ sung",
+  "giờ bạn đã là Resident DJ, nên chúng tôi đã hủy slot khách mời của bạn vào {date} (giờ Ibiza). Thay vào đó, bạn có thêm một slot Resident trong hạng của mình, ngoài các slot thông thường.",
+  "giờ bạn đã là Resident DJ, nên liên kết đặt slot khách mời của bạn không còn hiệu lực. Thay vào đó, bạn có thêm một slot Resident trong hạng của mình, ngoài các slot thông thường.",
+  "Hãy đặt slot trong Mission Control bất cứ khi nào bạn muốn. Slot này là của bạn chừng nào bạn còn là Resident.",
 ];

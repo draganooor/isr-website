@@ -202,3 +202,6 @@
 .iggrid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
 .iglink{display:flex;gap:8px}
 .iglink input{min-width:0;flex:1}
+.cform label.cphoto{margin:0}
+.cform textarea::placeholder{white-space:nowrap}
+@media(max-width:480px){.cform:has(.cig:not(.hidden)){gap:6px}.cform:has(.cig:not(.hidden)) .cphoto{width:38px;height:44px;border:0;background:none}.cform:has(.cig:not(.hidden)) textarea{padding-inline:12px}.cform:has(.cig:not(.hidden)) .btn{padding-inline:16px}}

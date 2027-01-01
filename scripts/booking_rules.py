@@ -52,7 +52,7 @@ def run(s, project):
     month0 = today[:7] + "-01"
     # prize-wheel extra slots never expire (Dragan 18.12.2026): bookings since the wheel started show how many are used
     since = min(month0, WHEEL_FROM)
-    access = {u: {k: a.get(k) for k in ("tier", "profile", "profileBy", "role", "disabled", "disabledBy")} for u, a in _all(s, fs, "access")}
+    access = {u: {k: a.get(k) for k in ("tier", "profile", "profileBy", "role", "disabled", "disabledBy", "guestSlotFrom")} for u, a in _all(s, fs, "access")}
     cfg = fs.get("config/slots") or {}
     spins = [{k: f.get(k) for k in ("uid", "prize", "spun", "spunAt", "bonusMonth", "test")} for _, f in _all(s, fs, "spins")]
     booked = {}

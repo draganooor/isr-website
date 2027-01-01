@@ -165,4 +165,8 @@ export const M = [
   "dobre vesti: tvoja porudžbina {nr} je poslata.",
   "dobre vesti: prvi deo tvoje porudžbine {nr} je poslat. Ostatak stiže u drugom paketu, a kad krene, dobićeš još jedan mejl.",
   "Ovaj mejl ti je stigao jer imaš porudžbinu u ISR Shopu.",
+  "Tvoj gostujući slot je sada dodatni Resident slot",
+  "sada si Resident DJ, pa smo otkazali tvoj gostujući slot {date} (vreme na Ibici). Umesto toga dobijaš jedan dodatni Resident slot u svom paketu, povrh svojih redovnih slotova.",
+  "sada si Resident DJ, pa tvoj link za gostujući slot više ne važi. Umesto toga dobijaš jedan dodatni Resident slot u svom paketu, povrh svojih redovnih slotova.",
+  "Rezerviši ga u Mission Controlu kad ti odgovara. Ostaje tvoj dok god si Resident.",
 ];

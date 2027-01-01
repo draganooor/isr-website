@@ -62,6 +62,6 @@ export function startSafety({ me, acc, LANG, unsub, onChange }) {
     blockText: n => name(T[5], n),
     set: (uid, n, on) => fsM.setDoc(ref, { uids: { [uid]: on ? String(n || "").slice(0, 100) : fsM.deleteField() }, t: fsM.serverTimestamp() }, { merge: true }),
     report: (m, ch) => fsM.addDoc(fsM.collection(db, "communityReports"), { by: me.uid, byName: acc.name || "", uid: m.uid || "", slug: m.slug || "",
-      name: m.name || "", ch, msg: m.id, text: String(m.text || "").slice(0, 2000), img: m.img?.url || "", t: fsM.serverTimestamp() }),
+      name: m.name || "", ch, msg: m.id, text: String(m.text || (m.ig ? [m.ig.url, m.ig.cap].filter(Boolean).join("\n") : "")).slice(0, 2000), img: m.img?.url || "", t: fsM.serverTimestamp() }),
   };
 }

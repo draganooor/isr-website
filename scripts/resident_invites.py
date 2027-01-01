@@ -3,7 +3,7 @@
 Every guest with an approvedAt older than 3 days (status approved, booked or done) and no residentInviteAt gets the
 resident mail from portal/guest-mail.js (texts editable on the admin page, config/guestMail). Its button opens the guest's
 own Mission Control, where invited guests (residentInviteAt set) find the "Become a Resident" button (resident/guest.js). Acceptances older than
-30 days are skipped, so guests accepted long before this feature get nothing."""
+30 days are skipped, one mail per e-mail address, so guests accepted long before this feature get nothing."""
 import datetime as dt
 from paypal_donations import FS, render, mail_lang, SITE, GUEST_FROM, retry_guest_from
 
@@ -26,6 +26,9 @@ def run(s, project):
                 continue
             age = now - dt.datetime.fromisoformat(g["approvedAt"].replace("Z", "+00:00"))
             if age < DELAY or age > MAX_AGE:
+                continue
+            if any(x.get("residentInviteAt") for _, x in fs.query("guests", "email", g["email"])):
+                fs.set(f"guests/{gid}", {"residentInviteAt": now})  # invited with another submission: no second mail
                 continue
             cfg = cfg if cfg is not None else (fs.get("config/guestMail") or {})
             fs.set(f"guests/{gid}", {"residentInviteAt": now})  # mark first: never two invitations

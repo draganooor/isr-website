@@ -165,4 +165,8 @@ export const M = [
   "dobrá zpráva: tvoje objednávka {nr} byla odeslána.",
   "dobrá zpráva: první část tvé objednávky {nr} byla odeslána. Zbytek přijde v dalším balíku a až bude na cestě, dostaneš další e-mail.",
   "Tento e-mail ti přišel, protože máš objednávku v ISR Shopu.",
+  "Tvůj hostovský slot je teď Resident slot navíc",
+  "teď jsi Resident DJ, proto jsme zrušili tvůj hostovský slot {date} (ibizského času). Místo něj dostáváš jeden Resident slot navíc ve své úrovni, k tvým běžným slotům.",
+  "teď jsi Resident DJ, proto tvůj odkaz pro rezervaci hostovského slotu už neplatí. Místo něj dostáváš jeden Resident slot navíc ve své úrovni, k tvým běžným slotům.",
+  "Zarezervuj si ho v Mission Control, kdykoli se ti to hodí. Zůstává tvůj, dokud jsi Resident.",
 ];

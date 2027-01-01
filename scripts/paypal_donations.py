@@ -196,7 +196,7 @@ def run(s, project):
     since = max(since, now - dt.timedelta(days=30))
     cfg = fs.get("config/guestMail") or {}
     guests, everyone = {}, []
-    for st in ("approved", "booked"):
+    for st in ("approved", "booked", "expired"):  # expired: guest link ran out (guest_reminders.py), a donation still gets a supporter slot
         for gid, g in fs.query("guests", "status", st):
             if g.get("email") and not g.get("supporter"):
                 guests.setdefault(g["email"].strip().lower(), (gid, g)); everyone.append((gid, g))
@@ -240,7 +240,8 @@ def run(s, project):
                             "message": render("supporter", cfg={**cfg, "supporterLowLink": link, "supporterHighLink": link},
                                               name=g.get("name"), title=g.get("title"), site=SITE, tier=tier, lang=mail_lang(fs, g["email"]))})
             fs.set(f"guests/{gid}", {"supporter": tier, "supporterAt": now, "supporterBy": how, "donation": amount,
-                                     "supporterKey": key, "supporterKind": kind})
+                                     "supporterKey": key, "supporterKind": kind, "mailN": 1, "mailAt": now,
+                                     **({"status": "approved"} if g.get("status") == "expired" else {})})
             rec.update(status="sent", guest=gid, tier=tier); sent += 1
         fs.set(f"donations/{tx}", rec, merge=False)
     fs.set("config/paypal", {"checkedUntil": now.strftime("%Y-%m-%dT%H:%M:%SZ")})

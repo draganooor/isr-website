@@ -53,16 +53,15 @@ import { toJpeg } from "./photojpeg.js?v=1";
 import { ruleHit } from "./rules.js?v=1";
 import { LANGS } from "./i18n.js?v=13";
 import { startBoard } from "./board.js?v=1";
-import { startIg, igOf, IG } from "./ig-chat.js?v=1";
-import { startSafety } from "./safety.js?v=1";
+import { startIg, igOf, IG } from "./ig-chat.js?v=2";
+import { startSafety } from "./safety.js?v=2";
 
 export const CHANNELS = [
   { id: "announcements", label: "Announcements", info: "Only Ibiza Stardust Radio posts here. News and important info for all residents.", isrOnly: true },
   { id: "general", label: "Resident Chat", info: "Talk with the other residents: music, gear, gigs, ideas." },
   { id: "collabs", label: "Collab Chat", info: "Looking for a B2B partner, a remix, a vocalist or a gig swap? Post it here." },
 ];
-// Test channel (Dragan 29.12.2026): only ISR and the permanent test login see it (firestore.rules testCh). New look of the chat
-// and shared Instagram posts (portal/ig-chat.js) are tried out here before they come to the Resident Chat. No push, no unread mark.
+// Test channel (Dragan 29.12.2026): only ISR and the permanent test login see it (firestore.rules testCh). No push, no unread mark.
 const TEST = { id: "test", label: "Test", info: "Testkanal: nur ISR und der Test-Login sehen ihn." };
 const REACT = ["🔥", "🙌", "❤️", "😂", "👏", "🎧"];
 const PAGE = 60, MAXLEN = 2000;
@@ -79,6 +78,10 @@ export function startCommunity(opts) {
   const CHS = admin || (acc?.test && !RO) ? [...CHANNELS, TEST] : CHANNELS;
   const GROUP = { hr: "hbs", bs: "hbs", sr: "hbs" }; // Croatian, Bosnian, Serbian readers understand each other's posts
   const g = l => GROUP[l] || l;
+  // Instagram posts and the look with speech bubbles (portal/ig-chat.js): in the Resident Chat and the test channel. The test
+  // login shares only in the test channel, its suggestions are somebody else's posts.
+  const NEU = ch => ch === "general" || ch === "test";
+  const canIg = ch => !RO && NEU(ch) && (!acc?.test || ch === "test");
   // translation of a message for this reader ("" = show the original)
   const trOf = m => (m && m.uid !== me.uid && m.tr && m.trSrc === m.text && m.trLang && g(m.trLang) !== g(L) && typeof m.tr[L] === "string") ? m.tr[L] : "";
   const shown = m => trOf(m) || m.text;
@@ -199,7 +202,7 @@ export function startCommunity(opts) {
     if (m.join) return `${!prev || day(mt(prev)) !== day(mt(m)) ? `<div class="cday">${esc(day(mt(m)))}</div>` : ""}<div class="cjoin">🙌 ${esc(t("{name} is interested in this offer", { name: m.isr ? ISR_NAME : m.name }))}</div>`;
     const at = mt(m), p = m.isr ? null : (byUid[m.uid] || bySlug[m.slug]);
     const mine = m.uid === me.uid, newDay = !prev || day(mt(prev)) !== day(at);
-    const neu = cur === "test"; // the new look: speech bubbles, own messages on the right
+    const neu = NEU(cur); // the new look: speech bubbles, own messages on the right
     const same = !newDay && prev && !prev.join && !(neu && igOf(prev)) && prev.uid === m.uid && at - mt(prev) < 5 * 60000 && !m.reply;
     const counts = {}; for (const e of Object.values(m.react || {})) counts[e] = (counts[e] || 0) + 1;
     const myR = (m.react || {})[me.uid];
@@ -255,8 +258,9 @@ export function startCommunity(opts) {
     box.addEventListener("click", close); document.addEventListener("keydown", esc_);
     document.body.appendChild(box);
   }
-  // the test channel: Instagram posts that follow each other on the same day become one row (portal/ig-chat.js)
-  const igH = { name: m => m.isr ? ISR_NAME : m.name, time: m => hm(mt(m)), can: m => m.uid === me.uid || admin, check: m => checkHtml(m, m.uid === me.uid) };
+  // Instagram posts that follow each other on the same day become one row (portal/ig-chat.js)
+  const igH = { name: m => m.isr ? ISR_NAME : m.name, time: m => hm(mt(m)), can: m => m.uid === me.uid || admin, check: m => checkHtml(m, m.uid === me.uid),
+    report: () => safety ? safety.T[0] : "" };
   function withPosts() {
     let out = "";
     for (let i = 0; i < msgs.length; i++) {
@@ -270,12 +274,12 @@ export function startCommunity(opts) {
   }
   function draw() {
     if (!started) return;
-    list.classList.toggle("cneu", cur === "test");
+    list.classList.toggle("cneu", NEU(cur));
     const swiped = Object.fromEntries([...list.querySelectorAll("[data-strip]")].map(x => [x.dataset.strip, x.scrollLeft])); // rows stay where they were swiped to
     const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 120;
     const ch = chOf(cur);
     list.innerHTML = (msgs.length >= limit ? `<div class="cmore"><button type="button" class="btn ghost">${esc(t("Load older messages"))}</button></div>` : "")
-      + ((cur === "test" ? withPosts() : msgs.map((m, i) => msgHtml(m, msgs[i - 1])).join("")) || `<p class="mute cempty">${esc(t("No messages yet. Say hi!"))}</p>`);
+      + ((NEU(cur) ? withPosts() : msgs.map((m, i) => msgHtml(m, msgs[i - 1])).join("")) || `<p class="mute cempty">${esc(t("No messages yet. Say hi!"))}</p>`);
     if (nearBottom || !list.dataset.drawn) list.scrollTop = list.scrollHeight;
     list.querySelectorAll("[data-strip]").forEach(x => { x.scrollLeft = swiped[x.dataset.strip] || 0; });
     list.dataset.drawn = "1";
@@ -286,8 +290,8 @@ export function startCommunity(opts) {
     const closed = (!!ch.isrOnly && !admin) || RO;
     form.classList.toggle("hidden", closed);
     ta.disabled = muted; sendBtn.disabled = muted; photoIn.disabled = muted;
-    q(".cig").classList.toggle("hidden", cur !== "test"); q(".cig").disabled = muted; q("label.cphoto").classList.toggle("hidden", cur === "test");
-    igChat?.show(cur === "test");
+    q(".cig").classList.toggle("hidden", !canIg(cur)); q(".cig").disabled = muted; q("label.cphoto").classList.toggle("hidden", cur === "test");
+    igChat?.show(canIg(cur) && !(admin && cur !== "test")); // ISR gets no suggestion in the Resident Chat, only the button
     const mutedText = t("You can't write in the community right now.");
     if (muted) setNote(mutedText); else if (note.textContent === mutedText) setNote("");
     // the newest message is read; the server time in communityMeta can be a moment later than the one seen here
@@ -553,14 +557,20 @@ export function startCommunity(opts) {
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape") pop.classList.add("hidden"); });
 
-  // ---- Instagram posts (test channel only, portal/ig-chat.js) ----
-  if (CHS !== CHANNELS) {
-    igChat = startIg({ box: q(".igask"), key: MY, uid: me.uid, L, pop, canWrite: () => admin || !(mod.banned || ms(mod.muteUntil || 0) > Date.now()),
+  // ---- Instagram posts (portal/ig-chat.js) ----
+  {
+    igChat = startIg({ box: q(".igask"), key: MY, uid: me.uid, t, pop, canWrite: () => admin || !RO && !(mod.banned || ms(mod.muteUntil || 0) > Date.now()),
       share: async (ig, text) => {
         const d = admin ? { uid: me.uid, slug: "", name: ISR_NAME, isr: true, text, t: fsM.serverTimestamp() }
           : { uid: me.uid, slug: acc.slug, name: acc.name, text, t: fsM.serverTimestamp(), chk: true };
         if (ig) d.ig = ig;
-        try { await fsM.addDoc(msgCol("test"), d); list.scrollTop = list.scrollHeight; return true; }
+        const ch = cur; if (!canIg(ch)) return false;
+        try {
+          await fsM.addDoc(msgCol(ch), d);
+          const lr = fsM.doc(db, "communityMeta", "last"); // unread mark, wakes the server's check
+          if (ch !== "test") (admin ? fsM.setDoc(lr, { [ch]: fsM.serverTimestamp() }, { merge: true }) : fsM.updateDoc(lr, { [ch]: fsM.serverTimestamp() })).catch(() => {});
+          list.scrollTop = list.scrollHeight; return true;
+        }
         catch (err) { setNote(err.message || String(err)); return false; }
       } });
     unsub.push(() => igChat.stop());

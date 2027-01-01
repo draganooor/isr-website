@@ -32,11 +32,35 @@ def box(img):
     x0, y0, x1, y1 = b[0] * W, b[1] * H, b[2] * W, b[3] * H
     hc = (y1 - y0) / FACE
     hc = max(hc, (x1 - x0) / 0.6 / AR)  # two faces (duos): both stay in the frame
+    if (y1 - y0) > 0.30 * H and (x1 - x0) < 0.6 * W:
+        # sharp close-ups are fine (Dragan 31.12.2026, Alex Manzo), but the face goes exactly in the middle and as high as
+        # the photo allows: the widest 3:4 frame centred on the face, starting just above the hair (YuNet's box starts at the brows)
+        cx = (x0 + x1) / 2
+        top = max(0.0, y0 - 0.75 * (y1 - y0))
+        hc = min(H - top, 2 * min(cx, W - cx) / AR)
+        wc = hc * AR
+        # safety (31.12.2026): keep the normal cut if this one would clip the head (hair estimated half a face above the
+        # brows), sit too close (face over 60 % of the frame) or the photo shows a club/crowd (several faces, unsure face, busy background)
+        fs, _, _ = ff.faces_at(img, 640)
+        sure = [f for f in fs if f[4] >= 0.6]
+        if (fs and max(f[4] for f in fs) >= 0.85 and y0 - 0.45 * (y1 - y0) - top >= 0.05 * hc and (y1 - y0) <= 0.6 * hc and len(sure) <= 1 and busy(img, b) <= 0.06):
+            return [round(cx - wc / 2), round(top), round(wc), round(hc)]
     hc = min(hc, H, W / AR)
     wc = hc * AR
     top = min(max(y0 - TOP * hc, 0), H - hc)
     left = min(max((x0 + x1) / 2 - wc / 2, 0), W - wc)
     return [round(left), round(top), round(wc), round(hc)]
+
+
+def busy(img, b):
+    """Share of edge pixels outside the face on a 512 px copy, as in photo_quality.py (club, crowd, street)."""
+    import cv2
+    H, W = img.shape[:2]
+    g = cv2.cvtColor(cv2.resize(img, (512, round(512 * H / W))), cv2.COLOR_BGR2GRAY)
+    e = cv2.Canny(g, 80, 160) > 0
+    gh = e.shape[0]
+    e[max(0, round(b[1] * gh) - 20):round(b[3] * gh) + 60, max(0, round(b[0] * 512) - 20):round(b[2] * 512) + 20] = False
+    return float(e.mean())
 
 
 def load(src):

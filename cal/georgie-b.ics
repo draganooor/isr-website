@@ -7,4 +7,21 @@ X-WR-CALNAME:Georgie B · Ibiza Stardust Radio
 X-WR-CALDESC:Upcoming shows of Georgie B on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
+BEGIN:VEVENT
+UID:georgie-b-20270120T2000@ibizastardustradio
+DTSTAMP:20261121T190000Z
+DTSTART:20270120T190000Z
+DTEND:20270120T200000Z
+SUMMARY:Georgie B on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-georgie-b
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Georgie B starts in 15 minutes
+END:VALARM
+END:VEVENT
 END:VCALENDAR

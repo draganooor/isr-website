@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../portal/portal.css?v=16">
-<link rel="stylesheet" href="../portal/community.css?v=18">
+<link rel="stylesheet" href="../portal/community.css?v=19">
 <style>
 /* preview of Mission Control for former residents (Dragan 19.12.2026, resident/app.js previewMode) */
 #previewNote{background:#fbeee7}
@@ -39,9 +39,9 @@
 .pvtier.out{opacity:.6}
 #peBody #peTiers{margin-top:16px}
 /* symmetric tab rows (Dragan 15.12.2026): app.js evenTabs() sets --cols, every row fills the width with equal buttons */
-#portal.guest .rescredit,#portal:not(.guest) .guestonly{display:none}
+#portal.guest .rescredit,#portal:not(.guest) .guestonly,#portal:not(.guest) .tabs .gonly{display:none}
 /* Fast-Track invitations are for residents only (resident/referral.js) */
-#portal.guest [data-tab=residents],#portal.guest [data-tab=invite],#portal.preview [data-tab=invite],#portal.guest [data-tab=settings],#portal.preview [data-tab=settings]{display:none!important}
+#portal.guest [data-tab=invite],#portal.preview [data-tab=invite],#portal.guest [data-tab=settings],#portal.preview [data-tab=settings]{display:none!important}
 /* Mixcloud and SoundCloud go through the ticks in the show upload now (Dragan 28.12.2026). Only the buttons are hidden: with
    /resident/#mixcloud or /resident/#soundcloud a DJ still gets the old form (older mix, repost, host tag) */
 #portal .tabs [data-tab=mixcloud],#portal .tabs [data-tab=soundcloud]{display:none!important}
@@ -56,16 +56,15 @@
 #portal .tabs.even button.cell{flex:1 1 calc(100% / var(--cols, 2) - 10px);justify-content:center}
 #portal:not(.guest) .tabs.even .steps{flex:1 1 100%}
 #portal:not(.guest) .tabs.even .steps button{flex:1 1 auto}
-#portal.guest .tabs.even [data-tab=book],#portal.guest .tabs.even [data-tab=push],#portal.guest .tabs.even [data-tab=merch]{flex:1 1 auto}
+#portal.guest .tabs.even [data-tab=book],#portal.guest .tabs.even [data-tab=push]{flex:1 1 auto}
 /* guest version (resident/guest.js): tabs residents only get a see-through stamp, the text under it stays readable */
-/* guests: Book Your Slot, Push Message and ISR Shop in the first row, no arrows (Dragan 15.12.2026) */
+/* guests: Book Your Slot and Push Message in the first row, no arrows (Dragan 15.12.2026) */
 #portal.guest .tabs .steps{display:contents}
 #portal.guest .tabs .arr{display:none}
 #portal.applicant [data-tab=push]{display:none!important}
 #portal.guest .tabs [data-tab]{order:10}
 #portal.guest .tabs [data-tab=book]{order:1}
 #portal.guest .tabs [data-tab=push]{order:2}
-#portal.guest .tabs [data-tab=merch]{order:3}
 #portal.guest .tabs [data-tab=tracks],#portal.guest .tabs [data-tab=archive]{order:11}
 #portal.guest .tabs::before{content:"";order:4;flex-basis:100%;height:0}
 #portal.guest .tabs .steps button{padding:0 18px;font-size:inherit}
@@ -206,6 +205,10 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
       </div>
       <button role="tab" data-tab="community" aria-selected="false">Community / Chats</button>
       <button role="tab" data-tab="residents" aria-selected="false">Residents</button>
+      <!-- guests only (Dragan 29.12.2026): resident features without a tab of their own, locked with a short text (resident/guest.js LOCKED) -->
+      <button role="tab" data-tab="g-dms" class="gonly" aria-selected="false">Direct messages</button>
+      <button role="tab" data-tab="g-board" class="gonly" aria-selected="false">Blackboard</button>
+      <button role="tab" data-tab="g-wheel" class="gonly" aria-selected="false">Prize wheel</button>
       <button role="tab" data-tab="page" aria-selected="false">Your Page</button>
       <button role="tab" data-tab="tracks" aria-selected="false">Your Tracks</button>
       <button role="tab" data-tab="archive" aria-selected="false">Your Show Archive</button>
@@ -459,6 +462,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=185"></script>
+<script type="module" src="app.js?v=187"></script>
 </body>
 </html>

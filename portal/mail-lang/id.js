@@ -165,4 +165,8 @@ export const M = [
   "kabar baik: pesananmu {nr} sudah dikirim.",
   "kabar baik: bagian pertama dari pesananmu {nr} sudah dikirim. Sisanya datang dalam paket lain, dan kamu akan menerima email lagi saat paket itu dikirim.",
   "Kamu menerima email ini karena kamu memesan di ISR Shop.",
+  "Slot tamumu sekarang menjadi slot Resident tambahan",
+  "kamu sekarang Resident DJ, jadi kami membatalkan slot tamumu pada {date} (waktu Ibiza). Sebagai gantinya, kamu mendapat satu slot Resident tambahan di tingkatmu, di luar slot regulermu.",
+  "kamu sekarang Resident DJ, jadi tautan pemesanan tamumu sudah tidak berlaku. Sebagai gantinya, kamu mendapat satu slot Resident tambahan di tingkatmu, di luar slot regulermu.",
+  "Pesan di Mission Control kapan pun cocok untukmu. Slot ini tetap milikmu selama kamu menjadi Resident.",
 ];
