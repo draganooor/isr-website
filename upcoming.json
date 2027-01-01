@@ -85,6 +85,14 @@
    "ics": "cal/show/andreas-fischer-20270128T0800.ics"
   }
  ],
+ "antonia-deeson": [
+  {
+   "start": "2027-01-16T17:00:00+01:00",
+   "end": "2027-01-16T18:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/antonia-deeson-20270116T1600.ics"
+  }
+ ],
  "antonio-rodriguez": [
   {
    "start": "2027-01-29T18:00:00+01:00",
@@ -949,6 +957,30 @@
    "end": "2027-02-27T21:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/dworak-20270227T1900.ics"
+  },
+  {
+   "start": "2027-03-06T17:00:00+01:00",
+   "end": "2027-03-06T18:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dworak-20270306T1600.ics"
+  },
+  {
+   "start": "2027-03-13T19:00:00+01:00",
+   "end": "2027-03-13T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dworak-20270313T1800.ics"
+  },
+  {
+   "start": "2027-03-20T18:00:00+01:00",
+   "end": "2027-03-20T19:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dworak-20270320T1700.ics"
+  },
+  {
+   "start": "2027-03-27T20:00:00+01:00",
+   "end": "2027-03-27T21:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/dworak-20270327T1900.ics"
   }
  ],
  "el-ay-kay": [
@@ -1837,6 +1869,24 @@
    "end": "2027-01-28T19:00:00+01:00",
    "fixed": false,
    "ics": "cal/show/simone-p-20270128T1700.ics"
+  },
+  {
+   "start": "2027-02-11T19:00:00+01:00",
+   "end": "2027-02-11T20:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/simone-p-20270211T1800.ics"
+  },
+  {
+   "start": "2027-02-25T16:00:00+01:00",
+   "end": "2027-02-25T17:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/simone-p-20270225T1500.ics"
+  },
+  {
+   "start": "2027-03-25T17:00:00+01:00",
+   "end": "2027-03-25T18:00:00+01:00",
+   "fixed": false,
+   "ics": "cal/show/simone-p-20270325T1600.ics"
   }
  ],
  "smbeats": [
