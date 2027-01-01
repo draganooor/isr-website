@@ -855,4 +855,8 @@ export const T = [
 /*852*/ "Võid selle lehe nüüd sulgeda ja Mission Controli tagasi minna.",
 /*853*/ "Makseleht on avatud. Kui oled maksnud, näed seda siin.",
 /*854*/ "Tellitud",
+/*855*/ "Avamispakkumine",
+/*856*/ "Avamispakkumine: kõik {pct}% soodsamalt",
+/*857*/ "Kuni {date}, kesköö Ibiza aja järgi.",
+/*858*/ "Kasutada saab kas pakkumist või vautšerit, mitte mõlemat.",
 ];

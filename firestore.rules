@@ -408,8 +408,10 @@ service cloud.firestore {
       allow create: if resident() && (acc().get('test', false) == true || get(/databases/$(db)/documents/public/merchShop).data.open == true)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.slug == acc().slug && request.resource.data.name == acc().name
-        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'items', 'ship', 'order', 'status', 't', 'credit', 'voucher', 'card'])
+        && request.resource.data.keys().hasOnly(['uid', 'slug', 'name', 'items', 'ship', 'order', 'status', 't', 'credit', 'voucher', 'card', 'promo'])
         && (!('card' in request.resource.data) || request.resource.data.card == true)
+        // opening offer: never together with a voucher (the server checks the time and the amount)
+        && (!('promo' in request.resource.data) || (request.resource.data.promo == true && !('voucher' in request.resource.data)))
         && (!('voucher' in request.resource.data) || (request.resource.data.voucher is string && request.resource.data.voucher.size() <= 80))
         && (!('credit' in request.resource.data) || (request.resource.data.credit is int && request.resource.data.credit >= 0 && request.resource.data.credit <= 200000))
         && request.resource.data.items is list && request.resource.data.items.size() > 0 && request.resource.data.items.size() <= 20

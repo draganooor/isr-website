@@ -855,4 +855,8 @@ export const T = [
 /*852*/ "Bây giờ bạn có thể đóng trang này và quay lại Mission Control.",
 /*853*/ "Trang thanh toán đã mở. Ngay khi bạn thanh toán xong, bạn sẽ thấy ở đây.",
 /*854*/ "Đã đặt hàng",
+/*855*/ "Ưu đãi khai trương",
+/*856*/ "Ưu đãi khai trương: giảm {pct}% cho tất cả",
+/*857*/ "Đến {date}, nửa đêm giờ Ibiza.",
+/*858*/ "Bạn có thể dùng ưu đãi hoặc voucher, không dùng cả hai.",
 ];

@@ -855,4 +855,8 @@ export const T = [
 /*852*/ "Most már bezárhatod ezt az oldalt, és visszatérhetsz a Mission Controlba.",
 /*853*/ "A fizetési oldal nyitva van. Amint fizettél, itt is látni fogod.",
 /*854*/ "Megrendelve",
+/*855*/ "Nyitási ajánlat",
+/*856*/ "Nyitási ajánlat: {pct}% kedvezmény mindenre",
+/*857*/ "Érvényes: {date}, ibizai idő szerint éjfélig.",
+/*858*/ "Az ajánlatot vagy egy utalványt használhatsz, a kettőt együtt nem.",
 ];

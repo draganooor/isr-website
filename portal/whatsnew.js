@@ -53,7 +53,11 @@ export const NEWS = [
   } },
 ];
 
-export async function whatsNew({ me, acc, t, LANG, toTab }) {
+// opening offer of the shop (Dragan 01.01.2027, PROMO in scripts/merch_orders.py): as long as it runs, the shop's entry says so, also once to those who
+// already saw the entry without it. Ends by itself
+const OFFER = "2027-01-01-shop-offer";
+
+export async function whatsNew({ me, acc, t, LANG, LOC, toTab }) {
   const preview = new URLSearchParams(location.search).get("whatsnew") === "preview";
   const key = `isr-whatsnew-${me.uid}-${acc.testReset || 0}`;
   const ref = fsM.doc(db, "communityMembers", me.uid);
@@ -65,20 +69,24 @@ export async function whatsNew({ me, acc, t, LANG, toTab }) {
       if (!seen) return false;
     }
   }
-  let list = NEWS.filter(n => (preview || n.live) && !seen.includes(n.id));
-  if (!preview && list.some(n => n.shop)) { const open = await fsM.getDoc(fsM.doc(db, "public", "merchShop")).then(d => !!d.data()?.open, () => false); if (!open) list = list.filter(n => !n.shop); }
+  let list = NEWS.filter(n => (preview || n.live) && (n.shop ? !seen.includes(OFFER) : !seen.includes(n.id))), offer = null;
+  if (list.some(n => n.shop)) {
+    const shop = await fsM.getDoc(fsM.doc(db, "public", "merchShop")).then(d => d.data(), () => null);
+    if (shop?.promo && Date.now() < shop.promo.until) offer = shop.promo;
+    if (!preview) list = list.filter(n => !n.shop || (shop?.open && (offer || !seen.includes(n.id))));
+  }
   if (!list.length) return false;
   const tab = toTab && list.find(n => n.tab)?.tab;
   const L = LANG || "en";
   const box = document.createElement("div");
   box.className = "cpop"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
   box.innerHTML = `<div class="card"><h3 style="margin:0 0 10px">${esc(t("New in Mission Control"))} ✨</h3>
-    ${list.map(n => `<p style="margin:0 0 12px;white-space:pre-line">${esc(n.text[L] || n.text.en)}</p>`).join("")}
+    ${list.map(n => `<p style="margin:0 0 12px;white-space:pre-line">${esc(n.text[L] || n.text.en)}</p>${n.shop && offer ? `<p style="margin:0 0 12px"><b>${esc(t("Opening offer: {pct}% off everything", { pct: offer.pct }))}</b><br>${esc(t("Until {date}, midnight Ibiza time.", { date: new Date(offer.until - 1000).toLocaleDateString(LOC, { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" }) }))}</p>` : ""}`).join("")}
     <div class="actions">${tab ? `<button type="button" class="btn" data-close data-go>${esc(t("Go to the shop"))}</button>` : ""}<button type="button" class="btn${tab ? " ghost" : ""}" data-close>${esc(t("Got it"))}</button></div></div>`;
   box.addEventListener("click", e => { if (e.target === box || e.target.closest("[data-close]")) box.remove(); if (e.target.closest("[data-go]")) toTab(tab); });
   document.body.appendChild(box);
   if (preview) return true;
-  const ids = list.map(n => n.id);
+  const ids = [...list.map(n => n.id), ...(offer && list.some(n => n.shop) ? [OFFER] : [])];
   if (acc.test) { try { localStorage.setItem(key, JSON.stringify(seen.concat(ids))); } catch (e) {} return true; }
   fsM.setDoc(ref, { slug: acc.slug, name: acc.name, news: fsM.arrayUnion(...ids), t: fsM.serverTimestamp() }, { merge: true }).catch(() => {});
   return true;
