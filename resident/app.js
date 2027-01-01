@@ -363,13 +363,14 @@ async function onAuth(u) {
   // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
   // /resident/#community-general opens a channel of the community (link in its push notifications)
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
+  if (deep === "community") toChat();
   import("../portal/chat.js?v=67").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
   import("../portal/community.js?v=44").then(m => {
     const c = m.startCommunity({ root: $("#community"), residents: $("#residents"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW,
       toChat: () => document.querySelector('[data-tab="community"]').click(),
       onBell: () => { const b = document.querySelector('[data-tab="settings"]'); b.click(); b.scrollIntoView({ behavior: "smooth", block: "start" }); } });
-    const ch = location.hash.match(/^#community-(\w+)/); if (ch) c.go(ch[1]);
+    const ch = location.hash.match(/^#community-(\w+)/); if (ch) { c.go(ch[1]); history.replaceState(null, "", location.pathname + location.search); } // see openChat
     COMM = c; unsub.push(() => { c.stop(); if (COMM === c) COMM = null; });
     if (document.querySelector('[data-tab="community"]').getAttribute("aria-selected") === "true") c.show();
     if (document.querySelector('[data-tab="residents"]').getAttribute("aria-selected") === "true") c.showResidents();
@@ -610,10 +611,30 @@ function watchFans() {
 }
 
 // a tap on a community notification while Mission Control is already open only changes the address after the #
-addEventListener("hashchange", () => {
+// The address loses the # again once the chat is open: the next notification of the same chat would otherwise change nothing
+// in the address, and its tap did nothing (Dragan 1.1.2027)
+addEventListener("hashchange", openChat);
+function openChat() {
   const ch = location.hash.match(/^#community-(\w+)/); if (!ch || !COMM || GUEST) return;
-  document.querySelector('[data-tab="community"]')?.click(); COMM.go(ch[1]);
+  history.replaceState(null, "", location.pathname + location.search);
+  document.querySelector('[data-tab="community"]')?.click(); COMM.go(ch[1]); toChat();
+}
+// push-sw.js: browsers that can't change the address of an open window from a notification (iPhone) send it here
+navigator.serviceWorker?.addEventListener("message", e => {
+  const u = e.data?.isrOpen && new URL(e.data.isrOpen, location.href); if (u && u.pathname === location.pathname) location.hash = u.hash;
 });
+// On a phone the chat is below the greeting and all the tab buttons: a tap on a notification goes straight down to it
+// (Dragan 1.1.2027). What loads above it in the first seconds moves it, so it is kept in place until the first touch.
+let chatStay = null;
+function toChat() {
+  chatStay?.();
+  const panel = document.querySelector('[data-panel="community"]'), go = () => panel.scrollIntoView({ block: "start" });
+  const EV = ["pointerdown", "touchstart", "wheel", "keydown"], ro = new ResizeObserver(go);
+  const timer = setTimeout(() => chatStay?.(), 10000);
+  chatStay = () => { ro.disconnect(); clearTimeout(timer); EV.forEach(x => removeEventListener(x, chatStay, true)); chatStay = null; };
+  EV.forEach(x => addEventListener(x, chatStay, { capture: true, passive: true }));
+  ro.observe($("#portal")); go();
+}
 
 // tabs
 document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {

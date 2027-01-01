@@ -51,6 +51,9 @@ self.addEventListener("notificationclick", e => {
     const path = new URL(url).pathname;
     const w = list.find(c => new URL(c.url).pathname === path) || list.find(c => c.url.startsWith(self.registration.scope));
     if (!w) return self.clients.openWindow(url);
-    return w.focus().then(c => (c && c.navigate ? c.navigate(url).catch(() => c) : c));
+    // a window that can't be sent to the address from here (iPhone): Mission Control gets a message and opens the chat
+    // itself (resident/app.js), any other page gets a new window
+    const tell = () => new URL(w.url).pathname === path ? w.postMessage({ isrOpen: url }) : self.clients.openWindow(url);
+    return w.focus().then(c => (c && c.navigate ? c.navigate(url).catch(tell) : tell()));
   }));
 });
