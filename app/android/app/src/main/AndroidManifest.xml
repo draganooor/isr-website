@@ -28,10 +28,18 @@
         </activity>
 
         <!-- keeps the radio playing in the background, see ListeningService.java -->
+        <!-- exported with the MediaBrowserService filter: Android Auto lists and plays the radio (app 2.0.4) -->
         <service
             android:name=".ListeningService"
-            android:exported="false"
-            android:foregroundServiceType="mediaPlayback" />
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+
+        <!-- Android Auto: media app (xml/automotive_app_desc.xml) -->
+        <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
 
         <!-- after the store update from the old app: register for pushes without the app being opened (PushRegistrar.java) -->
         <receiver android:name=".PushRegistrar" android:exported="false">

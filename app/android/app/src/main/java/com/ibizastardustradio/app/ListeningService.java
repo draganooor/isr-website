@@ -4,7 +4,6 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
-import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
@@ -16,13 +15,19 @@ import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.net.wifi.WifiManager;
 import android.os.Build;
-import android.os.IBinder;
+import android.os.Bundle;
 import android.os.PowerManager;
+import android.support.v4.media.MediaBrowserCompat;
+import android.support.v4.media.MediaDescriptionCompat;
 import android.support.v4.media.MediaMetadataCompat;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.ServiceCompat;
+import androidx.core.content.ContextCompat;
+import androidx.media.MediaBrowserServiceCompat;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * The radio player of the app. The stream plays here, natively, not in the web page, so the music keeps going when
@@ -30,8 +35,12 @@ import androidx.core.app.ServiceCompat;
  * open. Shows the "Now playing" notification with a Pause / Play button. Controlled by IsrAudioPlugin.
  * A media session (Dragan's test 26.12.2026: no way to stop it) puts the player into Android's media controls in the
  * notification panel and on the lock screen. Swiping the app away stops the radio (onTaskRemoved).
+ * Android Auto (app 2.0.4, the Radio King app had it): as a MediaBrowserService the car shows one item,
+ * "Ibiza Stardust Radio Live", and plays the live stream even when the app was not opened before.
  */
-public class ListeningService extends Service {
+public class ListeningService extends MediaBrowserServiceCompat {
+    static final String STREAM = "https://play.radioking.io/ibiza-stardust-radio-1"; // same as STREAM_URL in index.html
+    static final String ROOT = "isr-root", LIVE = "isr-live";
     static final String CHANNEL = "isr-playing";
     static final String ACTION_PLAY = "play", ACTION_STOP = "stop", ACTION_TOGGLE = "toggle", ACTION_META = "meta";
     static final int ID = 7;
@@ -54,11 +63,34 @@ public class ListeningService extends Service {
         super.onCreate();
         session = new MediaSessionCompat(this, "ISRRadio");
         session.setCallback(new MediaSessionCompat.Callback() {
-            @Override public void onPlay() { start(); }
+            @Override public void onPlay() { playFromCar(); }
+            @Override public void onPlayFromMediaId(String mediaId, Bundle extras) { playFromCar(); }
             @Override public void onPause() { stop(); }
             @Override public void onStop() { stop(); }
         });
         session.setActive(true);
+        setSessionToken(session.getSessionToken());
+    }
+
+    // play from the car or a media button: through onStartCommand, so the service runs in the foreground
+    private void playFromCar() {
+        if (url == null) url = STREAM;
+        Intent i = new Intent(this, ListeningService.class).setAction(ACTION_PLAY);
+        try { ContextCompat.startForegroundService(this, i); } catch (Exception e) { start(); }
+    }
+
+    @Override
+    public BrowserRoot onGetRoot(String clientPackageName, int clientUid, Bundle rootHints) {
+        return new BrowserRoot(ROOT, null);
+    }
+
+    @Override
+    public void onLoadChildren(String parentId, Result<List<MediaBrowserCompat.MediaItem>> result) {
+        if (!ROOT.equals(parentId)) { result.sendResult(Collections.emptyList()); return; }
+        MediaDescriptionCompat live = new MediaDescriptionCompat.Builder().setMediaId(LIVE)
+            .setTitle("Ibiza Stardust Radio Live").setSubtitle(playing ? title : "Live stream")
+            .setIconUri(android.net.Uri.parse("android.resource://" + getPackageName() + "/" + R.mipmap.ic_launcher)).build();
+        result.sendResult(Collections.singletonList(new MediaBrowserCompat.MediaItem(live, MediaBrowserCompat.MediaItem.FLAG_PLAYABLE)));
     }
 
     // the app was swiped away in the recent apps: the radio stops with it
@@ -102,7 +134,7 @@ public class ListeningService extends Service {
             .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, -1).build());
         session.setPlaybackState(new PlaybackStateCompat.Builder()
             .setActions(PlaybackStateCompat.ACTION_PLAY | PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_STOP
-                | PlaybackStateCompat.ACTION_PLAY_PAUSE)
+                | PlaybackStateCompat.ACTION_PLAY_PAUSE | PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID)
             .setState(playing ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED,
                 PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 1f).build());
     }
@@ -128,7 +160,7 @@ public class ListeningService extends Service {
 
     private void start() {
         release();
-        if (url == null) { stop(); return; }
+        if (url == null) url = STREAM;
         audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         AudioAttributes attrs = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
@@ -212,10 +244,5 @@ public class ListeningService extends Service {
         playing = false;
         if (session != null) { session.setActive(false); session.release(); session = null; }
         super.onDestroy();
-    }
-
-    @Override
-    public IBinder onBind(Intent intent) {
-        return null;
     }
 }
