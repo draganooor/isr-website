@@ -43,8 +43,11 @@ const noShip = p => { const x = SHOP.products[p]; return (x.noship || []).includ
 function setLand(c) { LAND = c; try { localStorage.setItem("isr-merch-land", c); } catch (e) { /* private window */ } }
 function drawLand() { const f = freeFrom(LAND); $("#mLand").value = LAND; $("#mLandFree").innerHTML = f ? t("Free shipping from {amount}.", { amount: `<b>${esc(eur(f))}</b>` }) : ""; }
 
+// net price of one unit: the published one is for the logo alone, with the DJ name it costs SHOP.nameUp % more, rounded to the nearest .90
+// (Dragan 01.01.2027; the same in scripts/merch_orders.py price())
+const priceOf = (p, plus, logo) => { const c = SHOP.products[p].price + plus; return logo || !SHOP.nameUp ? c : Math.floor((c * (100 + SHOP.nameUp) - 4000) / 10000) * 100 + 90; };
 function total(items, country) {
-  const goods = items.reduce((a, i) => a + (SHOP.products[i.p].price + sizesOf(i.p, i.color).find(s => s.s === i.size).plus) * i.qty, 0);
+  const goods = items.reduce((a, i) => a + priceOf(i.p, sizesOf(i.p, i.color).find(s => s.s === i.size).plus, i.logo) * i.qty, 0);
   if (!country) return { goods };
   const rate = SHOP.ship[zone(country)], free = freeFrom(country);
   const first = {}, box = k => SHOP.parcel?.[k] || "", of = i => rate[`${i.p}|${i.size}`] || rate[i.p]; // mugs, caps and cases come in parcels of their own, each with its dearest first piece
@@ -89,11 +92,11 @@ export async function startMerch(me, acc, unsub) {
   const modelPick = (z, size) => `<select data-size aria-label="${esc(t("Choose your phone model"))}"><option value="">${esc(t("Choose your phone model"))}</option>${[["iPhone", "iPhone "], ["Samsung Galaxy", "Samsung Galaxy "]].map(([g, start]) =>
     `<optgroup label="${g}">${z.filter(s => s.s.startsWith(start)).map(s => `<option value="${esc(s.s)}"${s.s === size ? " selected" : ""}>${esc(s.s.replace("Samsung ", ""))}</option>`).join("")}</optgroup>`).join("")}</select>`;
   const card = (k, color, size, all, logo) => { const p = SHOP.products[k], few = !all && p.colors.length > FEW + 1, z = sizesOf(k, color), cur = z.find(s => s.s === size) || (mustPick(k) ? null : z.find(s => s.s === "L") || z[0]);
-    return `<button type="button" class="mpic" data-zoom aria-label="${esc(label(k))}">${preview(k, color, logo ? "" : acc.name, size)}</button><h3>${esc(label(k))}</h3><p class="mprice">${esc(eur(p.price + (cur?.plus || 0)))}</p>
+    return `<button type="button" class="mpic" data-zoom aria-label="${esc(label(k))}">${preview(k, color, logo ? "" : acc.name, size)}</button><h3>${esc(label(k))}</h3><p class="mprice">${esc(eur(priceOf(k, cur?.plus || 0, logo)))}</p>
       <div class="mcolors" role="group" aria-label="${esc(label(k))}">${p.colors.filter((x, i) => !few || i < FEW).map(x => `<button type="button" data-color="${x.c}" style="--c:${swatch(x.c)}" title="${esc(colorName(x.c))}" aria-label="${esc(colorName(x.c))}" aria-pressed="${x.c === color}"></button>`).join("")}${few ? `<button type="button" class="more" data-more aria-expanded="false">+${p.colors.length - FEW}</button>` : ""}</div>
       <p class="mute small mcname">${esc(colorName(color))}</p>
-      ${k === "case" ? modelPick(z, size) : z.length > 1 ? `<select data-size aria-label="${esc(mustPick(k) || t("Size"))}">${mustPick(k) ? `<option value="">${esc(mustPick(k))}</option>` : ""}${z.map(s => `<option value="${esc(s.s)}"${s === cur ? " selected" : ""}>${esc(sizeName(k, s.s))}${s.plus ? ` (+${esc(eur(s.plus))})` : ""}</option>`).join("")}</select>` : ""}
-      <label class="mcredit"><input type="checkbox" data-logo${logo ? " checked" : ""}> <span>${t("Only the logo, without my DJ name")}</span></label>
+      ${k === "case" ? modelPick(z, size) : z.length > 1 ? `<select data-size aria-label="${esc(mustPick(k) || t("Size"))}">${mustPick(k) ? `<option value="">${esc(mustPick(k))}</option>` : ""}${z.map(s => `<option value="${esc(s.s)}"${s === cur ? " selected" : ""}>${esc(sizeName(k, s.s))}${s.plus ? ` (+${esc(eur(priceOf(k, s.plus, logo) - priceOf(k, 0, logo)))})` : ""}</option>`).join("")}</select>` : ""}
+      <label class="mcredit"><input type="checkbox" data-logo${logo ? " checked" : ""}> <span>${t("Only the logo, without my DJ name")}${SHOP.nameUp ? ` <span class="mlogop">(${esc(eur(priceOf(k, cur?.plus || 0, true)))})</span>` : ""}</span></label>
       <button type="button" class="btn" data-add>${t("Add to cart")}</button><p class="small mnote" role="status"></p>`; };
   // one grid per category, built when it is opened for the first time, so only its pictures are loaded and every choice stays
   const cats = Object.keys(CATS).filter(c => CATS[c].some(k => SHOP.products[k]));
@@ -115,7 +118,7 @@ export async function startMerch(me, acc, unsub) {
     if (e.target.matches("[data-logo]")) { el.dataset.logo = e.target.checked ? "1" : ""; draw(el, el.dataset.c); el.querySelector("[data-logo]").focus(); return; }
     if (el.dataset.p === "case") { draw(el, el.dataset.c); el.querySelector("[data-size]").focus(); return; } // shows the case of this phone
     const z = sizesOf(el.dataset.p, el.dataset.c).find(s => s.s === e.target.value);
-    el.querySelector(".mprice").textContent = eur(SHOP.products[el.dataset.p].price + (z?.plus || 0)); });
+    el.querySelector(".mprice").textContent = eur(priceOf(el.dataset.p, z?.plus || 0, el.dataset.logo)); const l = el.querySelector(".mlogop"); if (l) l.textContent = `(${eur(priceOf(el.dataset.p, z?.plus || 0, true))})`; });
   $("#mShop").addEventListener("click", e => { const el = e.target.closest(".mprod"), c = e.target.closest("[data-color]");
     if (c) { draw(el, c.dataset.color); el.querySelector(`[data-color="${c.dataset.color}"]`).focus(); return; }
     if (e.target.closest("[data-zoom]")) return zoom(el);
