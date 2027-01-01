@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [firestore.rules, storage.rules]
+    paths: [firestore.rules, storage.rules, scripts/deploy_rules.py]
 permissions:
   contents: read
 jobs:

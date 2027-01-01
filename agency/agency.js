@@ -72,7 +72,7 @@ document.querySelectorAll("[data-kit]").forEach(b => b.addEventListener("click",
   const msg = b.parentElement.querySelector(".kitmsg"), all = document.querySelectorAll("[data-kit]");
   all.forEach(x => { x.disabled = true; }); msg.textContent = "Making the PDF…";
   try {
-    const { makeKit } = await import("./kit.js?v=1"), blob = await makeKit(DJ), a = document.createElement("a");
+    const { makeKit } = await import("./kit.js?v=2"), blob = await makeKit(DJ), a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = `${DJ.name.replace(/[\\/:*?"<>|]+/g, " ").trim()} - Press kit.pdf`; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60e3);
     msg.textContent = INAPP ? "No file? Open this page in Safari or Chrome to save the PDF." : "Your PDF is ready.";
