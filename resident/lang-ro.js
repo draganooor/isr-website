@@ -738,7 +738,7 @@ export const T = [
 /*735*/ "Telefon (opțional, pentru curier)",
 /*736*/ "În afara UE pot apărea taxe vamale la livrare.",
 /*737*/ "Totul este făcut doar pentru tine, așa că nu putem accepta retururi sau schimburi. Dacă ceva ajunge deteriorat sau imprimat greșit, scrie la residents@ibizastardustradio.com.",
-/*738*/ "Mulțumim! Am primit comanda ta. Intră la tipar imediat ce PayPal confirmă plata.",
+/*738*/ "Mulțumim! Am primit comanda ta. Intră la tipar imediat ce plata este confirmată.",
 /*739*/ "Comenzile tale",
 /*740*/ "În producție",
 /*741*/ "Expediat",
@@ -851,4 +851,7 @@ export const T = [
 /*848*/ "Acesta nu este un link către o postare de pe Instagram.",
 /*849*/ "Deschide în Instagram",
 /*850*/ "incl. {amount} pentru imprimarea numelui tău",
+/*851*/ "Plătește cu cardul",
+/*852*/ "Acum poți închide această pagină și te poți întoarce în Mission Control.",
+/*853*/ "Pagina de plată este deschisă. Imediat ce ai plătit, vei vedea aici.",
 ];

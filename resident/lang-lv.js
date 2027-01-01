@@ -738,7 +738,7 @@ export const T = [
 /*735*/ "Tālrunis (nav obligāti, kurjeram)",
 /*736*/ "Ārpus ES piegādes brīdī var būt jāmaksā muitas nodevas.",
 /*737*/ "Viss tiek izgatavots tikai tev, tāpēc nevaram to pieņemt atpakaļ vai apmainīt. Ja kaut kas pienāk bojāts vai nepareizi apdrukāts, raksti uz residents@ibizastardustradio.com.",
-/*738*/ "Paldies! Tavs pasūtījums ir saņemts. To drukās, tiklīdz PayPal apstiprinās maksājumu.",
+/*738*/ "Paldies! Tavs pasūtījums ir saņemts. To drukās, tiklīdz maksājums būs apstiprināts.",
 /*739*/ "Tavi pasūtījumi",
 /*740*/ "Ražošanā",
 /*741*/ "Nosūtīts",
@@ -851,4 +851,7 @@ export const T = [
 /*848*/ "Šī nav saite uz Instagram ierakstu.",
 /*849*/ "Atvērt Instagram",
 /*850*/ "iesk. {amount} par tava vārda apdruku",
+/*851*/ "Maksāt ar karti",
+/*852*/ "Tagad vari aizvērt šo lapu un atgriezties Mission Control.",
+/*853*/ "Maksājuma lapa ir atvērta. Tiklīdz būsi samaksājis, tu to redzēsi šeit.",
 ];

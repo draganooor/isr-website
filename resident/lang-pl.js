@@ -738,7 +738,7 @@ export const T = [
 /*735*/ "Telefon (opcjonalnie, dla kuriera)",
 /*736*/ "Poza UE przy dostawie może zostać naliczone cło.",
 /*737*/ "Wszystko robimy tylko dla ciebie, dlatego nie przyjmujemy zwrotów ani wymian. Jeśli coś dotrze uszkodzone lub źle nadrukowane, napisz na residents@ibizastardustradio.com.",
-/*738*/ "Dzięki! Mamy twoje zamówienie. Trafi do druku, gdy tylko PayPal potwierdzi płatność.",
+/*738*/ "Dzięki! Mamy twoje zamówienie. Trafi do druku, gdy tylko płatność zostanie potwierdzona.",
 /*739*/ "Twoje zamówienia",
 /*740*/ "W produkcji",
 /*741*/ "Wysłane",
@@ -851,4 +851,7 @@ export const T = [
 /*848*/ "To nie jest link do posta na Instagramie.",
 /*849*/ "Otwórz w Instagramie",
 /*850*/ "w tym {amount} za nadruk Twojej nazwy",
+/*851*/ "Zapłać kartą",
+/*852*/ "Możesz teraz zamknąć tę stronę i wrócić do Mission Control.",
+/*853*/ "Strona płatności jest otwarta. Gdy tylko zapłacisz, zobaczysz to tutaj.",
 ];

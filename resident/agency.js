@@ -4,8 +4,8 @@
 // is agency/agency.js, the PDF agency/kit.js; scripts/agency.py checks the payment, puts the page online and mails the
 // booking requests. Former residents keep this tab while they pay (app.js agencyMode). Before the opening (public/agency.open) only the test login has this tab, without paying.
 import { db, st, fsM, stM, $, esc, setMsg, fbPhoto, upload, shrink, typeOf } from "../portal/fb.js";
-import { t, tn, LOC, PAYPAL_LOCALE } from "./i18n.js?v=94";
-import { A } from "./agency-text.js?v=2";
+import { t, tn, LOC, PAYPAL_LOCALE } from "./i18n.js?v=95";
+import { A } from "./agency-text.js?v=3";
 import { photoStatus, loadQuality, loadPicks, pagePhotos } from "../portal/photos.js";
 
 const LINES = [["players", "Players or turntables", "Pioneer DJ CDJ-3000"], ["mixer", "Mixer", "Pioneer DJ DJM-900NXS2"], ["monitors", "Booth monitors", "2 monitors at ear height"],

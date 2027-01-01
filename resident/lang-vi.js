@@ -738,7 +738,7 @@ export const T = [
 /*735*/ "Điện thoại (không bắt buộc, cho người giao hàng)",
 /*736*/ "Ngoài EU có thể phát sinh phí hải quan khi giao hàng.",
 /*737*/ "Mọi thứ được làm riêng cho bạn nên chúng tôi không thể nhận lại hoặc đổi. Nếu có món nào bị hỏng hoặc in sai, hãy viết cho residents@ibizastardustradio.com.",
-/*738*/ "Cảm ơn bạn! Chúng tôi đã nhận đơn hàng. Đơn sẽ được in ngay khi PayPal xác nhận thanh toán.",
+/*738*/ "Cảm ơn bạn! Chúng tôi đã nhận đơn hàng. Đơn sẽ được in ngay khi thanh toán được xác nhận.",
 /*739*/ "Đơn hàng của bạn",
 /*740*/ "Đang sản xuất",
 /*741*/ "Đã gửi",
@@ -851,4 +851,7 @@ export const T = [
 /*848*/ "Đây không phải là liên kết đến bài đăng Instagram.",
 /*849*/ "Mở trong Instagram",
 /*850*/ "đã gồm {amount} tiền in tên của bạn",
+/*851*/ "Thanh toán bằng thẻ",
+/*852*/ "Bây giờ bạn có thể đóng trang này và quay lại Mission Control.",
+/*853*/ "Trang thanh toán đã mở. Ngay khi bạn thanh toán xong, bạn sẽ thấy ở đây.",
 ];

@@ -738,7 +738,7 @@ export const T = [
 /*735*/ "Telefoni (opsional, për korrierin)",
 /*736*/ "Jashtë BE-së mund të ketë tarifa doganore gjatë dorëzimit.",
 /*737*/ "Gjithçka bëhet vetëm për ty, prandaj nuk mund ta marrim mbrapsht apo ta ndërrojmë. Nëse diçka mbërrin e dëmtuar ose e printuar gabim, shkruaj te residents@ibizastardustradio.com.",
-/*738*/ "Faleminderit! Porosia jote mbërriti. Shkon për printim sapo PayPal të konfirmojë pagesën.",
+/*738*/ "Faleminderit! Porosia jote mbërriti. Shkon për printim sapo të konfirmohet pagesa.",
 /*739*/ "Porositë e tua",
 /*740*/ "Në prodhim",
 /*741*/ "Dërguar",
@@ -851,4 +851,7 @@ export const T = [
 /*848*/ "Ky nuk është link i një postimi në Instagram.",
 /*849*/ "Hap në Instagram",
 /*850*/ "përfshirë {amount} për printimin e emrit tënd",
+/*851*/ "Paguaj me kartë",
+/*852*/ "Tani mund ta mbyllësh këtë faqe dhe të kthehesh te Mission Control.",
+/*853*/ "Faqja e pagesës është hapur. Sapo të paguash, do ta shohësh këtu.",
 ];

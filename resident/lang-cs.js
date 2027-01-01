@@ -738,7 +738,7 @@ export const T = [
 /*735*/ "Telefon (nepovinné, pro kurýra)",
 /*736*/ "Mimo EU se při doručení může platit clo.",
 /*737*/ "Všechno se vyrábí jen pro tebe, proto to nemůžeme vzít zpět ani vyměnit. Pokud něco dorazí poškozené nebo špatně potištěné, napiš na residents@ibizastardustradio.com.",
-/*738*/ "Díky! Tvoje objednávka dorazila. Do tisku půjde, jakmile PayPal potvrdí platbu.",
+/*738*/ "Díky! Tvoje objednávka dorazila. Do tisku půjde, jakmile bude platba potvrzena.",
 /*739*/ "Tvoje objednávky",
 /*740*/ "Ve výrobě",
 /*741*/ "Odesláno",
@@ -851,4 +851,7 @@ export const T = [
 /*848*/ "Tohle není odkaz na příspěvek na Instagramu.",
 /*849*/ "Otevřít v Instagramu",
 /*850*/ "vč. {amount} za potisk tvým jménem",
+/*851*/ "Zaplatit kartou",
+/*852*/ "Teď můžeš tuto stránku zavřít a vrátit se do Mission Control.",
+/*853*/ "Platební stránka je otevřená. Jakmile zaplatíš, uvidíš to tady.",
 ];

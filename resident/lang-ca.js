@@ -738,7 +738,7 @@ export const T = [
 /*735*/ "Telèfon (opcional, per al missatger)",
 /*736*/ "Fora de la UE hi pot haver despeses de duana en el lliurament.",
 /*737*/ "Tot es fa només per a tu, per això no podem acceptar devolucions ni canvis. Si alguna cosa arriba malmesa o mal impresa, escriu a residents@ibizastardustradio.com.",
-/*738*/ "Gràcies! Hem rebut la teva comanda. S'imprimirà tan bon punt PayPal confirmi el pagament.",
+/*738*/ "Gràcies! Hem rebut la teva comanda. S'imprimirà tan bon punt es confirmi el pagament.",
 /*739*/ "Les teves comandes",
 /*740*/ "En producció",
 /*741*/ "Enviat",
@@ -851,4 +851,7 @@ export const T = [
 /*848*/ "Això no és un enllaç a una publicació d'Instagram.",
 /*849*/ "Obre a Instagram",
 /*850*/ "incl. {amount} per la impressió del teu nom",
+/*851*/ "Paga amb targeta",
+/*852*/ "Ja pots tancar aquesta pàgina i tornar a Mission Control.",
+/*853*/ "La pàgina de pagament és oberta. Quan hagis pagat, ho veuràs aquí.",
 ];
