@@ -2,7 +2,6 @@
 // Greeting line, footer and links use the translations of the other mails (portal/mail-lang/); the texts here were written by Claude.
 import { render } from "./guest-mail.js?v=6";
 import { dirOf } from "./mail-text.js?v=3";
-import { TR as INVITE } from "./preview-mail-i18n.js";
 
 // [subject and headline, thanks, wish]
 export const NEW_YEAR = {
@@ -48,8 +47,8 @@ export const NEW_YEAR = {
   th: ["สวัสดีปีใหม่", "ขอบคุณสำหรับเสียงเพลงของคุณ และที่เป็นส่วนหนึ่งของ Ibiza Stardust Radio", "ขอให้ปี 2027 ของคุณเต็มไปด้วยสุขภาพที่ดี ความสุข เสียงเพลง และช่วงเวลาที่น่าจดจำ"],
 };
 
-// unsub: token of the DJ's unsubscribe link (contact list, scripts/contacts.py), never kept in the web version (portal/mails.js)
-export function newYearMail({ name, site, unsub = "", lang = "en", other }) {
+// no unsubscribe link: mails to residents from residents@ don't need one (Dragan 01.01.2027)
+export function newYearMail({ name, site, lang = "en", other }) {
   const [title, thanks, wish] = NEW_YEAR[lang] || NEW_YEAR.en, dir = dirOf(lang);
   const m = render(title, `Hi {name},
 
@@ -64,14 +63,5 @@ Ibiza Stardust Radio`, site, {}, "", title, {
   let html = m.html.replace(/<tr><td align="center" style="padding:36px 32px 8px 32px"><img [^>]*><\/td><\/tr>/, () => card)
     .replaceAll(`font:300 28px/34px`, `font:300 34px/42px`)
     .replaceAll(`color:#e8e2d8;text-align:${dir === "rtl" ? "right" : "left"}`, "color:#e8e2d8;text-align:center");
-  return { subject: `${title} ✨`, ...withUnsub({ html, text: m.text }, { unsub, site, lang }) };
-}
-// the DJ's own unsubscribe link as the last line of the small print (gold layout)
-export function withUnsub({ html, text, ...m }, { unsub, site, lang }) {
-  if (unsub) {
-    const href = `${site}mail/unsubscribe/?t=${encodeURIComponent(unsub)}&lang=${lang}`, label = INVITE[lang]?.unsub_link || "Unsubscribe";
-    html = html.replace(/<\/td><\/tr><\/table>\s*<\/td><\/tr><\/table><\/body>/, end => `<br><a href="${href.replace(/&/g, "&amp;")}" style="color:#8d857a">${label}</a>${end}`);
-    text += `\n\n${label}: ${href}`;
-  }
-  return { ...m, html, text };
+  return { subject: `${title} ✨`, html, text: m.text };
 }
