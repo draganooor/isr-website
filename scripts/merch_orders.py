@@ -47,19 +47,19 @@ BLOCKED = "RU BY EC CU IR SY KP".split()
 
 # Net prices in cents. pack: pieces per unit; files: Printful's print area -> print file of resident/merch-art.js;
 # colors (resident/merch/catalog.json): colour -> size -> Printful variant id, only what Printful also makes in Europe. PLUS: surcharge for large sizes in cents.
-NAME_PART = 299  # the DJ name is included in the prices; with only the logo an article costs exactly this much less (Dragan 01.01.2027), see price()
+NAME_PART = 499  # the DJ name is included in the prices; with only the logo an article costs exactly this much less (Dragan 01.01.2027), see price()
 PLUS = {"2XL": 200, "3XL": 400, "4XL": 600, "5XL": 800}
 PRODUCTS = {
-    "sticker": {"price": 3990, "pack": 10, "files": {"default": "sticker"}},  # kiss-cut 4x4 in, the background is part of the print
-    "mug": {"price": 2290, "pack": 1, "files": {"default": "mug"}},           # glossy 11 oz: black, white, white with a coloured inside
+    "sticker": {"price": 4190, "pack": 10, "files": {"default": "sticker"}},  # kiss-cut 4x4 in, the background is part of the print
+    "mug": {"price": 2490, "pack": 1, "files": {"default": "mug"}},           # glossy 11 oz: black, white, white with a coloured inside
     # Yupoong 6245CM. Printed (DTFlex), the logo is too fine for embroidery; a printed cap can't have anything on the back.
-    "cap": {"price": 3790, "pack": 1, "files": {"front_dtf_hat": "cap"}},
-    "shirt": {"price": 3790, "pack": 1, "files": {"front": "shirt", "back": "back"}},    # Bella + Canvas 3001
-    "hoodie": {"price": 6290, "pack": 1, "files": {"front": "hoodie", "back": "back"}},  # Gildan 18500
-    "tote": {"price": 3490, "pack": 1, "files": {"front": "tote", "back": "toteback"}},  # Econscious EC8000
-    "bucket": {"price": 4290, "pack": 1, "files": {"front_dtf_hat": "bucket"}},          # Stanley/Stella STAU893
+    "cap": {"price": 3990, "pack": 1, "files": {"front_dtf_hat": "cap"}},
+    "shirt": {"price": 3990, "pack": 1, "files": {"front": "shirt", "back": "back"}},    # Bella + Canvas 3001
+    "hoodie": {"price": 6490, "pack": 1, "files": {"front": "hoodie", "back": "back"}},  # Gildan 18500
+    "tote": {"price": 3690, "pack": 1, "files": {"front": "tote", "back": "toteback"}},  # Econscious EC8000
+    "bucket": {"price": 4490, "pack": 1, "files": {"front_dtf_hat": "bucket"}},          # Stanley/Stella STAU893
     # Tough Case, matte (601 iPhone, 686 Samsung). The size is the phone model, the colour is part of the print. Printful does not deliver it everywhere.
-    "case": {"price": 3290, "pack": 1, "files": {"default": "case"}, "noship": "KR HK TW JP SG".split()},
+    "case": {"price": 3490, "pack": 1, "files": {"default": "case"}, "noship": "KR HK TW JP SG".split()},
 }
 
 
@@ -70,46 +70,46 @@ def add(k, price, area, kind, **more):
 # Everything else at Printful that takes the logo and is made in Europe (Dragan, 27.12.2026). Clothes are printed on the front only.
 # bysize: print file by size; plus: surcharges in cents instead of PLUS; options: what Printful wants to know about sewn articles.
 SEWN = {"options": [{"id": "stitch_color", "value": "white"}]}
-add("sweatshirt", 4290, "front", "chest")        # Gildan 18000
-add("longsleeve", 3990, "front", "chest")        # Bella + Canvas 3501
-add("oversized", 3790, "front", "chest")         # Stanley/Stella SATU020
-add("polo", 3990, "chest_left_dtf", "polo")      # SOL'S 11362
-add("tank", 3290, "front", "chestw")             # Bella + Canvas 3480
-add("womentee", 3290, "front", "chestw")         # Stanley/Stella SATW002
-add("croptop", 3290, "front", "crop")            # AS Colour 4062
-add("crophoodie", 6290, "front", "crop")         # Bella + Canvas 7502
-add("trunks", 6790, {"front": "trunks", "back": "plain", "pocket": "plain"}, None, **SEWN, plus={"2XL": 200, "3XL": 400, "4XL": 600, "5XL": 800, "6XL": 1000})
-add("socks", 1990, "default", "socks", plus={})
-add("kidstee", 2790, "front", "kids")            # Stanley/Stella STTK909
-add("kidshoodie", 3990, "front", "kidshood")     # Gildan 18500B
-add("baby", 2790, "front", "baby")               # Babybugz BZ10
-add("trucker", 3290, "front_dtf_hat", "trucker")  # Yupoong 6006
-add("beanie", 2990, "default", "beanie", **SEWN)
-add("bandana", 1790, "front", "bandana", **SEWN)
-add("backpack", 5790, {"front": "backpack", "top": "plain", "bottom": "plain", "pocket": "plain"}, None, **SEWN)
-add("duffle", 9790, {"front": "duffle", "back": "duffle", "sides": "plain", "top": "plain", "bottom": "plain", "pocket": "plain"}, None, **SEWN)
-add("drawstring", 2990, "default", "drawstring", **SEWN)
-add("fanny", 4090, {"front": "fanny", "top": "plain", "back": "plain", "pocket": "plain"}, None, **SEWN)
-add("enamel", 2290, "default", "enamel")
-add("travel", 3290, "default", "travel", plus={"1.2 l": 200}, bysize={"1.2 l": {"default": "travel2"}})
-add("bottle", 3090, "default", "bottle")
-add("tumbler", 3490, "default", "tumbler")
-add("wine", 2790, "default", "wine")
-add("pint", 2490, "default", "pint")
-add("coaster", 1090, "default", "coaster")
-add("poster", 2290, "default", "poster1", plus={"50 × 70 cm": 400, "61 × 91 cm": 900}, bysize={"50 × 70 cm": {"default": "poster2"}, "61 × 91 cm": {"default": "poster3"}})
-add("framed", 3690, "default", "framed1", plus={"30 × 40 cm": 1400, "50 × 70 cm": 5300}, bysize={"30 × 40 cm": {"default": "framed2"}, "50 × 70 cm": {"default": "framed3"}})
-add("canvas", 3790, "default", "canvas1", plus={"45 × 60 cm": 1300, "60 × 90 cm": 3900}, bysize={"45 × 60 cm": {"default": "canvas2"}, "60 × 90 cm": {"default": "canvas3"}})
-add("pillow", 2990, {"front": "pillow", "back": "pillow"}, None, **SEWN, plus={"55 × 55 cm": 300})
-add("blanket", 3790, "default", "blanket1", plus={"125 × 150 cm": 200}, bysize={"125 × 150 cm": {"default": "blanket2"}})
-add("towel", 3790, "default", "towel")
-add("flag", 2990, "front", "flag", **SEWN)
-add("apron", 3790, "front", "apron")             # SOL'S 03569
-add("bowl", 3990, "default", "bowl", plus={"950 ml": 600})
-add("airpods", 2790, {"front": "airpods", "back": "airpodsback"}, None)
-add("laptop", 3090, "default", "laptop", plus={"15″": 300}, bysize={"15″": {"default": "laptop2"}})
-add("mousepad", 1790, "default", "mousepad")
-add("notebook", 2190, {"front": "notebook", "back": "notebookback"}, None)
+add("sweatshirt", 4490, "front", "chest")        # Gildan 18000
+add("longsleeve", 4190, "front", "chest")        # Bella + Canvas 3501
+add("oversized", 3990, "front", "chest")         # Stanley/Stella SATU020
+add("polo", 4190, "chest_left_dtf", "polo")      # SOL'S 11362
+add("tank", 3490, "front", "chestw")             # Bella + Canvas 3480
+add("womentee", 3490, "front", "chestw")         # Stanley/Stella SATW002
+add("croptop", 3490, "front", "crop")            # AS Colour 4062
+add("crophoodie", 6490, "front", "crop")         # Bella + Canvas 7502
+add("trunks", 6990, {"front": "trunks", "back": "plain", "pocket": "plain"}, None, **SEWN, plus={"2XL": 200, "3XL": 400, "4XL": 600, "5XL": 800, "6XL": 1000})
+add("socks", 2190, "default", "socks", plus={})
+add("kidstee", 2990, "front", "kids")            # Stanley/Stella STTK909
+add("kidshoodie", 4190, "front", "kidshood")     # Gildan 18500B
+add("baby", 2990, "front", "baby")               # Babybugz BZ10
+add("trucker", 3490, "front_dtf_hat", "trucker")  # Yupoong 6006
+add("beanie", 3190, "default", "beanie", **SEWN)
+add("bandana", 1990, "front", "bandana", **SEWN)
+add("backpack", 5990, {"front": "backpack", "top": "plain", "bottom": "plain", "pocket": "plain"}, None, **SEWN)
+add("duffle", 9990, {"front": "duffle", "back": "duffle", "sides": "plain", "top": "plain", "bottom": "plain", "pocket": "plain"}, None, **SEWN)
+add("drawstring", 3190, "default", "drawstring", **SEWN)
+add("fanny", 4290, {"front": "fanny", "top": "plain", "back": "plain", "pocket": "plain"}, None, **SEWN)
+add("enamel", 2490, "default", "enamel")
+add("travel", 3490, "default", "travel", plus={"1.2 l": 200}, bysize={"1.2 l": {"default": "travel2"}})
+add("bottle", 3290, "default", "bottle")
+add("tumbler", 3690, "default", "tumbler")
+add("wine", 2990, "default", "wine")
+add("pint", 2690, "default", "pint")
+add("coaster", 1290, "default", "coaster")
+add("poster", 2490, "default", "poster1", plus={"50 × 70 cm": 400, "61 × 91 cm": 900}, bysize={"50 × 70 cm": {"default": "poster2"}, "61 × 91 cm": {"default": "poster3"}})
+add("framed", 3890, "default", "framed1", plus={"30 × 40 cm": 1400, "50 × 70 cm": 5300}, bysize={"30 × 40 cm": {"default": "framed2"}, "50 × 70 cm": {"default": "framed3"}})
+add("canvas", 3990, "default", "canvas1", plus={"45 × 60 cm": 1300, "60 × 90 cm": 3900}, bysize={"45 × 60 cm": {"default": "canvas2"}, "60 × 90 cm": {"default": "canvas3"}})
+add("pillow", 3190, {"front": "pillow", "back": "pillow"}, None, **SEWN, plus={"55 × 55 cm": 300})
+add("blanket", 3990, "default", "blanket1", plus={"125 × 150 cm": 200}, bysize={"125 × 150 cm": {"default": "blanket2"}})
+add("towel", 3990, "default", "towel")
+add("flag", 3190, "front", "flag", **SEWN)
+add("apron", 3990, "front", "apron")             # SOL'S 03569
+add("bowl", 4190, "default", "bowl", plus={"950 ml": 600})
+add("airpods", 2990, {"front": "airpods", "back": "airpodsback"}, None)
+add("laptop", 3290, "default", "laptop", plus={"15″": 300}, bysize={"15″": {"default": "laptop2"}})
+add("mousepad", 1990, "default", "mousepad")
+add("notebook", 2390, {"front": "notebook", "back": "notebookback"}, None)
 # Bulky articles only go where shipping doesn't cost more than ISR earns with them (up to 115 dollars for a canvas to Japan).
 for names, zones in {"canvas": "eu uk us efta", "backpack duffle pillow bowl": "eu uk us efta ca", "travel": "eu uk us efta", "framed": "eu uk us", "bottle tumbler pint": "eu uk us efta ca au"}.items():
     for k in names.split():
@@ -609,6 +609,12 @@ def card_round(fs, key, orders, looked, now):
     return paid
 
 
+def new_prices(fs):
+    """The shop shows other prices than this program knows: it is from before the last change."""
+    live, own = fs.get("public/merchShop") or {}, shop_doc("", True)
+    return bool(live) and any(live.get(k) != own[k] for k in ("products", "namePart", "ship", "free", "parcel", "zone", "eu", "vat"))
+
+
 def card_run(s, project, key, cr, hours=6):
     """Mac mini, all the time: launchd starts it again within a minute after it ends (new code comes with the start)."""
     from google.cloud import firestore
@@ -634,6 +640,8 @@ def card_run(s, project, key, cr, hours=6):
                 raise RuntimeError("listener stopped")
             if time.monotonic() - beat > 120:
                 fs.set("public/merchCard", {"seen": dt.datetime.now(dt.timezone.utc)}); beat = time.monotonic()
+                if beat - start > 300 and new_prices(fs):
+                    return f"merch by card: {paid} paid, starting again with the new prices"
     finally:
         watch.unsubscribe()
     return f"merch by card: {paid} paid"
@@ -652,7 +660,7 @@ if __name__ == "__main__":
         info = json.loads(os.environ["GCP_SA_KEY"])
         cr = service_account.Credentials.from_service_account_info(info, scopes=["https://www.googleapis.com/auth/datastore"])
         print(card_run(AuthorizedSession(cr), info["project_id"], "".join(os.environ["STRIPE_API_KEY"].split()), cr))
-    if sys.argv[1:] == ["print"]:  # Mac mini (isr-server: merch/run_merch.py), keys from 1Password
+    elif sys.argv[1:] == ["print"]:  # Mac mini (isr-server: merch/run_merch.py), keys from 1Password
         from google.auth.transport.requests import AuthorizedSession
         from google.oauth2 import service_account
         info = json.loads(os.environ["GCP_SA_KEY"])

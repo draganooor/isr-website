@@ -43,11 +43,10 @@ const noShip = p => { const x = SHOP.products[p]; return (x.noship || []).includ
 function setLand(c) { LAND = c; try { localStorage.setItem("isr-merch-land", c); } catch (e) { /* private window */ } }
 function drawLand() { const f = freeFrom(LAND); $("#mLand").value = LAND; $("#mLandFree").innerHTML = f ? t("Free shipping from {amount}.", { amount: `<b>${esc(eur(f))}</b>` }) : ""; }
 
-// net price of one unit: the published one includes the DJ name, with the logo alone it costs namePart() less (the same in scripts/merch_orders.py price()).
-// nameAdd: shop data from before namePart (01.01.2027), there the published price is the one without the name
-const namePart = () => SHOP.namePart || 299, priceOf = (p, plus, logo) => SHOP.products[p].price + plus + (SHOP.nameAdd || 0) - (logo ? namePart() : 0);
-// "37,90 € (incl. 2,99 € for your name print)", without the brackets for the logo alone
-const priceHtml = (p, plus, logo) => esc(eur(priceOf(p, plus, logo))) + (logo ? "" : ` <span class="mnamep">(${t("incl. {amount} for your name print", { amount: esc(eur(namePart())) })})</span>`);
+// net price of one unit: the published one includes the DJ name, with the logo alone it costs namePart less (the same in scripts/merch_orders.py price())
+const priceOf = (p, plus, logo) => SHOP.products[p].price + plus - (logo ? SHOP.namePart : 0);
+// "39,90 € (incl. 4,99 € for your name print)", without the brackets for the logo alone
+const priceHtml = (p, plus, logo) => esc(eur(priceOf(p, plus, logo))) + (logo ? "" : ` <span class="mnamep">(${t("incl. {amount} for your name print", { amount: esc(eur(SHOP.namePart)) })})</span>`);
 function total(items, country) {
   const goods = items.reduce((a, i) => a + priceOf(i.p, sizesOf(i.p, i.color).find(s => s.s === i.size).plus, i.logo) * i.qty, 0);
   if (!country) return { goods };
