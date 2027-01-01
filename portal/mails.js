@@ -11,7 +11,7 @@ import { declinedMail, extraSlotMail } from "./notice-mail.js?v=7";
 import { giftMail, giftCopyMail } from "./gift-mail.js?v=5";
 import { photoStandardMail } from "./photo-standard-mail.js?v=7";
 import { agencyRequestMail } from "./agency-mail.js?v=2";
-import { newYearMail } from "./new-year-mail.js?v=2";
+import { newYearMail } from "./new-year-mail.js?v=3";
 import { loadMailLang, dirOf, MAIL_LANGS } from "./mail-text.js?v=3";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -32,7 +32,7 @@ const MAKE = { accept: cfgMail(guestMail), decline: cfgMail(declineMail), suppor
   password: passwordMail, "access-declined": requestDeclineMail, declined: declinedMail, extraSlot: extraSlotMail, photo2: photoStandardMail, announce: announceMail, "new-year": newYearMail, gift: giftMail, "gift-copy": giftCopyMail, "agency-request": agencyRequestMail };
 // the shop's mails bring the texts of Mission Control along, so they are only loaded when one is made
 async function loadLang(kind, lang) {
-  if (/^merch-/.test(kind) && !MAKE[kind]) { SHOP = await import("./merch-mail.js?v=8"); MAKE["merch-paid"] = SHOP.merchPaidMail; MAKE["merch-sent"] = SHOP.merchSentMail; MAKE["merch-open"] = SHOP.merchOpenMail; }
+  if (/^merch-/.test(kind) && !MAKE[kind]) { SHOP = await import("./merch-mail.js?v=9"); MAKE["merch-paid"] = SHOP.merchPaidMail; MAKE["merch-sent"] = SHOP.merchSentMail; MAKE["merch-open"] = SHOP.merchOpenMail; }
   await Promise.all([loadMailLang(lang), SHOP && /^merch-/.test(kind) && SHOP.loadShopLang(lang)]);
 }
 let SHOP = null;
@@ -55,7 +55,6 @@ function webArgs(kind, args) {
     delete a.cfg.supporterLowLink; if (link) a.cfg.supporterHighLink = link; a.tier = "high";
   }
   if (kind === "gift-copy" && a.code) { delete a.code; delete a.card; }  // the code is worth money: only in the mail itself
-  if (kind === "new-year" || kind === "merch-open") delete a.unsub;  // the DJ's own unsubscribe link: only in the mail itself
   if (/^merch-/.test(kind)) { delete a.ship; delete a.track; }  // where the DJ lives stays in the mail itself
   return a;
 }

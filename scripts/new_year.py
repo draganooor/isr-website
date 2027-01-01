@@ -45,13 +45,12 @@ def main():
     todo, left = recipients(contacts.all_docs(s, fs, "access"), db.block, set(done))
     print("to send:", len(todo), "| left out:", dict(left))
     print("languages:", dict(collections.Counter(t[3] for t in todo).most_common()))
-    print("without unsubscribe link (not in the contact list):", sum(1 for t in todo if not (db.by.get(t[0]) or {}).get("u")))
     if os.environ.get("MODE") != "send":
         print("count only, nothing sent"); return
     s.get(SITE + "img/new-year-2027.jpg", timeout=30).raise_for_status()  # the picture has to be online first
     gap, start = float(os.environ.get("GAP") or 5), dt.datetime.now(dt.timezone.utc)
     for i, (k, mail, name, lang) in enumerate(todo):
-        msg = render("new-year", name=name, site=SITE, lang=lang, unsub=(db.by.get(k) or {}).get("u") or "")
+        msg = render("new-year", name=name, site=SITE, lang=lang)
         done.append(k)
         fs.set(DOC, {"data": json.dumps(done)})  # noted first: never two greetings
         fs.add("mail", {"to": mail, "kind": "new-year", "t": dt.datetime.now(dt.timezone.utc), "message": msg})
