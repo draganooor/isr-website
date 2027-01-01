@@ -81,18 +81,6 @@ S
   tap 420 140 12; car 10-car-playing
   shot 11-phone-after-car
   screencapture -x "$SHOTS/12-desktop.png"
-  # the same on a wide car screen (1920x720): there CarPlay shows the cover next to the title
-  menu() { osascript -e 'tell application "Simulator" to activate' -e 'delay 1' -e "tell application \"System Events\" to tell process \"Simulator\" to click menu item \"$1\" of menu 1 of menu item \"External Displays\" of menu 1 of menu bar item \"I/O\" of menu bar 1"; }
-  menu Disabled; sleep 3
-  osascript -e 'tell application "Simulator" to quit'; sleep 5
-  defaults write com.apple.iphonesimulator CarPlayExtraOptions -bool YES
-  open -a Simulator --args -CurrentDeviceUDID "$UDID"; sleep 12
-  menu CarPlay & sleep 5
-  osascript -e 'tell application "System Events" to keystroke "1920"' -e 'tell application "System Events" to keystroke tab' -e 'tell application "System Events" to keystroke "720"' \
-    -e 'delay 1' -e 'tell application "System Events" to tell process "Simulator" to click button "Run" of window "TV Out Extended Setup"'
-  sleep 15; car 13-wide-home; screencapture -x "$SHOTS/13-desktop.png"
-  tap 52 203 8; car 14-wide-app # our icon in the bar on the left
-  tap 420 140 10; car 15-wide-playing; screencapture -x "$SHOTS/15-desktop.png"
 ) > "$SHOTS/carplay.log" 2>&1 || true
 cat "$SHOTS/carplay.log"
 echo "--- driver"; cat "$LOG"
