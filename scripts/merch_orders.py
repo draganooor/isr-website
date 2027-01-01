@@ -33,7 +33,7 @@ from urllib.parse import quote, urlencode
 import requests
 import paypal_donations as pp
 
-OPEN = False
+OPEN = True
 PREVIEW = True
 PF = os.environ.get("PRINTFUL_API", "https://api.printful.com")
 ISR = "info@ibizastardustradio.com"
