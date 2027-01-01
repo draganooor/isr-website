@@ -124,6 +124,11 @@ def run(s, project):
         if ok:
             active.append(slug)
     active += tier_slugs(fs)
+    try:  # the agency area includes the show archive (agency.py)
+        import agency
+        active += agency.active_slugs(fs)
+    except Exception as e:
+        print("agency subscriptions not readable:", type(e).__name__)
     try:  # show archive paid with the Fast-Track credit (scripts/referrals.py, walletArchive)
         import referrals
         active += referrals.archive_slugs(fs, now)
