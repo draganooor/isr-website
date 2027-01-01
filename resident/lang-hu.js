@@ -738,7 +738,7 @@ export const T = [
 /*735*/ "Telefon (nem kötelező, a futárnak)",
 /*736*/ "Az EU-n kívül a kézbesítéskor vámköltség merülhet fel.",
 /*737*/ "Minden csak neked készül, ezért nem tudjuk visszavenni vagy kicserélni. Ha valami sérülten vagy hibás nyomattal érkezik, írj ide: residents@ibizastardustradio.com.",
-/*738*/ "Köszönjük! Megkaptuk a rendelésedet. Amint a PayPal visszaigazolja a fizetést, megy a nyomdába.",
+/*738*/ "Köszönjük! Megkaptuk a rendelésedet. Amint a fizetés visszaigazolódik, megy a nyomdába.",
 /*739*/ "Rendeléseid",
 /*740*/ "Gyártás alatt",
 /*741*/ "Elküldve",
@@ -851,4 +851,7 @@ export const T = [
 /*848*/ "Ez nem egy Instagram-poszt linkje.",
 /*849*/ "Megnyitás az Instagramon",
 /*850*/ "a neved nyomtatásáért {amount} benne van az árban",
+/*851*/ "Fizetés kártyával",
+/*852*/ "Most már bezárhatod ezt az oldalt, és visszatérhetsz a Mission Controlba.",
+/*853*/ "A fizetési oldal nyitva van. Amint fizettél, itt is látni fogod.",
 ];

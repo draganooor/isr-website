@@ -738,7 +738,7 @@ export const T = [
 /*735*/ "Telefon (isteğe bağlı, kurye için)",
 /*736*/ "AB dışında teslimatta gümrük ücreti çıkabilir.",
 /*737*/ "Her şey sadece senin için yapılır, bu yüzden iade alamıyor veya değiştiremiyoruz. Bir şey hasarlı ya da hatalı baskılı gelirse residents@ibizastardustradio.com adresine yaz.",
-/*738*/ "Teşekkürler! Siparişin bize ulaştı. PayPal ödemeyi onaylar onaylamaz baskıya giriyor.",
+/*738*/ "Teşekkürler! Siparişin bize ulaştı. Ödeme onaylanır onaylanmaz baskıya giriyor.",
 /*739*/ "Siparişlerin",
 /*740*/ "Üretimde",
 /*741*/ "Gönderildi",
@@ -851,4 +851,7 @@ export const T = [
 /*848*/ "Bu, bir Instagram gönderisinin bağlantısı değil.",
 /*849*/ "Instagram'da aç",
 /*850*/ "adının baskısı için {amount} dahil",
+/*851*/ "Kartla öde",
+/*852*/ "Artık bu sayfayı kapatıp Mission Control'e dönebilirsin.",
+/*853*/ "Ödeme sayfası açık. Ödemeyi yaptığında burada göreceksin.",
 ];

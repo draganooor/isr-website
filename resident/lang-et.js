@@ -738,7 +738,7 @@ export const T = [
 /*735*/ "Telefon (valikuline, kullerile)",
 /*736*/ "Väljaspool EL-i võivad kättesaamisel lisanduda tollitasud.",
 /*737*/ "Kõik tehakse ainult sulle, seega ei saa me seda tagasi võtta ega vahetada. Kui midagi saabub kahjustatud või valesti trükituna, kirjuta aadressile residents@ibizastardustradio.com.",
-/*738*/ "Aitäh! Sinu tellimus on käes. See läheb trükki kohe, kui PayPal makse kinnitab.",
+/*738*/ "Aitäh! Sinu tellimus on käes. See läheb trükki kohe, kui makse on kinnitatud.",
 /*739*/ "Sinu tellimused",
 /*740*/ "Tootmises",
 /*741*/ "Saadetud",
@@ -851,4 +851,7 @@ export const T = [
 /*848*/ "See ei ole Instagrami postituse link.",
 /*849*/ "Ava Instagramis",
 /*850*/ "sh {amount} sinu nime trüki eest",
+/*851*/ "Maksa kaardiga",
+/*852*/ "Võid selle lehe nüüd sulgeda ja Mission Controli tagasi minna.",
+/*853*/ "Makseleht on avatud. Kui oled maksnud, näed seda siin.",
 ];

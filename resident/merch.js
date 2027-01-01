@@ -1,13 +1,13 @@
 // Mini shop in the tab "ISR Shop" (Dragan, 26.12.2026): clothes, hats, bags, mugs and things for home and desk in seven categories, shown with the
-// resident's own DJ name, paid with PayPal, printed and shipped by Printful. Residents only.
+// resident's own DJ name, paid by card (Stripe) or with PayPal, printed and shipped by Printful. Residents only.
 // Prices, sizes and shipping come from public/merchShop; scripts/merch_orders.py checks the payment and places the order
 // (merchOrders/{id}, PayPal custom_id "merch:" + id). total() below must work like total() there.
 // public/merchShop.open (OPEN in scripts/merch_orders.py): everybody can order. preview (PREVIEW): residents see the shop and can try
 // everything up to the cart, but not order (LOOK, firestore.rules refuses it as well); the test login
 // sees exactly the same, and can only order with ?shop=test in the address (Dragan 29.12.2026).
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=94";
-import { VALUE } from "./wheel.js?v=100";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=95";
+import { VALUE } from "./wheel.js?v=101";
 import { preview, loadFont, colorOf } from "./merch-art.js?v=12";
 import { names } from "./merch-names.js?v=3";
 
@@ -33,7 +33,7 @@ const STATES = {
 const LANDS = ("AD AE AL AM AR AT AU AZ BA BB BD BE BG BH BM BN BO BR BS BZ CA CH CL CN CO CR CY CZ DE DK DO DZ EE EG ES FI FJ FR GB GE GH GI GR GT HK HN HR HU ID IE IL IN IS IT JM JO JP KE KH KR KW KZ LA LB LI LK LT LU LV " +
   "MA MC MD ME MG MK MN MO MT MU MV MX MY NG NI NL NO NP NZ OM PA PE PH PK PL PT PY QA RO RS RW SA SE SG SI SK SM SN SV TH TN TR TT TW TZ UA UG US UY UZ VN XK ZA ZM ZW").split(" ");
 
-let started = false, SHOP = null, CART = [], ORDERS = [], ME = null, ACC = null, pp = null, ref = null, sent = false, SPINS = [], WALLET = 0, DONE = [], useCredit = true, LAND = "", LOOK = false;
+let started = false, SHOP = null, CART = [], ORDERS = [], ME = null, ACC = null, pp = null, ref = null, sent = false, SPINS = [], WALLET = 0, DONE = [], useCredit = true, LAND = "", LOOK = false, CARD = false, open = null;
 
 const zone = c => SHOP.zone[c] || "world";
 const freeFrom = c => c && SHOP.free ? SHOP.free[zone(c)] : 0; // free shipping starts later where it costs more
@@ -74,7 +74,7 @@ export async function startMerch(me, acc, unsub) {
   if (!SHOP || !(SHOP.open || SHOP.preview || acc.test) || !Object.values(SHOP.products).every(p => p.colors)) { box.classList.add("hidden"); $("#oldShop").classList.remove("hidden"); return; }
   LOOK = !SHOP.open && !(acc.test && testOrder());
   try { const c = localStorage.getItem("isr-merch-land"); if (LANDS.includes(c) && !SHOP.blocked.includes(c)) LAND = c; } catch (e) { /* private window */ }
-  box.innerHTML = `<div class="card hidden" id="mSent"><p class="msg ok" role="status" style="margin:0">${t("Thanks! Your order is in. It goes to print as soon as PayPal confirms the payment.")}</p></div>
+  box.innerHTML = `<div class="card hidden" id="mSent"><p class="msg ok" role="status" style="margin:0">${t("Thanks! Your order is in. It goes to print as soon as the payment is confirmed.")}</p></div>
     <div class="card" id="mShopCard"><h2 tabindex="-1">${t("Your personal merch")}</h2>
       <p>${t("Made just for you with your DJ name and shipped worldwide.")}</p>${LOOK ? `<p class="mlook">${t("Have a look around and try everything out. You can't order yet: the shop opens soon, and we'll tell you right here in Mission Control.")}</p>` : ""}
       <div class="mland"><label for="mLand">${t("Delivery country")}</label><select id="mLand"><option value=""></option>${landOptions()}</select><p id="mLandFree" class="small" role="status"></p></div><div class="mcats" id="mCats" role="group" aria-label="${esc(t("Categories"))}"></div><div id="mShop"></div></div>
@@ -89,6 +89,7 @@ export async function startMerch(me, acc, unsub) {
     x.qty = +d ? Math.min(SHOP.maxQty, x.qty + +d) : 0; if (x.qty < 1) CART.splice(+i, 1); drawCart();
     (CART.length ? $(`#mItems [data-i="${i}"][data-d="${d}"]`) || $("#mStepCart h2") : $("#mShopCard h2")).focus(); });
   $("#mCartSum").addEventListener("change", e => { if (e.target.id !== "mVoucher") return; pick = e.target.value; drawCart(); $("#mVoucher").focus(); });
+  if (new URLSearchParams(location.search).get("shop") === "paid") { sent = true; history.replaceState(null, "", location.pathname + location.hash); } // back from Stripe (paid.html)
   box.classList.remove("hidden"); // the link to the Spreadshop is only for those without this shop; in the preview it stays for those with credit to spend there (portal.css)
   $("#oldShop").classList.toggle("hidden", !LOOK); $("#oldShop").classList.toggle("mold", LOOK); if (!LOOK) $("#shopCredit").classList.add("away");
   const modelPick = (z, size) => `<select data-size aria-label="${esc(t("Choose your phone model"))}"><option value="">${esc(t("Choose your phone model"))}</option>${[["iPhone", "iPhone "], ["Samsung Galaxy", "Samsung Galaxy "]].map(([g, start]) =>
@@ -160,7 +161,7 @@ const say = (s, k) => { const m = $("#mMsg"); if (m) { m.textContent = s; m.clas
 
 // credit in cents: shop vouchers won on the prize wheel, one per order (chosen in the cart, the best one first), plus the Fast-Track credit
 // (scripts/merch_orders.py checks both again and takes them off)
-const pending = () => ORDERS.filter(o => o.status === "new" && DONE.includes(o.id));
+const pending = () => ORDERS.filter(o => o.status === "new" && (o.stripe || DONE.includes(o.id)));
 const worth = x => VALUE[x.prize] * 100;
 function vouchers() {
   if (LOOK) return []; // nothing to pay with before the opening
@@ -231,7 +232,7 @@ function addressForm() {
     <label class="mcredit hidden" id="mCredit"><input type="checkbox" checked> <span></span></label><div id="mSum"></div>
     <p class="mute small hidden" id="mCustoms">${t("Outside the EU, customs fees may apply on delivery.")}</p>
     <p class="mute small">${t("Everything is made only for you, so we can't take it back or exchange it. If something arrives damaged or misprinted, write to residents@ibizastardustradio.com.")}</p>
-    <div id="mPP" style="max-width:360px;margin-top:12px"></div><button type="button" class="btn hidden" id="mFree">${t("Order now")}</button><p class="msg" id="mMsg" role="status"></p>`;
+    <button type="button" class="btn paycard hidden" id="mCard" aria-label="${esc(t("Pay by card"))}">${payIcons()}</button><div id="mPP" style="max-width:360px;margin-top:12px"></div><button type="button" class="btn hidden" id="mFree">${t("Order now")}</button><p class="msg" id="mMsg" role="status"></p>`;
   const states = keep => { const c = $("#m_country").value, l = STATES[c];
     $("#mState").classList.toggle("hidden", !l);
     $("#m_state").innerHTML = l ? `<option value=""></option>` + l.split(" ").map(x => `<option${keep === x ? " selected" : ""}>${x}</option>`).join("") : "";
@@ -245,19 +246,47 @@ function addressForm() {
     try { ref = fsM.doc(fsM.collection(db, "merchOrders")); await fsM.setDoc(ref, order(CART.map(i => ({ ...i })), to, "")); finished(true); }
     catch (err) { b.disabled = false; say(t("Could not load right now. Please try again later."), "err"); }
   });
-  paypal();
+  $("#mCard").addEventListener("click", cardPay);
+  const box = $("#mPP");
+  // card payments only while the Mac mini is there to make the payment link (scripts/merch_orders.py card_run)
+  fsM.getDoc(fsM.doc(db, "public", "merchCard")).then(d => { const seen = d.data()?.seen; CARD = !!seen && Date.now() - seen.toMillis() < 6 * 6e4; }, () => { CARD = false; })
+    .then(() => { if ($("#mPP") === box) { drawSum(); paypal(); } });
+}
+
+// Stripe shows Apple Pay only in Safari / on iOS and Google Pay only in Chromium browsers, so only show the one that can work here (like gift/gift.js)
+const payWallet = window.ApplePaySession || /iPhone|iPad/.test(navigator.userAgent) ? "apple-pay" : /Chrome\//.test(navigator.userAgent) ? "google-pay" : "";
+const payIcons = () => [payWallet, "visa", "mastercard", "amex", "diners", "discover", "jcb", "unionpay"].filter(Boolean)
+  .map(n => `<img src="../img/pay/${n}.svg" alt=""${n === payWallet ? ' class="wal"' : ""}>`).join("");
+
+// The order is saved first; the Mac mini answers within seconds with a payment link for exactly this order (order.payUrl). In the browser
+// Stripe's page replaces this one and comes back to paid.html; our apps open it in Safari or Chrome, this page stays and sees the payment.
+async function cardPay() {
+  const to = address(), b = $("#mCard"); if (!to || !CART.length) return;
+  const items = CART.map(i => ({ ...i })), doc = { ...order(items, to, ""), card: true }, same = JSON.stringify([items, to, doc.credit, doc.voucher]);
+  b.disabled = true; say(t("Loading…"));
+  try {
+    if (open?.same !== same) { // the same order again after going back: same link, so it can't be paid twice
+      open?.off(); const o = open = { same, off() {} };
+      const id = fsM.doc(fsM.collection(db, "merchOrders")); await fsM.setDoc(id, doc);
+      o.url = await inTime(new Promise((ok, no) => { o.off = fsM.onSnapshot(id, d => { const x = d.data(); if (x?.payUrl) ok(x.payUrl); if (x?.payError) no(new Error("order"));
+        if (x && (x.stripe || x.status !== "new") && open === o) { o.off(); open = null; ref = id; finished(); } }, no); }));
+    }
+    location.href = `${open.url}?prefilled_email=${encodeURIComponent(ME.email || "")}`;
+    say(t("The payment page is open. As soon as you have paid, you will see it here."));
+  } catch (err) { console.error(err); open?.off(); open = null; say(t("Could not load right now. Please try again later."), "err"); }
+  b.disabled = false;
 }
 
 const order = (items, ship, oid) => { const p = paid(total(items, ship.country).total), c = p.off + p.credit;
   return { uid: ME.uid, slug: ACC.slug, name: ACC.name, items, ship, order: oid, status: "new", t: fsM.serverTimestamp(), ...(c ? { credit: c, ...(p.v ? { voucher: p.v.id } : {}) } : {}) }; };
 function finished(free) {
-  $("#mSent p").textContent = free ? t("Thanks!") : t("Thanks! Your order is in. It goes to print as soon as PayPal confirms the payment.");
+  $("#mSent p").textContent = free ? t("Thanks!") : t("Thanks! Your order is in. It goes to print as soon as the payment is confirmed.");
   DONE.push(ref.id); CART = []; pick = null; sent = true; $("#mAddress").innerHTML = ""; go("shop"); }
 
 function drawSum() {
   const s = total(CART, $("#m_country").value), p = paid(s.total || 0), free = s.total > 0 && !p.pay;
   $("#mCredit").classList.toggle("hidden", !wallet()); $("#mCredit span").textContent = `${t("Pay with my credit")} (${eur(wallet())})`;
-  $("#mPP").classList.toggle("hidden", free); $("#mFree").classList.toggle("hidden", !free || !SHOP.ready);
+  $("#mPP").classList.toggle("hidden", free); $("#mCard").classList.toggle("hidden", free || !CARD || !SHOP.ready || !(p.pay >= 50)); $("#mFree").classList.toggle("hidden", !free || !SHOP.ready);
   $("#mSum").innerHTML = freeInfo(s.goods) + `<table class="msum">${row(t("Subtotal"), esc(eur(s.goods)))}${s.total == null ? "" : row(t("Shipping"), esc(eur(s.ship)))
     + (s.vat ? row(t("VAT {pct}%", { pct: SHOP.vat }), esc(eur(s.vat)), "mute") : "") + row(t("Total"), esc(eur(s.total)), "sum") + (p.v ? row(esc(vName(p.v)), "−" + esc(eur(p.off))) : "") + (p.credit ? row(t("Your credit"), "−" + esc(eur(p.credit))) : "") + (p.pay < s.total ? row(t("To pay"), esc(eur(p.pay)), "sum") : "")}</table>`;
 }
@@ -281,6 +310,7 @@ async function paypal() {
       document.head.appendChild(sc); }));
     let to = null, items = [], oid = "";
     window.paypalMerch.Buttons({
+      ...(CARD ? { fundingSource: window.paypalMerch.FUNDING.PAYPAL } : {}), // PayPal's own card button would be a second one
       style: { shape: "pill", label: "pay" },
       onClick: (d, actions) => { to = address(); if (!to || !CART.length) return actions.reject(); say(""); return actions.resolve(); },
       createOrder: async (d, actions) => {
@@ -302,4 +332,4 @@ async function paypal() {
   } catch (err) { pp = null; if ($("#mPP")) $("#mPP").innerHTML = `<p class="mute small">${t("Could not load right now. Please try again later.")}</p>`; }
 }
 
-export function stopMerch() { started = sent = false; view = "shop"; SHOP = null; CART = []; ORDERS = []; RUN++; shopNote(t("Loading…")); $("#oldShop")?.classList.add("hidden"); $("#oldShop")?.classList.remove("mold"); LOOK = false; $("#shopCredit")?.classList.remove("away"); SPINS = []; WALLET = 0; DONE = []; useCredit = true; LAND = ""; pick = null; }
+export function stopMerch() { open?.off(); open = null; CARD = false; started = sent = false; view = "shop"; SHOP = null; CART = []; ORDERS = []; RUN++; shopNote(t("Loading…")); $("#oldShop")?.classList.add("hidden"); $("#oldShop")?.classList.remove("mold"); LOOK = false; $("#shopCredit")?.classList.remove("away"); SPINS = []; WALLET = 0; DONE = []; useCredit = true; LAND = ""; pick = null; }

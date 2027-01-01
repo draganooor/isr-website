@@ -1,7 +1,7 @@
 """Mini shop in Mission Control (tab "ISR Shop", resident/merch.js; Dragan 26.12.2026).
 
 Articles with the resident's own DJ name (clothes, hats, bags, mugs, things for home and desk) in several colours, printed on demand and shipped by
-Printful straight to the DJ. ISR is the seller: the DJ pays ISR with PayPal, Printful charges ISR.
+Printful straight to the DJ. ISR is the seller: the DJ pays ISR by card (Stripe, Dragan 01.01.2027: cheaper) or with PayPal, Printful charges ISR.
 
 merchOrders/{id} is written by Mission Control with the PayPal order (custom_id "merch:" + id), before the payment. run(), in the calendar sync loop:
 1. publishes prices, sizes and shipping in public/merchShop,
@@ -16,13 +16,19 @@ print_run(), on the Mac mini every 5 minutes (repo isr-server, merch/run_merch.p
    -> status "production",
 5. follows the order at Printful -> status "shipped" with the tracking links, or "canceled",
 6. leaves a sign of life in config/merchPrinter. Without one from the last three hours the shop takes no payments.
+card_run(), on the Mac mini all the time (isr-server: merch/run_merch.py card), the only place with the Stripe key:
+7. sees a new order with card: true at once, works out the price and makes a Stripe payment link for exactly this amount (order.payUrl,
+   one payment only). Mission Control waits for it and sends the DJ there. Apple Pay and Google Pay come with Stripe's page,
+8. writes the payment it finds to order.stripe; run() then treats the order like one paid with PayPal. Never paid within a day: link
+   closed, order deleted,
+9. leaves a sign of life in public/merchCard.seen every two minutes. Without one the shop offers PayPal only.
 Anything that needs a person goes to merchOrders/{id}.problem and once by mail to ISR.
 The log of the sync job is public: never print names or addresses.
 
 The Printful key (private token of the store "ISR Mission Control", scopes orders and files, expires after two years) is in
 1Password, vault "ISR Server", never on GitHub.
 OPEN = False: only the test login can order, and only at resident/?shop=test (Dragan 29.12.2026); otherwise it sees what residents see. PREVIEW = True: all residents already see the shop and can try everything, without ordering (Dragan 29.12.2026)."""
-import datetime as dt, functools, html, http.server, io, json, math, os, secrets, shutil, subprocess, tempfile, threading
+import datetime as dt, functools, html, http.server, io, json, math, os, secrets, shutil, subprocess, tempfile, threading, time
 from urllib.parse import quote, urlencode
 import requests
 import paypal_donations as pp
@@ -351,7 +357,7 @@ def problem(fs, oid, o, text, now, **more):
     if o.get("problem") == text:
         return
     fs.set(f"merchOrders/{oid}", {"problem": text, "checked": now, **more})
-    body = (f"Eine Bestellung im Mini-Shop braucht einen Blick.\n\nDJ: {o.get('name')}\nBestellung: {oid}\nPayPal-Order: {o.get('order')}\n"
+    body = (f"Eine Bestellung im Mini-Shop braucht einen Blick.\n\nDJ: {o.get('name')}\nBestellung: {oid}\n{'Stripe: ' + str((o.get('stripe') or {}).get('pi') or o.get('payLink')) if o.get('card') else 'PayPal-Order: ' + str(o.get('order'))}\n"
             f"Problem: {text}\n\nPrintful: https://www.printful.com/dashboard\n")
     fs.add("mail", {"to": ISR, "kind": "merch-problem", "t": now, "message": {
         "subject": f"SHOP: Bestellung von {o.get('name')} hängt", "text": body, "html": "<p>" + html.escape(body).replace("\n", "<br>") + "</p>"}})
@@ -408,7 +414,7 @@ def follow(fs, pf, oid, o, now):
     if st in ("fulfilled", "archived"):
         fs.set(f"merchOrders/{oid}", {"status": "shipped", "track": track, "shippedAt": now, "checked": now, "problem": ""})
     elif st == "canceled":
-        problem(fs, oid, o, "Printful hat die Bestellung storniert. Bitte dem DJ das Geld über PayPal erstatten (benutztes Guthaben kommt von selbst zurück).", now, status="canceled")
+        problem(fs, oid, o, f"Printful hat die Bestellung storniert. Bitte dem DJ das Geld über {'Stripe' if o.get('card') else 'PayPal'} erstatten (benutztes Guthaben kommt von selbst zurück).", now, status="canceled")
     elif st in ("failed", "onhold"):
         problem(fs, oid, o, f"Printful meldet Status „{st}“. Bitte im Printful-Konto nachsehen.", now)
     else:
@@ -479,6 +485,11 @@ def run(s, project):
                 res = "order not valid"
             elif credit == pay["total"]:
                 res = "ok"  # nothing left to pay
+            elif o.get("card"):
+                p = o.get("stripe")  # from card_run(), which also deletes orders nobody paid
+                if not p:
+                    continue
+                res = "ok" if num(p.get("amount")) == pay["total"] - credit and p.get("currency") == "eur" else f"wrong amount {num(p.get('amount')) / 100:.2f} {p.get('currency')}"
             else:
                 h = h or token()
                 res = check_order(h, o.get("order"), oid, "merch:", f"{(pay['total'] - credit) / 100:.2f}")
@@ -495,7 +506,7 @@ def run(s, project):
                     if credit == pay["total"]:  # no money was paid
                         fs.set(f"merchOrders/{oid}", {"status": "canceled", "checked": now}); o["status"] = "canceled"
                     else:
-                        problem(fs, oid, o, f"Das Guthaben ({credit / 100:.2f} €) reicht nicht mehr, der Rest ist per PayPal bezahlt. Bitte entscheiden: trotzdem drucken oder erstatten.", now)
+                        problem(fs, oid, o, f"Das Guthaben ({credit / 100:.2f} €) reicht nicht mehr, der Rest ist per {'Karte' if o.get('card') else 'PayPal'} bezahlt. Bitte entscheiden: trotzdem drucken oder erstatten.", now)
                     continue
             new = {"status": "paid", "paidAt": now, "pay": pay, "problem": "", **used}
             fs.set(f"merchOrders/{oid}", new); o.update(new)
@@ -544,6 +555,90 @@ def print_run(s, project, key):
     return f"merch: {sent} sent to Printful" + (f", {failed} to try again" if failed else "")
 
 
+def card_link(fs, key, oid, o):
+    """A Stripe payment link for exactly what is left to pay. The order carries it back to Mission Control."""
+    from gifts import stripe
+    pay, credit = total(o.get("items"), (o.get("ship") or {}).get("country")), num(o.get("credit"))
+    if not pay or credit < 0 or pay["total"] - credit < 50:  # Stripe takes no less than 50 cents
+        return fs.set(f"merchOrders/{oid}", {"payError": True})
+    product = "isr-merch"
+    try:
+        stripe(key, "GET", f"products/{product}")
+    except RuntimeError:
+        stripe(key, "POST", "products", id=product, name="ISR Shop")
+    price = stripe(key, "POST", "prices", f"merch-price-{oid}", product=product, currency="eur", unit_amount=pay["total"] - credit, tax_behavior="inclusive")
+    link = stripe(key, "POST", "payment_links", f"merch-link-{oid}", **{
+        "line_items[0][price]": price["id"], "line_items[0][quantity]": 1, "payment_method_types[0]": "card", "metadata[kind]": "merch", "metadata[order]": oid,
+        "restrictions[completed_sessions][limit]": 1, "after_completion[type]": "redirect", "after_completion[redirect][url]": f"{pp.SITE}resident/paid.html"})
+    fs.set(f"merchOrders/{oid}", {"payUrl": link["url"], "payLink": link["id"]})
+
+
+def card_paid(fs, key, oid, o, now):
+    """Looks for the payment of an order and keeps it there. True once it is paid."""
+    from gifts import stripe
+    for x in stripe(key, "GET", "checkout/sessions", payment_link=o["payLink"], limit=10)["data"]:
+        if x.get("payment_status") == "paid" and (x.get("metadata") or {}).get("order") == oid:
+            fs.set(f"merchOrders/{oid}", {"stripe": {"session": x["id"], "pi": x["payment_intent"], "amount": x["amount_total"], "currency": x["currency"], "at": now}})
+            return True
+    return False
+
+
+def card_round(fs, key, orders, looked, now):
+    """One look at the open card orders {id: order}; looked: when each was last checked with Stripe. Returns how many were paid."""
+    paid = 0
+    for oid, o in list(orders.items()):
+        if o.get("stripe") or o.get("payError"):
+            continue
+        try:
+            age = now - (when(o.get("t")) or now)
+            if not o.get("payLink"):
+                card_link(fs, key, oid, o)
+            # somebody is paying right now: every few seconds, later now and then
+            elif now - looked.get(oid, now - dt.timedelta(days=1)) >= dt.timedelta(seconds=4 if age < dt.timedelta(minutes=20) else 300):
+                looked[oid] = now
+                old = age > dt.timedelta(days=1)
+                if old:  # closed first, so nobody can pay an order that is gone
+                    from gifts import stripe
+                    stripe(key, "POST", f"payment_links/{o['payLink']}", active="false")
+                if card_paid(fs, key, oid, o, now):
+                    paid += 1
+                elif old:
+                    fs.s.delete(f"{fs.base}/merchOrders/{oid}", timeout=30).raise_for_status()
+        except Exception as e:
+            print("merch card order failed:", type(e).__name__, e if isinstance(e, RuntimeError) else "")
+    return paid
+
+
+def card_run(s, project, key, cr, hours=6):
+    """Mac mini, all the time: launchd starts it again within a minute after it ends (new code comes with the start)."""
+    from google.cloud import firestore
+    from google.cloud.firestore_v1.base_query import FieldFilter
+    fs, db, wake, orders, looked = pp.FS(s, project), firestore.Client(project=project, credentials=cr), threading.Event(), {}, {}
+    query = db.collection("merchOrders").where(filter=FieldFilter("card", "==", True)).where(filter=FieldFilter("status", "==", "new"))
+
+    def news(docs, changes, at):
+        now_open = {d.id: d.to_dict() for d in docs}
+        for k in set(orders) - set(now_open):
+            orders.pop(k, None)
+        orders.update(now_open); wake.set()
+
+    watch, paid = query.on_snapshot(news), 0
+    start = renewed = time.monotonic(); beat = -1e9
+    try:
+        while time.monotonic() - start < hours * 3600:
+            wake.wait(4 if any(not o.get("stripe") and not o.get("payError") for o in list(orders.values())) else 30); wake.clear()
+            paid += card_round(fs, key, orders, looked, dt.datetime.now(dt.timezone.utc))
+            if time.monotonic() - renewed > 600:  # a listener can go quiet without an error
+                fresh = query.on_snapshot(news); watch.unsubscribe(); watch, renewed = fresh, time.monotonic()
+            if not watch.is_active:
+                raise RuntimeError("listener stopped")
+            if time.monotonic() - beat > 120:
+                fs.set("public/merchCard", {"seen": dt.datetime.now(dt.timezone.utc)}); beat = time.monotonic()
+    finally:
+        watch.unsubscribe()
+    return f"merch by card: {paid} paid"
+
+
 def _rev(doc):
     import hashlib, json
     return hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()[:16]
@@ -551,6 +646,12 @@ def _rev(doc):
 
 if __name__ == "__main__":
     import json, sys
+    if sys.argv[1:] == ["card"]:  # Mac mini (isr-server: merch/run_merch.py card), keys from 1Password
+        from google.auth.transport.requests import AuthorizedSession
+        from google.oauth2 import service_account
+        info = json.loads(os.environ["GCP_SA_KEY"])
+        cr = service_account.Credentials.from_service_account_info(info, scopes=["https://www.googleapis.com/auth/datastore"])
+        print(card_run(AuthorizedSession(cr), info["project_id"], "".join(os.environ["STRIPE_API_KEY"].split()), cr))
     if sys.argv[1:] == ["print"]:  # Mac mini (isr-server: merch/run_merch.py), keys from 1Password
         from google.auth.transport.requests import AuthorizedSession
         from google.oauth2 import service_account

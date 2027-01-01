@@ -738,7 +738,7 @@ export const T = [
 /*735*/ "Telefonas (nebūtina, kurjeriui)",
 /*736*/ "Už ES ribų pristatant gali būti taikomi muito mokesčiai.",
 /*737*/ "Viskas gaminama tik tau, todėl negalime priimti grąžinimų ar pakeisti. Jei kas nors atvyks pažeista ar blogai atspausdinta, rašyk residents@ibizastardustradio.com.",
-/*738*/ "Ačiū! Tavo užsakymas gautas. Jis bus spausdinamas, kai tik PayPal patvirtins mokėjimą.",
+/*738*/ "Ačiū! Tavo užsakymas gautas. Jis bus spausdinamas, kai tik mokėjimas bus patvirtintas.",
 /*739*/ "Tavo užsakymai",
 /*740*/ "Gaminama",
 /*741*/ "Išsiųsta",
@@ -851,4 +851,7 @@ export const T = [
 /*848*/ "Tai nėra Instagram įrašo nuoroda.",
 /*849*/ "Atidaryti Instagram",
 /*850*/ "įsk. {amount} už tavo vardo spaudą",
+/*851*/ "Mokėti kortele",
+/*852*/ "Dabar gali uždaryti šį puslapį ir grįžti į Mission Control.",
+/*853*/ "Mokėjimo puslapis atidarytas. Kai tik sumokėsi, pamatysi tai čia.",
 ];

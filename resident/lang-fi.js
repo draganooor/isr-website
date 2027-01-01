@@ -738,7 +738,7 @@ export const T = [
 /*735*/ "Puhelin (valinnainen, kuriirille)",
 /*736*/ "EU:n ulkopuolella toimituksesta voi tulla tullimaksuja.",
 /*737*/ "Kaikki tehdään vain sinulle, joten emme voi ottaa tuotteita takaisin tai vaihtaa niitä. Jos jokin saapuu vaurioituneena tai väärin painettuna, kirjoita osoitteeseen residents@ibizastardustradio.com.",
-/*738*/ "Kiitos! Tilauksesi on perillä. Se menee painoon heti, kun PayPal vahvistaa maksun.",
+/*738*/ "Kiitos! Tilauksesi on perillä. Se menee painoon heti, kun maksu on vahvistettu.",
 /*739*/ "Tilauksesi",
 /*740*/ "Tuotannossa",
 /*741*/ "Lähetetty",
@@ -851,4 +851,7 @@ export const T = [
 /*848*/ "Tämä ei ole linkki Instagram-julkaisuun.",
 /*849*/ "Avaa Instagramissa",
 /*850*/ "sis. {amount} nimesi painatuksesta",
+/*851*/ "Maksa kortilla",
+/*852*/ "Voit nyt sulkea tämän sivun ja palata Mission Controliin.",
+/*853*/ "Maksusivu on auki. Kun olet maksanut, näet sen täällä.",
 ];

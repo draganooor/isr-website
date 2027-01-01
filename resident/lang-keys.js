@@ -739,7 +739,7 @@ export const KEYS = [
 /*735*/ "Phone (optional, for the courier)",
 /*736*/ "Outside the EU, customs fees may apply on delivery.",
 /*737*/ "Everything is made only for you, so we can't take it back or exchange it. If something arrives damaged or misprinted, write to residents@ibizastardustradio.com.",
-/*738*/ "Thanks! Your order is in. It goes to print as soon as PayPal confirms the payment.",
+/*738*/ "Thanks! Your order is in. It goes to print as soon as the payment is confirmed.",
 /*739*/ "Your orders",
 /*740*/ "In production",
 /*741*/ "Shipped",
@@ -852,4 +852,7 @@ export const KEYS = [
 /*848*/ "This is not a link to an Instagram post.",
 /*849*/ "Open in Instagram",
 /*850*/ "incl. {amount} for your name print",
+/*851*/ "Pay by card",
+/*852*/ "You can close this page now and go back to Mission Control.",
+/*853*/ "The payment page is open. As soon as you have paid, you will see it here.",
 ];

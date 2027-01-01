@@ -738,7 +738,7 @@ export const T = [
 /*735*/ "Telefon (valgfritt, for budet)",
 /*736*/ "Utenfor EU kan det komme tollavgifter ved levering.",
 /*737*/ "Alt lages bare til deg, så vi kan ikke ta det tilbake eller bytte det. Hvis noe kommer frem skadet eller feiltrykt, skriv til residents@ibizastardustradio.com.",
-/*738*/ "Takk! Vi har fått bestillingen din. Den går i trykken så snart PayPal bekrefter betalingen.",
+/*738*/ "Takk! Vi har fått bestillingen din. Den går i trykken så snart betalingen er bekreftet.",
 /*739*/ "Bestillingene dine",
 /*740*/ "I produksjon",
 /*741*/ "Sendt",
@@ -851,4 +851,7 @@ export const T = [
 /*848*/ "Dette er ikke en lenke til et Instagram-innlegg.",
 /*849*/ "Åpne i Instagram",
 /*850*/ "inkl. {amount} for trykk av navnet ditt",
+/*851*/ "Betal med kort",
+/*852*/ "Du kan nå lukke denne siden og gå tilbake til Mission Control.",
+/*853*/ "Betalingssiden er åpen. Så snart du har betalt, ser du det her.",
 ];

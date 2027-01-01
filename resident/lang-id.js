@@ -738,7 +738,7 @@ export const T = [
 /*735*/ "Telepon (opsional, untuk kurir)",
 /*736*/ "Di luar Uni Eropa mungkin ada bea cukai saat pengantaran.",
 /*737*/ "Semuanya dibuat khusus untukmu, jadi kami tidak bisa menerima pengembalian atau penukaran. Jika ada yang tiba rusak atau salah cetak, tulis ke residents@ibizastardustradio.com.",
-/*738*/ "Terima kasih! Pesananmu sudah masuk. Pesanan dicetak begitu PayPal mengonfirmasi pembayaran.",
+/*738*/ "Terima kasih! Pesananmu sudah masuk. Pesanan dicetak begitu pembayaran dikonfirmasi.",
 /*739*/ "Pesananmu",
 /*740*/ "Sedang diproduksi",
 /*741*/ "Dikirim",
@@ -851,4 +851,7 @@ export const T = [
 /*848*/ "Ini bukan tautan ke postingan Instagram.",
 /*849*/ "Buka di Instagram",
 /*850*/ "termasuk {amount} untuk cetak namamu",
+/*851*/ "Bayar dengan kartu",
+/*852*/ "Kamu bisa menutup halaman ini sekarang dan kembali ke Mission Control.",
+/*853*/ "Halaman pembayaran sudah terbuka. Begitu kamu membayar, kamu akan melihatnya di sini.",
 ];
