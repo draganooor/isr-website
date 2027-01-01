@@ -41,6 +41,7 @@ BLOCKED = "RU BY EC CU IR SY KP".split()
 
 # Net prices in cents. pack: pieces per unit; files: Printful's print area -> print file of resident/merch-art.js;
 # colors (resident/merch/catalog.json): colour -> size -> Printful variant id, only what Printful also makes in Europe. PLUS: surcharge for large sizes in cents.
+NAME_UP = 20  # with the DJ name an article costs this much more, in percent (Dragan 01.01.2027), see price()
 PLUS = {"2XL": 200, "3XL": 400, "4XL": 600, "5XL": 800}
 PRODUCTS = {
     "sticker": {"price": 3690, "pack": 10, "files": {"default": "sticker"}},  # kiss-cut 4x4 in, the background is part of the print
@@ -211,11 +212,18 @@ SHIP = {z: {k: [cents(a), cents(b) if b >= 100 else math.ceil(b / USD)] for k, (
 
 def shop_doc(client, ready):
     """public/merchShop, read by resident/merch.js (which works out the same total, see total())."""
-    return {"open": OPEN, "preview": PREVIEW, "ready": bool(ready), "clientId": client, "vat": VAT, "eu": EU, "blocked": BLOCKED, "zone": ZONE, "ship": SHIP, "parcel": PARCEL, "maxQty": MAX_QTY, "free": FREE,
+    return {"open": OPEN, "preview": PREVIEW, "ready": bool(ready), "clientId": client, "nameUp": NAME_UP, "vat": VAT, "eu": EU, "blocked": BLOCKED, "zone": ZONE, "ship": SHIP, "parcel": PARCEL, "maxQty": MAX_QTY, "free": FREE,
             "products": {k: {"price": p["price"], "pack": p["pack"], **{x: p[x] for x in ("noship", "zones") if p.get(x)},
                              # printed all over: the sizes are the same for every colour
                              **({"colors": [{"c": c} for c in p["colors"]], "sizes": sizes(k, next(iter(p["colors"].values())))} if p["same"] else
                                 {"colors": [{"c": c, "sizes": sizes(k, v)} for c, v in p["colors"].items()]})} for k, p in PRODUCTS.items()}}
+
+
+def price(item):
+    """Net price of one unit in cents. PRODUCTS has the price with only the logo on it; with the DJ name NAME_UP % more, rounded to the
+    nearest .90 (Dragan 01.01.2027). resident/merch.js priceOf() works out the same."""
+    c = PRODUCTS[item["p"]]["price"] + plus(item["p"], item.get("size") or "")
+    return c if logo_only(item) else (c * (100 + NAME_UP) - 4000) // 10000 * 100 + 90
 
 
 def sizes(k, v):
@@ -236,7 +244,7 @@ def total(items, country):
                 or country in p.get("noship", ()) or ZONE.get(country, "world") not in p.get("zones", SHIP):
             return None
         q = int(float(q))
-        goods += (p["price"] + plus(it["p"], size)) * q
+        goods += price(it) * q
         pieces.append((it["p"], q * p["pack"], size))
     rate = SHIP[ZONE.get(country, "world")]
     pieces = [(PARCEL.get(k, ""), rate.get(f"{k}|{size}") or rate[k], n) for k, n, size in pieces]
@@ -355,7 +363,7 @@ def printful_order(s, oid, o, pay):
     items = []
     for i in o["items"]:
         p = PRODUCTS[i["p"]]; size = i.get("size") or ""; vid = p["colors"][i["color"]][size]
-        items.append({"variant_id": vid, "quantity": int(float(i["qty"])) * p["pack"], "retail_price": f"{(p['price'] + plus(i['p'], size)) / p['pack'] / 100:.2f}",
+        items.append({"variant_id": vid, "quantity": int(float(i["qty"])) * p["pack"], "retail_price": f"{price(i) / p['pack'] / 100:.2f}",
                       "files": [{"type": area, "url": urls[f, i["color"], logo_only(i)]} for area, f in files(i).items()], **({"options": p["options"]} if p.get("options") else {})})
     a = o["ship"]
     to = {"name": a.get("name"), "address1": a.get("address1"), "address2": a.get("address2") or "", "city": a.get("city"),
@@ -422,7 +430,7 @@ def mails(fs, oid, o, now):
         return 0
     a = {"name": o.get("name"), "nr": oid[:8].upper(), "lang": acc.get("lang") or "en", "site": pp.SITE,
          "items": [{"p": i["p"], "color": i["color"], "size": i.get("size") or "", "qty": num(i["qty"]), "logo": logo_only(i),
-                    "sum": (PRODUCTS[i["p"]]["price"] + plus(i["p"], i.get("size") or "")) * num(i["qty"])} for i in o["items"]]}
+                    "sum": price(i) * num(i["qty"])} for i in o["items"]]}
     for kind in todo:
         if kind == "merch-paid":
             m = pp.render(kind, **a, pay={k: num(v) for k, v in o["pay"].items()}, pct=VAT, credit=num(o.get("credit")), ship=o["ship"])
