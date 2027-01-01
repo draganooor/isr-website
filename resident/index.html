@@ -443,8 +443,9 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 
     <div data-panel="merch" class="hidden">
       <!-- products with the resident's own DJ name (resident/merch.js, Dragan 26.12.2026) -->
-      <div id="miniShop" class="hidden"></div>
-      <div class="card" id="oldShop">
+      <div id="miniShop"><div class="card"><p class="mute small" role="status">Loading…</p></div></div>
+      <!-- the former Spreadshop: only where the shop above is not there, or for residents with credit to spend in it (merch.js) -->
+      <div class="card hidden" id="oldShop">
         <h2>ISR Shop</h2>
         <p>Wear the station: shirts, hoodies, caps and bags with the Ibiza Stardust Radio logo. Our shop partner prints, ships and takes care of everything.</p>
         <div class="actions"><a class="btn" href="https://ibizastardustradio.myspreadshop.net/" data-shop target="_blank" rel="noopener">Open the shop →</a></div>
@@ -468,6 +469,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=188"></script>
+<script type="module" src="app.js?v=189"></script>
 </body>
 </html>
