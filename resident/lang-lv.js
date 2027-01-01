@@ -854,4 +854,5 @@ export const T = [
 /*851*/ "Maksāt ar karti",
 /*852*/ "Tagad vari aizvērt šo lapu un atgriezties Mission Control.",
 /*853*/ "Maksājuma lapa ir atvērta. Tiklīdz būsi samaksājis, tu to redzēsi šeit.",
+/*854*/ "Pasūtīts",
 ];

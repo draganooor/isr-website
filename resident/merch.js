@@ -6,8 +6,8 @@
 // everything up to the cart, but not order (LOOK, firestore.rules refuses it as well); only the test login can order before the
 // opening, without a special link (Dragan 01.01.2027).
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=95";
-import { VALUE } from "./wheel.js?v=101";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=96";
+import { VALUE } from "./wheel.js?v=102";
 import { preview, loadFont, colorOf } from "./merch-art.js?v=12";
 import { names } from "./merch-names.js?v=3";
 
@@ -72,14 +72,14 @@ export async function startMerch(me, acc, unsub) {
   if (!SHOP || !(SHOP.open || SHOP.preview || acc.test) || !Object.values(SHOP.products).every(p => p.colors)) { box.classList.add("hidden"); $("#oldShop").classList.remove("hidden"); return; }
   LOOK = !SHOP.open && !acc.test;
   try { const c = localStorage.getItem("isr-merch-land"); if (LANDS.includes(c) && !SHOP.blocked.includes(c)) LAND = c; } catch (e) { /* private window */ }
-  box.innerHTML = `<div class="card hidden" id="mSent"><p class="msg ok" role="status" style="margin:0">${t("Thanks! Your order is in. It goes to print as soon as the payment is confirmed.")}</p></div>
-    <div class="card" id="mShopCard"><h2 tabindex="-1">${t("Your personal merch")}</h2>
+  box.innerHTML = `<div class="card hidden" id="mSent"><p class="msg ok" role="status" style="margin:0">${t("Thanks! Your order is in. It goes to print as soon as the payment is confirmed.")}</p><button type="button" class="btn ghost momine hidden" data-go="orders"></button></div>
+    <div class="card" id="mShopCard"><button type="button" class="btn ghost momine hidden" data-go="orders"></button><h2 tabindex="-1">${t("Your personal merch")}</h2>
       <p>${t("Made just for you with your DJ name and shipped worldwide.")}</p>${LOOK ? `<p class="mlook">${t("Have a look around and try everything out. You can't order yet: the shop opens soon, and we'll tell you right here in Mission Control.")}</p>` : ""}
       <div class="mland"><label for="mLand">${t("Delivery country")}</label><select id="mLand"><option value=""></option>${landOptions()}</select><p id="mLandFree" class="small" role="status"></p></div><div class="mcats" id="mCats" role="group" aria-label="${esc(t("Categories"))}"></div><div id="mShop"></div></div>
     <div class="card hidden" id="mStepCart"><h2 tabindex="-1">${t("Your cart")}</h2><ul class="list" id="mItems"></ul><div id="mCartSum"></div>
       <div class="actions"><button type="button" class="btn" data-go="address"${LOOK ? " disabled" : ""}>${LOOK ? t("Orders open soon") : t("Continue") + " →"}</button><button type="button" class="btn ghost" data-go="shop">${t("Keep shopping")}</button></div></div>
     <div class="card hidden" id="mStepAddress"><button type="button" class="btn ghost" data-go="cart">← ${t("Your cart")}</button><h2 tabindex="-1" style="margin-top:18px">${t("Shipping address")}</h2><div id="mAddress"></div></div>
-    <div class="card hidden" id="mOrders"></div><div class="mbar hidden" id="mBar" role="status"></div>`;
+    <div class="card hidden" id="mOrders"><button type="button" class="btn ghost" data-go="shop">← ${t("Your personal merch")}</button><h2 tabindex="-1" style="margin-top:18px">${t("Your orders")}</h2><ul class="list" id="mOrderList"></ul></div><div class="mbar hidden" id="mBar" role="status"></div>`;
   drawLand();
   $("#mLand").addEventListener("change", e => { setLand(e.target.value); $("#mAddress").innerHTML = ""; drawLand(); drawCart(); });
   box.onclick = e => { const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go); };
@@ -144,15 +144,24 @@ export async function startMerch(me, acc, unsub) {
 
 const itemText = i => `${i.qty} × ${what(i)}`;
 
+// "Your orders" (Dragan 01.01.2027): an own view, opened with the button at the top of the shop, which is there from the first order on
+const STEPS = ["Ordered", "In production", "Shipped"];
+// an order is saved right before the payment, so one that was never paid stays out of the list
+const bought = () => ORDERS.filter(o => o.status !== "new" || pending().includes(o));
+function orderCard(o) {
+  const n = ["paid", "production", "shipped"].indexOf(o.status === "new" ? "paid" : o.status), a = o.ship || {}, p = o.pay || total(o.items, a.country), off = (+o.creditShop || 0) + (+o.creditWallet || 0) || +o.credit || 0;
+  const pic = i => { const s = SHOP.products[i.p] ? preview(i.p, i.color, i.logo ? "" : o.name || ACC.name, i.size) : ""; return s.slice(0, s.indexOf("</svg>") + 6); };
+  return `<li class="morder"><div class="mohead"><b dir="ltr">${esc(o.id.slice(0, 8).toUpperCase())}</b>${o.t?.seconds ? `<span class="mute small">${esc(new Date(o.t.seconds * 1000).toLocaleDateString(LOC, { day: "numeric", month: "long", year: "numeric" }))}</span>` : ""}${n < 0 ? `<span class="pill late">${t("Cancelled")}</span>` : ""}</div>
+    ${n < 0 ? "" : `<ol class="msteps">${STEPS.map((s, i) => `<li${i <= n ? ' class="on"' : ""}${i === n ? ' aria-current="step"' : ""}>${t(s)}</li>`).join("")}</ol>`}
+    ${(o.track || []).filter(x => /^https:\/\//.test(x.url)).map(x => `<p><a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">${t("Track your parcel")} →</a></p>`).join("")}
+    ${(o.items || []).map(i => `<div class="moitem"><span class="mthumb">${pic(i)}</span><span>${esc(itemText(i))}</span></div>`).join("")}
+    <div class="mofoot"><table class="msum">${p.goods == null ? "" : row(t("Subtotal"), esc(eur(+p.goods))) + row(t("Shipping"), esc(eur(+p.ship))) + (+p.vat ? row(t("VAT {pct}%", { pct: SHOP.vat }), esc(eur(+p.vat)), "mute") : "")}${p.total == null ? "" : row(t("Total"), esc(eur(+p.total)), "sum")}${off ? row(t("Your credit"), "−" + esc(eur(off))) : ""}</table>
+      ${a.name ? `<div class="small"><b>${t("Shipping address")}</b><br>${[a.name, a.address1, a.address2, [a.zip, a.city].filter(Boolean).join(" "), a.state, a.country && new Intl.DisplayNames([LOC], { type: "region" }).of(a.country)].filter(Boolean).map(esc).join("<br>")}</div>` : ""}</div></li>`;
+}
 function drawOrders() {
-  // an order is saved right before the payment, so one that was never paid stays out of the list
-  const l = ORDERS.filter(o => o.status !== "new"), box = $("#mOrders"); if (!box) return;
-  box.classList.toggle("hidden", !l.length);
-  const state = { paid: ["done", "Booked ✓"], production: ["new", "In production"], shipped: ["done", "Shipped"], canceled: ["late", "Cancelled"] };
-  box.innerHTML = `<h3>${t("Your orders")}</h3><ul class="list">${l.map(o => { const [c, s] = state[o.status] || state.paid;
-    return `<li><b>${esc(o.id.slice(0, 8).toUpperCase())}</b> <span class="pill ${c}">${t(s)}</span>
-      <div class="small">${(o.items || []).map(i => esc(itemText(i))).join("<br>")}</div>${o.pay ? `<div class="mute small">${t("Total")}: ${esc(eur(+o.pay.total))}</div>` : ""}
-      ${(o.track || []).filter(x => /^https:\/\//.test(x.url)).map(x => `<a class="small" href="${esc(x.url)}" target="_blank" rel="noopener">${t("Track your parcel")} →</a>`).join("<br>")}</li>`; }).join("")}</ul>`;
+  const l = bought(), box = $("#mOrders"); if (!box) return;
+  document.querySelectorAll("#miniShop .momine").forEach(b => { b.classList.toggle("hidden", !l.length); b.textContent = `${t("Your orders")} (${l.length})`; });
+  $("#mOrderList").innerHTML = l.map(orderCard).join("");
 }
 
 const say = (s, k) => { const m = $("#mMsg"); if (m) { m.textContent = s; m.className = "msg " + (k || ""); } };
@@ -184,22 +193,22 @@ const freeInfo = goods => { const f = freeFrom(LAND); return !f ? "" : `<div cla
   : t("Only {amount} to go for free shipping", { amount: `<b>${esc(eur(f - goods))}</b>` })}</p><span><i style="width:${Math.min(100, goods / f * 100)}%"></i></span></div>`; };
 const row = (a, b, c = "") => `<tr class="${c}"><td>${a}</td><td>${b}</td></tr>`;
 
-// "shop" with the products, "cart", or "address" with the payment
+// "shop" with the products, "cart", "address" with the payment, or "orders"
 let view = "shop";
 function go(v) {
   if (LOOK && v === "address") return;
   view = v; drawCart();
   const box = $("#miniShop"), top = v === "shop" && !sent ? $("#mShop") : box;
   if (box.getBoundingClientRect().top < 0 || v !== "shop") top.scrollIntoView({ block: "start" });
-  $(v === "address" ? "#mStepAddress h2" : v === "cart" ? "#mStepCart h2" : "#mShopCard h2").focus({ preventScroll: true });
+  $(v === "address" ? "#mStepAddress h2" : v === "cart" ? "#mStepCart h2" : v === "orders" ? "#mOrders h2" : "#mShopCard h2").focus({ preventScroll: true });
 }
 
 function drawCart() {
-  if ((!CART.length || !LAND) && view !== "shop") view = "shop";
+  if (view === "orders" ? !bought().length : !CART.length || !LAND) view = "shop";
   const bad = CART.some(i => noShip(i.p)); if (bad && view === "address") view = "cart"; // has to be removed first
   $('#mStepCart [data-go="address"]').disabled = bad || LOOK;
   $("#mShopCard").classList.toggle("hidden", view !== "shop");
-  $("#mOrders").classList.toggle("away", view !== "shop");
+  $("#mOrders").classList.toggle("hidden", view !== "orders");
   $("#mStepCart").classList.toggle("hidden", view !== "cart");
   $("#mStepAddress").classList.toggle("hidden", view !== "address");
   $("#mSent").classList.toggle("hidden", !sent); drawLand();
@@ -281,7 +290,7 @@ const order = (items, ship, oid) => { const p = paid(total(items, ship.country).
   return { uid: ME.uid, slug: ACC.slug, name: ACC.name, items, ship, order: oid, status: "new", t: fsM.serverTimestamp(), ...(c ? { credit: c, ...(p.v ? { voucher: p.v.id } : {}) } : {}) }; };
 function finished(free) {
   $("#mSent p").textContent = free ? t("Thanks!") : t("Thanks! Your order is in. It goes to print as soon as the payment is confirmed.");
-  DONE.push(ref.id); CART = []; pick = null; sent = true; $("#mAddress").innerHTML = ""; go("shop"); }
+  DONE.push(ref.id); CART = []; pick = null; sent = true; $("#mAddress").innerHTML = ""; drawOrders(); go("shop"); }
 
 function drawSum() {
   const s = total(CART, $("#m_country").value), p = paid(s.total || 0), free = s.total > 0 && !p.pay;

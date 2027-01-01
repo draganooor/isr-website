@@ -17,7 +17,7 @@
 // accepted, the calendar opens by itself. The texts are in guest/lang/ (gt).
 import { db, fsM, $, esc, upload, shrink, typeOf, safeName, setMsg, niceError } from "../portal/fb.js";
 import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
-import { t, LOC } from "./i18n.js?v=95";
+import { t, LOC } from "./i18n.js?v=96";
 import { t as gt } from "../guest/i18n.js?v=14";
 import { t as shopT } from "../gift/i18n.js?v=3";
 import { DAMAGED } from "../portal/mp3scan.js?v=1";
