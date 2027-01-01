@@ -27,7 +27,7 @@ The log of the sync job is public: never print names or addresses.
 
 The Printful key (private token of the store "ISR Mission Control", scopes orders and files, expires after two years) is in
 1Password, vault "ISR Server", never on GitHub.
-OPEN = False: only the test login can order, and only at resident/?shop=test (Dragan 29.12.2026); otherwise it sees what residents see. PREVIEW = True: all residents already see the shop and can try everything, without ordering (Dragan 29.12.2026)."""
+OPEN = False: only the test login can order (Dragan 01.01.2027). PREVIEW = True: all residents already see the shop and can try everything, without ordering (Dragan 29.12.2026)."""
 import datetime as dt, functools, html, http.server, io, json, math, os, secrets, shutil, subprocess, tempfile, threading, time
 from urllib.parse import quote, urlencode
 import requests
