@@ -1,5 +1,5 @@
 // Names of the articles, colours and sizes of the mini shop, for the shop (merch.js) and its emails (portal/merch-mail.js).
-import { colorOf } from "./merch-art.js?v=12";
+import { colorOf } from "./merch-art.js?v=13";
 
 export function names(t) {
   const label = k => ({ sticker: t("Stickers (pack of 10)"), mug: t("Mug"), cap: t("Cap"), shirt: t("T-shirt"), hoodie: t("Hoodie"), tote: t("Tote bag"), bucket: t("Bucket hat"), case: t("Phone case"),

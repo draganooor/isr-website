@@ -55,7 +55,7 @@ function webArgs(kind, args) {
     delete a.cfg.supporterLowLink; if (link) a.cfg.supporterHighLink = link; a.tier = "high";
   }
   if (kind === "gift-copy" && a.code) { delete a.code; delete a.card; }  // the code is worth money: only in the mail itself
-  if (kind === "new-year") delete a.unsub;  // the DJ's own unsubscribe link: only in the mail itself
+  if (kind === "new-year" || kind === "merch-open") delete a.unsub;  // the DJ's own unsubscribe link: only in the mail itself
   if (/^merch-/.test(kind)) { delete a.ship; delete a.track; }  // where the DJ lives stays in the mail itself
   return a;
 }

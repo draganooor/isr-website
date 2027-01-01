@@ -1,0 +1,25 @@
+name: Shop mail
+# "The ISR Shop is open" to all active Resident DJs (scripts/shop_mail.py). Only by hand; "count" sends nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      mode: {description: "count = nur prüfen und zählen, send = senden", type: choice, options: [count, send], default: count}
+concurrency: {group: shop-mail, cancel-in-progress: false}
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: pip install -q requests google-auth && npm i --silent --prefix /tmp/pw playwright-core
+      - run: (python -m http.server 8123 >/dev/null 2>&1 &) && sleep 2 && cd scripts && python -u shop_mail.py
+        env:
+          MODE: ${{ inputs.mode }}
+          PW: /tmp/pw/node_modules/playwright-core
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}

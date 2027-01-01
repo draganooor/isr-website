@@ -1,8 +1,8 @@
-// Artwork of the mini shop, chosen by Dragan on 26.12.2026: the logo in a ring of 36 stars (number 3 of his six versions), below it the DJ name in gold, and
+// Artwork of the mini shop, chosen by Dragan on 26.12.2026: the logo in a ring of 36 stars (number 3 of his six versions), below it the DJ name in white or black in its own font, and
 // RESIDENT on the back (on stickers, caps and bucket hats below the name, they can't be printed on the back). The logo and the place of
 // every star are fixed, please don't change them. One source for the pictures in Mission Control (resident/merch.js) and
 // for the print files (resident/merch/print.html, rendered with headless Chrome by scripts/merch_orders.py).
-// The DJ name is printed exactly as it is in Mission Control. Name font: Sofia Sans Extra Condensed (SIL Open Font License).
+// The DJ name is printed exactly as it is in Mission Control. Name font: Mona Sans, expanded black (number 8, chosen by Dragan on 01.01.2027), names with Greek or Cyrillic letters: Dela Gothic One (both SIL Open Font License).
 // resident/merch/*.webp: Printful's own product photos (backs of most shirts and hoodies: its photo of the white one, recoloured).
 // resident/merch/catalog.json: all colours, key -> [name, colour of the product, colour inside a mug], and Printful's variants.
 
@@ -23,7 +23,9 @@ const lum = hex => [.2126, .7152, .0722].reduce((a, w, i) => { const v = parseIn
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
 function tone(color) {
   const [d, l, e] = [DARK, LIGHT, DEEP].map(p => contrast(colorOf(color)[1], p.gold));
-  return ["white", "grey", "natural"].includes(color) ? LIGHT : Math.max(d, l) < 2.2 && e > Math.max(d, l) ? DEEP : d >= l ? DARK : LIGHT;
+  const gold = ["white", "grey", "natural"].includes(color) ? LIGHT : Math.max(d, l) < 2.2 && e > Math.max(d, l) ? DEEP : d >= l ? DARK : LIGHT;
+  // the DJ name is white, and black where white could hardly be seen (Dragan 01.01.2027)
+  return { ...gold, name: contrast(colorOf(color)[1], "#ffffff") >= 2.6 ? "#ffffff" : "#111111" };
 }
 // width x height of each print file in pixels, in the proportions of Printful's print areas
 export const FILES = { sticker: [1800, 1800], mug: [2700, 1050], cap: [1500, 600], shirt: [3600, 4800], hoodie: [4200, 4200], back: [3600, 4800],
@@ -37,11 +39,12 @@ export const FILES = { sticker: [1800, 1800], mug: [2700, 1050], cap: [1500, 600
   airpods: [1130, 1034], airpodsback: [1130, 1034], socks: [700, 1200], bandana: [4125, 4125] };
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const FACES = { latin: "U+0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2000-206F, U+20AC, U+2122", "latin-ext": "U+100-130, U+132-151, U+154-24F, U+1E00-1EFF",
-  greek: "U+370-3FF", cyrillic: "U+400-45F, U+490-491, U+2116" };
+const LATIN = "U+0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2000-206F, U+20AC, U+2122", CYRILLIC = "U+400-45F, U+490-491, U+2116";
+const FACES = [["ISR Name", "dj-latin", LATIN], ["ISR Name", "dj-latin-ext", "U+100-130, U+132-151, U+154-24F, U+1E00-1EFF"],
+  ["ISR Name 2", "dj2-latin", LATIN], ["ISR Name 2", "dj2-greek", "U+370-3FF"], ["ISR Name 2", "dj2-cyrillic", CYRILLIC]];
 let ready = null, ctx = null;
 export function loadFont() {
-  return ready = ready || Promise.all([fetch(new URL("./merch/catalog.json?v=5", import.meta.url)).then(r => r.json()).then(j => { COLORS = j.colors; }), Promise.all(Object.entries(FACES).map(([f, unicodeRange]) => new FontFace("ISR Name", `url(${new URL(`./merch/name-${f}.woff2`, import.meta.url)})`, { weight: "900", unicodeRange }).load()))
+  return ready = ready || Promise.all([fetch(new URL("./merch/catalog.json?v=5", import.meta.url)).then(r => r.json()).then(j => { COLORS = j.colors; }), Promise.all(FACES.map(([name, f, unicodeRange]) => new FontFace(name, `url(${new URL(`./merch/${f}.woff2`, import.meta.url)})`, { weight: "700", unicodeRange }).load()))
     .then(l => { l.forEach(f => document.fonts.add(f)); ctx = document.createElement("canvas").getContext("2d"); })]).catch(err => { ready = null; throw err; }); // the next call tries again
 }
 
@@ -50,16 +53,20 @@ let LOGO_ONLY = false;
 const star = ([x, y, r, c], p) => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" fill="${p.stars[c]}" d="M0 ${-r}Q${r * .13} ${-r * .13} ${r} 0Q${r * .13} ${r * .13} 0 ${r}Q${-r * .13} ${r * .13} ${-r} 0Q${-r * .13} ${-r * .13} 0 ${-r}Z"/>`;
 const resident = (x, y, w, p) => LOGO_ONLY ? "" : `<path transform="translate(${x} ${y}) scale(${w / 700})" fill="${p.gold}" stroke="${p.gold}" stroke-width="3.8" stroke-linejoin="round" d="${RESIDENT}"/>`;
 // the DJ name in one line, or in two when one line would get too small; y: upper edge of the capitals, k: size
+const SHARE = { O: "Ø", o: "ø" }; // some write these as a letter plus U+0338, which fonts can't place
 function djName(name, y, k, p, withResident) {
-  ctx.font = '900 100px "ISR Name", sans-serif';
-  const cap = 70, gap = 1.5, width = s => ctx.measureText(s).width + gap * ([...s].length - 1), size = (l, h) => Math.min(h * k / cap, ...l.map(s => 960 * k / width(s)));
+  name = name.replace(/([Oo])\u0338/g, (m, c) => SHARE[c]);
+  const fam = /[\u0370-\u045f\u0490\u0491]/.test(name) ? "ISR Name 2" : "ISR Name"; // names with Greek or Cyrillic letters: all of it in the similar second font
+  ctx.font = `700 100px "${fam}", sans-serif`;
+  const box = s => ctx.measureText(s), cap = box("H").actualBoundingBoxAscent, gap = 1.5, width = s => box(s).width + gap * ([...s].length - 1), size = (l, h) => Math.min(h * k / cap, ...l.map(s => 960 * k / width(s)));
   const words = name.trim().split(/\s+/); let lines = [words.join(" ")], s = size(lines, 165);
   if (s * cap < 102 * k && words.length > 1) { // the split with the shortest longer line
     const longer = l => Math.max(...l.map(width)), two = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(" "), words.slice(i + 1).join(" ")]).sort((a, b) => longer(a) - longer(b))[0], z = size(two, 118);
     if (z > s * 1.15) { lines = two; s = z; } }
-  const h = s * cap, step = h * 1.42, base = y + h + step * (lines.length - 1), r = Math.max(h, 90) * .6; // RESIDENT below the name: 60 % of its size
-  return { bottom: withResident ? base + h * .55 + r : base + h * .3, svg: lines.map((l, i) => `<text font-family="ISR Name, sans-serif" font-weight="900" font-size="${100 * s}" letter-spacing="${gap * s}" text-anchor="middle" x="${500 + gap * s / 2}" y="${y + h + i * step}" fill="${p.gold}">${esc(l)}</text>`).join("")
-    + (withResident ? resident(500 - r * 2.12, base + h * .55, r * 4.24, p) : "") };
+  const h = s * cap, last = s * box(lines[lines.length - 1]).actualBoundingBoxDescent, step = lines.length > 1 ? Math.max(h * 1.42, s * (box(lines[0]).actualBoundingBoxDescent + box(lines[1]).actualBoundingBoxAscent) + h * .2) : 0;
+  const base = y + h + step * (lines.length - 1), r = 99 * k, low = Math.max(80 * k, last + 45 * k); // RESIDENT below the name, always the same size (Dragan 01.01.2027)
+  return { bottom: withResident ? base + low + r : base + Math.max(h * .3, last), svg: lines.map((l, i) => `<text font-family="'${fam}', sans-serif" font-weight="700" font-size="${100 * s}" letter-spacing="${gap * s}" text-anchor="middle" x="${500 + gap * s / 2}" y="${y + h + i * step}" fill="${p.name}">${esc(l)}</text>`).join("")
+    + (withResident ? resident(500 - r * 2.12, base + low, r * 4.24, p) : "") };
 }
 // the logo with its ring of stars, 1000 x 1000
 const logo = p => `<path transform="translate(76.85 76.85) scale(.93)" fill="${p.gold}" fill-rule="evenodd" d="${LOGO}"/>${STARS.map(q => star(q, p)).join("")}`;
@@ -70,9 +77,9 @@ function bagBack(name, color, x, y, s) {
   return `<g transform="translate(${x} ${y + (s - n.bottom * k) / 2}) scale(${k})">${n.svg}</g>`;
 }
 // caps: the print area is only 2 in high, so the text is smaller and closer to get a larger logo (Dragan, 27.12.2026)
-const CAP = { withResident: true, k: .75, at: 865 };
+const CAP = { withResident: true, k: .75, at: 856 };
 // front, 1000 wide, placed with its upper edge at y, centred on x: scale at most max, never higher than h
-function front(name, color, x, y, max, h, { k = 1, withResident = false, at = 970, mid = false, low = true } = {}) { // mid: y is the centre
+function front(name, color, x, y, max, h, { k = 1, withResident = false, at = 905, mid = false, low = true } = {}) { // mid: y is the centre
   const p = tone(color);
   if (LOGO_ONLY) { // a little larger, on hats, mugs and so on in the middle of the place that logo and name take otherwise; clothes keep it at the top
     const s = Math.min(max, h / 1100), H = Math.min(h, max * (withResident ? 1240 : 1135) * k ** .7);
