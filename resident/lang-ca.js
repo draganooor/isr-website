@@ -855,4 +855,8 @@ export const T = [
 /*852*/ "Ja pots tancar aquesta pàgina i tornar a Mission Control.",
 /*853*/ "La pàgina de pagament és oberta. Quan hagis pagat, ho veuràs aquí.",
 /*854*/ "Demanat",
+/*855*/ "Oferta d'obertura",
+/*856*/ "Oferta d'obertura: {pct} % de descompte en tot",
+/*857*/ "Fins al {date}, mitjanit hora d'Eivissa.",
+/*858*/ "Pots fer servir l'oferta o un val, però no tots dos.",
 ];

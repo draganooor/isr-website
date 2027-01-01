@@ -855,4 +855,8 @@ export const T = [
 /*852*/ "Dabar gali uždaryti šį puslapį ir grįžti į Mission Control.",
 /*853*/ "Mokėjimo puslapis atidarytas. Kai tik sumokėsi, pamatysi tai čia.",
 /*854*/ "Užsakyta",
+/*855*/ "Atidarymo pasiūlymas",
+/*856*/ "Atidarymo pasiūlymas: {pct} % nuolaida viskam",
+/*857*/ "Iki {date}, vidurnakčio Ibisos laiku.",
+/*858*/ "Galima pasinaudoti arba pasiūlymu, arba kuponu, ne abiem.",
 ];

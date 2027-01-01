@@ -48,6 +48,9 @@ BLOCKED = "RU BY EC CU IR SY KP".split()
 # Net prices in cents. pack: pieces per unit; files: Printful's print area -> print file of resident/merch-art.js;
 # colors (resident/merch/catalog.json): colour -> size -> Printful variant id, only what Printful also makes in Europe. PLUS: surcharge for large sizes in cents.
 NAME_PART = 499  # the DJ name is included in the prices; with only the logo an article costs exactly this much less (Dragan 01.01.2027), see price()
+# opening offer (Dragan 01.01.2027): this many percent off the articles until Sunday 3 January, midnight on Ibiza; either the offer or a prize wheel
+# voucher, never both. Shown by resident/merch.js, which ends it by the clock. None: no offer
+PROMO = {"pct": 10, "until": 1799017200000}
 PLUS = {"2XL": 200, "3XL": 400, "4XL": 600, "5XL": 800}
 PRODUCTS = {
     "sticker": {"price": 4190, "pack": 10, "files": {"default": "sticker"}},  # kiss-cut 4x4 in, the background is part of the print
@@ -218,7 +221,7 @@ SHIP = {z: {k: [cents(a), cents(b) if b >= 100 else math.ceil(b / USD)] for k, (
 
 def shop_doc(client, ready):
     """public/merchShop, read by resident/merch.js (which works out the same total, see total())."""
-    return {"open": OPEN, "preview": PREVIEW, "ready": bool(ready), "clientId": client, "namePart": NAME_PART, "vat": VAT, "eu": EU, "blocked": BLOCKED, "zone": ZONE, "ship": SHIP, "parcel": PARCEL, "maxQty": MAX_QTY, "free": FREE,
+    return {"open": OPEN, "promo": PROMO, "preview": PREVIEW, "ready": bool(ready), "clientId": client, "namePart": NAME_PART, "vat": VAT, "eu": EU, "blocked": BLOCKED, "zone": ZONE, "ship": SHIP, "parcel": PARCEL, "maxQty": MAX_QTY, "free": FREE,
             "products": {k: {"price": p["price"], "pack": p["pack"], **{x: p[x] for x in ("noship", "zones") if p.get(x)},
                              # printed all over: the sizes are the same for every colour
                              **({"colors": [{"c": c} for c in p["colors"]], "sizes": sizes(k, next(iter(p["colors"].values())))} if p["same"] else
@@ -236,8 +239,8 @@ def sizes(k, v):
     return [{"s": z, "plus": plus(k, z)} for z in v]
 
 
-def total(items, country):
-    """{goods, ship, vat, total} in cents, or None when the order is not valid."""
+def total(items, country, pct=0):
+    """{goods, off, ship, vat, total} in cents, or None when the order is not valid. pct: percent off the articles (off)."""
     if not items or not isinstance(items, list) or len(items) > 20 or country in BLOCKED or len(str(country or "")) != 2:
         return None
     goods, pieces = 0, []
@@ -261,8 +264,20 @@ def total(items, country):
     ship = sum(first.values()) + sum(b * n for _, (_, b), n in pieces)
     if goods >= FREE[ZONE.get(country, "world")]:
         ship = 0
-    vat = (((goods + ship) * VAT + 50) // 100) if country in EU else 0
-    return {"goods": goods, "ship": ship, "vat": vat, "total": goods + ship + vat}
+    off = (goods * pct + 50) // 100
+    vat = (((goods - off + ship) * VAT + 50) // 100) if country in EU else 0
+    return {"goods": goods, "off": off, "ship": ship, "vat": vat, "total": goods - off + ship + vat}
+
+
+def order_total(o):
+    """total() of an order, with the opening offer if it was placed in time (an hour more for pages and clocks that run late)."""
+    pct = 0
+    if o.get("promo"):
+        t = when(o.get("t"))
+        if not PROMO or o.get("voucher") or not t or t.timestamp() * 1000 > PROMO["until"] + 3600000:
+            return None
+        pct = PROMO["pct"]
+    return total(o.get("items"), (o.get("ship") or {}).get("country"), pct)
 
 
 SPENT = ("paid", "production", "shipped")  # a cancelled order gives its credit back
@@ -376,7 +391,7 @@ def printful_order(s, oid, o, pay):
     to = {"name": a.get("name"), "address1": a.get("address1"), "address2": a.get("address2") or "", "city": a.get("city"),
           "state_code": a.get("state") or "", "country_code": a.get("country"), "zip": a.get("zip"), "phone": a.get("phone") or "", "email": a.get("email") or ""}
     return {"external_id": oid, "recipient": {k: v for k, v in to.items() if v}, "items": items,
-            "retail_costs": {"currency": "EUR", "shipping": f"{pay['ship'] / 100:.2f}", "tax": f"{pay['vat'] / 100:.2f}"}}
+            "retail_costs": {"currency": "EUR", "discount": f"{pay.get('off', 0) / 100:.2f}", "shipping": f"{pay['ship'] / 100:.2f}", "tax": f"{pay['vat'] / 100:.2f}"}}
 
 
 def cost(j):
@@ -397,8 +412,9 @@ def produce(fs, pf, oid, o, pay, now):
         c = cost(j)
         if c is None:
             return None  # costs not ready yet, next round
-        if c > pay["goods"] + pay["ship"]:
-            return problem(fs, oid, o, f"Printful verlangt {c / 100:.2f}, bezahlt sind netto {(pay['goods'] + pay['ship']) / 100:.2f} €. Liegt bei Printful als Entwurf.", now)
+        net = pay["goods"] - pay.get("off", 0) + pay["ship"]
+        if c > net:
+            return problem(fs, oid, o, f"Printful verlangt {c / 100:.2f}, bezahlt sind netto {net / 100:.2f} €. Liegt bei Printful als Entwurf.", now)
         j, err = pf.call("POST", f"/orders/@{oid}/confirm")
         if not j:
             return problem(fs, oid, o, f"Printful startet den Druck nicht: {err}", now)
@@ -479,7 +495,7 @@ def run(s, project):
                 continue
             if not OPEN and not (fs.get(f"access/{o.get('uid')}") or {}).get("test"):  # firestore.rules refuses these already
                 problem(fs, oid, o, "Bestellung, obwohl der Shop noch nicht offen ist. Bitte prüfen, ob etwas bezahlt wurde.", now); continue
-            pay = total(o.get("items"), (o.get("ship") or {}).get("country"))
+            pay = order_total(o)
             t = when(o.get("t")) or now
             credit = num(o.get("credit"))
             if not pay or not 0 <= credit <= pay["total"]:
@@ -560,7 +576,7 @@ def print_run(s, project, key):
 def card_link(fs, key, oid, o):
     """A Stripe payment link for exactly what is left to pay. The order carries it back to Mission Control."""
     from gifts import stripe
-    pay, credit = total(o.get("items"), (o.get("ship") or {}).get("country")), num(o.get("credit"))
+    pay, credit = order_total(o), num(o.get("credit"))
     if not pay or credit < 0 or pay["total"] - credit < 50:  # Stripe takes no less than 50 cents
         return fs.set(f"merchOrders/{oid}", {"payError": True})
     product = "isr-merch"
@@ -614,7 +630,7 @@ def card_round(fs, key, orders, looked, now):
 def new_prices(fs):
     """The shop shows other prices than this program knows: it is from before the last change."""
     live, own = fs.get("public/merchShop") or {}, shop_doc("", True)
-    return bool(live) and any(live.get(k) != own[k] for k in ("products", "namePart", "ship", "free", "parcel", "zone", "eu", "vat"))
+    return bool(live) and any(live.get(k) != own[k] for k in ("promo", "products", "namePart", "ship", "free", "parcel", "zone", "eu", "vat"))
 
 
 def card_run(s, project, key, cr, hours=6):
