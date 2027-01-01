@@ -232,7 +232,7 @@ function addressForm() {
     <label class="mcredit hidden" id="mCredit"><input type="checkbox" checked> <span></span></label><div id="mSum"></div>
     <p class="mute small hidden" id="mCustoms">${t("Outside the EU, customs fees may apply on delivery.")}</p>
     <p class="mute small">${t("Everything is made only for you, so we can't take it back or exchange it. If something arrives damaged or misprinted, write to residents@ibizastardustradio.com.")}</p>
-    <button type="button" class="btn paycard hidden" id="mCard" aria-label="${esc(t("Pay by card"))}">${payIcons()}</button><div id="mPP" style="max-width:360px;margin-top:12px"></div><button type="button" class="btn hidden" id="mFree">${t("Order now")}</button><p class="msg" id="mMsg" role="status"></p>`;
+    ${payWallet ? `<button type="button" class="btn paycard hidden" data-stripe aria-label="${payWallet === "apple-pay" ? "Apple Pay" : "Google Pay"}"><img src="../img/pay/${payWallet}.svg" alt="" class="wal"></button>` : ""}<button type="button" class="btn ghost paycard hidden" data-stripe id="mCard" aria-label="${esc(t("Pay by card"))}">${payIcons()}</button><div id="mPP" style="max-width:360px;margin-top:12px"></div><button type="button" class="btn hidden" id="mFree">${t("Order now")}</button><p class="msg" id="mMsg" role="status"></p>`;
   const states = keep => { const c = $("#m_country").value, l = STATES[c];
     $("#mState").classList.toggle("hidden", !l);
     $("#m_state").innerHTML = l ? `<option value=""></option>` + l.split(" ").map(x => `<option${keep === x ? " selected" : ""}>${x}</option>`).join("") : "";
@@ -246,24 +246,26 @@ function addressForm() {
     try { ref = fsM.doc(fsM.collection(db, "merchOrders")); await fsM.setDoc(ref, order(CART.map(i => ({ ...i })), to, "")); finished(true); }
     catch (err) { b.disabled = false; say(t("Could not load right now. Please try again later."), "err"); }
   });
-  $("#mCard").addEventListener("click", cardPay);
+  stripeBtns().forEach(b => b.addEventListener("click", cardPay));
   const box = $("#mPP");
   // card payments only while the Mac mini is there to make the payment link (scripts/merch_orders.py card_run)
   fsM.getDoc(fsM.doc(db, "public", "merchCard")).then(d => { const seen = d.data()?.seen; CARD = !!seen && Date.now() - seen.toMillis() < 6 * 6e4; }, () => { CARD = false; })
     .then(() => { if ($("#mPP") === box) { drawSum(); paypal(); } });
 }
 
-// Stripe shows Apple Pay only in Safari / on iOS and Google Pay only in Chromium browsers, so only show the one that can work here (like gift/gift.js)
-const payWallet = window.ApplePaySession || /iPhone|iPad/.test(navigator.userAgent) ? "apple-pay" : /Chrome\//.test(navigator.userAgent) ? "google-pay" : "";
-const payIcons = () => [payWallet, "visa", "mastercard", "amex", "diners", "discover", "jcb", "unionpay"].filter(Boolean)
-  .map(n => `<img src="../img/pay/${n}.svg" alt=""${n === payWallet ? ' class="wal"' : ""}>`).join("");
+// The cheapest way for us on top (Dragan 01.01.2027): Apple Pay on iPhone and iPad or Google Pay on Android, then card, then PayPal. The first
+// two both open Stripe's page for this order, which has the button of the wallet on top.
+const payWallet = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? "apple-pay"
+  : /Android/.test(navigator.userAgent) && /Chrome\//.test(navigator.userAgent) ? "google-pay" : "";
+const payIcons = () => ["visa", "mastercard", "amex", "diners", "discover", "jcb", "unionpay"].map(n => `<img src="../img/pay/${n}.svg" alt="">`).join("");
+const stripeBtns = () => document.querySelectorAll("#mAddress [data-stripe]");
 
 // The order is saved first; the Mac mini answers within seconds with a payment link for exactly this order (order.payUrl). In the browser
 // Stripe's page replaces this one and comes back to paid.html; our apps open it in Safari or Chrome, this page stays and sees the payment.
 async function cardPay() {
-  const to = address(), b = $("#mCard"); if (!to || !CART.length) return;
+  const to = address(), lock = on => stripeBtns().forEach(b => { b.disabled = on; }); if (!to || !CART.length) return;
   const items = CART.map(i => ({ ...i })), doc = { ...order(items, to, ""), card: true }, same = JSON.stringify([items, to, doc.credit, doc.voucher]);
-  b.disabled = true; say(t("Loading…"));
+  lock(true); say(t("Loading…"));
   try {
     if (open?.same !== same) { // the same order again after going back: same link, so it can't be paid twice
       open?.off(); const o = open = { same, off() {} };
@@ -274,7 +276,7 @@ async function cardPay() {
     location.href = `${open.url}?prefilled_email=${encodeURIComponent(ME.email || "")}`;
     say(t("The payment page is open. As soon as you have paid, you will see it here."));
   } catch (err) { console.error(err); open?.off(); open = null; say(t("Could not load right now. Please try again later."), "err"); }
-  b.disabled = false;
+  lock(false);
 }
 
 const order = (items, ship, oid) => { const p = paid(total(items, ship.country).total), c = p.off + p.credit;
@@ -286,7 +288,7 @@ function finished(free) {
 function drawSum() {
   const s = total(CART, $("#m_country").value), p = paid(s.total || 0), free = s.total > 0 && !p.pay;
   $("#mCredit").classList.toggle("hidden", !wallet()); $("#mCredit span").textContent = `${t("Pay with my credit")} (${eur(wallet())})`;
-  $("#mPP").classList.toggle("hidden", free); $("#mCard").classList.toggle("hidden", free || !CARD || !SHOP.ready || !(p.pay >= 50)); $("#mFree").classList.toggle("hidden", !free || !SHOP.ready);
+  $("#mPP").classList.toggle("hidden", free); stripeBtns().forEach(b => b.classList.toggle("hidden", free || !CARD || !SHOP.ready || !(p.pay >= 50))); $("#mFree").classList.toggle("hidden", !free || !SHOP.ready);
   $("#mSum").innerHTML = freeInfo(s.goods) + `<table class="msum">${row(t("Subtotal"), esc(eur(s.goods)))}${s.total == null ? "" : row(t("Shipping"), esc(eur(s.ship)))
     + (s.vat ? row(t("VAT {pct}%", { pct: SHOP.vat }), esc(eur(s.vat)), "mute") : "") + row(t("Total"), esc(eur(s.total)), "sum") + (p.v ? row(esc(vName(p.v)), "−" + esc(eur(p.off))) : "") + (p.credit ? row(t("Your credit"), "−" + esc(eur(p.credit))) : "") + (p.pay < s.total ? row(t("To pay"), esc(eur(p.pay)), "sum") : "")}</table>`;
 }

@@ -157,7 +157,7 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 .mprod h3{margin-top:4px}
 .mprice{margin:0}.mnamep{font-size:.85em;font-weight:400;opacity:.75}
 .paycard{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;max-width:360px;min-height:46px;margin:14px 0 0;padding:0 12px}
-.paycard.hidden{display:none}.paycard img{display:block;flex:0 1 30px;min-width:0;width:30px;height:auto}.paycard img.wal{flex-basis:44px;width:44px;margin-inline-end:3px}
+.paycard.hidden{display:none}.paycard img{display:block;flex:0 1 30px;min-width:0;width:30px;height:auto}.paycard img.wal{flex:0 0 52px;width:52px}
 .mprod>.btn{margin-top:auto}
 .mline{display:grid;grid-template-columns:84px 1fr auto 84px;gap:6px 14px;align-items:center}
 .mthumb{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.mthumb svg{display:block;direction:ltr}
