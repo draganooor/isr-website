@@ -3,14 +3,14 @@
 import { render } from "./guest-mail.js?v=5";
 import { localeOf } from "./mail-text.js?v=3";
 import { names } from "../resident/merch-names.js?v=3";
-import { KEYS } from "../resident/lang-keys.js?v=88";
+import { KEYS } from "../resident/lang-keys.js?v=89";
 
 const SIX = ["de", "es", "it", "fr", "pt", "nl"], MAPS = {};
 export async function loadShopLang(lang) {
   if (lang === "en" || MAPS[lang]) return;
   try {
-    if (SIX.includes(lang)) { const { STR } = await import("../resident/lang.js?v=90"); MAPS[lang] = Object.fromEntries(Object.entries(STR).map(([k, r]) => [k, r[SIX.indexOf(lang)]])); }
-    else { const { T } = await import(`../resident/lang-${lang}.js?v=87`); MAPS[lang] = Object.fromEntries(KEYS.map((k, i) => [k, T[i]])); }
+    if (SIX.includes(lang)) { const { STR } = await import("../resident/lang.js?v=91"); MAPS[lang] = Object.fromEntries(Object.entries(STR).map(([k, r]) => [k, r[SIX.indexOf(lang)]])); }
+    else { const { T } = await import(`../resident/lang-${lang}.js?v=88`); MAPS[lang] = Object.fromEntries(KEYS.map((k, i) => [k, T[i]])); }
   } catch (e) { console.error("shop language", lang, "not loaded, English instead"); }
 }
 const words = lang => (s, vars = {}) => ((MAPS[lang] || {})[s] || s).replace(/\{(\w+)\}/g, (m, k) => k in vars ? vars[k] : m);

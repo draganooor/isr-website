@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "O enganxa un enllaç d'Instagram",
 /*848*/ "Això no és un enllaç a una publicació d'Instagram.",
 /*849*/ "Obre a Instagram",
+/*850*/ "incl. {amount} per la impressió del teu nom",
 ];

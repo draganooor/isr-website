@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "Vagy illessz be egy Instagram-linket",
 /*848*/ "Ez nem egy Instagram-poszt linkje.",
 /*849*/ "Megnyitás az Instagramon",
+/*850*/ "a neved nyomtatásáért {amount} benne van az árban",
 ];

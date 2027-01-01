@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "Või kleebi Instagrami link",
 /*848*/ "See ei ole Instagrami postituse link.",
 /*849*/ "Ava Instagramis",
+/*850*/ "sh {amount} sinu nime trüki eest",
 ];

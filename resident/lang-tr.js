@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "Ya da bir Instagram bağlantısı yapıştır",
 /*848*/ "Bu, bir Instagram gönderisinin bağlantısı değil.",
 /*849*/ "Instagram'da aç",
+/*850*/ "adının baskısı için {amount} dahil",
 ];

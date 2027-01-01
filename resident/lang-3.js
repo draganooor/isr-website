@@ -651,4 +651,5 @@ export const S3 = {
 "Or paste an Instagram link": ["Oder einen Instagram-Link einfügen", "O pega un enlace de Instagram", "Oppure incolla un link di Instagram", "Ou colle un lien Instagram", "Ou cola um link do Instagram", "Of plak een Instagram-link"],
 "This is not a link to an Instagram post.": ["Das ist kein Link zu einem Instagram-Post.", "Esto no es un enlace a una publicación de Instagram.", "Questo non è un link a un post di Instagram.", "Ce n'est pas un lien vers un post Instagram.", "Isto não é um link para uma publicação do Instagram.", "Dit is geen link naar een Instagram-post."],
 "Open in Instagram": ["In Instagram öffnen", "Abrir en Instagram", "Apri in Instagram", "Ouvrir dans Instagram", "Abrir no Instagram", "Openen in Instagram"],
+"incl. {amount} for your name print": ["inkl. {amount} für den Namensdruck", "incl. {amount} por imprimir tu nombre", "incl. {amount} per la stampa del tuo nome", "dont {amount} pour l'impression de ton nom", "incl. {amount} pela impressão do teu nome", "incl. {amount} voor het printen van je naam"],
 };

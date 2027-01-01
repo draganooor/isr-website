@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "Ali prilepi povezavo z Instagrama",
 /*848*/ "To ni povezava do objave na Instagramu.",
 /*849*/ "Odpri v Instagramu",
+/*850*/ "vklj. {amount} za tisk tvojega imena",
 ];

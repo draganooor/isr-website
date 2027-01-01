@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "Nebo vlož odkaz z Instagramu",
 /*848*/ "Tohle není odkaz na příspěvek na Instagramu.",
 /*849*/ "Otevřít v Instagramu",
+/*850*/ "vč. {amount} za potisk tvým jménem",
 ];

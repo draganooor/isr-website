@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "Ose ngjit një link nga Instagram",
 /*848*/ "Ky nuk është link i një postimi në Instagram.",
 /*849*/ "Hap në Instagram",
+/*850*/ "përfshirë {amount} për printimin e emrit tënd",
 ];

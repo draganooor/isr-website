@@ -850,4 +850,5 @@ export const T = [
 /*847*/ "또는 Instagram 링크 붙여넣기",
 /*848*/ "Instagram 게시물 링크가 아닙니다.",
 /*849*/ "Instagram에서 열기",
+/*850*/ "이름 인쇄비 {amount} 포함",
 ];
