@@ -43,9 +43,8 @@ const noShip = p => { const x = SHOP.products[p]; return (x.noship || []).includ
 function setLand(c) { LAND = c; try { localStorage.setItem("isr-merch-land", c); } catch (e) { /* private window */ } }
 function drawLand() { const f = freeFrom(LAND); $("#mLand").value = LAND; $("#mLandFree").innerHTML = f ? t("Free shipping from {amount}.", { amount: `<b>${esc(eur(f))}</b>` }) : ""; }
 
-// net price of one unit: the published one is for the logo alone, with the DJ name it costs SHOP.nameUp % more, rounded to the nearest .90
-// (Dragan 01.01.2027; the same in scripts/merch_orders.py price())
-const priceOf = (p, plus, logo) => { const c = SHOP.products[p].price + plus; return logo || !SHOP.nameUp ? c : Math.floor((c * (100 + SHOP.nameUp) - 4000) / 10000) * 100 + 90; };
+// net price of one unit: the published one is for the logo alone, with the DJ name it costs SHOP.nameAdd more (the same in scripts/merch_orders.py price())
+const priceOf = (p, plus, logo) => SHOP.products[p].price + plus + (logo ? 0 : SHOP.nameAdd || 0);
 function total(items, country) {
   const goods = items.reduce((a, i) => a + priceOf(i.p, sizesOf(i.p, i.color).find(s => s.s === i.size).plus, i.logo) * i.qty, 0);
   if (!country) return { goods };
@@ -96,7 +95,7 @@ export async function startMerch(me, acc, unsub) {
       <div class="mcolors" role="group" aria-label="${esc(label(k))}">${p.colors.filter((x, i) => !few || i < FEW).map(x => `<button type="button" data-color="${x.c}" style="--c:${swatch(x.c)}" title="${esc(colorName(x.c))}" aria-label="${esc(colorName(x.c))}" aria-pressed="${x.c === color}"></button>`).join("")}${few ? `<button type="button" class="more" data-more aria-expanded="false">+${p.colors.length - FEW}</button>` : ""}</div>
       <p class="mute small mcname">${esc(colorName(color))}</p>
       ${k === "case" ? modelPick(z, size) : z.length > 1 ? `<select data-size aria-label="${esc(mustPick(k) || t("Size"))}">${mustPick(k) ? `<option value="">${esc(mustPick(k))}</option>` : ""}${z.map(s => `<option value="${esc(s.s)}"${s === cur ? " selected" : ""}>${esc(sizeName(k, s.s))}${s.plus ? ` (+${esc(eur(priceOf(k, s.plus, logo) - priceOf(k, 0, logo)))})` : ""}</option>`).join("")}</select>` : ""}
-      <label class="mcredit"><input type="checkbox" data-logo${logo ? " checked" : ""}> <span>${t("Only the logo, without my DJ name")}${SHOP.nameUp ? ` <span class="mlogop">(${esc(eur(priceOf(k, cur?.plus || 0, true)))})</span>` : ""}</span></label>
+      <label class="mcredit"><input type="checkbox" data-logo${logo ? " checked" : ""}> <span>${t("Only the logo, without my DJ name")}${SHOP.nameAdd ? ` <span class="mlogop">(${esc(eur(priceOf(k, cur?.plus || 0, true)))})</span>` : ""}</span></label>
       <button type="button" class="btn" data-add>${t("Add to cart")}</button><p class="small mnote" role="status"></p>`; };
   // one grid per category, built when it is opened for the first time, so only its pictures are loaded and every choice stays
   const cats = Object.keys(CATS).filter(c => CATS[c].some(k => SHOP.products[k]));

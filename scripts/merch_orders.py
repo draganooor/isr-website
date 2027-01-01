@@ -41,7 +41,7 @@ BLOCKED = "RU BY EC CU IR SY KP".split()
 
 # Net prices in cents. pack: pieces per unit; files: Printful's print area -> print file of resident/merch-art.js;
 # colors (resident/merch/catalog.json): colour -> size -> Printful variant id, only what Printful also makes in Europe. PLUS: surcharge for large sizes in cents.
-NAME_UP = 20  # with the DJ name an article costs this much more, in percent (Dragan 01.01.2027), see price()
+NAME_ADD = 300  # with the DJ name every article costs 2.99 € more, rounded so that the price ends in .90 again, so 3 € (Dragan 01.01.2027), see price()
 PLUS = {"2XL": 200, "3XL": 400, "4XL": 600, "5XL": 800}
 PRODUCTS = {
     "sticker": {"price": 3690, "pack": 10, "files": {"default": "sticker"}},  # kiss-cut 4x4 in, the background is part of the print
@@ -212,7 +212,7 @@ SHIP = {z: {k: [cents(a), cents(b) if b >= 100 else math.ceil(b / USD)] for k, (
 
 def shop_doc(client, ready):
     """public/merchShop, read by resident/merch.js (which works out the same total, see total())."""
-    return {"open": OPEN, "preview": PREVIEW, "ready": bool(ready), "clientId": client, "nameUp": NAME_UP, "vat": VAT, "eu": EU, "blocked": BLOCKED, "zone": ZONE, "ship": SHIP, "parcel": PARCEL, "maxQty": MAX_QTY, "free": FREE,
+    return {"open": OPEN, "preview": PREVIEW, "ready": bool(ready), "clientId": client, "nameAdd": NAME_ADD, "vat": VAT, "eu": EU, "blocked": BLOCKED, "zone": ZONE, "ship": SHIP, "parcel": PARCEL, "maxQty": MAX_QTY, "free": FREE,
             "products": {k: {"price": p["price"], "pack": p["pack"], **{x: p[x] for x in ("noship", "zones") if p.get(x)},
                              # printed all over: the sizes are the same for every colour
                              **({"colors": [{"c": c} for c in p["colors"]], "sizes": sizes(k, next(iter(p["colors"].values())))} if p["same"] else
@@ -220,10 +220,10 @@ def shop_doc(client, ready):
 
 
 def price(item):
-    """Net price of one unit in cents. PRODUCTS has the price with only the logo on it; with the DJ name NAME_UP % more, rounded to the
-    nearest .90 (Dragan 01.01.2027). resident/merch.js priceOf() works out the same."""
+    """Net price of one unit in cents. PRODUCTS has the price with only the logo on it; with the DJ name NAME_ADD more.
+    resident/merch.js priceOf() works out the same."""
     c = PRODUCTS[item["p"]]["price"] + plus(item["p"], item.get("size") or "")
-    return c if logo_only(item) else (c * (100 + NAME_UP) - 4000) // 10000 * 100 + 90
+    return c if logo_only(item) else c + NAME_ADD
 
 
 def sizes(k, v):
