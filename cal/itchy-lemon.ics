@@ -8,6 +8,23 @@ X-WR-CALDESC:Upcoming shows of Itchy Lemon on Ibiza Stardust Radio
 X-PUBLISHED-TTL:PT3H
 REFRESH-INTERVAL;VALUE=DURATION:PT3H
 BEGIN:VEVENT
+UID:itchy-lemon-20270112T1300@ibizastardustradio
+DTSTAMP:20261113T120000Z
+DTSTART:20270112T120000Z
+DTEND:20270112T130000Z
+SUMMARY:Itchy Lemon on Ibiza Stardust Radio
+DESCRIPTION:Listen live: https://ibizastardustradio.com/\nPlanned. The sho
+ w is confirmed on the Monday of its week.
+URL:https://ibizastardustradio.com/#dj-itchy-lemon
+LOCATION:https://ibizastardustradio.com/
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT15M
+DESCRIPTION:Itchy Lemon starts in 15 minutes
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:itchy-lemon-20270208T0800@ibizastardustradio
 DTSTAMP:20261210T070000Z
 DTSTART:20270208T070000Z
