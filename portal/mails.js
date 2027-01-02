@@ -32,7 +32,7 @@ const MAKE = { accept: cfgMail(guestMail), decline: cfgMail(declineMail), suppor
   password: passwordMail, "access-declined": requestDeclineMail, declined: declinedMail, extraSlot: extraSlotMail, photo2: photoStandardMail, announce: announceMail, "new-year": newYearMail, gift: giftMail, "gift-copy": giftCopyMail, "agency-request": agencyRequestMail };
 // the shop's mails bring the texts of Mission Control along, so they are only loaded when one is made
 async function loadLang(kind, lang) {
-  if (/^merch-/.test(kind) && !MAKE[kind]) { SHOP = await import("./merch-mail.js?v=10"); MAKE["merch-paid"] = SHOP.merchPaidMail; MAKE["merch-sent"] = SHOP.merchSentMail; MAKE["merch-open"] = SHOP.merchOpenMail; }
+  if (/^merch-/.test(kind) && !MAKE[kind]) { SHOP = await import("./merch-mail.js?v=11"); MAKE["merch-paid"] = SHOP.merchPaidMail; MAKE["merch-sent"] = SHOP.merchSentMail; MAKE["merch-open"] = SHOP.merchOpenMail; }
   await Promise.all([loadMailLang(lang), SHOP && /^merch-/.test(kind) && SHOP.loadShopLang(lang)]);
 }
 let SHOP = null;

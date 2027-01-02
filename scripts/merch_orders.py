@@ -57,7 +57,7 @@ PRODUCTS = {
     "mug": {"price": 2490, "pack": 1, "files": {"default": "mug"}},           # glossy 11 oz: black, white, white with a coloured inside
     # Yupoong 6245CM. Printed (DTFlex), the logo is too fine for embroidery; a printed cap can't have anything on the back.
     "cap": {"price": 3990, "pack": 1, "files": {"front_dtf_hat": "cap"}},
-    "shirt": {"price": 3990, "pack": 1, "files": {"front": "shirt", "back": "back"}},    # Bella + Canvas 3001
+    "shirt": {"price": 3990, "pack": 1, "files": {"front": "shirt", "back": "shirtback"}},  # Bella + Canvas 3001
     "hoodie": {"price": 6490, "pack": 1, "files": {"front": "hoodie", "back": "back"}},  # Gildan 18500
     "tote": {"price": 3690, "pack": 1, "files": {"front": "tote", "back": "toteback"}},  # Econscious EC8000
     "bucket": {"price": 4490, "pack": 1, "files": {"front_dtf_hat": "bucket"}},          # Stanley/Stella STAU893
@@ -135,7 +135,7 @@ def files(item):
     if item["p"] == "case" and str(item.get("size")).startswith("Samsung"):
         return {"default": "cases"}
     if logo_only(item):  # nothing on the back
-        return {a: f for a, f in p["files"].items() if f not in ("back", "toteback")} if "bysize" not in p else p["bysize"].get(item.get("size") or "", p["files"])
+        return {a: f for a, f in p["files"].items() if f not in ("back", "shirtback", "toteback")} if "bysize" not in p else p["bysize"].get(item.get("size") or "", p["files"])
     return p.get("bysize", {}).get(item.get("size") or "", p["files"])
 
 
