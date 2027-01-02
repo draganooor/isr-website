@@ -66,7 +66,7 @@ h2{font-size:22px;font-weight:300;margin:34px 0 8px}
 #next li{border-top:1px solid var(--line);padding:10px 0;font-size:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 18px;list-style:none;padding:0;margin:34px 0 0}
 .grid a{text-decoration:none;font-size:16px;line-height:1.35;display:block;overflow-wrap:anywhere}
-.grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 0;border-radius:12px;background:#17140f;margin-bottom:8px}
+.grid img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 25%;border-radius:12px;background:#17140f;margin-bottom:8px}
 @media(max-width:700px){.dj{grid-template-columns:minmax(0,1fr);gap:26px}body{font-size:17px}}`;
 // the Plausible block every page carries (same as in build_articles.py)
 const STATS = fs.readFileSync(at("scripts/build_articles.py"), "utf8").match(/<script async src="https:\/\/plausible[\s\S]*?<\/script>\n<script>[\s\S]*?<\/script>/)[0].replaceAll("{{", "{").replaceAll("}}", "}");
