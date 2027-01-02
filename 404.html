@@ -10,7 +10,7 @@
 (async () => {
   const norm = s => decodeURIComponent(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "");
   const parts = location.pathname.split("/").filter(Boolean);
-  const last = norm(parts[parts.length - 1]), first = norm(parts[0]);
+  const last = norm((parts[parts.length - 1] || "").replace(/^(.*[a-z].*)-\d+$/i, parts[0] === "team" ? "$1" : "$&")), first = norm(parts[0]); // old site: /team/<name>-<number>
   const SECTIONS = { schedule: "/#schedule", program: "/#schedule", programme: "/#schedule", sendeplan: "/#schedule",
     guest: "/guest/", guests: "/guest/", submit: "/guest/", join: "/join/", residency: "/join/", resident: "/resident/",
     login: "/resident/", legal: "/legal/", impressum: "/legal/", imprint: "/legal/", privacy: "/legal/", terms: "/terms/" };
