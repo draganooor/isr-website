@@ -92,7 +92,8 @@ function front(name, color, x, y, max, h, { k = 1, withResident = false, at = 90
 }
 // T-shirt (Dragan, 02.01.2027): only the logo on the front, a little lower than on the other clothes; DJ name above a smaller RESIDENT on the back. 3600 x 4800
 // colours of its own: logo and RESIDENT (gold), stars, name
-const SHIRT = { black: { name: DARK.stars[1] }, white: { gold: "#3f1a6e", stars: ["#3f1a6e", "#7b52ad"], name: "#111111" }, navy: { gold: "#ffffff", stars: ["#ffffff", "#ffffff"], name: DARK.gold } };
+const SHIRT = { black: { name: DARK.stars[1] }, white: { gold: "#3f1a6e", stars: ["#3f1a6e", "#7b52ad"], name: "#111111" }, navy: { gold: "#ffffff", stars: ["#ffffff", "#ffffff"], name: DARK.gold },
+  grey: { gold: "#ffffff", stars: ["#ffffff", "#ffffff"], name: LIGHT.gold } };
 const shirtTone = c => ({ ...tone(c), ...SHIRT[c] });
 const shirtFront = c => `<g transform="translate(0 450) scale(3.6) translate(50 -50) scale(.9)">${logo(shirtTone(c))}</g>`;
 function shirtBack(name, c) {
