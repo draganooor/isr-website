@@ -2,7 +2,7 @@
 // (02.01.2027). The profiles on the main page live behind "#dj-<slug>", which search engines don't treat as pages and which
 // shows no DJ photo when the link is shared.
 // Which residents get a page is decided by site-residents.js, the same file the website uses: a page appears when the
-// profile shows on the site and is removed when it is hidden. Runs every hour in the "DJ calendars" GitHub Action.
+// profile shows on the site and is removed when it is hidden. Runs every hour in the "DJ pages" GitHub Action.
 // Usage: node scripts/build_dj_pages.mjs
 import fs from "node:fs";
 import path from "node:path";
@@ -114,7 +114,7 @@ fetch("../../upcoming.json").then(r => r.json()).then(u => {
 
 function djPage(r) {
   const url = `${SITE}/dj/${r.slug}/`, img = photo(r), L = links(r);
-  const same = Object.values(L).filter(u => /^https:\/\/[^\s"'<>]+$/.test(u || ""));
+  const same = Object.values(L).filter(u => /^https:\/\/[^\s"'<>]+$/.test(u || "")).sort(); // fixed order: Firestore returns the links in a different order every time
   return head({ title: `${r.name} · Resident DJ on Ibiza Stardust Radio`, desc: short(bio(r), 155), url, image: abs(img), up: "../../", type: "profile",
     data: { "@context": "https://schema.org", "@type": "ProfilePage", url, mainEntity: { "@type": "Person", name: r.name, jobTitle: "DJ", description: short(bio(r), 300), image: abs(img), url, ...(same.length ? { sameAs: same } : {}), affiliation: { "@type": "RadioStation", name: "Ibiza Stardust Radio", url: SITE + "/" } } } })
     + `<a class="back" href="../">← All resident DJs</a>
