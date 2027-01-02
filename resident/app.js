@@ -1091,7 +1091,7 @@ function openMerch() {
     try { seen = localStorage.getItem(k); localStorage.setItem(k, day); } catch (e) {}
     if (seen !== day) logActivity("open", "ISR Shop geöffnet");
   }
-  if (!GUEST && acc) import("./merch.js?v=33").then(m => { merchMod = m; return m.startMerch(me, acc, unsub); })
+  if (!GUEST && acc) import("./merch.js?v=34").then(m => { merchMod = m; return m.startMerch(me, acc, unsub); })
     .catch(err => { console.error(err); const p = $("#miniShop p[role=status]"); if (p) p.textContent = t("Could not load right now. Please try again later."); });
 }
 document.querySelector('[data-tab="merch"]').addEventListener("click", openMerch);

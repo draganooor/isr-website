@@ -2,7 +2,7 @@
 // comes with the tracking links. Articles and sums are worded like in the shop, with the texts of Mission Control (resident/lang*.js).
 import { render } from "./guest-mail.js?v=6";
 import { localeOf } from "./mail-text.js?v=3";
-import { names } from "../resident/merch-names.js?v=5";
+import { names } from "../resident/merch-names.js?v=6";
 import { KEYS } from "../resident/lang-keys.js?v=93";
 
 const SIX = ["de", "es", "it", "fr", "pt", "nl"], MAPS = {};

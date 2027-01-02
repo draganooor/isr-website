@@ -58,7 +58,7 @@ PRODUCTS = {
     # Yupoong 6245CM. Printed (DTFlex), the logo is too fine for embroidery; a printed cap can't have anything on the back.
     "cap": {"price": 3990, "pack": 1, "files": {"front_dtf_hat": "cap"}},
     "shirt": {"price": 3990, "pack": 1, "files": {"front": "shirt", "back": "shirtback"}},  # Bella + Canvas 3001
-    "hoodie": {"price": 6490, "pack": 1, "files": {"front": "hoodie", "back": "back"}},  # Gildan 18500
+    "hoodie": {"price": 6490, "pack": 1, "files": {"front": "hoodie", "back": "hoodieback"}},  # Gildan 18500
     "tote": {"price": 3690, "pack": 1, "files": {"front": "tote", "back": "toteback"}},  # Econscious EC8000
     "bucket": {"price": 4490, "pack": 1, "files": {"front_dtf_hat": "bucket"}},          # Stanley/Stella STAU893
     # Tough Case, matte (601 iPhone, 686 Samsung). The size is the phone model, the colour is part of the print. Printful does not deliver it everywhere.
@@ -70,15 +70,15 @@ def add(k, price, area, kind, **more):
     PRODUCTS[k] = {"price": price, "pack": 1, "files": area if isinstance(area, dict) else {area: kind}, **more}
 
 
-# Everything else at Printful that takes the logo and is made in Europe (Dragan, 27.12.2026). Clothes are printed on the front only.
+# Everything else at Printful that takes the logo and is made in Europe (Dragan, 27.12.2026). Most clothes are printed on the front only.
 # bysize: print file by size; plus: surcharges in cents instead of PLUS; options: what Printful wants to know about sewn articles.
 SEWN = {"options": [{"id": "stitch_color", "value": "white"}]}
 add("sweatshirt", 4490, "front", "chest")        # Gildan 18000
 add("longsleeve", 4190, "front", "chest")        # Bella + Canvas 3501
-add("oversized", 3990, "front", "chest")         # Stanley/Stella SATU020
+add("oversized", 3990, {"front": "shirt", "back": "shirtback"}, None)         # Stanley/Stella SATU020
 add("polo", 4190, "chest_left_dtf", "polo")      # SOL'S 11362
 add("tank", 3490, "front", "chestw")             # Bella + Canvas 3480
-add("womentee", 3490, "front", "chestw")         # Stanley/Stella SATW002
+add("womentee", 3490, {"front": "women", "back": "womenback"}, None)         # Stanley/Stella SATW002
 add("croptop", 3490, "front", "crop")            # AS Colour 4062
 add("crophoodie", 6490, "front", "crop")         # Bella + Canvas 7502
 add("trunks", 6990, {"front": "trunks", "back": "plain", "pocket": "plain"}, None, **SEWN, plus={"2XL": 200, "3XL": 400, "4XL": 600, "5XL": 800, "6XL": 1000})
@@ -135,7 +135,7 @@ def files(item):
     if item["p"] == "case" and str(item.get("size")).startswith("Samsung"):
         return {"default": "cases"}
     if logo_only(item):  # nothing on the back
-        return {a: f for a, f in p["files"].items() if f not in ("back", "shirtback", "toteback")} if "bysize" not in p else p["bysize"].get(item.get("size") or "", p["files"])
+        return {a: f for a, f in p["files"].items() if f not in ("shirtback", "hoodieback", "womenback", "toteback")} if "bysize" not in p else p["bysize"].get(item.get("size") or "", p["files"])
     return p.get("bysize", {}).get(item.get("size") or "", p["files"])
 
 
