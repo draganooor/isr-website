@@ -28,7 +28,7 @@ function tone(color) {
   return { ...gold, name: contrast(colorOf(color)[1], "#ffffff") >= 2.6 ? "#ffffff" : "#111111" };
 }
 // width x height of each print file in pixels, in the proportions of Printful's print areas
-export const FILES = { sticker: [1800, 1800], mug: [2700, 1050], cap: [1500, 600], shirt: [3600, 4800], hoodie: [4200, 4200], back: [3600, 4800], shirtback: [3600, 4800],
+export const FILES = { sticker: [1800, 1800], mug: [2700, 1050], cap: [1500, 600], shirt: [3600, 4800], hoodie: [4200, 4200], shirtback: [3600, 4800], hoodieback: [3600, 4800], women: [3600, 4800], womenback: [3600, 4800],
   tote: [2850, 2850], toteback: [2850, 2850], bucket: [1650, 750], case: [1392, 2220], cases: [1396, 2304],
   // the new articles of 27.12.2026
   chest: [3600, 4800], chestw: [3600, 4800], crop: [3000, 3000], kids: [3600, 4800], kidshood: [3450, 2760], baby: [3150, 3600], polo: [1800, 1800], trucker: [1650, 750], apron: [3600, 3600],
@@ -90,17 +90,19 @@ function front(name, color, x, y, max, h, { k = 1, withResident = false, at = 90
   if (mid) y -= s * (n.bottom + 35) / 2;
   return `<g transform="translate(${x - 500 * s} ${y + 20 * s}) scale(${s})"><g transform="translate(50 -50) scale(.9)">${logo(p)}</g>${n.svg}</g>`;
 }
-// T-shirt (Dragan, 02.01.2027): only the logo on the front, a little lower than on the other clothes; DJ name above a smaller RESIDENT on the back. 3600 x 4800
+// T-shirts and hoodie (Dragan, 02.01.2027): only the logo on the front, a little lower than on the other clothes; DJ name above a smaller RESIDENT on the back. 3600 x 4800 (front of the hoodie: 4200 x 4200)
 // colours of its own: RESIDENT and logo (gold; logo: only the logo), stars, name
 const PURPLE = { gold: "#3f1a6e", stars: ["#111111", "#111111"], name: "#111111" };
-const SHIRT = { black: { name: DARK.stars[1] }, white: PURPLE, grey: PURPLE, navy: { gold: "#ffffff", logo: DARK.gold, stars: ["#ffffff", "#ffffff"], name: DARK.gold } };
+const SHIRT = { black: { name: DARK.stars[1] }, white: PURPLE, grey: PURPLE, "off-white": PURPLE, "heather-grey": PURPLE, "cool-heather-grey": PURPLE, navy: { gold: "#ffffff", logo: DARK.gold, stars: ["#ffffff", "#ffffff"], name: DARK.gold } };
 const shirtTone = c => ({ ...tone(c), ...SHIRT[c] });
-const shirtFront = (c, p = shirtTone(c)) => `<g transform="translate(0 450) scale(3.6) translate(50 -50) scale(.9)">${logo({ ...p, gold: p.logo || p.gold })}</g>`;
-function shirtBack(name, c) {
+// x: middle of the print; y: upper edge; f: size (women's T-shirt: smaller)
+const shirtFront = (c, x = 1800, f = 1, p = shirtTone(c)) => `<g transform="translate(${x - 1800 * f} 450) scale(${3.6 * f}) translate(50 -50) scale(.9)">${logo({ ...p, gold: p.logo || p.gold })}</g>`;
+function shirtBack(name, c, y = 700, f = 1) {
   if (LOGO_ONLY) return "";
-  const p = shirtTone(c), k = 3.5, y = 700, n = djName(name, 0, 1, p, false);
-  return `<g transform="translate(${1800 - 500 * k} ${y}) scale(${k})">${n.svg}</g>${resident(700, y + n.base * k + Math.max(310, n.last * k + 120), 2200, p)}`;
+  const p = shirtTone(c), k = 3.5 * f, n = djName(name, 0, 1, p, false);
+  return `<g transform="translate(${1800 - 500 * k} ${y}) scale(${k})">${n.svg}</g>${resident(1800 - 1100 * f, y + n.base * k + Math.max(310 * f, n.last * k + 120 * f), 2200 * f, p)}`;
 }
+const WOMEN = .85, HOOD = 1200; // the hood hangs over the upper back
 // colour of printed backgrounds
 const ground = c => ({ white: "#f7f5f0", black: "#0e0d0c" })[c] || colorOf(c)[1];
 // sticker, 1280 x 1280
@@ -114,9 +116,11 @@ const inner = {
   mug: (name, c) => (c === "black" ? `<rect width="2700" height="1050" fill="#000"/>` : "") + front(name, c, 470, 121, .66, 850) + resident(1920, 451, 620, tone(c)),
   cap: (name, c) => front(name, c, 750, 0, .6, 600, CAP),
   shirt: (name, c) => shirtFront(c),
-  shirtback: shirtBack,
-  hoodie: (name, c) => front(name, c, 2100, 0, 3.5, 4200, { low: false }),
-  back: (name, c) => resident(150, 100, 3300, tone(c)),
+  shirtback: (name, c) => shirtBack(name, c),
+  hoodie: (name, c) => shirtFront(c, 2100),
+  hoodieback: (name, c) => shirtBack(name, c, HOOD),
+  women: (name, c) => shirtFront(c, 1800, WOMEN),
+  womenback: (name, c) => shirtBack(name, c, 700, WOMEN),
   tote: (name, c) => bagFront(c, 0, 0, 2850),
   toteback: (name, c) => bagBack(name, c, 0, 0, 2850),
   bucket: (name, c) => front(name, c, 825, 0, .7, 750, { withResident: true }),
@@ -170,12 +174,12 @@ const looks = {
   mug: (name, c) => [photo("mug-" + c, front(name, c, 388, 167, .228, 320)), photo("mug-" + c, resident(105, 260, 214, tone(c)), true)],
   cap: (name, c) => [photo("cap-" + c, front(name, c, 298, 173, .153, 153, CAP))],
   shirt: (name, c) => [photo("shirt-" + c, `<g transform="translate(198 94) scale(.0572)">${shirtFront(c)}</g>`), photo(`shirt-${c}-back`, turn(`<g transform="translate(175 93) scale(.0606)">${shirtBack(name, c)}</g>`, 284, 99, 2))],
-  hoodie: (name, c) => [photo("hoodie-" + c, front(name, c, 298, 144, .184, 225, { low: false })), photo(`hoodie-${c}-back`, turn(resident(205, 170, 178, tone(c)), 294, 170, 1.5))],
+  hoodie: (name, c) => [photo("hoodie-" + c, `<g transform="translate(187.5 144) scale(.0526)">${shirtFront(c, 2100)}</g>`), photo(`hoodie-${c}-back`, turn(`<g transform="translate(200 75) scale(.053)">${shirtBack(name, c, HOOD)}</g>`, 294, 120, 1.5))],
   tote: (name, c) => [photo("tote-" + c, bagFront(c, 178, 280, 241)), photo("tote-" + c, bagBack(name, c, 178, 280, 241))],
   bucket: (name, c) => [photo("bucket-" + c, front(name, c, 300, 206, .119, 127.6, { withResident: true }))],
 };
 // the articles of 27.12.2026: Printful's photo of the colour, with the artwork on it: x, y (upper edge), scale
-for (const [kind, x, y, s] of [["sweatshirt", 336, 157, .19], ["crophoodie", 287, 205, .135], ["longsleeve", 277, 169, .17], ["tank", 313, 228, .14], ["womentee", 322, 169, .165], ["croptop", 288, 150, .165], ["oversized", 288, 176, .185],
+for (const [kind, x, y, s] of [["sweatshirt", 336, 157, .19], ["crophoodie", 287, 205, .135], ["longsleeve", 277, 169, .17], ["tank", 313, 228, .14], ["croptop", 288, 150, .165], 
   ["kidstee", 309, 117, .155], ["kidshoodie", 300, 120, .13], ["baby", 297, 142, .135], ["trucker", 302, 186, .132], ["apron", 268, 180, .125],
   ["bottle", 300, 322, .105], ["tumbler", 297, 275, .125], ["wine", 303, 145, .2], ["pint", 292, 170, .19], ["bowl", 298, 228, .158]]) looks[kind] = (name, c) => [photo(`${kind}-${c}`, front(name, c, x, y, s, 999, HARD.includes(kind) ? R : TOP))];
 looks.polo = (name, c) => [photo("polo-" + c, front(name, c, 346, 186, .072, 999, CAP))];
@@ -183,6 +187,12 @@ looks.enamel = (name, c) => [photo("enamel-" + c, front(name, c, 358, 172, .205,
 looks.travel = (name, c) => [photo("travel-" + c, front(name, c, 319, 128, .15, 999)), photo("travel-" + c, resident(216, 215, 130, tone(c)), true)];
 // photos with the printed part cut out: only its shadows are left, the colour and the artwork lie below
 const dyed = (file, name, c, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" aria-hidden="true"><rect x="5" y="5" width="590" height="590" fill="${ground(c)}"/>${body}<image href="${new URL(`./merch/${file}.webp?v=3`, import.meta.url)}" width="600" height="600"/></svg>`;
+// backs: the fabric is cut out of the photo; its colours measured on the photos of the front, grey with the grain of the yarn
+const CLOTH = { oversized: { black: "#1c1c1c", navy: "#101b2d", "heather-grey": "#c3c3c3", "stone-oversized": "#e3d4b1" }, womentee: { black: "#161616", "bubble-pink": "#ffa4c2", "cool-heather-grey": "#f9f9f9", fiesta: "#ff7c65", navy: "#122139", "green-bay": "#5c7b66", "heather-grey": "#c4c5be", lavender: "#eee4f1", "off-white": "#fffffa" } };
+const GRAIN = `<filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".05 .55" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .2 0 0 0 0 .2 0 0 0 0 .2 1.6 0 0 0 -.62"/></filter><rect width="600" height="600" opacity=".35" filter="url(#grain)"/>`;
+const back = (kind, c, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" aria-hidden="true"><rect width="600" height="600" fill="${CLOTH[kind][c] || "#fff"}"/>${c === "heather-grey" ? GRAIN : ""}${body}<image href="${new URL(`./merch/${kind}-back.webp`, import.meta.url)}" width="600" height="600"/></svg>`;
+looks.oversized = (name, c) => [photo("oversized-" + c, `<g transform="translate(190 176) scale(.0544)">${shirtFront(c)}</g>`), back("oversized", c, `<g transform="translate(164.5 106) scale(.0686)">${shirtBack(name, c)}</g>`)];
+looks.womentee = (name, c) => [photo("womentee-" + c, `<g transform="translate(219.6 169) scale(.0569)">${shirtFront(c, 1800, WOMEN)}</g>`), back("womentee", c, `<g transform="translate(161 110) scale(.0772)">${shirtBack(name, c, 700, WOMEN)}</g>`)];
 for (const [kind, x, y, h, a = 0] of [["trunks", 455, 385, 95], ["beanie", 300, 440, 170], ["drawstring", 310, 330, 270], ["fanny", 298, 300, 92], ["duffle", 288, 325, 125], ["laptop", 302, 300, 260], ["poster", 303, 385, 260],
   ["canvas", 300, 300, 330], ["pillow", 302, 312, 330], ["blanket", 302, 300, 260], ["towel", 298, 300, 300], ["notebook", 302, 300, 330], ["mousepad", 300, 302, 310], ["airpods", 340, 342, 160], ["bandana", 300, 300, 330]])
   looks[kind] = (name, c) => [dyed(kind, name, c, `<g transform="rotate(${a} ${x} ${y})">${front(name, c, x, y, 9, h, MID)}</g>`)];
