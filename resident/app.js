@@ -2,6 +2,7 @@
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
 import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
 import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=97";
+import { shareButton, linkShare } from "./share.js?v=1";
 import { markNew, markSoon, clearNew } from "./new-tabs.js?v=2";
 import { mp3Scan, present, damaged, DAMAGED } from "../portal/mp3scan.js?v=1";
 import "../portal/ios-note.js?v=1"; // iPhone app: "not available here" notes instead of what Apple does not let us sell there
@@ -1256,6 +1257,7 @@ function startSlots() {
 let SLOTMINE = [], CALMINE = [];
 // guest or supporter slots booked before the DJ became a resident (calbook guest: true) are listed, but never count towards the limit
 const LIMMINE = () => ALLMINE.filter(x => !x.guest);
+const shareOf = x => ({ slug: acc.slug, day: dayLabel(x.date), hour: hourLabel(x.hour).replace(/ /g, "") });
 function showMine() {
     const own = new Set(SLOTMINE.map(x => `${x.date}_${pad(x.hour)}`));
     ALLMINE = [...SLOTMINE, ...CALMINE.filter(x => !own.has(x.id))];
@@ -1268,10 +1270,11 @@ function showMine() {
     // residents with a fixed slot (black in the calendar) don't book: no booking calendar, only their dates (Dragan 15.12.2026)
     $("#bCard").hidden = CALMINE.some(x => x.fixed && !isPast(x.date, x.hour));
     tierInfo();
-    $("#bMine").innerHTML = MINE.map(x => { const c = calendarLinks(x.date, x.hour);
+    $("#bMine").innerHTML = MINE.map((x, i) => { const c = calendarLinks(x.date, x.hour);
       return `<li><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}${ltHTML(x.date, x.hour)}
-      <div class="actions"><a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">${t("Add to Google Calendar")}</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">${t("Apple / Outlook calendar")}</a>${x.cal ? `<span class="mute small">${t(x.guest ? "Your guest slot" : x.fixed ? "Your fixed slot" : "Booked in Koalendar")}</span>` : isLate(x.date) ? `<span class="mute small">${t("Fixed, the cancel deadline has passed")}</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">${t("Cancel")}</button>`}${pushCell(x)}</div></li>`; }).join("") + AIRED.map(x => `<li class="mute"><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}<br><span class="small">${t("Already aired")}</span></li>`).join("")
+      <div class="actions">${i ? "" : shareButton(shareOf(x))}<a class="btn ghost" href="${esc(c.google)}" target="_blank" rel="noopener">${t("Add to Google Calendar")}</a><a class="btn ghost" href="${esc(c.ics)}" download="isr-show-${esc(x.id)}.ics">${t("Apple / Outlook calendar")}</a>${x.cal ? `<span class="mute small">${t(x.guest ? "Your guest slot" : x.fixed ? "Your fixed slot" : "Booked in Koalendar")}</span>` : isLate(x.date) ? `<span class="mute small">${t("Fixed, the cancel deadline has passed")}</span>` : `<button class="linkbtn" data-unbook="${esc(x.id)}">${t("Cancel")}</button>`}${pushCell(x)}</div></li>`; }).join("") + AIRED.map(x => `<li class="mute"><b>${esc(dayLabel(x.date))}</b> · ${esc(hourLabel(x.hour))} ${t("(Ibiza time)")}<br><span class="small">${t("Already aired")}</span></li>`).join("")
       || `<li class="mute">${t("No slots booked yet.")}</li>`;
+    if (MINE.length) linkShare($("#bMine"), shareOf(MINE[0]));
     if (MONTH && $("#bCal").childElementCount) drawCal();
     drawPushNudge();
     drawSlotPick();
