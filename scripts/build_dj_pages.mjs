@@ -2,7 +2,7 @@
 // (02.01.2027). The profiles on the main page live behind "#dj-<slug>", which search engines don't treat as pages and which
 // shows no DJ photo when the link is shared.
 // Which residents get a page is decided by site-residents.js, the same file the website uses: a page appears when the
-// profile shows on the site and is removed when it is hidden. Runs every hour in the "DJ calendars" GitHub Action.
+// profile shows on the site and is removed when it is hidden. Runs every hour in the "DJ pages" GitHub Action.
 // Usage: node scripts/build_dj_pages.mjs
 import fs from "node:fs";
 import path from "node:path";
