@@ -6,10 +6,11 @@
 // everything up to the cart, but not order (LOOK, firestore.rules refuses it as well); only the test login can order before the
 // opening, without a special link (Dragan 01.01.2027).
 import { db, fsM, $, esc } from "../portal/fb.js";
-import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=97";
-import { VALUE } from "./wheel.js?v=103";
+import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=98";
+import { VALUE } from "./wheel.js?v=104";
 import { preview, loadFont, colorOf } from "./merch-art.js?v=13";
 import { names } from "./merch-names.js?v=4";
+import { SIZES } from "./merch-sizes.js?v=1";
 
 const CATS = { clothes: ["shirt", "hoodie", "sweatshirt", "longsleeve", "oversized", "polo", "tank", "womentee", "croptop", "crophoodie", "trunks", "socks"], kids: ["kidstee", "kidshoodie", "baby"],
   hats: ["cap", "trucker", "bucket", "beanie", "bandana"], bags: ["tote", "backpack", "duffle", "drawstring", "fanny"], drinks: ["mug", "enamel", "travel", "bottle", "tumbler", "wine", "pint", "coaster"],
@@ -97,7 +98,7 @@ export async function startMerch(me, acc, unsub) {
     return `<button type="button" class="mpic" data-zoom aria-label="${esc(label(k))}">${preview(k, color, logo ? "" : acc.name, size)}</button><h3>${esc(label(k))}</h3><p class="mprice">${priceHtml(k, cur?.plus || 0, logo)}</p>
       <div class="mcolors" role="group" aria-label="${esc(label(k))}">${p.colors.filter((x, i) => !few || i < FEW).map(x => `<button type="button" data-color="${x.c}" style="--c:${swatch(x.c)}" title="${esc(colorName(x.c))}" aria-label="${esc(colorName(x.c))}" aria-pressed="${x.c === color}"></button>`).join("")}${few ? `<button type="button" class="more" data-more aria-expanded="false">+${p.colors.length - FEW}</button>` : ""}</div>
       <p class="mute small mcname">${esc(colorName(color))}</p>
-      ${k === "case" ? modelPick(z, size) : z.length > 1 ? `<select data-size aria-label="${esc(mustPick(k) || t("Size"))}">${mustPick(k) ? `<option value="">${esc(mustPick(k))}</option>` : ""}${z.map(s => `<option value="${esc(s.s)}"${s === cur ? " selected" : ""}>${esc(sizeName(k, s.s))}${s.plus ? ` (+${esc(eur(priceOf(k, s.plus, logo) - priceOf(k, 0, logo)))})` : ""}</option>`).join("")}</select>` : ""}
+      ${k === "case" ? modelPick(z, size) : z.length > 1 ? `<select data-size aria-label="${esc(mustPick(k) || t("Size"))}">${mustPick(k) ? `<option value="">${esc(mustPick(k))}</option>` : ""}${z.map(s => `<option value="${esc(s.s)}"${s === cur ? " selected" : ""}>${esc(sizeName(k, s.s))}${s.plus ? ` (+${esc(eur(priceOf(k, s.plus, logo) - priceOf(k, 0, logo)))})` : ""}</option>`).join("")}</select>` : ""}${SIZES[k] ? `<button type="button" class="msizes" data-sizes>${t("Size chart")}</button>` : ""}
       <label class="mcredit"><input type="checkbox" data-logo${logo ? " checked" : ""}> <span>${t("Only the logo, without my DJ name")} <span class="mlogop">(${esc(eur(priceOf(k, cur?.plus || 0, true)))})</span></span></label>
       <button type="button" class="btn" data-add>${t("Add to cart")}</button><p class="small mnote" role="status"></p>`; };
   // one grid per category, built when it is opened for the first time, so only its pictures are loaded and every choice stays
@@ -116,6 +117,15 @@ export async function startMerch(me, acc, unsub) {
     d.innerHTML = `<div>${preview(el.dataset.p, el.dataset.c, el.dataset.logo ? "" : acc.name, el.querySelector("[data-size]")?.value)}</div><button type="button" class="btn">${t("Close")}</button>`;
     d.addEventListener("click", e => { if (!e.target.closest("svg")) d.close(); }); d.addEventListener("close", () => d.remove());
     document.body.append(d); d.showModal(); };
+  // how big every size is; centimetres with inches below, shoe sizes as they are
+  const sizeChart = el => { const k = el.dataset.p, [kind, cols, rows] = SIZES[k], now = el.querySelector("[data-size]")?.value, d = document.createElement("dialog");
+    const half = (v, f) => [v].flat().map(n => (Math.round(n / f * 2) / 2).toLocaleString(LOC)).join("–"), cell = v => typeof v === "string" ? v : `${half(v, 1)} <small>(${half(v, 2.54)}″)</small>`;
+    d.className = "msizebox"; d.setAttribute("aria-label", `${t("Size chart")} · ${label(k)}`);
+    d.innerHTML = `<h3>${esc(label(k))}</h3><p class="mute small">${t(kind === "shoe" ? "Shoe size" : kind === "body" ? "Measured on your body, in cm (inches)." : "Measured on the article lying flat, in cm (inches). Up to 5 cm more or less is possible.")}</p>
+      <table><thead><tr><th scope="col">${t("Size")}</th>${cols.map(c => `<th scope="col">${t(c)}</th>`).join("")}</tr></thead><tbody>${Object.entries(rows).filter(([s]) => sizesOf(k, el.dataset.c).some(z => z.s === s)).map(([s, v]) => `<tr${s === now ? ' class="on"' : ""}><th scope="row">${esc(sizeName(k, s))}</th>${v.map(x => `<td dir="ltr">${cell(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+      <button type="button" class="btn">${t("Close")}</button>`;
+    d.addEventListener("click", e => { if (e.target === d || e.target.closest(".btn")) d.close(); }); d.addEventListener("close", () => d.remove());
+    document.body.append(d); d.showModal(); };
   $("#mShop").addEventListener("change", e => { const el = e.target.closest(".mprod");
     if (e.target.matches("[data-logo]")) { el.dataset.logo = e.target.checked ? "1" : ""; draw(el, el.dataset.c); el.querySelector("[data-logo]").focus(); return; }
     if (el.dataset.p === "case") { draw(el, el.dataset.c); el.querySelector("[data-size]").focus(); return; } // shows the case of this phone
@@ -124,6 +134,7 @@ export async function startMerch(me, acc, unsub) {
   $("#mShop").addEventListener("click", e => { const el = e.target.closest(".mprod"), c = e.target.closest("[data-color]");
     if (c) { draw(el, c.dataset.color); el.querySelector(`[data-color="${c.dataset.color}"]`).focus(); return; }
     if (e.target.closest("[data-zoom]")) return zoom(el);
+    if (e.target.closest("[data-sizes]")) return sizeChart(el);
     if (e.target.closest("[data-more]")) { el.dataset.all = "1"; draw(el, el.dataset.c); el.querySelectorAll("[data-color]")[FEW].focus(); return; }
     if (!e.target.closest("[data-add]")) return;
     if (!LAND) { $("#mLandFree").textContent = t("Please choose your delivery country first."); $("#mLand").focus(); $("#mShopCard h2").scrollIntoView({ block: "start" }); return; }

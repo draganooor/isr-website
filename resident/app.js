@@ -1,7 +1,7 @@
 // Resident area: log in, book slots, upload shows with caption and promo photo, edit the resident page (published straight away).
 import { auth, db, st, authM, fsM, stM, $, esc, mb, safeName, fbPhoto, setMsg as setMsg0, upload, shrink, residents, niceError as niceError0, typeOf } from "../portal/fb.js";
 import { toJpeg, pickPhoto } from "../portal/photojpeg.js?v=1";
-import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=97";
+import { t, tn, LANG, LANGS, LOC, PAYPAL_LOCALE, translatePage, languageMenu, useLang, langOptions, LANG_IN_URL } from "./i18n.js?v=98";
 import { markNew, markSoon, clearNew } from "./new-tabs.js?v=2";
 import { mp3Scan, present, damaged, DAMAGED } from "../portal/mp3scan.js?v=1";
 import "../portal/ios-note.js?v=1"; // iPhone app: "not available here" notes instead of what Apple does not let us sell there
@@ -315,7 +315,7 @@ async function onAuth(u) {
   if (u && u.isAnonymous) u = null; // the live chat signs visitors in anonymously on the same site; that is not a login here
   unsub.forEach(f => f()); unsub = []; me = u; acc = null; stopActivity(); archLoaded = false; pushMod?.stopPush(); refMod?.stopReferral(); giftMod?.stopGift(); merchMod?.stopMerch(); agencyMod?.stopAgency(); clearNew(); guestMode(false); previewMode(false); agencyMode(false); d0 = false;
   if (u) try { localStorage.removeItem("isrPreview"); } catch {} // pre-launch: a resident login replaces the admin login in this browser, so the homepage is empty again
-  import("../portal/chat.js?v=71").then(m => m.stopChat()).catch(() => {});
+  import("../portal/chat.js?v=72").then(m => m.stopChat()).catch(() => {});
   $("#logout").classList.toggle("hidden", !u); $("#who").textContent = u ? u.email : "";
   if (!u) return show("login");
   show("loading");
@@ -367,7 +367,7 @@ async function onAuth(u) {
   // direct link to a tab, e.g. /resident/#archive (booking link for the show archive)
   // /resident/#community-general opens a channel of the community (link in its push notifications)
   const deep = location.hash.slice(1).replace(/^community-.*/, "community"); if (deep) document.querySelector(`[data-tab="${CSS.escape(deep)}"]`)?.click();
-  import("../portal/chat.js?v=71").then(m => m.watchChat(acc.slug)).catch(() => {});
+  import("../portal/chat.js?v=72").then(m => m.watchChat(acc.slug)).catch(() => {});
   // community chat of the paying residents (Dragan 15.12.2026); messages load only when the tab is opened
   import("../portal/community.js?v=44").then(m => {
     const c = m.startCommunity({ root: $("#community"), residents: $("#residents"), tab: document.querySelector('[data-tab="community"]'), me, acc, admin: false, t, tn, LOC, LANG, readOnly: PREVIEW,
@@ -385,7 +385,7 @@ async function onAuth(u) {
       if (shown === false && !asked && me === u) await import("../portal/whatsnew.js?v=3").then(w => w.whatsNew({ me, acc, t, LANG, LOC, toTab: x => { const b = document.querySelector(`[data-tab="${x}"]`); b.click(); b.scrollIntoView({ behavior: "smooth", block: "start" }); } }));
     }).catch(() => {});
   }).catch(err => console.error(err));
-  import("./tracks.js?v=85").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
+  import("./tracks.js?v=86").then(m => unsub.push(m.watchTracks(me, acc))).catch(err => console.error(err));
   if (PREVIEW) return; // no prize wheel and no push banner in the preview
   // Fast-Track link for DJ friends and the €25 credit (resident/referral.js, Dragan 20.12.2026)
   // live for all residents since Dragan's OK (21.12.2026); hidden in the sneak peeks for guests and former residents (CSS .preview/.guest)
@@ -393,16 +393,16 @@ async function onAuth(u) {
   // the ISR Shop: "Soon" while residents can only look around, "New" once it is open (scripts/merch_orders.py PREVIEW and OPEN)
   fsM.getDoc(fsM.doc(db, "public", "merchShop")).then(s => { if (me !== u || !s.exists()) return; if (s.data().open) markNew("merch"); else if (s.data().preview) markSoon("merch"); }).catch(() => {});
   if (document.querySelector('[data-tab="merch"]').getAttribute("aria-selected") === "true") openMerch(); // the tab was already open before this login
-  import("./referral.js?v=40").then(m => { refMod = m; m.startReferral(me, acc, unsub);
+  import("./referral.js?v=41").then(m => { refMod = m; m.startReferral(me, acc, unsub);
     if (document.querySelector('[data-tab="invite"]').getAttribute("aria-selected") === "true") m.openReferral(); }).catch(err => console.error(err));
   // shop voucher as a gift from family and friends (resident/gift.js, Dragan 27.12.2026)
   // its tab appears when the mini shop is open for this login, so that is also when the ISR Shop has something new to show
-  import("./gift.js?v=14").then(m => { if (me !== u) return; giftMod = m; return m.startGift(me, acc, unsub, () => { markNew("gift"); evenTabs(); }); }).catch(err => console.error(err));
-  import("./wheel.js?v=103").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }, undefined, false, !!acc.test))).catch(err => console.error(err));
+  import("./gift.js?v=15").then(m => { if (me !== u) return; giftMod = m; return m.startGift(me, acc, unsub, () => { markNew("gift"); evenTabs(); }); }).catch(err => console.error(err));
+  import("./wheel.js?v=104").then(m => unsub.push(m.watchWheel(me, w => { WINS = w; tierInfo(); if (MONTH && $("#bCal").childElementCount) drawCal(); }, undefined, false, !!acc.test))).catch(err => console.error(err));
   // agency page (resident/agency.js, Dragan 01.01.2027): the test login only, until scripts/agency.py opens it for everyone
   (acc.test ? Promise.resolve(true) : fsM.getDoc(fsM.doc(db, "public", "agency")).then(s => !!s.data()?.open)).then(async on => {
     if (!on || me !== u) return;
-    const { A } = await import("./agency-text.js?v=5"); if (me !== u) return;
+    const { A } = await import("./agency-text.js?v=6"); if (me !== u) return;
     const b = $('.tabs [data-tab="agency"]'); b.textContent = A("Agency"); b.classList.remove("hidden"); markNew("agency"); evenTabs();
   }).catch(err => console.error(err));
   watchPushNudge();
@@ -442,7 +442,7 @@ async function deleteBox(u) {
 function agencyOnly(a) { return !!a && a.disabled === true && a.disabledBy === "patreon" && a.agency === true && a.role !== "guest"; }
 function agencyMode(on) { $("#portal").classList.toggle("alumni", on); if (on) { $("#previewNote").classList.remove("hidden"); $("#previewTiers").classList.add("hidden"); } }
 async function startAgencyMode(u) {
-  const { A } = await import("./agency-text.js?v=5"); if (me !== u) return;
+  const { A } = await import("./agency-text.js?v=6"); if (me !== u) return;
   agencyMode(true);
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   $("#previewNote").innerHTML = `<h2>${esc(A("You are still part of Stardust Agency"))}</h2>
@@ -716,7 +716,7 @@ function evenTabs() {
   }
 }
 async function startGuestMode() {
-  try { guestMod = await import("./guest.js?v=80"); } catch (e) { console.error(e); }
+  try { guestMod = await import("./guest.js?v=81"); } catch (e) { console.error(e); }
   $("#hello").textContent = t("Hi {name}", { name: acc.name });
   guestMode(true); show("portal");
   const deep = location.hash.slice(1);
@@ -725,7 +725,7 @@ async function startGuestMode() {
   guestMod?.startGuest({ me, acc, unsub, onShows: l => { booked = l; pushMod?.setBooked(l); }, reload: () => onAuth(me),
     askPush: id => { const [date, hour] = id.split("_"), x = { id, date, hour: +hour }; return pushable(x) ? askPush(x) : null; } });
   // the push tab works like for residents, with the guest's booked show
-  import("./push.js?v=73").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
+  import("./push.js?v=74").then(m => { pushMod = m; m.startPush(me, acc, unsub, booked); m.setBooked(booked); }).catch(err => console.error(err));
 }
 
 // pre-launch: until the new website is public, residents can only prepare their page; the other tabs are greyed out.
@@ -1079,7 +1079,7 @@ document.querySelector('[data-tab="archive"]').addEventListener("click", () => {
 // Fast-Track invitations (resident/referral.js): the link is made the first time the tab is opened
 let refMod = null, giftMod = null;
 let agencyMod = null;
-document.querySelector('[data-tab="agency"]').addEventListener("click", () => { if (!GUEST && !PREVIEW && acc) import("./agency.js?v=5")
+document.querySelector('[data-tab="agency"]').addEventListener("click", () => { if (!GUEST && !PREVIEW && acc) import("./agency.js?v=6")
   .then(m => { agencyMod = m; return m.startAgency(me, acc); }).catch(err => console.error(err)); });
 // mini shop with the resident's own DJ name (resident/merch.js, Dragan 26.12.2026)
 let merchMod = null;
@@ -1091,7 +1091,7 @@ function openMerch() {
     try { seen = localStorage.getItem(k); localStorage.setItem(k, day); } catch (e) {}
     if (seen !== day) logActivity("open", "ISR Shop geöffnet");
   }
-  if (!GUEST && acc) import("./merch.js?v=31").then(m => { merchMod = m; return m.startMerch(me, acc, unsub); })
+  if (!GUEST && acc) import("./merch.js?v=32").then(m => { merchMod = m; return m.startMerch(me, acc, unsub); })
     .catch(err => { console.error(err); const p = $("#miniShop p[role=status]"); if (p) p.textContent = t("Could not load right now. Please try again later."); });
 }
 document.querySelector('[data-tab="merch"]').addEventListener("click", openMerch);
@@ -1099,7 +1099,7 @@ document.querySelector('[data-tab="invite"]').addEventListener("click", () => { 
 document.querySelector('[data-tab="gift"]').addEventListener("click", () => giftMod?.openGift());
 // push message for one of the coming shows, paid with PayPal or won on the prize wheel (resident/push.js, Dragan 15.12.2026)
 let pushMod = null;
-document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=73")
+document.querySelector('[data-tab="push"]').addEventListener("click", () => { if (!GUEST) import("./push.js?v=74")
   .then(m => { pushMod = m; m.startPush(me, acc, unsub, MINE); }).catch(err => console.error(err)); });
 
 // Push message advertised inside Mission Control (Dragan 18.12.2026, instead of the two Koalendar emails: after the
@@ -1179,7 +1179,7 @@ document.addEventListener("click", e => {
   logActivity("push nudge", key);
   window.plausible?.("Push nudge");
   document.querySelector('[data-tab="push"]').click();
-  import("./push.js?v=73").then(m => m.preselect(key)).catch(err => console.error(err));
+  import("./push.js?v=74").then(m => m.preselect(key)).catch(err => console.error(err));
   document.querySelector('[data-tab="push"]').scrollIntoView({ behavior: "smooth", block: "start" });
 });
 

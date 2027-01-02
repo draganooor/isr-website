@@ -154,6 +154,14 @@ progress:indeterminate::-webkit-progress-bar{background:transparent}
 .mzoom>div{display:flex;flex-wrap:wrap;justify-content:center}
 .mzoom svg{display:block;flex:1 1 320px;max-width:min(100%,82dvh);direction:ltr}
 .mzoom>.btn{position:sticky;bottom:14px;display:block;margin:0 auto 14px}
+.msizes{align-self:flex-start;min-height:44px;margin:-6px 0;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.msizebox{width:min(560px,94vw);max-height:92dvh;padding:22px 20px 0;border:0;border-radius:18px;background:#fff;color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.msizebox::backdrop{background:#000b}.msizebox h3{margin:0 0 6px}
+.msizebox table{width:100%;margin:14px 0;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.msizebox th,.msizebox td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}.msizebox td{unicode-bidi:isolate}[dir=rtl] .msizebox td{text-align:right}
+.msizebox td small{white-space:nowrap;opacity:.7}.msizebox .on{background:#fbbe4833}
+@media(max-width:430px){.msizebox{padding:18px 12px 0}.msizebox table{font-size:14px}.msizebox th,.msizebox td{padding:8px 4px}.msizebox th{overflow-wrap:anywhere;hyphens:auto}.msizebox td small{display:block}}
+.msizebox>.btn{position:sticky;bottom:14px;display:block;margin:0 auto 16px}
 .mprod h3{margin-top:4px}
 .mprice{margin:0}.mnamep{font-size:.85em;font-weight:400;opacity:.75}
 .paycard{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;max-width:360px;min-height:46px;margin:14px 0 0;padding:0 12px}
