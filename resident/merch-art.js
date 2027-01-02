@@ -91,8 +91,9 @@ function front(name, color, x, y, max, h, { k = 1, withResident = false, at = 90
   return `<g transform="translate(${x - 500 * s} ${y + 20 * s}) scale(${s})"><g transform="translate(50 -50) scale(.9)">${logo(p)}</g>${n.svg}</g>`;
 }
 // T-shirt (Dragan, 02.01.2027): only the logo on the front, a little lower than on the other clothes; DJ name above a smaller RESIDENT on the back. 3600 x 4800
-// colours of its own on black (name in the light yellow of the stars) and white (logo and RESIDENT dark purple, name black)
-const shirtTone = c => c === "white" ? { gold: "#3f1a6e", stars: ["#3f1a6e", "#7b52ad"], name: "#111111" } : { ...tone(c), ...(c === "black" ? { name: DARK.stars[1] } : {}) };
+// colours of its own: logo and RESIDENT (gold), stars, name
+const SHIRT = { black: { name: DARK.stars[1] }, white: { gold: "#3f1a6e", stars: ["#3f1a6e", "#7b52ad"], name: "#111111" }, navy: { gold: "#ffffff", stars: ["#ffffff", "#ffffff"], name: DARK.gold } };
+const shirtTone = c => ({ ...tone(c), ...SHIRT[c] });
 const shirtFront = c => `<g transform="translate(0 450) scale(3.6) translate(50 -50) scale(.9)">${logo(shirtTone(c))}</g>`;
 function shirtBack(name, c) {
   if (LOGO_ONLY) return "";
