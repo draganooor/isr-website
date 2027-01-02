@@ -19,8 +19,11 @@ jobs:
       - run: python scripts/build_dj_calendars.py
         env:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+      # one page per resident (dj/<slug>/), old /team/ addresses and sitemap.xml; if it stops, the old pages stay
+      - run: node scripts/build_dj_pages.mjs
+        continue-on-error: true
       - run: |
           git config user.name "isr-bot"
           git config user.email "isr-bot@users.noreply.github.com"
-          git add upcoming.json residents-instagram.json cal 2>/dev/null || exit 0
+          git add -A upcoming.json residents-instagram.json cal dj team sitemap.xml 2>/dev/null || exit 0
           git diff --cached --quiet || (git commit -qm "Update DJ calendars" && bash scripts/push_with_retry.sh)
