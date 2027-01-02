@@ -8,8 +8,8 @@
 import { db, fsM, $, esc } from "../portal/fb.js";
 import { t, LOC, PAYPAL_LOCALE } from "./i18n.js?v=98";
 import { VALUE } from "./wheel.js?v=104";
-import { preview, loadFont, colorOf } from "./merch-art.js?v=13";
-import { names } from "./merch-names.js?v=4";
+import { preview, loadFont, colorOf } from "./merch-art.js?v=14";
+import { names } from "./merch-names.js?v=5";
 import { SIZES } from "./merch-sizes.js?v=1";
 
 const CATS = { clothes: ["shirt", "hoodie", "sweatshirt", "longsleeve", "oversized", "polo", "tank", "womentee", "croptop", "crophoodie", "trunks", "socks"], kids: ["kidstee", "kidshoodie", "baby"],

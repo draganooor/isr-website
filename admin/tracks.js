@@ -4,7 +4,7 @@
 // The calendar sync notes every play (shown to the resident in "Your Tracks") and takes the tracks out once the resident's access ends (scripts/track_plays.py).
 import { db, st, fsM, stM, $, esc, mb, setMsg, niceError } from "../portal/fb.js";
 import { TRACK_MAIL, trackAcceptMail } from "../portal/track-mail.js?v=8";
-import { queueMail } from "../portal/mail-queue.js?v=12";
+import { queueMail } from "../portal/mail-queue.js?v=13";
 import { untranslated } from "../portal/mail-text.js?v=3";
 
 const SITE = new URL("../", location.href).href;

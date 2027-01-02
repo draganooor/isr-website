@@ -28,7 +28,7 @@ function tone(color) {
   return { ...gold, name: contrast(colorOf(color)[1], "#ffffff") >= 2.6 ? "#ffffff" : "#111111" };
 }
 // width x height of each print file in pixels, in the proportions of Printful's print areas
-export const FILES = { sticker: [1800, 1800], mug: [2700, 1050], cap: [1500, 600], shirt: [3600, 4800], hoodie: [4200, 4200], back: [3600, 4800],
+export const FILES = { sticker: [1800, 1800], mug: [2700, 1050], cap: [1500, 600], shirt: [3600, 4800], hoodie: [4200, 4200], back: [3600, 4800], shirtback: [3600, 4800],
   tote: [2850, 2850], toteback: [2850, 2850], bucket: [1650, 750], case: [1392, 2220], cases: [1396, 2304],
   // the new articles of 27.12.2026
   chest: [3600, 4800], chestw: [3600, 4800], crop: [3000, 3000], kids: [3600, 4800], kidshood: [3450, 2760], baby: [3150, 3600], polo: [1800, 1800], trucker: [1650, 750], apron: [3600, 3600],
@@ -65,7 +65,7 @@ function djName(name, y, k, p, withResident) {
     if (z > s * 1.15) { lines = two; s = z; } }
   const h = s * cap, last = s * box(lines[lines.length - 1]).actualBoundingBoxDescent, step = lines.length > 1 ? Math.max(h * 1.42, s * (box(lines[0]).actualBoundingBoxDescent + box(lines[1]).actualBoundingBoxAscent) + h * .2) : 0;
   const base = y + h + step * (lines.length - 1), r = 99 * k, low = Math.max(80 * k, last + 45 * k); // RESIDENT below the name, always the same size (Dragan 01.01.2027)
-  return { bottom: withResident ? base + low + r : base + Math.max(h * .3, last), svg: lines.map((l, i) => `<text font-family="'${fam}', sans-serif" font-weight="700" font-size="${100 * s}" letter-spacing="${gap * s}" text-anchor="middle" x="${500 + gap * s / 2}" y="${y + h + i * step}" fill="${p.name}">${esc(l)}</text>`).join("")
+  return { base, last, bottom: withResident ? base + low + r : base + Math.max(h * .3, last), svg: lines.map((l, i) => `<text font-family="'${fam}', sans-serif" font-weight="700" font-size="${100 * s}" letter-spacing="${gap * s}" text-anchor="middle" x="${500 + gap * s / 2}" y="${y + h + i * step}" fill="${p.name}">${esc(l)}</text>`).join("")
     + (withResident ? resident(500 - r * 2.12, base + low, r * 4.24, p) : "") };
 }
 // the logo with its ring of stars, 1000 x 1000
@@ -90,6 +90,15 @@ function front(name, color, x, y, max, h, { k = 1, withResident = false, at = 90
   if (mid) y -= s * (n.bottom + 35) / 2;
   return `<g transform="translate(${x - 500 * s} ${y + 20 * s}) scale(${s})"><g transform="translate(50 -50) scale(.9)">${logo(p)}</g>${n.svg}</g>`;
 }
+// T-shirt (Dragan, 02.01.2027): only the logo on the front, a little lower than on the other clothes; DJ name above a smaller RESIDENT on the back. 3600 x 4800
+// colours of its own on black (name in the light yellow of the stars) and white (logo and RESIDENT dark purple, name black)
+const shirtTone = c => c === "white" ? { gold: "#3f1a6e", stars: ["#3f1a6e", "#7b52ad"], name: "#111111" } : { ...tone(c), ...(c === "black" ? { name: DARK.stars[1] } : {}) };
+const shirtFront = c => `<g transform="translate(0 450) scale(3.6) translate(50 -50) scale(.9)">${logo(shirtTone(c))}</g>`;
+function shirtBack(name, c) {
+  if (LOGO_ONLY) return "";
+  const p = shirtTone(c), k = 3.5, n = djName(name, 0, 1, p, false);
+  return `<g transform="translate(${1800 - 500 * k} 100) scale(${k})">${n.svg}</g>${resident(700, 100 + n.base * k + Math.max(310, n.last * k + 120), 2200, p)}`;
+}
 // colour of printed backgrounds
 const ground = c => ({ white: "#f7f5f0", black: "#0e0d0c" })[c] || colorOf(c)[1];
 // sticker, 1280 x 1280
@@ -102,7 +111,8 @@ const inner = {
   // the print goes around the mug: front on the left (handle on the left), RESIDENT on the other side
   mug: (name, c) => (c === "black" ? `<rect width="2700" height="1050" fill="#000"/>` : "") + front(name, c, 470, 121, .66, 850) + resident(1920, 451, 620, tone(c)),
   cap: (name, c) => front(name, c, 750, 0, .6, 600, CAP),
-  shirt: (name, c) => front(name, c, 1800, 0, 3.6, 4800, { k: .9, low: false }),
+  shirt: (name, c) => shirtFront(c),
+  shirtback: shirtBack,
   hoodie: (name, c) => front(name, c, 2100, 0, 3.5, 4200, { low: false }),
   back: (name, c) => resident(150, 100, 3300, tone(c)),
   tote: (name, c) => bagFront(c, 0, 0, 2850),
@@ -157,7 +167,7 @@ const looks = {
   sticker: (name, c) => [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" aria-hidden="true"><rect x="52" y="60" width="500" height="500" rx="58" transform="rotate(-4 300 300)" opacity=".18"/><g transform="rotate(-4 300 300) translate(50 50) scale(${500 / 1280})">${sticker(name, c)}</g></svg>`],
   mug: (name, c) => [photo("mug-" + c, front(name, c, 388, 167, .228, 320)), photo("mug-" + c, resident(105, 260, 214, tone(c)), true)],
   cap: (name, c) => [photo("cap-" + c, front(name, c, 298, 173, .153, 153, CAP))],
-  shirt: (name, c) => [photo("shirt-" + c, front(name, c, 301, 94, .206, 330, { k: .9, low: false })), photo(`shirt-${c}-back`, turn(resident(184, 99, 200, tone(c)), 284, 99, 2))],
+  shirt: (name, c) => [photo("shirt-" + c, `<g transform="translate(198 94) scale(.0572)">${shirtFront(c)}</g>`), photo(`shirt-${c}-back`, turn(`<g transform="translate(175 93) scale(.0606)">${shirtBack(name, c)}</g>`, 284, 99, 2))],
   hoodie: (name, c) => [photo("hoodie-" + c, front(name, c, 298, 144, .184, 225, { low: false })), photo(`hoodie-${c}-back`, turn(resident(205, 170, 178, tone(c)), 294, 170, 1.5))],
   tote: (name, c) => [photo("tote-" + c, bagFront(c, 178, 280, 241)), photo("tote-" + c, bagBack(name, c, 178, 280, 241))],
   bucket: (name, c) => [photo("bucket-" + c, front(name, c, 300, 206, .119, 127.6, { withResident: true }))],
