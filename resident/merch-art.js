@@ -98,8 +98,8 @@ const shirtTone = c => ({ ...tone(c), ...SHIRT[c] });
 const shirtFront = (c, p = shirtTone(c)) => `<g transform="translate(0 450) scale(3.6) translate(50 -50) scale(.9)">${logo({ ...p, gold: p.logo || p.gold })}</g>`;
 function shirtBack(name, c) {
   if (LOGO_ONLY) return "";
-  const p = shirtTone(c), k = 3.5, n = djName(name, 0, 1, p, false);
-  return `<g transform="translate(${1800 - 500 * k} 100) scale(${k})">${n.svg}</g>${resident(700, 100 + n.base * k + Math.max(310, n.last * k + 120), 2200, p)}`;
+  const p = shirtTone(c), k = 3.5, y = 700, n = djName(name, 0, 1, p, false);
+  return `<g transform="translate(${1800 - 500 * k} ${y}) scale(${k})">${n.svg}</g>${resident(700, y + n.base * k + Math.max(310, n.last * k + 120), 2200, p)}`;
 }
 // colour of printed backgrounds
 const ground = c => ({ white: "#f7f5f0", black: "#0e0d0c" })[c] || colorOf(c)[1];
