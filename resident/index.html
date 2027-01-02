@@ -51,6 +51,9 @@
 /* new tabs (Dragan 28.12.2026, resident/new-tabs.js): coloured, with a "New" label on the top edge that takes no extra width */
 #portal .tabs [data-new]{position:relative;background:#c3e8c8}
 #portal .tabs [data-tab=settings]{background:#dedbd6}
+/* "Share my show" under the next booked slot (share.js) */
+.sharebox{margin-top:14px;display:grid;gap:10px}
+.sharebox textarea{min-height:128px}
 #portal .tabs [data-new][aria-selected=true],#portal .tabs [data-tab=settings][aria-selected=true]{background:var(--ink)}
 #portal .tabs [data-new]::after{content:attr(data-new);position:absolute;top:-9px;inset-inline-end:12px;padding:0 8px;border-radius:99px;background:#c9271f;color:#fff;font-size:11px;font-weight:600;line-height:18px;white-space:nowrap;pointer-events:none}
 #portal .tabs.even button.cell{flex:1 1 calc(100% / var(--cols, 2) - 10px);justify-content:center}
@@ -469,6 +472,6 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 </main>
 <script src="../social.js?v=3"></script>
 <script src="../shop.js?v=1"></script>
-<script type="module" src="app.js?v=199"></script>
+<script type="module" src="app.js?v=200"></script>
 </body>
 </html>
