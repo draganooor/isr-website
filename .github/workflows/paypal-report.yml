@@ -1,5 +1,5 @@
 name: PayPal report
-# Manual: lists incoming PayPal payments and what the supporter automation did with each one
+# One-off on a branch (read-only): anonymous Patreon charges per month, encrypted
 # (no e-mail addresses, payer initials only, because this repository's logs are public).
 on:
   workflow_dispatch:
@@ -19,9 +19,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q requests google-auth
-      - run: python -u scripts/paypal_report.py
+      - run: python -u scripts/patreon_gross_report.py
         env:
-          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
-          PAYPAL_CLIENT_ID: ${{ secrets.PAYPAL_CLIENT_ID }}
-          PAYPAL_SECRET: ${{ secrets.PAYPAL_SECRET }}
-          DAYS: ${{ inputs.days }}
+          PATREON_TOKEN: ${{ secrets.PATREON_TOKEN }}
+      - name: encrypt the report (only the key behind scripts/cleanup-pub.pem reads it)
+        run: |
+          if [ -f /tmp/report.json ]; then
+            openssl rand -out /tmp/k.bin 32
+            openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/report.json -out r.enc -pass file:/tmp/k.bin
+            openssl pkeyutl -encrypt -pubin -inkey scripts/cleanup-pub.pem -pkeyopt rsa_padding_mode:oaep -in /tmp/k.bin -out r.key.enc
+            echo "REPORT-KEY $(base64 -w0 r.key.enc)"; echo "REPORT-DATA $(base64 -w0 r.enc)"
+            rm -f /tmp/report.json /tmp/k.bin
+          fi
